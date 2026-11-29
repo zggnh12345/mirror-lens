@@ -304,7 +304,10 @@ func TestP1_T39_ArchivedRoundTicketNotInConsensus(t *testing.T) {
 	}
 
 	e := New(st)
-	e.officialDigest = "" // 强制 tier3 路径 B（consensus 分支）
+	// 强制 tier3 路径 B（consensus 分支）：用 baseline 钩子显式返回空串，
+	// 避免 baseline() 在 officialDigest 为空时发外网请求导致 CI 与本地行为分歧。
+	emptyBaseline := ""
+	e.officialDigest = ""
 	digestByURL := make(map[string]string, len(srcs))
 	for i, s := range srcs {
 		digestByURL[fmt.Sprintf("https://s%d.example", i)] = s.digest
@@ -329,7 +332,7 @@ func TestP1_T39_ArchivedRoundTicketNotInConsensus(t *testing.T) {
 		return probe.Result{OK: true, Verdict: probe.VerdictYes, Digest: digestByURL[base]}
 	}
 	var hubCalls atomic.Int64
-	e.test = &engineTestHooks{hubCommit: func(store.HubCommit) { hubCalls.Add(1) }}
+	e.test = &engineTestHooks{hubCommit: func(store.HubCommit) { hubCalls.Add(1) }, baseline: &emptyBaseline}
 
 	runDone := make(chan struct{})
 	go func() { defer close(runDone); e.Run(3) }()
@@ -386,7 +389,9 @@ func TestP1_T39_ArchivedRoundTicketNotInConsensus(t *testing.T) {
 		{uniqueSource(t, st2, "usable", "https://e3.example"), "sha256:stale-B", true},
 	}
 	e2 := New(st2)
+	// 同第一场景：显式注入空 baseline，确保走 consensus 分支，不依赖外网。
 	e2.officialDigest = ""
+	e2.test = &engineTestHooks{baseline: &emptyBaseline}
 	digestByURL2 := make(map[string]string, len(srcs2))
 	for i, s := range srcs2 {
 		digestByURL2[fmt.Sprintf("https://e%d.example", i)] = s.digest

@@ -98,6 +98,7 @@ type engineTestHooks struct {
 	childPanicForward bool                                   // T27：子 goroutine panic 由子 recover 后转发到父 goroutine 重抛（仅测试启用）
 	gensPanic         bool                                   // collectOne 中 hubGensFromSource 前 panic（tryStart 前）
 	baselinePanic     bool                                   // baseline 入口 panic（tryStart 前）
+	baseline          *string                                // 非 nil 时 baseline() 直接返回该值（含空串），使测试不依赖外网
 	commitPanic       bool                                   // commitAndFinish 提交前 panic（两阶段之间）
 	runPhasePanic     bool                                   // Run 阶段1收集后、阶段2提交前 panic（验证 Run 层 pendings defer）
 	commitErr         error                                  // commitWithToken 入口直接返回该错误（测试替身：模拟提交错误）
@@ -637,6 +638,9 @@ func consensus[T any](items []T, digest func(T) string) string {
 func (e *Engine) baseline(ctx context.Context) string {
 	if e.test != nil && e.test.baselinePanic {
 		panic("test: baseline panic before tryStart")
+	}
+	if e.test != nil && e.test.baseline != nil {
+		return *e.test.baseline
 	}
 	e.mu.Lock()
 	if time.Since(e.officialAt) < 6*time.Hour && e.officialDigest != "" {
