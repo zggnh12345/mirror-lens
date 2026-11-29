@@ -713,6 +713,42 @@ ON CONFLICT(source_id,host) DO UPDATE SET
 	return err
 }
 
+// upsertHostCapsGuardedConn 是 F9 的 docker/ghcr 写入路径：带全部五守卫的单条 UPDATE，
+// 只更新已存在行，不建行。返回影响行数：0 表示该 Host 本轮被守卫跳过，交由 Layer1 归一化；
+// >0 表示实际写入。守卫：①行存在（影响行数）②enabled=1 ③effective_status<>'Mismatch'
+// ④无 hard-excluded recovery ⑤policy_gen 快照匹配（gens 中存在且相等，无策略行按 0）。
+// gens==nil 时跳过守卫⑤（兼容无快照的历史调用点）。
+func upsertHostCapsGuardedConn(ctx context.Context, conn *sql.Conn, sourceID int64, host, last, effective, pathMode string, prefix int64, gens map[string]int64) (int64, error) {
+	want := int64(0)
+	if gens != nil {
+		w, ok := gens[host]
+		if !ok {
+			return 0, nil // 快照里没有该 Host：视为不匹配，跳过
+		}
+		want = w
+	}
+	res, err := conn.ExecContext(ctx, `UPDATE source_host_caps
+SET last_verdict=?, effective_status=?, registry_path_mode=?, registry_prefix=?
+WHERE source_id=? AND host=?
+  AND enabled=1
+  AND effective_status <> 'Mismatch'
+  AND NOT EXISTS (
+      SELECT 1 FROM registry_host_recovery r
+      WHERE r.source_id = source_host_caps.source_id
+        AND r.family = 'registry'
+        AND r.scope = source_host_caps.host
+        AND r.state = 'hard-excluded'
+  )
+  AND COALESCE((SELECT policy_gen FROM source_realm_policy p
+                WHERE p.source_id=source_host_caps.source_id
+                  AND p.host=source_host_caps.host), 0) = ?`,
+		last, effective, pathMode, prefix, sourceID, host, want)
+	if err != nil {
+		return 0, err
+	}
+	return res.RowsAffected()
+}
+
 func (s *Store) SetCapsLive(id int64, docker, github, ghcr int, ghcrPrefix bool, policyGens ...map[string]int64) (bool, error) {
 	var gens map[string]int64
 	if len(policyGens) > 0 {
@@ -819,6 +855,25 @@ func (s *Store) SetStatusLive(id int64, status, reason string) (bool, error) {
 	return n > 0, nil
 }
 
+// SetSourcePendingTx 是 C10/R17-13 冻结的管理员 pending 受控转换：
+// 仅 dead/usable/pending 且 enabled=1 的源可转 pending；blocked 与 archived
+// 无法通过此路径，enabled=false 也不能通过。RowsAffected==0 表示被拒绝。
+// 用条件 UPDATE 在持久化边界保证，避免 API 读状态再写的竞态。
+func (s *Store) SetSourcePendingTx(id int64, reason string) (bool, error) {
+	now := time.Now().Unix()
+	res, err := s.db.Exec(`UPDATE sources SET
+		status='pending',
+		status_at = CASE WHEN status<>'pending' THEN ? ELSE status_at END,
+		status_reason = CASE WHEN status<>'pending' THEN ? ELSE status_reason END,
+		probe_at=0
+		WHERE id=? AND enabled=1 AND status IN ('pending','usable','dead')`, now, reason, id)
+	if err != nil {
+		return false, err
+	}
+	n, err := res.RowsAffected()
+	return n > 0, err
+}
+
 // SetStatusWhy 改状态并记时间和原因。状态没变不动 status_at，
 // 否则常年 dead 的源每次探测都把「坏了多久」清零，永远归档不了。
 func (s *Store) SetStatusWhy(id int64, status, reason string) error {
@@ -875,12 +930,6 @@ WHERE source_id=? AND family='registry'`, now, now, id); err != nil {
 	return tx.Commit()
 }
 
-// TouchProbe0 清掉探测时间，让恢复的源不受低频门限阻挡，立刻可探。
-func (s *Store) TouchProbe0(id int64) error {
-	_, err := s.db.Exec(`UPDATE sources SET probe_at=0 WHERE id=?`, id)
-	return err
-}
-
 // TouchProbe 记一次探测尝试（不论成败）。
 func (s *Store) TouchProbe(id int64) error {
 	_, err := s.db.Exec(`UPDATE sources SET probe_at=? WHERE id=?`, time.Now().Unix(), id)
@@ -891,7 +940,7 @@ func (s *Store) TouchProbe(id int64) error {
 // 封禁源靠它放回：一次干净不够，要连续两次。
 func (s *Store) ConsecutiveClean(sourceID int64, kind string) int {
 	rows, err := s.db.Query(`SELECT ok, digest_ok FROM checks
-		WHERE source_id=? AND kind=? AND tier>=2 ORDER BY ts DESC LIMIT 5`, sourceID, kind)
+		WHERE source_id=? AND kind=? AND tier>=2 ORDER BY ts DESC, id DESC LIMIT 5`, sourceID, kind)
 	if err != nil {
 		return 0
 	}
@@ -910,6 +959,162 @@ func (s *Store) ConsecutiveClean(sourceID int64, kind string) int {
 		break
 	}
 	return n
+}
+
+// ArchiveStaleCandidates 只读列出满足归档条件的 Source ID，不修改任何状态。
+// 单源事务归档（ArchiveStaleSourceTx）的候选查询阶段：事务外执行，
+// 之后由 Engine 逐 Source 串行协调，避免一次批量持多槽位。
+func (s *Store) ArchiveStaleCandidates(before int64) ([]int64, error) {
+	rows, err := s.db.Query(`SELECT id FROM sources
+		WHERE enabled=1 AND status IN ('dead','blocked') AND status_at>0 AND status_at<=? ORDER BY id`, before)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var ids []int64
+	for rows.Next() {
+		var id int64
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		ids = append(ids, id)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return ids, nil
+}
+
+// CleanupArchivedCandidates 只读列出满足清理条件的 Source ID，不删除任何数据。
+// 单源事务清理（CleanupArchivedSourceTx）的候选查询阶段：事务外执行。
+func (s *Store) CleanupArchivedCandidates(before int64) ([]int64, error) {
+	rows, err := s.db.Query(`SELECT id FROM sources
+		WHERE status='archived' AND status_at>0 AND status_at<=? ORDER BY id`, before)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var ids []int64
+	for rows.Next() {
+		var id int64
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		ids = append(ids, id)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return ids, nil
+}
+
+// ArchiveStaleSourceTx 在单一 BEGIN IMMEDIATE 事务内归档单个 Source。
+// 事务内复核 enabled=1 AND status IN ('dead','blocked') AND status_at>0 AND
+// status_at<=before，全部满足才写 status/status_at/status_reason + policy_gen+1
+// + 审计事件。复核失败返回 (false, nil)；SQL 错误返回 (false, err) 且整笔回滚。
+// 明确不触碰 caps/health/health_scope/recovery。
+func (s *Store) ArchiveStaleSourceTx(id int64, before, now int64) (bool, error) {
+	ctx := context.Background()
+	conn, err := beginImmediate(ctx, s.db)
+	if err != nil {
+		return false, err
+	}
+	defer conn.Close()
+	committed := false
+	defer func() {
+		if !committed {
+			rollbackConn(ctx, conn)
+		}
+	}()
+
+	var enabled int
+	var status string
+	var statusAt int64
+	if err := conn.QueryRowContext(ctx,
+		`SELECT enabled,status,status_at FROM sources WHERE id=?`, id,
+	).Scan(&enabled, &status, &statusAt); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return false, nil
+		}
+		return false, err
+	}
+	if enabled != 1 || (status != "dead" && status != "blocked") ||
+		statusAt <= 0 || statusAt > before {
+		return false, nil
+	}
+	if now <= 0 {
+		now = time.Now().Unix()
+	}
+	res, err := conn.ExecContext(ctx,
+		`UPDATE sources SET status='archived', status_at=?, status_reason=?
+			WHERE id=?`, now, "长时间不可用，自动归档", id)
+	if err != nil {
+		return false, err
+	}
+	n, err := res.RowsAffected()
+	if err != nil {
+		return false, err
+	}
+	if n != 1 {
+		return false, nil
+	}
+	if _, err := conn.ExecContext(ctx,
+		`UPDATE source_realm_policy SET policy_gen=policy_gen+1, updated_at=? WHERE source_id=?`,
+		now, id); err != nil {
+		return false, err
+	}
+	if _, err := conn.ExecContext(ctx,
+		`INSERT INTO source_events(source_id,kind,ts,ok,neutral,ms,code)
+			VALUES(?,?,?,?,?,0,0)`, id, SourceEventPolicyChange, now, 1, 1); err != nil {
+		return false, err
+	}
+	if _, err := conn.ExecContext(ctx, "COMMIT"); err != nil {
+		return false, err
+	}
+	committed = true
+	return true, nil
+}
+
+// CleanupArchivedSourceTx 在单一 BEGIN IMMEDIATE 事务内清理单个归档 Source。
+// 事务内重新读取 status 与 status_at，仅当 status='archived' AND status_at>0
+// AND status_at<=before 才 deleteSourceRows；这就是 R17-4 要求的双条件复核
+// （原 CleanupArchived 只复核 status）。复核失败返回 (false, nil)，SQL 错误
+// 返回 (false, err) 且整笔回滚。
+func (s *Store) CleanupArchivedSourceTx(id int64, before int64) (bool, error) {
+	ctx := context.Background()
+	conn, err := beginImmediate(ctx, s.db)
+	if err != nil {
+		return false, err
+	}
+	defer conn.Close()
+	committed := false
+	defer func() {
+		if !committed {
+			rollbackConn(ctx, conn)
+		}
+	}()
+
+	var status string
+	var statusAt int64
+	if err := conn.QueryRowContext(ctx,
+		`SELECT status,status_at FROM sources WHERE id=?`, id,
+	).Scan(&status, &statusAt); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return false, nil
+		}
+		return false, err
+	}
+	if status != "archived" || statusAt <= 0 || statusAt > before {
+		return false, nil
+	}
+	if err := deleteSourceRowsConn(ctx, conn, id); err != nil {
+		return false, err
+	}
+	if _, err := conn.ExecContext(ctx, "COMMIT"); err != nil {
+		return false, err
+	}
+	committed = true
+	return true, nil
 }
 
 // ArchiveStale 归档「坏了/被封超过 before 秒」的源：不再探测、不参与调度，
@@ -998,13 +1203,14 @@ func (s *Store) CleanupArchived(before int64) (int64, error) {
 		// 读后删的窗口：恢复操作可能已把 status 改回 pending，必须在
 		// 同一事务里重新确认 archived，避免误删刚恢复的源。
 		var status string
-		if err := tx.QueryRow(`SELECT status FROM sources WHERE id=?`, id).Scan(&status); err != nil {
+		var statusAt int64
+		if err := tx.QueryRow(`SELECT status,status_at FROM sources WHERE id=?`, id).Scan(&status, &statusAt); err != nil {
 			if errors.Is(err, sql.ErrNoRows) {
 				continue
 			}
 			return n, err
 		}
-		if status != "archived" {
+		if status != "archived" || statusAt <= 0 || statusAt > before {
 			continue
 		}
 		if err := deleteSourceRows(tx, id); err != nil {
@@ -1030,24 +1236,37 @@ func (s *Store) DeleteSource(id int64) error {
 	return tx.Commit()
 }
 
+// sourceDeleteSQL 是删除一个 Source 时必须一起成功的语句集合。
+// 这些语句必须一起成功或一起失败：删一半会留下指向不存在源的检查记录，
+// 面板上出现「幽灵源」，再删一次也清不掉。
+// source_health_archive 与 blob_integrity_failures 的 source_id 没有外键级联，必须显式删。
+// source_events 没建外键要显式清；checks 有 CASCADE，但老库可能没开
+// foreign_keys，也一并清掉，不留孤儿。
+var sourceDeleteSQL = []string{
+	`DELETE FROM source_events WHERE source_id=?`,
+	`DELETE FROM source_realm_policy WHERE source_id=?`,
+	`DELETE FROM breaker_state WHERE source_id=?`,
+	`DELETE FROM checks WHERE source_id=?`,
+	`DELETE FROM source_health WHERE source_id=?`,
+	`DELETE FROM source_health_archive WHERE source_id=?`,
+	`DELETE FROM blob_integrity_failures WHERE source_id=?`,
+	`DELETE FROM sources WHERE id=?`,
+}
+
 // deleteSourceRows 在调用方事务内删除源及无外键/老库未开外键的附属行。
 func deleteSourceRows(tx *sql.Tx, id int64) error {
-	// 这些语句必须一起成功或一起失败：删一半会留下指向不存在源的检查记录，
-	// 面板上出现「幽灵源」，再删一次也清不掉。
-	// source_health_archive 与 blob_integrity_failures 的 source_id 没有外键级联，必须显式删。
-	// source_events 没建外键要显式清；checks 有 CASCADE，但老库可能没开
-	// foreign_keys，也一并清掉，不留孤儿。
-	for _, q := range []string{
-		`DELETE FROM source_events WHERE source_id=?`,
-		`DELETE FROM source_realm_policy WHERE source_id=?`,
-		`DELETE FROM breaker_state WHERE source_id=?`,
-		`DELETE FROM checks WHERE source_id=?`,
-		`DELETE FROM source_health WHERE source_id=?`,
-		`DELETE FROM source_health_archive WHERE source_id=?`,
-		`DELETE FROM blob_integrity_failures WHERE source_id=?`,
-		`DELETE FROM sources WHERE id=?`,
-	} {
+	for _, q := range sourceDeleteSQL {
 		if _, err := tx.Exec(q, id); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// deleteSourceRowsConn 与 deleteSourceRows 同义，供 BEGIN IMMEDIATE 的 *sql.Conn 使用。
+func deleteSourceRowsConn(ctx context.Context, conn *sql.Conn, id int64) error {
+	for _, q := range sourceDeleteSQL {
+		if _, err := conn.ExecContext(ctx, q, id); err != nil {
 			return err
 		}
 	}
@@ -1086,7 +1305,7 @@ func scanCheckRow(row *sql.Row) (*Check, error) {
 
 // ConsecutiveFailures 返回某类型最近连续失败次数（按时间倒序，遇到成功即停）。
 func (s *Store) ConsecutiveFailures(sourceID int64, kind string) int {
-	rows, err := s.db.Query(`SELECT ok FROM checks WHERE source_id=? AND kind=? AND tier>=2 ORDER BY ts DESC LIMIT 5`, sourceID, kind)
+	rows, err := s.db.Query(`SELECT ok FROM checks WHERE source_id=? AND kind=? AND tier>=2 ORDER BY ts DESC, id DESC LIMIT 5`, sourceID, kind)
 	if err != nil {
 		return 0
 	}

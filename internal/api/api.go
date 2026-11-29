@@ -674,8 +674,8 @@ func (s *Server) addSource(w http.ResponseWriter, r *http.Request) {
 	if s.sch != nil {
 		s.sch.Revive(id)
 	}
-	// 立刻跑一次识别（两种类型都试），前端轮询状态。
-	go s.eng.RunSource(id)
+	// 立刻登记一次待重跑（两种类型都试），由统一调度器派发；前端轮询状态。
+	s.eng.Wake(id, 2)
 	s.audit(r, "source_add", strconv.FormatInt(id, 10), "", true)
 	writeJSON(w, 200, map[string]any{"ok": true, "id": id})
 }
@@ -887,6 +887,7 @@ func (s *Server) sourceItem(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, 400, map[string]string{"error": "请求格式不对"})
 			return
 		}
+		endpointChanged := false
 		if in.Endpoint != nil {
 			if unknown := firstUnknownField(raw, []string{"scheme", "address"}, []string{"endpoint"}); unknown != "" {
 				writeJSON(w, 400, map[string]string{"error": "unknown_field", "field": "endpoint." + unknown})
@@ -913,68 +914,77 @@ func (s *Server) sourceItem(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 			if newBase != cur.BaseURL {
-				if err := s.st.SetBaseURL(id, newBase); err != nil {
+				res, err := s.eng.ChangeEndpoint(id, newBase)
+				if err != nil {
+					if errors.Is(err, store.ErrArchived) {
+						writeJSON(w, 400, map[string]string{"error": err.Error()})
+						return
+					}
 					writeJSON(w, 500, map[string]string{"error": err.Error()})
 					return
 				}
-				if err := s.st.TouchProbe0(id); err != nil {
-					writeJSON(w, 500, map[string]string{"error": err.Error()})
-					return
-				}
-				go s.eng.RunSource(id)
+				endpointChanged = res.Changed
 			}
 		}
-		// 先落状态再落开关：恢复归档源必须同请求给 status=pending，
-		// 否则 store 拒绝启用（ErrArchived）。
+		// 先落状态再落开关：恢复归档源必须同请求给 pending 走 RestoreSource。
 		if in.Status != nil {
 			v := *in.Status
 			switch v {
 			case "archived":
-				if err := s.st.SetStatusWhy(id, "archived", "手动归档"); err != nil {
-					writeJSON(w, 500, map[string]string{"error": err.Error()})
-					return
-				}
-			case "blocked":
-				if err := s.st.SetStatusWhy(id, "blocked", "手动封禁"); err != nil {
+				if err := s.eng.ArchiveSource(id, "手动归档"); err != nil {
 					writeJSON(w, 500, map[string]string{"error": err.Error()})
 					return
 				}
 			case "pending":
-				// 恢复：退回待检让探测重新验证，不直接当可用。
-				if err := s.st.SetStatusWhy(id, "pending", "手动恢复，等待复检"); err != nil {
-					writeJSON(w, 500, map[string]string{"error": err.Error()})
-					return
-				}
-				if err := s.st.TouchProbe0(id); err != nil {
-					writeJSON(w, 500, map[string]string{"error": err.Error()})
-					return
-				}
-				go s.eng.RunSource(id)
-			default:
-				writeJSON(w, 400, map[string]string{"error": "status 只能是 archived / blocked / pending"})
-				return
-			}
-		}
-		if in.Enabled != nil || in.Name != nil || in.Note != nil || in.Preferred != nil {
-			// 星标是人工竞速资格：变更前后各取一次值，落一条管理审计（T49）。
-			// 探测流程从不调用这里，所以「探测成功自动加星」在结构上不可能发生。
-			starBefore := false
-			if in.Preferred != nil {
-				if cur, err := s.st.GetSource(id); err == nil && cur != nil {
-					starBefore = cur.Preferred
-				}
-			}
-			if err := s.st.UpdateSource(id, in.Enabled, in.Name, in.Note, in.Preferred); err != nil {
-				if errors.Is(err, store.ErrArchived) {
+				// 归档源→pending 必须走 RestoreSource（含 caps/health/recovery 重建）；
+				// 其余 dead/usable/pending 且启用走受控条件 UPDATE；blocked 拒绝。
+				cur, _ := s.st.GetSource(id)
+				if cur != nil && cur.Status == "archived" {
+					if err := s.eng.RestoreSource(id, "手动恢复，等待复检"); err != nil {
+						writeJSON(w, 500, map[string]string{"error": err.Error()})
+						return
+					}
+				} else if err := s.eng.SetSourcePending(id, "手动恢复，等待复检"); err != nil {
 					writeJSON(w, 400, map[string]string{"error": err.Error()})
 					return
 				}
-				writeJSON(w, 500, map[string]string{"error": err.Error()})
+			case "blocked":
+				// R17-13：管理员不得手工封禁/改 blocked，blocked 只由探测信任隔离产生。
+				writeJSON(w, 400, map[string]string{"error": "blocked 只能由探测判定，不能手动设置"})
+				return
+			default:
+				writeJSON(w, 400, map[string]string{"error": "status 只能是 archived / pending"})
 				return
 			}
-			if in.Preferred != nil {
-				s.starRaceAudit(r, id, starBefore, *in.Preferred)
-				s.gw.InvalidateStarRace()
+		}
+		// Enabled/Name/Note/Preferred 走 Engine 统一协调入口（C10）。
+		// archived→pending 恢复：必须显式给 status=pending 才允许重新启用（RestoreSource）。
+		if in.Enabled != nil || in.Name != nil || in.Note != nil || in.Preferred != nil {
+			cur, _ := s.st.GetSource(id)
+			if cur != nil && cur.Status == "archived" {
+				if !(in.Status != nil && *in.Status == "pending") {
+					writeJSON(w, 400, map[string]string{"error": "归档源须显式给 status=pending 才能恢复"})
+					return
+				}
+				// RestoreSource 已在 status 分支执行过；这里只处理启用开关。
+				if err := s.eng.UpdateSource(id, in.Enabled, in.Name, in.Note, in.Preferred); err != nil {
+					writeJSON(w, 500, map[string]string{"error": err.Error()})
+					return
+				}
+			} else {
+				// 星标是人工竞速资格：变更前后各取一次值，落一条管理审计（T49）。
+				starBefore := false
+				if in.Preferred != nil && cur != nil {
+					starBefore = cur.Preferred
+				}
+				if err := s.eng.UpdateSource(id, in.Enabled, in.Name, in.Note, in.Preferred); err != nil {
+					writeJSON(w, 500, map[string]string{"error": err.Error()})
+					return
+				}
+				if in.Preferred != nil {
+					s.starRaceAudit(r, id, starBefore, *in.Preferred)
+					s.gw.InvalidateStarRace()
+				}
 			}
 		}
 		if in.GroupID != nil {
@@ -987,21 +997,19 @@ func (s *Server) sourceItem(w http.ResponseWriter, r *http.Request) {
 				return
 			}
 		}
-		// 改了状态/开关就让调度器重算候选，别等 ListTTL 过期。
-		s.eng.Changed()
-		if in.Enabled != nil && *in.Enabled {
-			go s.eng.RunSource(id)
+		// 统一调度器在 Engine 协调入口内已登记唤醒；PATCH 不再直接起探测 goroutine。
+		cur, _ := s.st.GetSource(id)
+		if in.Status == nil && cur != nil && cur.Status != "archived" {
+			s.eng.Changed()
 		}
 		s.audit(r, "source_update", strconv.FormatInt(id, 10), "", true)
-		writeJSON(w, 200, map[string]any{"ok": true})
+		writeJSON(w, 200, map[string]any{"ok": true, "endpoint_changed": endpointChanged})
 	case http.MethodDelete:
-		if err := s.st.DeleteSource(id); err != nil {
+		if err := s.eng.DeleteSource(id); err != nil {
 			writeJSON(w, 500, map[string]string{"error": err.Error()})
 			return
 		}
-		// 只删库不够：调度器缓存、熔断、闸门、指标都还记着这个 id。
-		s.sch.Forget(id)
-		s.eng.Changed()
+		// Engine.DeleteSource 内部已 Forget + Changed，API 不重复。
 		s.audit(r, "source_delete", strconv.FormatInt(id, 10), "", true)
 		writeJSON(w, 200, map[string]any{"ok": true})
 	default:

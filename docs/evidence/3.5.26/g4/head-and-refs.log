@@ -1,0 +1,49 @@
+# E4 本地可证原始输出（远端/生产状态需用户侧确认）
+
+$ git -C /opt/data/cache/scratch/mirror-lens-3.5.26-p0-3 rev-parse HEAD
+acba74b70b1f1caa90da3ae295c063449b9ea42b
+
+
+$ git -C /opt/data/cache/scratch/mirror-lens-3.5.26-p0-3 log -1 --format=%H %s
+acba74b70b1f1caa90da3ae295c063449b9ea42b docs(3.5.26): G1 设计冻结（DESIGN_FREEZE=FROZEN）
+
+
+$ git -C /opt/data/cache/scratch/mirror-lens-3.5.26-p0-3 show-ref --heads
+dce87f6c64a23c3df21f74e8091799de57ffb5b4 refs/heads/3.5.24-doc-review
+84b013d23f0c11eaf86de9d5e776789467cb4192 refs/heads/3.5.24-impl
+5020ec557300a0dbdc4e6a1a2834d2b938da0f90 refs/heads/3.5.25
+2341f48cda8aeb5f3d9c3233dca080bea46f7a44 refs/heads/3.5.25-fix
+e5f5bdd3949ba35d7fac14e32a2eccc55158cec3 refs/heads/3.5.7/b-layer-cleanup
+60677cd54de08c354bd594052a1d61fa7f324c6a refs/heads/backup/3.5.17-before-p2-cleanup-60677cd
+ff2742721f6d7a34b34ccd73fa4797a69a406346 refs/heads/docs/3.5.10-source-realm-design
+40e9ed89af8b8fc4cc58a4c0e0f89ea4f69f1e10 refs/heads/docs/3.5.22-perf-acceptance
+929f28d0ac2cfb7696d4db488b5dfb07d8ed77d9 refs/heads/docs/desensitize-all
+186f3d64dcdbc721b5f342b317b6f43979bec227 refs/heads/feat/3.0-lease
+a7e448354e345eb5dd950d341023476555f2faf1 refs/heads/feat/3.5.1-p1-1
+dea5a96567556878bcbec685f04f4fa25039254f refs/heads/feat/3.5.11a
+fcc44746fd57e3e14a85669052dd962a3fce532c refs/heads/feat/3.5.12
+97733002b2bfec9da95e3f7cc596697499917fa9 refs/heads/feat/3.5.17-unified-framework
+297c3072cb4a18078da0fc3c2b85f0efc4f66495 refs/heads/feat/3.5.18
+31592131624a179d2766a7eff55b54ad1f3b7bbd refs/heads/feat/3.5.2-a1a2
+acba74b70b1f1caa90da3ae295c063449b9ea42b refs/heads/feat/3.5.26-maintenance-fix
+cbdfabba641dc22e0bf8f3f87abdc625a21f9e60 refs/heads/feat/3.5.3-phase-b
+5ae024b4fcd39eded709a3b2438b9bc5ede1cf57 refs/heads/feat/3.5.4-converge
+946b946af4aef7aaf9e18510c8f896a8fd8ee03a refs/heads/feat/3.5.8-registry-phase1
+a043b8057e46e819e0d035af7a0211ded90dc27a refs/heads/feat/3.5.9-registry-switches
+b8b9bb5408495379606950861e536c92fa26c3f3 refs/heads/fix/attempt-cancel
+fe59411411aed036b343d3a103bfa463bba93313 refs/heads/fix/lease-body
+9cd19f474dbc158a277c392bbb746b05c1e4ac0e refs/heads/fix/lease-gen
+ebfe9fabdf68d7e0c0e602aac6c82ce90fe8f002 refs/heads/impl-a1
+f36fefd409b5a76c50206159dae6434222cda882 refs/heads/impl-a2
+5c9a49c9dd2ee93422390afba9f61d77358e4423 refs/heads/impl-a3
+a50e45b79eacfd7c27e54d8d3271ba11dd68fb77 refs/heads/impl-a4
+acef0a5616fe956d24fede88f3ce1d11e79dc4c0 refs/heads/main
+70a72119ece0dc724c5ccf1d559ded3316637715 refs/heads/p2-7-ghcr-rawpath
+c49a7a03e86a2137a09a8f310d1e24ebf242b487 refs/heads/release/3.5.12
+6e07752b1e80f911006b0be0d359a3da79e58180 refs/heads/release/3.5.14
+2f0cfb4441a86e3a03aa2cc417739760f15763a5 refs/heads/ui-final
+
+
+$ git -C /opt/data/cache/scratch/mirror-lens-3.5.26-p0-3 reflog -5
+acba74b HEAD@{0}: checkout: moving from acba74b70b1f1caa90da3ae295c063449b9ea42b to feat/3.5.26-maintenance-fix
+acba74b HEAD@{1}: 

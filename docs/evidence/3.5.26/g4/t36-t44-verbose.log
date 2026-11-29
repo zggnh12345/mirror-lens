@@ -1,0 +1,57 @@
+=== RUN   TestP1_T38_ArchiveRestoreAtomicity
+2026/11/29 06:45:27 runner: 识别完成 https://archive.example
+2026/11/29 06:45:27 runner: 识别完成 https://archive.example
+--- PASS: TestP1_T38_ArchiveRestoreAtomicity (0.04s)
+=== RUN   TestP1_T39_ArchivedRoundTicketNotInConsensus
+2026/11/29 06:45:28 runner: tier3 done, 0 checks over 4 sources
+--- PASS: TestP1_T39_ArchivedRoundTicketNotInConsensus (0.06s)
+=== RUN   TestP1_T43_AutoArchiveConcurrentRound
+2026/11/29 06:45:28 runner: 识别完成 https://auto-archive.example
+--- PASS: TestP1_T43_AutoArchiveConcurrentRound (0.09s)
+=== RUN   TestP1_T44_DeleteVsInFlightAndRestore
+2026/11/29 06:45:28 runner: 识别完成 https://delete.example
+--- PASS: TestP1_T44_DeleteVsInFlightAndRestore (0.11s)
+=== RUN   TestP1_T36_AdminPendingBeatsInflightRunSource
+2026/11/29 06:45:28 runner: 识别完成 https://s.example
+--- PASS: TestP1_T36_AdminPendingBeatsInflightRunSource (0.05s)
+=== RUN   TestP1_T36_AdminPendingCannotClearBlocked
+--- PASS: TestP1_T36_AdminPendingCannotClearBlocked (0.04s)
+=== RUN   TestP1_T37_TrustBanBeatsInflightCleanProbe
+2026/11/29 06:45:28 runner: 识别完成 https://s.example
+2026/11/29 06:45:28 runner: 识别完成 https://ban-then-change.example
+--- PASS: TestP1_T37_TrustBanBeatsInflightCleanProbe (0.04s)
+=== RUN   TestP1_T37_DisableBeatsInflightProbe
+2026/11/29 06:45:28 runner: 识别完成 https://s.example
+--- PASS: TestP1_T37_DisableBeatsInflightProbe (0.04s)
+=== RUN   TestP1_T37_DisableFailureNoPrematureInvalidation
+--- PASS: TestP1_T37_DisableFailureNoPrematureInvalidation (0.05s)
+=== RUN   TestP1_T37_BlockedStaysBlockedAcrossEnableToggle
+--- PASS: TestP1_T37_BlockedStaysBlockedAcrossEnableToggle (0.04s)
+=== RUN   TestP1_T40_FinalStateAdmissionMatrix
+=== RUN   TestP1_T40_FinalStateAdmissionMatrix/enabled_pending_dispatches
+=== RUN   TestP1_T40_FinalStateAdmissionMatrix/disabled_no_immediate_probe
+=== RUN   TestP1_T40_FinalStateAdmissionMatrix/blocked_no_immediate_probe
+=== RUN   TestP1_T40_FinalStateAdmissionMatrix/archived_rejected
+--- PASS: TestP1_T40_FinalStateAdmissionMatrix (0.41s)
+    --- PASS: TestP1_T40_FinalStateAdmissionMatrix/enabled_pending_dispatches (0.04s)
+    --- PASS: TestP1_T40_FinalStateAdmissionMatrix/disabled_no_immediate_probe (0.05s)
+    --- PASS: TestP1_T40_FinalStateAdmissionMatrix/blocked_no_immediate_probe (0.04s)
+    --- PASS: TestP1_T40_FinalStateAdmissionMatrix/archived_rejected (0.29s)
+=== RUN   TestP1_T40_PatchEndpointThenDisableNoEarlyProbe
+--- PASS: TestP1_T40_PatchEndpointThenDisableNoEarlyProbe (0.22s)
+=== RUN   TestP1_T41_AddSourceHostF1Race
+2026/11/29 06:45:29 runner: 识别完成 https://old.example
+--- PASS: TestP1_T41_AddSourceHostF1Race (0.05s)
+=== RUN   TestP1_T42_RoundTicketMemberBinding
+    p0_1_round_host_test.go:324: TestP1_T42: NOT_IMPLEMENTED
+    p0_1_round_host_test.go:324: coord.go:135-167: round primitives only, no publisher
+    p0_1_round_host_test.go:324: runner.go:78-80: activeRound declared but never assigned in production
+    p0_1_round_host_test.go:324: manage.go:21-26: invalidation side only, no commit-time ticket check
+    p0_1_round_host_test.go:324: p0_1_pipeline.go:116-147: commitAndFinish/commitWithToken validate sl.gen only
+    p0_1_round_host_test.go:324: hubcommit.go:104-119: CommitHubProbe validates source/enabled/baseURL/gens only, no round membership
+    p0_1_round_host_test.go:324: p0_1_engine.go:71: roundHint is P0-1 reserved and never consumed
+    p0_1_round_host_test.go:324: frozen spec §5 T42 requires 5 rejection classes + history retention; production lacks the binding point
+    p0_1_round_host_test.go:326: TestP1_T42: NOT_IMPLEMENTED; coord.go:135-167: round primitives only, no publisher; runner.go:78-80: activeRound declared but never assigned in production; manage.go:21-26: invalidation side only, no commit-time ticket check; p0_1_pipeline.go:116-147: commitAndFinish/commitWithToken validate sl.gen only; hubcommit.go:104-119: CommitHubProbe validates source/enabled/baseURL/gens only, no round membership; p0_1_engine.go:71: roundHint is P0-1 reserved and never consumed; frozen spec §5 T42 requires 5 rejection classes + history retention; production lacks the binding point
+--- SKIP: TestP1_T42_RoundTicketMemberBinding (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/runner	1.263s

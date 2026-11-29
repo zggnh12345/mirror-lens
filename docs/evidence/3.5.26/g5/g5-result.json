@@ -1,0 +1,64 @@
+{
+  "cases": [
+    {
+      "case": "T12-address-changed",
+      "ok": true,
+      "detail": "base_url=https://new1795933459.example:443"
+    },
+    {
+      "case": "T12-address-same",
+      "ok": true,
+      "detail": "http=200 changed_flag=None"
+    },
+    {
+      "case": "T12-address-invalid-rejected",
+      "ok": true,
+      "detail": "http=400 {\"error\":\"地址无效：地址解析失败: parse \\\"https://bad host with spaces\\\": invalid character \\\" \\\" in host name\""
+    },
+    {
+      "case": "T12-source-notfound",
+      "ok": true,
+      "detail": "http=404"
+    },
+    {
+      "case": "T12-blocked-pending-rejected",
+      "ok": true,
+      "detail": "status=blocked http=400 {\"error\":\"源状态不允许转 pending（仅 usable/dead/pending 且启用）\"}\n"
+    },
+    {
+      "case": "T3-all-policy-cleared",
+      "ok": true,
+      "detail": "policy 4->0"
+    },
+    {
+      "case": "T12-probe-at-zero-on-change",
+      "ok": true,
+      "detail": "probe_at=0"
+    },
+    {
+      "case": "T10-foreign-policy-restored",
+      "ok": true,
+      "detail": "quay policy rows=1"
+    },
+    {
+      "case": "T10-recovery-probe-eligible",
+      "ok": true,
+      "detail": "recovery=[{\"scope\": \"gcr.io\", \"state\": \"initial\", \"next_probe_at\": 1795933459}, {\"scope\": \"quay.io\", \"state\": \"initial\", \"next_probe_at\": 1795933459}]"
+    },
+    {
+      "case": "T11-pending-restored",
+      "ok": true,
+      "detail": "status=pending"
+    },
+    {
+      "case": "T11-no-extra-probe_at-write",
+      "ok": true,
+      "detail": "probe_at=0"
+    }
+  ],
+  "summary": {
+    "passed": 11,
+    "total": 11,
+    "verdict": "SIMULATED_PASS"
+  }
+}

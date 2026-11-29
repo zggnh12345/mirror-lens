@@ -261,6 +261,14 @@ func recordPolicyChangeTx(tx *sql.Tx, sourceID int64) error {
 	return err
 }
 
+// recordPolicyChangeConn 是 BEGIN IMMEDIATE 专用连接版的策略变更审计写入，
+// 与 recordPolicyChangeTx 写入完全相同的事件行，供 F1 ChangeEndpoint 单事务使用。
+func recordPolicyChangeConn(ctx context.Context, conn *sql.Conn, sourceID int64) error {
+	_, err := conn.ExecContext(ctx, `INSERT INTO source_events(source_id, kind, ts, ok, neutral, ms, code)
+		VALUES(?,?,?,?,?,0,0)`, sourceID, SourceEventPolicyChange, time.Now().Unix(), 1, 1)
+	return err
+}
+
 // policySeedForSource 生成首次策略。规则：
 //   - 已知 repo_host 且 BaseURL Host 相同：使用官方默认 Realm；
 //   - 已知 repo_host 但 BaseURL Host 不同（如 m.daocloud.io -> public.ecr.aws，

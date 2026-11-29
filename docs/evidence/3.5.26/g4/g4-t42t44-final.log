@@ -1,0 +1,54 @@
+=== gofmt -l (empty=clean) ===
+=== build ===
+BUILD_OK
+=== vet ===
+VET_OK
+=== T36-T44 ===
+ok  	github.com/zggnh12345/mirror-lens/internal/runner	0.820s
+=== version ===
+3.5.26
+=== full -p1 ===
+ok  	github.com/zggnh12345/mirror-lens	0.028s
+ok  	github.com/zggnh12345/mirror-lens/cmd/db-migrate	18.854s
+?   	github.com/zggnh12345/mirror-lens/internal/adapter	[no test files]
+ok  	github.com/zggnh12345/mirror-lens/internal/adapter/ghadapter	0.002s
+ok  	github.com/zggnh12345/mirror-lens/internal/adapter/gitadapter	0.002s
+ok  	github.com/zggnh12345/mirror-lens/internal/adapter/httpadapter	0.001s
+ok  	github.com/zggnh12345/mirror-lens/internal/adapter/raw	0.002s
+ok  	github.com/zggnh12345/mirror-lens/internal/adapter/registryadapter	0.005s
+ok  	github.com/zggnh12345/mirror-lens/internal/alert	0.001s
+ok  	github.com/zggnh12345/mirror-lens/internal/api	13.254s
+ok  	github.com/zggnh12345/mirror-lens/internal/auth	1.192s
+ok  	github.com/zggnh12345/mirror-lens/internal/cache	0.005s
+ok  	github.com/zggnh12345/mirror-lens/internal/config	0.148s
+ok  	github.com/zggnh12345/mirror-lens/internal/dblock	0.013s
+ok  	github.com/zggnh12345/mirror-lens/internal/discover	0.002s
+ok  	github.com/zggnh12345/mirror-lens/internal/endpoint	0.002s
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	112.757s
+ok  	github.com/zggnh12345/mirror-lens/internal/gc	0.973s
+ok  	github.com/zggnh12345/mirror-lens/internal/ghapi	0.337s
+ok  	github.com/zggnh12345/mirror-lens/internal/janitor	0.786s
+ok  	github.com/zggnh12345/mirror-lens/internal/keymutex	0.073s
+ok  	github.com/zggnh12345/mirror-lens/internal/limits	0.029s
+ok  	github.com/zggnh12345/mirror-lens/internal/logging	0.003s
+ok  	github.com/zggnh12345/mirror-lens/internal/metrics	0.060s
+ok  	github.com/zggnh12345/mirror-lens/internal/probe	0.724s
+ok  	github.com/zggnh12345/mirror-lens/internal/registryhost	0.002s
+ok  	github.com/zggnh12345/mirror-lens/internal/runner	7.050s
+ok  	github.com/zggnh12345/mirror-lens/internal/safehttp	0.004s
+ok  	github.com/zggnh12345/mirror-lens/internal/scheduler	8.190s
+ok  	github.com/zggnh12345/mirror-lens/internal/secret	1.434s
+ok  	github.com/zggnh12345/mirror-lens/internal/store	12.199s
+ok  	github.com/zggnh12345/mirror-lens/internal/store/schema	0.329s
+ok  	github.com/zggnh12345/mirror-lens/internal/sums	0.001s
+?   	github.com/zggnh12345/mirror-lens/internal/tuning	[no test files]
+ok  	github.com/zggnh12345/mirror-lens/internal/unified	0.509s
+ok  	github.com/zggnh12345/mirror-lens/internal/v2auth	0.008s
+?   	github.com/zggnh12345/mirror-lens/internal/v2auth/v2authtest	[no test files]
+ok  	github.com/zggnh12345/mirror-lens/internal/version	0.002s
+?   	github.com/zggnh12345/mirror-lens/tools/baseline	[no test files]
+?   	github.com/zggnh12345/mirror-lens/tools/migcheck	[no test files]
+?   	github.com/zggnh12345/mirror-lens/tools/mkunit	[no test files]
+=== race runner/store ===
+ok  	github.com/zggnh12345/mirror-lens/internal/runner	24.234s
+ok  	github.com/zggnh12345/mirror-lens/internal/store	62.368s

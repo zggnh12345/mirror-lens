@@ -90,12 +90,14 @@ func TestPatchSourceStatus(t *testing.T) {
 		t.Fatalf("被拒后状态不该变，实际 %s", s.Status)
 	}
 
+	// R17-13：管理员不得手工封禁（blocked 只由探测信任隔离产生），
+	// 也不得把当前 blocked 手工改回 pending/usable。
 	rec = patchJSON(h, "/api/sources/"+itoa(id), `{"status":"blocked"}`, ck)
-	if rec.Code != 200 {
-		t.Fatalf("封禁应成功，得到 %d", rec.Code)
+	if rec.Code != 400 {
+		t.Fatalf("手工封禁应被拒，得到 %d", rec.Code)
 	}
-	if s, _ = st.GetSource(id); s.Status != "blocked" || s.StatusReason != "手动封禁" {
-		t.Fatalf("封禁后状态不对：%+v", s)
+	if s, _ = st.GetSource(id); s.Status != "archived" {
+		t.Fatalf("被拒后状态不该变，实际 %s", s.Status)
 	}
 }
 

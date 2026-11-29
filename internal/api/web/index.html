@@ -862,7 +862,6 @@ function rowHtml(x){
           +   (x.status === 'archived'
                 ? '<button class="btn sm" data-life="pending" data-id="' + x.id + '">恢复并复检</button>'
                 : '<button class="btn sm" data-life="archived" data-id="' + x.id + '">归档</button>')
-          +   (x.status === 'blocked' ? '<button class="btn sm" data-life="pending" data-id="' + x.id + '">解除封禁并复检</button>' : '')
           +   (x.status_reason ? '<span class="why" title="' + esc(x.status_reason) + '">' + esc(x.status_reason) + '</span>' : '')
           + '</div>'
           + '<div class="legend"><span><i style="background:var(--ok)"></i>成功</span>'
@@ -1518,10 +1517,13 @@ $('#btnEditGo').addEventListener('click', async function(){
   if (scheme === 'http' && !confirm('已选择 HTTP：认证信息与传输内容将以明文传输，可能被窃取或篡改。确认继续？')) return;
   btn.disabled = true; msg.className = 'hint'; msg.textContent = '正在保存…';
   try{
-    await api('/api/sources/'+EDIT_ID, {method:'PATCH', body: JSON.stringify({
+    var res = await api('/api/sources/'+EDIT_ID, {method:'PATCH', body: JSON.stringify({
       endpoint: {scheme: scheme, address: host}
     })});
-    closeSheets(); toast('已保存，正在重新识别'); EDIT_ID = null; load(true);
+    closeSheets();
+    var msg2 = '地址已更新。该源原有的全部 Realm 策略已清除，包括 docker.io、ghcr.io 及其他 Host。重新配置前，该源不会作为 Registry 回源目标；已缓存内容仍可能命中。请重新配置 Realm。';
+    toast(res && res.endpoint_changed ? msg2 : '已保存');
+    EDIT_ID = null; load(true);
   }catch(e){ msg.className = 'hint bad'; msg.textContent = e.message; }
   btn.disabled = false;
 });

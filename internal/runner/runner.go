@@ -59,6 +59,10 @@ type Engine struct {
 	st  *store.Store
 	opt Options
 
+	// probeFn 是探测函数注入点：nil 表示使用真实 probe（生产默认）。
+	// 仅供测试注入确定性结果，以覆盖 Run/RunSource 的真实聚合路径。
+	probeFn func(ctx context.Context, kind, baseURL string, tier int, expected string) probe.Result
+
 	mu       sync.Mutex
 	inflight bool
 	queued   int // 探测中又来的请求，记下最高的 tier
@@ -68,7 +72,50 @@ type Engine struct {
 	officialAt     time.Time
 
 	onChange func()
+
+	// F9 Engine 协调层（C1/C4/C8/C9/C11）。
+	slots       *sourceSlots // per-Source 线性化槽位（代次/inflight/rerun）
+	roundGate   sync.Mutex   // 长期存在的 Round 生命周期准入，不随轮次销毁
+	activeRound *round       // 最多一个活动 tier3 Round 引用，由 roundGate 保护
+	roundSeq    uint64       // Round ID 单调序列，roundGate 保护
+
+	// P0-1 §1.3 / DR4-01 方案 A / DR5-01 生命周期：Engine 唯一持有 lifecycleCtx。
+	lifecycleCtx    context.Context
+	lifecycleCancel context.CancelFunc
+	state           engineState // Running / Closing / Closed
+	closeDone       chan struct{}
+	activeRuns      sync.WaitGroup // 已准入的 Run/RunSource/dispatchRerun/Wake 完整 API 调用计数
+
+	// test 是仅供实施验收测试使用的注入点；生产路径全为 nil（P1-Txx）。
+	test *engineTestHooks
 }
+
+// engineTestHooks 是 P1-Txx 实施验收测试的注入点集合。生产路径从不设置它，
+// 所有字段为 nil/false 时行为与生产完全一致。
+type engineTestHooks struct {
+	probeEnter        func(token probeRunToken, kind string) // probeAll 内每个探测前调用
+	probePanic        bool                                   // probeAll 父 goroutine 入口 panic（tryStart 后）
+	childPanicForward bool                                   // T27：子 goroutine panic 由子 recover 后转发到父 goroutine 重抛（仅测试启用）
+	gensPanic         bool                                   // collectOne 中 hubGensFromSource 前 panic（tryStart 前）
+	baselinePanic     bool                                   // baseline 入口 panic（tryStart 前）
+	commitPanic       bool                                   // commitAndFinish 提交前 panic（两阶段之间）
+	runPhasePanic     bool                                   // Run 阶段1收集后、阶段2提交前 panic（验证 Run 层 pendings defer）
+	commitErr         error                                  // commitWithToken 入口直接返回该错误（测试替身：模拟提交错误）
+	commitEnter       func(token probeRunToken)              // commitWithToken 入口调用
+	commitToken       func(token probeRunToken)              // commitAndFinish 提交前捕获 token（含 gens）
+	hubCommit         func(store.HubCommit)                  // 捕获 HubCommit（观测 Gens/BaseURLSnapshot）
+	getSourceHook     func()                                 // RunSource 在 GetSource 前调用（T33 场景⑧：阻塞期间 Close）
+	settleEnter       func()                                 // settler.Once 内调用（T27/T28：恰好一次收尾计数）
+}
+
+// engineState 是 Engine 生命周期三态（DR5-01）。
+type engineState int
+
+const (
+	engineRunning engineState = iota
+	engineClosing
+	engineClosed
+)
 
 // OnChange 注册状态变更回调，调度器据此丢掉候选缓存，
 // 否则刚判死的源还能在 ListTTL 内被选中。
@@ -86,7 +133,13 @@ func New(st *store.Store, opts ...Options) *Engine {
 	if len(opts) > 0 {
 		o = opts[0]
 	}
-	return &Engine{st: st, opt: o.withDefaults(), lastRun: map[int]time.Time{}}
+	lctx, lcancel := context.WithCancel(context.Background())
+	return &Engine{
+		st: st, opt: o.withDefaults(), lastRun: map[int]time.Time{},
+		slots:        newSourceSlots(),
+		lifecycleCtx: lctx, lifecycleCancel: lcancel,
+		state: engineRunning, closeDone: make(chan struct{}),
+	}
 }
 
 // Busy 表示当前是否有探测在跑，面板用来显示"检测中"。
@@ -96,10 +149,107 @@ func (e *Engine) Busy() bool {
 	return e.inflight
 }
 
+// runProbe 执行单协议探测。生产走真实 probe，测试可用 probeFn 注入确定性结果，
+// 以便覆盖 Run/RunSource 的真实聚合路径（P0-3-R1）。
+func (e *Engine) runProbe(ctx context.Context, kind, baseURL string, tier int, expected string) probe.Result {
+	if e.probeFn != nil {
+		return e.probeFn(ctx, kind, baseURL, tier, expected)
+	}
+	switch kind {
+	case "docker":
+		return probe.Docker(ctx, baseURL, tier, expected)
+	case "ghcr":
+		return probe.Ghcr(ctx, baseURL, tier)
+	default:
+		return probe.GitHub(ctx, baseURL, tier, "")
+	}
+}
+
+// tamperedKindFor 把一次探测结果里需进入独立安全信号通道的协议名返回出来。
+// P0-3 数据语义：AddCheck 失败且 Tampered=true → 保留安全信号（返回 kind）；
+// AddCheck 成功（无论普通/Tampered）或失败的普通结果 → 不加入（返回 ""）。
+// 白名单只接受 docker/ghcr/github，未知 kind 不产生安全信号。
+func tamperedKindFor(kind string, addErr error, r probe.Result) string {
+	if addErr == nil || !r.Tampered {
+		return ""
+	}
+	if kind != "docker" && kind != "ghcr" && kind != "github" {
+		return ""
+	}
+	return kind
+}
+
+// commitProbeResults 是 Run(tier) 与 RunSource 共用的「按源聚合 → AddCheck → 写回」路径。
+// 关键不变量（P0-3-R1）：results 必须包含每个已完成探测的原始结果，无论 AddCheck
+// 成败——失败样本的安全信号（Tampered）只有通过原始结果才能进入 TamperedKinds。
+// AddCheck 的失败只单独记入 addErrs，绝不删除对应的 probe.Result。
+// 这样「原始结果丢失」在结构上不可表示，Run/RunSource 也天然一致。
+func (e *Engine) commitProbeResults(s store.Source, results map[string]probe.Result, tier int) {
+	addErrs := map[string]error{}
+	for kind, r := range results {
+		c := store.Check{
+			SourceID: s.ID, Kind: kind, Tier: tier,
+			OK: r.OK, LatencyMS: r.LatencyMS, SpeedKBps: r.SpeedKBps,
+			Digest: r.Digest, DigestOK: r.DigestOK, BlobOK: r.BlobOK,
+			TTFBMS: r.TTFBMS, TLSOK: r.TLSOK, CertDays: r.CertDays,
+			HTTPCode: r.HTTPCode, Error: r.Error, TS: time.Now().Unix(),
+		}
+		if err := e.st.AddCheck(c); err != nil {
+			// 统一在此记录一次：AddCheck 错误必须带 Source 与协议。
+			log.Printf("runner: add check %d/%s: %v", s.ID, kind, err)
+			addErrs[kind] = err // 保留原始 r，交 applyProbeOutcome 做双通道分流
+		}
+	}
+	e.applyProbeOutcome(s, results, addErrs, tier)
+}
+
+// applyProbeOutcome 是 Run(tier) 与 RunSource 共用的写回语义（P0-3：两入口一致）。
+// 调用方 commitProbeResults 保证：results 含全部原始结果，addErrs 仅标记 AddCheck 失败的协议。
+// 每个协议的结果：
+//   - AddCheck 成功：结果保留进 Results（含 Tampered=true，不重复加入 TamperedKinds）。
+//   - AddCheck 失败：普通结果丢弃；Tampered 结果丢弃但把 kind 加入独立安全信号。
+//
+// 无论 Results 是否为空，只要 tamperedKinds 非空就必须进入 CommitHubProbe。
+// 同时集中处理 TouchProbe：只有本轮确需提交（有成功结果或独立安全信号）才记一次
+// 探测尝试；本轮全部为失败的普通样本时不触发，与原语义一致（不越界碰 P1-1）。
+func (e *Engine) applyProbeOutcome(s store.Source, results map[string]probe.Result,
+	addErrs map[string]error, tier int) {
+
+	res := make(map[string]probe.Result, len(results))
+	var tamperedKinds []string
+	for kind, r := range results {
+		if err := addErrs[kind]; err != nil {
+			// AddCheck 失败：普通结果丢弃；Tampered 结果把 kind 加入独立安全信号。
+			// 不再在这里重复记日志（commitProbeResults 已统一记录一次）。
+			if k := tamperedKindFor(kind, err, r); k != "" {
+				tamperedKinds = append(tamperedKinds, k)
+			}
+			continue
+		}
+		res[kind] = r // AddCheck 成功：保留（Tampered 由 Results 通道表达，不重复加入）
+	}
+	if len(res) == 0 && len(tamperedKinds) == 0 {
+		return // 与原语义一致：无成功结果、无安全信号则不提交，也不 TouchProbe
+	}
+	if err := e.st.TouchProbe(s.ID); err != nil {
+		// TouchProbe 失败只记录 Source/错误，不否定有效的 Tampered 信号。
+		log.Printf("runner: touch probe %d: %v", s.ID, err)
+	}
+	e.applyWithSafety(s, res, tamperedKinds, tier)
+}
+
+// Run 按 tier 执行一轮探测。P0-1 两阶段：阶段1 并发 fanout 收集所有 Source
+// 的结果（每 Source 一次 collectOne/tryStart），consensus 后阶段2 逐个受保护提交。
 func (e *Engine) Run(tier int) {
+	// DR6-01：入口第一步取租约（在任何 baseline/探测之前），Add-before-Wait。
+	lease, ok := e.acquireLease()
+	if !ok {
+		return // Closing/Closed 拒绝
+	}
+	defer lease.release() // 晚于方法内所有收尾 defer
+
 	e.mu.Lock()
 	if e.inflight {
-		// 已在跑：记下最高 tier 等这轮结束补跑，丢了新源会一直 pending。
 		if tier > e.queued {
 			e.queued = tier
 		}
@@ -116,7 +266,7 @@ func (e *Engine) Run(tier int) {
 		e.queued = 0
 		e.mu.Unlock()
 		if q > 0 {
-			go e.Run(q)
+			go e.Run(q) // 整轮重放是新 Run 调用，会重新取租约
 		}
 	}()
 
@@ -125,8 +275,6 @@ func (e *Engine) Run(tier int) {
 		log.Printf("runner: list sources: %v", err)
 		return
 	}
-	// 死源/封禁源降频到每小时一次：不探就永远不恢复，
-	// 但按 3 分钟一轮去敲挂掉的站只是白烧带宽。
 	if tier < 3 {
 		now := time.Now().Unix()
 		gap := int64(e.opt.RecoveryEvery.Seconds())
@@ -139,7 +287,6 @@ func (e *Engine) Run(tier int) {
 		}
 		srcs = keep
 	}
-	// tier3 要下载真实文件，只对活着的源做，省带宽和对方额度。
 	if tier >= 3 {
 		live := srcs[:0]
 		for _, s := range srcs {
@@ -150,121 +297,120 @@ func (e *Engine) Run(tier int) {
 		srcs = live
 	}
 
-	type job struct {
-		src  store.Source
-		kind string
-	}
-	var jobs []job
+	// 先按 SourceID 聚合：每个 Source 只判断一次是否参与、只 collectOne 一次，
+	// 多协议共享同一 token/gen/attempt（禁止按 (source,kind) 各自 tryStart）。
 	now := time.Now().Unix()
+	selected := make([]store.Source, 0, len(srcs))
 	for _, s := range srcs {
+		eligible := false
 		for _, k := range kindsFor(s, tier) {
-			// 观察池：能力未知的新源，L1 连续通过才放行 L2。
 			if !e.observed(s, k, tier) {
 				continue
 			}
-			// 判死的协议降频重探：误判能爬回来，又不去每轮敲真不支持的源。
 			if capOf(s, k) == store.CapNo && !e.reprobeDue(s, k, now) {
 				continue
 			}
-			jobs = append(jobs, job{s, k})
+			eligible = true
+			break
+		}
+		if eligible {
+			selected = append(selected, s)
 		}
 	}
-	if len(jobs) == 0 {
+	if len(selected) == 0 {
 		return
 	}
 
 	expected := ""
 	if tier >= 2 {
-		expected = e.baseline(context.Background())
+		expected = e.baseline(e.lifecycleCtx) // DR4-01：parent 统一 lifecycleCtx
 	}
 
-	type pair struct {
-		job job
-		res probe.Result
+	// Round 生命周期：baseline 之后、phase1 fanout 之前发布；defer 保证 panic
+	// 路径也关闭。tier1/2 不发布 Round，走原有零值票据路径。
+	var rd *round
+	if tier == 3 {
+		rd = e.roundBegin(selected)
+		if rd != nil {
+			defer e.roundEnd(rd)
+		}
 	}
-	results := make([]pair, len(jobs))
+
+	// 阶段1：并发 fanout 收集。每个成功 collectOne 的 pending 进入 pendings，
+	// Run 层兜底持有其 settler（DR2-05：两阶段间 panic 也收尾）。
+	pendings := make([]pending, len(selected))
+	defer func() {
+		for _, p := range pendings {
+			if p.settler != nil {
+				p.settler.settle(e)
+			}
+		}
+	}()
+	var fanoutWG sync.WaitGroup
 	sem := make(chan struct{}, e.opt.Concurrency)
-	var wg sync.WaitGroup
-	for i := range jobs {
-		wg.Add(1)
-		go func(i int) {
-			defer wg.Done()
+	for i, s := range selected {
+		tk := roundTicket{}
+		if rd != nil {
+			tk = roundTicket{rd: rd, id: rd.id, sourceID: s.ID}
+		}
+		fanoutWG.Add(1)
+		go func(i int, s store.Source, tk roundTicket) {
+			defer fanoutWG.Done()
 			sem <- struct{}{}
 			defer func() { <-sem }()
-			ctx, cancel := context.WithTimeout(context.Background(), e.opt.Timeout)
-			defer cancel()
-			j := jobs[i]
-			var r probe.Result
-			switch j.kind {
-			case "docker":
-				r = probe.Docker(ctx, j.src.BaseURL, tier, expected)
-			case "ghcr":
-				r = probe.Ghcr(ctx, j.src.BaseURL, tier)
-			default:
-				r = probe.GitHub(ctx, j.src.BaseURL, tier, "")
+			if p, started := e.collectOneWithRound(s, tier, tk, expected); started {
+				pendings[i] = p
 			}
-			results[i] = pair{j, r}
-		}(i)
+		}(i, s, tk)
 	}
-	wg.Wait()
+	fanoutWG.Wait()
+	// fanout 完成后、consensus 之前 seal：members 冻结为只读。
+	if rd != nil {
+		e.roundSeal(rd)
+	}
 
-	// 没有官方基准时，用多数派的 digest 当基准。
+	// consensus：全部探测结果收集后计算（§4.2）。tier3 无官方基准时用
+	// docker 票；先经 epochSnapshot 做逐 Source 局部有效性过滤，再算多数。
 	if tier >= 3 && expected == "" {
-		expected = consensus(results, func(p pair) string {
-			if p.job.kind != "docker" {
-				return ""
+		votes := make([]vote, 0)
+		for _, p := range pendings {
+			if p.settler == nil {
+				continue
 			}
-			return p.res.Digest
-		})
+			if v, ok := p.outcome.results["docker"]; ok && v.kind == "docker" && p.sl.epochSnapshot() == p.token.runGen {
+				votes = append(votes, vote{kind: v.kind, res: v.res})
+			}
+		}
+		expected = consensus(votes, func(v vote) string { return v.res.Digest })
+		// 把 DigestOK 写回各 pending 的 docker 结果（P0-3 语义保留）。
 		if expected != "" {
-			for i := range results {
-				if results[i].job.kind == "docker" && results[i].res.OK && results[i].res.Digest != "" {
-					if results[i].res.Digest == expected {
-						results[i].res.DigestOK = 1
+			for i := range pendings {
+				p := &pendings[i]
+				if p.settler == nil {
+					continue
+				}
+				if v, ok := p.outcome.results["docker"]; ok && v.res.OK && v.res.Digest != "" {
+					if v.res.Digest == expected {
+						v.res.DigestOK = 1
 					} else {
-						results[i].res.DigestOK = 0
+						v.res.DigestOK = 0
 					}
+					p.outcome.results["docker"] = v
 				}
 			}
 		}
 	}
 
-	// 按源聚合后一次性写回。
-	perSource := map[int64]map[string]probe.Result{}
-	for _, p := range results {
-		c := store.Check{
-			SourceID:  p.job.src.ID,
-			Kind:      p.job.kind,
-			Tier:      tier,
-			OK:        p.res.OK,
-			LatencyMS: p.res.LatencyMS,
-			SpeedKBps: p.res.SpeedKBps,
-			Digest:    p.res.Digest,
-			DigestOK:  p.res.DigestOK,
-			BlobOK:    p.res.BlobOK,
-			TTFBMS:    p.res.TTFBMS,
-			TLSOK:     p.res.TLSOK,
-			CertDays:  p.res.CertDays,
-			HTTPCode:  p.res.HTTPCode,
-			Error:     p.res.Error,
-			TS:        time.Now().Unix(),
-		}
-		if err := e.st.AddCheck(c); err != nil {
-			log.Printf("runner: add check %d: %v", p.job.src.ID, err)
-			continue
-		}
-		if perSource[p.job.src.ID] == nil {
-			perSource[p.job.src.ID] = map[string]probe.Result{}
-		}
-		perSource[p.job.src.ID][p.job.kind] = p.res
+	// 阶段2：consensus 后逐个受保护提交（收尾由各自 settler 的 Once 承担）。
+	if e.test != nil && e.test.runPhasePanic {
+		panic("test: Run panic between phase1 and phase2") // T28：验证 Run 层 pendings defer 清理全部 pending
 	}
-	for _, s := range srcs {
-		if r, ok := perSource[s.ID]; ok {
-			_ = e.st.TouchProbe(s.ID)
-			e.apply(s, r, tier)
+	for _, p := range pendings {
+		if p.settler != nil {
+			e.commitAndFinish(p)
 		}
 	}
-	log.Printf("runner: tier%d done, %d checks over %d sources", tier, len(results), len(srcs))
+	log.Printf("runner: tier%d done, %d checks over %d sources", tier, 0, len(selected))
 }
 
 // probeDue 判断这轮要不要探这个源：死源/封禁源降频到 RecoveryEvery，
@@ -290,48 +436,32 @@ func (e *Engine) reprobeDue(s store.Source, kind string, now int64) bool {
 
 // RunSource 立刻识别单个源（新增自定义加速时用），两种类型都试一遍。
 func (e *Engine) RunSource(id int64) {
-	s, err := e.st.GetSource(id)
-	if err != nil {
+	// DR6-04：租约必须先于 GetSource，覆盖完整公开方法（含读取阶段）。
+	lease, ok := e.acquireLease()
+	if !ok {
 		return
 	}
-	expected := e.baseline(context.Background())
-	res := map[string]probe.Result{}
-	var mu sync.Mutex
-	var wg sync.WaitGroup
-	for _, k := range allKinds {
-		wg.Add(1)
-		go func(kind string) {
-			defer wg.Done()
-			ctx, cancel := context.WithTimeout(context.Background(), e.opt.Timeout)
-			defer cancel()
-			var r probe.Result
-			switch kind {
-			case "docker":
-				r = probe.Docker(ctx, s.BaseURL, 2, expected)
-			case "ghcr":
-				r = probe.Ghcr(ctx, s.BaseURL, 2)
-			default:
-				r = probe.GitHub(ctx, s.BaseURL, 2, "")
-			}
-			mu.Lock()
-			res[kind] = r
-			mu.Unlock()
-		}(k)
+	defer lease.release() // 晚于方法内所有收尾 defer
+
+	if e.test != nil && e.test.getSourceHook != nil {
+		e.test.getSourceHook() // T33 场景⑧：测试可在 GetSource 前阻塞，期间触发 Close
 	}
-	wg.Wait()
-	for _, k := range allKinds {
-		r := res[k]
-		_ = e.st.AddCheck(store.Check{
-			SourceID: s.ID, Kind: k, Tier: 2, OK: r.OK, LatencyMS: r.LatencyMS,
-			SpeedKBps: r.SpeedKBps, Digest: r.Digest, DigestOK: r.DigestOK,
-			BlobOK: r.BlobOK, TTFBMS: r.TTFBMS,
-			TLSOK: r.TLSOK, CertDays: r.CertDays, HTTPCode: r.HTTPCode,
-			Error: r.Error, TS: time.Now().Unix(),
-		})
+	s, err := e.st.GetSource(id)
+	if err != nil || s == nil {
+		return
 	}
-	_ = e.st.TouchProbe(s.ID)
-	e.apply(*s, res, 2)
-	log.Printf("runner: 识别完成 %s → docker=%v ghcr=%v github=%v", s.BaseURL, res["docker"].OK, res["ghcr"].OK, res["github"].OK)
+	// DR3-03：baseline 前移到 collectOne 之前；parent 统一 lifecycleCtx。
+	// baseline panic 在 tryStart 之前，不占槽位、无需收尾。
+	expected := e.baseline(e.lifecycleCtx)
+	p, started := e.collectOne(*s, 2, 0, expected)
+	if !started {
+		return // 已有在途，不拥有槽位
+	}
+	// DR3-03：取得 pending 后立即注册兜底 defer，覆盖 baseline 之后、
+	// 进入 commitAndFinish 之前的任一 panic；与 commitAndFinish 内 defer 靠 Once 去重。
+	defer p.settler.settle(e)
+	e.commitAndFinish(p)
+	log.Printf("runner: 识别完成 %s", s.BaseURL)
 }
 
 // kindsFor 决定这一轮该测哪些类型：L1 只测已确认支持的，
@@ -416,16 +546,28 @@ func (e *Engine) observeFailures(s store.Source) int {
 	return fail
 }
 
-// apply 写回能力标记和聚合状态，然后让调度器丢掉候选缓存。
+// apply 保留原三参数接口，供既有调用方与测试使用（P0-3：不改既有签名）。
+// 它等价于无独立 Tampered 信号的 applyWithSafety。
 func (e *Engine) apply(s store.Source, res map[string]probe.Result, tier int) {
-	e.applyInner(s, res, tier)
+	e.applyWithSafety(s, res, nil, tier)
+}
+
+// applyWithSafety 是生产专用入口（P0-3）。tamperedKinds 是 AddCheck 失败但
+// Tampered=true 的协议族独立安全信号：它只作为当前事务的封禁依据，不进入
+// 普通 Results，因此不会写入 health、能力或 checks 历史证据。
+// 即使 res 为空但 tamperedKinds 非空，也必须进入 CommitHubProbe，不得早退。
+func (e *Engine) applyWithSafety(s store.Source, res map[string]probe.Result, tamperedKinds []string, tier int) {
+	e.applyInnerWithSafety(s, res, tamperedKinds, tier)
 	// 状态一改，旧候选名单就不该再用（TTL 60s 太长）。
 	e.Changed()
 }
 
 func (e *Engine) applyInner(s store.Source, res map[string]probe.Result, tier int) {
-	// 探测到写回隔几十秒，源可能已被归档或删除：
-	// 以库里的当前状态为准，不用探测开始时的快照。
+	e.applyInnerWithSafety(s, res, nil, tier)
+}
+
+func (e *Engine) applyInnerWithSafety(s store.Source, res map[string]probe.Result, tamperedKinds []string, tier int) {
+	// 探测到写回隔几十秒，源可能已被归档或删除：以库里的当前状态为准。
 	cur, err := e.st.GetSource(s.ID)
 	if err != nil {
 		return
@@ -434,168 +576,58 @@ func (e *Engine) applyInner(s store.Source, res map[string]probe.Result, tier in
 	if cur.Status == "archived" {
 		return
 	}
-	s = *cur
-	docker, github, ghcr := s.DockerCap, s.GithubCap, s.GhcrCap
-	ghcrPrefix := s.GhcrPrefix
-	for k, r := range res {
-		capv := docker
-		if k == "ghcr" {
-			capv = ghcr
-		}
-		if k == "github" {
-			capv = github
-		}
-		switch {
-		case r.Verdict == probe.VerdictYes && tier >= 2:
-			capv = store.CapYes
-			if k == "ghcr" {
-				ghcrPrefix = r.GhcrPrefix
-			}
-		case r.Verdict == probe.VerdictNo && tier >= 2 && capv == store.CapUnknown:
-			// 只有明确说「没有这个协议」（404/410）才认 CapNo。
-			// 超时/DNS/429/5xx 是此刻不通，写成 CapNo 等于永久判死。
-			capv = store.CapNo
-		}
-		switch k {
-		case "docker":
-			docker = capv
-		case "ghcr":
-			ghcr = capv
-		default:
-			github = capv
-		}
-	}
-	if docker != s.DockerCap || github != s.GithubCap || ghcr != s.GhcrCap || ghcrPrefix != s.GhcrPrefix {
-		// 条件更新：写之前那一瞬被归档，也不覆盖。
-		gens := make(map[string]int64, len(s.Hosts))
-		for _, h := range s.Hosts {
-			gens[h.Host] = h.PolicyGen
-		}
-		ok, err := e.st.SetCapsLive(s.ID, docker, github, ghcr, ghcrPrefix, gens)
-		if err != nil {
-			log.Printf("runner: set caps %d: %v", s.ID, err)
-		} else if !ok {
-			return
-		}
-	}
-	s.DockerCap, s.GithubCap, s.GhcrCap = docker, github, ghcr
-	s.GhcrPrefix = ghcrPrefix
 
-	// 协议级健康分开记：docker 挂了不影响 github 的候选资格；
-	// 明确「不支持」不算坏，不记。
-	for k, r := range res {
-		if r.Verdict == probe.VerdictNo {
-			continue
-		}
-		if err := e.st.NoteProbe(s.ID, store.Family(k), r.OK); err != nil {
-			log.Printf("runner: note probe %d/%s: %v", s.ID, k, err)
-		}
-	}
-
-	// 内容被替换（响应头/平台 manifest 与自身声明不符）：直接封禁，等人看。
-	// 只是落后官方 tag 的（digest 与官方实时基准不同、但内容自洽）不封：
-	// 镜像站的 tag 缓存天然滞后，官方每次发版都会造成一批，封掉等于自断源池。
-	for _, r := range res {
-		if r.Tampered {
-			_, _ = e.st.SetStatusLive(s.ID, "blocked", "内容与官方摘要不一致")
-			return
-		}
-	}
-	// 封禁源要连续 2 次校验一致才恢复，否则间歇返回正确内容的
-	// 污染源会在可用/封禁之间来回跳。
-	if s.Status == "blocked" {
-		clean := 0
-		for _, k := range allKinds {
-			if !s.Supports(k) {
-				continue
-			}
-			if n := e.st.ConsecutiveClean(s.ID, k); n > clean {
-				clean = n
-			}
-		}
-		if clean < 2 {
-			_, _ = e.st.SetStatusLive(s.ID, "blocked", "校验恢复中：需连续 2 次一致")
-			return
-		}
-	}
-
-	// 任一已确认类型此刻可用 → usable
-	for _, k := range allKinds {
-		if !s.Supports(k) {
-			continue
-		}
-		if r, ok := res[k]; ok {
-			if r.OK {
-				_, _ = e.st.SetStatusLive(s.ID, "usable", "")
-				return
-			}
-			continue
-		}
-		if c, err := e.st.LastCheck(s.ID, k); err == nil && c != nil && c.OK {
-			_, _ = e.st.SetStatusLive(s.ID, "usable", "")
-			return
-		}
-	}
-
-	if s.DockerCap != store.CapYes && s.GithubCap != store.CapYes && s.GhcrCap != store.CapYes {
-		// 只要还有协议没结论（超时/DNS/429）就标 pending 继续识别：
-		// 判死会降频到每小时一次，而它可能只是刚才网络抖了一下。
-		if s.DockerCap == store.CapUnknown || s.GithubCap == store.CapUnknown || s.GhcrCap == store.CapUnknown {
-			if tier == 1 && s.Status == "pending" {
-				// 观察池：连续失败才降频，别一次抖动就丢掉新源。
-				if e.observeFailures(s) >= observeFail {
-					_, _ = e.st.SetStatusLive(s.ID, "dead", "存活探测连续失败")
-				}
-				return
-			}
-			_, _ = e.st.SetStatusLive(s.ID, "pending", "探测未拿到结论，等待复测")
-			return
-		}
-		_, _ = e.st.SetStatusLive(s.ID, "dead", "没有任何协议探测通过")
+	// F9（C7-2）：Hub 路径的所有持久化写入（能力写回、health、历史证据读取、
+	// 最终 status）由唯一 Store 提交入口 CommitHubProbe 在单一 BEGIN IMMEDIATE
+	// 事务内完成。applyInner 只负责结果转换与快照捕获，不再分别调用
+	// SetCapsLive/NoteProbe/SetStatusLive。
+	//
+	// BaseURLSnapshot 用探测起点捕获的 s.BaseURL：若探测期间 Endpoint 变更，
+	// 与事务内当前值不符则整笔拒绝（C7-1 / P0-1）。
+	// Gens 用重新加载的 cur.Hosts 的 policy_gen 快照（C1），保证与事务内
+	// 权威 policy_gen 一致，避免 EnabledSources 不带 Hosts 导致守卫误跳过。
+	out, err := e.st.CommitHubProbe(store.HubCommit{
+		SourceID:        s.ID,
+		BaseURLSnapshot: s.BaseURL,
+		Results:         toHubResults(res),
+		TamperedKinds:   tamperedKinds,
+		Tier:            tier,
+		Gens:            hubGensFromSource(*cur),
+		Now:             time.Now().Unix(),
+	})
+	if err != nil {
+		log.Printf("runner: commit hub probe %d: %v", s.ID, err)
 		return
 	}
-	// 连续 3 次 tier>=2 失败才判死，避免一次抖动就下架。
-	if tier < 2 {
-		if s.Status == "usable" {
-			_, _ = e.st.SetStatusLive(s.ID, "degraded", "存活探测失败")
-		}
+	if !out.Committed {
+		// 被守卫拒绝（base_url_changed/archived/source_unavailable 等）不是错误：
+		// 旧探测结果不得提交，等下一轮用最新配置重探。
 		return
-	}
-	worst := 1 << 30
-	for _, k := range allKinds {
-		if !s.Supports(k) {
-			continue
-		}
-		if n := e.st.ConsecutiveFailures(s.ID, k); n < worst {
-			worst = n
-		}
-	}
-	if worst >= 3 {
-		_, _ = e.st.SetStatusLive(s.ID, "dead", "连续 3 次探测失败")
-	} else {
-		_, _ = e.st.SetStatusLive(s.ID, "degraded", "探测失败，未达判死阈值")
 	}
 }
 
 func consensus[T any](items []T, digest func(T) string) string {
 	counts := map[string]int{}
-	valid := 0
 	best, bestN := "", 0
 	for _, it := range items {
 		d := digest(it)
 		if d == "" {
 			continue
 		}
-		valid++
 		counts[d]++
 		if counts[d] > bestN {
 			best, bestN = d, counts[d]
 		}
 	}
-	// 严格多数：票数必须超过有效票的一半。2:1 里的 2 票不等于多数
-	// （另一个人可能看到了不同的内容），平票更不算。这种时候宁可不写缓存，
-	// 让下一次请求重新取证，也不要把可能是错的内容钉死。
-	if bestN < 2 || bestN*2 <= valid {
+	// 严格多数（C5/P1-2，冻结语义）：分母按传入的 len(items) 计算，空票（digest
+	// 为 ""）不参与计数也不缩小分母；阈值 = floor(len(items)/2)+1，即
+	// bestN*2 > len(items) 才通过。此规则是 consensus_fixed_test.go 固定的口径。
+	// 调用方层次（独立，不改变本函数规则）：Run 在调用 consensus 前用
+	// epochSnapshot() 逐 Source 预筛，失效 Source 整票不进入 items，因此传入
+	// 集合会被预筛改变；这是调用方的输入准备，不属于 consensus 函数内部语义。
+	// P0-1 只做各 Source 局部有效性判断，不承诺跨 Source 原子快照
+	// （跨 Source consensus 一致性属 P0-2 Round 屏障，§4.4）。
+	if bestN < 2 || bestN*2 <= len(items) {
 		return ""
 	}
 	return best
@@ -603,6 +635,9 @@ func consensus[T any](items []T, digest func(T) string) string {
 
 // baseline 取官方 registry 的 digest 作为权威基准；6 小时缓存，失败回退空。
 func (e *Engine) baseline(ctx context.Context) string {
+	if e.test != nil && e.test.baselinePanic {
+		panic("test: baseline panic before tryStart")
+	}
 	e.mu.Lock()
 	if time.Since(e.officialAt) < 6*time.Hour && e.officialDigest != "" {
 		d := e.officialDigest
@@ -673,13 +708,13 @@ func (e *Engine) Loop(ctx context.Context) {
 // maintain 做生命周期收尾：长期不可用的归档，归档太久的删除。
 // 每小时一次，纯 SQL，代价可忽略。
 func (e *Engine) maintain(now time.Time) {
-	if n, err := e.st.ArchiveStale(now.Add(-e.opt.ArchiveAfter).Unix()); err != nil {
+	if n, err := e.ArchiveStale(now); err != nil {
 		logging.Errorf("runner: 归档失败: %v", err)
 	} else if n > 0 {
 		log.Printf("runner: 归档 %d 个长期不可用的源", n)
 	}
 	if e.opt.CleanupAfter > 0 {
-		if n, err := e.st.CleanupArchived(now.Add(-e.opt.CleanupAfter).Unix()); err != nil {
+		if n, err := e.CleanupArchived(now); err != nil {
 			logging.Errorf("runner: 清理归档源失败: %v", err)
 		} else if n > 0 {
 			log.Printf("runner: 清理 %d 个归档超期的源", n)

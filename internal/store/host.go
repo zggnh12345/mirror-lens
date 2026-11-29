@@ -185,24 +185,83 @@ ON CONFLICT(source_id, family, scope) DO UPDATE SET
 	})
 }
 
-// SetBaseURL 修改源的实际连接地址（SourceEndpoint：scheme://host:port）。
-// 3.5.24 §2.3：协议/Host/端口变化时，旧 Origin 的 HTTP Realm 授权必须失效，
-// 否则 HTTPS→HTTP 切换后旧明文授权仍可能被命中。必须与 policy_gen bump
-// 和 source_realm_policy 清理在同一事务内完成。
+// EndpointChangeResult 描述 F1 ChangeEndpoint 单事务的结果。
+// Changed 表示 BaseURL 实际发生变化；PersistedPending 表示事务内确实把
+// Source 持久化为 pending（用于 COMMIT 后决定是否登记 pending/唤醒）。
+type EndpointChangeResult struct {
+	Changed          bool
+	PersistedPending bool
+}
+
+// ChangeEndpoint 在单一 BEGIN IMMEDIATE 事务内完成地址变更及全部附属状态：
+// base_url + probe_at=0 + status（按 §3 C6-2 状态矩阵分流）一条 SQL 更新、
+// 删除全部 Realm policy、F7 Host 能力重置、审计事件、旧 checks 删除。
+// 任一步失败整笔 ROLLBACK。archived 拒绝；地址未变化不做任何失效操作。
+// 不重置 registry_host_recovery（F6），不修改 Mismatch/hard-excluded 保护状态。
+func (s *Store) ChangeEndpoint(id int64, baseURL string) (EndpointChangeResult, error) {
+	var res EndpointChangeResult
+	ctx := context.Background()
+	conn, err := beginImmediate(ctx, s.db)
+	if err != nil {
+		return res, err
+	}
+	defer conn.Close()
+	defer rollbackConn(ctx, conn)
+
+	// 单一权威读取：事务内一次读取 status 与 base_url，后续不再重复读取。
+	var status, curBase string
+	if e := conn.QueryRowContext(ctx, `SELECT status, base_url FROM sources WHERE id=?`, id).Scan(&status, &curBase); e != nil {
+		if errors.Is(e, sql.ErrNoRows) {
+			return res, ErrSourceNotFound
+		}
+		return res, e
+	}
+	if status == "archived" {
+		return res, ErrArchived
+	}
+	if curBase == baseURL {
+		return res, nil // 地址未实际变化：不做任何失效操作
+	}
+
+	nextStatus := "pending"
+	switch status {
+	case "blocked":
+		nextStatus = "blocked" // 保留封禁，不登记立即重跑
+	default: // pending / usable / dead
+		res.PersistedPending = true
+	}
+
+	// base_url / probe_at / status 由同一条绑定参数 SQL 更新。
+	if _, e := conn.ExecContext(ctx, `UPDATE sources SET base_url=?, probe_at=0, status=? WHERE id=?`, baseURL, nextStatus, id); e != nil {
+		return EndpointChangeResult{}, e
+	}
+	// 旧 Realm 绑定旧 Origin/scheme，删除使旧探测快照失效（缺行按 0 代次，fail-closed）。
+	if _, e := conn.ExecContext(ctx, `DELETE FROM source_realm_policy WHERE source_id=?`, id); e != nil {
+		return EndpointChangeResult{}, e
+	}
+	// F7：非 Mismatch Host 能力重置，清旧路径与其派生字段；不动 enabled/last_verdict/diagnostics/recovery。
+	if _, e := conn.ExecContext(ctx, `UPDATE source_host_caps
+SET effective_status='Unknown', registry_path_mode='', registry_prefix=0
+WHERE source_id=? AND effective_status <> 'Mismatch'`, id); e != nil {
+		return EndpointChangeResult{}, e
+	}
+	if e := recordPolicyChangeConn(ctx, conn, id); e != nil {
+		return EndpointChangeResult{}, e
+	}
+	if _, e := conn.ExecContext(ctx, `DELETE FROM checks WHERE source_id=?`, id); e != nil {
+		return EndpointChangeResult{}, e
+	}
+	if _, e := conn.ExecContext(ctx, `COMMIT`); e != nil {
+		return EndpointChangeResult{}, e
+	}
+	res.Changed = true
+	return res, nil
+}
+
+// SetBaseURL 保留旧签名，委托到 ChangeEndpoint。生产路径应通过 Engine.ChangeEndpoint。
 func (s *Store) SetBaseURL(id int64, baseURL string) error {
-	return s.withSourceLive(id, func(tx *sql.Tx) error {
-		if _, err := tx.Exec(`UPDATE sources SET base_url=? WHERE id=?`, baseURL, id); err != nil {
-			return err
-		}
-		if _, err := tx.Exec(`UPDATE source_realm_policy SET policy_gen=policy_gen+1, updated_at=? WHERE source_id=?`, time.Now().Unix(), id); err != nil {
-			return err
-		}
-		// 旧 Realm 记录绑定旧 Origin/scheme，清空让重新探测按新 Endpoint 重建。
-		if _, err := tx.Exec(`DELETE FROM source_realm_policy WHERE source_id=?`, id); err != nil {
-			return err
-		}
-		return recordPolicyChangeTx(tx, id)
-	})
+	_, err := s.ChangeEndpoint(id, baseURL)
+	return err
 }
 
 // withSourceLive 在事务里确认源存在且未归档，再执行修改。

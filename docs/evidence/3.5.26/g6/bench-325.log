@@ -1,0 +1,62 @@
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/store
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkAddSourceHostG6-8             	     100	    803119 ns/op	    9920 B/op	     249 allocs/op
+BenchmarkAddSourceHostG6-8             	     100	    679891 ns/op	    9914 B/op	     249 allocs/op
+BenchmarkAddSourceHostG6-8             	     100	    731601 ns/op	    9894 B/op	     249 allocs/op
+BenchmarkAddSourceHostG6-8             	     100	    677653 ns/op	    9894 B/op	     249 allocs/op
+BenchmarkAddSourceHostG6-8             	     100	    704565 ns/op	    9884 B/op	     249 allocs/op
+BenchmarkRegistryCandidates300-8       	     100	   2313889 ns/op	  470116 B/op	    4853 allocs/op
+BenchmarkRegistryCandidates300-8       	     100	   1987735 ns/op	  470114 B/op	    4853 allocs/op
+BenchmarkRegistryCandidates300-8       	     100	   2050491 ns/op	  470113 B/op	    4853 allocs/op
+BenchmarkRegistryCandidates300-8       	     100	   1944625 ns/op	  470168 B/op	    4853 allocs/op
+BenchmarkRegistryCandidates300-8       	     100	   1965988 ns/op	  470113 B/op	    4853 allocs/op
+BenchmarkDockerCandidates300-8         	     100	   1680413 ns/op	  467698 B/op	    4551 allocs/op
+BenchmarkDockerCandidates300-8         	     100	   1575066 ns/op	  467697 B/op	    4551 allocs/op
+BenchmarkDockerCandidates300-8         	     100	   1626153 ns/op	  467697 B/op	    4551 allocs/op
+BenchmarkDockerCandidates300-8         	     100	   1814537 ns/op	  467698 B/op	    4551 allocs/op
+BenchmarkDockerCandidates300-8         	     100	   1539157 ns/op	  467697 B/op	    4551 allocs/op
+BenchmarkLegacyPerSourceSamples300-8   	     100	  21046735 ns/op	 1157522 B/op	   28080 allocs/op
+BenchmarkLegacyPerSourceSamples300-8   	     100	  20975692 ns/op	 1157521 B/op	   28080 allocs/op
+BenchmarkLegacyPerSourceSamples300-8   	     100	  21220031 ns/op	 1157521 B/op	   28080 allocs/op
+BenchmarkLegacyPerSourceSamples300-8   	     100	  21142661 ns/op	 1157521 B/op	   28080 allocs/op
+BenchmarkLegacyPerSourceSamples300-8   	     100	  20860919 ns/op	 1157522 B/op	   28080 allocs/op
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/store	19.517s
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkRegistryAnonymousCacheHit-8    	     100	    249226 ns/op	   47370 B/op	     193 allocs/op
+BenchmarkRegistryAnonymousCacheHit-8    	     100	    544458 ns/op	   47315 B/op	     193 allocs/op
+BenchmarkRegistryAnonymousCacheHit-8    	     100	    154654 ns/op	   47315 B/op	     193 allocs/op
+BenchmarkRegistryAnonymousCacheHit-8    	     100	    121433 ns/op	   47313 B/op	     193 allocs/op
+BenchmarkRegistryAnonymousCacheHit-8    	     100	    247901 ns/op	   47314 B/op	     193 allocs/op
+BenchmarkRegistryPrivateBypass-8        	     100	    629567 ns/op	   60534 B/op	     306 allocs/op
+BenchmarkRegistryPrivateBypass-8        	     100	    750129 ns/op	   60602 B/op	     306 allocs/op
+BenchmarkRegistryPrivateBypass-8        	     100	    681037 ns/op	   60230 B/op	     306 allocs/op
+BenchmarkRegistryPrivateBypass-8        	     100	    484013 ns/op	   60670 B/op	     306 allocs/op
+BenchmarkRegistryPrivateBypass-8        	     100	    257716 ns/op	   60713 B/op	     306 allocs/op
+--- FAIL: BenchmarkReplicaTargetsNoSelection
+    replica_bench_test.go:100: 空勾选不应产生候选: 5
+BenchmarkReplicaTargetsFourReplicas-8   	     100	   1292743 ns/op	   50263 B/op	    1103 allocs/op
+BenchmarkReplicaTargetsFourReplicas-8   	     100	   1306018 ns/op	   50285 B/op	    1103 allocs/op
+BenchmarkReplicaTargetsFourReplicas-8   	     100	   1291610 ns/op	   50280 B/op	    1103 allocs/op
+BenchmarkReplicaTargetsFourReplicas-8   	     100	   1302799 ns/op	   50265 B/op	    1103 allocs/op
+BenchmarkReplicaTargetsFourReplicas-8   	     100	   1329331 ns/op	   50257 B/op	    1103 allocs/op
+FAIL
+exit status 1
+FAIL	github.com/zggnh12345/mirror-lens/internal/gateway	2.343s
+FAIL
+go: downloading modernc.org/sqlite v1.61.0
+go: downloading go.uber.org/goleak v1.3.0
+go: downloading golang.org/x/crypto v0.58.0
+go: downloading gopkg.in/yaml.v3 v3.0.1
+go: downloading golang.org/x/sys v0.49.0
+go: downloading modernc.org/libc v1.79.0
+go: downloading github.com/google/uuid v1.6.0
+go: downloading modernc.org/memory v1.12.1
+go: downloading modernc.org/mathutil v1.7.1
+go: downloading github.com/dustin/go-humanize v1.1.0
+go: downloading github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec

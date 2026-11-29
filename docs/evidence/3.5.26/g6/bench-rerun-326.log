@@ -1,0 +1,29 @@
+# ./internal/store/ rc=0
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/store
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkLegacyPerSourceSamples300-8   	     100	  21234875 ns/op	 1157579 B/op	   28080 allocs/op
+BenchmarkLegacyPerSourceSamples300-8   	     100	  21088766 ns/op	 1157522 B/op	   28080 allocs/op
+BenchmarkLegacyPerSourceSamples300-8   	     100	  20951584 ns/op	 1157521 B/op	   28080 allocs/op
+BenchmarkLegacyPerSourceSamples300-8   	     100	  20946648 ns/op	 1157521 B/op	   28080 allocs/op
+BenchmarkLegacyPerSourceSamples300-8   	     100	  21040173 ns/op	 1157521 B/op	   28080 allocs/op
+BenchmarkLegacyPerSourceSamples300-8   	     100	  21172765 ns/op	 1157521 B/op	   28080 allocs/op
+BenchmarkLegacyPerSourceSamples300-8   	     100	  20909015 ns/op	 1157522 B/op	   28080 allocs/op
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/store	17.467s
+
+# ./internal/gateway/ rc=0
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkReplicaTargetsFourReplicas-8   	     100	   1299629 ns/op	   50321 B/op	    1103 allocs/op
+BenchmarkReplicaTargetsFourReplicas-8   	     100	   1295258 ns/op	   50263 B/op	    1103 allocs/op
+BenchmarkReplicaTargetsFourReplicas-8   	     100	   1282857 ns/op	   50262 B/op	    1103 allocs/op
+BenchmarkReplicaTargetsFourReplicas-8   	     100	   1344309 ns/op	   50263 B/op	    1103 allocs/op
+BenchmarkReplicaTargetsFourReplicas-8   	     100	   1303030 ns/op	   50265 B/op	    1103 allocs/op
+BenchmarkReplicaTargetsFourReplicas-8   	     100	   1287042 ns/op	   50265 B/op	    1103 allocs/op
+BenchmarkReplicaTargetsFourReplicas-8   	     100	   1284047 ns/op	   50263 B/op	    1103 allocs/op
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	1.505s

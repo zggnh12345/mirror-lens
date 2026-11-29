@@ -35,6 +35,9 @@ type SourceHost struct {
 	ProbeAt          int64  `json:"probe_at,omitempty"`
 	PolicyGen        int64  `json:"policy_gen,omitempty"`
 	Diagnostics      string `json:"diagnostics,omitempty"`
+	// RecoveryState 来自 registry_host_recovery.state（按 source_id+family='registry'+scope=host 关联）。
+	// 三个读取路径统一填充，避免保护逻辑依赖数据从哪个入口加载。
+	RecoveryState string `json:"recovery_state,omitempty"`
 }
 
 // verdictForCap 把旧三态/四态能力值映射为新状态。
@@ -181,7 +184,7 @@ func (s *Store) attachSourceCaps(list []Source) error {
 		return nil
 	}
 	rows, err := s.db.Query(`SELECT c.source_id,c.host,c.enabled,c.last_verdict,c.effective_status,
-		c.registry_path_mode,c.registry_prefix,c.diagnostics,COALESCE(r.last_probe_at,0),COALESCE(p.policy_gen,0)
+		c.registry_path_mode,c.registry_prefix,c.diagnostics,COALESCE(r.last_probe_at,0),COALESCE(p.policy_gen,0),COALESCE(r.state,'')
 		FROM source_host_caps c
 		LEFT JOIN registry_host_recovery r ON r.source_id=c.source_id AND r.family='registry' AND r.scope=c.host
 		LEFT JOIN source_realm_policy p ON p.source_id=c.source_id AND p.host=c.host
@@ -195,7 +198,7 @@ func (s *Store) attachSourceCaps(list []Source) error {
 		var h SourceHost
 		var enabled, prefix int
 		if err := rows.Scan(&h.SourceID, &h.Host, &enabled, &h.LastVerdict,
-			&h.EffectiveStatus, &h.RegistryPathMode, &prefix, &h.Diagnostics, &h.ProbeAt, &h.PolicyGen); err != nil {
+			&h.EffectiveStatus, &h.RegistryPathMode, &prefix, &h.Diagnostics, &h.ProbeAt, &h.PolicyGen, &h.RecoveryState); err != nil {
 			return err
 		}
 		h.Enabled = enabled != 0
@@ -256,7 +259,7 @@ func (s *Store) attachSourceCaps(list []Source) error {
 // GetSourceHosts 返回一个 Source 的全部 Host 能力行。
 func (s *Store) GetSourceHosts(sourceID int64) ([]SourceHost, error) {
 	rows, err := s.db.Query(`SELECT c.source_id,c.host,c.enabled,c.last_verdict,c.effective_status,
-		c.registry_path_mode,c.registry_prefix,c.diagnostics,COALESCE(r.last_probe_at,0),COALESCE(p.policy_gen,0)
+		c.registry_path_mode,c.registry_prefix,c.diagnostics,COALESCE(r.last_probe_at,0),COALESCE(p.policy_gen,0),COALESCE(r.state,'')
 		FROM source_host_caps c
 		LEFT JOIN registry_host_recovery r ON r.source_id=c.source_id AND r.family='registry' AND r.scope=c.host
 		LEFT JOIN source_realm_policy p ON p.source_id=c.source_id AND p.host=c.host
@@ -270,7 +273,7 @@ func (s *Store) GetSourceHosts(sourceID int64) ([]SourceHost, error) {
 		var x SourceHost
 		var enabled, prefix int
 		if err := rows.Scan(&x.SourceID, &x.Host, &enabled, &x.LastVerdict,
-			&x.EffectiveStatus, &x.RegistryPathMode, &prefix, &x.Diagnostics, &x.ProbeAt, &x.PolicyGen); err != nil {
+			&x.EffectiveStatus, &x.RegistryPathMode, &prefix, &x.Diagnostics, &x.ProbeAt, &x.PolicyGen, &x.RecoveryState); err != nil {
 			return nil, err
 		}
 		x.Enabled = enabled != 0
@@ -289,13 +292,13 @@ func (s *Store) GetSourceHost(sourceID int64, rawHost string) (*SourceHost, erro
 	var x SourceHost
 	var enabled, prefix int
 	err = s.db.QueryRow(`SELECT c.source_id,c.host,c.enabled,c.last_verdict,c.effective_status,
-		c.registry_path_mode,c.registry_prefix,c.diagnostics,COALESCE(r.last_probe_at,0),COALESCE(p.policy_gen,0)
+		c.registry_path_mode,c.registry_prefix,c.diagnostics,COALESCE(r.last_probe_at,0),COALESCE(p.policy_gen,0),COALESCE(r.state,'')
 		FROM source_host_caps c
 		LEFT JOIN registry_host_recovery r ON r.source_id=c.source_id AND r.family='registry' AND r.scope=c.host
 		LEFT JOIN source_realm_policy p ON p.source_id=c.source_id AND p.host=c.host
 		WHERE c.source_id=? AND c.host=?`,
 		sourceID, host).Scan(&x.SourceID, &x.Host, &enabled, &x.LastVerdict,
-		&x.EffectiveStatus, &x.RegistryPathMode, &prefix, &x.Diagnostics, &x.ProbeAt, &x.PolicyGen)
+		&x.EffectiveStatus, &x.RegistryPathMode, &prefix, &x.Diagnostics, &x.ProbeAt, &x.PolicyGen, &x.RecoveryState)
 	if err != nil {
 		return nil, err
 	}

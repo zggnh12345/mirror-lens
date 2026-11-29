@@ -1,0 +1,45 @@
+# 宿主 worktree: /opt/data/cache/scratch/mirror-lens-3.5.26-p0-3
+# 口径: git status --porcelain (默认 untracked 目录折叠)
+ M internal/api/api.go
+ M internal/api/lifecycle_test.go
+ M internal/api/web/index.html
+ M internal/runner/hostprobe.go
+ M internal/runner/runner.go
+ M internal/store/host.go
+ M internal/store/hostcaps.go
+ M internal/store/policy.go
+ M internal/store/store.go
+ M internal/version/version.go
+?? docs/3.5.26-acceptance.md
+?? docs/3.5.26-delivery-summary.md
+?? docs/3.5.26-g5-acceptance.md
+?? docs/3.5.26-independent-review.md
+?? docs/3.5.26-performance-report.md
+?? docs/3.5.26-self-review.md
+?? docs/evidence/3.5.26/g4/
+?? docs/evidence/3.5.26/g5/
+?? docs/evidence/3.5.26/g6/
+?? docs/release-notes-3.5.26.md
+?? internal/api/f5_endpoint_test.go
+?? internal/runner/consensus_fixed_test.go
+?? internal/runner/coord.go
+?? internal/runner/coord_test.go
+?? internal/runner/hubcommit.go
+?? internal/runner/manage.go
+?? internal/runner/p0_1_acceptance_test.go
+?? internal/runner/p0_1_archive_delete_test.go
+?? internal/runner/p0_1_boundary_test.go
+?? internal/runner/p0_1_configchange_test.go
+?? internal/runner/p0_1_coord_transition_test.go
+?? internal/runner/p0_1_dispatch_test.go
+?? internal/runner/p0_1_engine.go
+?? internal/runner/p0_1_pipeline.go
+?? internal/runner/p0_1_round_host_test.go
+?? internal/runner/p0_1_supplemental_test.go
+?? internal/runner/p0_entry_test.go
+?? internal/runner/p0_tampered_test.go
+?? internal/store/hub_disabled_test.go
+?? internal/store/hubcommit.go
+?? internal/store/hubcommit_test.go
+?? internal/store/p0_tampered_test.go
+?? internal/store/r12_tiebreak_test.go
