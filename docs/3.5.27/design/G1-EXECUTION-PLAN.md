@@ -235,13 +235,19 @@ G0 的 21 项结论（成立 15 / 部分成立 6）全部纳入 G1 待决策清�
 
 G0 代码事实：`rebuildSequences`（`cmd/db-migrate/main.go:1470-1509`）先 `DELETE FROM sqlite_sequence`，再按 `SELECT max(id)` 重建；`trusted_mapping_audit`（`canonical.sql:117-125`）为 AUTOINCREMENT + source_id + 无 FK，且 `sourceDeleteSQL` 不删除它。
 
-强制不变量：
+强制不变量（精确等式，经 NC-001 规范统一授权修订）：
 
 ```
-seq_new >= max(seq_old, max(id)_new)
+seq_new = max(seq_old, max(id)_new)
 ```
 
-适用范围：**所有 AUTOINCREMENT 表**，包括空表（空表也不得省略旧序列值）；不得仅按当前 `max(id)` 重建，不得仅修复某一张审计表。
+有效取值定义（禁止 SQL NULL 参与计算，适用于全部 AUTOINCREMENT 表）：
+
+- `max(id)_new`：表非空时取迁移后最大 ID；空表取 `0`。
+- `seq_old`：迁移前存在 `sqlite_sequence` 记录时取其 `seq`；不存在记录（含从未产生过记录的表）时取 `0`。
+- `seq_new`：按上述两个有效数值取最大值，不得把 SQL NULL 直接带入等式。
+
+适用范围：**所有 AUTOINCREMENT 表**，包括空表与从未产生过 `sqlite_sequence` 记录的表；不得仅按当前 `max(id)` 重建，不得仅修复某一张审计表。原下界式 `seq_new >= max(seq_old, max(id)_new)` 已由本条精确等式取代；G0 历史证据保留原始表述、不追溯改写。
 
 G1 必须产出：
 1. 序列保留的完整算法（含空表处理）

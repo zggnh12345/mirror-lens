@@ -11,7 +11,7 @@
 | G1-0 核验开始时的远端 HEAD | `8c917fd4e04a78909124f51d7f94adb4cbb0ef9c` | 本轮核验基线，与授权记录一致 |
 | G1-0 报告首次提交 | `09081f07f336cc3fe4df9b1628d87c984f0095f1` | 父提交 `8c917fd4`，首次形成报告/台账/任务登记 |
 | G1-0 报告当前修订提交 | `a0d0fc556ec7752c234cab3b45de6088b9ae8ec4` | 补齐三项输出并修正 HEAD 口径；本次 provenance 修订在该提交基础上进行，其新提交 SHA 以分支 HEAD 与 git 记录为准 |
-| 计划书 Blob SHA | `158ee57f5397186d702495f5a891bbf3883781ab` | 与授权记录一致（五项修订后） |
+| 计划书 Blob SHA | `158ee57f5397186d702495f5a891bbf3883781ab`（G1-0 时点快照） | G1-0 准备核验当时的绑定值；NC-001 统一后计划书已修订，当前有效版本见本分支 G1-EXECUTION-PLAN.md |
 | 冻结任务书 Blob SHA | `317d566b3aede8eea37b324cdc3bd71c509abb3d` | 未变 |
 | 代码基线 SHA | `7a3985cae60f6a3ff9374d0ddcc32224c007e88a` | 未变 |
 | G0 证据分支 HEAD | `e6279389e281f8a00ac2fefca955cc020aa46d43` | 未变 |
