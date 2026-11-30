@@ -47,9 +47,11 @@
 ### 1.2 D1 / D2 / DEC-003 逐项核对
 | 材料 | 原文口径 | 与任务书关系 | 标注 |
 |---|---|---|---|
-| D1 §3.1 L52 | recovery 放 Registry Host 层，键 `(node_id,host)`，「同一 Node 多 Endpoint 共享」 | 与任务书 §9.7 L1969「Host×Endpoint」**冲突**；与 §5.3 Q6 未决状态不符（写成共享既成事实） | 【待裁决】D1 为 G1-2 PROPOSED 产物，未批准，不作为实现依据 |
-| D2 §3.2 表 #12（L83） | PK→`(node_id,family,scope)`（Host 级恢复按 Node×Host，**PROPOSED**）；旧 source_id→legacy_source_id | 与任务书 §9.7「Host×Endpoint」**冲突**；自身标 PROPOSED | 【待裁决】同上，未批准 |
+| D1 §3.1 L52 / L74 | recovery 放 Registry Host 层、键 `(node_id,host)`「同一 Node 多 Endpoint 共享」；能力 `source_host_caps` 唯一键 `(node_id,host)` | Recovery 与任务书 §9.7 L1969「Host×Endpoint」**冲突**、与 §5.3 Q6 未决状态不符（写成共享既成事实）；能力映射与 §5.3 Q4 L1130（caps 主键待裁定）、L1136（能力优先 Host 级，仅同 Node 两 Endpoint 指向不同版本才允许 Endpoint×Host）**冲突** | 【待裁决】D1 为 G1-2 PROPOSED 产物，未批准，不作为实现依据 |
+| D2 §3.2 表 #12（L83）/ 表 #2（L73） | #12 recovery PK→`(node_id,family,scope)`（按 Node×Host，**PROPOSED**）；#2 caps PK→`(node_id,host)`（**PROPOSED**）；旧 source_id→legacy_source_id | Recovery 与任务书 §9.7「Host×Endpoint」**冲突**；caps 与 §5.3 Q4 L1130、L1136 **冲突**；二者自身均标 PROPOSED | 【待裁决】同上，未批准 |
 | DEC-003 未决第 2 项（登记表 L137） | 「`registry_host_recovery` 的 Node×Host 归属须与实际 Host 身份字段及恢复语义逐项核对」 | 与任务书 §5.3 Q6 一致：均为**未决、须核对**，非批准 | 【待裁决】DEC-003 状态 OPEN（暂缓） |
+| 任务书 §5.3 Q3/Q4（L1129–1130） | `source_realm_policy` 主键 `(node_id,host)` 还是 `(endpoint_id,host)`？`source_host_caps` 主键 `(node_id,host)` 还是 `(endpoint_id,host)`？ | 二者均为**待裁定**；L1137 要求 Realm 与实际认证挑战一致、不得因同 Node 复用 | 【任务书】目标主键未定，不得把 D1/D2 提案写成已确认归属 |
+| DEC-002 已批范围（登记表 L105–106） | 四角色：共识投票身份=Node、并发槽位=Node 主槽+Endpoint 子槽、**可信映射 `(node_id,host)`**、健康=Endpoint 级记录+Node 聚合投影 | **仅信任映射 Node×Host 已批准**；DEC-002 未批准 `source_host_caps`、`source_realm_policy` 的归属，也未批准 Recovery/generation 粒度 | 【任务书】信任 Node×Host 已批准；其余不得借用该结论 |
 | 本矩阵 ad15c99 §3.1 | 把「目标 Endpoint×Host」写进粒度表 | **超前于决策状态**：把候选写成既定改造目标 | 【待裁决】本版已回退为候选目标 |
 
 ### 1.3 三种粒度的代码/迁移/并发影响（供裁决，不预选）
@@ -58,7 +60,7 @@
 | 粒度 | 保护的是什么证据 | 代码影响（冻结事实+推演） | 数据迁移影响 | 并发/失效语义 |
 |---|---|---|---|---|
 | Host 级 | 单个 Registry Host 的可用性，与 Node/Endpoint 无关 | recovery 退化为按 host 唯一；现状 UPSERT 冲突键 `(source_id,family,scope)` 须整体改为 host 键；W01–W20/R01–R16 全部按 host 重写 | 同 Host 多 Node/Endpoint 的行合并，须定义冲突处理与历史身份保留 | 任一 Endpoint 探测结果即代表 Host；无法区分同 Host 下不同 Endpoint 的失败；旧任务隔离按 host 代次 |
-| Node×Host | 某 Node 对某 Host 的恢复关系（D1/D2 提案口径） | UPSERT 冲突键改 `(node_id,family,scope)`；与 source_host_caps/policy 同粒度；与任务书 §5.3 L1139「同粒度」约束相容（若所保护证据按 Node×Host） | `source_id`→`node_id` 映射，DEC-001 A 方案下 old_id=new_node_id；同 Node 多 Endpoint 共享行 | 同 Node 多 Endpoint 共用退避/恢复状态，存在跨 Endpoint 污染风险（Q1 相关）；凭据变更按 Node×Host 重置 |
+| Node×Host | 某 Node 对某 Host 的恢复关系（D1/D2 提案口径，未批准） | UPSERT 冲突键改 `(node_id,family,scope)`；**不预设** caps/policy 必然同粒度——任务书 §5.3 Q3/Q4（L1129–1130）把 Realm/caps 主键列为待裁定，L1136–1137 要求能力优先 Host 级、Realm 与实际认证挑战一致；仅当所保护证据经裁决确定按 Node×Host 时，L1139「同粒度」约束才指向此方案 | `source_id`→`node_id` 映射，DEC-001 A 方案下 old_id=new_node_id；同 Node 多 Endpoint 共享行 | 同 Node 多 Endpoint 共用退避/恢复状态，存在跨 Endpoint 污染风险（Q1 相关）；凭据变更按 Node×Host 重置 |
 | Endpoint×Host | 单个 Endpoint 对某 Host 的恢复关系 | UPSERT 冲突键改 `(endpoint_id,family,scope)`；须新增 endpoint 身份票据与守卫（见裁决 A）；与共享能力表粒度不同，须分离写入条件 | 需为初始 Endpoint 建恢复行；`node_gen`/`endpoint_gen` 冻结代码 0 命中，须先由 DEC-004/005 定义 | 每 Endpoint 独立退避/恢复；凭据变更须定义有效/禁用/退役 Endpoint 的重置集合（裁决 B）；并发线性化须带 Endpoint 身份票据 |
 
 **关键**：粒度裁决前，不得把任何一种写成已批准目标；也不得因 Recovery 选定某粒度就顺带把 Realm/能力/信任改成同一粒度（任务书 §5.3 L1136–1138 明确三者粒度判定不同）。【任务书约束】
@@ -74,7 +76,7 @@
 | W03 | host.go:98 | SetRepoHost | DELETE source_host_caps/realm_policy/health_scope/recovery WHERE source_id=? AND host NOT IN(...) | source_id + host(范围删除，非单条) | 函数内注释称单一 BEGIN IMMEDIATE，任一步失败 ROLLBACK；删除后 Source 置 pending | archived 拒绝；地址未变化不失效；具体 gen 守卫本函数内未见（待核实） | 清理键随裁决0定；须区分 Node×Host 关系变更与 Endpoint 地址变更（裁决C） | 裁决C：repo_host 变更时旧 Endpoint 的 recovery 是退役保留 tombstone 还是删除？与 DEC-009 退役语义、Q3 别名指向的一致性 | 部分核实(调用者未在仓库找到) |
 | W04 | host.go:114 | SetRepoHost | DELETE ... WHERE source_id=? AND host NOT IN(...) AND host<>? (保留指定 host) | source_id + host 范围删除 | 同 W03，同一函数内事务 | 同 W03 | 同 W03 | 裁决C(同上) | 部分核实(同 W03) |
 | W05 | host.go:176 | SetRepoHost | INSERT/UPDATE recovery 等 (新 repo_host 登记) | source_id + family + scope=新 host | 同 W03，同一函数内事务 | gen 取该 Host 当前代次 | 新恢复行初始状态与 gen 来源需与 DEC-004/005 票据一致 | 裁决D：初始 gen 取 host_gen 还是 sentinel——须区分「初始化来源」与「无探测证据」（见 §5.4） | 已核实 |
-| W06 | host.go:561 | ResetHostCaps | UPDATE source_host_caps + UPDATE recovery(retry/next_probe) | source_id + host | 函数内 s.db.Begin()/defer Rollback()/Commit()；持有者=tx | policy_gen=policy_gen+1 充当探测 epoch；RowsAffected 判定 | policy_gen 现为 Node×Host 策略代次；Endpoint 化后重置粒度与 Event 判断需重定义 | 裁决E：Node×Host 共享能力重置是否连带重置各 Endpoint 局部恢复——待裁决的是「共享状态变更如何影响局部恢复/旧任务/重探」，非简单问 Host 启停归谁（见 §5.5） | 已核实 |
+| W06 | host.go:561 | ResetHostCaps | UPDATE source_host_caps + UPDATE recovery(retry/next_probe) | source_id + host | 函数内 s.db.Begin()/defer Rollback()/Commit()；持有者=tx | policy_gen=policy_gen+1 充当探测 epoch；RowsAffected 判定 | policy_gen 作探测 epoch（当前与 Source×Host 的 caps/policy 行绑定）；目标归属待裁决（任务书 §5.3 Q3/Q4 L1129–1130） | 裁决E：Node×Host 共享能力重置是否连带重置各 Endpoint 局部恢复——待裁决的是「共享状态变更如何影响局部恢复/旧任务/重探」，非简单问 Host 启停归谁（见 §5.5） | 已核实 |
 | W07 | hostcaps.go:364 | SetSourceHostEnabled | UPDATE source_host_caps enabled + policy_gen+1 + UPDATE/DELETE health_scope/recovery | source_id + host | beginImmediate(ctx,s.db) + committed 标志；持有者=conn | policy_gen+1 作 epoch；archived/status 检查 | 启停清理须带 endpoint 身份（随裁决0/裁决F） | 裁决F：host 启停作用域——须先定共享状态身份粒度，再定失效边界，与 Q1 15 处污染路径一并处理 | 已核实 |
 | W08 | hostcaps.go:455 | AddSourceHost | INSERT source_host_caps/realm_policy ON CONFLICT DO UPDATE | source_id + host | beginImmediate + committed 标志；持有者=conn | ON CONFLICT(source_id,host)；policy_gen+1（**新建 policy 时初值=1，hostcaps.go:437**） | 新增关系不应复制 recovery 到同 Node 其它 Endpoint | 裁决F(同上)；裁决G：与 W10 ABA 相关，重建时 policy_gen 重置为 1 可能匹配旧任务（见 §5.1） | 已核实 |
 | W09 | hostcaps.go:470 | AddSourceHost | INSERT/DELETE caps/policy + 清 health/recovery | source_id + host；DELETE health/recovery 按 source_id+family+scope | 同 W08 同一函数/事务 | 同 W08 | 同 W07 | 裁决F(同上) | 已核实 |
@@ -87,7 +89,7 @@
 | W16 | store.go:544 | AddSource | INSERT recovery initial + caps/policy 写 | source_id + family + scope=host；gen=COALESCE(registry_host_gen.gen,0) | s.db.Begin()/defer Rollback()/Commit()；持有者=tx | ON CONFLICT(source_id,family,scope) DO UPDATE；RowsAffected | 初始恢复行身份随裁决0定；gen 缺行取 0 的语义须保留 | 裁决D：初始 gen 来源与「无探测证据」区别（见 §5.4） | 已核实 |
 | W17 | store.go:649 | UpdateSource | UPDATE recovery next_probe_at/retry + policy_gen+1 | source_id + family(全 host) | s.db.Begin()/defer Rollback()/tx.Commit()；持有者=tx | enabled/status 检查；next_probe_at>? 条件 | 全量更新会跨 Endpoint；须随裁决0/F 定身份 | 裁决F(同上) | 已核实 |
 | W18 | store.go:656 | UpdateSource | UPDATE recovery SET next_probe_at=? WHERE source_id+family+next_probe_at>? | source_id + family(全 host) | 同 W17 同一函数/事务 | 同 W17 | 同 W17 | 裁决F(同上) | 已核实 |
-| W19 | store.go:736 | upsertHostCapsGuardedConn | UPDATE source_host_caps WHERE source_id+host AND enabled AND effective_status<>Mismatch AND NOT EXISTS(recovery hard-excluded) AND policy_gen=? | source_id + host(共享能力表写) | 上层 CommitHubProbe(hubcommit.go:205 调用)的 BEGIN IMMEDIATE 事务；持有者=conn 传入 | policy_gen 快照比较 + hard-excluded 守卫 + RowsAffected | Node×Host 共享能力写路径，读 recovery 作守卫；须明确哪类 Endpoint 结果有资格更新共享能力 | 裁决I：共享能力聚合规则——入口全集须含 W01+W19+管理入口（见 §5.6） | 已核实(调用链已读) |
+| W19 | store.go:736 | upsertHostCapsGuardedConn | UPDATE source_host_caps WHERE source_id+host AND enabled AND effective_status<>Mismatch AND NOT EXISTS(recovery hard-excluded) AND policy_gen=? | source_id + host(共享能力表写) | 上层 CommitHubProbe(hubcommit.go:205 调用)的 BEGIN IMMEDIATE 事务；持有者=conn 传入 | policy_gen 快照比较 + hard-excluded 守卫 + RowsAffected | 当前按 Source×Host 写共享能力表并读 recovery 作守卫；目标归属待裁决（§5.3 Q4 L1130），须明确哪类 Endpoint 结果有资格更新共享能力 | 裁决I：共享能力聚合规则——入口全集须含 W01+W19+管理入口（见 §5.6） | 已核实(调用链已读) |
 | W20 | store.go:920 | SetStatusWhy | UPDATE sources/policy_gen/caps + DELETE health_scope/health | source_id(节点级状态变更) | s.db.Begin()/defer Rollback()/tx.Commit()；持有者=tx | status 检查；policy_gen+1 | Node 状态变更对局部恢复的影响需定义；不直接写 recovery 但级联清 health | 裁决E(同上) | 已核实 |
 
 ## 3. 16 条生产读取路径（编号与可追溯关系完整保留）
@@ -113,13 +115,16 @@
 
 ## 4. 跨模块一致性核对
 
-### 4.1 四类状态粒度（实测 DDL；目标粒度受裁决0约束）
-| 状态 | 表 | 当前 PK / 粒度 | 目标表述（回退为候选） | 事实来源 |
+### 4.1 五类状态粒度（当前主键=代码事实；目标归属=各自按任务书规则标注，均不预设）
+> 当前物理主键是可核对的代码事实；**目标归属不是当前主键的延续**——须按各自任务书条款单独裁决。DEC-002 仅批准「信任映射 Node×Host」，不得外推到能力/Realm/Recovery/gen。
+
+| 状态 | 表 | 当前 PK / 粒度（代码事实） | 目标归属（按任务书规则标注） | 事实来源 |
 |---|---|---|---|---|
-| 局部恢复状态 | registry_host_recovery | `PRIMARY KEY(source_id,family,scope)` = Source×Host | **候选**：Host / Node×Host / Endpoint×Host（裁决0未定，不得写成已批准 Endpoint×Host） | canonical.sql:289-303；任务书 §5.3 Q6 L1132 |
-| Node×Host 共享能力状态 | source_host_caps | `PRIMARY KEY(source_id,host)`；DEC-002 已批信任/能力=Node×Host | 不因 Recovery 粒度裁决而顺带改变（任务书 §5.3 L1136–1138） | canonical.sql:77；decision-register:95 |
-| Host 级凭据代次 | registry_host_gen | `host TEXT PRIMARY KEY`，gen=gen+1 | 保持 Host 级 | canonical.sql；credwrite.go:147 |
-| Node×Host 策略代次 | source_realm_policy | policy_gen 列，作探测 epoch 守卫 | 不得与 Recovery 粒度机械统一 | W06/W07/W11/W12 源码 |
+| 局部恢复状态 | registry_host_recovery | `PRIMARY KEY(source_id,family,scope)` = Source×Host | **待裁决**：Host / Node×Host / Endpoint×Host（§5.3 Q6 L1132；L1139 冻结「与所保护证据同粒度」原则但未定具体粒度；§9.7 L1969 待裁定） | canonical.sql:289-303；任务书 §5.3/§9.7 |
+| 能力状态 | source_host_caps | `PRIMARY KEY(source_id,host)` = Source×Host | **待裁决**：任务书 §5.3 Q4 L1130 列 `(node_id,host)` / `(endpoint_id,host)` 二选一；L1136 能力优先 Host 级，仅同 Node 两 Endpoint 指向不同版本才允许 Endpoint×Host。D1 L74 / D2 表#2 的 `(node_id,host)` 是 PROPOSED，未批准 | canonical.sql:77；任务书 §5.3 L1130/L1136；D1 L74；D2 表#2 L73 |
+| Realm 策略状态 | source_realm_policy | policy_gen 列，作探测 epoch 守卫 | **待裁决**：任务书 §5.3 Q3 L1129 列 `(node_id,host)` / `(endpoint_id,host)` 二选一；L1137 要求与实际认证挑战一致、不得因同 Node 复用。DEC-002 未批准其归属 | 任务书 §5.3 L1129/L1137；W06/W07/W11/W12 源码 |
+| 信任映射 | trusted_source_mappings | `(registry_host, source_id)` = Node×Host | **已批准 Node×Host**（DEC-002 L105–106）；任务书 §5.3 L1138 保持 Node×Host、Endpoint 不自动继承——这是四类中唯一已批准归属 | 任务书 §5.3 L1138；decision-register:105-106 |
+| Host 级凭据代次 | registry_host_gen | `host TEXT PRIMARY KEY`，gen=gen+1（Host 级，代码事实） | **待裁决**：任务书 §5.3 Q6 L1132 将 recovery 与 gen **一起**列为待裁决对象；L1139「generation 必须与所保护证据同粒度」。当前主键是 Host，不等于目标须保持 Host 级 | canonical.sql；credwrite.go:147；任务书 §5.3 L1132/L1139 |
 
 ### 4.2 Q1 两表与 Recovery 的身份关联
 - source_health `PK(source_id,family)`、source_health_scope `PK(source_id,family,scope,gen)`（canonical.sql:258/278）。
@@ -182,8 +187,8 @@
 【待裁决】用 sentinel 代替 host_gen 会改变字段语义；初始化来源与「无证据」是两个不同概念，不得合并成一个选择。具体取值依赖裁决0与 DEC-004/005。
 
 ### 5.5 E/F 项：共享状态与局部恢复的失效边界（补齐）
-【代码事实】Node×Host 共享能力/策略不能被当成每个 Endpoint 各自独立的权威状态。
-【待裁决】真正待裁决的是共享状态变更如何影响 Endpoint 局部恢复、旧任务和重探，不是简单问 Host 启停属于 Node 还是 Endpoint；须结合 Q1 15 处污染路径与裁决0。Node 聚合规则服从 DEC-010 OPEN（§4.4）。
+【代码事实】当前 caps/policy 表按 Source×Host 存储，`policy_gen` 作探测 epoch；它们不能被当成每个 Endpoint 各自独立的权威状态。
+【任务书】归属本身是待裁决对象：能力主键 §5.3 Q4 L1130（优先 Host 级、L1136）、Realm 主键 Q3 L1129（与实际认证挑战一致、L1137），均不得借用 DEC-002 的信任 Node×Host 批准结论。【待裁决】真正待裁决的是共享状态变更如何影响 Endpoint 局部恢复、旧任务和重探，不是简单问 Host 启停属于 Node 还是 Endpoint；须结合 Q1 15 处污染路径与裁决0。Node 聚合规则服从 DEC-010 OPEN（§4.4）。
 
 ### 5.6 I 项：共享能力状态写入入口全集（事实修正）
 【代码事实】共享能力写入入口不止 W19：
@@ -221,7 +226,7 @@
 | 裁决B | 凭据变更后重置哪些 Endpoint 的 recovery（明确集合） | W02 | 0 |
 | 裁决C | repo_host 变更时旧 Endpoint recovery 退役保留 vs 删除 | W03,W04,R02 | 0；DEC-009；Q3 |
 | 裁决D | 新恢复行初始 gen 来源；与「无探测证据」区别 | W05,W16 | 0；DEC-004/005 |
-| 裁决E | Node×Host 共享能力变更如何影响 Endpoint 局部恢复/旧任务/重探 | W06,W11,W12,W20 | 0；Q1 |
+| 裁决E | 共享状态变更如何影响 Endpoint 局部恢复/旧任务/重探（能力/Realm 归属本身待裁决） | W06,W11,W12,W20 | 0；Q1 |
 | 裁决F | host 启停/策略作用域与失效边界（先定共享状态身份粒度） | W07,W08,W09,W17,W18 | 0；Q1 |
 | 裁决G | 删除重建 ABA：跨删除存活的关系代次 + 迟到提交/重试隔离 | W10（+W08 重建） | 0；A |
 | 裁决H | 退避/到期/读回 gen 守卫；Retry 缺 policy_gen 校验 | W13,W14,W15,R11,R13,R14,R15 | 0；A；G |
@@ -244,6 +249,7 @@
 | 10 | §4.2 补跨模块约束（health_scope 与 Recovery 同事务但身份键不机械统一） | 项目所有者复核 |
 | 11 | §4.4 补 DEC-010 对 Node 聚合规则的约束 | DEC-010 OPEN |
 | 12 | §7 裁决依赖顺序与清单扩为 0+A–K | 项目所有者复核 |
+| 13 | 消除身份粒度预设错误：§1.2 补 D1/D2 对 caps/Realm 的 Node×Host 提案及与 Q3/Q4、L1136–1137 的关系，并明确 DEC-002 仅批准信任 Node×Host；§1.3 Node×Host 候选不再以 caps/policy 必然同粒度为依据；§4.1 分开当前主键与目标归属，能力/Realm/Recovery/gen 各自标待裁决、信任标已批准；§5.5 与 W06/W19/裁决 E 改中性表述 | 项目所有者复核：DEC-002 未批能力/Realm 归属；任务书 §5.3 Q3/Q4 L1129–1130 待裁定、L1136–1137、Q6 L1132 |
 
 ## 9. 边界声明
 - 本矩阵是事实与待裁决点的摊开，**不构成 Q2 设计闭合**，不改变 G1-5 BLOCKED，不计入 G1 阻断项减少。
