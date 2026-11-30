@@ -13,7 +13,8 @@ G0 对三线审查提出的 21 项问题（P0×3、P1×7、P2×11）逐项完成
 
 - 命令：`go test ./internal/store/... ./internal/runner/... ./internal/api/... ./internal/probe/... ./internal/cache/... ./internal/gateway/...`（golang:1.27-alpine，go1.27.4 ≥ go.mod 1.27.3）
 - 结果：`TEST_RC=0`，7 个包全部 ok：store 13.964s、store/schema 0.553s、runner 8.010s、api 15.812s、probe 0.736s、cache 0.022s、gateway 112.706s
-- B 线额外用 `-overlay` 虚拟注入 4 个取证探针（不落 worktree 磁盘），主控用正确宿主路径重跑：`RC=0`，4 探针全 PASS，输出直接证明 B-01（预筛把 4 票缩成 2 票使 consensus 通过）、B-02（register#2 覆盖 first→second）、B-03（双提交均 accepted/committed，fn calls=2）
+- B 线额外用 `-overlay` 虚拟注入 4 个取证探针（不落 worktree 磁盘），主控用正确宿主路径重跑：`RC=0`，4 探针全 PASS。其中 B-02（register#2 覆盖 first→second）、B-03（双提交均 accepted/committed，fn calls=2）为**直接调用生产函数的直接验证**；B-01 的 `TestG0ForensicPrescreenShrinksDenominator` 是**生产函数组合探针**（直接调 `epochSnapshot` + 手工模拟调用方代次比较 + 手工构造票 + 调 `consensus`），**未执行完整 `Engine.Run()` 端到端链路**，其证据强度为「函数组合探针 + `runner.go:375-385` 静态调用点」，不得描述为端到端动态验证（详见 b.md B-01）。
+- **未执行（不得扩大解释）**：`cmd/db-migrate` 的 Go 测试、`go test ./...` 全仓、`go vet ./...`、`-race` 全量、迁移进程被强制终止后的恢复测试、WAL 环境完整迁移演练，本轮均未执行。报告只能称「指定核心包测试通过」，不能延伸为「全仓测试与迁移实现全部验证通过」。
 - 重要边界：**测试全绿不等于缺陷不存在**。G0 发现的多是尚未实现的设计，现有测试本就不覆盖；不得用"测试未失败"反推"无缺陷"。
 
 ## 3. 逐 P0 深挖结论
@@ -32,14 +33,14 @@ G0 对三线审查提出的 21 项问题（P0×3、P1×7、P2×11）逐项完成
 见 `g0/VERIFY-MATRIX.md`（21 项逐项锚点、结论、分类、证据）与四份分线取证报告（`g0/a-p0.md`、`g0/a-rest.md`、`g0/b.md`、`g0/c.md`）。
 
 - B 线：成立 6（B-02/03/04/05/06/09）、部分成立 3（B-01/07/08）；其中 B-01/02/03 已由主控重跑 overlay 探针独立验证。
-- C 线：成立 3（C-F01/03/04）、部分成立 1（C-F02）；另 6 条正向核验（三种身份分离、缓存身份隔离、跨 Endpoint 污染防护、Realm/认证/凭据隔离、DNS rebinding 边界）确认 CODE_PROVEN 无缺口。
+- C 线：成立 3（C-F01/03/04）、部分成立 1（C-F02）；补充 7 项（S-01~S-07）中 **5 条正向核验**（S-01 三种身份分离、S-02 缓存身份隔离、S-03 跨 Endpoint 污染防护、S-04 Realm/认证/凭据隔离、S-05 DNS rebinding/TLS 边界）确认 CODE_PROVEN 无缺口；S-06（X-ML-Source 语义）部分成立属 G1 待冻结观测项；S-07（路径规范化）未展开，证据不足、非本任务 C 线范围。
 
 ## 5. 补充风险（三线未覆盖）
 
 - A-p0：8 条关联 P0 的风险
-- A-rest：12 条迁移相关风险（R-01 foreign_keys 事务内 no-op 且无 VerifyTx、R-02 提交前校验分散、R-03 无进程级崩溃恢复证据、R-05 非独占窗口、R-06 allowedSourceExtra 对未知列静默放行等优先；R-07 经核实无缺口）
+- A-rest：12 条迁移相关风险（**R-09 已提升为高优先级迁移身份不变量**：max(id) 重建序列破坏 AUTOINCREMENT 不复用语义、trusted_mapping_audit 有 ID 重用身份混淆风险、须 G1 冻结 `seq_new>=max(seq_old,max(id)_new)` 并补回归测试；其余 R-01 foreign_keys 事务内 no-op 且无 VerifyTx、R-02 提交前校验分散、R-03 无进程级崩溃恢复证据、R-05 非独占窗口、R-06 allowedSourceExtra 对未知列静默放行等优先；R-07 经核实无缺口）
 - B：6 条并发/代次/Slot/Round/健康关联风险
-- C：7 条（6 条正向核验无缺口 + 1 条 X-ML-Source 观测）
+- C：7 条（5 条正向核验无缺口 S-01~S-05 + S-06 X-ML-Source 部分成立 + S-07 路径规范化未展开/证据不足）
 
 ## 6. 缺陷分类原则
 

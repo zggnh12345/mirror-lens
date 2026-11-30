@@ -37,7 +37,7 @@
 - R-03：进程级崩溃恢复与故障注入证据（真实 kill 迁移进程后重开）
 - R-05：停服务/独占窗口前提（WAL 下 BEGIN IMMEDIATE 不挡读连接）
 - R-06：allowedSourceExtra 对未知新增列静默放行与冻结输入指纹的不对称
-- R-09：sqlite_sequence 用 max(id) 与源序列值等价性
+- R-09【提升｜迁移身份不变量，G1 必决】：`rebuildSequences` 用 `max(id)` 重建 sqlite_sequence，丢弃历史最大 ID，破坏 AUTOINCREMENT 不复用语义；`trusted_mapping_audit`（AUTOINCREMENT + source_id + 无 FK + 审计保留）存在 ID 重用导致的身份混淆风险；无回归断言。G1 须冻结 `seq_new >= max(seq_old, max(id)_new)`（空表亦不得省略旧序列值），并增加「删除最大 ID→迁移→新增不复用」及审计表无 ID 重用的测试
 - R-11：14 张 source_id 表迁移顺序
 
 ## D. 证据不足项

@@ -39,6 +39,7 @@ Overlay 探针文件：`/opt/data/cache/scratch/3.5.27-review/g0/g0_probe_test.g
   caller prescreen votes=[A,A] consensus="A" ; frozen 4-candidate denominator would reject
   ```
 - **触发条件/影响范围**：4 候选中 2 个在探测期间被管理操作失效 → `epochSnapshot` 不等 → 2 票整票不进 `votes` → `consensus([A,A])` 以 2 为分母、`2*2>2` 成立，钉死一个只有 2 票的 digest；若按冻结 `rd.candidates` 分母 4 则应拒绝（`2*2=4<=4`）。M2/M3 若把同 Node 多 Endpoint 结果分别 append 进 `votes`，分母/分子进一步漂移，直接破坏「一 Node 一票」。
+- **证据强度限定**：`TestG0ForensicPrescreenShrinksDenominator` 是**生产函数组合探针**——直接调用 `epochSnapshot()`、手工模拟调用方的代次比较、手工构造两张有效票、再调用 `consensus()`；它**没有执行完整 `Engine.Run()` 的端到端调用链**。B-01 的证据强度为「生产函数组合探针 + `runner.go:375-385` 真实调用点静态核验」，不得描述为完整生产调用链的端到端动态验证。代码事实由静态调用点与函数本体证据独立支撑，不依赖该探针的端到端性。（B-02/B-03 的 overlay 探针则直接调用生产函数验证覆盖/双提交，属直接验证，不受本限定影响。）
 - **不确定性/边界**：`epochSnapshot` 预筛是 3.5.26 已验收的「逐 Source 局部有效性」语义（runner.go:626-630 注释自述，不承诺跨 Source 原子快照）；任务书 §6.6 第 5 条要求「分子与分母必须基于同一份冻结参与集合」是 **G1 冻结项**。因此本条是相对 §6.6 的设计缺口，不是 3.5.26 既有生产 bug。
 - **结论**：**部分成立** — 代码事实全部成立（`len(items)`、调用方预筛缩小、`rd.candidates` 死数据均证实）；「破坏冻结参与集合」是相对任务书冻结要求的推论。
 - **分类**：**设计缺口**（含测试缺口成分：固定分母单测无法拦截调用方缩小）。

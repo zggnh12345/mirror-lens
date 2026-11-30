@@ -182,10 +182,14 @@ runMigrate(main.go:151)
 - 事实：`canonical hash` 唯一定义为 `schema.CanonicalSchemaHash`（`schema.go:25`，`bfc7f2f9…4ae`）；`cmd/db-migrate` 另有 `legacy357SchemaHash`（`main.go:400`，`7b984881…e8f51e`），用于 3.5.6→3.5.7 metadata-only 升级的冻结 3.5.7 结构。两者服务于不同 schema 版本，不是重复定义。3.5.27 若新增 schema 必须重算并冻结新 hash，不得把 3.5.7 或 3.5.17 的 hash 套到新结构上。
 - 结论：当前无缺口；R2.3-14/17 已冻结该区分（任务书行 3177–3181）。
 
-### R-09 [中] `sqlite_sequence` 重建使用 `max(id)`，可能与源序列值不等价
-- 来源：`cmd/db-migrate/main.go:1470–1513`（`rebuildSequences`）；测试 `TestMigrate355Fidelity`（`main_test.go:340`）是否断言 `sqlite_sequence` 需另行核对。
-- 事实：目标按 `SELECT max(id)` 重建序列（:1500–1509），注释明确“不复制旧库 sqlite_sequence 的滞后值”（:1471–1472）。这是有意设计：复制后最大 ID 即真实上界。但若源序列因删除记录而大于 `max(id)`，目标会从较小值继续分配，可能与源侧已发出的 ID 冲突（仅限同一库内、删除过的记录不会回来）。
-- 结论：基线设计选择，未构成可复现故障；升级兼容性审查时应显式确认“以 max(id) 重置序列”是冻结语义。分类：注意事项。
+### R-09 [高｜迁移身份不变量风险] `sqlite_sequence` 重建使用 `max(id)`，破坏 AUTOINCREMENT 历史 ID 不复用语义
+- 来源：`cmd/db-migrate/main.go:1470–1513`（`rebuildSequences`）。
+- 代码事实（G0 主控独立核对冻结基线）：`rebuildSequences` 先 `DELETE FROM sqlite_sequence`（:1496），再对每张表 `SELECT max(id)`（:1501）并 `INSERT INTO sqlite_sequence(name,seq) VALUES(n, max.Int64)`（:1508）；注释明确“不复制旧库 sqlite_sequence 的滞后值”（:1471–1472）。
+- AUTOINCREMENT 语义：SQLite 的 `sqlite_sequence.seq` 记录该表**历史上曾分配的最大 ROWID**，用于防止已删除记录的 ROWID 被重新使用；它不是“当前最大 id”。若迁移前曾分配 ID 100、后删除该行、当前 `max(id)=99`，则旧 `seq=100`；重建后 `seq=99`，后续分配可能重用 ID 100。
+- 身份混淆放大面：`trusted_mapping_audit`（`canonical.sql:117–125`）为 `id INTEGER PRIMARY KEY AUTOINCREMENT`，含 `source_id`，无外键，是追加式审计表；`sourceDeleteSQL`（`store.go:1245–1253`）**不删除**该表以保留审计历史。若 Source ID 被重新分配，历史审计记录中的 `source_id` 可能指向新 Source，造成身份混淆。
+- 测试覆盖缺口：`TestMigrate355Fidelity`（`cmd/db-migrate/main_test.go:340–443`）函数体内**无任何** `sqlite_sequence`/`AUTOINCREMENT`/`seq` 断言；全仓迁移测试目录 grep `sqlite_sequence` 仅命中 `main.go` 实现行，无断言。该行为目前无回归测试保护。
+- 结论：**成立（迁移身份不变量风险，P1 级）**。原“注意事项/未构成可复现故障”定性偏轻，予以提升。分类：迁移风险 + 测试缺口。
+- G1 必须冻结的不变量：`seq_new >= max(seq_old, max(id)_new)`；空表也不得省略旧序列值；须增加“删除最大 ID → 执行迁移 → 新增记录不复用该 ID”的回归测试；对 `trusted_mapping_audit` 等保留历史引用的表验证迁移后无 ID 重用。**此项必须进入 G1 设计决策，不得留到 G2 写迁移代码时临时处理。**
 
 ### R-10 [中] `checkIntegrity` 在 `foreign_keys=ON` 之后但连接级 pragma 不持久化
 - 事实：`main.go:299` 打开外键、`:302` 校验；但 `publishNoClobber` 只是文件链接，目标文件没有持久化 `foreign_keys` 设置（CASE 8：新连接读回 0）。应用侧 `Store.Open` 显式带 `_pragma=foreign_keys(1)`（`store.go:196–198`），因此生产运行时正确；迁移工具 `runVerify` 以 `mode=ro&query_only` 打开（`main.go:704`）只做结构 Verify，不检查外键。
