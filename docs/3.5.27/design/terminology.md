@@ -9,7 +9,7 @@
 
 ## 2. Endpoint（端点）
 
-目标模型中承载网络地址（如 IPv4/IPv6）与独立健康状态的单位。G0 现状事实：`internal/endpoint.Endpoint` 为值对象、无 DB ID（A-F08）；多 Endpoint 的持久化建模属 OPEN（DEC-001/DEC-007），本表不冻结。
+目标模型中承载网络地址（如 IPv4/IPv6）的单位。健康状态是否作为 Endpoint 的独立属性、如何存储以及与 Node 聚合状态的关系均属 OPEN（DEC-010），本表不预设。G0 现状事实：`internal/endpoint.Endpoint` 为值对象、无 DB ID（A-F08）；多 Endpoint 的持久化建模属 OPEN（DEC-001/DEC-007），本表不冻结。
 
 ## 3. Registry Identity（Registry 身份）
 
@@ -37,7 +37,7 @@ Round 中每个参与单位给出的结果值。G0 现状：`consensus` 以 `len
 
 ## 9. Endpoint 健康状态
 
-目标模型中单个 Endpoint 层面的独立健康状态。G0 现状：健康状态挂在 source 维度，无独立 Endpoint 层（B-05）。Endpoint 健康状态的取值、转换与归属属 OPEN（DEC-010），本表不冻结。
+目标模型中与单个 Endpoint 关联的健康状态概念。本表不预设健康状态是否独立持久化、存储方式或其与 Node 聚合状态的关系——状态归属、存储方式和聚合关系均属 OPEN（DEC-010），由该决策裁定。G0 现状：健康状态挂在 source 维度，无独立 Endpoint 层（B-05）。本表不冻结。
 
 ## 边界声明
 
