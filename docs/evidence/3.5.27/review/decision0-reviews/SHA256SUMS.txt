@@ -13,3 +13,20 @@ fca4ed3606fdb6cfb0c39fea53925b493af1eb29d70adf350976bfc7b80f48a3  inputs/G-DESIG
 ed7dab559f7e310d0fa43fd1f069abe3d3c585d31f57b89e65b11188dfbb596d  DEC004-DESIGN-SUMMARY.md
 ab15704319e7a5ebb4c174ddfabfe7a0816db36c0a57d682b31d7bcec5c43dbe  DEC004-DESIGN-RECORD.md
 f89d9d10bf459ff22c79024c1b142a99d2f518c791539ddd2242e66913a76d7a  DEC004-RECHECK.md
+
+# ============================================================
+# DEC-005 归档 SHA-256 记录（本次新增）
+# 说明：DEC-005 的 inputs 快照以 inputs-dec5/ 前缀标记，对应 dec5-archive/inputs/（与上方 DEC-004 的 inputs/ 是不同快照）
+# 原始报告：归档快照哈希（只读证据，不再改动）
+# SUMMARY/RECORD/RECHECK：当前哈希（含裁决附录 A 与 RECHECK 处置补记）
+
+fe60b94154260d79b19f73e722f74045d4b06ebedc09b43a3a315a45f0676196  DEC005-DESIGN-A.md
+cad2249a36e4825daf72ad645781646da97f4897decaa9a69105a24fdd16fb5f  DEC005-DESIGN-B.md
+4b41105ee709f4b49c0c38d90978882e567d4d464c6da00cbcff013b6dea924a  DEC005-DESIGN-C.md
+eb2717335ae11adf2a02f65b81ed21b34dbff3023956498dd92d4b21e1cd3e9b  inputs-dec5/TASKBOOK.md
+ab15704319e7a5ebb4c174ddfabfe7a0816db36c0a57d682b31d7bcec5c43dbe  inputs-dec5/DEC004-DESIGN-RECORD.md
+ee23c4100be03d69c1374adad45c98d645eeffcbdade71a5ccf5ae6cb4c389ce  inputs-dec5/G-DESIGN-RECORD.md
+# --- 当前哈希（含裁决附录 A）---
+bd437e02194546278f2d0c56d8cd935ceaa506db6b86ca96b015bd742d19514c  DEC005-DESIGN-SUMMARY.md
+7487e26f85efa14f9d2012b18b2527008e85d2c268a65cefd38918b24889f963  DEC005-DESIGN-RECORD.md
+19084e0fbdd1084c644af7f4bcf6301a02c7a691076f3bd07d95bdaf7294e944  DEC005-RECHECK.md
