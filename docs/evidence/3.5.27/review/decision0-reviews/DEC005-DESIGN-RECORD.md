@@ -181,3 +181,67 @@ A11-3 精确定义（四项条件分别表达不同语义，不得笼统写成"�
 - 本附录为设计语义裁决记录，不授权生产代码/测试/Schema/DB/迁移实现。
 - DEC-003 仍 OPEN（本裁决只给逻辑接口约束，未裁定物理载体与 14 张关联表迁移）；DEC-008 状态不变；G1-5 仍 BLOCKED、G1 未 PASS、G2 未授权；main/release/部署授权不变。
 - 记录动作：仅追加本附录并更新 SHA256SUMS 当前哈希；A/B/C/SUMMARY/RECHECK 原文未重写；未改 decision-register 或任何治理状态文件；未提交推送。
+
+---
+
+# 附录 B：Owner 覆盖范围补充裁决（追加式，2026-11-30）
+
+> 本附录为独立补充节，不改写附录 A、不重跑五项分歧审查。冻结基线复核：main 7a3985ca、文档提交 d69fecd（父 a5f2011）、任务书 blob 317d566b、coord.go blob 6c69eae4、p0_1_pipeline.go blob e5c1c885，均与冻结代码一致，本次文档提交未带入新生产代码。A11 五项对应关系复核通过、第三项四条件无混用。用户本轮仅审阅远端代码与任务书，未改文件、未提交。
+
+**补充起因**：冻结代码存在两条独立后台 Runner 启动路径，且 Engine 有独立于 Run() 的维护入口，原附录 A 的 Owner 覆盖描述未把这些后台执行器明确纳入统一 Owner 管理。这不改变十项裁决，仅补齐 Owner 边界。
+
+## B1. 已核实的代码事实（冻结基线）
+1. 双启动路径：`main.go:555` 启动 `eng.Loop(ctx)`；`main.go:558-576` 独立启动 `NewHostProbeRunner(...).Run(ctx)`。后者不是 Engine 子任务，有独立 HostProbeRunner 与进程内执行状态，不经过 Engine.acquireLease()。
+2. HostProbeRunner 写路径：周期启动与扫描 `hostprobe.go:155-223`；Recovery 过期物化 `MaterializeExpired`（:190-203/:198）；仓库配置对账 `ResetHostCaps`（:261-294/:284）；Host 探测 `CommitHostProbe`（:440-533/:511）；Retry 写回 `ScheduleHostProbeRetryClassified`（:558-567/:562）。
+3. 写事务与守卫缺口：`CommitHostProbe` 在 hubcommit.go 经 BEGIN IMMEDIATE 执行；`ScheduleHostProbeRetryClassified` 在 probe_retry.go:82 起经 BEGIN IMMEDIATE 执行；两者当前都没有持久化 Runner epoch/Owner 身份校验。
+4. Engine 维护入口：`runner.go:666-672` Loop 启动阶段先 `e.maintain()` 再 `e.Run()`；`:697-706` 每小时维护/数据库清理；`maintain()` 执行 `ArchiveStale()` 与 `CleanupArchived()`（:714-726）。这些入口不经过 Run() 内的 acquireLease()。任务书 §6.7 明确要求审计 ArchiveStale/CleanupArchived 与 Runner 的锁序及失效关系。
+5. 两个不同 lease：`p0_1_engine.go:13-36` 的 lease 是 `activeRuns.Add/Done`，用于 Engine.Close() 生命周期收敛（:48-50 Wait），不是数据库级 Runner Owner，不可作跨进程 fencing。
+6. Gateway Owner 边界：`internal/scheduler/lease.go`、`internal/unified/claim.go` 的 owner 属 Gateway 调度层，不能代替 Runner Owner，也不因 DEC-005 混用。
+
+**风险**：即使 Engine.Run() 未来受持久化 Owner 控制，若 Standby 仍启动 HostProbeRunner.Run()，它可与活动 Owner 重复执行 Host 探测、修改 Host 能力与 Recovery 状态、执行旧任务 Retry 写回、在接管后让迟到任务继续写入。这与 A1"备用进程取得所有权前不得启动探测、派发任务或提交 Runner 结果"不相容。
+
+## B2. Owner 覆盖范围（冻结）
+一个数据库只有一个逻辑 Runner Owner，其范围必须覆盖：
+- Engine.Loop、Engine.Run、RunSource 等探测任务；
+- HostProbeRunner.Run、Once、runOne；
+- Host Probe 的 Commit 与 Retry；
+- Runner 调度的 ArchiveStale / CleanupArchived 维护任务。
+不得只给 Engine 加持久化 Owner 而让 HostProbeRunner 成为另一个未受控后台执行器。
+
+## B3. Owner 取得与后台启动顺序
+- 必须先取得持久化 Owner，再启动上述后台 Runner；Standby 不得启动这些工作循环。
+- Owner 丢失或续租结果不确定时，统一停止派发、取消在途任务。
+- 取消不是写入准入机制；实际写入仍必须通过数据库 Owner 守卫（A3 的 A4 八步顺序与第 7 步 fencing 不变）。
+
+## B4. HostProbe 写入单独 fencing（冻结）
+- `CommitHostProbe`、`ScheduleHostProbeRetryClassified`：必须在各自 BEGIN IMMEDIATE 事务中校验当前 Owner epoch、Owner ID、租约有效性，以及该任务适用的 attempt 和 DEC-004/G 身份守卫。
+- `ResetHostCaps`、`MaterializeExpired`：要么明确属于 Owner 独占的后台维护（受 B2/B3 的启动顺序与 Owner 守卫约束），要么给出独立、可证明的跨进程安全性与事务条件。不能只因其具有 SQL 事务就默认安全。
+- 以上与 A4 三写点分工一致：HostProbe 的 Commit/Retry 是本补充新增的第四、第五写入职责，沿用同样的分职责、独立线性化点原则。
+
+## B5. 两处边界澄清
+- p0_1_engine.go 的 lease（activeRuns.Add/Done）是 Engine.Close 生命周期收敛，不是 DB Runner Owner，不作跨进程 fencing。
+- Gateway 调度层 owner（scheduler/lease.go、unified/claim.go）不并入 Runner Owner，不混用。
+
+## B6. 保留为 G1 工作的三项（本轮不冻结）
+1. **Endpoint 单飞模型未定**：任务书 §6.2 要求比较 M1（Node 单飞+Endpoint 顺序）、M2（Node 协调+Endpoint 独立 Slot）、M3（Node 协调+有限并发竞争）。DEC-005 选的是进程级单活所有权，没有选 M1；A5 中 attempt 的具体归属、M2/M3 并发下每 Endpoint 任务 attempt 的区分仍需 G1 证明。
+2. **§6.7 完整锁序图未完成**：至少覆盖 NodeSlot、EndpointSlot、Round gate/barrier、Engine mutex、Store 事务锁、Endpoint 删除、Node 删除、ArchiveStale、CleanupArchived。数据库 Owner fencing 解决不了所有进程内锁序问题。
+3. **30 秒 TTL / 10 秒 Heartbeat 是参数候选**：须实际验证 DB 写锁竞争、心跳续租延迟、进程强退、租约过期、旧任务迟到提交等场景，才能作为 G1 冻结参数。
+
+## B7. 状态边界（本轮）
+- A11 五项分歧：确认关闭，不重跑三方审查。
+- DEC-005 十项设计：保留，不推翻单活/全局 epoch/A4 八步/三写点。
+- DEC-005 Owner 覆盖范围：本补充节补齐；正式状态继续 OPEN，不登记 APPROVED。
+- DEC-003：暂不进入物理 Schema 裁决，先补齐所有 Runner 后台执行入口的 Owner 边界；DEC-008、G1-5、G1、G2 状态均不变。
+- 本轮仅审阅远端代码与任务书、追加本补充节并更新哈希；未改附录 A、未重跑审查、未改状态文件、未提交推送。
+
+## B8. 范围排除与例外：Engine.Loop 的三项历史数据清理
+用户复核冻结代码 `internal/runner/runner.go:701-706` 发现，除 ArchiveStale/CleanupArchived 外，Loop 还周期性执行三项删除：`e.st.Prune(now-30d)`（清理超过 30 天的 checks，:703）、`e.st.PruneSessions()`（清理过期 sessions，:704）、`e.st.PruneBlobFailures(now-180d)`（清理超过 180 天的完整性失败记录，:706）。主控回源 `7a3985ca` 核实属实。
+
+这三项**不机械并入 Runner fencing**，作如下分类（不推翻 B2 的四类核心覆盖，也不改十项裁决）：
+- **性质**：属于历史数据保留清理，不是 Runner 任务派发、探测结果提交、Host Recovery 或身份状态迁移；不属于 B2 四类核心 Runner 结果写入。
+- **承载边界**：仍由 Owner 控制的 Engine.Loop 承载；Standby 不得另行启动 Runner Loop 来执行它们（与 B2/B3 一致）。
+- **写入限制**：只允许执行固定截止时间的幂等清理，不得修改当前 Node、Endpoint、关系身份、Recovery、Round 或 Owner 状态。
+- **Owner 丢失行为**：未开始的清理不得继续派发；已开始的清理即使完成，也只能产生上述历史数据删除效果。
+- **例外兜底**：若未来实现不能证明"仅限历史数据删除"这一限制，则必须将对应 Store 写事务纳入 Owner fencing，按 B4 同一跨进程守卫标准处理。
+
+这样既不把所有数据库维护混成 Runner Owner，也不留下旧进程借清理任务继续改变 Runner 状态的模糊地带。本项只补充分类，不改变 DEC-005 OPEN、附录 A/A11 与 B1–B7 的任何裁决。
