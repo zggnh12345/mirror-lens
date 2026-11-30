@@ -1,6 +1,6 @@
-# G1 设计任务登记（G1-2 完成，A/B/C 已 DONE）
+# G1 设计任务登记（任务 ID 静态定义，G1-0 产物）
 
-- 性质：G1-2 三 Agent 已按授权 B 派发、建 worktree、产出并提交；主控已合并并统一状态。
+- 动态任务状态以 `docs/evidence/3.5.27/g1-execution-state.md` 为唯一登记处；本文件只保留任务 ID 定义与 Agent 绑定，不维护第二套时点状态。
 - 字段依据：任务书 §21.6（唯一任务 ID / Agent / worktree / 任务书 commit SHA / 任务书 Blob SHA / 代码基线 SHA / 状态）。
 - 状态机（§21.6）：`PENDING` / `RUNNING` / `BLOCKED` / `DONE`。`BLOCKED` 仅表示状态不确定或前置未满足，不等于失败，不得据此直接重派。
 - 证据归档：登记信息写独立证据暂存目录，不写入审计 worktree；恢复时先核验证据与 worktree 状态，不直接重派、不覆盖。

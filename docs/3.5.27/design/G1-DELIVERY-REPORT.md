@@ -71,7 +71,7 @@
 ## 5. 收尾
 
 - 本次三个 G1 worktree（wt-g1-a/b/c）与临时脚本已清理；令牌临时文件无残留。
-- 保留 g1-work-a/b/c 分支引用作审计留痕。
+- 本地分支引用 g1-work-a/b/c 为 Agent 临时执行隔离产物，**远端无 g1-work 前缀分支**（远端 `ls-remote origin` 仅三条 3.5.27 长期分支）；三个原始提交为孤儿提交，内容已并入主分支 `55308c4`，本地引用仅作审计留痕，非长期管理入口。
 - 三个 G1-2 Agent 的原始 commit（9c3efe4/59bac1d/baf5058）为孤儿提交：内容以文件复制方式并入主分支 `55308c4` 统一提交，未 cherry-pick；产物内容已核验完整。
 
 ## 6. 待项目所有者拍板（解除 BLOCKED 的路径）
@@ -85,4 +85,4 @@
 - 冻结任务书：`docs/3.5.27-unattended-delivery.md`（分支 `docs/3.5.27-unattended-delivery`）
 - G0 总报告与 21 项矩阵：`docs/evidence/3.5.27/g0/`（分支 `docs/3.5.27-review-evidence`）
 - G1 全部设计/验收/审查产物：`docs/3.5.27/design/`（分支 `docs/3.5.27-g1-planning`）
-- 独立复核与执行状态：`docs/evidence/3.5.27/independent-design-review.md`、`g1-execution-state.md`（同分支）
+- 独立复核与执行状态：`docs/evidence/3.5.27/independent-design-review.md`、`g1-execution-state.md`（同分支，后者为唯一动态任务状态登记处）

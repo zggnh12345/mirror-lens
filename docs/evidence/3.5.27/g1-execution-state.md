@@ -18,9 +18,11 @@
 | G1-2-A | A | /opt/data/cache/scratch/3.5.27-review/wt-g1-a | g1-work-a | D1, D2 | cd9a6fc | 干净 | 是 | DONE |
 | G1-2-B | B | /opt/data/cache/scratch/3.5.27-review/wt-g1-b | g1-work-b | D3, D4, D5 | cd9a6fc | 干净 | 是 | DONE |
 | G1-2-C | C | /opt/data/cache/scratch/3.5.27-review/wt-g1-c | g1-work-c | D6, D7, D8 | cd9a6fc | 干净 | 是 | DONE |
-| G1-3 | 主控 | 主工作树（集成） | docs/3.5.27-g1-planning | cross-module-contracts, cross-module-review, 三 P0 联合方案 | 55308c4→待提交 | 干净 | 是 | DONE |
-| G1-4 | 主控 | 主工作树（集成） | docs/3.5.27-g1-planning | acceptance/* 五份 + independent-design-review | a1c57fb→待提交 | 干净 | 是 | DONE |
-| G1-5 | 主控 | 主工作树（集成） | docs/3.5.27-g1-planning | target-design 终稿, freeze-record, design-validation | c54191b | 干净 | 是 | BLOCKED |
+| G1-3 | 主控 | 主工作树（集成） | docs/3.5.27-g1-planning | cross-module-contracts, cross-module-review, 三 P0 联合方案 | a1c57fb | 干净 | 是 | DONE |
+| G1-4 | 主控 | 主工作树（集成） | docs/3.5.27-g1-planning | acceptance/* 五份 + independent-design-review | c54191b | 干净 | 是 | DONE |
+| G1-5 | 主控 | 主工作树（集成） | docs/3.5.27-g1-planning | target-design 终稿, freeze-record, design-validation | c44cbfd | 干净 | 是 | BLOCKED |
+
+> 三个 Agent worktree（wt-g1-a/b/c）及本地分支引用 g1-work-a/b/c 均为临时执行隔离，已清理；原始提交为孤儿提交，内容已并入 `55308c4`。远端无 g1-work 前缀分支。
 
 ## 独立性声明
 
