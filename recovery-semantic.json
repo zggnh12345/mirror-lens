@@ -1,0 +1,573 @@
+[
+ {
+  "file": "cmd/db-migrate/main.go",
+  "hit_line": 957,
+  "func": "allowedMissingSourceTable",
+  "acts": [
+   "引用/注释"
+  ],
+  "is_comment": false,
+  "tx": false,
+  "gen_guard": false,
+  "sql": "case \"breaker_state\", \"registry_host_gen\", \"registry_host_recovery\",\n\"source_health_archive\", \"source_health_scope\", \"schema_migrations_audit\":\nreturn true\n}\n}\n// 3.5.5 Canonical 业务表已与 3.5.7 完全一致，仅缺 schema_migrations_audit（升级后保持空表）。\nif baseline == \"3.5.5\" && table == \"schema_migrations_audit\" {\nreturn true\n}\nreturn false\n}\n\n// allowedSourceExtra 是源端多余列的显式忽略清单。只允许已经确认没有 Canonical\n// 语义的列；任何新出现的多余列都必须先经过人工判断。\nfunc allowedSourceExtra(baseline, table, col string) bool {\nif table == \"sources\" {\nswitch col {\ncase \"repo_host\", \"docker_cap\", \"ghcr_cap\", \"ghcr_prefix\","
+ },
+ {
+  "file": "internal/gateway/registryprivate.go",
+  "hit_line": 535,
+  "func": "normalizeScope",
+  "acts": [
+   "引用/注释"
+  ],
+  "is_comment": true,
+  "tx": false,
+  "gen_guard": false,
+  "sql": "// 结果只用于凭据验证/运维展示，不写 source_host_caps / registry_host_recovery，\n// 也不产生候选健康样本。整个流程复用同一个认证 transport，不存在第二条\n// 认证实现。\nfunc (g *Gateway) VerifyCredential(ctx context.Context, host string) VerifyResult {\nhost = normalizeHostKey(host)\nif g == nil || g.cli == nil || host == \"\" {\nreturn VerifyResult{Status: http.StatusServiceUnavailable, Code: \"verify_unavailable\"}\n}\nif g.privAuth.Creds == nil {\nreturn VerifyResult{Status: http.StatusServiceUnavailable, Code: \"verify_no_credentials\"}\n}\n// D-15-15：verify 只允许在私有认证实际启用时使用；不能拿它当\n// 绕过 private_auth_enabled 的旁路。\nif !g.privAuth.Enabled {\nreturn VerifyResult"
+ },
+ {
+  "file": "internal/gateway/registryrace.go",
+  "hit_line": 139,
+  "func": "raceHost",
+  "acts": [
+   "引用/注释"
+  ],
+  "is_comment": true,
+  "tx": false,
+  "gen_guard": true,
+  "sql": "// realm policy）和 registry_host_recovery（state=ok、gen、TTL、\n// source_health_scope 无失败）过滤，这里只补人工策略（星标）与路径校验。\nfunc (g *Gateway) raceEligibleTargets(plan *adapter.Plan) []fetchTarget {\nif g == nil || g.sched == nil || plan == nil || plan.Upstream == nil {\nreturn nil\n}\nif !g.sched.Enabled() {\nreturn nil\n}\ncands := g.sched.CandidatesN(plan.Sched(), 8)\nout := make([]fetchTarget, 0, 2)\nfor _, c := range cands {\nif !c.Preferred {\ncontinue\n}\ncc := c\nif cc.RegistryPath != \"\" && cc.RegistryPath != \"native\" && cc.RegistryPath != \"host_prefix\" {\ncontinue"
+ },
+ {
+  "file": "internal/runner/hostprobe.go",
+  "hit_line": 107,
+  "func": "(包级/全局)",
+  "acts": [
+   "引用/注释"
+  ],
+  "is_comment": true,
+  "tx": false,
+  "gen_guard": false,
+  "sql": "// 调度时间与失败计数都在 registry_host_recovery 里（next_probe_at /\n// retry_failures）。这里保留时间或退避就会重启归零，形成第二套时间源。\ntype probeState struct {\n// running 覆盖「已 claim、未 release」的整个探测生命周期。\nrunning bool\n}\n\n// 以下两个周期值仅为测试/离线构造的兜底，不是生产配置来源。\n// 生产装配由 main.go 从 config.Probe 显式注入（D-CONFIG-4）。\nconst (\nfallbackHostProbeInterval = 6 * time.Hour\nfallbackHostProbeScan     = 30 * time.Second\n)\n\nfunc NewHostProbeRunner(o HostProbeOptions) *HostProbeRunner {\nif o.Interval <= 0 {\no.Interval = fallbackHostProbeInterval\n}"
+ },
+ {
+  "file": "internal/runner/hostprobe.go",
+  "hit_line": 381,
+  "func": "itoa",
+  "acts": [
+   "引用/注释"
+  ],
+  "is_comment": true,
+  "tx": false,
+  "gen_guard": false,
+  "sql": "// 「该不该探」由 registry_host_recovery.next_probe_at 决定，这里不再看时间。\nfunc (r *HostProbeRunner) claim(key string) bool {\nr.mu.Lock()\ndefer r.mu.Unlock()\nif st := r.state[key]; st != nil && st.running {\nreturn false\n}\nr.state[key] = &probeState{running: true}\nreturn true\n}\n\n// release 只清理执行状态。下一次到期时间已由数据库决定；这里绝不\n// 再算时间，否则重启前后会出现两套退避。\nfunc (r *HostProbeRunner) release(key string) {\nr.mu.Lock()\ndelete(r.state, key)"
+ },
+ {
+  "file": "internal/store/commit.go",
+  "hit_line": 69,
+  "func": "recoveryBackoff",
+  "acts": [
+   "引用/注释"
+  ],
+  "is_comment": true,
+  "tx": true,
+  "gen_guard": true,
+  "sql": "// source_health_scope、派生并 UPSERT registry_host_recovery。\n// 任一校验不符或任一语句失败即整体回滚，返回对应结果码且不留下任何\n// 持久化副作用。\nfunc (s *Store) CommitHostProbe(p HostProbeCommit) (HostCapsCommitResult, error) {\nhost, err := registryhost.Check(p.Host)\nif err != nil {\nreturn HostCapsCommitted, err\n}\nif host == \"\" || host == \"ghcr.io\" || host == \"docker.io\" {\nreturn HostCapsCommitted, errors.New(\"Hub/ghcr 的能力由 source_host_caps 的 docker.io/ghcr.io 行记录，不走 CommitHostProbe\")\n}\nif !validRegistryCap(p.Cap) {\nreturn HostCapsCommitted, errors.New(\"registry_cap 只允许 -1/0/1/2\")\n}\nif p.Cap == RegistryCapYes {\nif p.PathMode != Path"
+ },
+ {
+  "file": "internal/store/commit.go",
+  "hit_line": 274,
+  "func": "commitHostProbeTx",
+  "acts": [
+   "SELECT"
+  ],
+  "is_comment": false,
+  "tx": false,
+  "gen_guard": true,
+  "sql": "`SELECT state, last_probe_at, last_success_at, next_probe_at, rec_failures, last_error\nFROM registry_host_recovery WHERE source_id=? AND family='registry' AND scope=?`,\np.SourceID, host).\nScan(&oldState, &oldLastProbe, &oldLastSuccess, &oldNext, &oldFailures, &oldErr)\nif errors.Is(err, sql.ErrNoRows) {\nhasRecovery = false\noldState, oldLastProbe, oldLastSuccess, oldNext, oldFailures, oldErr = \"\", 0, 0, 0, 0, \"\"\n} else if err != nil {\nreturn HostCapsCommitted, err\n}\n_ = hasRecovery\n\nlastSuccess := oldLastSuccess\nfailures := oldFailures\nlastError := oldErr\nswitch p.Cap {\ncase RegistryCapYes:\nlast"
+ },
+ {
+  "file": "internal/store/commit.go",
+  "hit_line": 335,
+  "func": "commitHostProbeTx",
+  "acts": [
+   "INSERT",
+   "UPDATE"
+  ],
+  "is_comment": false,
+  "tx": false,
+  "gen_guard": true,
+  "sql": "`INSERT INTO registry_host_recovery\n(source_id, family, scope, state, gen, last_probe_at, last_success_at,\nnext_probe_at, rec_failures, retry_failures, last_error, updated_at)\nVALUES(?,?,?,?,?,?,?,?,?,0,?,?)\nON CONFLICT(source_id, family, scope) DO UPDATE SET\nstate=excluded.state, gen=excluded.gen, last_probe_at=excluded.last_probe_at,\nlast_success_at=excluded.last_success_at, next_probe_at=excluded.next_probe_at,\nrec_failures=excluded.rec_failures, retry_failures=0, last_error=excluded.last_error,\nupdated_at=excluded.updated_at`,\np.SourceID, \"registry\", host, state, p.Gen, p.At, lastSuccess,\n"
+ },
+ {
+  "file": "internal/store/credwrite.go",
+  "hit_line": 147,
+  "func": "applyCredChangeSQL",
+  "acts": [
+   "INSERT",
+   "UPDATE",
+   "SELECT",
+   "JOIN/读取"
+  ],
+  "is_comment": false,
+  "tx": false,
+  "gen_guard": true,
+  "sql": "WHERE host=? AND EXISTS (SELECT 1 FROM sources s WHERE s.id=source_host_caps.source_id AND s.status<>'archived')`,\nHostStatusUnknown, host); err != nil {\nreturn 0, err\n}\n// 代次绑定：recovery 行在同一事务内切到新 gen 并重置为待重验。\nif _, err := ex.ExecContext(ctx, `INSERT INTO registry_host_recovery\n(source_id, family, scope, state, gen, last_probe_at, last_success_at, next_probe_at, rec_failures, retry_failures, last_error, updated_at)\nSELECT c.source_id, 'registry', ?, 'initial', ?, 0, 0, ?, 0, 0, '', ?\nFROM source_host_caps c\nJOIN sources s ON s.id=c.source_id\nWHERE c.host=? AND s.status<>'archived'\nON CONFLICT"
+ },
+ {
+  "file": "internal/store/guard.go",
+  "hit_line": 31,
+  "func": "(包级/全局)",
+  "acts": [
+   "引用/注释"
+  ],
+  "is_comment": true,
+  "tx": false,
+  "gen_guard": false,
+  "sql": "// 状态机：不参与六态派生、不持久化、不改 registry_host_recovery.state。\n//\n// 它只回答一个问题：某个 (source, family, scope) 最近一次探测结果是否\n// 因为写库失败而无法确认——无法确认就不许进候选（fail-closed）。\ntype RecoveryGuard struct {\nmu      sync.RWMutex\nblocked map[GuardKey]guardEntry\n// epoch 在每次 Block / Unblock 时递增，给 Filter 提供线性化点。\nepoch uint64\nseq   atomic.Uint64\n\nexhausted atomic.Uint64 // guard_filter_retry_exhausted_total\n}\n\nfunc NewRecoveryGuard() *RecoveryGuard {\nreturn &RecoveryGuard{blocked: make(map[GuardKey]guardEntry)}\n}\n"
+ },
+ {
+  "file": "internal/store/host.go",
+  "hit_line": 98,
+  "func": "SetRepoHost",
+  "acts": [
+   "DELETE",
+   "SELECT"
+  ],
+  "is_comment": false,
+  "tx": true,
+  "gen_guard": true,
+  "sql": "if err := tx.QueryRow(`SELECT base_url FROM sources WHERE id=?`, id).Scan(&baseURL); err != nil {\nreturn err\n}\nif host == \"\" {\nif _, err := tx.Exec(`DELETE FROM source_host_caps WHERE source_id=? AND host NOT IN ('docker.io','ghcr.io')`, id); err != nil {\nreturn err\n}\nif _, err := tx.Exec(`DELETE FROM source_realm_policy WHERE source_id=? AND host NOT IN ('docker.io','ghcr.io')`, id); err != nil {\nreturn err\n}\nif _, err := tx.Exec(`DELETE FROM source_health_scope WHERE source_id=? AND family='registry' AND scope NOT IN ('docker.io','ghcr.io')`, id); err != nil {\nreturn err\n}\nif _, err := tx.Ex"
+ },
+ {
+  "file": "internal/store/host.go",
+  "hit_line": 114,
+  "func": "SetRepoHost",
+  "acts": [
+   "DELETE"
+  ],
+  "is_comment": false,
+  "tx": true,
+  "gen_guard": true,
+  "sql": "if _, err := tx.Exec(`DELETE FROM source_host_caps WHERE source_id=? AND host NOT IN ('docker.io','ghcr.io') AND host<>?`, id, host); err != nil {\nreturn err\n}\nif _, err := tx.Exec(`DELETE FROM source_realm_policy WHERE source_id=? AND host NOT IN ('docker.io','ghcr.io') AND host<>?`, id, host); err != nil {\nreturn err\n}\n// 归属切换后，新 Host 也不能继承旧的 scoped 失败/恢复状态；\n// docker/ghcr 没有 Host 探测，保留它们的行。\nif _, err := tx.Exec(`DELETE FROM source_health_scope WHERE source_id=? AND family='registry' AND scope NOT IN ('docker.io','ghcr.io')`, id); err != nil {\nreturn err\n}\nif _, err := tx.Exec(`DELETE FROM r"
+ },
+ {
+  "file": "internal/store/host.go",
+  "hit_line": 176,
+  "func": "SetRepoHost",
+  "acts": [
+   "INSERT",
+   "UPDATE",
+   "SELECT"
+  ],
+  "is_comment": false,
+  "tx": true,
+  "gen_guard": true,
+  "sql": "err = tx.QueryRow(`SELECT gen FROM registry_host_gen WHERE host=?`, host).Scan(&gen)\nif errors.Is(err, sql.ErrNoRows) {\ngen = 0\n} else if err != nil {\nreturn err\n}\nnow := time.Now().Unix()\n_, err = tx.Exec(`INSERT INTO registry_host_recovery\n(source_id, family, scope, state, gen, last_probe_at, last_success_at, next_probe_at, rec_failures, retry_failures, last_error, updated_at)\nVALUES(?, 'registry', ?, 'initial', ?, 0, 0, ?, 0, 0, '', ?)\nON CONFLICT(source_id, family, scope) DO UPDATE SET\nstate='initial', gen=excluded.gen,\nnext_probe_at=excluded.next_probe_at, rec_failures=0, retry_failures=0"
+ },
+ {
+  "file": "internal/store/host.go",
+  "hit_line": 200,
+  "func": "SetRepoHost",
+  "acts": [
+   "SELECT"
+  ],
+  "is_comment": true,
+  "tx": true,
+  "gen_guard": true,
+  "sql": "// 不重置 registry_host_recovery（F6），不修改 Mismatch/hard-excluded 保护状态。\nfunc (s *Store) ChangeEndpoint(id int64, baseURL string) (EndpointChangeResult, error) {\nvar res EndpointChangeResult\nctx := context.Background()\nconn, err := beginImmediate(ctx, s.db)\nif err != nil {\nreturn res, err\n}\ndefer conn.Close()\ndefer rollbackConn(ctx, conn)\n\n// 单一权威读取：事务内一次读取 status 与 base_url，后续不再重复读取。\nvar status, curBase string\nif e := conn.QueryRowContext(ctx, `SELECT status, base_url FROM sources WHERE id=?`, id).Scan(&status, &curBase); e != nil {\nif errors.Is(e, sql.ErrNoRows) {\nreturn res, ErrSourceNotFound\n}\nr"
+ },
+ {
+  "file": "internal/store/host.go",
+  "hit_line": 561,
+  "func": "ResetHostCaps",
+  "acts": [
+   "UPDATE",
+   "DELETE"
+  ],
+  "is_comment": false,
+  "tx": true,
+  "gen_guard": true,
+  "sql": "SET policy_gen=policy_gen+1, updated_at=? WHERE source_id=? AND host=?`, now, id, host); err != nil {\nreturn false, err\n}\nif _, err := tx.Exec(`UPDATE registry_host_recovery\nSET state='initial', next_probe_at=?, rec_failures=0, retry_failures=0, last_error='', updated_at=?\nWHERE source_id=? AND family='registry' AND scope=?`, now, now, id, host); err != nil {\nreturn false, err\n}\nif _, err := tx.Exec(`DELETE FROM source_health_scope\nWHERE source_id=? AND family='registry' AND scope=?`, id, host); err != nil {\nreturn false, err\n}\nif err := tx.Commit(); err != nil {\nreturn false, err\n}\nreturn tru"
+ },
+ {
+  "file": "internal/store/host.go",
+  "hit_line": 621,
+  "func": "ListDueHostProbes",
+  "acts": [
+   "SELECT",
+   "JOIN/读取"
+  ],
+  "is_comment": false,
+  "tx": false,
+  "gen_guard": true,
+  "sql": "rows, err := s.db.Query(`\nSELECT s.id, s.name, s.base_url, c.host, COALESCE(g.gen,0), COALESCE(p.policy_gen,0)\nFROM sources s\nJOIN source_host_caps c ON c.source_id=s.id\nLEFT JOIN registry_host_gen g ON g.host = c.host\nLEFT JOIN source_realm_policy p ON p.source_id=s.id AND p.host=c.host\nWHERE s.status<>'archived'\nAND c.host<>'ghcr.io'\nAND c.host<>'docker.io'\nAND s.enabled = 1\nAND c.enabled = 1\nAND c.effective_status <> 'Mismatch'\nAND NOT EXISTS (SELECT 1 FROM registry_host_recovery r\nWHERE r.source_id=s.id AND r.family='registry'\nAND r.scope=c.host AND r.state='hard-excluded')\nAND ( NOT EXIST"
+ },
+ {
+  "file": "internal/store/host.go",
+  "hit_line": 624,
+  "func": "ListDueHostProbes",
+  "acts": [
+   "SELECT",
+   "JOIN/读取"
+  ],
+  "is_comment": false,
+  "tx": false,
+  "gen_guard": true,
+  "sql": "JOIN source_host_caps c ON c.source_id=s.id\nLEFT JOIN registry_host_gen g ON g.host = c.host\nLEFT JOIN source_realm_policy p ON p.source_id=s.id AND p.host=c.host\nWHERE s.status<>'archived'\nAND c.host<>'ghcr.io'\nAND c.host<>'docker.io'\nAND s.enabled = 1\nAND c.enabled = 1\nAND c.effective_status <> 'Mismatch'\nAND NOT EXISTS (SELECT 1 FROM registry_host_recovery r\nWHERE r.source_id=s.id AND r.family='registry'\nAND r.scope=c.host AND r.state='hard-excluded')"
+ },
+ {
+  "file": "internal/store/host.go",
+  "hit_line": 626,
+  "func": "ListDueHostProbes",
+  "acts": [
+   "SELECT",
+   "JOIN/读取"
+  ],
+  "is_comment": false,
+  "tx": false,
+  "gen_guard": true,
+  "sql": "LEFT JOIN registry_host_gen g ON g.host = c.host\nLEFT JOIN source_realm_policy p ON p.source_id=s.id AND p.host=c.host\nWHERE s.status<>'archived'\nAND c.host<>'ghcr.io'\nAND c.host<>'docker.io'\nAND s.enabled = 1\nAND c.enabled = 1\nAND c.effective_status <> 'Mismatch'\nAND NOT EXISTS (SELECT 1 FROM registry_host_recovery r\nWHERE r.source_id=s.id AND r.family='registry'\nAND r.scope=c.host AND r.state='hard-excluded')"
+ },
+ {
+  "file": "internal/store/host.go",
+  "hit_line": 660,
+  "func": "hostCaps",
+  "acts": [
+   "SELECT",
+   "JOIN/读取"
+  ],
+  "is_comment": false,
+  "tx": false,
+  "gen_guard": true,
+  "sql": "q := `\nSELECT s.id, s.name, s.base_url, c.host, c.effective_status, c.registry_path_mode,\nCOALESCE(r.last_probe_at,0), COALESCE(c.diagnostics,''), COALESCE(g.gen,0)\nFROM source_host_caps c\nJOIN sources s ON s.id=c.source_id\nLEFT JOIN registry_host_recovery r\nON r.source_id=c.source_id AND r.family='registry' AND r.scope=c.host\nLEFT JOIN registry_host_gen g ON g.host = c.host\nWHERE s.status<>'archived'\nAND c.host<>'ghcr.io'\nAND c.host<>'docker.io' ` + extra + `\nORDER BY c.host, s.name`"
+ },
+ {
+  "file": "internal/store/hostcaps.go",
+  "hit_line": 38,
+  "func": "(包级/全局)",
+  "acts": [
+   "引用/注释"
+  ],
+  "is_comment": true,
+  "tx": false,
+  "gen_guard": false,
+  "sql": "// RecoveryState 来自 registry_host_recovery.state（按 source_id+family='registry'+scope=host 关联）。\n// 三个读取路径统一填充，避免保护逻辑依赖数据从哪个入口加载。\nRecoveryState string `json:\"recovery_state,omitempty\"`"
+ },
+ {
+  "file": "internal/store/hostcaps.go",
+  "hit_line": 189,
+  "func": "attachSourceCaps",
+  "acts": [
+   "SELECT",
+   "JOIN/读取"
+  ],
+  "is_comment": false,
+  "tx": false,
+  "gen_guard": true,
+  "sql": "rows, err := s.db.Query(`SELECT c.source_id,c.host,c.enabled,c.last_verdict,c.effective_status,\nc.registry_path_mode,c.registry_prefix,c.diagnostics,COALESCE(r.last_probe_at,0),COALESCE(p.policy_gen,0),COALESCE(r.state,'')\nFROM source_host_caps c\nLEFT JOIN registry_host_recovery r ON r.source_id=c.source_id AND r.family='registry' AND r.scope=c.host\nLEFT JOIN source_realm_policy p ON p.source_id=c.source_id AND p.host=c.host\nORDER BY c.source_id,c.host`)\nif err != nil {\nreturn err\n}\ndefer rows.Close()\nbyID := map[int64][]SourceHost{}\nfor rows.Next() {\nvar h SourceHost\nvar enabled, prefix int\ni"
+ },
+ {
+  "file": "internal/store/hostcaps.go",
+  "hit_line": 264,
+  "func": "GetSourceHosts",
+  "acts": [
+   "SELECT",
+   "JOIN/读取"
+  ],
+  "is_comment": false,
+  "tx": false,
+  "gen_guard": true,
+  "sql": "rows, err := s.db.Query(`SELECT c.source_id,c.host,c.enabled,c.last_verdict,c.effective_status,\nc.registry_path_mode,c.registry_prefix,c.diagnostics,COALESCE(r.last_probe_at,0),COALESCE(p.policy_gen,0),COALESCE(r.state,'')\nFROM source_host_caps c\nLEFT JOIN registry_host_recovery r ON r.source_id=c.source_id AND r.family='registry' AND r.scope=c.host\nLEFT JOIN source_realm_policy p ON p.source_id=c.source_id AND p.host=c.host\nWHERE c.source_id=? ORDER BY c.host`, sourceID)\nif err != nil {\nreturn nil, err\n}\ndefer rows.Close()\nout := []SourceHost{}\nfor rows.Next() {\nvar x SourceHost\nvar enabled, "
+ },
+ {
+  "file": "internal/store/hostcaps.go",
+  "hit_line": 297,
+  "func": "GetSourceHost",
+  "acts": [
+   "SELECT",
+   "JOIN/读取"
+  ],
+  "is_comment": false,
+  "tx": false,
+  "gen_guard": true,
+  "sql": "err = s.db.QueryRow(`SELECT c.source_id,c.host,c.enabled,c.last_verdict,c.effective_status,\nc.registry_path_mode,c.registry_prefix,c.diagnostics,COALESCE(r.last_probe_at,0),COALESCE(p.policy_gen,0),COALESCE(r.state,'')\nFROM source_host_caps c\nLEFT JOIN registry_host_recovery r ON r.source_id=c.source_id AND r.family='registry' AND r.scope=c.host\nLEFT JOIN source_realm_policy p ON p.source_id=c.source_id AND p.host=c.host\nWHERE c.source_id=? AND c.host=?`,\nsourceID, host).Scan(&x.SourceID, &x.Host, &enabled, &x.LastVerdict,\n&x.EffectiveStatus, &x.RegistryPathMode, &prefix, &x.Diagnostics, &x.Pr"
+ },
+ {
+  "file": "internal/store/hostcaps.go",
+  "hit_line": 364,
+  "func": "SetSourceHostEnabled",
+  "acts": [
+   "UPDATE",
+   "DELETE"
+  ],
+  "is_comment": false,
+  "tx": true,
+  "gen_guard": true,
+  "sql": "WHERE source_id=? AND family='registry' AND scope=?`, sourceID, host); err != nil {\nreturn err\n}\nif _, err := conn.ExecContext(ctx, `UPDATE registry_host_recovery\nSET state='initial', next_probe_at=?, rec_failures=0, retry_failures=0, last_error='', updated_at=?\nWHERE source_id=? AND family='registry' AND scope=?`, now, now, sourceID, host); err != nil {\nreturn err\n}\n}\nif host == \"docker.io\" || host == \"ghcr.io\" {\nfam := \"docker\"\nif host == \"ghcr.io\" {\nfam = \"ghcr\"\n}\nif _, err := conn.ExecContext(ctx, `DELETE FROM source_health WHERE source_id=? AND family=?`, sourceID, fam); err != nil {\nretu"
+ },
+ {
+  "file": "internal/store/hostcaps.go",
+  "hit_line": 455,
+  "func": "AddSourceHost",
+  "acts": [
+   "UPDATE",
+   "DELETE"
+  ],
+  "is_comment": false,
+  "tx": true,
+  "gen_guard": true,
+  "sql": "WHERE source_id=? AND family='registry' AND scope=?`, sourceID, host); err != nil {\nreturn err\n}\nif _, err := conn.ExecContext(ctx, `UPDATE registry_host_recovery\nSET state='initial', next_probe_at=?, rec_failures=0, retry_failures=0, last_error='', updated_at=?\nWHERE source_id=? AND family='registry' AND scope=?`, now, now, sourceID, host); err != nil {\nreturn err\n}\nif host == \"docker.io\" || host == \"ghcr.io\" {\nfam := \"docker\"\nif host == \"ghcr.io\" {\nfam = \"ghcr\"\n}\nif _, err := conn.ExecContext(ctx, `DELETE FROM source_health WHERE source_id=? AND family=?`, sourceID, fam); err != nil {\nreturn"
+ },
+ {
+  "file": "internal/store/hostcaps.go",
+  "hit_line": 470,
+  "func": "AddSourceHost",
+  "acts": [
+   "INSERT",
+   "DELETE",
+   "SELECT"
+  ],
+  "is_comment": false,
+  "tx": true,
+  "gen_guard": true,
+  "sql": "WHERE source_id=? AND family='registry' AND scope=?`, now, now, sourceID, host); err != nil {\nreturn err\n}\nif host == \"docker.io\" || host == \"ghcr.io\" {\nfam := \"docker\"\nif host == \"ghcr.io\" {\nfam = \"ghcr\"\n}\nif _, err := conn.ExecContext(ctx, `DELETE FROM source_health WHERE source_id=? AND family=?`, sourceID, fam); err != nil {\nreturn err\n}\n}\nif host != \"docker.io\" && host != \"ghcr.io\" {\nif _, err := conn.ExecContext(ctx, `INSERT INTO registry_host_recovery\n(source_id,family,scope,state,gen,last_probe_at,last_success_at,next_probe_at,rec_failures,retry_failures,last_error,updated_at)\nVALUES(?"
+ },
+ {
+  "file": "internal/store/hostcaps.go",
+  "hit_line": 543,
+  "func": "RemoveSourceHost",
+  "acts": [
+   "DELETE"
+  ],
+  "is_comment": false,
+  "tx": true,
+  "gen_guard": false,
+  "sql": "if _, err := conn.ExecContext(ctx, `DELETE FROM source_health WHERE source_id=? AND family='ghcr'`, sourceID); err != nil {\nreturn err\n}\n}\nif _, err := conn.ExecContext(ctx, `DELETE FROM source_realm_policy WHERE source_id=? AND host=?`, sourceID, host); err != nil {\nreturn err\n}\nif _, err := conn.ExecContext(ctx, `DELETE FROM source_health_scope WHERE source_id=? AND family='registry' AND scope=?`, sourceID, host); err != nil {\nreturn err\n}\nif _, err := conn.ExecContext(ctx, `DELETE FROM registry_host_recovery WHERE source_id=? AND family='registry' AND scope=?`, sourceID, host); err != nil {"
+ },
+ {
+  "file": "internal/store/hostcaps.go",
+  "hit_line": 616,
+  "func": "ResetSourceHostVerdict",
+  "acts": [
+   "UPDATE",
+   "DELETE"
+  ],
+  "is_comment": false,
+  "tx": true,
+  "gen_guard": true,
+  "sql": "WHERE source_id=? AND family='registry' AND scope=?`, sourceID, host); err != nil {\nreturn err\n}\nif host == \"docker.io\" || host == \"ghcr.io\" {\nfam := \"docker\"\nif host == \"ghcr.io\" {\nfam = \"ghcr\"\n}\nif _, err := conn.ExecContext(ctx, `DELETE FROM source_health WHERE source_id=? AND family=?`, sourceID, fam); err != nil {\nreturn err\n}\n}\nnow := time.Now().Unix()\nif _, err := conn.ExecContext(ctx, `UPDATE registry_host_recovery\nSET state='initial', next_probe_at=?, rec_failures=0, retry_failures=0, last_error='', updated_at=?\nWHERE source_id=? AND family='registry' AND scope=?`, now, now, sourceID,"
+ },
+ {
+  "file": "internal/store/hubcommit.go",
+  "hit_line": 267,
+  "func": "readHostsConn",
+  "acts": [
+   "SELECT",
+   "JOIN/读取"
+  ],
+  "is_comment": false,
+  "tx": false,
+  "gen_guard": true,
+  "sql": "`SELECT c.host,c.enabled,c.last_verdict,c.effective_status,c.registry_path_mode,c.registry_prefix,\nCOALESCE(p.policy_gen,0),COALESCE(r.state,'')\nFROM source_host_caps c\nLEFT JOIN source_realm_policy p ON p.source_id=c.source_id AND p.host=c.host\nLEFT JOIN registry_host_recovery r ON r.source_id=c.source_id AND r.family='registry' AND r.scope=c.host\nWHERE c.source_id=?`, sourceID)\nif err != nil {\nreturn nil, err\n}\ndefer rows.Close()\nvar out []SourceHost\nfor rows.Next() {\nvar h SourceHost\nvar enabled, prefix int\nif err := rows.Scan(&h.Host, &enabled, &h.LastVerdict, &h.EffectiveStatus,\n&h.Regist"
+ },
+ {
+  "file": "internal/store/policy.go",
+  "hit_line": 225,
+  "func": "SetRealmPolicy",
+  "acts": [
+   "UPDATE",
+   "DELETE"
+  ],
+  "is_comment": false,
+  "tx": true,
+  "gen_guard": true,
+  "sql": "WHERE source_id=? AND family='registry' AND scope=?`, sourceID, host); err != nil {\nreturn err\n}\nif host == \"docker.io\" || host == \"ghcr.io\" {\nfam := \"docker\"\nif host == \"ghcr.io\" {\nfam = \"ghcr\"\n}\nif _, err := tx.Exec(`DELETE FROM source_health WHERE source_id=? AND family=?`, sourceID, fam); err != nil {\nreturn err\n}\n}\nif _, err := tx.Exec(`UPDATE registry_host_recovery\nSET state='initial', next_probe_at=?, rec_failures=0, retry_failures=0, last_error='', updated_at=?\nWHERE source_id=? AND family='registry' AND scope=?`, now, now, sourceID, host); err != nil {\nreturn err\n}\nif err := recordPol"
+ },
+ {
+  "file": "internal/store/probe_retry.go",
+  "hit_line": 108,
+  "func": "ScheduleHostProbeRetryClassified",
+  "acts": [
+   "UPDATE",
+   "SELECT"
+  ],
+  "is_comment": false,
+  "tx": true,
+  "gen_guard": true,
+  "sql": "`SELECT retry_failures, next_probe_at FROM registry_host_recovery\nWHERE source_id=? AND family='registry' AND scope=?`,\nr.SourceID, r.Host).Scan(&failures, &next)\nif errors.Is(err, sql.ErrNoRows) {\nreturn RetryRejectSourceUnavailable, 0, nil\n}\nif err != nil {\nreturn RetryRejectDBError, 0, err\n}\nif next > r.At {\nreturn RetryRejectCASLost, 0, nil\n}\n\n// 读、算、写用同一个 n：UPDATE 写回的就是它，old=7 时仍是 7。\nn := failures + 1\nif n > hostProbeRetryMaxFailures {\nn = hostProbeRetryMaxFailures\n}"
+ },
+ {
+  "file": "internal/store/probe_retry.go",
+  "hit_line": 130,
+  "func": "ScheduleHostProbeRetryClassified",
+  "acts": [
+   "UPDATE"
+  ],
+  "is_comment": false,
+  "tx": true,
+  "gen_guard": true,
+  "sql": "// 读、算、写用同一个 n：UPDATE 写回的就是它，old=7 时仍是 7。\nn := failures + 1\nif n > hostProbeRetryMaxFailures {\nn = hostProbeRetryMaxFailures\n}\ndelay := HostProbeRetryDelay(n)"
+ },
+ {
+  "file": "internal/store/probe_retry.go",
+  "hit_line": 179,
+  "func": "classifyRetryReject",
+  "acts": [
+   "SELECT",
+   "JOIN/读取"
+  ],
+  "is_comment": false,
+  "tx": false,
+  "gen_guard": true,
+  "sql": "`SELECT rec.gen,\nCOALESCE((SELECT gen FROM registry_host_gen WHERE host=?), -1),\nsrc.enabled, src.status,\nEXISTS(SELECT 1 FROM source_host_caps c WHERE c.source_id=rec.source_id AND c.host=rec.scope AND c.enabled=1),\nrec.state\nFROM registry_host_recovery rec\nJOIN sources src ON src.id=rec.source_id\nWHERE rec.source_id=? AND rec.family='registry' AND rec.scope=?`,\nr.Host, r.SourceID, r.Host).Scan(&rowGen, &hostGen, &enabled, &status, &hasCaps, &state)\nif errors.Is(err, sql.ErrNoRows) {\nreturn RetryRejectSourceUnavailable\n}\nif err != nil {\nreturn RetryRejectDBError\n}\nif rowGen != r.Gen || hostGe"
+ },
+ {
+  "file": "internal/store/probe_retry.go",
+  "hit_line": 205,
+  "func": "CountRetryPending",
+  "acts": [
+   "SELECT"
+  ],
+  "is_comment": false,
+  "tx": false,
+  "gen_guard": false,
+  "sql": "`SELECT COUNT(*) FROM registry_host_recovery\nWHERE family='registry' AND retry_failures>0 AND next_probe_at>?`, now).Scan(&n)\nreturn n, err\n}\n\n// HostProbeRetryState 读取一行的退避状态，供诊断与测试使用。\nfunc (s *Store) HostProbeRetryState(sourceID int64, host string) (failures int, next int64, ok bool, err error) {\nerr = s.db.QueryRow(\n`SELECT retry_failures, next_probe_at FROM registry_host_recovery\nWHERE source_id=? AND family='registry' AND scope=?`,\nsourceID, host).Scan(&failures, &next)\nif errors.Is(err, sql.ErrNoRows) {\nreturn 0, 0, false, nil\n}\nif err != nil {\nreturn 0, 0, false, err\n}\nreturn failures, "
+ },
+ {
+  "file": "internal/store/probe_retry.go",
+  "hit_line": 213,
+  "func": "HostProbeRetryState",
+  "acts": [
+   "SELECT"
+  ],
+  "is_comment": false,
+  "tx": false,
+  "gen_guard": false,
+  "sql": "WHERE family='registry' AND retry_failures>0 AND next_probe_at>?`, now).Scan(&n)\nreturn n, err\n}\n\n// HostProbeRetryState 读取一行的退避状态，供诊断与测试使用。\nfunc (s *Store) HostProbeRetryState(sourceID int64, host string) (failures int, next int64, ok bool, err error) {\nerr = s.db.QueryRow(\n`SELECT retry_failures, next_probe_at FROM registry_host_recovery\nWHERE source_id=? AND family='registry' AND scope=?`,\nsourceID, host).Scan(&failures, &next)\nif errors.Is(err, sql.ErrNoRows) {\nreturn 0, 0, false, nil\n}\nif err != nil {\nreturn 0, 0, false, err\n}\nreturn failures, next, true, nil"
+ },
+ {
+  "file": "internal/store/recovery.go",
+  "hit_line": 21,
+  "func": "(包级/全局)",
+  "acts": [
+   "引用/注释"
+  ],
+  "is_comment": true,
+  "tx": false,
+  "gen_guard": false,
+  "sql": "// RecoveryView 是 registry_host_recovery 的一行读模型。\n// Exists=false 表示当前 (source,family,scope) 没有恢复行——调用方必须按\n// 「无证据」处理，不能当成 initial 之外的任何状态。\ntype RecoveryView struct {\nSourceID      int64\nFamily        string\nScope         string\nGen           int64\nState         string\nLastProbeAt   int64\nLastSuccessAt int64\nNextProbeAt   int64\nRecFailures   int\nLastError     string\nUpdatedAt     int64\nExists        bool\n}\n"
+ },
+ {
+  "file": "internal/store/recovery.go",
+  "hit_line": 59,
+  "func": "RecoveryState",
+  "acts": [
+   "SELECT",
+   "JOIN/读取"
+  ],
+  "is_comment": false,
+  "tx": false,
+  "gen_guard": true,
+  "sql": "err := s.db.QueryRow(`\nSELECT r.source_id, r.family, r.scope, r.gen, r.state,\nr.last_probe_at, r.last_success_at, r.next_probe_at,\nr.rec_failures, r.last_error, r.updated_at\nFROM registry_host_recovery r\nJOIN sources s ON s.id = r.source_id\nWHERE r.source_id=? AND r.family=? AND r.scope=?`, sourceID, family, norm).\nScan(&v.SourceID, &v.Family, &v.Scope, &v.Gen, &v.State,\n&v.LastProbeAt, &v.LastSuccessAt, &v.NextProbeAt,\n&v.RecFailures, &v.LastError, &v.UpdatedAt)\nif errors.Is(err, sql.ErrNoRows) {\nreturn RecoveryView{}, nil\n}\nif err != nil {\nreturn RecoveryView{}, err\n}\nv.Exists = true\nreturn "
+ },
+ {
+  "file": "internal/store/recovery_expire.go",
+  "hit_line": 28,
+  "func": "updateExpiredCAS",
+  "acts": [
+   "UPDATE"
+  ],
+  "is_comment": false,
+  "tx": true,
+  "gen_guard": true,
+  "sql": "`UPDATE registry_host_recovery\nSET state=?, next_probe_at=?, updated_at=?\nWHERE source_id=? AND family='registry' AND scope=?\nAND state='ok' AND last_success_at=? AND gen=?`,\nRecoveryExpired, now.Unix(), now.Unix(), c.SourceID, c.Scope, c.LastSuccessAt, c.Gen)\nif err != nil {\nreturn 0, err\n}\nreturn res.RowsAffected()\n}\n\n// MaterializeExpired 把「cap=1、成功证据已超 TTL」的 ok 行推进为 expired，\n// 并把 next_probe_at 拉到 now，使本轮/下一轮扫描重新验证。\n//\n// 全部动作在一个 BEGIN IMMEDIATE 事务内：读取候选 → 逐行按当前代次的\n// scoped 证据调用 DeriveState 复核 → 仅当结果确为 expired 时做 CAS 更新。\n// 除此之外的状态（failed / initial / unsupported / hard-excluded）一律不碰，\n// 也"
+ },
+ {
+  "file": "internal/store/recovery_expire.go",
+  "hit_line": 88,
+  "func": "MaterializeExpired",
+  "acts": [
+   "SELECT",
+   "JOIN/读取"
+  ],
+  "is_comment": false,
+  "tx": true,
+  "gen_guard": true,
+  "sql": "rows, err := conn.QueryContext(ctx, `\nSELECT r.source_id, r.scope, r.gen, r.last_probe_at, r.last_success_at,\nr.rec_failures, r.last_error, 1\nFROM registry_host_recovery r\nJOIN sources s ON s.id = r.source_id\nJOIN source_host_caps c ON c.source_id = r.source_id AND c.host = r.scope\nWHERE r.family='registry' AND r.state='ok' AND c.enabled=1 AND c.effective_status='Supported'\nAND r.last_success_at > 0 AND r.last_success_at < ?\nAND s.status <> 'archived'`, cutoff)\nif err != nil {\nreturn 0, err\n}\nvar cands []expireCand\nfor rows.Next() {\nvar c expireCand\nif err := rows.Scan(&c.SourceID, &c.Scope, &"
+ },
+ {
+  "file": "internal/store/sources.go",
+  "hit_line": 363,
+  "func": "registryCandidatesRaw",
+  "acts": [
+   "SELECT",
+   "JOIN/读取"
+  ],
+  "is_comment": false,
+  "tx": false,
+  "gen_guard": true,
+  "sql": "rows, err := s.db.Query(`SELECT s.id, s.name, s.base_url, s.status, s.preferred,\nc.registry_prefix, COALESCE(g.rank, 999), s.range_cap, s.range_at, c.registry_path_mode,\nr.last_success_at\nFROM sources s\nJOIN source_host_caps c ON c.source_id = s.id AND c.host = ?\nLEFT JOIN source_groups g ON g.id = s.group_id\nJOIN registry_host_recovery r\nON r.source_id = s.id AND r.family = 'registry' AND r.scope = c.host\nWHERE s.enabled = 1 AND s.status IN ('usable','degraded')\nAND c.enabled = 1\nAND c.effective_status = 'Supported'\nAND c.registry_path_mode IN ('native','host_prefix')\nAND EXISTS (SELECT 1 FRO"
+ },
+ {
+  "file": "internal/store/store.go",
+  "hit_line": 544,
+  "func": "AddSource",
+  "acts": [
+   "INSERT",
+   "UPDATE",
+   "SELECT"
+  ],
+  "is_comment": false,
+  "tx": true,
+  "gen_guard": true,
+  "sql": "if _, err := tx.Exec(`INSERT INTO registry_host_recovery\n(source_id, family, scope, state, gen, last_probe_at, last_success_at, next_probe_at, rec_failures, retry_failures, last_error, updated_at)\nVALUES(?, 'registry', ?, 'initial', COALESCE((SELECT gen FROM registry_host_gen WHERE host=?), 0), 0, 0, ?, 0, 0, '', ?)\nON CONFLICT(source_id, family, scope) DO UPDATE SET\nstate='initial', gen=excluded.gen, last_probe_at=0,\nnext_probe_at=excluded.next_probe_at, rec_failures=0, retry_failures=0, last_error='',\nupdated_at=excluded.updated_at`,\nid, x.RepoHost, x.RepoHost, now, now); err != nil {\nreturn"
+ },
+ {
+  "file": "internal/store/store.go",
+  "hit_line": 649,
+  "func": "UpdateSource",
+  "acts": [
+   "UPDATE"
+  ],
+  "is_comment": false,
+  "tx": true,
+  "gen_guard": true,
+  "sql": "if _, err := tx.Exec(`UPDATE sources SET enabled=? WHERE id=?`, *enabled, id); err != nil {\nreturn err\n}\nif *enabled && wasEnabled == 0 {\n// 真实的 0→1 转换：退避次数无条件清零，与调度时间无关。\n// 重复执行 enabled=1 不触发，避免用户点两下就把阶梯重置。\nif _, err := tx.Exec(`UPDATE registry_host_recovery SET retry_failures=0\nWHERE source_id=? AND family='registry'`, id); err != nil {\nreturn err\n}\n// 原拉近逻辑保持不变：只把停在未来的排期拉回现在；\n// 已到期的行保持原值，不清零也不推后。\nnow := time.Now().Unix()\nif _, err := tx.Exec(`UPDATE registry_host_recovery SET next_probe_at=?\nWHERE source_id=? AND family='registry' AND next_probe_at>?`, now, id, now); err != nil {\nreturn er"
+ },
+ {
+  "file": "internal/store/store.go",
+  "hit_line": 656,
+  "func": "UpdateSource",
+  "acts": [
+   "UPDATE"
+  ],
+  "is_comment": false,
+  "tx": true,
+  "gen_guard": true,
+  "sql": "WHERE source_id=? AND family='registry'`, id); err != nil {\nreturn err\n}\n// 原拉近逻辑保持不变：只把停在未来的排期拉回现在；\n// 已到期的行保持原值，不清零也不推后。\nnow := time.Now().Unix()\nif _, err := tx.Exec(`UPDATE registry_host_recovery SET next_probe_at=?\nWHERE source_id=? AND family='registry' AND next_probe_at>?`, now, id, now); err != nil {\nreturn err\n}\n}\nif boolToInt(*enabled) != wasEnabled {\nif _, err := tx.Exec(`UPDATE source_realm_policy\nSET policy_gen=policy_gen+1, updated_at=? WHERE source_id=?`, time.Now().Unix(), id); err != nil {\nreturn err\n}\nif err := recordPolicyChangeTx(tx, id); err != nil {\nreturn err"
+ },
+ {
+  "file": "internal/store/store.go",
+  "hit_line": 736,
+  "func": "upsertHostCapsGuardedConn",
+  "acts": [
+   "UPDATE",
+   "SELECT"
+  ],
+  "is_comment": false,
+  "tx": false,
+  "gen_guard": true,
+  "sql": "res, err := conn.ExecContext(ctx, `UPDATE source_host_caps\nSET last_verdict=?, effective_status=?, registry_path_mode=?, registry_prefix=?\nWHERE source_id=? AND host=?\nAND enabled=1\nAND effective_status <> 'Mismatch'\nAND NOT EXISTS (\nSELECT 1 FROM registry_host_recovery r\nWHERE r.source_id = source_host_caps.source_id\nAND r.family = 'registry'\nAND r.scope = source_host_caps.host\nAND r.state = 'hard-excluded'\n)\nAND COALESCE((SELECT policy_gen FROM source_realm_policy p\nWHERE p.source_id=source_host_caps.source_id\nAND p.host=source_host_caps.host), 0) = ?`,\nlast, effective, pathMode, prefix, sou"
+ },
+ {
+  "file": "internal/store/store.go",
+  "hit_line": 920,
+  "func": "SetStatusWhy",
+  "acts": [
+   "UPDATE",
+   "DELETE"
+  ],
+  "is_comment": false,
+  "tx": true,
+  "gen_guard": true,
+  "sql": "SET effective_status='Unknown', registry_path_mode='' WHERE source_id=?`, id); err != nil {\nreturn err\n}\nif _, err := tx.Exec(`DELETE FROM source_health_scope WHERE source_id=?`, id); err != nil {\nreturn err\n}\nif _, err := tx.Exec(`DELETE FROM source_health WHERE source_id=?`, id); err != nil {\nreturn err\n}\nif _, err := tx.Exec(`UPDATE registry_host_recovery\nSET state='initial', next_probe_at=?, rec_failures=0, retry_failures=0, last_error='', updated_at=?\nWHERE source_id=? AND family='registry'`, now, now, id); err != nil {\nreturn err\n}\n}\nif err := recordPolicyChangeTx(tx, id); err != nil {\nr"
+ }
+]
