@@ -33,7 +33,7 @@ Round 中每个参与单位给出的结果值。G0 现状：`consensus` 以 `len
 
 ## 8. Node 健康状态
 
-目标模型中 Node 层面的聚合健康状态。G0 现状：现有健康数据为 `source_health` / `source_health_scope` / `source_health_archive` 及 `breaker_state`（B-05），不区分 Node/Endpoint 双层。双层健康聚合与禁止反向写回的规则属 OPEN（DEC-010），本表不冻结。
+目标模型中与单个 Logical Node 关联的健康状态概念。本表不预设其是否由 Endpoint 状态聚合得出、是否独立持久化、具体聚合规则及与 Endpoint 状态之间的写回关系；上述事项均属 OPEN（DEC-010），由该决策裁定。G0 现状：现有健康数据为 `source_health` / `source_health_scope` / `source_health_archive` 及 `breaker_state`（B-05），不区分 Node/Endpoint 双层。本表不冻结。
 
 ## 9. Endpoint 健康状态
 
