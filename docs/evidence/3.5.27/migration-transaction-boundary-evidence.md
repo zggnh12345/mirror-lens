@@ -21,7 +21,7 @@
 | CASE 3 ATTACH / DETACH | ATTACH 可读（rows=1）；DETACH 报 `database src is locked` | 禁止跨库 ATTACH 复制；事务内不可 DETACH |
 | CASE 4 `journal_mode` 切换 | 报 `cannot change out of wal mode from within a transaction` | 事务内不切换 journal mode |
 | CASE 5 事务内 `foreign_key_check` | 返回违规行 `[('ch',1,'pa',0)]` | 提交前可校验外键，且必须检查返回集 |
-| CASE 6 `ALTER TABLE RENAME` | FK OFF 下仍把子表和视图的引用改写为 `"parent_new"`；`legacy_alter_table` 可用 | 表重建算法必须冻结引用恢复策略 |
+| CASE 6 `ALTER TABLE RENAME` 对照 | 默认（读回 legacy=0）：子表 FK、视图被改写为 `"parent_new"`；`legacy=ON`（读回实际值 1）：子表 FK、视图、触发器引用均保持 `parent` 不变 | 两种表重建算法都经实测：默认需显式恢复引用，`legacy_alter_table=ON` 可保留引用；G0/G1 据此二选一冻结 |
 | CASE 7 WAL 写事务与读连接 | writer=99，reader=1；reader 写入报 `database is locked` | 必须停服务、确认无并发读写 |
 | CASE 8 `foreign_keys` 连接级 | 新连接 0 → ON 后 1 → 重开 0 | 提交后须重开/验证连接，防连接池复用 |
 | CASE 9 `integrity_check` vs `foreign_key_check` | integrity=`ok`，fk_check=`[('ch',1,'pp',0)]` | 两者不可互相替代，必须都执行 |
@@ -34,5 +34,5 @@
 3. **单库原地重建**：禁止 staging、`ATTACH` 跨库复制、`DETACH` 与文件系统发布替代事务（CASE 3）。
 4. **提交前校验**：`foreign_key_check`（查返回集）+ `integrity_check` + 行数/ID 映射/唯一性/目标 Schema 比对（CASE 5、9）。
 5. **停服务**：WAL 下事务不阻塞其他读连接（CASE 7），迁移窗口必须独占。
-6. **表重建算法冻结**：FK OFF 下 RENAME 仍改写引用；须冻结 DROP/RENAME 顺序与引用恢复方式（CASE 6）。
+6. **表重建算法冻结**：CASE 6 用两个独立库对照并读回 `PRAGMA legacy_alter_table` 实际值（默认 0、开启 1）。默认情况下 FK OFF 的 RENAME 仍改写子表/视图引用为 `"parent_new"`，须显式恢复；开启 `legacy_alter_table=ON` 后子表 FK、视图、触发器引用均保持 `parent` 不变。两条路径都已实测有效，G0/G1 须据此二选一冻结，不得笼统写"关闭外键即可"。
 7. **连接状态与备份**：提交后重开连接验证外键已启用；备份用 `VACUUM INTO` 或 SQLite backup API，禁止 cp 主库文件（CASE 8、10）。

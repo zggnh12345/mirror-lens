@@ -98,21 +98,33 @@ def main():
         c.rollback()
         c.close()
 
-        # 6) ALTER TABLE RENAME 在 FK OFF 下仍改写其他对象引用；legacy_alter_table 可关闭
-        print("\n=== CASE 6: ALTER TABLE RENAME 改写其他对象引用 ===")
-        c = sqlite3.connect(os.path.join(tmp, "case6.db"))
-        c.execute("PRAGMA foreign_keys=OFF")
-        c.execute("CREATE TABLE parent(id INTEGER PRIMARY KEY, v TEXT)")
-        c.execute("CREATE TABLE child(id INTEGER PRIMARY KEY, pid INTEGER REFERENCES parent(id))")
-        c.execute("CREATE VIEW v1 AS SELECT p.id, c.pid FROM parent p JOIN child c ON c.pid=p.id")
-        c.commit()
-        print("child.sql_before:", q(c, "SELECT sql FROM sqlite_master WHERE name='child'")[0][0])
-        print("view.sql_before :", q(c, "SELECT sql FROM sqlite_master WHERE name='v1'")[0][0])
-        c.execute("ALTER TABLE parent RENAME TO parent_new")
-        print("child.sql_after :", q(c, "SELECT sql FROM sqlite_master WHERE name='child'")[0][0])
-        print("view.sql_after  :", q(c, "SELECT sql FROM sqlite_master WHERE name='v1'")[0][0])
-        print("legacy_alter_table_available:", q(c, "PRAGMA legacy_alter_table=ON") is not None)
-        c.close()
+        # 6) ALTER TABLE RENAME 引用改写行为对照：默认 vs legacy_alter_table=ON
+        print("\n=== CASE 6: ALTER TABLE RENAME 引用改写行为对照 ===")
+        def rename_case(label, legacy):
+            cp = os.path.join(tmp, "case6_" + label + ".db")
+            cx = sqlite3.connect(cp)
+            if legacy:
+                cx.execute("PRAGMA legacy_alter_table=ON")
+            actual = q(cx, "PRAGMA legacy_alter_table")[0][0]
+            print(label + " PRAGMA legacy_alter_table actual:", actual)
+            assert actual == (1 if legacy else 0), "pragma state mismatch"
+            cx.execute("PRAGMA foreign_keys=OFF")
+            cx.execute("CREATE TABLE parent(id INTEGER PRIMARY KEY, v TEXT)")
+            cx.execute("CREATE TABLE child(id INTEGER PRIMARY KEY, pid INTEGER REFERENCES parent(id))")
+            cx.execute("CREATE VIEW v1 AS SELECT p.id, c.pid FROM parent p JOIN child c ON c.pid=p.id")
+            cx.execute("CREATE TABLE log(x)")
+            cx.execute("CREATE TRIGGER trg AFTER INSERT ON child BEGIN INSERT INTO log VALUES(new.pid); END")
+            cx.commit()
+            print(label + " child.before:", q(cx, "SELECT sql FROM sqlite_master WHERE name='child'")[0][0])
+            print(label + " view.before :", q(cx, "SELECT sql FROM sqlite_master WHERE name='v1'")[0][0])
+            print(label + " trg.before  :", q(cx, "SELECT sql FROM sqlite_master WHERE name='trg'")[0][0])
+            cx.execute("ALTER TABLE parent RENAME TO parent_new")
+            print(label + " child.after :", q(cx, "SELECT sql FROM sqlite_master WHERE name='child'")[0][0])
+            print(label + " view.after  :", q(cx, "SELECT sql FROM sqlite_master WHERE name='v1'")[0][0])
+            print(label + " trg.after   :", q(cx, "SELECT sql FROM sqlite_master WHERE name='trg'")[0][0])
+            cx.close()
+        rename_case("default", False)
+        rename_case("legacy", True)
 
         # 7) WAL 下 BEGIN IMMEDIATE 不排除其他读连接；排除其他写连接
         print("\n=== CASE 7: WAL 下写事务与其它连接 ===")

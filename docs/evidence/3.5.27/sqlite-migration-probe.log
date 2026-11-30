@@ -1,7 +1,7 @@
 === ENV ===
 python: 3.14.9
 sqlite3 module sqlite_version: 3.53.1
-probe_dir: /opt/data/cache/scratch/ml-3.5.27-migration-probe-p9wa93yr
+probe_dir: /opt/data/cache/scratch/ml-3.5.27-migration-probe-q2iuqxxz
 
 === compile_options ===
    ATOMIC_INTRINSICS=1
@@ -70,12 +70,21 @@ journal_mode_switch_in_tx: ERROR OperationalError('cannot change out of wal mode
 === CASE 5: foreign_key_check 在事务内发现违规 ===
 foreign_key_check_rows: [('ch', 1, 'pa', 0)]
 
-=== CASE 6: ALTER TABLE RENAME 改写其他对象引用 ===
-child.sql_before: CREATE TABLE child(id INTEGER PRIMARY KEY, pid INTEGER REFERENCES parent(id))
-view.sql_before : CREATE VIEW v1 AS SELECT p.id, c.pid FROM parent p JOIN child c ON c.pid=p.id
-child.sql_after : CREATE TABLE child(id INTEGER PRIMARY KEY, pid INTEGER REFERENCES "parent_new"(id))
-view.sql_after  : CREATE VIEW v1 AS SELECT p.id, c.pid FROM "parent_new" p JOIN child c ON c.pid=p.id
-legacy_alter_table_available: True
+=== CASE 6: ALTER TABLE RENAME 引用改写行为对照 ===
+default PRAGMA legacy_alter_table actual: 0
+default child.before: CREATE TABLE child(id INTEGER PRIMARY KEY, pid INTEGER REFERENCES parent(id))
+default view.before : CREATE VIEW v1 AS SELECT p.id, c.pid FROM parent p JOIN child c ON c.pid=p.id
+default trg.before  : CREATE TRIGGER trg AFTER INSERT ON child BEGIN INSERT INTO log VALUES(new.pid); END
+default child.after : CREATE TABLE child(id INTEGER PRIMARY KEY, pid INTEGER REFERENCES "parent_new"(id))
+default view.after  : CREATE VIEW v1 AS SELECT p.id, c.pid FROM "parent_new" p JOIN child c ON c.pid=p.id
+default trg.after   : CREATE TRIGGER trg AFTER INSERT ON child BEGIN INSERT INTO log VALUES(new.pid); END
+legacy PRAGMA legacy_alter_table actual: 1
+legacy child.before: CREATE TABLE child(id INTEGER PRIMARY KEY, pid INTEGER REFERENCES parent(id))
+legacy view.before : CREATE VIEW v1 AS SELECT p.id, c.pid FROM parent p JOIN child c ON c.pid=p.id
+legacy trg.before  : CREATE TRIGGER trg AFTER INSERT ON child BEGIN INSERT INTO log VALUES(new.pid); END
+legacy child.after : CREATE TABLE child(id INTEGER PRIMARY KEY, pid INTEGER REFERENCES parent(id))
+legacy view.after  : CREATE VIEW v1 AS SELECT p.id, c.pid FROM parent p JOIN child c ON c.pid=p.id
+legacy trg.after   : CREATE TRIGGER trg AFTER INSERT ON child BEGIN INSERT INTO log VALUES(new.pid); END
 
 === CASE 7: WAL 下写事务与其它连接 ===
 journal_mode: wal
@@ -96,4 +105,4 @@ cp_tables: []
 cp_rows: ERROR OperationalError('no such table: t')
 vacuum_into_rows: [('important-row',)]
 
-probe_dir_removed: /opt/data/cache/scratch/ml-3.5.27-migration-probe-p9wa93yr
+probe_dir_removed: /opt/data/cache/scratch/ml-3.5.27-migration-probe-q2iuqxxz
