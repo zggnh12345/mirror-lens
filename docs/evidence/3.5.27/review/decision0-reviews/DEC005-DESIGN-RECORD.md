@@ -232,7 +232,7 @@ A11-3 精确定义（四项条件分别表达不同语义，不得笼统写成"�
 - DEC-005 十项设计：保留，不推翻单活/全局 epoch/A4 八步/三写点。
 - DEC-005 Owner 覆盖范围：本补充节补齐；正式状态继续 OPEN，不登记 APPROVED。
 - DEC-003：暂不进入物理 Schema 裁决，先补齐所有 Runner 后台执行入口的 Owner 边界；DEC-008、G1-5、G1、G2 状态均不变。
-- 本轮仅审阅远端代码与任务书、追加本补充节并更新哈希；未改附录 A、未重跑审查、未改状态文件、未提交推送。
+- 本节初稿形成时（2026-11-30）未提交推送；该状态已于提交 `40c3d971` 推送至 docs/3.5.27-g1-planning 后失效。本节仅追加记录与更新哈希，未改附录 A、未重跑审查、未改状态文件。
 
 ## B8. 范围排除与例外：Engine.Loop 的三项历史数据清理
 用户复核冻结代码 `internal/runner/runner.go:701-706` 发现，除 ArchiveStale/CleanupArchived 外，Loop 还周期性执行三项删除：`e.st.Prune(now-30d)`（清理超过 30 天的 checks，:703）、`e.st.PruneSessions()`（清理过期 sessions，:704）、`e.st.PruneBlobFailures(now-180d)`（清理超过 180 天的完整性失败记录，:706）。主控回源 `7a3985ca` 核实属实。
