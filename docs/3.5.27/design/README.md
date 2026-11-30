@@ -1,7 +1,7 @@
 # Mirror Lens 3.5.27 G1 设计输入包
 
 - 性质：G1-0 规定的设计输入包索引（计划书 §7 G1-0 输出之一）。
-- 边界：本目录当前只含 G1 执行规则与 G1-0 准备产物；D1~D8 及验收规格尚未创建，OPEN 决策尚未裁定，G1 设计 Agent 未启动。
+- 边界：本目录含 G1 执行规则、G1-0/G1-1 产物与 G1-2 专项设计；D1~D8 已由三 Agent 产出（PROPOSED），G1-3 联合评审、G1-4 反例验收、G1-5 冻结尚未完成；所有 DEC 仍 OPEN，未裁定。
 
 ## 1. 冻结输入（唯一基线，不得沿用旧 SHA）
 
@@ -35,21 +35,28 @@ docs/3.5.27/design/
 ├── decision-register.md        决策台账（DEC-001~011 全 OPEN + 21 项五字段追踪）
 ├── G1-TASK-REGISTRY.md         任务登记（A/B/C 全 PENDING，未建 worktree）
 ├── evidence/source-anchors.md  G0 问题→代码锚点索引
-├── target-design.md            待 G1-2/G1-5 产出
-├── D1..D8                      待 G1-2 产出
+├── target-design.md            G1-2 初稿（D1~D8 导航，全 DEC OPEN，待 G1-5 冻结）
+├── D1-node-endpoint-model.md   DM-xxx   Node/Endpoint 四层模型
+├── D2-database-schema-migration.md DB-xxx 单轨单事务迁移 + R-09
+├── D3-lifecycle-state-machine.md SM-xxx 生命周期与状态机
+├── D4-concurrency-round-commit.md CC-xxx 并发/Round/一次性提交权
+├── D5-consensus-health-aggregation.md CO-xxx 共识分母/双层健康
+├── D6-security-auth-realm.md   SC-xxx   安全/凭据/Realm 隔离
+├── D7-cache-proxy-protocol.md  CA-xxx   缓存/续传/协议
+├── D8-api-web-observability.md API-xxx  API/Web/观测
 ├── acceptance/                 待 G1-4 产出
-└── review/                     待 G1-1/3/4/5 产出
+└── review/                     G1-1 architecture-review 已产出；G1-3/4/5 待产出
 ```
 
 独立设计复核报告按冻结任务书 §24.6.6 交付于 `docs/evidence/3.5.27/independent-design-review.md`（G1-4 补做，G1 PASS 必要交付物）。
 
-## 4. 当前阶段边界
+## 4. 当前阶段边界（G1-2 完成后）
 
-- G1 执行计划书修订：已完成并推送（`8c917fd4`）
-- G1-0 准备核验：产物已交付，待用户验收
-- G1-0 PASS：未宣布
-- G1 设计 Agent：未启动、未授权
-- OPEN 决策：全部 OPEN，未裁定
-- 生产代码 / Schema / 数据库：未修改
+- G1-0 准备核验：PASS（用户裁定）；G1-1 架构比较：PASS（用户裁定，报告 `d818a04`）。
+- NC-001 规范统一：CLOSED（`cd9a6fc`，计划书 §5.3 精确等式）。
+- G1-2 专项设计：三 Agent 已产出 D1~D8 + target-design 初稿（PROPOSED），主控合并并统一 decision-register；待 G1-3 联合评审。
+- G1-3 / G1-4 / G1-5：未开始。
+- OPEN 决策：DEC-001~011 全部 OPEN，未裁定。
+- 生产代码 / Schema / 数据库 / 部署：未修改。
 
-本输入包不构成 G1 启动授权；启动 G1 设计 Agent 须另行单独授权。
+G1 PASS 不构成 G2 授权；启动任何 G2 实施须另行单独授权。

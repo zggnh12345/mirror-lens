@@ -54,3 +54,30 @@
 - 项目所有者必须明确批准具体 DEC ID 和对应方案版本；沉默、未反对、阶段授权均不构成批准。
 - 主控只能登记批准结果、批准依据和绑定的设计 SHA，不得代替项目所有者批准，也不得批量推定未明确批准的 DEC。
 - DEC 修改了已批准方案的实质内容，原批准不得自动沿用，必须重新提交批准。
+
+## 4. G1-2 PROPOSED 要点汇总（三 Agent 提案，未改变任何 DEC 状态）
+
+性质：以下为 G1-2 三名 Agent（A/B/C）在各自专项设计中的 PROPOSED 层要点，由主控汇总。**第 1 节决策状态表全部保持 `OPEN`**，状态推进留待 G1-3 联合评审后按 §4.1 登记。本汇总不构成批准，不含任何 `REVIEWED`/`APPROVED`。来源：`D1..D8` 各文件 §11/文末声明。
+
+| DEC ID | PROPOSED 要点（一句话） | 来源 |
+| --- | --- | --- |
+| DEC-001 | A/B 双轨映射并列：A 保留 `sources.id` 为 Node 并新增 `source_endpoints`，B 新增 `logical_nodes`、旧 `sources.id` 转 Endpoint，均不预选。 | D1/D2 §11 |
+| DEC-002 | `sources.id` 四角色逐项归属提案：投票=Node、槽位=Node 主槽+Endpoint 子槽、信任=`(node_id,host)`、健康=Endpoint+Node 投影，旧 ID 进只读 `identity_alias`。 | D1/D2 §11 |
+| DEC-003 | 9 张 CASCADE 表逐表先改挂后删旧行；同 Node 多 Endpoint 的 Realm/能力/信任共用 `(node_id,host)` 一行；5 张无 FK 表保留原始主体且只增不改。 | D1/D2 §11 |
+| DEC-004 | Node gen 与 Endpoint gen 独立单调、不可互替，提交票据必须双层校验且含 Endpoint 选择身份（不能只用 baseURL）。 | D3 SM-003、D4 CC-006/007 |
+| DEC-005 | 分母取 `roundBegin` 冻结的按 Node 去重集合；一 Node 一票（Endpoint 结果先归并）；roundRegister 每 Node 每轮只注册一次先到先得；`CommitCount(Round,Node)<=1` 一次性提交位。 | D4 CC-002/003、D5 |
+| DEC-006 | 四项安全判定互不推导：凭据合并≠权限合并、逐 Host 独立审查冲突拒绝、不因同 Node 共享凭据、外部凭据文件不入 SQLite 事务。 | D6 SC-xxx |
+| DEC-007 | 跨 Endpoint 缓存键不含 Node/Endpoint ID、切换丢弃 `.part`、合成 digest 有意兼容、X-ML-Source 流式换源可观测。 | D7 CA-xxx |
+| DEC-008 | R-09 采用精确等式 `seq_new = max(seq_old, max(id)_new)`，覆盖所有 AUTOINCREMENT 表含空表、禁止 NULL 参与，单事务内逐表读回验证。 | D2 DB-016 |
+| DEC-009 | Endpoint 删除/地址变更走 tombstone+新身份，旧 ID 进 `identity_alias`；不触发按 `source_id` 的 CASCADE 误删 Node/其它 Endpoint。 | D1/D3 |
+| DEC-010 | 健康侧保持中性三分支（Endpoint 聚合派生 / Node 独立持久化不回写 / 受控回写需收敛证明），默认禁止 Node 聚合反向写回 Endpoint，A 失败 B 成功不得简单判 Node 失败。 | D5 CO-007~010 |
+| DEC-011 | 竞态测试防线规则见 D4 并发反例与 G1-4 验收矩阵（待填充）。 | D4、acceptance |
+
+### 4.1 留待 G1-3 联合评审拍板的分歧点
+
+1. DEC-005/B-02：`roundRegister` 去重采用"每 Node 每轮先到先得"还是"票据加 endpoint 维度"（后者须解决先注册票据被覆盖误杀）。Agent B PROPOSED 前者。
+2. DEC-005/B-07：`AddSourceHost` 维持 `withRound=false` 须证明 `policy_gen`+`BaseURLSnapshot` 对所有写入路径等价覆盖 Round 屏障，否则须取屏障。
+3. DEC-010/B-05：Node 健康三分支、是否独立持久化、是否允许受控反向写回及其收敛条件。
+4. DEC-005/B-01：缺席/失败/超时票的具体分类语义（仅冻结"分母不缩小、一 Node 一票"，不预选缺席口径）。
+
+文末声明：以上全部为 PROPOSED 层要点，所有 DEC 保持 `OPEN`，未经 `REVIEWED`，未获项目所有者批准，未进入 `APPROVED`，不构成 G2 实施依据。
