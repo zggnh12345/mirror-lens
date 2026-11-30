@@ -1,0 +1,2144 @@
+{
+ "source_realm_policy": [
+  {
+   "f": "cmd/db-migrate/main.go",
+   "l": 157,
+   "a": [],
+   "t": "policyReport := fs.String(\"policy-report\", \"\", \"可选：把 source_realm_policy 缺失报告写入该 JSON 文件\")"
+  },
+  {
+   "f": "cmd/db-migrate/main.go",
+   "l": 270,
+   "a": [],
+   "t": "// 3.5.14 的 source_host_caps 与 source_realm_policy 已经是权威数据："
+  },
+  {
+   "f": "cmd/db-migrate/main.go",
+   "l": 287,
+   "a": [],
+   "t": "for _, t := range []string{\"source_host_caps\", \"source_realm_policy\", \"trusted_mapping_generation\"} {"
+  },
+  {
+   "f": "cmd/db-migrate/main.go",
+   "l": 399,
+   "a": [],
+   "t": "// 否则会把没有 source_realm_policy 的库伪装成新结构。"
+  },
+  {
+   "f": "cmd/db-migrate/main.go",
+   "l": 938,
+   "a": [],
+   "t": "if table == \"source_realm_policy\" {"
+  },
+  {
+   "f": "cmd/db-migrate/main.go",
+   "l": 1286,
+   "a": [
+    "SELECT"
+   ],
+   "t": "AND NOT EXISTS (SELECT 1 FROM source_realm_policy p"
+  },
+  {
+   "f": "cmd/db-migrate/main.go",
+   "l": 1339,
+   "a": [
+    "INSERT"
+   ],
+   "t": "if _, err := tx.Exec(`INSERT INTO source_realm_policy"
+  },
+  {
+   "f": "internal/store/commit.go",
+   "l": 154,
+   "a": [
+    "SELECT"
+   ],
+   "t": "err := conn.QueryRowContext(ctx, `SELECT COALESCE(policy_gen,0) FROM source_realm_policy"
+  },
+  {
+   "f": "internal/store/host.go",
+   "l": 92,
+   "a": [
+    "DELETE"
+   ],
+   "t": "if _, err := tx.Exec(`DELETE FROM source_realm_policy WHERE source_id=? AND host NOT IN ('docker.io','ghcr.io')`, id); err != nil {"
+  },
+  {
+   "f": "internal/store/host.go",
+   "l": 106,
+   "a": [
+    "DELETE"
+   ],
+   "t": "if _, err := tx.Exec(`DELETE FROM source_realm_policy WHERE source_id=? AND host NOT IN ('docker.io','ghcr.io') AND host<>?`, id, host); err != nil {"
+  },
+  {
+   "f": "internal/store/host.go",
+   "l": 140,
+   "a": [
+    "UPDATE"
+   ],
+   "t": "res, err := tx.Exec(`UPDATE source_realm_policy"
+  },
+  {
+   "f": "internal/store/host.go",
+   "l": 156,
+   "a": [
+    "SELECT"
+   ],
+   "t": "if err := tx.QueryRow(`SELECT COUNT(*) FROM source_realm_policy WHERE source_id=? AND host=?`, id, host).Scan(&policyN); err != nil {"
+  },
+  {
+   "f": "internal/store/host.go",
+   "l": 239,
+   "a": [
+    "DELETE"
+   ],
+   "t": "if _, e := conn.ExecContext(ctx, `DELETE FROM source_realm_policy WHERE source_id=?`, id); e != nil {"
+  },
+  {
+   "f": "internal/store/host.go",
+   "l": 557,
+   "a": [
+    "UPDATE"
+   ],
+   "t": "if _, err := tx.Exec(`UPDATE source_realm_policy"
+  },
+  {
+   "f": "internal/store/host.go",
+   "l": 614,
+   "a": [],
+   "t": "LEFT JOIN source_realm_policy p ON p.source_id=s.id AND p.host=c.host"
+  },
+  {
+   "f": "internal/store/hostcaps.go",
+   "l": 190,
+   "a": [],
+   "t": "LEFT JOIN source_realm_policy p ON p.source_id=c.source_id AND p.host=c.host"
+  },
+  {
+   "f": "internal/store/hostcaps.go",
+   "l": 265,
+   "a": [],
+   "t": "LEFT JOIN source_realm_policy p ON p.source_id=c.source_id AND p.host=c.host"
+  },
+  {
+   "f": "internal/store/hostcaps.go",
+   "l": 298,
+   "a": [],
+   "t": "LEFT JOIN source_realm_policy p ON p.source_id=c.source_id AND p.host=c.host"
+  },
+  {
+   "f": "internal/store/hostcaps.go",
+   "l": 355,
+   "a": [
+    "UPDATE"
+   ],
+   "t": "if _, err := conn.ExecContext(ctx, `UPDATE source_realm_policy"
+  },
+  {
+   "f": "internal/store/hostcaps.go",
+   "l": 435,
+   "a": [
+    "INSERT"
+   ],
+   "t": "if _, err := conn.ExecContext(ctx, `INSERT INTO source_realm_policy"
+  },
+  {
+   "f": "internal/store/hostcaps.go",
+   "l": 440,
+   "a": [],
+   "t": "policy_gen=source_realm_policy.policy_gen+1, updated_at=excluded.updated_at`,"
+  },
+  {
+   "f": "internal/store/hostcaps.go",
+   "l": 537,
+   "a": [
+    "DELETE"
+   ],
+   "t": "if _, err := conn.ExecContext(ctx, `DELETE FROM source_realm_policy WHERE source_id=? AND host=?`, sourceID, host); err != nil {"
+  },
+  {
+   "f": "internal/store/hostcaps.go",
+   "l": 597,
+   "a": [
+    "UPDATE"
+   ],
+   "t": "if _, err := conn.ExecContext(ctx, `UPDATE source_realm_policy"
+  },
+  {
+   "f": "internal/store/hubcommit.go",
+   "l": 266,
+   "a": [],
+   "t": "LEFT JOIN source_realm_policy p ON p.source_id=c.source_id AND p.host=c.host"
+  },
+  {
+   "f": "internal/store/policy.go",
+   "l": 26,
+   "a": [],
+   "t": "// RealmPolicy 是 source_realm_policy 的一行。"
+  },
+  {
+   "f": "internal/store/policy.go",
+   "l": 63,
+   "a": [],
+   "t": "FROM source_realm_policy WHERE source_id=? AND host=?`, sourceID, logical)."
+  },
+  {
+   "f": "internal/store/policy.go",
+   "l": 151,
+   "a": [],
+   "t": "FROM source_realm_policy WHERE source_id=? AND host=?`, sourceID, host)."
+  },
+  {
+   "f": "internal/store/policy.go",
+   "l": 241,
+   "a": [
+    "INSERT"
+   ],
+   "t": "_, err := tx.Exec(`INSERT INTO source_realm_policy"
+  },
+  {
+   "f": "internal/store/policy.go",
+   "l": 247,
+   "a": [],
+   "t": "policy_gen=source_realm_policy.policy_gen+1,"
+  },
+  {
+   "f": "internal/store/policy.go",
+   "l": 252,
+   "a": [
+    "INSERT"
+   ],
+   "t": "_, err := tx.Exec(`INSERT INTO source_realm_policy"
+  },
+  {
+   "f": "internal/store/policy.go",
+   "l": 517,
+   "a": [],
+   "t": "LEFT JOIN source_realm_policy p ON p.source_id=s.id AND p.host=c.host"
+  },
+  {
+   "f": "internal/store/policy.go",
+   "l": 564,
+   "a": [],
+   "t": "LEFT JOIN source_realm_policy p ON p.source_id=c.source_id AND p.host=c.host"
+  },
+  {
+   "f": "internal/store/policy.go",
+   "l": 593,
+   "a": [
+    "DELETE"
+   ],
+   "t": "res, err := tx.Exec(`DELETE FROM source_realm_policy WHERE source_id=? AND host=?`, sourceID, host)"
+  },
+  {
+   "f": "internal/store/sources.go",
+   "l": 300,
+   "a": [
+    "SELECT"
+   ],
+   "t": "AND EXISTS (SELECT 1 FROM source_realm_policy p WHERE p.source_id=s.id AND p.host=c.host)"
+  },
+  {
+   "f": "internal/store/sources.go",
+   "l": 369,
+   "a": [
+    "SELECT"
+   ],
+   "t": "AND EXISTS (SELECT 1 FROM source_realm_policy p WHERE p.source_id=s.id AND p.host=c.host)"
+  },
+  {
+   "f": "internal/store/store.go",
+   "l": 662,
+   "a": [
+    "UPDATE"
+   ],
+   "t": "if _, err := tx.Exec(`UPDATE source_realm_policy"
+  },
+  {
+   "f": "internal/store/store.go",
+   "l": 742,
+   "a": [
+    "SELECT"
+   ],
+   "t": "AND COALESCE((SELECT policy_gen FROM source_realm_policy p"
+  },
+  {
+   "f": "internal/store/store.go",
+   "l": 806,
+   "a": [
+    "SELECT"
+   ],
+   "t": "if err := conn.QueryRowContext(ctx, `SELECT COALESCE(policy_gen,0) FROM source_realm_policy WHERE source_id=? AND host=?`, id, x.host).Scan(&pg); err != nil {"
+  },
+  {
+   "f": "internal/store/store.go",
+   "l": 900,
+   "a": [
+    "UPDATE"
+   ],
+   "t": "if _, err := tx.Exec(`UPDATE source_realm_policy"
+  },
+  {
+   "f": "internal/store/store.go",
+   "l": 1062,
+   "a": [
+    "UPDATE"
+   ],
+   "t": "`UPDATE source_realm_policy SET policy_gen=policy_gen+1, updated_at=? WHERE source_id=?`,"
+  },
+  {
+   "f": "internal/store/store.go",
+   "l": 1158,
+   "a": [
+    "UPDATE"
+   ],
+   "t": "if _, err := tx.Exec(`UPDATE source_realm_policy"
+  },
+  {
+   "f": "internal/store/store.go",
+   "l": 1247,
+   "a": [
+    "DELETE"
+   ],
+   "t": "`DELETE FROM source_realm_policy WHERE source_id=?`,"
+  }
+ ],
+ "source_host_caps": [
+  {
+   "f": "cmd/db-migrate/main.go",
+   "l": 270,
+   "a": [],
+   "t": "// 3.5.14 的 source_host_caps 与 source_realm_policy 已经是权威数据："
+  },
+  {
+   "f": "cmd/db-migrate/main.go",
+   "l": 287,
+   "a": [],
+   "t": "for _, t := range []string{\"source_host_caps\", \"source_realm_policy\", \"trusted_mapping_generation\"} {"
+  },
+  {
+   "f": "cmd/db-migrate/main.go",
+   "l": 942,
+   "a": [],
+   "t": "if table == \"source_host_caps\" {"
+  },
+  {
+   "f": "cmd/db-migrate/main.go",
+   "l": 1108,
+   "a": [],
+   "t": "// backfillHostCaps 从旧 sources 能力列生成 source_host_caps。"
+  },
+  {
+   "f": "cmd/db-migrate/main.go",
+   "l": 1117,
+   "a": [
+    "SELECT"
+   ],
+   "t": "rows, err := db.Query(`SELECT DISTINCT host FROM source_host_caps WHERE host <> '' ORDER BY host`)"
+  },
+  {
+   "f": "cmd/db-migrate/main.go",
+   "l": 1237,
+   "a": [
+    "INSERT"
+   ],
+   "t": "ins := `INSERT INTO source_host_caps"
+  },
+  {
+   "f": "cmd/db-migrate/main.go",
+   "l": 1283,
+   "a": [],
+   "t": "FROM source_host_caps c"
+  },
+  {
+   "f": "cmd/db-migrate/main.go",
+   "l": 1330,
+   "a": [
+    "UPDATE"
+   ],
+   "t": "if _, err := tx.Exec(`UPDATE source_host_caps SET enabled=0 WHERE source_id=? AND host=?`, s.id, s.host); err != nil {"
+  },
+  {
+   "f": "internal/api/crossregistry.go",
+   "l": 21,
+   "a": [],
+   "t": "// 跨站层，不改 A 的 Host 开关、Source 星标或 source_host_caps 探测结果。"
+  },
+  {
+   "f": "internal/gateway/registryprivate.go",
+   "l": 535,
+   "a": [],
+   "t": "// 结果只用于凭据验证/运维展示，不写 source_host_caps / registry_host_recovery，"
+  },
+  {
+   "f": "internal/gateway/registryrace.go",
+   "l": 5,
+   "a": [],
+   "t": "//  2. 技术能力：source_host_caps 的 effective_status / path_mode + 健康与恢复 TTL；"
+  },
+  {
+   "f": "internal/gateway/registryrace.go",
+   "l": 138,
+   "a": [],
+   "t": "// 候选查询本身已经按 source_host_caps（enabled / Supported / path_mode /"
+  },
+  {
+   "f": "internal/store/commit.go",
+   "l": 78,
+   "a": [],
+   "t": "return HostCapsCommitted, errors.New(\"Hub/ghcr 的能力由 source_host_caps 的 docker.io/ghcr.io 行记录，不走 CommitHostProbe\")"
+  },
+  {
+   "f": "internal/store/commit.go",
+   "l": 125,
+   "a": [],
+   "t": "//    source_host_caps 行（14b 的 AddSourceHost 会先建行）。没有行且"
+  },
+  {
+   "f": "internal/store/commit.go",
+   "l": 192,
+   "a": [],
+   "t": "// 3. 写 source_host_caps；旧 sources.registry_* 只投影原 repo_host。"
+  },
+  {
+   "f": "internal/store/commit.go",
+   "l": 220,
+   "a": [
+    "UPDATE"
+   ],
+   "t": "if _, err := conn.ExecContext(ctx, `UPDATE source_host_caps SET diagnostics=? WHERE source_id=? AND host=?`,"
+  },
+  {
+   "f": "internal/store/credwrite.go",
+   "l": 140,
+   "a": [
+    "UPDATE"
+   ],
+   "t": "if _, err := ex.ExecContext(ctx, `UPDATE source_host_caps"
+  },
+  {
+   "f": "internal/store/credwrite.go",
+   "l": 142,
+   "a": [
+    "SELECT"
+   ],
+   "t": "WHERE host=? AND EXISTS (SELECT 1 FROM sources s WHERE s.id=source_host_caps.source_id AND s.status<>'archived')`,"
+  },
+  {
+   "f": "internal/store/credwrite.go",
+   "l": 150,
+   "a": [],
+   "t": "FROM source_host_caps c"
+  },
+  {
+   "f": "internal/store/host.go",
+   "l": 89,
+   "a": [
+    "DELETE"
+   ],
+   "t": "if _, err := tx.Exec(`DELETE FROM source_host_caps WHERE source_id=? AND host NOT IN ('docker.io','ghcr.io')`, id); err != nil {"
+  },
+  {
+   "f": "internal/store/host.go",
+   "l": 103,
+   "a": [
+    "DELETE"
+   ],
+   "t": "if _, err := tx.Exec(`DELETE FROM source_host_caps WHERE source_id=? AND host NOT IN ('docker.io','ghcr.io') AND host<>?`, id, host); err != nil {"
+  },
+  {
+   "f": "internal/store/host.go",
+   "l": 126,
+   "a": [
+    "SELECT"
+   ],
+   "t": "if err := tx.QueryRow(`SELECT COUNT(*) FROM source_host_caps WHERE source_id=? AND host=?`, id, host).Scan(&n); err != nil {"
+  },
+  {
+   "f": "internal/store/host.go",
+   "l": 137,
+   "a": [
+    "UPDATE"
+   ],
+   "t": "if _, err := tx.Exec(`UPDATE source_host_caps SET enabled=1 WHERE source_id=? AND host=?`, id, host); err != nil {"
+  },
+  {
+   "f": "internal/store/host.go",
+   "l": 243,
+   "a": [
+    "UPDATE"
+   ],
+   "t": "if _, e := conn.ExecContext(ctx, `UPDATE source_host_caps"
+  },
+  {
+   "f": "internal/store/host.go",
+   "l": 300,
+   "a": [],
+   "t": "//   - source_host_caps 行必须仍是探测时的 Host（用户可能中途改了归属）；"
+  },
+  {
+   "f": "internal/store/host.go",
+   "l": 312,
+   "a": [],
+   "t": "return HostCapsCommitted, errors.New(\"Hub/ghcr 的能力由 source_host_caps 的 docker.io/ghcr.io 行记录，不走 SetHostCaps\")"
+  },
+  {
+   "f": "internal/store/host.go",
+   "l": 325,
+   "a": [
+    "UPDATE"
+   ],
+   "t": "res, err := s.db.Exec(`UPDATE source_host_caps"
+  },
+  {
+   "f": "internal/store/host.go",
+   "l": 328,
+   "a": [
+    "SELECT"
+   ],
+   "t": "AND EXISTS (SELECT 1 FROM sources s WHERE s.id=source_host_caps.source_id AND s.status<>'archived')"
+  },
+  {
+   "f": "internal/store/host.go",
+   "l": 361,
+   "a": [
+    "SELECT"
+   ],
+   "t": "if err := s.db.QueryRow(`SELECT 1 FROM source_host_caps WHERE source_id=? AND host=?`, id, host).Scan(&one); err != nil {"
+  },
+  {
+   "f": "internal/store/host.go",
+   "l": 521,
+   "a": [],
+   "t": "// Docker/GHCR 的能力在 source_host_caps 的 docker.io/ghcr.io 行，独立候选池"
+  },
+  {
+   "f": "internal/store/host.go",
+   "l": 542,
+   "a": [
+    "UPDATE"
+   ],
+   "t": "res, err := tx.Exec(`UPDATE source_host_caps"
+  },
+  {
+   "f": "internal/store/host.go",
+   "l": 612,
+   "a": [],
+   "t": "JOIN source_host_caps c ON c.source_id=s.id"
+  },
+  {
+   "f": "internal/store/host.go",
+   "l": 658,
+   "a": [],
+   "t": "FROM source_host_caps c"
+  },
+  {
+   "f": "internal/store/hostcaps.go",
+   "l": 108,
+   "a": [],
+   "t": "registry_path_mode,registry_prefix,diagnostics FROM source_host_caps WHERE source_id=? AND host=?`,"
+  },
+  {
+   "f": "internal/store/hostcaps.go",
+   "l": 124,
+   "a": [
+    "INSERT"
+   ],
+   "t": "_, err := tx.Exec(`INSERT INTO source_host_caps"
+  },
+  {
+   "f": "internal/store/hostcaps.go",
+   "l": 143,
+   "a": [],
+   "t": "registry_path_mode,registry_prefix,diagnostics FROM source_host_caps WHERE source_id=? AND host=?`,"
+  },
+  {
+   "f": "internal/store/hostcaps.go",
+   "l": 174,
+   "a": [],
+   "t": "// 数据库不再持久化这些字段，业务读写必须走 source_host_caps。"
+  },
+  {
+   "f": "internal/store/hostcaps.go",
+   "l": 188,
+   "a": [],
+   "t": "FROM source_host_caps c"
+  },
+  {
+   "f": "internal/store/hostcaps.go",
+   "l": 263,
+   "a": [],
+   "t": "FROM source_host_caps c"
+  },
+  {
+   "f": "internal/store/hostcaps.go",
+   "l": 296,
+   "a": [],
+   "t": "FROM source_host_caps c"
+  },
+  {
+   "f": "internal/store/hostcaps.go",
+   "l": 341,
+   "a": [],
+   "t": "FROM source_host_caps WHERE source_id=? AND host=?`, sourceID, host)."
+  },
+  {
+   "f": "internal/store/hostcaps.go",
+   "l": 349,
+   "a": [
+    "UPDATE"
+   ],
+   "t": "if _, err := conn.ExecContext(ctx, `UPDATE source_host_caps SET enabled=? WHERE source_id=? AND host=?`,"
+  },
+  {
+   "f": "internal/store/hostcaps.go",
+   "l": 429,
+   "a": [
+    "INSERT"
+   ],
+   "t": "if _, err := conn.ExecContext(ctx, `INSERT INTO source_host_caps"
+  },
+  {
+   "f": "internal/store/hostcaps.go",
+   "l": 446,
+   "a": [
+    "UPDATE"
+   ],
+   "t": "if _, err := conn.ExecContext(ctx, `UPDATE source_host_caps"
+  },
+  {
+   "f": "internal/store/hostcaps.go",
+   "l": 516,
+   "a": [
+    "SELECT"
+   ],
+   "t": "if err := conn.QueryRowContext(ctx, `SELECT 1 FROM source_host_caps WHERE source_id=? AND host=?`, sourceID, host).Scan(&exists); err != nil {"
+  },
+  {
+   "f": "internal/store/hostcaps.go",
+   "l": 522,
+   "a": [
+    "DELETE"
+   ],
+   "t": "if _, err := conn.ExecContext(ctx, `DELETE FROM source_host_caps WHERE source_id=? AND host=?`, sourceID, host); err != nil {"
+  },
+  {
+   "f": "internal/store/hostcaps.go",
+   "l": 585,
+   "a": [
+    "SELECT"
+   ],
+   "t": "if err := conn.QueryRowContext(ctx, `SELECT 1 FROM source_host_caps WHERE source_id=? AND host=?`, sourceID, host).Scan(&exists); err != nil {"
+  },
+  {
+   "f": "internal/store/hostcaps.go",
+   "l": 591,
+   "a": [
+    "UPDATE"
+   ],
+   "t": "if _, err := conn.ExecContext(ctx, `UPDATE source_host_caps"
+  },
+  {
+   "f": "internal/store/hubcommit.go",
+   "l": 265,
+   "a": [],
+   "t": "FROM source_host_caps c"
+  },
+  {
+   "f": "internal/store/policy.go",
+   "l": 196,
+   "a": [
+    "SELECT"
+   ],
+   "t": "if err := tx.QueryRow(`SELECT 1 FROM source_host_caps WHERE source_id=? AND host=?`, sourceID, host).Scan(&one); err != nil {"
+  },
+  {
+   "f": "internal/store/policy.go",
+   "l": 208,
+   "a": [
+    "UPDATE"
+   ],
+   "t": "if _, err := tx.Exec(`UPDATE source_host_caps SET enabled=1, effective_status=?, registry_path_mode=''"
+  },
+  {
+   "f": "internal/store/policy.go",
+   "l": 515,
+   "a": [],
+   "t": "FROM source_host_caps c"
+  },
+  {
+   "f": "internal/store/policy.go",
+   "l": 562,
+   "a": [],
+   "t": "FROM source_host_caps c"
+  },
+  {
+   "f": "internal/store/probe_retry.go",
+   "l": 141,
+   "a": [
+    "SELECT"
+   ],
+   "t": "AND EXISTS (SELECT 1 FROM source_host_caps c"
+  },
+  {
+   "f": "internal/store/probe_retry.go",
+   "l": 177,
+   "a": [
+    "SELECT"
+   ],
+   "t": "EXISTS(SELECT 1 FROM source_host_caps c WHERE c.source_id=rec.source_id AND c.host=rec.scope AND c.enabled=1),"
+  },
+  {
+   "f": "internal/store/recovery_expire.go",
+   "l": 90,
+   "a": [],
+   "t": "JOIN source_host_caps c ON c.source_id = r.source_id AND c.host = r.scope"
+  },
+  {
+   "f": "internal/store/sources.go",
+   "l": 215,
+   "a": [],
+   "t": "// registry:<host> 是独立调度族：只认 source_host_caps 的"
+  },
+  {
+   "f": "internal/store/sources.go",
+   "l": 283,
+   "a": [],
+   "t": "// capsCandidates 是 Docker/GHCR 的新候选查询：只认 source_host_caps。"
+  },
+  {
+   "f": "internal/store/sources.go",
+   "l": 294,
+   "a": [],
+   "t": "JOIN source_host_caps c ON c.source_id=s.id AND c.host=?"
+  },
+  {
+   "f": "internal/store/sources.go",
+   "l": 342,
+   "a": [],
+   "t": "//  1. source_host_caps.effective_status=Supported 且路径模式已知；"
+  },
+  {
+   "f": "internal/store/sources.go",
+   "l": 361,
+   "a": [],
+   "t": "JOIN source_host_caps c ON c.source_id = s.id AND c.host = ?"
+  },
+  {
+   "f": "internal/store/store.go",
+   "l": 48,
+   "a": [],
+   "t": "// 以下 Registry 字段均为 source_host_caps 的派生 JSON，不落库；"
+  },
+  {
+   "f": "internal/store/store.go",
+   "l": 49,
+   "a": [],
+   "t": "// 14c 起唯一持久化事实只有 source_host_caps。"
+  },
+  {
+   "f": "internal/store/store.go",
+   "l": 62,
+   "a": [],
+   "t": "// 14c 起一个源可以同时有多个 Host，真实关系以 Hosts/source_host_caps 为准。"
+  },
+  {
+   "f": "internal/store/store.go",
+   "l": 75,
+   "a": [],
+   "t": "// 保留 JSON 字段是为了 API/UI 兼容，真实事实在 source_host_caps。"
+  },
+  {
+   "f": "internal/store/store.go",
+   "l": 704,
+   "a": [
+    "INSERT"
+   ],
+   "t": "_, err := conn.ExecContext(ctx, `INSERT INTO source_host_caps"
+  },
+  {
+   "f": "internal/store/store.go",
+   "l": 730,
+   "a": [
+    "UPDATE"
+   ],
+   "t": "res, err := conn.ExecContext(ctx, `UPDATE source_host_caps"
+  },
+  {
+   "f": "internal/store/store.go",
+   "l": 737,
+   "a": [],
+   "t": "WHERE r.source_id = source_host_caps.source_id"
+  },
+  {
+   "f": "internal/store/store.go",
+   "l": 739,
+   "a": [],
+   "t": "AND r.scope = source_host_caps.host"
+  },
+  {
+   "f": "internal/store/store.go",
+   "l": 743,
+   "a": [],
+   "t": "WHERE p.source_id=source_host_caps.source_id"
+  },
+  {
+   "f": "internal/store/store.go",
+   "l": 744,
+   "a": [],
+   "t": "AND p.host=source_host_caps.host), 0) = ?`,"
+  },
+  {
+   "f": "internal/store/store.go",
+   "l": 793,
+   "a": [
+    "SELECT"
+   ],
+   "t": "if err := conn.QueryRowContext(ctx, `SELECT enabled FROM source_host_caps WHERE source_id=? AND host=?`, id, x.host).Scan(&enabled); err != nil {"
+  },
+  {
+   "f": "internal/store/store.go",
+   "l": 910,
+   "a": [
+    "UPDATE"
+   ],
+   "t": "if _, err := tx.Exec(`UPDATE source_host_caps"
+  }
+ ],
+ "trusted_source_mappings": [
+  {
+   "f": "cmd/db-migrate/main.go",
+   "l": 947,
+   "a": [],
+   "t": "case \"trusted_source_mappings\", \"trusted_mapping_generation\", \"trusted_mapping_audit\":"
+  },
+  {
+   "f": "internal/api/replicas.go",
+   "l": 22,
+   "a": [],
+   "t": "// 这是「仓库→仓库」映射，不代替 trusted_source_mappings（Host→Source）。"
+  },
+  {
+   "f": "internal/gateway/replica.go",
+   "l": 28,
+   "a": [],
+   "t": "//   - 每个副本 Registry 再经 trusted_source_mappings 找可用 Source；"
+  },
+  {
+   "f": "internal/gateway/replica.go",
+   "l": 229,
+   "a": [],
+   "t": "// trusted_source_mappings）且经调度器选中，仓库身份不靠同名/404 猜测。"
+  },
+  {
+   "f": "internal/gateway/replica.go",
+   "l": 262,
+   "a": [],
+   "t": "// 副本仍须经 trusted_source_mappings：没有显式可信 Source 的副本不尝试。"
+  },
+  {
+   "f": "internal/store/replicas.go",
+   "l": 16,
+   "a": [],
+   "t": "// 与 F08 的 trusted_source_mappings 分层："
+  },
+  {
+   "f": "internal/store/replicas.go",
+   "l": 17,
+   "a": [],
+   "t": "//   - trusted_source_mappings：某逻辑 Host 可由哪些 Source 提供（Host→Source）；"
+  },
+  {
+   "f": "internal/store/trustedmap.go",
+   "l": 15,
+   "a": [],
+   "t": "// 运行时表 trusted_source_mappings 只保存当前配置；每次变更都必须在"
+  },
+  {
+   "f": "internal/store/trustedmap.go",
+   "l": 78,
+   "a": [],
+   "t": "FROM trusted_source_mappings`"
+  },
+  {
+   "f": "internal/store/trustedmap.go",
+   "l": 188,
+   "a": [],
+   "t": "FROM trusted_source_mappings WHERE registry_host=? AND source_id=?`, host, sourceID)."
+  },
+  {
+   "f": "internal/store/trustedmap.go",
+   "l": 253,
+   "a": [
+    "INSERT"
+   ],
+   "t": "if _, err := tx.Exec(`INSERT INTO trusted_source_mappings"
+  },
+  {
+   "f": "internal/store/trustedmap.go",
+   "l": 297,
+   "a": [
+    "DELETE"
+   ],
+   "t": "if _, err := tx.Exec(`DELETE FROM trusted_source_mappings WHERE registry_host=? AND source_id=?`, host, sourceID); err != nil {"
+  }
+ ],
+ "trusted_mapping_audit": [
+  {
+   "f": "cmd/db-migrate/main.go",
+   "l": 947,
+   "a": [],
+   "t": "case \"trusted_source_mappings\", \"trusted_mapping_generation\", \"trusted_mapping_audit\":"
+  },
+  {
+   "f": "internal/api/trustedmap.go",
+   "l": 35,
+   "a": [],
+   "t": "// IP 在管理 audit 表里已有；trusted_mapping_audit 的列是冻结的。"
+  },
+  {
+   "f": "internal/store/trustedmap.go",
+   "l": 16,
+   "a": [],
+   "t": "// 同一个事务里递增 trusted_mapping_generation 并写 trusted_mapping_audit。"
+  },
+  {
+   "f": "internal/store/trustedmap.go",
+   "l": 201,
+   "a": [
+    "INSERT"
+   ],
+   "t": "_, err := tx.Exec(`INSERT INTO trusted_mapping_audit"
+  },
+  {
+   "f": "internal/store/trustedmap.go",
+   "l": 319,
+   "a": [],
+   "t": "FROM trusted_mapping_audit`"
+  }
+ ],
+ "checks": [
+  {
+   "f": "cmd/db-migrate/main.go",
+   "l": 927,
+   "a": [],
+   "t": "if t.Name == \"checks\" && !t.SourceCols[\"kind\"] {"
+  },
+  {
+   "f": "cmd/db-migrate/main.go",
+   "l": 928,
+   "a": [],
+   "t": "return fmt.Errorf(\"checks 缺少 kind；该旧版本需要先执行 V1 的 _v1kind 映射，禁止静默填空\")"
+  },
+  {
+   "f": "internal/api/readyz.go",
+   "l": 24,
+   "a": [],
+   "t": "checks := map[string]readyCheck{}"
+  },
+  {
+   "f": "internal/api/readyz.go",
+   "l": 34,
+   "a": [],
+   "t": "checks[\"db\"] = dbCheck"
+  },
+  {
+   "f": "internal/api/readyz.go",
+   "l": 43,
+   "a": [],
+   "t": "checks[\"cache\"] = cacheCheck"
+  },
+  {
+   "f": "internal/api/readyz.go",
+   "l": 53,
+   "a": [],
+   "t": "\"checks\": checks,"
+  },
+  {
+   "f": "internal/probe/probe.go",
+   "l": 1,
+   "a": [],
+   "t": "// Package probe checks whether a Docker registry mirror or a GitHub"
+  },
+  {
+   "f": "internal/runner/runner.go",
+   "l": 414,
+   "a": [],
+   "t": "log.Printf(\"runner: tier%d done, %d checks over %d sources\", tier, 0, len(selected))"
+  },
+  {
+   "f": "internal/runner/runner.go",
+   "l": 558,
+   "a": [],
+   "t": "// 普通 Results，因此不会写入 health、能力或 checks 历史证据。"
+  },
+  {
+   "f": "internal/store/host.go",
+   "l": 198,
+   "a": [],
+   "t": "// 删除全部 Realm policy、F7 Host 能力重置、审计事件、旧 checks 删除。"
+  },
+  {
+   "f": "internal/store/host.go",
+   "l": 251,
+   "a": [
+    "DELETE"
+   ],
+   "t": "if _, e := conn.ExecContext(ctx, `DELETE FROM checks WHERE source_id=?`, id); e != nil {"
+  },
+  {
+   "f": "internal/store/hubcommit.go",
+   "l": 67,
+   "a": [],
+   "t": "// 写回或 checks 历史证据，避免污染普通结果路径。仅允许 docker/ghcr/github。"
+  },
+  {
+   "f": "internal/store/hubcommit.go",
+   "l": 236,
+   "a": [],
+   "t": "// 7. 事务内读取历史证据（checks 表），计算最终 status。"
+  },
+  {
+   "f": "internal/store/hubcommit.go",
+   "l": 390,
+   "a": [
+    "SELECT"
+   ],
+   "t": "`SELECT ok, digest_ok FROM checks WHERE source_id=? AND kind=? AND tier>=2 ORDER BY ts DESC, id DESC LIMIT 5`, sourceID, kind)"
+  },
+  {
+   "f": "internal/store/hubcommit.go",
+   "l": 413,
+   "a": [
+    "SELECT"
+   ],
+   "t": "`SELECT ok FROM checks WHERE source_id=? AND kind=? AND tier>=2 ORDER BY ts DESC, id DESC LIMIT 5`, sourceID, kind)"
+  },
+  {
+   "f": "internal/store/hubcommit.go",
+   "l": 436,
+   "a": [
+    "SELECT"
+   ],
+   "t": "`SELECT ok FROM checks WHERE source_id=? AND kind=? ORDER BY (tier>=2) DESC, ts DESC, id DESC LIMIT 1`,"
+  },
+  {
+   "f": "internal/store/hubcommit.go",
+   "l": 447,
+   "a": [
+    "SELECT"
+   ],
+   "t": "`SELECT COALESCE(MAX(id),0) FROM checks WHERE source_id=? AND kind=? AND tier>=2`,"
+  },
+  {
+   "f": "internal/store/hubcommit.go",
+   "l": 452,
+   "a": [
+    "SELECT"
+   ],
+   "t": "`SELECT ok FROM checks WHERE source_id=? AND kind=? AND tier=1 AND id>? ORDER BY id DESC LIMIT 8`,"
+  },
+  {
+   "f": "internal/store/recent.go",
+   "l": 23,
+   "a": [],
+   "t": "// 也避免 checks 表变大后每次 /api/sources 都全表排序。"
+  },
+  {
+   "f": "internal/store/recent.go",
+   "l": 32,
+   "a": [],
+   "t": "FROM checks WHERE tier>=2 AND ts>=?"
+  },
+  {
+   "f": "internal/store/sources.go",
+   "l": 46,
+   "a": [],
+   "t": "// 速度与延迟只取探测样本（checks.tier >= 2）；代理请求不写进 checks，"
+  },
+  {
+   "f": "internal/store/sources.go",
+   "l": 445,
+   "a": [],
+   "t": "// checks 每源最近 sourceSampleWindow 条；本协议无样本时才回退无 kind 的"
+  },
+  {
+   "f": "internal/store/sources.go",
+   "l": 501,
+   "a": [],
+   "t": "FROM checks"
+  },
+  {
+   "f": "internal/store/sources.go",
+   "l": 635,
+   "a": [],
+   "t": "// AddProxySpeed 记一次真实回源下载的吞吐。和 checks 分开："
+  },
+  {
+   "f": "internal/store/sources.go",
+   "l": 738,
+   "a": [
+    "SELECT"
+   ],
+   "t": "q := `SELECT ts, ok, latency_ms, speed_kbps FROM checks"
+  },
+  {
+   "f": "internal/store/store.go",
+   "l": 196,
+   "a": [],
+   "t": "// foreign_keys 必须显式打开，否则 checks 的 ON DELETE CASCADE 失效，"
+  },
+  {
+   "f": "internal/store/store.go",
+   "l": 291,
+   "a": [
+    "SELECT"
+   ],
+   "t": "lastT2, err := s.db.Prepare(`SELECT ` + checkCols + ` FROM checks"
+  },
+  {
+   "f": "internal/store/store.go",
+   "l": 297,
+   "a": [
+    "SELECT"
+   ],
+   "t": "lastAny, err := s.db.Prepare(`SELECT ` + checkCols + ` FROM checks"
+  },
+  {
+   "f": "internal/store/store.go",
+   "l": 306,
+   "a": [],
+   "t": "FROM checks WHERE ts>=? AND tier>=2 GROUP BY source_id,kind`, since)"
+  },
+  {
+   "f": "internal/store/store.go",
+   "l": 343,
+   "a": [
+    "SELECT"
+   ],
+   "t": "prows, err := s.db.Query(`SELECT source_id,kind,latency_ms FROM checks"
+  },
+  {
+   "f": "internal/store/store.go",
+   "l": 942,
+   "a": [
+    "SELECT"
+   ],
+   "t": "rows, err := s.db.Query(`SELECT ok, digest_ok FROM checks"
+  },
+  {
+   "f": "internal/store/store.go",
+   "l": 1243,
+   "a": [],
+   "t": "// source_events 没建外键要显式清；checks 有 CASCADE，但老库可能没开"
+  },
+  {
+   "f": "internal/store/store.go",
+   "l": 1249,
+   "a": [
+    "DELETE"
+   ],
+   "t": "`DELETE FROM checks WHERE source_id=?`,"
+  },
+  {
+   "f": "internal/store/store.go",
+   "l": 1280,
+   "a": [
+    "INSERT"
+   ],
+   "t": "_, err := s.db.Exec(`INSERT INTO checks(source_id,kind,ts,tier,ok,latency_ms,speed_kbps,digest,digest_ok,blob_ok,ttfb_ms,tls_ok,cert_days,http_code,error)"
+  },
+  {
+   "f": "internal/store/store.go",
+   "l": 1288,
+   "a": [
+    "SELECT"
+   ],
+   "t": "return scanCheckRow(s.db.QueryRow(`SELECT `+checkCols+` FROM checks"
+  },
+  {
+   "f": "internal/store/store.go",
+   "l": 1308,
+   "a": [
+    "SELECT"
+   ],
+   "t": "rows, err := s.db.Query(`SELECT ok FROM checks WHERE source_id=? AND kind=? AND tier>=2 ORDER BY ts DESC, id DESC LIMIT 5`, sourceID, kind)"
+  },
+  {
+   "f": "internal/store/store.go",
+   "l": 1332,
+   "a": [
+    "SELECT"
+   ],
+   "t": "if err := s.db.QueryRow(`SELECT COALESCE(MAX(id),0) FROM checks WHERE source_id=? AND kind=? AND tier>=2`,"
+  },
+  {
+   "f": "internal/store/store.go",
+   "l": 1336,
+   "a": [
+    "SELECT"
+   ],
+   "t": "rows, err := s.db.Query(`SELECT ok FROM checks WHERE source_id=? AND kind=? AND tier=1 AND id>?"
+  },
+  {
+   "f": "internal/store/store.go",
+   "l": 1365,
+   "a": [
+    "SELECT"
+   ],
+   "t": "FROM (SELECT * FROM checks WHERE source_id=? AND tier>=2 ORDER BY ts DESC LIMIT ?) ORDER BY ts ASC`, sourceID, limit)"
+  },
+  {
+   "f": "internal/store/store.go",
+   "l": 1413,
+   "a": [
+    "DELETE"
+   ],
+   "t": "_, err := s.db.Exec(`DELETE FROM checks WHERE ts < ?`, before)"
+  },
+  {
+   "f": "internal/store/trust.go",
+   "l": 40,
+   "a": [],
+   "t": "FROM checks WHERE ts>=? AND kind=? GROUP BY source_id`, since, sampleKind(kind))"
+  }
+ ],
+ "proxy_speed": [
+  {
+   "f": "internal/gateway/stream.go",
+   "l": 428,
+   "a": [],
+   "t": "// 只在「本来够格」的大样本上打一行，方便解释「为什么没有 proxy_speed」。"
+  },
+  {
+   "f": "internal/store/sources.go",
+   "l": 446,
+   "a": [],
+   "t": "// 历史行；proxy_speed 每源最近 20 条、72h 半衰期。"
+  },
+  {
+   "f": "internal/store/sources.go",
+   "l": 566,
+   "a": [],
+   "t": "FROM proxy_speed"
+  },
+  {
+   "f": "internal/store/sources.go",
+   "l": 641,
+   "a": [
+    "INSERT"
+   ],
+   "t": "_, err := s.db.Exec(`INSERT INTO proxy_speed(source_id, kind, ts, bytes, ms) VALUES(?,?,?,?,?)`,"
+  },
+  {
+   "f": "internal/store/sources.go",
+   "l": 678,
+   "a": [
+    "SELECT"
+   ],
+   "t": "rows, err := s.db.Query(`SELECT bytes, ms FROM proxy_speed"
+  },
+  {
+   "f": "internal/store/sources.go",
+   "l": 698,
+   "a": [
+    "SELECT"
+   ],
+   "t": "rows, err := s.db.Query(`SELECT bytes, ms, ts FROM proxy_speed"
+  }
+ ],
+ "live_speed": [
+  {
+   "f": "internal/gateway/stream.go",
+   "l": 437,
+   "a": [],
+   "t": "// noteLive 把本次窗口的真实速度记进 live_speed，供下一次选源参考。"
+  },
+  {
+   "f": "internal/store/sources.go",
+   "l": 651,
+   "a": [
+    "INSERT"
+   ],
+   "t": "_, err := s.db.Exec(`INSERT INTO live_speed(source_id, kind, ts, bytes, window_s) VALUES(?,?,?,?,?)`,"
+  },
+  {
+   "f": "internal/store/sources.go",
+   "l": 658,
+   "a": [
+    "SELECT"
+   ],
+   "t": "rows, err := s.db.Query(`SELECT bytes, window_s FROM live_speed"
+  }
+ ],
+ "source_events": [
+  {
+   "f": "cmd/db-migrate/main.go",
+   "l": 1004,
+   "a": [],
+   "t": "case \"source_events.neutral\":"
+  },
+  {
+   "f": "internal/api/starrace.go",
+   "l": 143,
+   "a": [],
+   "t": "// 变更必须可追溯（T49），但不写进 source_events 以免污染探测统计。"
+  },
+  {
+   "f": "internal/store/hostcaps.go",
+   "l": 632,
+   "a": [
+    "INSERT"
+   ],
+   "t": "_, err := conn.ExecContext(ctx, `INSERT INTO source_events(source_id,kind,ts,ok,neutral,ms,code)"
+  },
+  {
+   "f": "internal/store/policy.go",
+   "l": 19,
+   "a": [],
+   "t": "// SourceEventPolicyChange 是策略变更事件。它写进 source_events 以便和"
+  },
+  {
+   "f": "internal/store/policy.go",
+   "l": 259,
+   "a": [
+    "INSERT"
+   ],
+   "t": "_, err := tx.Exec(`INSERT INTO source_events(source_id, kind, ts, ok, neutral, ms, code)"
+  },
+  {
+   "f": "internal/store/policy.go",
+   "l": 267,
+   "a": [
+    "INSERT"
+   ],
+   "t": "_, err := conn.ExecContext(ctx, `INSERT INTO source_events(source_id, kind, ts, ok, neutral, ms, code)"
+  },
+  {
+   "f": "internal/store/policy.go",
+   "l": 610,
+   "a": [],
+   "t": "// PolicyEvent 是策略变更事件（source_events 的 policy_change 行）。"
+  },
+  {
+   "f": "internal/store/policy.go",
+   "l": 623,
+   "a": [
+    "SELECT"
+   ],
+   "t": "q := `SELECT id, source_id, ts, ok FROM source_events WHERE kind=?`"
+  },
+  {
+   "f": "internal/store/sources.go",
+   "l": 842,
+   "a": [],
+   "t": "FROM source_events"
+  },
+  {
+   "f": "internal/store/sources.go",
+   "l": 941,
+   "a": [
+    "INSERT"
+   ],
+   "t": "res, err := tx.Exec(`INSERT INTO source_events(source_id, kind, ts, ok, neutral, ms, code)"
+  },
+  {
+   "f": "internal/store/sources.go",
+   "l": 1019,
+   "a": [
+    "SELECT"
+   ],
+   "t": "rows, err := s.db.Query(`SELECT code FROM source_events"
+  },
+  {
+   "f": "internal/store/sources.go",
+   "l": 1039,
+   "a": [
+    "DELETE"
+   ],
+   "t": "_, _ = s.db.Exec(`DELETE FROM source_events WHERE ts < ?`, cut)"
+  },
+  {
+   "f": "internal/store/sources.go",
+   "l": 1052,
+   "a": [
+    "SELECT"
+   ],
+   "t": "rows, err := s.db.Query(`SELECT ts, ok, neutral, code FROM source_events"
+  },
+  {
+   "f": "internal/store/store.go",
+   "l": 367,
+   "a": [
+    "SELECT"
+   ],
+   "t": "erows, err := s.db.Query(`SELECT source_id,kind,COUNT(*),SUM(code=429) FROM source_events"
+  },
+  {
+   "f": "internal/store/store.go",
+   "l": 1067,
+   "a": [
+    "INSERT"
+   ],
+   "t": "`INSERT INTO source_events(source_id,kind,ts,ok,neutral,ms,code)"
+  },
+  {
+   "f": "internal/store/store.go",
+   "l": 1243,
+   "a": [],
+   "t": "// source_events 没建外键要显式清；checks 有 CASCADE，但老库可能没开"
+  },
+  {
+   "f": "internal/store/store.go",
+   "l": 1246,
+   "a": [
+    "DELETE"
+   ],
+   "t": "`DELETE FROM source_events WHERE source_id=?`,"
+  }
+ ],
+ "source_health": [
+  {
+   "f": "internal/store/host.go",
+   "l": 122,
+   "a": [
+    "DELETE"
+   ],
+   "t": "if _, err := tx.Exec(`DELETE FROM source_health WHERE source_id=? AND family=?`, id, fam); err != nil {"
+  },
+  {
+   "f": "internal/store/hostcaps.go",
+   "l": 375,
+   "a": [
+    "DELETE"
+   ],
+   "t": "if _, err := conn.ExecContext(ctx, `DELETE FROM source_health WHERE source_id=? AND family=?`, sourceID, fam); err != nil {"
+  },
+  {
+   "f": "internal/store/hostcaps.go",
+   "l": 465,
+   "a": [
+    "DELETE"
+   ],
+   "t": "if _, err := conn.ExecContext(ctx, `DELETE FROM source_health WHERE source_id=? AND family=?`, sourceID, fam); err != nil {"
+  },
+  {
+   "f": "internal/store/hostcaps.go",
+   "l": 525,
+   "a": [],
+   "t": "// Docker/GHCR 的 source_health 是源级协议族计数；移除该 Host 后旧失败"
+  },
+  {
+   "f": "internal/store/hostcaps.go",
+   "l": 528,
+   "a": [
+    "DELETE"
+   ],
+   "t": "if _, err := conn.ExecContext(ctx, `DELETE FROM source_health WHERE source_id=? AND family='docker'`, sourceID); err != nil {"
+  },
+  {
+   "f": "internal/store/hostcaps.go",
+   "l": 533,
+   "a": [
+    "DELETE"
+   ],
+   "t": "if _, err := conn.ExecContext(ctx, `DELETE FROM source_health WHERE source_id=? AND family='ghcr'`, sourceID); err != nil {"
+  },
+  {
+   "f": "internal/store/hostcaps.go",
+   "l": 611,
+   "a": [
+    "DELETE"
+   ],
+   "t": "if _, err := conn.ExecContext(ctx, `DELETE FROM source_health WHERE source_id=? AND family=?`, sourceID, fam); err != nil {"
+  },
+  {
+   "f": "internal/store/hubcommit.go",
+   "l": 357,
+   "a": [
+    "INSERT"
+   ],
+   "t": "`INSERT INTO source_health(source_id, family, fails, ok_at, last_at)"
+  },
+  {
+   "f": "internal/store/hubcommit.go",
+   "l": 364,
+   "a": [
+    "INSERT"
+   ],
+   "t": "`INSERT INTO source_health(source_id, family, fails, last_at)"
+  },
+  {
+   "f": "internal/store/policy.go",
+   "l": 221,
+   "a": [
+    "DELETE"
+   ],
+   "t": "if _, err := tx.Exec(`DELETE FROM source_health WHERE source_id=? AND family=?`, sourceID, fam); err != nil {"
+  },
+  {
+   "f": "internal/store/sources.go",
+   "l": 124,
+   "a": [
+    "INSERT"
+   ],
+   "t": "_, err := s.db.Exec(`INSERT INTO source_health(source_id, family, fails, ok_at, last_at)"
+  },
+  {
+   "f": "internal/store/sources.go",
+   "l": 130,
+   "a": [
+    "INSERT"
+   ],
+   "t": "_, err := s.db.Exec(`INSERT INTO source_health(source_id, family, fails, last_at)"
+  },
+  {
+   "f": "internal/store/sources.go",
+   "l": 180,
+   "a": [
+    "SELECT"
+   ],
+   "t": "rows, err := s.db.Query(`SELECT family, fails FROM source_health WHERE source_id=?`, id)"
+  },
+  {
+   "f": "internal/store/sources.go",
+   "l": 202,
+   "a": [
+    "SELECT"
+   ],
+   "t": "err := s.db.QueryRow(`SELECT last_at FROM source_health WHERE source_id=? AND family=?`,"
+  },
+  {
+   "f": "internal/store/sources.go",
+   "l": 248,
+   "a": [
+    "SELECT"
+   ],
+   "t": "AND s.id NOT IN (SELECT source_id FROM source_health WHERE family = ? AND fails >= ?)"
+  },
+  {
+   "f": "internal/store/sources.go",
+   "l": 301,
+   "a": [
+    "SELECT"
+   ],
+   "t": "AND s.id NOT IN (SELECT source_id FROM source_health WHERE family = ? AND fails >= ?)"
+  },
+  {
+   "f": "internal/store/store.go",
+   "l": 917,
+   "a": [
+    "DELETE"
+   ],
+   "t": "if _, err := tx.Exec(`DELETE FROM source_health WHERE source_id=?`, id); err != nil {"
+  },
+  {
+   "f": "internal/store/store.go",
+   "l": 1250,
+   "a": [
+    "DELETE"
+   ],
+   "t": "`DELETE FROM source_health WHERE source_id=?`,"
+  },
+  {
+   "f": "tools/baseline/main.go",
+   "l": 174,
+   "a": [
+    "SELECT"
+   ],
+   "t": "AND s.id NOT IN (SELECT source_id FROM source_health WHERE family=? AND fails>=?)"
+  }
+ ],
+ "source_health_archive": [
+  {
+   "f": "cmd/db-migrate/main.go",
+   "l": 958,
+   "a": [],
+   "t": "\"source_health_archive\", \"source_health_scope\", \"schema_migrations_audit\":"
+  },
+  {
+   "f": "internal/store/store.go",
+   "l": 1242,
+   "a": [],
+   "t": "// source_health_archive 与 blob_integrity_failures 的 source_id 没有外键级联，必须显式删。"
+  },
+  {
+   "f": "internal/store/store.go",
+   "l": 1251,
+   "a": [
+    "DELETE"
+   ],
+   "t": "`DELETE FROM source_health_archive WHERE source_id=?`,"
+  }
+ ],
+ "source_health_scope": [
+  {
+   "f": "cmd/db-migrate/main.go",
+   "l": 958,
+   "a": [],
+   "t": "\"source_health_archive\", \"source_health_scope\", \"schema_migrations_audit\":"
+  },
+  {
+   "f": "internal/gateway/registryrace.go",
+   "l": 140,
+   "a": [],
+   "t": "// source_health_scope 无失败）过滤，这里只补人工策略（星标）与路径校验。"
+  },
+  {
+   "f": "internal/store/commit.go",
+   "l": 69,
+   "a": [],
+   "t": "// source_health_scope、派生并 UPSERT registry_host_recovery。"
+  },
+  {
+   "f": "internal/store/commit.go",
+   "l": 226,
+   "a": [],
+   "t": "// 4. source_health_scope：SQL 与既有 NoteProbeScoped 逐字等价，但"
+  },
+  {
+   "f": "internal/store/commit.go",
+   "l": 232,
+   "a": [
+    "INSERT"
+   ],
+   "t": "`INSERT INTO source_health_scope(source_id, family, scope, gen, fails, ok_at, last_at)"
+  },
+  {
+   "f": "internal/store/commit.go",
+   "l": 241,
+   "a": [
+    "INSERT"
+   ],
+   "t": "`INSERT INTO source_health_scope(source_id, family, scope, gen, fails, last_at)"
+  },
+  {
+   "f": "internal/store/commit.go",
+   "l": 256,
+   "a": [
+    "SELECT"
+   ],
+   "t": "`SELECT fails, ok_at, last_at FROM source_health_scope"
+  },
+  {
+   "f": "internal/store/host.go",
+   "l": 95,
+   "a": [
+    "DELETE"
+   ],
+   "t": "if _, err := tx.Exec(`DELETE FROM source_health_scope WHERE source_id=? AND family='registry' AND scope NOT IN ('docker.io','ghcr.io')`, id); err != nil {"
+  },
+  {
+   "f": "internal/store/host.go",
+   "l": 111,
+   "a": [
+    "DELETE"
+   ],
+   "t": "if _, err := tx.Exec(`DELETE FROM source_health_scope WHERE source_id=? AND family='registry' AND scope NOT IN ('docker.io','ghcr.io')`, id); err != nil {"
+  },
+  {
+   "f": "internal/store/host.go",
+   "l": 566,
+   "a": [
+    "DELETE"
+   ],
+   "t": "if _, err := tx.Exec(`DELETE FROM source_health_scope"
+  },
+  {
+   "f": "internal/store/hostcaps.go",
+   "l": 360,
+   "a": [
+    "DELETE"
+   ],
+   "t": "if _, err := conn.ExecContext(ctx, `DELETE FROM source_health_scope"
+  },
+  {
+   "f": "internal/store/hostcaps.go",
+   "l": 451,
+   "a": [
+    "DELETE"
+   ],
+   "t": "if _, err := conn.ExecContext(ctx, `DELETE FROM source_health_scope"
+  },
+  {
+   "f": "internal/store/hostcaps.go",
+   "l": 540,
+   "a": [
+    "DELETE"
+   ],
+   "t": "if _, err := conn.ExecContext(ctx, `DELETE FROM source_health_scope WHERE source_id=? AND family='registry' AND scope=?`, sourceID, host); err != nil {"
+  },
+  {
+   "f": "internal/store/hostcaps.go",
+   "l": 602,
+   "a": [
+    "DELETE"
+   ],
+   "t": "if _, err := conn.ExecContext(ctx, `DELETE FROM source_health_scope"
+  },
+  {
+   "f": "internal/store/policy.go",
+   "l": 212,
+   "a": [
+    "DELETE"
+   ],
+   "t": "if _, err := tx.Exec(`DELETE FROM source_health_scope"
+  },
+  {
+   "f": "internal/store/recovery_expire.go",
+   "l": 131,
+   "a": [
+    "SELECT"
+   ],
+   "t": "`SELECT fails FROM source_health_scope"
+  },
+  {
+   "f": "internal/store/sources.go",
+   "l": 148,
+   "a": [],
+   "t": "FROM source_health_scope z"
+  },
+  {
+   "f": "internal/store/sources.go",
+   "l": 375,
+   "a": [
+    "SELECT"
+   ],
+   "t": "SELECT 1 FROM source_health_scope z"
+  },
+  {
+   "f": "internal/store/store.go",
+   "l": 914,
+   "a": [
+    "DELETE"
+   ],
+   "t": "if _, err := tx.Exec(`DELETE FROM source_health_scope WHERE source_id=?`, id); err != nil {"
+  }
+ ],
+ "registry_host_recovery": [
+  {
+   "f": "cmd/db-migrate/main.go",
+   "l": 957,
+   "a": [],
+   "t": "case \"breaker_state\", \"registry_host_gen\", \"registry_host_recovery\","
+  },
+  {
+   "f": "internal/gateway/registryprivate.go",
+   "l": 535,
+   "a": [],
+   "t": "// 结果只用于凭据验证/运维展示，不写 source_host_caps / registry_host_recovery，"
+  },
+  {
+   "f": "internal/gateway/registryrace.go",
+   "l": 139,
+   "a": [],
+   "t": "// realm policy）和 registry_host_recovery（state=ok、gen、TTL、"
+  },
+  {
+   "f": "internal/runner/hostprobe.go",
+   "l": 107,
+   "a": [],
+   "t": "// 调度时间与失败计数都在 registry_host_recovery 里（next_probe_at /"
+  },
+  {
+   "f": "internal/runner/hostprobe.go",
+   "l": 381,
+   "a": [],
+   "t": "// 「该不该探」由 registry_host_recovery.next_probe_at 决定，这里不再看时间。"
+  },
+  {
+   "f": "internal/store/commit.go",
+   "l": 69,
+   "a": [],
+   "t": "// source_health_scope、派生并 UPSERT registry_host_recovery。"
+  },
+  {
+   "f": "internal/store/commit.go",
+   "l": 274,
+   "a": [],
+   "t": "FROM registry_host_recovery WHERE source_id=? AND family='registry' AND scope=?`,"
+  },
+  {
+   "f": "internal/store/commit.go",
+   "l": 335,
+   "a": [
+    "INSERT"
+   ],
+   "t": "`INSERT INTO registry_host_recovery"
+  },
+  {
+   "f": "internal/store/credwrite.go",
+   "l": 147,
+   "a": [
+    "INSERT"
+   ],
+   "t": "if _, err := ex.ExecContext(ctx, `INSERT INTO registry_host_recovery"
+  },
+  {
+   "f": "internal/store/guard.go",
+   "l": 31,
+   "a": [],
+   "t": "// 状态机：不参与六态派生、不持久化、不改 registry_host_recovery.state。"
+  },
+  {
+   "f": "internal/store/host.go",
+   "l": 98,
+   "a": [
+    "DELETE"
+   ],
+   "t": "if _, err := tx.Exec(`DELETE FROM registry_host_recovery WHERE source_id=? AND family='registry' AND scope NOT IN ('docker.io','ghcr.io')`, id); err != nil {"
+  },
+  {
+   "f": "internal/store/host.go",
+   "l": 114,
+   "a": [
+    "DELETE"
+   ],
+   "t": "if _, err := tx.Exec(`DELETE FROM registry_host_recovery WHERE source_id=? AND family='registry' AND scope NOT IN ('docker.io','ghcr.io')`, id); err != nil {"
+  },
+  {
+   "f": "internal/store/host.go",
+   "l": 176,
+   "a": [
+    "INSERT"
+   ],
+   "t": "_, err = tx.Exec(`INSERT INTO registry_host_recovery"
+  },
+  {
+   "f": "internal/store/host.go",
+   "l": 200,
+   "a": [],
+   "t": "// 不重置 registry_host_recovery（F6），不修改 Mismatch/hard-excluded 保护状态。"
+  },
+  {
+   "f": "internal/store/host.go",
+   "l": 561,
+   "a": [
+    "UPDATE"
+   ],
+   "t": "if _, err := tx.Exec(`UPDATE registry_host_recovery"
+  },
+  {
+   "f": "internal/store/host.go",
+   "l": 621,
+   "a": [
+    "SELECT"
+   ],
+   "t": "AND NOT EXISTS (SELECT 1 FROM registry_host_recovery r"
+  },
+  {
+   "f": "internal/store/host.go",
+   "l": 624,
+   "a": [
+    "SELECT"
+   ],
+   "t": "AND ( NOT EXISTS (SELECT 1 FROM registry_host_recovery r"
+  },
+  {
+   "f": "internal/store/host.go",
+   "l": 626,
+   "a": [
+    "SELECT"
+   ],
+   "t": "OR EXISTS (SELECT 1 FROM registry_host_recovery r"
+  },
+  {
+   "f": "internal/store/host.go",
+   "l": 660,
+   "a": [],
+   "t": "LEFT JOIN registry_host_recovery r"
+  },
+  {
+   "f": "internal/store/hostcaps.go",
+   "l": 38,
+   "a": [],
+   "t": "// RecoveryState 来自 registry_host_recovery.state（按 source_id+family='registry'+scope=host 关联）。"
+  },
+  {
+   "f": "internal/store/hostcaps.go",
+   "l": 189,
+   "a": [],
+   "t": "LEFT JOIN registry_host_recovery r ON r.source_id=c.source_id AND r.family='registry' AND r.scope=c.host"
+  },
+  {
+   "f": "internal/store/hostcaps.go",
+   "l": 264,
+   "a": [],
+   "t": "LEFT JOIN registry_host_recovery r ON r.source_id=c.source_id AND r.family='registry' AND r.scope=c.host"
+  },
+  {
+   "f": "internal/store/hostcaps.go",
+   "l": 297,
+   "a": [],
+   "t": "LEFT JOIN registry_host_recovery r ON r.source_id=c.source_id AND r.family='registry' AND r.scope=c.host"
+  },
+  {
+   "f": "internal/store/hostcaps.go",
+   "l": 364,
+   "a": [
+    "UPDATE"
+   ],
+   "t": "if _, err := conn.ExecContext(ctx, `UPDATE registry_host_recovery"
+  },
+  {
+   "f": "internal/store/hostcaps.go",
+   "l": 455,
+   "a": [
+    "UPDATE"
+   ],
+   "t": "if _, err := conn.ExecContext(ctx, `UPDATE registry_host_recovery"
+  },
+  {
+   "f": "internal/store/hostcaps.go",
+   "l": 470,
+   "a": [
+    "INSERT"
+   ],
+   "t": "if _, err := conn.ExecContext(ctx, `INSERT INTO registry_host_recovery"
+  },
+  {
+   "f": "internal/store/hostcaps.go",
+   "l": 543,
+   "a": [
+    "DELETE"
+   ],
+   "t": "if _, err := conn.ExecContext(ctx, `DELETE FROM registry_host_recovery WHERE source_id=? AND family='registry' AND scope=?`, sourceID, host); err != nil {"
+  },
+  {
+   "f": "internal/store/hostcaps.go",
+   "l": 616,
+   "a": [
+    "UPDATE"
+   ],
+   "t": "if _, err := conn.ExecContext(ctx, `UPDATE registry_host_recovery"
+  },
+  {
+   "f": "internal/store/hubcommit.go",
+   "l": 267,
+   "a": [],
+   "t": "LEFT JOIN registry_host_recovery r ON r.source_id=c.source_id AND r.family='registry' AND r.scope=c.host"
+  },
+  {
+   "f": "internal/store/policy.go",
+   "l": 225,
+   "a": [
+    "UPDATE"
+   ],
+   "t": "if _, err := tx.Exec(`UPDATE registry_host_recovery"
+  },
+  {
+   "f": "internal/store/probe_retry.go",
+   "l": 108,
+   "a": [
+    "SELECT"
+   ],
+   "t": "`SELECT retry_failures, next_probe_at FROM registry_host_recovery"
+  },
+  {
+   "f": "internal/store/probe_retry.go",
+   "l": 130,
+   "a": [
+    "UPDATE"
+   ],
+   "t": "`UPDATE registry_host_recovery"
+  },
+  {
+   "f": "internal/store/probe_retry.go",
+   "l": 179,
+   "a": [],
+   "t": "FROM registry_host_recovery rec"
+  },
+  {
+   "f": "internal/store/probe_retry.go",
+   "l": 205,
+   "a": [
+    "SELECT"
+   ],
+   "t": "`SELECT COUNT(*) FROM registry_host_recovery"
+  },
+  {
+   "f": "internal/store/probe_retry.go",
+   "l": 213,
+   "a": [
+    "SELECT"
+   ],
+   "t": "`SELECT retry_failures, next_probe_at FROM registry_host_recovery"
+  },
+  {
+   "f": "internal/store/recovery.go",
+   "l": 21,
+   "a": [],
+   "t": "// RecoveryView 是 registry_host_recovery 的一行读模型。"
+  },
+  {
+   "f": "internal/store/recovery.go",
+   "l": 59,
+   "a": [],
+   "t": "FROM registry_host_recovery r"
+  },
+  {
+   "f": "internal/store/recovery_expire.go",
+   "l": 28,
+   "a": [
+    "UPDATE"
+   ],
+   "t": "`UPDATE registry_host_recovery"
+  },
+  {
+   "f": "internal/store/recovery_expire.go",
+   "l": 88,
+   "a": [],
+   "t": "FROM registry_host_recovery r"
+  },
+  {
+   "f": "internal/store/sources.go",
+   "l": 363,
+   "a": [],
+   "t": "JOIN registry_host_recovery r"
+  },
+  {
+   "f": "internal/store/store.go",
+   "l": 544,
+   "a": [
+    "INSERT"
+   ],
+   "t": "if _, err := tx.Exec(`INSERT INTO registry_host_recovery"
+  },
+  {
+   "f": "internal/store/store.go",
+   "l": 649,
+   "a": [
+    "UPDATE"
+   ],
+   "t": "if _, err := tx.Exec(`UPDATE registry_host_recovery SET retry_failures=0"
+  },
+  {
+   "f": "internal/store/store.go",
+   "l": 656,
+   "a": [
+    "UPDATE"
+   ],
+   "t": "if _, err := tx.Exec(`UPDATE registry_host_recovery SET next_probe_at=?"
+  },
+  {
+   "f": "internal/store/store.go",
+   "l": 736,
+   "a": [
+    "SELECT"
+   ],
+   "t": "SELECT 1 FROM registry_host_recovery r"
+  },
+  {
+   "f": "internal/store/store.go",
+   "l": 920,
+   "a": [
+    "UPDATE"
+   ],
+   "t": "if _, err := tx.Exec(`UPDATE registry_host_recovery"
+  }
+ ],
+ "blob_integrity_failures": [
+  {
+   "f": "internal/store/accel.go",
+   "l": 196,
+   "a": [
+    "INSERT"
+   ],
+   "t": "_, err := s.db.Exec(`INSERT INTO blob_integrity_failures"
+  },
+  {
+   "f": "internal/store/accel.go",
+   "l": 207,
+   "a": [
+    "SELECT"
+   ],
+   "t": "err := s.db.QueryRow(`SELECT COUNT(*) FROM blob_integrity_failures WHERE created_at >= ?`, since).Scan(&n)"
+  },
+  {
+   "f": "internal/store/accel.go",
+   "l": 218,
+   "a": [],
+   "t": "FROM blob_integrity_failures WHERE created_at >= ? ORDER BY created_at DESC, id DESC LIMIT ?`, since, limit)"
+  },
+  {
+   "f": "internal/store/accel.go",
+   "l": 238,
+   "a": [
+    "DELETE"
+   ],
+   "t": "_, err := s.db.Exec(`DELETE FROM blob_integrity_failures WHERE created_at < ?`, before)"
+  },
+  {
+   "f": "internal/store/store.go",
+   "l": 1242,
+   "a": [],
+   "t": "// source_health_archive 与 blob_integrity_failures 的 source_id 没有外键级联，必须显式删。"
+  },
+  {
+   "f": "internal/store/store.go",
+   "l": 1252,
+   "a": [
+    "DELETE"
+   ],
+   "t": "`DELETE FROM blob_integrity_failures WHERE source_id=?`,"
+  }
+ ],
+ "breaker_state": [
+  {
+   "f": "cmd/db-migrate/main.go",
+   "l": 957,
+   "a": [],
+   "t": "case \"breaker_state\", \"registry_host_gen\", \"registry_host_recovery\","
+  },
+  {
+   "f": "internal/scheduler/scheduler.go",
+   "l": 529,
+   "a": [],
+   "t": "// 老库还没有 breaker_state（升级后的第一次启动）：从事件表兜底。"
+  },
+  {
+   "f": "internal/store/sources.go",
+   "l": 826,
+   "a": [],
+   "t": "// 只用于没有 breaker_state 的旧库（升级后首次启动）。旧版本既不持久化"
+  },
+  {
+   "f": "internal/store/sources.go",
+   "l": 958,
+   "a": [
+    "INSERT"
+   ],
+   "t": "if _, err := tx.Exec(`INSERT INTO breaker_state(source_id, kind, fails, until, rev, updated_at)"
+  },
+  {
+   "f": "internal/store/sources.go",
+   "l": 962,
+   "a": [],
+   "t": "WHERE excluded.rev > breaker_state.rev`,"
+  },
+  {
+   "f": "internal/store/sources.go",
+   "l": 973,
+   "a": [
+    "SELECT"
+   ],
+   "t": "rows, err := s.db.Query(`SELECT source_id, kind, fails, until, rev, updated_at FROM breaker_state`)"
+  },
+  {
+   "f": "internal/store/sources.go",
+   "l": 1005,
+   "a": [
+    "DELETE"
+   ],
+   "t": "_, err := s.db.Exec(`DELETE FROM breaker_state WHERE source_id=?`, sourceID)"
+  },
+  {
+   "f": "internal/store/store.go",
+   "l": 1248,
+   "a": [
+    "DELETE"
+   ],
+   "t": "`DELETE FROM breaker_state WHERE source_id=?`,"
+  }
+ ]
+}
