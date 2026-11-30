@@ -45,7 +45,12 @@ docs/3.5.27/design/
 ├── D7-cache-proxy-protocol.md  CA-xxx   缓存/续传/协议
 ├── D8-api-web-observability.md API-xxx  API/Web/观测
 ├── cross-module-contracts.md     G1-3 跨模块统一契约（三 P0 联合方案）
-├── acceptance/                 待 G1-4 产出
+├── acceptance/                 G1-4 五份验收规格
+│   ├── acceptance-matrix.md      规则→用例映射 + §9 核对
+│   ├── concurrency-counterexamples.md  并发反例六要素
+│   ├── migration-failure-matrix.md     迁移失败注入 6 项
+│   ├── security-test-matrix.md         安全 6 项
+│   └── compatibility-matrix.md         兼容性 6 项
 └── review/                     G1-1 architecture-review、G1-3 cross-module-review 已产出；G1-4/5 待产出
 ```
 
@@ -57,7 +62,8 @@ docs/3.5.27/design/
 - NC-001 规范统一：CLOSED（`cd9a6fc`，计划书 §5.3 精确等式）。
 - G1-2 专项设计：三 Agent 已产出 D1~D8 + target-design 初稿（PROPOSED），主控合并并统一 decision-register；待 G1-3 联合评审。
 - G1-3 跨专项联合审查：三 P0 统一方案 + cross-module-contracts + 联合审查报告已产出，门禁 PASS；待 G1-4。
-- G1-4 / G1-5：未开始。
+- G1-4 反例验收规格 + 独立设计复核报告（§24.6.6 五项）：已产出，门禁 PASS；待 G1-5。
+- G1-5：待进入条件检查（DEC 全 OPEN → 预期 BLOCKED）。
 - OPEN 决策：DEC-001~011 全部 OPEN，未裁定。
 - 生产代码 / Schema / 数据库 / 部署：未修改。
 
