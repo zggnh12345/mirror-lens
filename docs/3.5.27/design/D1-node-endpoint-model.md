@@ -110,7 +110,10 @@
 | 25 | `pin_ipv6` | Endpoint | Endpoint | 迁到对应 Endpoint；参与 `endpoint_variant` 计算 | 同上 |
 | 26 | `pin_at` | Endpoint | Endpoint | 迁到对应 Endpoint | 同上 |
 
-统计校验：Node 级 11 列（#1A/3/4/5/6/8/9/10/14/15/16）、Endpoint 级 9 列（#2/18/19/20~26 按归并为 9 个字段行）、投影 6 列（#7/11/12/13/17 + #1B 在 B 下为 Endpoint）；实际映射以表内每行 A/B 两列为准，不存在"待定义"单元格。#18/#19 的归属为本文 PROPOSED，仍列作 OPEN 分歧点交联合评审。
+统计校验（按 26 行字段表逐行计数，A/B 分列）：
+- 类别 A：Node 11 列（#1/3/4/5/6/8/9/10/14/15/16）、Endpoint 10 列（#2/18/19 + 7 个 pin_* 字段 #20~26）、投影 5 列（#7/11/12/13/17），合计 26。
+- 类别 B：Node 10 列（#1 `id` 归 Endpoint）、Endpoint 11 列（#2/18/19 + 7 个 pin_* + #1）、投影 5 列（#7/11/12/13/17），合计 26。
+- `id` 在 A 归 Node、在 B 归 Endpoint；投影列不含 #1B。两类计数均以表内每行类别 A/B 两列为准，不存在"待定义"单元格。#18/#19 的归属为本文 PROPOSED，仍列作 OPEN 分歧点交联合评审。
 
 ### 3.5 `base_url UNIQUE` 替代与跨 Node 同 Origin 裁定（提案）
 
