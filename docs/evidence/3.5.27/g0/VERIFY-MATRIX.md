@@ -4,7 +4,7 @@
 
 | ID | 级别 | 原始来源 | 核心锚点 | 结论 | 分类 | 验证证据 |
 | --- | --- | --- | --- | --- | --- | --- |
-| A-F01 | P0 | 三线A | canonical.sql:59 UNIQUE(base_url)；store.go:447/523/536 | 成立 | 设计缺口 | a-p0.md；grep+代码 |
+| A-F01 | P0 | 三线A | canonical.sql:59 UNIQUE(base_url)；store.go:447/523/536 | 成立 | 设计缺口+迁移风险 | a-p0.md；grep+代码 |
 | A-F02 | P0 | 三线A | canonical.sql 9×CASCADE；store.go:1245-1253 | 成立 | 设计缺口(迁移风险) | a-p0.md 逐表+实测 |
 | A-F03 | P0 | 三线A | host.go:201/235/239/251 | 成立 | 设计缺口 | a-p0.md 完整调用链 |
 | A-F04 | P1 | 三线A | cmd/db-migrate staging+ATTACH+publishNoClobber | 成立 | 设计缺口(非生产Bug) | a-rest.md 逐行对照 §9.3.1 |
@@ -39,4 +39,4 @@
 - 设计缺口：绝大多数（A-F01~04/06、B-01~08、C-F01~04），均为"目标模型 vs 现有代码"差异，非 3.5.26 生产 bug
 - 设计待冻结：A-F05、A-F07、A-F08（属 G1 待裁定项）
 - 测试缺口：B-09、C-F01/C-F02/C-F04 的断言缺失
-- 迁移风险：A-F02（9 张 CASCADE 在方案 B 删旧行时的级联）
+- 迁移风险：A-F01（唯一约束改动触发表重建与冲突中止）、A-F02（9 张 CASCADE 在方案 B 删旧行时的级联）
