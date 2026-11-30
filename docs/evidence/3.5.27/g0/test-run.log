@@ -1,0 +1,17 @@
+# ./internal/store/...
+pattern ./internal/store/...: directory prefix internal/store does not contain main module or its selected dependencies
+FAIL	./internal/store/... [setup failed]
+# ./internal/runner/...
+pattern ./internal/runner/...: directory prefix internal/runner does not contain main module or its selected dependencies
+FAIL	./internal/runner/... [setup failed]
+# ./internal/api/...
+pattern ./internal/api/...: directory prefix internal/api does not contain main module or its selected dependencies
+FAIL	./internal/api/... [setup failed]
+# ./internal/probe/...
+pattern ./internal/probe/...: directory prefix internal/probe does not contain main module or its selected dependencies
+FAIL	./internal/probe/... [setup failed]
+# ./internal/cache/...
+pattern ./internal/cache/...: directory prefix internal/cache does not contain main module or its selected dependencies
+FAIL	./internal/cache/... [setup failed]
+FAIL
+TEST_RC=1

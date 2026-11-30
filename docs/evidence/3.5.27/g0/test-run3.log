@@ -1,0 +1,19 @@
+go: downloading modernc.org/sqlite v1.61.0
+go: downloading gopkg.in/yaml.v3 v3.0.1
+go: downloading go.uber.org/goleak v1.3.0
+go: downloading golang.org/x/crypto v0.58.0
+go: downloading modernc.org/libc v1.79.0
+go: downloading golang.org/x/sys v0.49.0
+go: downloading modernc.org/mathutil v1.7.1
+go: downloading github.com/google/uuid v1.6.0
+go: downloading github.com/dustin/go-humanize v1.1.0
+go: downloading modernc.org/memory v1.12.1
+go: downloading github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec
+ok  	github.com/zggnh12345/mirror-lens/internal/store	13.964s
+ok  	github.com/zggnh12345/mirror-lens/internal/store/schema	0.553s
+ok  	github.com/zggnh12345/mirror-lens/internal/runner	8.010s
+ok  	github.com/zggnh12345/mirror-lens/internal/api	15.812s
+ok  	github.com/zggnh12345/mirror-lens/internal/probe	0.736s
+ok  	github.com/zggnh12345/mirror-lens/internal/cache	0.022s
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	112.706s
+TEST_RC=0

@@ -1,0 +1,7 @@
+== go.mod ==
+module github.com/zggnh12345/mirror-lens
+
+go 1.27.3
+== go test ==
+go: go.mod requires go >= 1.27.3 (running go 1.24.13; GOTOOLCHAIN=local)
+TEST_RC=1

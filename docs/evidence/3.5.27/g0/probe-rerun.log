@@ -1,0 +1,25 @@
+go: downloading modernc.org/sqlite v1.61.0
+go: downloading golang.org/x/sys v0.49.0
+go: downloading modernc.org/libc v1.79.0
+go: downloading github.com/dustin/go-humanize v1.1.0
+go: downloading github.com/google/uuid v1.6.0
+go: downloading modernc.org/mathutil v1.7.1
+go: downloading modernc.org/memory v1.12.1
+go: downloading github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec
+=== RUN   TestG0ForensicDenominator
+    g0_forensic_probe_test.go:14: consensus([A,A,"",""])="" (len=4, threshold=3 -> need 3) ; consensus([A,A])="A" (len=2 -> need 2)
+--- PASS: TestG0ForensicDenominator (0.00s)
+=== RUN   TestG0ForensicPrescreenShrinksDenominator
+    g0_forensic_probe_test.go:25: epochSnapshot=9 tokenRunGen=8 -> prescreen keeps vote=false
+    g0_forensic_probe_test.go:31: caller prescreen votes=[A,A] consensus="A" ; frozen 4-candidate denominator would reject
+--- PASS: TestG0ForensicPrescreenShrinksDenominator (0.00s)
+=== RUN   TestG0ForensicRoundRegisterOverwrite
+    g0_forensic_probe_test.go:55: register#1 ok=true baseURL=https://first.example ; register#2 ok=true baseURL=https://second.example ; final member={baseURL:https://second.example gen:0}
+    g0_forensic_probe_test.go:59: ticket#1 member={baseURL:https://first.example gen:0} -> baseURL mismatch with final member (would be rejected)
+--- PASS: TestG0ForensicRoundRegisterOverwrite (0.00s)
+=== RUN   TestG0ForensicDoubleCommit
+    g0_forensic_probe_test.go:71: commit#1 accepted=true committed=true err=<nil> ; commit#2 accepted=true committed=true err=<nil> ; fn calls=2
+--- PASS: TestG0ForensicDoubleCommit (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/runner	0.002s
+RC=0

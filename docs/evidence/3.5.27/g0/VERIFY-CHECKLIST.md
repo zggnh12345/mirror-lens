@@ -1,0 +1,23 @@
+# G0 统一核验清单（21项）
+
+- A-F01 [P0] 架构: sources.base_url UNIQUE 与一 Node 多 Endpoint 互斥
+- A-F02 [P0] 架构: 9张CASCADE表在方案B删旧行时级联丢失
+- A-F03 [P0] 架构: ChangeEndpoint 破坏性身份替换
+- A-F04 [P1] 架构: cmd/db-migrate staging+ATTACH+publishNoClobber 与 §9.3.1 冲突
+- A-F05 [P1] 架构: 表重建 legacy_alter_table 两种策略待冻结
+- A-F06 [P1] 架构: M1 退役行用 archived 会被清理流程删除触发 CASCADE
+- A-F07 [P2] 架构: sources 26列约13列网络/探测状态，A/B需定归属
+- A-F08 [P2] 架构: Endpoint 值对象无 DB ID，M1/M2/M3 混淆身份风险
+- B-01 [P1] 并发: consensus 分母用 len(items)，调用方预筛缩小
+- B-02 [P1] 并发: roundRegister 以 sourceID 为 key 覆盖写成员
+- B-03 [P1] 并发: commitIfRoundValid 无每 Round 已提交一次性状态
+- B-04 [P1] 并发: 双层代次不可互替未实现
+- B-05 [P2] 并发: 双层健康状态机不存在，反向写回风险
+- B-06 [P2] 并发: 三层并发配额未落地
+- B-07 [P2] 并发: AddSourceHost 放弃 Round guard，线性化不完整
+- B-08 [P2] 并发: 取消不等于释放，goroutine/配额回收不完整
+- B-09 [P2] 并发: 关键竞态场景缺测试防线
+- C-F01 [P2] 安全: sources.origin 无枚举校验
+- C-F02 [P2] 安全: 流式换源后 X-ML-Source 停留最初源
+- C-F03 [P2] 安全: CDN 307 缺 digest 时按请求路径合成
+- C-F04 [P2] 安全: HTTP 授权仅 Web confirm，服务端无标记
