@@ -15,4 +15,4 @@
 
 独立性：三个 Agent 为不同执行进程与独立 worktree、证据隔离；使用同一基础模型，属流程隔离而非模型独立。各 Agent 只提 PROPOSED，无权批准。
 
-停止边界：本登记不授权 G1/G2、不修改代码/Schema/数据库、不部署。恢复协议见 docs/evidence/3.5.27/g1-execution-state.md。
+停止边界：本登记不授权 G1/G2、不修改代码/Schema/数据库、不部署。恢复协议见 docs/evidence/3.5.27/g1-execution-state.md；G1-5 已 BLOCKED（DEC 全 OPEN），见 review/G1-5-gate-blocked.md。

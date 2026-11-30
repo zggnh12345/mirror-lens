@@ -51,7 +51,7 @@ docs/3.5.27/design/
 │   ├── migration-failure-matrix.md     迁移失败注入 6 项
 │   ├── security-test-matrix.md         安全 6 项
 │   └── compatibility-matrix.md         兼容性 6 项
-└── review/                     G1-1 architecture-review、G1-3 cross-module-review 已产出；G1-4/5 待产出
+└── review/                     G1-1、G1-3 联合审查、G1-5-gate-blocked 已产出；G1-5 冻结未生成
 ```
 
 独立设计复核报告按冻结任务书 §24.6.6 交付于 `docs/evidence/3.5.27/independent-design-review.md`（G1-4 补做，G1 PASS 必要交付物）。
@@ -63,7 +63,8 @@ docs/3.5.27/design/
 - G1-2 专项设计：三 Agent 已产出 D1~D8 + target-design 初稿（PROPOSED），主控合并并统一 decision-register；待 G1-3 联合评审。
 - G1-3 跨专项联合审查：三 P0 统一方案 + cross-module-contracts + 联合审查报告已产出，门禁 PASS；待 G1-4。
 - G1-4 反例验收规格 + 独立设计复核报告（§24.6.6 五项）：已产出，门禁 PASS；待 G1-5。
-- G1-5：待进入条件检查（DEC 全 OPEN → 预期 BLOCKED）。
+- G1-5：BLOCKED（进入条件"所有决策 APPROVED"不满足，DEC 全 OPEN；见 review/G1-5-gate-blocked.md）。
+- G1 整体：未 PASS；解除需项目所有者逐项批准 DEC-001~011。
 - OPEN 决策：DEC-001~011 全部 OPEN，未裁定。
 - 生产代码 / Schema / 数据库 / 部署：未修改。
 
