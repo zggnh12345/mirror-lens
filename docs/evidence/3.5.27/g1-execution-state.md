@@ -7,7 +7,7 @@
 - TASKBOOK_BLOB_SHA: 317d566b3aede8eea37b324cdc3bd71c509abb3d
 - CODE_BASE_SHA: 7a3985cae60f6a3ff9374d0ddcc32224c007e88a
 - G1 分支起点（授权 A 完成后）: cd9a6fc2117dc20cc8841a0740dee4a606aacb4b
-- 当前阶段: G1-2（三 Agent 并行设计，运行中）
+- 当前阶段: G1-3 完成（跨专项联合审查 PASS），待 G1-4
 - 版本常量校验: 三个 worktree 均 internal/version/version.go = 3.5.26（与冻结基线一致）
 - 代码差异校验: git diff 7a3985ca..cd9a6fc -- cmd internal go.mod go.sum 为空（G1 分支仅文档变更）
 
@@ -15,10 +15,10 @@
 
 | 任务 ID | Agent | worktree 路径 | 分支 | 负责产物 | HEAD（登记时） | 工作树 | 三 SHA 已核验 | 状态 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| G1-2-A | A | /opt/data/cache/scratch/3.5.27-review/wt-g1-a | g1-work-a | D1, D2 | cd9a6fc | 干净 | 是 | RUNNING |
-| G1-2-B | B | /opt/data/cache/scratch/3.5.27-review/wt-g1-b | g1-work-b | D3, D4, D5 | cd9a6fc | 干净 | 是 | RUNNING |
-| G1-2-C | C | /opt/data/cache/scratch/3.5.27-review/wt-g1-c | g1-work-c | D6, D7, D8 | cd9a6fc | 干净 | 是 | RUNNING |
-| G1-3 | 主控 | 主工作树（集成） | docs/3.5.27-g1-planning | cross-module-contracts, cross-module-review, 三 P0 联合方案 | 待定 | 待定 | 待重验 | PENDING |
+| G1-2-A | A | /opt/data/cache/scratch/3.5.27-review/wt-g1-a | g1-work-a | D1, D2 | cd9a6fc | 干净 | 是 | DONE |
+| G1-2-B | B | /opt/data/cache/scratch/3.5.27-review/wt-g1-b | g1-work-b | D3, D4, D5 | cd9a6fc | 干净 | 是 | DONE |
+| G1-2-C | C | /opt/data/cache/scratch/3.5.27-review/wt-g1-c | g1-work-c | D6, D7, D8 | cd9a6fc | 干净 | 是 | DONE |
+| G1-3 | 主控 | 主工作树（集成） | docs/3.5.27-g1-planning | cross-module-contracts, cross-module-review, 三 P0 联合方案 | 55308c4→待提交 | 干净 | 是 | DONE |
 | G1-4 | 主控 | 主工作树（集成） | docs/3.5.27-g1-planning | acceptance/* 五份 + independent-design-review | 待定 | 待定 | 待重验 | PENDING |
 | G1-5 | 主控 | 主工作树（集成） | docs/3.5.27-g1-planning | target-design 终稿, freeze-record, design-validation | 待定 | 待定 | 待重验 | PENDING |
 

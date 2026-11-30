@@ -51,7 +51,7 @@
 | Node 表 | `sources` 复用为 Node（去 `base_url UNIQUE`，去掉/迁出 Endpoint 级字段） | 新增 `logical_nodes`（`node_id` AUTOINCREMENT 或显式 ID，`name/origin/provenance/...`） | DB-001 |
 | Endpoint 表 | 新增 `source_endpoints`（`endpoint_id`、`node_id`、`normalized_origin`、`endpoint_variant`、`endpoint_gen`、`pin_*`、`range_*`） | `sources` 复用为 Endpoint（保留旧 `sources.id` 为 `endpoint_id`），新增 `node_id` 列 | DB-002 |
 | 旧 ID | `legacy_source_id = sources.id = node_id` | `legacy_source_id = 旧 sources.id = endpoint_id`；`node_id` 新建 | DB-003 |
-| 身份别名 | `identity_alias(legacy_source_id, node_id, endpoint_id, kind, created_at)`，A 下 endpoint_id 为初始 Endpoint，B 下 node_id 为新父表 ID | 同左 | DB-004 |
+| 身份别名 | `source_id_aliases(legacy_source_id, node_id, endpoint_id, kind, created_at)`，A 下 endpoint_id 为初始 Endpoint，B 下 node_id 为新父表 ID | 同左 | DB-004 |
 | `base_url UNIQUE` | 删除；改 `(node_id, normalized_origin, endpoint_variant)` 唯一（在 Endpoint 表） | 同左（在复用 `sources` 的 Endpoint 表）；不可只删约束不建新唯一键 | DB-005 |
 | `checks.endpoint_id` | 新增必填列，旧行只映射初始 Endpoint，不复制 | 同左 | DB-006 |
 | 代次列 | Node 表 `node_gen`、Endpoint 表 `endpoint_gen`；Host 代次表保持按 Host | 同左 | DB-007 |
@@ -98,8 +98,8 @@
 | --- | --- | --- |
 | DB-001 | Node 表与 Endpoint 表按 A/B 方案分别创建/复用；`sources` 语义必须在迁移后唯一确定，不允许一张表同时表示两层。 | D1 DM-001/011；A-F01 |
 | DB-002 | Endpoint 持久化实体必须有 `endpoint_id` 与 `endpoint_gen`；值对象 `internal/endpoint.Endpoint` 不写库。 | A-F08；任务书 §9.4 |
-| DB-003 | 旧 `sources.id` 按 A/B 映射为 `node_id` 或 `endpoint_id`；另一层 ID 新建；关系写入 `identity_alias`。 | D1 §3.2；任务书 §24.5 |
-| DB-004 | `identity_alias` 与实体行在同一事务写入；别名只读，不构成双轨可写层。 | 任务书 §9.3.1 双轨三定义 |
+| DB-003 | 旧 `sources.id` 按 A/B 映射为 `node_id` 或 `endpoint_id`；另一层 ID 新建；关系写入 `source_id_aliases`。 | D1 §3.2；任务书 §24.5 |
+| DB-004 | `source_id_aliases` 与实体行在同一事务写入；别名只读，不构成双轨可写层。 | 任务书 §9.3.1 双轨三定义 |
 | DB-005 | `UNIQUE(base_url)` 必须删除，替换为 `(node_id, normalized_origin, endpoint_variant)`；不同 Node 可共享 Origin。 | A-F01；D1 §3.5 |
 | DB-006 | `checks` 必须具备非空 `endpoint_id`；旧行仅映射初始 Endpoint，禁止复制。 | 任务书 §9.4 R1-06；A-F02 |
 | DB-007 | Node/Endpoint/Host 代次列按 D1 §3.6 落表；RENAME 后 FK/索引/触发器/视图引用逐项校验。 | B-04；A-F05 |
@@ -154,15 +154,15 @@ BEGIN IMMEDIATE;
 
 **步骤 3（DDL：Node/Endpoint 表与列）**：按 §3.1 的 A/B 分支执行 `CREATE TABLE`/`ALTER TABLE ... ADD COLUMN`/重建 `sources` 去 UNIQUE。采用"创建新表 → 复制 → DROP 旧表 → `ALTER TABLE 新表 RENAME TO 目标名` → 恢复索引/触发器/视图"顺序（任务书 §9.3.1:1884）。成功后新结构与目标 Schema 一致；失败即 `ROLLBACK`，旧表名/引用全部复原。不变量：所有子表 FK/视图/触发器引用仍指向最终表名（DB-007/009）。**禁止**把步骤 3~7 拆成多个事务。
 
-**步骤 4（存量数据转换：14 表改挂，按依赖顺序）**：顺序固定为 ①Node/Endpoint 父表及 `identity_alias` → ②无 FK 历史表（#4/#8/#10/#13 原样改名+补列） → ③9 张 CASCADE 子表逐表改挂（#1/#2/#3/#5/#6/#7/#9/#11/#12）。SQL 形态（以 #5 `checks` 为例，A/B 差异仅在 `node_id` 来源）：
+**步骤 4（存量数据转换：14 表改挂，按依赖顺序）**：顺序固定为 ①Node/Endpoint 父表及 `source_id_aliases` → ②无 FK 历史表（#4/#8/#10/#13 原样改名+补列） → ③9 张 CASCADE 子表逐表改挂（#1/#2/#3/#5/#6/#7/#9/#11/#12）。SQL 形态（以 #5 `checks` 为例，A/B 差异仅在 `node_id` 来源）：
 
 ```sql
 -- A: sources.id 即 node_id；endpoint_id 取初始 Endpoint 映射
 UPDATE checks SET node_id = source_id,
-                  endpoint_id = (SELECT endpoint_id FROM identity_alias
+                  endpoint_id = (SELECT endpoint_id FROM source_id_aliases
                                  WHERE legacy_source_id = checks.source_id AND kind = 'initial');
 -- B: node_id 来自 logical_nodes 映射；endpoint_id 即旧 source_id
-UPDATE checks SET node_id = (SELECT node_id FROM identity_alias
+UPDATE checks SET node_id = (SELECT node_id FROM source_id_aliases
                              WHERE legacy_source_id = checks.source_id),
                   endpoint_id = source_id;
 ```
@@ -187,7 +187,7 @@ DELETE FROM sqlite_sequence WHERE name = 't';
 INSERT INTO sqlite_sequence(name, seq) VALUES ('t', <seq_new>);
 ```
 
-实现须用临时变量在程序内计算两个有效数值（SQL `COALESCE` 可用于取值，但最终等式不得让 NULL 参与；空表 `MAX(id)` 为 NULL 时取 0）。**覆盖全部 AUTOINCREMENT 表**：`sources`（A 下 Node 表/ B 下 Endpoint 表或新表）、`trusted_mapping_audit`、`trusted_replica_audit`、`checks`、`proxy_speed`、`live_speed`、`source_events`、`blob_integrity_failures`、`source_groups`、`audit`、`trusted_relays`、`logical_nodes`（B 新增）、`source_endpoints`（A 新增）、`identity_alias`（若用 AUTOINCREMENT ID）。成功后逐表读回与等式一致；失败 ROLLBACK。不变量：不复用任何历史最大 ID（DB-016）。**禁止**只修 `trusted_mapping_audit` 或用 `DELETE sqlite_sequence` + `max(id)` 旧算法。
+实现须用临时变量在程序内计算两个有效数值（SQL `COALESCE` 可用于取值，但最终等式不得让 NULL 参与；空表 `MAX(id)` 为 NULL 时取 0）。**覆盖全部 AUTOINCREMENT 表**：`sources`（A 下 Node 表/ B 下 Endpoint 表或新表）、`trusted_mapping_audit`、`trusted_replica_audit`、`checks`、`proxy_speed`、`live_speed`、`source_events`、`blob_integrity_failures`、`source_groups`、`audit`、`trusted_relays`、`logical_nodes`（B 新增）、`source_endpoints`（A 新增）、`source_id_aliases`（若用 AUTOINCREMENT ID）。成功后逐表读回与等式一致；失败 ROLLBACK。不变量：不复用任何历史最大 ID（DB-016）。**禁止**只修 `trusted_mapping_audit` 或用 `DELETE sqlite_sequence` + `max(id)` 旧算法。
 
 **步骤 7（元数据）**：在同一事务更新 `schema_meta` 的 `schema_version`/`schema_hash`/`baseline_version`/`applied_at`（目标常量由 G2 按新 Schema 计算，不在本文预填），成功即目标版本记录存在；失败 ROLLBACK。禁止 `finalizeTargetMeta` 式的隐式独立事务（A-F04 R-02）。
 
@@ -281,7 +281,7 @@ PRAGMA integrity_check;                   -- 必须等于 'ok'
 | --- | --- |
 | 初始数据 | `sources` 曾分配 id=100 后删除（当前 max=99）；`trusted_mapping_audit` 有 id=100 的历史行且 `source_id=100`；若干 AUTOINCREMENT 表为空、无 `sqlite_sequence` 记录。 |
 | 操作顺序 | 按 DB-016 对每张 AUTOINCREMENT 表计算 `seq_new=max(seq_old,max(id)_new)` 并写回；迁移后各插入一行新记录。 |
-| 预期结果 | 新 `sources`/`checks`/`trusted_mapping_audit` 等 ID 均不复用 100；空表 `seq_new=0` 且首次插入从 1 开始；审计行 `source_id=100` 仍可经 `identity_alias` 解析。 |
+| 预期结果 | 新 `sources`/`checks`/`trusted_mapping_audit` 等 ID 均不复用 100；空表 `seq_new=0` 且首次插入从 1 开始；审计行 `source_id=100` 仍可经 `source_id_aliases` 解析。 |
 | 必须保持的不变量 | 精确等式覆盖全部 AUTOINCREMENT 表含空表；无 SQL NULL 参与；历史 ID 不重用。 |
 | 测试方法 | 迁移前后逐表读 `sqlite_sequence.seq` 与等式右值比对；插入新行验证 ID 递增；重点验 `trusted_mapping_audit` 与空表。 |
 | 验收条件 | 所有表读回值相等；无 ID 100 复用；`acceptance/migration-failure-matrix.md` 记录回归断言。 |
@@ -290,7 +290,7 @@ PRAGMA integrity_check;                   -- 必须等于 'ok'
 
 | 要素 | 内容 |
 | --- | --- |
-| 初始数据 | 迁移后 Node N 有 Endpoint A（旧 `sources.id=a`），A 有 checks/健康/凭据；同 Node 已有 `(node_id,ghcr.io)` 共享策略行；`identity_alias(a→N,A)`。 |
+| 初始数据 | 迁移后 Node N 有 Endpoint A（旧 `sources.id=a`），A 有 checks/健康/凭据；同 Node 已有 `(node_id,ghcr.io)` 共享策略行；`source_id_aliases(a→N,A)`。 |
 | 操作顺序 | 迁移完成后在目标模型执行 A→B 切换（新建 Endpoint B、旧 A retired），随后再尝试运行一次迁移工具。 |
 | 预期结果 | B 不复用 A 的凭据/历史/`.part`；共享策略行仍 1 行；再次运行迁移工具按 `schema_meta` 识别目标版本并拒绝重复迁移，不破坏已切换身份。 |
 | 必须保持的不变量 | DB-004 别名只读；DB-011 不误删 Node×Host 行；D1 DM-018；缓存键不变（D7）。 |
@@ -301,8 +301,8 @@ PRAGMA integrity_check;                   -- 必须等于 'ok'
 
 ## 9. 兼容策略
 
-1. **老数据**：按 §3.3 逐表迁移；只增不改表保留原值并补 `legacy_source_id`；`identity_alias` 永久映射旧 ID；退役行用独立 `retired` 状态（DB-018）。
-2. **老 API**：迁移后旧 `sources.id` 由 `identity_alias` 解析（细节 D8）；迁移工具不再接受旧 staging 输入模型。
+1. **老数据**：按 §3.3 逐表迁移；只增不改表保留原值并补 `legacy_source_id`；`source_id_aliases` 永久映射旧 ID；退役行用独立 `retired` 状态（DB-018）。
+2. **老 API**：迁移后旧 `sources.id` 由 `source_id_aliases` 解析（细节 D8）；迁移工具不再接受旧 staging 输入模型。
 3. **旧缓存/cache_entries**：缓存键、blob digest 不作为迁移对象（任务书 §10.1），但 `cache_entries` 中可能含旧 source URL 的 metadata 由 D7 处理；本文不改写其内容。
 4. **无兼容期/双轨**：迁移提交后只有目标 Schema 可写（DB-013）；`store.Open` 保持零迁移语义（`store.go:204`）；运行时不补列、不回填。
 5. **回退**：整体回退 = 代码 + 数据库副本 + 密钥恢复，不存在"代码回退但数据保持"（任务书 §9.3.1:1904）；迁移失败时回滚优先，备份仅灾难恢复（DB-019）。
@@ -329,9 +329,9 @@ PRAGMA integrity_check;                   -- 必须等于 'ok'
 | DEC | 本文 PROPOSED 要点 | 拒绝/保留的其它方案与理由 | 仍 OPEN 的分歧点 |
 | --- | --- | --- | --- |
 | DEC-003（9 张 CASCADE 表数据归属） | 逐表动作矩阵给出 14 表（9 CASCADE+5 无 FK）在 A/B 下的 PK/FK/endpoint_id 动作；先改挂后删旧行；只增不改表保留原始身份；Node×Host 三表共用一行。 | 拒绝"全部改挂 Node ID"（破坏审计原始主体）、拒绝"只给 checks 加 endpoint_id"（删旧行仍级联）、拒绝"每 Endpoint 一行映射"（A-F02 实测级联风险）。 | #9/#10/#11/#14 的 PK 是否加 `endpoint_id`（候选）须联合评审拍板；#12 按 Node×Host vs Endpoint×Host 归属；B 下折叠规则 |
-| DEC-008（R-09 与迁移不变量） | 精确等式 `seq_new=max(seq_old,max(id)_new)` 覆盖全部 AUTOINCREMENT 表含空表，禁止 NULL 参与；步骤 6 给出可执行算法与逐表读回验证。 | 拒绝 `rebuildSequences` 的 `DELETE sqlite_sequence`+`max(id)` 旧算法（会重用已删最大 ID）；拒绝只修审计表。 | 目标 `schema_meta.schema_version/hash` 常量值由 G2 按新 Schema 计算（本文不预填）；`identity_alias` 是否用 AUTOINCREMENT 影响序列清单 |
+| DEC-008（R-09 与迁移不变量） | 精确等式 `seq_new=max(seq_old,max(id)_new)` 覆盖全部 AUTOINCREMENT 表含空表，禁止 NULL 参与；步骤 6 给出可执行算法与逐表读回验证。 | 拒绝 `rebuildSequences` 的 `DELETE sqlite_sequence`+`max(id)` 旧算法（会重用已删最大 ID）；拒绝只修审计表。 | 目标 `schema_meta.schema_version/hash` 常量值由 G2 按新 Schema 计算（本文不预填）；`source_id_aliases` 是否用 AUTOINCREMENT 影响序列清单 |
 | DEC-001（A/B 数据模型，关联） | 两套迁移要点完整并列：A 重建 `sources`+新 `source_endpoints`；B 新增 `logical_nodes`+旧 `sources` 转 Endpoint 且绝不先删旧行。 | 拒绝 C1/C2 硬约束排除、C3 范围排除（见 `architecture-review.md §4`）；拒绝把当前 staging 工具平移到目标模型。 | 最终 A/B 由项目所有者裁定；A-F05 引用保留策略两路径须联合确认 |
-| DEC-002（`sources.id` 归属，关联） | A 旧 ID→Node；B 旧 ID→Endpoint + 新 `node_id`；两者均写 `identity_alias`；14 表动作按该映射区分。 | 拒绝单一 `source_id` 继续承担四角色。 | B 下新 `node_id` 分配规则、别名表结构仍 OPEN |
+| DEC-002（`sources.id` 归属，关联） | A 旧 ID→Node；B 旧 ID→Endpoint + 新 `node_id`；两者均写 `source_id_aliases`；14 表动作按该映射区分。 | 拒绝单一 `source_id` 继续承担四角色。 | B 下新 `node_id` 分配规则、别名表结构仍 OPEN |
 
 ---
 
@@ -341,7 +341,7 @@ PRAGMA integrity_check;                   -- 必须等于 'ok'
 - **D3/D4**：代次列（`node_gen`/`endpoint_gen`/`policy_gen`/`host_gen`）落表与 §5.2 步骤 4 的 `gen` 字段迁移须与 D3/D4 冻结的递增规则一致；`checks`/`source_health_scope` 的 gen 语义不得被迁移改写。
 - **D5**：投影列（`status` 等）迁移不复制，Node 健康由 D5 聚合重算；本文不建 Node 健康权威行。
 - **D6/D7**：`trusted_source_mappings` 改挂 `(node_id,host)` 后授权粒度与 D6 一致；缓存身份不随迁移改变（D7）。
-- **D8**：旧 ID 经 `identity_alias` 解析；重复迁移按 `schema_meta` 幂等识别。
+- **D8**：旧 ID 经 `source_id_aliases` 解析；重复迁移按 `schema_meta` 幂等识别。
 - **acceptance/**：本文 §8 六反例与 §10 测试规格须落入 G1-4 的 `migration-failure-matrix.md` 与 `compatibility-matrix.md`，编号由 G1-4 分配。
 - **G1 计划书 §5.3 / NC-001**：R-09 精确等式以计划书为准；G0 `OPEN-ITEMS.md:40` 的历史下界式 `>=` 保留原样，本文不改写历史证据。
 - **review/architecture-review.md §3.4**：A/B 中立迁移要点保持一致，本文不引用其 §9.1 映射图预选方案。

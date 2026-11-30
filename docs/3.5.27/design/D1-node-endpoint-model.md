@@ -64,7 +64,7 @@
 | ③ 可信映射归属 | 权威归属 `(node_id, host)` = `(sources.id, host)`；旧 `trusted_source_mappings` 行不删不并集 | 权威归属 `(node_id, host)` = `(logical_nodes.id, host)`；旧 `(source_id,host)` 行先改挂到 `node_id`，旧 ID 留 `legacy_source_id` 审计列 | 禁止把多 Endpoint 的信任简单 OR；冲突中止迁移；Host 级代次独立 | DM-004/006 |
 | ④ 健康历史归属 | Endpoint 健康行以 `endpoint_id` 为归属；Node 健康是**投影**（由 D5 聚合重算，不反向写回）；归档/事件/审计保留不可变 `legacy_source_id` | 同左；旧 `sources.id` 成为 Endpoint 身份，历史行归属初始 Endpoint，不复制到后加 Endpoint | 历史原始主体不被改写；禁止把旧成功样本复制给无真实探测的新 Endpoint（任务书 §9.4） | DM-005 |
 
-**永久身份别名**： proposal 为增加 `identity_alias(legacy_source_id, node_id, endpoint_id, kind, created_at)`（可唯一索引 `legacy_source_id`），A 下 `legacy_source_id == node_id`、B 下 `legacy_source_id == endpoint_id` 且 `node_id` 为新父表 ID。别名表是迁移产出的**永久身份映射数据**，供旧 API ID 解析与审计查询，不构成可写兼容层（DM-017）。该表是否独立建表/合并进各实体表仍是 OPEN（联合评审拍板）。
+**永久身份别名**： proposal 为增加 `source_id_aliases(legacy_source_id, node_id, endpoint_id, kind, created_at)`（可唯一索引 `legacy_source_id`），A 下 `legacy_source_id == node_id`、B 下 `legacy_source_id == endpoint_id` 且 `node_id` 为新父表 ID。别名表是迁移产出的**永久身份映射数据**，供旧 API ID 解析与审计查询，不构成可写兼容层（DM-017）。该表是否独立建表/合并进各实体表仍是 OPEN（联合评审拍板）。
 
 ### 3.3 第一裁定项：同 Node 两 Endpoint × 同一 Host（提案）
 
@@ -73,7 +73,7 @@
 - Realm 策略 `source_realm_policy`：唯一键由 `(source_id,host)` → `(node_id,host)`；同 Node 两 Endpoint 对 `ghcr.io` 只有一行 `primary_realm/extra_realms/policy_gen`。
 - 能力 `source_host_caps`：唯一键 `(node_id,host)`；能力是 Registry Host 判定，不是某个网络入口的判定（依据 3.5.14c 注释、`a-p0.md §A-F02`）。
 - 可信映射 `trusted_source_mappings`：主键 `(registry_host,node_id)`；Host 可对应多个 Node，禁止跨 Endpoint 并集。
-- A 下旧行 `(old_source_id,host)` 直接改名为 `(node_id,host)`，天然共用；B 下若两个旧 Source 行归属同一 `node_id` 且同一 `host`：**内容一致才折叠为一行**（在 `identity_alias` 保留两个旧 ID 的溯源），内容冲突（不同 `primary_realm`/`enabled`/`priority`）则**事务中止**，不得任选其一或并集。
+- A 下旧行 `(old_source_id,host)` 直接改名为 `(node_id,host)`，天然共用；B 下若两个旧 Source 行归属同一 `node_id` 且同一 `host`：**内容一致才折叠为一行**（在 `source_id_aliases` 保留两个旧 ID 的溯源），内容冲突（不同 `primary_realm`/`enabled`/`priority`）则**事务中止**，不得任选其一或并集。
 
 拒绝"每 Endpoint 一行"的理由：会让同 Node 两 Endpoint 各自持有独立 Realm/信任，破坏"一 Node 一票、一 Node 一授权主体"并使 D6 的凭据隔离边界与 Node 级授权冲突；且 `ChangeEndpoint`（A-F03）当前删除 Node 全部策略的缺陷无法在 Endpoint 级表中被修正。此项仍属 DEC-001/DEC-003 的联合评审范围。
 
@@ -83,7 +83,7 @@
 
 | # | 旧列 | 类别 A | 类别 B | 目标落点（A/B 共同语义） | 依据/说明 |
 | --- | --- | --- | --- | --- | --- |
-| 1 | `id` | Node | Endpoint | A：`node_id=sources.id`；B：`endpoint_id=旧 sources.id`，新 `node_id` 来自 `logical_nodes`；另建 `identity_alias` | 四角色映射见 §3.2；任务书 §5.6 `id` 行、§24.5 未预绑定 |
+| 1 | `id` | Node | Endpoint | A：`node_id=sources.id`；B：`endpoint_id=旧 sources.id`，新 `node_id` 来自 `logical_nodes`；另建 `source_id_aliases` | 四角色映射见 §3.2；任务书 §5.6 `id` 行、§24.5 未预绑定 |
 | 2 | `base_url` | Endpoint | Endpoint | 规范化为 `normalized_origin` + `endpoint_variant` 落到初始 Endpoint；`name` 另存 Node 展示名；Node 不持有地址 | A-F01；任务书 §9.5"不得把 base_url 当 Node 身份" |
 | 3 | `name` | Node | Node | Node 展示名（冲突时用户确认，不自动拼合） | §5.6 |
 | 4 | `site_name` | Node | Node | Node 站点名 | §5.6 |
@@ -159,7 +159,7 @@ UNIQUE (node_id, normalized_origin, endpoint_variant)
 | DM-014 | `sources` 26 列按 §3.4 逐字段归类；投影列禁止作为权威写入或回填源。 | A-F07；任务书 §5.6/§9.5 | 两者 |
 | DM-015 | `status/status_at/status_reason/probe_at/trusted` 必须重算，不得从旧行复制成新权威值。 | §3.4；任务书 §5.6 | 两者 |
 | DM-016 | `pin_*` 七列与 `range_at/range_cap` 归 Endpoint；`origin` 归 Node 且不是 Endpoint Origin。 | §3.4；a-rest.md §3.2 | 两者（range 仍 OPEN） |
-| DM-017 | 旧 ID 通过 `identity_alias` 永久映射到 Node/Endpoint；别名不是可写兼容层，迁移后无双轨。 | 任务书 §4.5 M2/§9.3.1 双轨定义 | 两者 |
+| DM-017 | 旧 ID 通过 `source_id_aliases` 永久映射到 Node/Endpoint；别名不是可写兼容层，迁移后无双轨。 | 任务书 §4.5 M2/§9.3.1 双轨定义 | 两者 |
 | DM-018 | Endpoint 切换 A→B 时不得复用 A 的凭据、健康、探测历史或 `.part`；必须新建 Endpoint 身份并使旧票据失效。 | A-F03；C-F02/C-F03 交 D6/D7 | 两者 |
 
 ---
@@ -170,7 +170,7 @@ UNIQUE (node_id, normalized_origin, endpoint_variant)
 
 | 前态 | 事件 | 后态 | 数据变化 | 代次变化 | 任务失效 | 通知 |
 | --- | --- | --- | --- | --- | --- | --- |
-| （无 Node） | 创建 Node + 初始 Endpoint（迁移或新增） | Node active / Endpoint pending | 建 `node_id`、`endpoint_id`、`identity_alias`；`base_url` 归一化为 `normalized_origin`/variant；`pin_*` 落 Endpoint；投影列初始化为派生值 | `node_gen=1`、`endpoint_gen=1` | 无旧任务 | D8 资源创建事件 |
+| （无 Node） | 创建 Node + 初始 Endpoint（迁移或新增） | Node active / Endpoint pending | 建 `node_id`、`endpoint_id`、`source_id_aliases`；`base_url` 归一化为 `normalized_origin`/variant；`pin_*` 落 Endpoint；投影列初始化为派生值 | `node_gen=1`、`endpoint_gen=1` | 无旧任务 | D8 资源创建事件 |
 | Node active / Endpoint usable | 新增同 Origin 的另一 variant Endpoint | Node 不变 / 新 Endpoint pending | 只加 Endpoint 行；Node×Host 的 Realm/能力/信任映射**不新增行**（DM-006） | `endpoint_gen=1`；`node_gen` 是否递增由 D3 定义（OPEN） | 旧票据仍按绑定 Endpoint 判定；新 Endpoint 独立探测 | D8 Endpoint 列表更新 |
 | Endpoint usable | Endpoint 删除 | Node 保留 / Endpoint tombstone 或删除（D3 定） | Endpoint 健康/历史随 Endpoint 归属处理；Node×Host 映射行**不得**被级联删除 | `endpoint_gen++`（或 tombstone），Node 侧投影重算 | 绑定该 Endpoint 的票据失效；Node 投票权不变 | D8 删除事件 |
 | Endpoint usable | Endpoint A 切换到 B（地址或 variant 变化） | Endpoint A retired + Endpoint B pending（提案） | 新建 B 身份与历史空壳；A 的凭据/历史/`.part` 不迁移；Node×Host 授权保持 | A.gen 失效，B.gen=1；Node 侧不变 | A 的在途任务按 `(endpoint_id,endpoint_gen)` 拒绝；D5 不把 A 健康复制到 B | D8 切换事件 |
@@ -181,8 +181,8 @@ UNIQUE (node_id, normalized_origin, endpoint_variant)
 
 ## 6. 事务边界
 
-1. **模型不变量必须同事务落地**：Node 身份创建、`identity_alias`、Endpoint 初始行、26 列字段拆分、Node×Host 映射改挂、R-09 序列恢复、`schema_meta` 更新属于 D2 定义的**同一个 `BEGIN IMMEDIATE` 事务**；拆分到多事务即违反计划书 §9.3.1。
-2. **运行时 Endpoint 新增/删除/切换**：Endpoint 行、其代次、其健康行、`identity_alias`（如新增）、审计事件必须在同一事务；**禁止**先删 Endpoint 行再异步清映射或先清映射再删行。
+1. **模型不变量必须同事务落地**：Node 身份创建、`source_id_aliases`、Endpoint 初始行、26 列字段拆分、Node×Host 映射改挂、R-09 序列恢复、`schema_meta` 更新属于 D2 定义的**同一个 `BEGIN IMMEDIATE` 事务**；拆分到多事务即违反计划书 §9.3.1。
+2. **运行时 Endpoint 新增/删除/切换**：Endpoint 行、其代次、其健康行、`source_id_aliases`（如新增）、审计事件必须在同一事务；**禁止**先删 Endpoint 行再异步清映射或先清映射再删行。
 3. **Node×Host 映射与代次同事务**：Realm/能力/信任任一变更与 `policy_gen`/`host_gen` 递增同事务，避免票据用旧代次提交。
 4. **投影禁止事务外写**：`status/status_at/status_reason/probe_at/trusted` 只能由聚合逻辑在事务内重算；任何写路径直接写这些列为权威值都违反 DM-015。
 5. **无兼容期**：迁移事务提交后不存在"旧 `sources.id` 既是 Node 又是 Endpoint"的双解释；别名表只读用于解析。
@@ -213,7 +213,7 @@ UNIQUE (node_id, normalized_origin, endpoint_variant)
 | --- | --- | --- | --- |
 | 超时（运行时 Endpoint 探测/切换） | 旧票据因 `endpoint_gen` 失配失效；超时不写权威投影列（`status/trusted` 等），由 D5 聚合逻辑按冻结规则重算 | 投影只读、不产生双权威 | DM-015、DM-016；D5 |
 | 崩溃（进程中途终止） | 运行时的身份/映射变更必须已在同一事务提交；崩溃点前后只允许"全有/全无"，禁止半建 Endpoint/半改映射 | 无中间态、无孤儿映射行 | D2 DB-013；本文件 §6 |
-| 回滚（迁移或运行事务失败） | 迁移事务整笔回滚到迁移前库；运行时 Endpoint 新增/删除/切换整笔回滚，`identity_alias` 与 Endpoint 行同生共死 | 不变量 §6.1~6.6 全部保持 | D2 §5.2；R-09 失败分支 |
+| 回滚（迁移或运行事务失败） | 迁移事务整笔回滚到迁移前库；运行时 Endpoint 新增/删除/切换整笔回滚，`source_id_aliases` 与 Endpoint 行同生共死 | 不变量 §6.1~6.6 全部保持 | D2 §5.2；R-09 失败分支 |
 | 重试 | 重试必须重新读取双代次 `(node_gen,endpoint_gen)`；旧代次票据重试一律拒绝，不做幂等吞掉 | 代次单调递增、一次性提交权 | D4 CC 一次性仲裁；DM-003 |
 
 ### 8.1~8.6 反例场景（每项均含：初始数据 / 操作顺序 / 预期结果 / 不变量 / 测试方法 / 验收条件）
@@ -225,7 +225,7 @@ UNIQUE (node_id, normalized_origin, endpoint_variant)
 | 初始数据 | 方案 B 下两个旧 Source 行 `s1,s2` 归属同一 `node_id=N`；9 张 CASCADE 表各有 `s1` 的历史/策略/健康行；5 张无 FK 表各有 `s1` 审计行。 |
 | 操作顺序 | 迁移时为建立父表先 `DELETE FROM sources WHERE id=s1`，期望保留 `s2` 作为 Endpoint。 |
 | 预期结果 | 该操作被模型禁止（DM-004/DM-005/DM-011）：必须先把 9 张表 `source_id` 改挂到 `node_id=N`/`endpoint_id`，再处理旧行；若有无法映射行则中止迁移。 |
-| 必须保持的不变量 | 历史原始主体不丢失；9 张表行数只增不无故减少；`identity_alias` 覆盖每个旧 ID。 |
+| 必须保持的不变量 | 历史原始主体不丢失；9 张表行数只增不无故减少；`source_id_aliases` 覆盖每个旧 ID。 |
 | 测试方法 | 在副本库按 G0 `a-p0.md §A-F02` 的 14 表桩数据执行"错误顺序"与"正确顺序"两组，逐表比对迁移前后行数/主键。 |
 | 验收条件 | 错误顺序在提交前被外键/行数校验拦住并整笔回滚；正确顺序下 9 张表无丢失、5 张无 FK 表无改写；用例登记到 `acceptance/migration-failure-matrix.md`（编号由 G1-4 分配）。 |
 
@@ -244,7 +244,7 @@ UNIQUE (node_id, normalized_origin, endpoint_variant)
 
 | 要素 | 内容 |
 | --- | --- |
-| 初始数据 | 同 8.2，含 `identity_alias` 待写入行。 |
+| 初始数据 | 同 8.2，含 `source_id_aliases` 待写入行。 |
 | 操作顺序 | 迁移事务进行到"Endpoint 初始行复制中途"用 `SIGKILL` 终止进程，重启后重新打开库。 |
 | 预期结果 | 数据库恢复到完整旧版本；重启后的应用不会看到半拆分的 Node/Endpoint 模型。 |
 | 必须保持的不变量 | 四层模型无中间态；别名映射原子；旧库可正常启动（schema 三重校验通过）。 |
@@ -270,7 +270,7 @@ UNIQUE (node_id, normalized_origin, endpoint_variant)
 | 操作顺序 | 执行迁移（含 D2 DB-016 序列恢复），迁移后新增一个 Node/Endpoint。 |
 | 预期结果 | 新记录不得复用 ID 100；历史审计 `legacy_source_id=100` 仍可解析到别名映射。 |
 | 必须保持的不变量 | `seq_new = max(seq_old, max(id)_new)` 覆盖所有 AUTOINCREMENT 表含空表；禁止 SQL NULL 参与。 |
-| 测试方法 | 按 D2 §5.6 的序列算法逐表读回 `sqlite_sequence`，再插入新行比对 ID；重点验 `trusted_mapping_audit`。 |
+| 测试方法 | 按 D2 §5.2 的序列算法逐表读回 `sqlite_sequence`，再插入新行比对 ID；重点验 `trusted_mapping_audit`。 |
 | 验收条件 | 全部 AUTOINCREMENT 表读回值等于等式右值；新增 ID > 100 且无身份混淆。 |
 
 ### 8.6 Endpoint A 切换到 B（数据模型视角）
@@ -288,8 +288,8 @@ UNIQUE (node_id, normalized_origin, endpoint_variant)
 
 ## 9. 兼容策略
 
-1. **老数据**：通过 `identity_alias` 永久保留旧 `sources.id` → Node/Endpoint 映射。A 下旧 ID 即 Node ID；B 下旧 ID 即 Endpoint ID 且新 Node ID 可反查。审计/事件/归档中的 `legacy_source_id` 原样保留，不改写历史主体（DM-005/DM-017）。
-2. **老 API**：旧 `source` 资源 ID 解析规则为：先查 `identity_alias` → 得 `node_id`；对地址级操作再取 `endpoint_id`。不接受"把旧 ID 同时解释为 Node 和 Endpoint"的动态双轨；API 具体状态码/重定向由 D8 定。
+1. **老数据**：通过 `source_id_aliases` 永久保留旧 `sources.id` → Node/Endpoint 映射。A 下旧 ID 即 Node ID；B 下旧 ID 即 Endpoint ID 且新 Node ID 可反查。审计/事件/归档中的 `legacy_source_id` 原样保留，不改写历史主体（DM-005/DM-017）。
+2. **老 API**：旧 `source` 资源 ID 解析规则为：先查 `source_id_aliases` → 得 `node_id`；对地址级操作再取 `endpoint_id`。不接受"把旧 ID 同时解释为 Node 和 Endpoint"的动态双轨；API 具体状态码/重定向由 D8 定。
 3. **旧缓存**：Manifest Cache Key、Blob Digest、RegistryIdentity 保持协议身份，不以 Node/Endpoint ID 替换（任务书 §10.1）；`.part` 隔离由 D7 处理，本文只保证 Endpoint 身份与代次不复用（DM-018）。
 4. **无兼容期**：迁移事务提交后只有目标模型可写；不存在新旧 Schema 双读双写窗口。别名表是数据映射，不是运行时兼容层。
 5. **退役行**：若采用 M1 保留退役行，必须使用独立状态（如 `retired`）并排除 `CleanupArchived*` 候选（`store.go:990/1083/1178`）；不得复用 `status='archived'`，否则保留期后被删并触发 9 表级联（A-F06）。M1/M2 取舍仍 OPEN（DEC-009 联合）。
@@ -315,8 +315,8 @@ UNIQUE (node_id, normalized_origin, endpoint_variant)
 
 | DEC | 本文 PROPOSED 要点 | 拒绝/保留的其它方案与理由 | 仍 OPEN 的分歧点 |
 | --- | --- | --- | --- |
-| DEC-001（A/B 数据模型） | 两套映射均完整给出，不预选：A 保留旧 ID 为 Node、新增 Endpoint 子表；B 新增 `logical_nodes`、旧 `sources.id` 为 Endpoint + `identity_alias`。 | 拒绝 C1（JSON 多地址列）与 C2（无 Node）依 `review/architecture-review.md §4` 硬约束排除；C3 属范围/成本排除，不在本文另立。 | 由联合评审与项目所有者裁定 A/B；本文无任何选定方案 |
-| DEC-002（`sources.id` 归属） | 四角色逐项归属：投票=Node；槽位=Node 主槽 + Endpoint 子槽；信任=`(node_id,host)`；健康=Endpoint + Node 投影；旧 ID 进 `identity_alias`。 | 拒绝"单一 `source_id` 继续承担四角色"（A-F07 根因）；拒绝"用 Endpoint ID 作投票键"（一 Node 多票）。 | `identity_alias` 独立建表 vs 内嵌；B 下 `normalized_origin` 计算口径；跨 Node 同 Origin 的 API 反查语义 |
+| DEC-001（A/B 数据模型） | 两套映射均完整给出，不预选：A 保留旧 ID 为 Node、新增 Endpoint 子表；B 新增 `logical_nodes`、旧 `sources.id` 为 Endpoint + `source_id_aliases`。 | 拒绝 C1（JSON 多地址列）与 C2（无 Node）依 `review/architecture-review.md §4` 硬约束排除；C3 属范围/成本排除，不在本文另立。 | 由联合评审与项目所有者裁定 A/B；本文无任何选定方案 |
+| DEC-002（`sources.id` 归属） | 四角色逐项归属：投票=Node；槽位=Node 主槽 + Endpoint 子槽；信任=`(node_id,host)`；健康=Endpoint + Node 投影；旧 ID 进 `source_id_aliases`。 | 拒绝"单一 `source_id` 继续承担四角色"（A-F07 根因）；拒绝"用 Endpoint ID 作投票键"（一 Node 多票）。 | `source_id_aliases` 独立建表 vs 内嵌；B 下 `normalized_origin` 计算口径；跨 Node 同 Origin 的 API 反查语义 |
 | DEC-003（9 张 CASCADE 表归属） | 同 Node 两 Endpoint 的 Realm/能力/信任映射共用 `(node_id,host)` 一行；历史/指标/健康按 Endpoint 或初始 Endpoint 归属；冲突中止不合并。 | 拒绝"每 Endpoint 一行映射"（破坏 Node 级授权与一 Node 一票）；拒绝"全部改挂 Node ID"（破坏审计原始主体，任务书 §9.7 规则 1）。 | B 下多旧行折叠同一 `(node_id,host)` 的判定；`source_health*/breaker_state` PK 是否加 `endpoint_id` 由 D2 与联合评审定 |
 | DEC-008（R-09） | 在模型层要求所有 AUTOINCREMENT 表新 ID 不重用历史最大 ID；审计/别名中的 `legacy_source_id` 不随 ID 重用而混淆（精确算法在 D2）。 | 拒绝 `rebuildSequences` 现行的 `DELETE sqlite_sequence` + `max(id)` 重建（A-F05/R-09 证据）。 | 无（算法细节见 D2；仍须联合反例验证） |
 | DEC-009（关联，非本文主责） | 数据模型侧提案：地址变更 = 旧 Endpoint retired + 新 Endpoint pending，Node 身份与 Node×Host 授权不变；退役行不得用 `archived`。 | 拒绝把 `ChangeEndpoint`（A-F03）原样包装为 `UpdateEndpoint`（会删光 Node 策略/checks）。 | 生命周期状态机与代次递增由 D3/D4 裁定；本文不推进其状态 |
@@ -325,12 +325,12 @@ UNIQUE (node_id, normalized_origin, endpoint_variant)
 
 ## 12. 交叉约束（显式交叉引用）
 
-- **D2**：本文 §3.2/§3.3/§3.4/§3.5 是 D2 逐表迁移动作与 `identity_alias`/`endpoint_id`/`node_id` 分布的唯一输入；D2 的 `DB-xxx` 不得给出与本文角色映射冲突的落点；R-09 算法见 D2 §5.6。
+- **D2**：本文 §3.2/§3.3/§3.4/§3.5 是 D2 逐表迁移动作与 `source_id_aliases`/`endpoint_id`/`node_id` 分布的唯一输入；D2 的 `DB-xxx` 不得给出与本文角色映射冲突的落点；R-09 算法见 D2 §5.2。
 - **D3/D4**：Node/Endpoint generation 的载体来自本文 §3.6；本文 §5 的状态转换只是模型侧骨架，具体状态机/锁序/一次性提交由 D3/D4 冻结，须保证 DM-002/003/016 不被推翻。
 - **D5**：Node 健康是投影、Endpoint 健康是权威（DM-005），禁止反向写回；聚合分母按 Node 集合（DM-002）。
 - **D6**：Realm/凭据隔离以 `(node_id,host)` 共享映射为前提（DM-006）；Endpoint 切换不得复用凭据（DM-018）。
 - **D7**：缓存/`.part` 身份不得换成 Node/Endpoint ID；Endpoint 身份与代次用于隔离（DM-018）。
-- **D8**：旧 ID 解析走 `identity_alias`（DM-017）；按 URL 反查返回候选集合（DM-008）。
+- **D8**：旧 ID 解析走 `source_id_aliases`（DM-017）；按 URL 反查返回候选集合（DM-008）。
 - **terminology.md / decision-register.md / G1-EXECUTION-PLAN.md**：术语边界以 `terminology.md` 为准；DEC 状态以 `decision-register.md` 为准；模板/编号/反例/PASS 以计划书 §2/§3/§8/§9 为准。
 - **review/architecture-review.md**：A/B 中立比较结论保持不变；本文未引用其 §9.1 映射图示作预绑定（符合任务书 R2-02）。
 

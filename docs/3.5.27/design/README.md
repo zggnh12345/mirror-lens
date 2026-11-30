@@ -44,8 +44,9 @@ docs/3.5.27/design/
 ├── D6-security-auth-realm.md   SC-xxx   安全/凭据/Realm 隔离
 ├── D7-cache-proxy-protocol.md  CA-xxx   缓存/续传/协议
 ├── D8-api-web-observability.md API-xxx  API/Web/观测
+├── cross-module-contracts.md     G1-3 跨模块统一契约（三 P0 联合方案）
 ├── acceptance/                 待 G1-4 产出
-└── review/                     G1-1 architecture-review 已产出；G1-3/4/5 待产出
+└── review/                     G1-1 architecture-review、G1-3 cross-module-review 已产出；G1-4/5 待产出
 ```
 
 独立设计复核报告按冻结任务书 §24.6.6 交付于 `docs/evidence/3.5.27/independent-design-review.md`（G1-4 补做，G1 PASS 必要交付物）。
@@ -55,7 +56,8 @@ docs/3.5.27/design/
 - G1-0 准备核验：PASS（用户裁定）；G1-1 架构比较：PASS（用户裁定，报告 `d818a04`）。
 - NC-001 规范统一：CLOSED（`cd9a6fc`，计划书 §5.3 精确等式）。
 - G1-2 专项设计：三 Agent 已产出 D1~D8 + target-design 初稿（PROPOSED），主控合并并统一 decision-register；待 G1-3 联合评审。
-- G1-3 / G1-4 / G1-5：未开始。
+- G1-3 跨专项联合审查：三 P0 统一方案 + cross-module-contracts + 联合审查报告已产出，门禁 PASS；待 G1-4。
+- G1-4 / G1-5：未开始。
 - OPEN 决策：DEC-001~011 全部 OPEN，未裁定。
 - 生产代码 / Schema / 数据库 / 部署：未修改。
 
