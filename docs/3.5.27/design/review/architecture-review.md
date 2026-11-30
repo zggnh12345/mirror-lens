@@ -37,7 +37,7 @@ G0 事实：`canonical.sql:59` `sources.base_url UNIQUE`；`Store.ByURL`/`AddSou
 | | 方案 A | 方案 B |
 | --- | --- | --- |
 | 改法 | 地址迁到 `source_endpoints`，删除 `sources.base_url UNIQUE`（按 §9.3.1 单事务表重建） | 保留逐地址行，放宽/移除 `UNIQUE(base_url)` 或改为规范化 origin 唯一；新增 `logical_nodes` 父表与 `node_id` |
-| 优点 | `sources.id` 保持为 Node ID，可信映射/审计/API 身份较易保持；投票单位稳定 | 直接表达"一地址一行"，Origin 规范化可在 Endpoint 层统一 |
+| 优点（条件性） | 若 DEC-002 冻结 `sources.id` 为 Node ID，则可信映射/审计/API 身份较易保持、投票单位可能更稳定；该收益在 DEC-002 冻结前不成立 | 若采用逐地址一行且 DEC-002 明确 Endpoint 身份，则 Origin 规范化可在 Endpoint 层统一；属方案推论，非既定优势 |
 | 代价/风险 | 大量 `source_id` 字段需逐项判断归属（14 张表）；Source 级状态需拆分 | 必须决定旧 `sources.id` 是 Endpoint ID 还是新 Node ID；若一个逻辑节点被拆成多个投票者，须修正并保证一 Node 一票 |
 | 反例 | 若把 base_url 唯一约束直接下移到 `source_endpoints(base_url)`，同 Node 多 Endpoint 仍被唯一键挡住——必须按规范化 origin 与 Node 归属联合定义唯一 | 若按 `sources.id` 作投票单位且旧 Source 即 Endpoint，则同 Node 的两个 Endpoint 可能各投一票，破坏"一 Node 一票"（任务书 §4.2 第 877 行点名的风险） |
 
@@ -50,7 +50,7 @@ G0 事实（实测）：9 张 CASCADE 子表——`source_realm_policy`(64)、`s
 | | 方案 A | 方案 B |
 | --- | --- | --- |
 | 归属倾向 | `sources` 保留为 Node，9 张表的 `source_id` 多数可继续指向 Node；但按内容可能部分应归属 Endpoint（如 host_caps、health 按 host/family） | `sources` 变 Endpoint，9 张表须逐表决定改指 Node 还是 Endpoint；`logical_nodes` 新 ID 需分发 |
-| 关键风险 | 若不加区分地把 9 张表全挂 Node，Endpoint 级健康/能力将无法独立表达（与 B-05 双层健康相关） | 方案 B 删旧 Source 行会级联清空 9 张表（实测）；"仅给 checks 加 endpoint_id 不足"——只要旧 `sources.id` 仍是 FK 目标，删行就清 checks |
+| 关键风险（条件性） | 若 DEC-003 不加区分地把 9 张表全挂 Node，Endpoint 级健康/能力将无法独立表达（与 B-05 双层健康相关） | 该风险有前提：仅当迁移方案实际删除旧 Source 行、且重建表/FK 时旧 `sources.id` 仍为 CASCADE 目标才会触发（实测后果属特定错误迁移操作，非方案 B 固有缺陷）；"仅给 checks 加 endpoint_id 不足"在该前提下成立 |
 | 反例 | 迁移后删除一个 Endpoint，若策略表 FK 仍指 Node 而非 Endpoint，会误删整个 Node 的策略 | 迁移中为建父表而删旧 Source 行，若未先重建 FK 指向，9 张历史/信任/健康数据全部丢失——违反"不允许迁移时静默丢弃无法映射的数据" |
 
 中立结论：这是两方案共同的迁移高风险点，不是 A 或 B 的专属缺陷；差别在于归属判定的方向（A 偏"Node 保留、判断是否下移"，B 偏"Endpoint 保留、判断是否上移"）。归属规则必须联合设计（DEC-003），不得由单 Agent 定案。
@@ -71,7 +71,7 @@ G0 事实：`ChangeEndpoint`（`host.go:201-258`）执行 `UPDATE sources SET ba
 ### 3.4 R-09 与单轨单事务迁移
 
 - 共同硬约束（任务书 §9.3.1）：单轨、单库、单事务、原地重建；禁止 staging 执行模型、跨库 ATTACH 复制、分阶段发布、多事务回填、文件原子发布替代事务、兼容期、可观察中间态；停服务+独占窗口为必要条件。
-- R-09 不变量：`seq_new >= max(seq_old, max(id)_new)`，覆盖所有 AUTOINCREMENT 表含空表（`OPEN-ITEMS.md:40`）。
+- R-09 不变量（G1 冻结精确等式口径）：`seq_new = max(seq_old, max(id)_new)`，覆盖所有 AUTOINCREMENT 表含空表（空表也不得省略旧序列值）。G0 `OPEN-ITEMS.md:40` 记录的下界式 `>=` 是取证阶段表述；G1 设计阶段已收紧为精确等式，本报告以 G1 冻结口径为准。
 - A 的迁移要点：删 `base_url UNIQUE` 需按 §9.3.1 表重建（建新表→复制→删旧→RENAME→恢复索引/触发器/视图→foreign_key_check+integrity_check，单 `BEGIN IMMEDIATE`）；新增 `source_endpoints` 表并迁移地址。
 - B 的迁移要点：新增 `logical_nodes` 父表并分配 Node ID；旧 `sources` 保留为 Endpoint，须重建 9 张 CASCADE 表的 FK 指向（防删旧行级联）；旧 Source ID 去向须冻结（DEC-002）。
 - 两方案共同风险：表重建中 RENAME 引用残留（T117）、序列重置导致 ID 重用、FK 在建表阶段指向旧名。均须在单事务内完成并以 foreign_key_check/integrity_check 收尾。
@@ -92,15 +92,25 @@ G0 B 线事实：`consensus` 分母 `len(items)`（runner.go:610-634）；`round
 
 ## 4. 方案 C 与其他可能
 
-任务书 §4.3 允许第三方案，须说明数据模型、身份稳定性、迁移成本、并发模型、API 契约、回滚方案，并与 A/B 逐项比较。本轮 G0/G1-0 证据未指向独立的 C 方案；不排除 G1-2 设计阶段由 Agent 提出，但必须按同组维度比较、不得以"实现更简单"采纳。
+任务书 §4.3 允许第三方案，须说明数据模型、身份稳定性、迁移成本、并发模型、API 契约、回滚方案，并与 A/B 逐项比较，且不得仅以"实现更简单"采纳。
+
+不能把"C 尚未提出"等同于"C 不存在"。本轮按同一组六维度考察过的候选方向与排除依据如下：
+
+| 候选方向 | 与 A/B 的实质差异 | 考察结论 |
+| --- | --- | --- |
+| 保持现有单表 `sources`，仅新增 Endpoint 值对象列（如多地址 JSON 列） | 不新增关系子表也无父表，身份键仍为 sources.id | 排除：地址与独立健康/代次无法按 Endpoint 粒度建模，B-01/B-04/B-05 的多 Endpoint 并发与健康问题无解；迁移仍受 `UNIQUE(base_url)` 制约 |
+| 完全重写为"每个地址一条无 Node 概念"的扁平模型 | 取消 Node 层，投票按 Endpoint | 排除：直接违反任务书"一 Node 一票"与 Logical Node 共识单位（任务书 §0.1/§4.2 第 877 行），且外部 API 身份与可信映射无归属 |
+| 外部身份服务/独立注册表承载 Node 身份，DB 仅存 Endpoint | 引入 DB 外的身份权威 | 排除：超出冻结代码基线与 §9.3.1 单库单事务迁移边界，引入外部一致性边界，且 G0 证据未涉及；不得为降低实现难度引入新组件 |
+
+排除理由均为基于 G0 已核实证据与冻结任务书约束的判断，不是对任何未来 C 方案的封禁：若 G1-2 设计阶段有 Agent 提出与 A/B 有实质差异的第三方案，须按 §2 同一组六维度与权重完整比较，并说明身份稳定性、迁移成本、并发模型、API 契约与回滚方案。本报告不因上述排除而预选 A 或 B。
 
 ## 5. 影响面与取舍依据汇总
 
 | 维度 | A | B | 说明 |
 | --- | --- | --- | --- |
-| D1 身份稳定 | 较优（保留 sources.id） | 待定（旧 ID 去向未决） | 取决策策 DEC-002 |
-| D2 迁移/数据归属 | 待定（14 表归属判断） | 高风险（删旧行级联实测） | 两方案均需 DEC-003 联合设计 |
-| D3 并发/共识 | 较稳（Node 键现成） | 需修正（多 Endpoint 多票风险） | 取决策策 DEC-004/005 |
+| D1 身份稳定 | 条件性：若 DEC-002 冻结 sources.id 为 Node ID，则迁移成本较低 | 条件性：旧 ID 去向未决，取决于 DEC-002 | 取决于 DEC-002 |
+| D2 迁移/数据归属 | 待定（14 表归属判断） | 条件性：仅当迁移删除旧 Source 行且 FK 仍指向旧 ID 时触发级联丢失（特定错误操作后果，非固有缺陷） | 两方案均需 DEC-003 联合设计 |
+| D3 并发/共识 | 条件性：若以 sources.id 为投票键则 Node 键现成，取决于 DEC-005 | 条件性：若投票键误用 Endpoint id 则有多票风险，取决于 DEC-005 | 取决于 DEC-004/005 |
 | D4 变更破坏性 | 需重定义 | 需重定义 | 均需 DEC-009 |
 | D5 迁移可行性 | 均可行但均高风险 | 同左 | 单轨单事务为共同硬约束 |
 | D6 历史/ID 不重用 | 同左 | 同左 | R-09 为共同硬约束 |
