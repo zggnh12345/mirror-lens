@@ -1,6 +1,6 @@
-# D1 — Node / Endpoint 数据模型（G1-2，Agent A，PROPOSED）
+# D1 — Node / Endpoint 数据模型（原始 G1-2 产物层级：PROPOSED，Agent A）
 
-- 文档性质：**专项设计提案（PROPOSED 层）**。仅提出方案与依据，不裁定、不批准任何 DEC；A/B 两套映射并行保留，不预选。
+- 文档性质：**专项设计文档**。DEC-001 已由项目所有者批准采用 A（`sources.id` 保留为 Logical Node，新增 `source_endpoints`）；本文件按该定案承载方案与依据。本文只提出/记录方案，不自行裁定或批准任何 DEC，未获批准的 DEC 仍须由项目所有者裁定。
 - 冻结基线：任务书 commit `1f72046f272b85e3551765f6a9647d6756d9ab18` / blob `317d566b3aede8eea37b324cdc3bd71c509abb3d` / 代码基线 `7a3985cae60f6a3ff9374d0ddcc32224c007e88a` / Schema 唯一权威 `internal/store/schema/canonical.sql`（基线 SHA `7a3985ca…` 版本）。
 - 输入依据：`G1-EXECUTION-PLAN.md` §2/§3/§4/§5.3/§7/§8/§9；`review/architecture-review.md`（G1-1 中立结论）；G0 `VERIFY-MATRIX.md`、`OPEN-ITEMS.md`、`a-p0.md`、`a-rest.md`、`b.md`；冻结任务书 §4.1/§4.2/§4.5/§5.6/§9.4/§9.5/§9.7/§24.5。
 - 规则前缀：本文规则统一使用 `DM-xxx`（数据模型域），不使用 `DB-`/`SC-`/`CO-`/`AC-` 等其它域前缀。迁移执行规则见 `D2-database-schema-migration.md`（`DB-xxx`）。
@@ -20,7 +20,7 @@
 
 **不解决什么**
 
-- 不裁定 A/B 最终选择（DEC-001 仍 OPEN/PROPOSED，由联合评审与项目所有者裁定）。
+- DEC-001 已批准方案 A；本文不重新裁定该项已批准选择。
 - 不定义 Node/Endpoint 生命周期状态机细节（D3）、Round 投票分母与提交权算法（D4/D5）、HTTP 授权与缓存键实现（D6/D7/D8）、迁移 SQL 序列与故障注入（D2）。
 - 不修改生产代码、Schema、数据库、G0 证据、冻结任务书与 G1 计划书。
 - 不提供"运行时双轨兼容期"：本文的别名/投影是永久映射数据，不是可写双轨（与计划书 §9.3.1 双轨三定义一致）。
@@ -314,15 +314,15 @@ UNIQUE (node_id, normalized_origin, endpoint_variant)
 
 ---
 
-## 11. 决策记录（仅 PROPOSED，不批准）
+## 11. 决策记录（DEC-001/002/008/009 已 APPROVED；其余按各 DEC 实际状态）
 
-| DEC | 本文 PROPOSED 要点 | 拒绝/保留的其它方案与理由 | 仍 OPEN 的分歧点 |
+| DEC | 本文方案要点 | 拒绝/保留的其它方案与理由 | 未决分歧点 |
 | --- | --- | --- | --- |
-| DEC-001（A/B 数据模型） | 两套映射均完整给出，不预选：A 保留旧 ID 为 Node、新增 Endpoint 子表；B 新增 `logical_nodes`、旧 `sources.id` 为 Endpoint + `source_id_aliases`。 | 拒绝 C1（JSON 多地址列）与 C2（无 Node）依 `review/architecture-review.md §4` 硬约束排除；C3 属范围/成本排除，不在本文另立。 | 由联合评审与项目所有者裁定 A/B；本文无任何选定方案 |
-| DEC-002（`sources.id` 归属） | 四角色逐项归属：投票=Node；槽位=Node 主槽 + Endpoint 子槽；信任=`(node_id,host)`；健康=Endpoint + Node 投影；旧 ID 进 `source_id_aliases`。 | 拒绝"单一 `source_id` 继续承担四角色"（A-F07 根因）；拒绝"用 Endpoint ID 作投票键"（一 Node 多票）。 | `source_id_aliases` 独立建表 vs 内嵌；B 下 `normalized_origin` 计算口径；跨 Node 同 Origin 的 API 反查语义 |
-| DEC-003（9 张 CASCADE 表归属） | 同 Node 两 Endpoint 的 Realm/能力/信任映射共用 `(node_id,host)` 一行；历史/指标/健康按 Endpoint 或初始 Endpoint 归属；冲突中止不合并。 | 拒绝"每 Endpoint 一行映射"（破坏 Node 级授权与一 Node 一票）；拒绝"全部改挂 Node ID"（破坏审计原始主体，任务书 §9.7 规则 1）。 | B 下多旧行折叠同一 `(node_id,host)` 的判定；`source_health*/breaker_state` PK 是否加 `endpoint_id` 由 D2 与联合评审定 |
-| DEC-008（R-09） | 在模型层要求所有 AUTOINCREMENT 表新 ID 不重用历史最大 ID；审计/别名中的 `legacy_source_id` 不随 ID 重用而混淆（精确算法在 D2）。 | 拒绝 `rebuildSequences` 现行的 `DELETE sqlite_sequence` + `max(id)` 重建（A-F05/R-09 证据）。 | 无（算法细节见 D2；仍须联合反例验证） |
-| DEC-009（关联，非本文主责） | 数据模型侧提案：地址变更 = 旧 Endpoint retired + 新 Endpoint pending，Node 身份与 Node×Host 授权不变；退役行不得用 `archived`。 | 拒绝把 `ChangeEndpoint`（A-F03）原样包装为 `UpdateEndpoint`（会删光 Node 策略/checks）。 | 生命周期状态机与代次递增由 D3/D4 裁定；本文不推进其状态 |
+| DEC-001（A/B 数据模型） | **已定案：A（APPROVED）**——`sources.id` 保留为 Logical Node 身份，新增独立 ID 的 `source_endpoints`；B（新增 `logical_nodes`、旧 `sources.id` 转 Endpoint）为未采用的历史备选，保留供审计。 | 拒绝 C1（JSON 多地址列）与 C2（无 Node）依 `review/architecture-review.md §4` 硬约束排除；C3 属范围/成本排除，不在本文另立；B 未被采用见批准记录。 | 无（已批准） |
+| DEC-002（`sources.id` 归属） | **已定案（APPROVED，以 DEC-001=A 为前提）**：四角色逐项归属：投票=Logical Node(`sources.id`)；槽位=Node 主槽 + Endpoint 子槽；信任=`(node_id,host)`；健康=Endpoint 历史 + Node 聚合投影；旧 ID 进 `source_id_aliases`，仅追溯/旧 API 兼容，不形成双写双读权威身份。 | 拒绝"单一 `source_id` 继续承担四角色"（A-F07 根因）；拒绝"用 Endpoint ID 作投票键"（一 Node 多票）。 | `source_id_aliases` 独立建表 vs 内嵌（属未决实现设计，不推翻 DEC-002 已批准的四角色归属；其唯一约束、引用关系与生命周期仍受 DEC-003 约束） |
+| DEC-003（9 张 CASCADE 表归属） | 同 Node 两 Endpoint 的 Realm/能力/信任映射共用 `(node_id,host)` 一行；历史/指标/健康按 Endpoint 或初始 Endpoint 归属；冲突中止不合并。 | 拒绝"每 Endpoint 一行映射"（破坏 Node 级授权与一 Node 一票）；拒绝"全部改挂 Node ID"（破坏审计原始主体，任务书 §9.7 规则 1）；多旧行折叠同一 `(node_id,host)` 的判定属 B 方案历史备选场景，DEC-001 已选 A，不纳入当前方案。 | `source_health*/breaker_state` 等表 PK 是否加 `endpoint_id` 由 D2 与联合评审定（DEC-003 仍 OPEN） |
+| DEC-008（R-09） | 在模型层要求所有 AUTOINCREMENT 表新 ID 不重用历史最大 ID；审计/别名中的 `legacy_source_id` 不随 ID 重用而混淆（精确算法在 D2）。 | 拒绝 `rebuildSequences` 现行的 `DELETE sqlite_sequence` + `max(id)` 重建（A-F05/R-09 证据）。 | 无（已批准）；实施验收按规格验证 |
+| DEC-009（关联，非本文主责） | 已定案（APPROVED，关联项，主责 D3）：地址变更 = 旧 Endpoint 退役（tombstone，保留身份/历史）+ 新建独立 ID 的全新 Endpoint；新 Endpoint 不继承健康/探测/`.part`；退役不触发 Node 或其他 Endpoint 级联；Node 身份保持不变；Node×Host 授权继续遵循 DEC-002，按 `(node_id, host)` 独立判定，不作为 Endpoint 属性继承；新 Endpoint 的 Host 不同时，按新 Host 的映射独立判定。 | 拒绝把 `ChangeEndpoint`（A-F03）原样包装为 `UpdateEndpoint`（会删光 Node 策略/checks）；退役行不得用 `archived`。 | 无（身份规则已批准）；generation 归 DEC-004，关联表迁移归 DEC-003（均 OPEN，本文不预设） |
 
 ---
 
@@ -339,4 +339,4 @@ UNIQUE (node_id, normalized_origin, endpoint_variant)
 
 ---
 
-**文件层级声明**：本文件为 **PROPOSED 层产物**。涉及的 DEC-001、DEC-002、DEC-003、DEC-008 在 `decision-register.md` 中保持 OPEN/PROPOSED，未标记为 REVIEWED 或 APPROVED；本文不裁定 A/B，不替代联合评审与项目所有者批准，不构成 G2 实施依据，也未修改任何生产代码、Schema 或数据库。
+**文件层级声明**：本文件为 G1-2 专项设计产物，状态按 `decision-register.md` 实际记录：DEC-001（A）、DEC-002（四角色拆分）、DEC-008（R-09 精确等式）、DEC-009（tombstone + 新 Endpoint 身份）已由项目所有者批准进入 **APPROVED**；DEC-003 处理意见为暂缓、状态保持 **OPEN**；其余 DEC（004/005/006/007/010/011）按登记表保持 **OPEN**。本文不自行裁定任何未获批准的 DEC，不替代联合评审与项目所有者批准，不构成 G2 实施依据，也未修改任何生产代码、Schema 或数据库。

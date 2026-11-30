@@ -1,9 +1,9 @@
-# D3 — Node / Endpoint 生命周期与状态机设计（G1-2 · Agent B · PROPOSED）
+# D3 — Node / Endpoint 生命周期与状态机设计（原始 G1-2 产物层级：PROPOSED，Agent B）
 
-- 文档性质：**专项设计 PROPOSED 层产物**。本文件提出规则与反例，不裁定任何 OPEN 决策，不批准任何 DEC。
+- 文档性质：**专项设计文档**。DEC-009（tombstone + 新 Endpoint 身份）已由项目所有者批准，本文件按该定案承载规则与反例；DEC-001=A 亦已批准。本文只提出/记录规则，不自行裁定或批准任何 DEC，未获批准的 OPEN 决策仍须由项目所有者裁定。
 - 冻结基线：任务书 commit `1f72046f…` / blob `317d566b…` / 代码基线 `7a3985cae60f6a3ff9374d0ddcc32224c007e88a`（本 worktree HEAD `cd9a6fc…` 以该基线为祖先，未改生产代码/Schema/数据库/G0 证据/冻结任务书）。
 - 上游输入：`docs/evidence/3.5.27/g0/`（VERIFY-MATRIX.md、b.md、OPEN-ITEMS.md）、`G1-EXECUTION-PLAN.md` §2/§3/§4/§8/§9、`review/architecture-review.md`、`terminology.md`、`decision-register.md`。
-- 方案边界：A（Node=`sources`）与 B（Node=`logical_nodes`）双轨并列；凡依赖 DEC-001/002/004/005/009/010 者一律条件化表述，不预选。
+- 方案边界：采用 DEC-001 已批准的 A（Node=`sources`，新增 `source_endpoints`）；Endpoint 生命周期采用 DEC-009 已批准的 tombstone + 新 Endpoint 身份（地址变更=旧 Endpoint 退役、新 Endpoint 建立）；DEC-002 已批准的四角色归属按其批准范围同步。DEC-004/005/010 等尚未批准的决策仍保持条件化表述，本文不预选、不补充裁定。
 
 ---
 
@@ -142,12 +142,12 @@
 
 ## 11. 决策记录
 
-| 决策 ID | 本文件 PROPOSED 要点 | 拒绝的其它方案与理由 | 状态 |
+| 决策 ID | 本文规则要点 | 拒绝的其它方案与理由 | 状态 |
 | --- | --- | --- | --- |
-| DEC-004 | 双层代次独立单调、不可互替；Node 事件只推 Node gen，Endpoint 事件只推 Endpoint gen；票据同时携带两层快照 | 拒绝"共用单 gen"：B-04 证明只查一层会放行另一层迟到结果；拒绝"由地址字符串派生 gen"：`BaseURLSnapshot` 无法区分删后重加的同址 Endpoint | PROPOSED（未批准） |
-| DEC-009 | Endpoint 切换 = 先退役 A 再建 B，分配全新 Endpoint gen；生命周期态与健康态分离 | 拒绝"原地 UPDATE base_url 保留 checks/策略"：A-F03 证明现有 `ChangeEndpoint` 是破坏性替换，会误删历史 | PROPOSED（未批准） |
-| DEC-003（关联） | Endpoint 删除不得触发按 `source_id` 的 CASCADE 清除 Node 级数据 | 拒绝"直接物理删 Endpoint 行"：B-05 的 health/PK 无 endpoint 维度，无法区分归属 | PROPOSED（关联，主责 D2） |
-| DEC-010（关联） | 本文件不冻结 Node 聚合/独立持久化/反向写回；两种分支均给出完整状态机约束，留给 D5 条件化展开 | 拒绝"先把 Node 健康等同于 Source 健康"：B-05 证明会污染另一 Endpoint | PROPOSED（关联，主责 D5） |
+| DEC-004 | 双层代次独立单调、不可互替；Node 事件只推 Node gen，Endpoint 事件只推 Endpoint gen；票据同时携带两层快照 | 拒绝"共用单 gen"：B-04 证明只查一层会放行另一层迟到结果；拒绝"由地址字符串派生 gen"：`BaseURLSnapshot` 无法区分删后重加的同址 Endpoint | OPEN（未批准；本文保留 G1-2 提案内容，未改变登记状态） |
+| DEC-009 | **已定案（APPROVED）**：Endpoint 切换 = 旧 Endpoint 退役（tombstone，保留身份/历史）、新 Endpoint 建立并取得全新的 Endpoint ID；其 generation 的初始化、递增及票据校验规则由 DEC-004 定案，本文不预设；新 Endpoint 不继承健康/探测/`.part`；退役不触发 Node 或其它 Endpoint 级联；生命周期态与健康态分离 | 拒绝"原地 UPDATE base_url 保留 checks/策略"：A-F03 证明现有 `ChangeEndpoint` 是破坏性替换，会误删历史 | APPROVED |
+| DEC-003（关联） | Endpoint 删除不得触发按 `source_id` 的 CASCADE 清除 Node 级数据 | 拒绝"直接物理删 Endpoint 行"：B-05 的 health/PK 无 endpoint 维度，无法区分归属 | OPEN（关联，主责 D2；本文保留 G1-2 提案内容，未改变登记状态） |
+| DEC-010（关联） | 本文件不冻结 Node 聚合/独立持久化/反向写回；两种分支均给出完整状态机约束，留给 D5 条件化展开 | 拒绝"先把 Node 健康等同于 Source 健康"：B-05 证明会污染另一 Endpoint | OPEN（关联，主责 D5；本文保留 G1-2 提案内容，未改变登记状态） |
 
 ---
 
@@ -193,6 +193,6 @@
 
 ---
 
-## 文末声明（PROPOSED 层产物）
+## 文末声明（当前 DEC 状态）
 
-本文件为 **G1-2 Agent B 的 PROPOSED 层设计产物**。相关 DEC（DEC-004、DEC-009、DEC-003、DEC-010 关联项）保持 **OPEN/PROPOSED**，均**未**经 REVIEWED，**未**获项目所有者批准，**未**进入 APPROVED，不构成 G2 实施依据。文中所有 A/B 分支均为条件性表述，不代表预选方案；未裁定任何批准结论。
+本文件为 G1-2 专项设计产物，状态按 `decision-register.md` 实际记录：DEC-009（tombstone + 新 Endpoint 身份）、DEC-001（A）、DEC-002（四角色拆分）、DEC-008（R-09 精确等式）已由项目所有者批准进入 **APPROVED**；DEC-003 处理意见为暂缓、状态保持 **OPEN**；DEC-004/005/010 等其余决策保持 **OPEN**，相关表述仍为条件化，本文不预选、不补充裁定。本文不自行裁定任何未获批准的 DEC，不构成 G2 实施依据。
