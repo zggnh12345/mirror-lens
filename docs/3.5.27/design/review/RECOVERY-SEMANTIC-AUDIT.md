@@ -60,7 +60,8 @@
 | MaterializeExpired | SELECT/JOIN/读取 | internal/store/recovery_expire.go | 88 |
 | registryCandidatesRaw | SELECT/JOIN/读取 | internal/store/sources.go | 363 |
 
-## 4. 纯注释/引用（9 个，非访问口）
+## 4. 非访问口（9 个：8 个注释/引用 + 1 个代码白名单常量）
+其中 `cmd/db-migrate/main.go:957` 是 `allowedMissingSourceTable` 迁移源表白名单里的字符串常量（`case "registry_host_recovery": return true`），只判断源表是否允许缺失，不执行 SQL、不读取数据，归为非访问口；其余 8 个为纯注释/引用：
 - cmd/db-migrate/main.go:957
 - internal/gateway/registryprivate.go:535
 - internal/gateway/registryrace.go:139
@@ -91,7 +92,7 @@
 Q2 技术裁决 Endpoint×Host 要求上述每一处生产数据流重新绑定 `endpoint_id`，并分离 Endpoint 局部恢复状态与 Node 共享能力状态的写入条件。本报告只完成访问口语义级闭合（入口、身份粒度、写回路径、失效保护），**不改任何设计语义、不冻结目标 Schema**。
 
 ## 7. 边界声明
-- 统计口径：生产写 20 / 读 16 / 注释 9；基于正则+函数边界启发式，非 AST，需人工交叉验证。
+- 统计口径：生产写 20 / 读 16 / 非访问口 9（8 注释/引用 + 1 代码白名单常量）；基于正则+函数边界启发式，非 AST，需人工交叉验证。`_recovery_semantic.py` 与 `_gen_recovery_report.py` 分类逻辑已统一为按 `acts` 判定，重跑可复现 20/16/9。
 - `tx`/`gen` 标记为函数体内检测，上层包装事务已在 §2.1 澄清，不据此判定「无事务」。
 - 未改已提交审查稿、未提交、未推送、未登记 DEC、未改生产实现。
 - 治理状态不变：DEC-003/DEC-010 OPEN、G1-5 BLOCKED、G1 未 PASS、无 G2 授权。
@@ -150,5 +151,5 @@ Q2 技术裁决 Endpoint×Host 要求上述每一处生产数据流重新绑定 
 
 ## 附：产物哈希（本次修订后随提交提供，可在 GitHub 独立重放）
 - `recovery-semantic.json` sha256: b28c6470865724171ad0eb987cb7b3de03bbe229d516a041df0dfcaf6aa1eec7
-- `_recovery_semantic.py` sha256: 3b3a6c09f30fdf74c521342988dcbeb38669a94e90fed2f5c816a8e1126e0899
+- `_recovery_semantic.py` sha256: d396f9421955529969c3e3b09ad33311c3819394661d0775e24f2e7402ee57ff
 - `recovery-mapping-table.md` sha256: 4ad123462c40b92fcbf9659f0ff584ee63bc5a8d0ec3dfab1040bf28685c6723

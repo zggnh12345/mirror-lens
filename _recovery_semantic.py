@@ -94,20 +94,23 @@ json.dump(allr,open(os.path.join(ROOT,"recovery-semantic.json"),"w",encoding="ut
 
 print(f"语义提取：{len(allr)} 个去重后的 SQL 语句/引用块（原 45 行命中）")
 print("\n=== 按数据流分类 ===")
-prod_read=[];prod_write=[];comment=[]
+prod_read=[];prod_write=[];non_access=[]
 for r in allr:
-    if r["is_comment"] and r["acts"]==["引用/注释"]: comment.append(r)
+    # 分类以 SQL 动作列表为准，不以 is_comment 为准：
+    # main.go:957 是 allowedMissingSourceTable 的代码白名单常量（is_comment=False，
+    # acts=["引用/注释"]），不产生数据源读取，必须归入 non_access 而非 prod_read。
+    if r["acts"]==["引用/注释"]: non_access.append(r)
     elif "INSERT" in r["acts"] or "UPDATE" in r["acts"] or "DELETE" in r["acts"]: prod_write.append(r)
     else: prod_read.append(r)
 print(f"  生产写路径(INSERT/UPDATE/DELETE): {len(prod_write)}")
 print(f"  读取路径(SELECT/JOIN): {len(prod_read)}")
-print(f"  纯注释/引用: {len(comment)}")
+print(f"  非访问口(注释/引用/代码白名单常量): {len(non_access)}")
 print("\n=== 生产写路径明细（函数 | 动作 | tx | gen守卫 | 文件:行）===")
 for r in sorted(prod_write,key=lambda x:(x["file"],x["hit_line"])):
     print(f"  {r['func']:28s} | {','.join(r['acts']):20s} | tx={int(r['tx'])} gen={int(r['gen_guard'])} | {r['file']}:{r['hit_line']}")
 print("\n=== 读取路径明细 ===")
 for r in sorted(prod_read,key=lambda x:(x["file"],x["hit_line"])):
     print(f"  {r['func']:28s} | {','.join(r['acts']):20s} | {r['file']}:{r['hit_line']}")
-print("\n=== 纯注释/引用 ===")
-for r in sorted(comment,key=lambda x:(x["file"],x["hit_line"])):
+print("\n=== 非访问口（8 注释/引用 + 1 代码白名单常量）===")
+for r in sorted(non_access,key=lambda x:(x["file"],x["hit_line"])):
     print(f"  {r['file']}:{r['hit_line']}")
