@@ -492,13 +492,16 @@ func withAuthCode(resp *http.Response, code string) *http.Response {
 	return resp
 }
 
-// normalizeRealmKey 把 Realm 规范化为 scheme://host[:port]，去尾部斜杠。
+// normalizeRealmKey 把 Realm 规范化为 scheme://host[:port]/path，去尾部斜杠。
+// T65：Realm 的 path 是身份的一部分；不同 Endpoint 常以不同路径区分 Token 端点，
+// 丢掉 path 会把两个 Realm 折叠成同一个缓存键，导致 Token 被错误共享。
+// query 不入键（service/scope 在 tokenKey 中独立）。
 func normalizeRealmKey(raw string) string {
 	u, err := url.Parse(strings.TrimSpace(raw))
 	if err != nil || u.Scheme == "" || u.Host == "" {
 		return strings.TrimSuffix(strings.ToLower(strings.TrimSpace(raw)), "/")
 	}
-	return strings.ToLower(u.Scheme + "://" + u.Host)
+	return strings.ToLower(u.Scheme+"://"+u.Host) + strings.TrimRight(u.EscapedPath(), "/")
 }
 
 // normalizeScope 排序、去重、去空，用固定分隔符编码后再入键。

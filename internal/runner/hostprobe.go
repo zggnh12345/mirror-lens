@@ -562,10 +562,16 @@ func (r *HostProbeRunner) runOne(parent context.Context, j HostProbeJob) {
 		} else if out.Selected == "host_prefix" {
 			epHTTP = out.HostPrefix.HTTPCode
 		}
+		// T64：TLS 校验失败必须被记录，选择/候选侧据此排除该 Endpoint。
+		// 只有「本次确实走 TLS 且失败」才算 TLS 不通过；HTTP 源与认证错误不算。
+		tlsOK := true
+		if capv != store.RegistryCapYes && out.Transport == "tls" {
+			tlsOK = false
+		}
 		epRes, epErr := r.o.Store.CommitEndpointProbe(store.EndpointProbeCommit{
 			NodeID: j.SourceID, EndpointID: j.EndpointID, Gen: j.EndpointGen,
 			OK: capv == store.RegistryCapYes, At: r.o.Now().Unix(),
-			HTTPCode: epHTTP, ErrorText: note,
+			TLSOK: tlsOK, HTTPCode: epHTTP, ErrorText: note,
 		})
 		if epErr != nil || epRes != store.EndpointProbeCommitted {
 			log.Printf("写回 Endpoint %d 探测结果失败: res=%v err=%v", j.EndpointID, epRes, epErr)

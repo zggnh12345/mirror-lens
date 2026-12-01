@@ -2,6 +2,7 @@ package gateway
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -9,6 +10,7 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"strings"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -485,5 +487,50 @@ func TestBearerTransportTokenRefreshErrorKeeps401(t *testing.T) {
 	defer resp.Body.Close()
 	if resp.StatusCode != http.StatusUnauthorized || tokenHits != 1 {
 		t.Fatalf("status=%d tokenHits=%d，刷新失败应原样返回 401", resp.StatusCode, tokenHits)
+	}
+}
+
+// T65：不同 Endpoint 的 Realm 不得错误共享 Token。Realm 是 tokenKey 的组成部分，
+// 两个 Realm 必须各自向自己的 Token 端点取一次，且互不覆盖。
+func TestT65_DifferentEndpointRealmsNotShared(t *testing.T) {
+	var hits int32
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		atomic.AddInt32(&hits, 1)
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"token":      "tok-" + strings.TrimPrefix(r.URL.Path, "/"),
+			"expires_in": 3600,
+		})
+	}))
+	defer srv.Close()
+
+	c := newTokenCache(16)
+	mk := func(realm string) (tokenKey, v2auth.Challenge) {
+		ch := v2auth.Challenge{Realm: realm, Service: "svc"}
+		return tokenKey{SourceID: 1, Host: "registry.example", Realm: normalizeRealmKey(realm), Service: "svc", Scope: "repository:x:pull"}, ch
+	}
+	kA, chA := mk(srv.URL + "/realm-a")
+	kB, chB := mk(srv.URL + "/realm-b")
+
+	ta, err := c.get(context.Background(), http.DefaultTransport, kA, chA, "repository:x:pull", nil)
+	if err != nil {
+		t.Fatalf("realm A: %v", err)
+	}
+	tb, err := c.get(context.Background(), http.DefaultTransport, kB, chB, "repository:x:pull", nil)
+	if err != nil {
+		t.Fatalf("realm B: %v", err)
+	}
+	if ta == tb {
+		t.Fatalf("different realms shared one token: %q", ta)
+	}
+	if got := atomic.LoadInt32(&hits); got != 2 {
+		t.Fatalf("different realms must fetch separately: hits=%d want 2", got)
+	}
+	// 同 Realm 复用，不再增加命中。
+	if ta2, err := c.get(context.Background(), http.DefaultTransport, kA, chA, "repository:x:pull", nil); err != nil || ta2 != ta {
+		t.Fatalf("same realm cache reuse: tok=%q err=%v", ta2, err)
+	}
+	if got := atomic.LoadInt32(&hits); got != 2 {
+		t.Fatalf("same realm must hit cache: hits=%d want 2", got)
 	}
 }

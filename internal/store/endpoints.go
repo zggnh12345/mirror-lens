@@ -216,9 +216,13 @@ func (s *Store) NodeEndpoints(nodeID int64) ([]Endpoint, error) {
 	if err != nil {
 		return nil, err
 	}
+	broken, err := s.endpointUnusable(nodeID)
+	if err != nil {
+		return nil, err
+	}
 	var out []Endpoint
 	for _, e := range all {
-		if e.Enabled {
+		if e.Enabled && !broken[e.ID] {
 			out = append(out, e)
 		}
 	}
@@ -229,6 +233,36 @@ func (s *Store) NodeEndpoints(nodeID int64) ([]Endpoint, error) {
 		return out[i].ID < out[j].ID
 	})
 	return out, nil
+}
+
+// endpointUnusable 返回当前不可被选择的 Endpoint ID 集合：
+//   - 最近一次探测明确 TLS 校验失败（T64）；
+//   - 当前代次健康失败数达到 HealthFails（T61 健康驱动切换）。
+//
+// 无记录或最新成功/未达阈值则不排除。
+func (s *Store) endpointUnusable(nodeID int64) (map[int64]bool, error) {
+	rows, err := s.db.Query(`
+SELECT endpoint_id FROM checks
+WHERE source_id=? AND endpoint_id>0 AND tls_ok=0
+  AND id IN (SELECT MAX(id) FROM checks WHERE source_id=? AND endpoint_id>0 GROUP BY endpoint_id)
+UNION
+SELECT h.endpoint_id FROM source_health_scope h
+JOIN source_endpoints e ON e.id=h.endpoint_id AND e.node_id=h.source_id
+WHERE h.source_id=? AND h.endpoint_id>0 AND h.gen=e.gen AND h.fails>=?`,
+		nodeID, nodeID, nodeID, HealthFails)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	out := map[int64]bool{}
+	for rows.Next() {
+		var id int64
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		out[id] = true
+	}
+	return out, rows.Err()
 }
 
 // SelectEndpoint 在单个 Node 内选择当前应使用的 Endpoint（T60/T62/T63 基座）。

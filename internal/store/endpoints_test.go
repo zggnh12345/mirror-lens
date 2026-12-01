@@ -199,3 +199,121 @@ func TestCandidateBaseURLUsesEndpointOnlyWhenMulti(t *testing.T) {
 		t.Fatalf("multi-ep must follow preferred: got %q", cands[0].BaseURL)
 	}
 }
+
+// T64：最近一次探测明确 TLS 校验失败的 Endpoint 不得被选择/作为候选。
+func TestT64_TLSFailedEndpointExcluded(t *testing.T) {
+	st, err := Open(filepath.Join(t.TempDir(), "tls.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer st.Close()
+	id, err := st.AddSource(Source{
+		Name: "tlsnode", BaseURL: "https://node.example", Status: "usable", Enabled: true,
+		DockerCap: 1, GithubCap: 1, GitCap: 1,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	e1, err := st.AddEndpoint(id, "https://e1.example", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	e2, err := st.AddEndpoint(id, "https://e2.example", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	fail := func(ep int64) {
+		t.Helper()
+		cur, err := st.GetEndpoint(ep)
+		if err != nil {
+			t.Fatal(err)
+		}
+		res, err := st.CommitEndpointProbe(EndpointProbeCommit{
+			NodeID: id, EndpointID: ep, Gen: cur.Gen, OK: false, TLSOK: false,
+			At: time.Now().Unix(), ErrorText: "x509: certificate signed by unknown authority",
+		})
+		if err != nil || res != EndpointProbeCommitted {
+			t.Fatalf("probe commit ep=%d res=%v err=%v", ep, res, err)
+		}
+	}
+	// e1 默认首选；TLS 失败后应跳过，选中 e2。
+	fail(e1)
+	sel, err := st.SelectEndpoint(id)
+	if err != nil || sel.ID != e2 {
+		t.Fatalf("T64 select: id=%v err=%v want %d", sel, err, e2)
+	}
+	cands, err := st.SourceCandidates("docker")
+	if err != nil || len(cands) != 1 {
+		t.Fatalf("T64 candidates: err=%v len=%d", err, len(cands))
+	}
+	if cands[0].BaseURL != "https://e2.example:443" {
+		t.Fatalf("T64 candidate must skip TLS-failed preferred: got %q", cands[0].BaseURL)
+	}
+	// 两个都 TLS 失败 → 整个 Node 不得进入候选（fail closed）。
+	fail(e2)
+	if _, err := st.SelectEndpoint(id); err != ErrEndpointNotFound {
+		t.Fatalf("all TLS-failed should be NotFound: %v", err)
+	}
+	if cands, err = st.SourceCandidates("docker"); err != nil || len(cands) != 0 {
+		t.Fatalf("all TLS-failed node must be excluded: err=%v len=%d", err, len(cands))
+	}
+	// 恢复：e1 最新探测成功 → 重新可用。
+	cur, _ := st.GetEndpoint(e1)
+	res, err := st.CommitEndpointProbe(EndpointProbeCommit{
+		NodeID: id, EndpointID: e1, Gen: cur.Gen, OK: true, TLSOK: true, At: time.Now().Unix(),
+	})
+	if err != nil || res != EndpointProbeCommitted {
+		t.Fatalf("recovery commit res=%v err=%v", res, err)
+	}
+	if sel, err = st.SelectEndpoint(id); err != nil || sel.ID != e1 {
+		t.Fatalf("recovered select: id=%v err=%v want %d", sel, err, e1)
+	}
+}
+
+// T61：Endpoint 连续失败达到 HealthFails 后不再被选择，切换到 Node 内下一个可用
+// Endpoint；探测恢复后自动回归（健康驱动切换，与 Host 级阈值语义一致）。
+func TestT61_EndpointHealthFailover(t *testing.T) {
+	st, err := Open(filepath.Join(t.TempDir(), "t61.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer st.Close()
+	id, err := st.AddSource(Source{
+		Name: "t61", BaseURL: "https://node61.example", Status: "usable", Enabled: true,
+		DockerCap: 1, GithubCap: 1, GitCap: 1,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	e1, _ := st.AddEndpoint(id, "https://e1.example", "")
+	e2, _ := st.AddEndpoint(id, "https://e2.example", "")
+
+	cur, _ := st.GetEndpoint(e1)
+	for i := 0; i < HealthFails; i++ {
+		res, err := st.CommitEndpointProbe(EndpointProbeCommit{
+			NodeID: id, EndpointID: e1, Gen: cur.Gen, OK: false, TLSOK: true,
+			At: time.Now().Unix() + int64(i), ErrorText: "connection refused",
+		})
+		if err != nil || res != EndpointProbeCommitted {
+			t.Fatalf("fail probe %d res=%v err=%v", i, res, err)
+		}
+	}
+	if sel, err := st.SelectEndpoint(id); err != nil || sel.ID != e2 {
+		t.Fatalf("T61 failover select: id=%v err=%v want %d", sel, err, e2)
+	}
+	cands, err := st.SourceCandidates("docker")
+	if err != nil || len(cands) != 1 || cands[0].BaseURL != "https://e2.example:443" {
+		t.Fatalf("T61 candidate must use healthy endpoint: err=%v cands=%+v", err, cands)
+	}
+	// 恢复：一次成功探测把 fails 归零，e1（首选）回归。
+	res, err := st.CommitEndpointProbe(EndpointProbeCommit{
+		NodeID: id, EndpointID: e1, Gen: cur.Gen, OK: true, TLSOK: true,
+		At: time.Now().Unix() + 100,
+	})
+	if err != nil || res != EndpointProbeCommitted {
+		t.Fatalf("recovery res=%v err=%v", res, err)
+	}
+	if sel, err := st.SelectEndpoint(id); err != nil || sel.ID != e1 {
+		t.Fatalf("T61 recovered select: id=%v err=%v want %d", sel, err, e1)
+	}
+}

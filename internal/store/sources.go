@@ -5,6 +5,7 @@ import (
 	"errors"
 	"math"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 
@@ -211,6 +212,25 @@ func (s *Store) LastProbeAt(id int64, family string) (int64, error) {
 // 只取 enabled 且 usable/degraded 的，dead 与 pending 不参与。
 // 能力按协议分开记：GitHub 前缀代理能代 raw/release，但多数做不了 git
 // smart HTTP，git 用单独的 git_cap。
+// endpointTLSOK 判断某个 Endpoint 最近一次探测是否明确 TLS 校验失败（T64）。
+// 无探测记录视为未知，不据此排除；只有最近一条 checks 明确 tls_ok=0 才排除。
+var endpointTLSOK = `NOT EXISTS (SELECT 1 FROM checks c WHERE c.endpoint_id=e.id AND c.source_id=e.node_id AND c.tls_ok=0 AND c.id=(SELECT MAX(c2.id) FROM checks c2 WHERE c2.endpoint_id=e.id AND c2.source_id=e.node_id))`
+
+// endpointUsable 判断某个 Endpoint 当前是否可被选择：
+//   - 最近一次探测没有明确 TLS 校验失败（T64）；
+//   - 该 Endpoint 当前代次的健康失败数未达到 HealthFails（T61 健康驱动切换）。
+//
+// 无探测记录视为未知，不据此排除；探测恢复后自动回归。
+var endpointUsable = `(` + endpointTLSOK + ` AND NOT EXISTS (SELECT 1 FROM source_health_scope h WHERE h.source_id=e.node_id AND h.endpoint_id=e.id AND h.gen=e.gen AND h.fails>=` + strconv.Itoa(HealthFails) + `))`
+
+// endpointNoneUsable：Node 至少有一个 enabled Endpoint，但全部不可用时，
+// 整个 Node 不进入候选（fail closed，绝不回退到同一失败 Origin 的 base_url）。
+var endpointNoneUsable = `AND NOT (EXISTS (SELECT 1 FROM source_endpoints e WHERE e.node_id=s.id AND e.enabled=1) AND NOT EXISTS (SELECT 1 FROM source_endpoints e WHERE e.node_id=s.id AND e.enabled=1 AND ` + endpointUsable + `))`
+
+// endpointOriginExpr 在 Node 内选可用 Endpoint：不可用的 Endpoint 不参与计数、
+// 不参与首选排序；0/1 个 enabled Endpoint 时保持 sources.base_url 字节（等价性）。
+var endpointOriginExpr = `CASE WHEN (SELECT COUNT(*) FROM source_endpoints e WHERE e.node_id=s.id AND e.enabled=1) > 1 THEN COALESCE((SELECT e.origin FROM source_endpoints e WHERE e.node_id=s.id AND e.enabled=1 AND ` + endpointUsable + ` ORDER BY e.preferred DESC, e.id ASC LIMIT 1), s.base_url) ELSE s.base_url END`
+
 func (s *Store) SourceCandidates(kind string) ([]SourceStat, error) {
 	// registry:<host> 是独立调度族：只认 source_host_caps 的
 	// effective_status 与已验证的路径模式，绝不借用 Docker/GHCR 能力放行。
@@ -241,11 +261,12 @@ func (s *Store) SourceCandidates(kind string) ([]SourceStat, error) {
 	// Docker 源可以同时是一个 foreign Registry 源（caps 行相互独立）；
 	// GHCR 池则必须精确匹配 ghcr.io，不能仅凭非空 Host 把 quay/gcr 混进来。
 	hostFilter := ""
-	rows, err := s.db.Query(`SELECT s.id, s.name, CASE WHEN (SELECT COUNT(*) FROM source_endpoints e WHERE e.node_id=s.id AND e.enabled=1) > 1 THEN COALESCE((SELECT e.origin FROM source_endpoints e WHERE e.node_id=s.id AND e.enabled=1 ORDER BY e.preferred DESC, e.id ASC LIMIT 1), s.base_url) ELSE s.base_url END, s.status, s.preferred,
+	rows, err := s.db.Query(`SELECT s.id, s.name, `+endpointOriginExpr+`, s.status, s.preferred,
 		0, COALESCE(g.rank, 999), s.range_cap, s.range_at
 		FROM sources s LEFT JOIN source_groups g ON g.id = s.group_id
 		WHERE s.enabled = 1 AND s.status IN ('usable','degraded') AND s.`+col+` = 1`+hostFilter+`
 		  AND s.id NOT IN (SELECT source_id FROM source_health WHERE family = ? AND fails >= ?)
+		  `+endpointNoneUsable+`
 		ORDER BY s.id`, Family(kind), HealthFails)
 	if err != nil {
 		return nil, err
@@ -288,7 +309,7 @@ func (s *Store) capsCandidates(kind string) ([]SourceStat, error) {
 	if kind == "ghcr" {
 		host = "ghcr.io"
 	}
-	rows, err := s.db.Query(`SELECT s.id, s.name, CASE WHEN (SELECT COUNT(*) FROM source_endpoints e WHERE e.node_id=s.id AND e.enabled=1) > 1 THEN COALESCE((SELECT e.origin FROM source_endpoints e WHERE e.node_id=s.id AND e.enabled=1 ORDER BY e.preferred DESC, e.id ASC LIMIT 1), s.base_url) ELSE s.base_url END, s.status, s.preferred,
+	rows, err := s.db.Query(`SELECT s.id, s.name, `+endpointOriginExpr+`, s.status, s.preferred,
 		c.registry_prefix, COALESCE(g.rank, 999), s.range_cap, s.range_at, c.registry_path_mode
 		FROM sources s
 		JOIN source_host_caps c ON c.source_id=s.id AND c.host=?
@@ -299,6 +320,7 @@ func (s *Store) capsCandidates(kind string) ([]SourceStat, error) {
 		  AND c.registry_path_mode IN ('native','host_prefix')
 		  AND EXISTS (SELECT 1 FROM source_realm_policy p WHERE p.source_id=s.id AND p.host=c.host)
 		  AND s.id NOT IN (SELECT source_id FROM source_health WHERE family = ? AND fails >= ?)
+		  `+endpointNoneUsable+`
 		ORDER BY s.id`, host, Family(kind), HealthFails)
 	if err != nil {
 		return nil, err
@@ -354,7 +376,7 @@ func (s *Store) registryCandidatesRaw(host string) ([]SourceStat, error) {
 		return nil, nil
 	}
 	cutoff := s.nowTime().Unix() - int64(s.RecoveryTTL()/time.Second)
-	rows, err := s.db.Query(`SELECT s.id, s.name, CASE WHEN (SELECT COUNT(*) FROM source_endpoints e WHERE e.node_id=s.id AND e.enabled=1) > 1 THEN COALESCE((SELECT e.origin FROM source_endpoints e WHERE e.node_id=s.id AND e.enabled=1 ORDER BY e.preferred DESC, e.id ASC LIMIT 1), s.base_url) ELSE s.base_url END, s.status, s.preferred,
+	rows, err := s.db.Query(`SELECT s.id, s.name, `+endpointOriginExpr+`, s.status, s.preferred,
 		c.registry_prefix, COALESCE(g.rank, 999), s.range_cap, s.range_at, c.registry_path_mode,
 		r.last_success_at
 		FROM sources s
@@ -376,6 +398,7 @@ func (s *Store) registryCandidatesRaw(host string) ([]SourceStat, error) {
 		    WHERE z.source_id = s.id AND z.family = 'registry' AND z.scope = c.host
 		      AND z.fails <> 0
 		      AND z.gen = COALESCE((SELECT gen FROM registry_host_gen WHERE host = c.host), 0))
+		  `+endpointNoneUsable+`
 		ORDER BY s.id`, host, cutoff)
 	if err != nil {
 		return nil, err
