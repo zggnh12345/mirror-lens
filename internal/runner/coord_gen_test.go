@@ -1,6 +1,9 @@
 package runner
 
-import "testing"
+import (
+	"errors"
+	"testing"
+)
 
 // Stage D / §7.6 #1：槽位 gen 从持久化代次载入；dbGen<=0 拒绝；
 // 忘记（退役/删除）后重建须用新 DB gen，旧票据不复用。
@@ -84,5 +87,25 @@ func TestStageD2_RestartReloadsBumpedGen(t *testing.T) {
 	}
 	if fresh.gen == oldGen {
 		t.Fatalf("old ticket gen %d must differ from reloaded gen %d", oldGen, fresh.gen)
+	}
+}
+
+
+// Stage D2 负路径：提交失败（commitErr）不得推进 DB 代次。
+func TestStageD2_FailedCommitDoesNotBumpDBGen(t *testing.T) {
+	st, id, e := p0Engine(t)
+	fixedProbes(e)
+	e.test = &engineTestHooks{commitErr: errors.New("test: commit failed")}
+	g0, err := st.NodeGeneration(id)
+	if err != nil {
+		t.Fatalf("node gen: %v", err)
+	}
+	e.RunSource(id)
+	g1, err := st.NodeGeneration(id)
+	if err != nil {
+		t.Fatalf("node gen after: %v", err)
+	}
+	if g1 != g0 {
+		t.Fatalf("failed commit must not bump DB generation: before=%d after=%d", g0, g1)
 	}
 }
