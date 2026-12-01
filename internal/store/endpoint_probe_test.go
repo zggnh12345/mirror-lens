@@ -15,6 +15,37 @@ func seedEndpointNode(t *testing.T, s *Store, url string) (int64, int64) {
 	return n, eid
 }
 
+func TestListDueEndpointProbes(t *testing.T) {
+	s := openEndpointStore(t)
+	n, eid := seedEndpointNode(t, s, "https://due.example.org")
+	got, err := s.ListDueEndpointProbes(1000)
+	if err != nil {
+		t.Fatalf("ListDueEndpointProbes: %v", err)
+	}
+	found := false
+	for _, x := range got {
+		if x.EndpointID == eid && x.SourceID == n && x.Gen == 1 {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("due endpoint not listed: %+v", got)
+	}
+	// 成功探测（fails=0, ok_at>0, 近 24h）后不再到期。
+	if _, err := s.CommitEndpointProbe(EndpointProbeCommit{NodeID: n, EndpointID: eid, Gen: 1, OK: true, At: 1000}); err != nil {
+		t.Fatalf("commit: %v", err)
+	}
+	got2, err := s.ListDueEndpointProbes(2000)
+	if err != nil {
+		t.Fatalf("ListDue after ok: %v", err)
+	}
+	for _, x := range got2 {
+		if x.EndpointID == eid {
+			t.Fatalf("healthy endpoint still due: %+v", x)
+		}
+	}
+}
+
 func TestCommitEndpointProbeSuccess(t *testing.T) {
 	s := openEndpointStore(t)
 	n, eid := seedEndpointNode(t, s, "https://a.example.org")

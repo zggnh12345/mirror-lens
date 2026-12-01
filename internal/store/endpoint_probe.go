@@ -52,6 +52,47 @@ func (r EndpointProbeCommitResult) String() string {
 	}
 }
 
+// DueEndpointProbe 是一条到期的 Endpoint 级探测作业输入。
+type DueEndpointProbe struct {
+	SourceID   int64
+	EndpointID int64
+	Gen        int64
+	Origin     string
+	Scheme     string
+	Host       string
+	Port       int
+}
+
+// ListDueEndpointProbes 列出到期的 Endpoint 探测作业。
+// 到期判据与 Host 级一致：无 health_scope 行，或最新行的 next 已到期
+// （这里用 source_health_scope.last_at + 恢复退避的简化口径由调用方 now 控制；
+// 真正 next_probe_at 由 registry_host_recovery 的 endpoint scope 承担，
+// 本阶段先以「有 Endpoint 且未禁用」为入口，由 probe 结果写回驱动状态）。
+func (s *Store) ListDueEndpointProbes(now int64) ([]DueEndpointProbe, error) {
+	rows, err := s.db.Query(`
+SELECT e.node_id, e.id, e.gen, e.origin, e.scheme, e.canonical_host, e.effective_port
+FROM source_endpoints e
+JOIN sources s ON s.id=e.node_id
+WHERE s.status<>'archived' AND s.enabled=1 AND e.enabled=1
+  AND NOT EXISTS (SELECT 1 FROM source_health_scope h
+                  WHERE h.source_id=e.node_id AND h.endpoint_id=e.id
+                    AND h.fails=0 AND h.ok_at>0 AND h.last_at >= ? - 86400)
+ORDER BY e.node_id, e.id`, now)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []DueEndpointProbe
+	for rows.Next() {
+		var x DueEndpointProbe
+		if err := rows.Scan(&x.SourceID, &x.EndpointID, &x.Gen, &x.Origin, &x.Scheme, &x.Host, &x.Port); err != nil {
+			return nil, err
+		}
+		out = append(out, x)
+	}
+	return out, rows.Err()
+}
+
 // CommitEndpointProbe 是 Endpoint 探测结果写回的唯一入口。
 //
 // 一个 BEGIN IMMEDIATE 事务内完成：

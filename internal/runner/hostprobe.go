@@ -20,6 +20,11 @@ import (
 type HostProbeJob struct {
 	SourceID int64
 	Host     string
+	// EndpointID>0 表示这是 Endpoint 级探测作业（Stage C）。
+	// 此时提交走 CommitEndpointProbe，用 (EndpointID, EndpointGen) CAS。
+	// EndpointID==0 为历史 Host 级作业，提交走 CommitHostProbe（等价性保持）。
+	EndpointID   int64
+	EndpointGen  int64
 	// Gen 是入队时 registry_host_gen 的代次。只在凭据读取失败、拿不到
 	// 快照时充当执行起点代次；正常路径用快照里的 Generation。
 	Gen int64
@@ -69,6 +74,9 @@ type HostProbeOptions struct {
 	// JobsAt 与 Jobs 同义，但能收到本轮统一的 now；用于验证物化与扫描
 	// 使用同一个时间点。优先级高于 Jobs。
 	JobsAt func(context.Context, time.Time) ([]HostProbeJob, error)
+	// EndpointProbe=true 时，jobs() 追加从 Store.ListDueEndpointProbes
+	// 生成的 Endpoint 级作业（Stage C）。默认 false 保持 Host 级等价性。
+	EndpointProbe bool
 
 	// Expirer 是 TTL 物化入口；默认用 Store。测试注入以验证失败路径。
 	Expirer RecoveryExpirer
@@ -340,7 +348,28 @@ func (r *HostProbeRunner) jobs(ctx context.Context, now time.Time) ([]HostProbeJ
 			log.Printf("Host 探测缺少仓库配置，已跳过这些 Host: %v（用 probe.host_probe_repos 配置）", missing)
 		}
 	}
-	return r.filterAllowed(out), nil
+	out = r.filterAllowed(out)
+	if r.o.EndpointProbe && r.o.Store != nil {
+		eps, err := r.o.Store.ListDueEndpointProbes(now.Unix())
+		if err != nil {
+			return nil, err
+		}
+		for _, e := range eps {
+			if r.o.AllowedHosts != nil && !registryhost.Match(r.o.AllowedHosts, e.Host) {
+				continue
+			}
+			repo, _ := r.resolveProbeRepo(e.Host)
+			if repo == "" {
+				continue
+			}
+			out = append(out, HostProbeJob{
+				SourceID: e.SourceID, Host: e.Host,
+				EndpointID: e.EndpointID, EndpointGen: e.Gen,
+				BaseURL: e.Scheme + "://" + e.Host, Repo: repo,
+			})
+		}
+	}
+	return out, nil
 }
 
 // filterAllowed 在探测执行前按 multi_origin_hosts 过滤任务。
@@ -503,6 +532,30 @@ func (r *HostProbeRunner) runOne(parent context.Context, j HostProbeJob) {
 	// 只判断 Runner/上层生命周期；Probe 子 Context 超时属于真实探测失败，
 	// parent 仍然有效，必须照常提交。这不是原子的取消保证。
 	if parent.Err() != nil {
+		return
+	}
+
+	// Stage C：Endpoint 级作业走 (id,gen) CAS 的独立写回，不触碰 Host 能力表。
+	if j.EndpointID > 0 {
+		// 从支撑结论的路径取 HTTP 码；TLS/DNS 诊断在 PathOutcome 内，
+		// 本阶段不臆造独立字段（Endpoint TLS/DNS 独立探测属后续增量）。
+		epHTTP := 0
+		if out.Selected == "native" {
+			epHTTP = out.Native.HTTPCode
+		} else if out.Selected == "host_prefix" {
+			epHTTP = out.HostPrefix.HTTPCode
+		}
+		epRes, epErr := r.o.Store.CommitEndpointProbe(store.EndpointProbeCommit{
+			NodeID: j.SourceID, EndpointID: j.EndpointID, Gen: j.EndpointGen,
+			OK: capv == store.RegistryCapYes, At: r.o.Now().Unix(),
+			HTTPCode: epHTTP, ErrorText: note,
+		})
+		if epErr != nil || epRes != store.EndpointProbeCommitted {
+			log.Printf("写回 Endpoint %d 探测结果失败: res=%v err=%v", j.EndpointID, epRes, epErr)
+			r.invalidateRoutes()
+			return
+		}
+		r.invalidateRoutes()
 		return
 	}
 
