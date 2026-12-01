@@ -187,6 +187,11 @@ func (e *Engine) commitAndFinish(p pending) {
 	// 仅当代次准入成功且提交成功才通知；代次拒绝/提交错误/生命周期取消/panic 均不通知。
 	// Changed() 仅用于缓存失效，不承担探测派发职责（§7.4）。
 	if committed && err == nil {
+		// §7.1 持久化 one-shot：成功提交后推进 DB 代次，使旧 runGen 在
+		// 重启后重新载入时因与 DB gen 不匹配而被拒（权威防重）。
+		if berr := e.st.BumpSourceGeneration(p.token.sourceID); berr != nil {
+			log.Printf("runner: bump source generation %d: %v", p.token.sourceID, berr)
+		}
 		e.Changed()
 	}
 	if err != nil {

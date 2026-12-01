@@ -339,6 +339,20 @@ func (s *Store) NodeGeneration(nodeID int64) (int64, error) {
 	return gen, err
 }
 
+// BumpSourceGeneration 将 Node 代次 +1（一次成功提交后使旧票据在重启重载后失效）。
+// 用于 §7.1 持久化 one-shot：任务成功提交后推进 DB 代次，跨重启重新载入时
+// 旧 runGen 与 DB gen 不匹配即被拒。调用方负责仅在提交成功（err==nil）时调用。
+func (s *Store) BumpSourceGeneration(nodeID int64) error {
+	res, err := s.db.Exec(`UPDATE sources SET generation = generation + 1 WHERE id=?`, nodeID)
+	if err != nil {
+		return err
+	}
+	if n, _ := res.RowsAffected(); n != 1 {
+		return fmt.Errorf("node %d 不存在", nodeID)
+	}
+	return nil
+}
+
 // ActiveNodes 返回未退役 Node 列表（候选集合的基础）。
 func (s *Store) ActiveNodes() ([]Source, error) {
 	all, err := s.ListSources()

@@ -48,3 +48,41 @@ func TestSlotsGetWithGenAfterForgetUsesNewGen(t *testing.T) {
 		t.Fatalf("fresh gen: got %d want 1", fresh.gen)
 	}
 }
+
+
+// Stage D2 / §7.1：成功提交后持久化代次 +1（权威防重载体）。
+func TestStageD2_SuccessfulCommitBumpsDBGen(t *testing.T) {
+	st, id, e := p0Engine(t)
+	fixedProbes(e)
+	g0, err := st.NodeGeneration(id)
+	if err != nil {
+		t.Fatalf("node gen: %v", err)
+	}
+	e.RunSource(id)
+	g1, err := st.NodeGeneration(id)
+	if err != nil {
+		t.Fatalf("node gen after: %v", err)
+	}
+	if g1 != g0+1 {
+		t.Fatalf("successful commit must bump DB generation once: before=%d after=%d", g0, g1)
+	}
+}
+
+// Stage D2：重启后新槽位用推进后的 DB gen 载入，旧 runGen 与新槽 gen 不同即被拒。
+func TestStageD2_RestartReloadsBumpedGen(t *testing.T) {
+	ss := newSourceSlots()
+	old, _ := ss.getWithGen(21, 4)
+	oldGen, _, ok := old.tryStartTicket(2)
+	if !ok {
+		t.Fatal("old tryStart should start")
+	}
+	// 模拟一次成功提交推进 DB gen 到 5。
+	ss.forget(21)
+	fresh, _ := ss.getWithGen(21, 5)
+	if fresh.gen != 5 {
+		t.Fatalf("restart slot gen: got %d want 5", fresh.gen)
+	}
+	if fresh.gen == oldGen {
+		t.Fatalf("old ticket gen %d must differ from reloaded gen %d", oldGen, fresh.gen)
+	}
+}
