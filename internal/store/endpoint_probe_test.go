@@ -141,3 +141,52 @@ func TestCommitEndpointProbeTwoEndpointsDistinct(t *testing.T) {
 		t.Fatalf("endpoint checks not distinct: e1=%d e2=%d", c1, c2)
 	}
 }
+
+
+// T60/T62/T63：选择只在 Node 内；人工首选生效；禁用 Endpoint 不被选中。
+func TestSelectEndpointWithinNodeOnly(t *testing.T) {
+	s := openEndpointStore(t)
+	n1, e1 := seedEndpointNode(t, s, "https://n1.example.org")
+	e2, err := s.AddEndpoint(n1, "https://n2.example.org", "")
+	if err != nil {
+		t.Fatalf("add e2: %v", err)
+	}
+	// 无首选：按 ID 升序，选 e1。
+	sel, err := s.SelectEndpoint(n1)
+	if err != nil || sel.ID != e1 {
+		t.Fatalf("default select: id=%v err=%v want %d", sel, err, e1)
+	}
+	// 初始 Endpoint 默认 preferred；先取消，使"首选切换"可验证。
+	if err := s.SetEndpointPreferred(e1, false); err != nil {
+		t.Fatalf("clear e1 preferred: %v", err)
+	}
+	// 设置 e2 为首选后选中 e2，且 gen bump。
+	ep2, _ := s.GetEndpoint(e2)
+	before := ep2.Gen
+	if err := s.SetEndpointPreferred(e2, true); err != nil {
+		t.Fatalf("set preferred: %v", err)
+	}
+	sel, err = s.SelectEndpoint(n1)
+	if err != nil || sel.ID != e2 {
+		t.Fatalf("preferred select: id=%v err=%v want %d", sel, err, e2)
+	}
+	ep2, _ = s.GetEndpoint(e2)
+	if ep2.Gen != before+1 {
+		t.Fatalf("preferred change must bump gen: before=%d after=%d", before, ep2.Gen)
+	}
+	// 禁用 e2 后回退 e1。
+	if err := s.SetEndpointEnabled(e2, false); err != nil {
+		t.Fatalf("disable: %v", err)
+	}
+	sel, err = s.SelectEndpoint(n1)
+	if err != nil || sel.ID != e1 {
+		t.Fatalf("select after disable: id=%v err=%v want %d", sel, err, e1)
+	}
+	// 全部禁用 → NotFound（不跨 Node 借 Endpoint）。
+	if err := s.SetEndpointEnabled(e1, false); err != nil {
+		t.Fatalf("disable e1: %v", err)
+	}
+	if _, err := s.SelectEndpoint(n1); err != ErrEndpointNotFound {
+		t.Fatalf("all disabled should be NotFound: %v", err)
+	}
+}

@@ -231,6 +231,52 @@ func (s *Store) NodeEndpoints(nodeID int64) ([]Endpoint, error) {
 	return out, nil
 }
 
+// SelectEndpoint 在单个 Node 内选择当前应使用的 Endpoint（T60/T62/T63 基座）。
+// 只在 enabled 的 Endpoint 中选；人工首选优先，其次按 ID 升序稳定。
+// 不跨 Node：调用方必须先确定 NodeID。禁用/退役的 Endpoint 永不返回。
+func (s *Store) SelectEndpoint(nodeID int64) (*Endpoint, error) {
+	eps, err := s.NodeEndpoints(nodeID)
+	if err != nil {
+		return nil, err
+	}
+	if len(eps) == 0 {
+		return nil, ErrEndpointNotFound
+	}
+	return &eps[0], nil
+}
+
+// SetEndpointPreferred 设置人工首选，并 bump gen（路由变更使旧票据失效）。
+func (s *Store) SetEndpointPreferred(id int64, preferred bool) error {
+	res, err := s.db.Exec(`UPDATE source_endpoints SET preferred=?, gen=gen+1, updated_at=? WHERE id=? AND enabled=1`,
+		bint(preferred), time.Now().Unix(), id)
+	if err != nil {
+		return err
+	}
+	if n, _ := res.RowsAffected(); n != 1 {
+		return ErrEndpointNotFound
+	}
+	return nil
+}
+
+// SetEndpointEnabled 启用/停用 Endpoint，并 bump gen。
+// 停用时清 preferred；启用不改变 preferred。
+func (s *Store) SetEndpointEnabled(id int64, enabled bool) error {
+	var stmt string
+	if enabled {
+		stmt = `UPDATE source_endpoints SET enabled=1, gen=gen+1, updated_at=? WHERE id=?`
+	} else {
+		stmt = `UPDATE source_endpoints SET enabled=0, preferred=0, gen=gen+1, updated_at=? WHERE id=?`
+	}
+	res, err := s.db.Exec(stmt, time.Now().Unix(), id)
+	if err != nil {
+		return err
+	}
+	if n, _ := res.RowsAffected(); n != 1 {
+		return ErrEndpointNotFound
+	}
+	return nil
+}
+
 func bint(b bool) int {
 	if b {
 		return 1
