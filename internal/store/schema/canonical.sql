@@ -1,4 +1,4 @@
--- Canonical schema for Mirror Lens 3.5.6.
+-- Canonical schema for Mirror Lens 3.5.27 (Stage A: Node + Endpoint).
 --
 -- 这份 DDL 是新安装和所有旧库离线升级的唯一目标结构。运行时不执行任何
 -- ALTER TABLE / 回填 / 历史迁移；schema_meta 是唯一的结构版本入口。
@@ -56,8 +56,32 @@ CREATE TABLE sources (
   pin_grace_until INTEGER NOT NULL DEFAULT 0,
   pin_ipv6 TEXT NOT NULL DEFAULT '',
   pin_at INTEGER NOT NULL DEFAULT 0,
-  UNIQUE(base_url)
+  retired INTEGER NOT NULL DEFAULT 0 CHECK(retired IN (0,1)),
+  merged_into INTEGER NOT NULL DEFAULT 0,
+  generation INTEGER NOT NULL DEFAULT 1 CHECK(generation > 0)
 );
+
+-- 3.5.27 Stage A：Logical Node 的 Endpoint 子表。node_id 创建后不可变；
+-- 地址变更 = 新建 Endpoint + 退役旧 Endpoint；id 用 AUTOINCREMENT 永不复用。
+CREATE TABLE source_endpoints (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  node_id INTEGER NOT NULL REFERENCES sources(id) ON DELETE CASCADE,
+  scheme TEXT NOT NULL CHECK(scheme IN ('http','https')),
+  address_kind TEXT NOT NULL CHECK(address_kind IN ('domain','ipv4','ipv6')),
+  canonical_host TEXT NOT NULL,
+  effective_port INTEGER NOT NULL,
+  origin TEXT NOT NULL,
+  enabled INTEGER NOT NULL DEFAULT 1 CHECK(enabled IN (0,1)),
+  preferred INTEGER NOT NULL DEFAULT 0 CHECK(preferred IN (0,1)),
+  tls_server_name TEXT NOT NULL DEFAULT '',
+  gen INTEGER NOT NULL DEFAULT 1 CHECK(gen > 0),
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL,
+  UNIQUE(node_id, origin)
+);
+
+CREATE INDEX idx_source_endpoints_node
+ON source_endpoints(node_id, enabled, preferred);
 
 -- 3.5.11b：一个 Source 在一个逻辑 Registry Host 下的 Realm 策略。
 -- 运行时只认这张表和 OfficialPolicy；没有旧 Host 白名单 fallback。
@@ -173,6 +197,7 @@ ON trusted_replica_audit(authority_registry, created_at DESC);
 CREATE TABLE checks (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   source_id INTEGER NOT NULL REFERENCES sources(id) ON DELETE CASCADE,
+  endpoint_id INTEGER NOT NULL DEFAULT 0,
   kind TEXT NOT NULL DEFAULT '',
   ts INTEGER NOT NULL,
   tier INTEGER NOT NULL,
@@ -257,6 +282,7 @@ CREATE TABLE source_events (
 
 CREATE TABLE source_health (
   source_id INTEGER NOT NULL REFERENCES sources(id) ON DELETE CASCADE,
+  endpoint_id INTEGER NOT NULL DEFAULT 0,
   family TEXT NOT NULL,
   fails INTEGER NOT NULL DEFAULT 0,
   ok_at INTEGER NOT NULL DEFAULT 0,
@@ -277,6 +303,7 @@ CREATE TABLE source_health_archive (
 
 CREATE TABLE source_health_scope (
   source_id INTEGER NOT NULL REFERENCES sources(id) ON DELETE CASCADE,
+  endpoint_id INTEGER NOT NULL DEFAULT 0,
   family TEXT NOT NULL,
   scope TEXT NOT NULL DEFAULT '',
   gen INTEGER NOT NULL DEFAULT 0,
@@ -380,6 +407,7 @@ CREATE TABLE trusted_relays (
 
 CREATE TABLE breaker_state (
   source_id INTEGER NOT NULL,
+  endpoint_id INTEGER NOT NULL DEFAULT 0,
   kind TEXT NOT NULL,
   fails INTEGER NOT NULL DEFAULT 0,
   until INTEGER NOT NULL DEFAULT 0,
@@ -388,6 +416,8 @@ CREATE TABLE breaker_state (
   PRIMARY KEY(source_id, kind)
 );
 
+CREATE UNIQUE INDEX idx_sources_base_url_active ON sources(base_url) WHERE base_url <> '' AND retired = 0;
+CREATE INDEX idx_checks_endpoint ON checks(endpoint_id, ts DESC);
 CREATE INDEX idx_audit_ts ON audit(ts DESC);
 CREATE INDEX idx_blob_integrity_failures_created ON blob_integrity_failures(created_at);
 CREATE INDEX idx_blobs_integrity ON blobs(integrity_status);

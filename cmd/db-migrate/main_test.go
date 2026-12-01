@@ -308,7 +308,8 @@ func columnList(t *testing.T, tx *sql.Tx, table string) []string {
 
 // tableFingerprint 返回表的行数和内容 hash（列级 + 值级），用于源/目标保真比对。
 // 用所有列作为排序键保证确定性，不依赖不存在的辅助函数。
-func tableFingerprint(t *testing.T, db *sql.DB, table string) (int, string) {
+// onlyCols 非空时只 hash 这些列（用于排除 3.5.27 派生列）。
+func tableFingerprintOnly(t *testing.T, db *sql.DB, table string, onlyCols []string) (int, string) {
 	t.Helper()
 	tx, err := db.Begin()
 	if err != nil {
@@ -316,6 +317,18 @@ func tableFingerprint(t *testing.T, db *sql.DB, table string) (int, string) {
 	}
 	defer tx.Rollback()
 	raw := columnList(t, tx, table)
+	if len(onlyCols) > 0 {
+		filtered := raw[:0]
+		for _, c := range raw {
+			for _, want := range onlyCols {
+				if c == want {
+					filtered = append(filtered, c)
+					break
+				}
+			}
+		}
+		raw = filtered
+	}
 	quoted := make([]string, len(raw))
 	for i, c := range raw {
 		quoted[i] = `"` + c + `"`
@@ -333,6 +346,10 @@ func tableFingerprint(t *testing.T, db *sql.DB, table string) (int, string) {
 		t.Fatal(err)
 	}
 	return n, h
+}
+
+func tableFingerprint(t *testing.T, db *sql.DB, table string) (int, string) {
+	return tableFingerprintOnly(t, db, table, nil)
 }
 
 // TestMigrate355Fidelity 验证 3.5.5 → 3.5.7：结构升级通过，所有业务表内容保真，
@@ -427,8 +444,15 @@ func TestMigrate355Fidelity(t *testing.T) {
 			}
 			continue
 		}
-		nSrc, hSrc := tableFingerprint(t, src, tbl)
-		nDst, hDst := tableFingerprint(t, dst, tbl)
+		srcCols := columnListOf(t, src, tbl)
+		common := make([]string, 0, len(srcCols))
+		for _, c := range srcCols {
+			if !srcHasDerivedColumn(tbl, c) {
+				common = append(common, c)
+			}
+		}
+		nSrc, hSrc := tableFingerprintOnly(t, src, tbl, common)
+		nDst, hDst := tableFingerprintOnly(t, dst, tbl, common)
 		if nSrc != nDst {
 			t.Fatalf("表 %s 行数不一致：源 %d 目标 %d", tbl, nSrc, nDst)
 		}

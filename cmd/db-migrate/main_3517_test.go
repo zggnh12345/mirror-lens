@@ -3,12 +3,16 @@ package main
 import (
 	"crypto/sha256"
 	"database/sql"
+	_ "embed"
 	"os"
 	"path/filepath"
 	"testing"
 
 	"github.com/zggnh12345/mirror-lens/internal/store/schema"
 )
+
+//go:embed canonical_3.5.17.sql
+var canonical3517DDL string
 
 // 3.5.14 → 3.5.17 迁移与回滚演练（只在隔离临时库，不触碰生产）。
 //
@@ -26,10 +30,12 @@ func build3514Fixture(t *testing.T, path string) {
 		t.Fatalf("打开: %v", err)
 	}
 	db.SetMaxOpenConns(1)
-	if err := schema.EnsureFresh(db, "test-3.5.17"); err != nil {
+	if _, err := db.Exec(canonical3517DDL); err != nil {
 		db.Close()
 		t.Fatalf("建空库: %v", err)
 	}
+	// 3.5.27 Stage A 新增列/表必须从 fixture 中剥除，
+	// 才能得到与冻结的 3.5.14 指纹一致的结构。
 	stmts := []string{
 		`DROP INDEX idx_trusted_mapping_audit_host`,
 		`DROP INDEX idx_trusted_source_mappings_lookup`,
@@ -117,8 +123,8 @@ func TestMigrate3514To3517AndRollback(t *testing.T) {
 	if err != nil {
 		t.Fatalf("目标库未通过 Canonical 校验: %v", err)
 	}
-	if meta.SchemaVersion != "3.5.17" {
-		t.Fatalf("目标版本应为 3.5.17，实得 %s", meta.SchemaVersion)
+	if meta.SchemaVersion != schema.Version {
+		t.Fatalf("目标版本应为 %s，实得 %s", schema.Version, meta.SchemaVersion)
 	}
 	// 业务数据保留。
 	var n int

@@ -224,8 +224,16 @@ func compareLegacyTarget(t *testing.T, baseline, srcPath string, dst *sql.DB) {
 		case "schema_migrations":
 			checkLegacyAudit(t, src, dst)
 		default:
-			ns, hs := tableFingerprint(t, src, name)
-			nd, hd := tableFingerprint(t, dst, name)
+			srcCols := columnListOf(t, src, name)
+			// 排除 3.5.27 派生列：它们由 backfillEndpoints 显式生成，单独验证。
+			common := make([]string, 0, len(srcCols))
+			for _, c := range srcCols {
+				if !srcHasDerivedColumn(name, c) {
+					common = append(common, c)
+				}
+			}
+			ns, hs := tableFingerprintOnly(t, src, name, common)
+			nd, hd := tableFingerprintOnly(t, dst, name, common)
 			if ns != nd || hs != hd {
 				t.Fatalf("表 %s 内容不一致：源(%d,%s) 目标(%d,%s)", name, ns, hs, nd, hd)
 			}
@@ -298,11 +306,54 @@ func compareLegacyTarget(t *testing.T, baseline, srcPath string, dst *sql.DB) {
 			}
 			continue
 		}
+		if name == "source_endpoints" {
+			// 3.5.27 Stage A：每个旧 Source 生成一个 Endpoint，行数必须等于 sources 行数，
+			// 且每个 Endpoint 指向有效 Node。
+			var n, orphans int
+			if err := dst.QueryRow(`SELECT count(*) FROM source_endpoints`).Scan(&n); err != nil {
+				t.Fatal(err)
+			}
+			var srcN int
+			if err := src.QueryRow(`SELECT count(*) FROM sources`).Scan(&srcN); err != nil {
+				t.Fatal(err)
+			}
+			if n != srcN {
+				t.Fatalf("source_endpoints 应每 Source 一行：源 %d，目标 %d", srcN, n)
+			}
+			if err := dst.QueryRow(`SELECT count(*) FROM source_endpoints e
+				LEFT JOIN sources s ON s.id=e.node_id WHERE s.id IS NULL`).Scan(&orphans); err != nil {
+				t.Fatal(err)
+			}
+			if orphans != 0 {
+				t.Fatalf("source_endpoints 有 %d 个孤儿", orphans)
+			}
+			continue
+		}
 		n, _ := tableFingerprint(t, dst, name)
 		if n != 0 {
 			t.Fatalf("旧库没有的表 %s 迁移后应为空，实际 %d 行", name, n)
 		}
 	}
+}
+
+func columnListOf(t *testing.T, db *sql.DB, table string) []string {
+	t.Helper()
+	rows, err := db.Query(`PRAGMA main.table_info("` + table + `")`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer rows.Close()
+	var out []string
+	for rows.Next() {
+		var cid, notnull, pk int
+		var name, typ string
+		var dflt sql.NullString
+		if err := rows.Scan(&cid, &name, &typ, &notnull, &dflt, &pk); err != nil {
+			t.Fatal(err)
+		}
+		out = append(out, name)
+	}
+	return out
 }
 
 func selectedFingerprint(t *testing.T, db *sql.DB, table string, cols []string) (int, string) {

@@ -14,6 +14,8 @@ import (
 	"fmt"
 	"io"
 	"math"
+	"net"
+	"net/url"
 	"os"
 	"path/filepath"
 	"sort"
@@ -167,7 +169,7 @@ func runMigrate(args []string) error {
 	if *baseline == "3.5.3" {
 		return errors.New("3.5.3 是不支持的输入版本：缺少独立身份快照，docker_cap=1 且 repo_host='' 的 34 条记录会被静默归为无归属；--force-baseline 不能绕过")
 	}
-	if expected, ok := inputSchemaFingerprints[*baseline]; !ok {
+	if expected, ok := inputFingerprint(*baseline); !ok {
 		return fmt.Errorf("未识别的 baseline %q；只接受已冻结 Schema 指纹的 3.4.6 / 3.5.4 / 3.5.5 / 3.5.7", *baseline)
 	} else if expected == "" {
 		return fmt.Errorf("baseline %q 的 Schema 指纹尚未冻结", *baseline)
@@ -201,7 +203,7 @@ func runMigrate(args []string) error {
 	if err != nil {
 		return fmt.Errorf("计算输入 Schema 指纹: %w", err)
 	}
-	expectedFingerprint := inputSchemaFingerprints[*baseline]
+	expectedFingerprint, _ := inputFingerprint(*baseline)
 	if actualFingerprint != expectedFingerprint {
 		return fmt.Errorf("输入 Schema 指纹不匹配 baseline=%s：实际=%s，期望=%s；拒绝迁移未知结构（--force-baseline 不能绕过）",
 			*baseline, actualFingerprint, expectedFingerprint)
@@ -264,6 +266,10 @@ func runMigrate(args []string) error {
 	}
 	fmt.Fprintln(os.Stderr, "step: copy")
 	if err := copyAll(target, plan); err != nil {
+		return err
+	}
+	fmt.Fprintln(os.Stderr, "step: endpoints")
+	if err := backfillEndpoints(target); err != nil {
 		return err
 	}
 	fmt.Fprintln(os.Stderr, "step: host-caps")
@@ -804,6 +810,22 @@ var inputSchemaFingerprints = map[string]string{
 	"3.5.14": "7e5d71a711609eeb3d5e0cc883f1b5163268ff84e904a79370a2af93e0c1e28c",
 }
 
+// canonicalSameInputBaselines 是 Canonical 结构与 3.5.17 相同、仅应用版本不同的输入基线。
+// 它们单独维护，不进入冻结的历史输入指纹表 inputSchemaFingerprints。
+var canonicalSameInputBaselines = map[string]string{
+	"3.5.26": "bfc7f2f9e1c1e489c294ac8ee4b7f7d463017e789f14e703ff3e4e6e400bb4ae",
+}
+
+func inputFingerprint(baseline string) (string, bool) {
+	if h, ok := inputSchemaFingerprints[baseline]; ok {
+		return h, true
+	}
+	if h, ok := canonicalSameInputBaselines[baseline]; ok {
+		return h, true
+	}
+	return "", false
+}
+
 func buildPlan(target, src *sql.DB, baseline string, hostMap map[string]string) (*migrationPlan, error) {
 	targetTables, err := tableNames(target, "main")
 	if err != nil {
@@ -934,6 +956,10 @@ func (p *migrationPlan) validate() error {
 // allowedMissingSourceTable 列出各 baseline 明确没有、Canonical 允许以空表补齐的表。
 // 3.5.4 不应缺少任何 Canonical 业务表；缺少就拒绝。
 func allowedMissingSourceTable(baseline, table string) bool {
+	// 3.5.27 Stage A 新表：所有旧库都没有，迁移后由 backfillEndpoints 从 sources.base_url 生成。
+	if table == "source_endpoints" {
+		return true
+	}
 	// 所有旧 baseline 都没有策略表；3.5.11 的统一迁移负责 seed/报告。
 	if table == "source_realm_policy" {
 		return true
@@ -987,6 +1013,19 @@ func allowedSourceExtra(baseline, table, col string) bool {
 // 2 条是 GHCR 源；其余保持空串（没有 Registry 归属）。不能统一写空串，
 // 否则 Canonical 的 docker/ghcr 候选查询会把它们全部排除。
 func missingTargetExpr(baseline, table, col string) (string, bool) {
+	// 3.5.27 Stage A 新增列：派生字段不参与迁移内容等价 hash，
+	// 由 backfillEndpoints / schema 约束单独验证。
+	if table == "sources" {
+		switch col {
+		case "retired", "merged_into":
+			return "0", true
+		case "generation":
+			return "1", true
+		}
+	}
+	if col == "endpoint_id" {
+		return "0", true
+	}
 	if baseline != "3.4.6" {
 		return "", false
 	}
@@ -1005,6 +1044,18 @@ func missingTargetExpr(baseline, table, col string) (string, bool) {
 		return "0", true
 	}
 	return "", false
+}
+
+// srcHasDerivedColumn 判断目标列是否为本轮迁移显式派生的新列。
+// 这些列在旧库没有对应语义，不参与源/目标逐行内容等价。
+func srcHasDerivedColumn(table, col string) bool {
+	if table == "sources" {
+		switch col {
+		case "retired", "merged_into", "generation":
+			return true
+		}
+	}
+	return col == "endpoint_id"
 }
 
 func containsString(list []string, s string) bool {
@@ -1082,11 +1133,25 @@ func copyAll(db *sql.DB, p *migrationPlan) error {
 		if dstCount != srcCount {
 			return fmt.Errorf("表 %s 行数不一致：旧=%d 新=%d", t.Name, srcCount, dstCount)
 		}
-		srcHash, err := hashRows(tx, "src", t.SourceName, strings.Join(t.Exprs, ","), len(t.Exprs), t.KeyExprs)
+		// 3.5.27 派生列不参与源/目标内容等价：只对源端已有的列做 hash。
+		equivIdx := make([]int, 0, len(t.TargetCols))
+		for i, c := range t.TargetCols {
+			if srcHasDerivedColumn(t.Name, c) {
+				continue
+			}
+			equivIdx = append(equivIdx, i)
+		}
+		srcExprs := make([]string, 0, len(equivIdx))
+		dstCols := make([]string, 0, len(equivIdx))
+		for _, i := range equivIdx {
+			srcExprs = append(srcExprs, t.Exprs[i])
+			dstCols = append(dstCols, qcol(t.TargetCols[i]))
+		}
+		srcHash, err := hashRows(tx, "src", t.SourceName, strings.Join(srcExprs, ","), len(srcExprs), t.KeyExprs)
 		if err != nil {
 			return fmt.Errorf("计算 %s 源端内容 hash: %w", t.Name, err)
 		}
-		dstHash, err := hashRows(tx, "main", t.Name, quoteList(t.TargetCols), len(t.TargetCols), t.KeyCols)
+		dstHash, err := hashRows(tx, "main", t.Name, strings.Join(dstCols, ","), len(dstCols), t.KeyCols)
 		if err != nil {
 			return fmt.Errorf("计算 %s 目标端内容 hash: %w", t.Name, err)
 		}
@@ -1113,6 +1178,90 @@ func copyAll(db *sql.DB, p *migrationPlan) error {
 // backfillTrustedMappings 为「已配置过能力的每个 Registry Host」建一行
 // generation=1。映射本身不从旧结构推断：F08 是显式可信关系，只能管理员
 // 录入，迁移不能凭 repo_host 或 probes 猜出一份「看起来可信」的映射。
+// backfillEndpoints 是 3.5.27 Stage A 的数据迁移：为每个 Source 从其 base_url
+// 生成唯一的 Endpoint，并把历史表行的 endpoint_id 回填到该 Endpoint。
+// 单 Endpoint 场景下这与旧行为等价；多 Endpoint 选择在后续阶段接入。
+func backfillEndpoints(db *sql.DB) error {
+	rows, err := db.Query(`SELECT id, base_url FROM sources ORDER BY id`)
+	if err != nil {
+		return fmt.Errorf("读取 sources: %w", err)
+	}
+	type srcRow struct {
+		id  int64
+		url string
+	}
+	var list []srcRow
+	for rows.Next() {
+		var r srcRow
+		if err := rows.Scan(&r.id, &r.url); err != nil {
+			rows.Close()
+			return err
+		}
+		list = append(list, r)
+	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		return err
+	}
+	rows.Close()
+	now := time.Now().Unix()
+	history := []string{
+		"checks", "source_health", "source_health_scope", "breaker_state",
+	}
+	for _, r := range list {
+		u, err := url.Parse(r.url)
+		if err != nil || u.Host == "" {
+			return fmt.Errorf("source %d 的 base_url 无法解析: %q", r.id, r.url)
+		}
+		scheme := strings.ToLower(u.Scheme)
+		if scheme == "" {
+			scheme = "https"
+		}
+		if scheme != "http" && scheme != "https" {
+			return fmt.Errorf("source %d 的 base_url scheme 非法: %q", r.id, r.url)
+		}
+		host := u.Hostname()
+		port := u.Port()
+		if port == "" {
+			if scheme == "https" {
+				port = "443"
+			} else {
+				port = "80"
+			}
+		}
+		var pnum int
+		if _, err := fmt.Sscanf(port, "%d", &pnum); err != nil || pnum <= 0 || pnum > 65535 {
+			return fmt.Errorf("source %d 的 base_url 端口非法: %q", r.id, r.url)
+		}
+		kind := "domain"
+		if ip := net.ParseIP(host); ip != nil {
+			if ip.To4() != nil {
+				kind = "ipv4"
+			} else {
+				kind = "ipv6"
+			}
+		}
+		origin := scheme + "://" + net.JoinHostPort(host, port)
+		res, err := db.Exec(`INSERT INTO source_endpoints
+(node_id, scheme, address_kind, canonical_host, effective_port, origin, enabled, preferred, tls_server_name, gen, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, 1, 1, '', 1, ?, ?)`,
+			r.id, scheme, kind, host, pnum, origin, now, now)
+		if err != nil {
+			return fmt.Errorf("source %d 生成 endpoint: %w", r.id, err)
+		}
+		eid, err := res.LastInsertId()
+		if err != nil {
+			return err
+		}
+		for _, t := range history {
+			if _, err := db.Exec(`UPDATE "`+t+`" SET endpoint_id=? WHERE source_id=?`, eid, r.id); err != nil {
+				return fmt.Errorf("回填 %s.endpoint_id: %w", t, err)
+			}
+		}
+	}
+	return nil
+}
+
 func backfillTrustedMappings(db *sql.DB) error {
 	rows, err := db.Query(`SELECT DISTINCT host FROM source_host_caps WHERE host <> '' ORDER BY host`)
 	if err != nil {

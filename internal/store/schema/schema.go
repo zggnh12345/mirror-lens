@@ -16,13 +16,13 @@ import (
 )
 
 // Version 是当前 Canonical Schema 对应的应用版本。
-const Version = "3.5.17"
+const Version = "3.5.27"
 
-// CanonicalSchemaHash 是 3.5.17 Canonical DDL 经 Hash 计算得到的冻结结构指纹。
+// CanonicalSchemaHash 是 3.5.27 Stage A Canonical DDL 经 Hash 计算得到的冻结结构指纹。
 //
 // 注意：canonical.sql 文件自身的 SHA-256 是另一个值，不能用于数据库结构校验。
 // 运行时、离线迁移工具和测试都必须引用这一个常量，避免各自维护终态指纹。
-const CanonicalSchemaHash = "bfc7f2f9e1c1e489c294ac8ee4b7f7d463017e789f14e703ff3e4e6e400bb4ae"
+const CanonicalSchemaHash = "75bfb6bec6886797ff3172fa41b30430cbe87e13d5fe0ed55ccd2719f88f394d"
 
 //go:embed canonical.sql
 var ddl string
