@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"path/filepath"
 	"sync"
+	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -531,5 +532,55 @@ func TestCredSnapshotGenerationMatchesDBAfterRestart(t *testing.T) {
 	}
 	if gen != 1 || snap.Generation != gen {
 		t.Fatalf("快照代次与数据库不一致: snap=%d db=%d", snap.Generation, gen)
+	}
+}
+
+
+// Stage C2：同一 Host 的多个 Endpoint 必须各自入队，BaseURL 保留显式端口，
+// 且进程内互斥键按 (node, endpoint) 区分，不能互相覆盖。
+func TestEndpointProbeJobsPerEndpointWithPortAndDistinctKeys(t *testing.T) {
+	f := newHostProbeFixture(t, "quay.io")
+	e1, err := f.st.AddEndpoint(f.srcID, "https://quay.io:8443", "")
+	if err != nil {
+		t.Fatalf("add e1: %v", err)
+	}
+	e2, err := f.st.AddEndpoint(f.srcID, "https://quay.io:9443", "")
+	if err != nil {
+		t.Fatalf("add e2: %v", err)
+	}
+	r := NewHostProbeRunner(HostProbeOptions{
+		Store: f.st, Creds: f.creds,
+		Repos:         map[string]string{"quay.io": "prometheus/node-exporter"},
+		EndpointProbe: true,
+		Now:           func() time.Time { return f.now },
+	})
+	jobs, err := r.jobs(context.Background(), r.o.Now())
+	if err != nil {
+		t.Fatal(err)
+	}
+	var eps []HostProbeJob
+	for _, j := range jobs {
+		if j.EndpointID > 0 {
+			eps = append(eps, j)
+		}
+	}
+	if len(eps) != 2 {
+		t.Fatalf("want 2 endpoint jobs, got %d: %+v", len(eps), eps)
+	}
+	got := map[int64]HostProbeJob{}
+	keys := map[string]bool{}
+	for _, j := range eps {
+		got[j.EndpointID] = j
+		k := jobKey(j)
+		if keys[k] {
+			t.Fatalf("duplicate job key %q", k)
+		}
+		keys[k] = true
+	}
+	if b := got[e1].BaseURL; !strings.Contains(b, ":8443") {
+		t.Fatalf("e1 base url lost port: %q", b)
+	}
+	if b := got[e2].BaseURL; !strings.Contains(b, ":9443") {
+		t.Fatalf("e2 base url lost port: %q", b)
 	}
 }

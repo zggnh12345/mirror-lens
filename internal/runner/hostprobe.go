@@ -365,7 +365,7 @@ func (r *HostProbeRunner) jobs(ctx context.Context, now time.Time) ([]HostProbeJ
 			out = append(out, HostProbeJob{
 				SourceID: e.SourceID, Host: e.Host,
 				EndpointID: e.EndpointID, EndpointGen: e.Gen,
-				BaseURL: e.Scheme + "://" + e.Host, Repo: repo,
+				BaseURL: endpointProbeBaseURL(e), Repo: repo,
 			})
 		}
 	}
@@ -389,7 +389,24 @@ func (r *HostProbeRunner) filterAllowed(in []HostProbeJob) []HostProbeJob {
 }
 
 func jobKey(j HostProbeJob) string {
+	if j.EndpointID > 0 {
+		// Endpoint 作业以 (node, endpoint) 为互斥键：同一 Host 上不同端口/
+		// 路径的多个 Endpoint 必须能并发探测，不能互相顶掉。
+		return j.Host + "|" + itoa(j.SourceID) + "|ep:" + itoa(j.EndpointID)
+	}
 	return j.Host + "|" + itoa(j.SourceID)
+}
+
+// endpointProbeBaseURL 用 Endpoint 的规范化 origin 作为探测基址，
+// 保留显式端口（如 https://host:8443）；Origin 缺失时回退到 scheme://host[:port]。
+func endpointProbeBaseURL(e store.DueEndpointProbe) string {
+	if e.Origin != "" {
+		return e.Origin
+	}
+	if e.Port > 0 {
+		return e.Scheme + "://" + e.Host + ":" + itoa(int64(e.Port))
+	}
+	return e.Scheme + "://" + e.Host
 }
 
 func itoa(v int64) string {
