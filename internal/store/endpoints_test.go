@@ -142,3 +142,60 @@ func TestNodeGenerationAndRetire(t *testing.T) {
 		t.Fatal("合并到自身应拒绝")
 	}
 }
+
+
+// Stage E2 / T60/T62：候选 BaseURL 在 0/1 个 Endpoint 时保持 sources.base_url
+// 字节不变（3.5.27 前等价）；仅当同一 Node >1 个 enabled Endpoint 时改用首选 origin。
+func TestCandidateBaseURLUsesEndpointOnlyWhenMulti(t *testing.T) {
+	st, err := Open(filepath.Join(t.TempDir(), "cand.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer st.Close()
+	id, err := st.AddSource(Source{
+		Name: "m", BaseURL: "https://m.example", Status: "usable", Enabled: true,
+		DockerCap: 1, GithubCap: 1, GitCap: 1,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	src, _ := st.GetSource(id)
+	base := src.BaseURL
+
+	// 0 个 Endpoint → 沿用 base_url。
+	cands, err := st.SourceCandidates("docker")
+	if err != nil || len(cands) != 1 {
+		t.Fatalf("0-ep candidates: %v len=%d", err, len(cands))
+	}
+	if cands[0].BaseURL != base {
+		t.Fatalf("0-ep must keep base_url: got %q want %q", cands[0].BaseURL, base)
+	}
+
+	// 1 个 Endpoint → 仍用 base_url（等价性）。
+	if _, err := st.AddEndpoint(id, "https://e1.example", ""); err != nil {
+		t.Fatalf("add e1: %v", err)
+	}
+	cands, _ = st.SourceCandidates("docker")
+	if len(cands) != 1 || cands[0].BaseURL != base {
+		t.Fatalf("1-ep must keep base_url: got %q want %q", cands[0].BaseURL, base)
+	}
+
+	// 2 个 Endpoint → 用首选 origin（e1 为默认首选）。
+	e2, err := st.AddEndpoint(id, "https://e2.example", "")
+	if err != nil {
+		t.Fatalf("add e2: %v", err)
+	}
+	cands, _ = st.SourceCandidates("docker")
+	if len(cands) != 1 || cands[0].BaseURL != "https://e1.example:443" {
+		t.Fatalf("multi-ep must use preferred origin: got %q", cands[0].BaseURL)
+	}
+
+	// 切换首选到 e2 → 候选跟随。
+	if err := st.SetEndpointPreferred(e2, true); err != nil {
+		t.Fatalf("prefer e2: %v", err)
+	}
+	cands, _ = st.SourceCandidates("docker")
+	if len(cands) != 1 || cands[0].BaseURL != "https://e2.example:443" {
+		t.Fatalf("multi-ep must follow preferred: got %q", cands[0].BaseURL)
+	}
+}

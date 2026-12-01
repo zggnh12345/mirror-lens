@@ -241,7 +241,7 @@ func (s *Store) SourceCandidates(kind string) ([]SourceStat, error) {
 	// Docker 源可以同时是一个 foreign Registry 源（caps 行相互独立）；
 	// GHCR 池则必须精确匹配 ghcr.io，不能仅凭非空 Host 把 quay/gcr 混进来。
 	hostFilter := ""
-	rows, err := s.db.Query(`SELECT s.id, s.name, s.base_url, s.status, s.preferred,
+	rows, err := s.db.Query(`SELECT s.id, s.name, CASE WHEN (SELECT COUNT(*) FROM source_endpoints e WHERE e.node_id=s.id AND e.enabled=1) > 1 THEN COALESCE((SELECT e.origin FROM source_endpoints e WHERE e.node_id=s.id AND e.enabled=1 ORDER BY e.preferred DESC, e.id ASC LIMIT 1), s.base_url) ELSE s.base_url END, s.status, s.preferred,
 		0, COALESCE(g.rank, 999), s.range_cap, s.range_at
 		FROM sources s LEFT JOIN source_groups g ON g.id = s.group_id
 		WHERE s.enabled = 1 AND s.status IN ('usable','degraded') AND s.`+col+` = 1`+hostFilter+`
@@ -288,7 +288,7 @@ func (s *Store) capsCandidates(kind string) ([]SourceStat, error) {
 	if kind == "ghcr" {
 		host = "ghcr.io"
 	}
-	rows, err := s.db.Query(`SELECT s.id, s.name, s.base_url, s.status, s.preferred,
+	rows, err := s.db.Query(`SELECT s.id, s.name, CASE WHEN (SELECT COUNT(*) FROM source_endpoints e WHERE e.node_id=s.id AND e.enabled=1) > 1 THEN COALESCE((SELECT e.origin FROM source_endpoints e WHERE e.node_id=s.id AND e.enabled=1 ORDER BY e.preferred DESC, e.id ASC LIMIT 1), s.base_url) ELSE s.base_url END, s.status, s.preferred,
 		c.registry_prefix, COALESCE(g.rank, 999), s.range_cap, s.range_at, c.registry_path_mode
 		FROM sources s
 		JOIN source_host_caps c ON c.source_id=s.id AND c.host=?
@@ -354,7 +354,7 @@ func (s *Store) registryCandidatesRaw(host string) ([]SourceStat, error) {
 		return nil, nil
 	}
 	cutoff := s.nowTime().Unix() - int64(s.RecoveryTTL()/time.Second)
-	rows, err := s.db.Query(`SELECT s.id, s.name, s.base_url, s.status, s.preferred,
+	rows, err := s.db.Query(`SELECT s.id, s.name, CASE WHEN (SELECT COUNT(*) FROM source_endpoints e WHERE e.node_id=s.id AND e.enabled=1) > 1 THEN COALESCE((SELECT e.origin FROM source_endpoints e WHERE e.node_id=s.id AND e.enabled=1 ORDER BY e.preferred DESC, e.id ASC LIMIT 1), s.base_url) ELSE s.base_url END, s.status, s.preferred,
 		c.registry_prefix, COALESCE(g.rank, 999), s.range_cap, s.range_at, c.registry_path_mode,
 		r.last_success_at
 		FROM sources s

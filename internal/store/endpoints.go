@@ -245,17 +245,31 @@ func (s *Store) SelectEndpoint(nodeID int64) (*Endpoint, error) {
 	return &eps[0], nil
 }
 
-// SetEndpointPreferred 设置人工首选，并 bump gen（路由变更使旧票据失效）。
+// SetEndpointPreferred 设置人工首选；设为 true 时清除同 Node 其他 Endpoint 的
+// preferred（每 Node 至多一个首选，保证选择确定）。变更 bump gen（路由变更使旧票据失效）。
 func (s *Store) SetEndpointPreferred(id int64, preferred bool) error {
-	res, err := s.db.Exec(`UPDATE source_endpoints SET preferred=?, gen=gen+1, updated_at=? WHERE id=? AND enabled=1`,
-		bint(preferred), time.Now().Unix(), id)
+	tx, err := s.db.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	now := time.Now().Unix()
+	if preferred {
+		if _, err := tx.Exec(`UPDATE source_endpoints SET preferred=0, gen=gen+1, updated_at=?
+			WHERE node_id=(SELECT node_id FROM source_endpoints WHERE id=?) AND id<>? AND preferred=1`,
+			now, id, id); err != nil {
+			return err
+		}
+	}
+	res, err := tx.Exec(`UPDATE source_endpoints SET preferred=?, gen=gen+1, updated_at=? WHERE id=? AND enabled=1`,
+		bint(preferred), now, id)
 	if err != nil {
 		return err
 	}
 	if n, _ := res.RowsAffected(); n != 1 {
 		return ErrEndpointNotFound
 	}
-	return nil
+	return tx.Commit()
 }
 
 // SetEndpointEnabled 启用/停用 Endpoint，并 bump gen。
