@@ -850,6 +850,13 @@ func (s *Server) sourceItem(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	if i := strings.Index(rest, "/endpoints"); i >= 0 {
+		tail := rest[i+len("/endpoints"):]
+		if tail == "" || strings.HasPrefix(tail, "/") {
+			s.sourceEndpoints(w, r, rest)
+			return
+		}
+	}
 	id, err := strconv.ParseInt(rest, 10, 64)
 	if err != nil {
 		writeJSON(w, 400, map[string]string{"error": "id 不对"})
