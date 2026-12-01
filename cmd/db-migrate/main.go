@@ -1617,8 +1617,11 @@ func primaryKey(db *sql.DB, schemaName, table string) ([]string, error) {
 }
 
 func rebuildSequences(db *sql.DB, p *migrationPlan) error {
-	// 只处理真正带 AUTOINCREMENT 的表。按实际最大 ID 重建，不复制旧
-	// sqlite_sequence 的滞后值。
+	// 只处理真正带 AUTOINCREMENT 的表。序列取高水位：
+	//   seq_new = max(seq_old, max(id)_new)
+	// 防止「最大 ID 行迁移前已删除」时序列回退、ID 重用（ABA 窗口）。
+	// AD-21 §1/§5 要求删除后身份不复用；D2-08 §10.3 给出同一等式。
+	// src 以只读 ATTACH 且 target.SetMaxOpenConns(1)，故可在同一连接读旧库序列。
 	var names []string
 	rows, err := db.Query(`SELECT name,sql FROM sqlite_master WHERE type='table' AND sql LIKE '%AUTOINCREMENT%'`)
 	if err != nil {
@@ -1637,6 +1640,34 @@ func rebuildSequences(db *sql.DB, p *migrationPlan) error {
 		return err
 	}
 	sort.Strings(names)
+
+	// 读旧库高水位。旧库可能无 AUTOINCREMENT 表而不存在 sqlite_sequence，
+	// 此时视为无旧序列（高水位为 0）。
+	oldSeq := make(map[string]int64)
+	var hasSeq int
+	if err := db.QueryRow(`SELECT count(*) FROM src.sqlite_master WHERE type='table' AND name='sqlite_sequence'`).Scan(&hasSeq); err != nil {
+		return fmt.Errorf("探测旧库 sqlite_sequence: %w", err)
+	}
+	if hasSeq > 0 {
+		srows, err := db.Query(`SELECT name, seq FROM src.sqlite_sequence`)
+		if err != nil {
+			return fmt.Errorf("读旧库序列: %w", err)
+		}
+		for srows.Next() {
+			var n string
+			var seq int64
+			if err := srows.Scan(&n, &seq); err != nil {
+				srows.Close()
+				return err
+			}
+			oldSeq[n] = seq
+		}
+		srows.Close()
+		if err := srows.Err(); err != nil {
+			return err
+		}
+	}
+
 	tx, err := db.Begin()
 	if err != nil {
 		return err
@@ -1651,10 +1682,19 @@ func rebuildSequences(db *sql.DB, p *migrationPlan) error {
 		if err := tx.QueryRow(q).Scan(&max); err != nil {
 			return err
 		}
-		if !max.Valid {
+		var seq int64
+		if max.Valid {
+			seq = max.Int64
+		}
+		// 高水位保留：旧序列更大时保留旧序列，防删除后回退。
+		if o, ok := oldSeq[n]; ok && o > seq {
+			seq = o
+		}
+		// 空表且无旧序列：省略 sqlite_sequence 行（D2-08 §10.3 边界 5）。
+		if seq == 0 {
 			continue
 		}
-		if _, err := tx.Exec(`INSERT INTO sqlite_sequence(name,seq) VALUES(?,?)`, n, max.Int64); err != nil {
+		if _, err := tx.Exec(`INSERT INTO sqlite_sequence(name,seq) VALUES(?,?)`, n, seq); err != nil {
 			return fmt.Errorf("重建 %s 的 sqlite_sequence: %w", n, err)
 		}
 	}

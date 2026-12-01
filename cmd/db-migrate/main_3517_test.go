@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"database/sql"
 	_ "embed"
+	"fmt"
 	"os"
 	"path/filepath"
 	"testing"
@@ -177,5 +178,77 @@ func TestMigrate3514To3517AndRollback(t *testing.T) {
 	}
 	if err := old.QueryRow(`SELECT count(*) FROM sources`).Scan(&n); err != nil || n != 1 {
 		t.Fatalf("旧库数据不可读: n=%d err=%v", n, err)
+	}
+}
+
+// TestMigratePreservesSequenceHighWater 验证 D2-08 §10.3 / AD-21 的序列高水位
+// 等式 seq_new = max(seq_old, max(id)_new)：最大 ID 行迁移前被删除时，序列
+// 不得回退，否则重建会重用旧 ID（ABA 窗口）。
+func TestMigratePreservesSequenceHighWater(t *testing.T) {
+	dir := t.TempDir()
+	src := filepath.Join(dir, "src-seq.db")
+	build3514Fixture(t, src)
+
+	// 制造高水位：写入 id=2..5 后删除最大 id=5 → max(id)=4 而 sqlite_sequence=5。
+	db, err := sql.Open("sqlite", src+"?_pragma=foreign_keys(1)")
+	if err != nil {
+		t.Fatal(err)
+	}
+	db.SetMaxOpenConns(1)
+	for id := 2; id <= 5; id++ {
+		if _, err := db.Exec(`INSERT INTO sources(id, base_url, name, created_at) VALUES(?,?,?,?)`,
+			id, fmt.Sprintf("https://s%d.example.org", id), fmt.Sprintf("s%d", id), 1); err != nil {
+			db.Close()
+			t.Fatalf("写源 %d: %v", id, err)
+		}
+	}
+	if _, err := db.Exec(`DELETE FROM sources WHERE id=5`); err != nil {
+		db.Close()
+		t.Fatal(err)
+	}
+	var mx sql.NullInt64
+	var seqOld int64
+	if err := db.QueryRow(`SELECT max(id) FROM sources`).Scan(&mx); err != nil {
+		db.Close()
+		t.Fatal(err)
+	}
+	if err := db.QueryRow(`SELECT seq FROM sqlite_sequence WHERE name='sources'`).Scan(&seqOld); err != nil {
+		db.Close()
+		t.Fatalf("读旧序列: %v", err)
+	}
+	if !mx.Valid || mx.Int64 != 4 || seqOld != 5 {
+		db.Close()
+		t.Fatalf("前置不满足: max(id)=%v seq=%d（期望 4/5）", mx, seqOld)
+	}
+	db.Close()
+
+	out := filepath.Join(dir, "out-seq.db")
+	if err := runMigrate([]string{"--in", src, "--out", out, "--baseline", "3.5.14"}); err != nil {
+		t.Fatalf("迁移失败: %v", err)
+	}
+	dst, err := sql.Open("sqlite", out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer dst.Close()
+	dst.SetMaxOpenConns(1)
+	var seqNew int64
+	if err := dst.QueryRow(`SELECT seq FROM sqlite_sequence WHERE name='sources'`).Scan(&seqNew); err != nil {
+		t.Fatalf("读新序列: %v", err)
+	}
+	if seqNew < 5 {
+		t.Fatalf("序列回退：新 seq=%d < 旧高水位 5（删除重建会重用 ID，ABA）", seqNew)
+	}
+	// 新插入的 ID 必须严格大于旧高水位，证明旧身份不被复用。
+	res, err := dst.Exec(`INSERT INTO sources(base_url,name,created_at) VALUES('https://new.example.org','new',1)`)
+	if err != nil {
+		t.Fatalf("插入新源: %v", err)
+	}
+	nid, err := res.LastInsertId()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if nid <= 5 {
+		t.Fatalf("新 source id=%d 复用了旧 ID（ABA）", nid)
 	}
 }
