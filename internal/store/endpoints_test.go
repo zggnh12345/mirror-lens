@@ -1,0 +1,110 @@
+package store
+
+import (
+	"database/sql"
+	"path/filepath"
+	"testing"
+	"time"
+
+	_ "modernc.org/sqlite"
+
+	"github.com/zggnh12345/mirror-lens/internal/store/schema"
+)
+
+func openEndpointStore(t *testing.T) *Store {
+	t.Helper()
+	p := filepath.Join(t.TempDir(), "ep.db")
+	db, err := sql.Open("sqlite", p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	db.SetMaxOpenConns(1)
+	t.Cleanup(func() { db.Close() })
+	if err := schema.EnsureFresh(db, "test"); err != nil {
+		t.Fatal(err)
+	}
+	return &Store{db: db, clock: time.Now}
+}
+
+func seedNode(t *testing.T, s *Store, url string) int64 {
+	t.Helper()
+	id, err := s.AddSource(Source{BaseURL: url, Name: "n", Enabled: true})
+	if err != nil {
+		t.Fatal(err)
+	}
+	return id
+}
+
+func TestNormalizeEndpoint(t *testing.T) {
+	cases := []struct {
+		in, scheme, kind, host, origin string
+		port                           int
+	}{
+		{"https://mirror.Example.ORG./", "https", "domain", "mirror.example.org", "https://mirror.example.org:443", 443},
+		{"http://1.2.3.4:8080/", "http", "ipv4", "1.2.3.4", "http://1.2.3.4:8080", 8080},
+		{"https://[2001:db8::1]/", "https", "ipv6", "2001:db8::1", "https://[2001:db8::1]:443", 443},
+		{"https://[::ffff:1.2.3.4]/", "https", "ipv4", "1.2.3.4", "https://1.2.3.4:443", 443},
+	}
+	for _, c := range cases {
+		scheme, kind, host, port, origin, err := NormalizeEndpoint(c.in)
+		if err != nil {
+			t.Errorf("%s: %v", c.in, err)
+			continue
+		}
+		if scheme != c.scheme || kind != c.kind || host != c.host || port != c.port || origin != c.origin {
+			t.Errorf("%s => %s/%s/%s/%d/%s, want %s/%s/%s/%d/%s", c.in,
+				scheme, kind, host, port, origin, c.scheme, c.kind, c.host, c.port, c.origin)
+		}
+	}
+}
+
+func TestEndpointCRUD(t *testing.T) {
+	s := openEndpointStore(t)
+	node := seedNode(t, s, "https://seed.example/")
+	id, err := s.AddEndpoint(node, "https://a.example/", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	e, err := s.GetEndpoint(id)
+	if err != nil || e.NodeID != node || e.Gen != 1 || !e.Preferred {
+		t.Fatalf("GetEndpoint: %+v %v", e, err)
+	}
+	if _, err := s.AddEndpoint(node, "HTTPS://A.EXAMPLE./", ""); err == nil {
+		t.Fatal("重复 origin 应拒绝")
+	}
+	id2, err := s.AddEndpoint(node, "http://a.example:8080/", "")
+	if err != nil {
+		t.Fatalf("http 与 https 应不同: %v", err)
+	}
+	eps, err := s.NodeEndpoints(node)
+	if err != nil || len(eps) != 2 {
+		t.Fatalf("NodeEndpoints: %d %v", len(eps), err)
+	}
+	if err := s.BumpEndpointGen(id2, 1); err != nil {
+		t.Fatal(err)
+	}
+	if err := s.BumpEndpointGen(id2, 1); err == nil {
+		t.Fatal("陈旧 gen 应拒绝")
+	}
+	if err := s.RetireEndpoint(id); err != nil {
+		t.Fatal(err)
+	}
+	eps, _ = s.ListEndpoints(node)
+	if len(eps) != 2 || eps[0].Enabled {
+		t.Fatalf("退役后应仍保留行但禁用: %+v", eps)
+	}
+}
+
+func TestEndpointQuota(t *testing.T) {
+	s := openEndpointStore(t)
+	node := seedNode(t, s, "https://seed.example/")
+	// 运行时 AddSource 不生成 Endpoint（仅迁移工具生成），空 Node 可加满 16 个。
+	for i := 0; i < MaxEndpointsPerNode; i++ {
+		if _, err := s.AddEndpoint(node, "https://e"+string(rune('a'+i))+".example/", ""); err != nil {
+			t.Fatalf("add %d: %v", i, err)
+		}
+	}
+	if _, err := s.AddEndpoint(node, "https://overflow.example/", ""); err == nil {
+		t.Fatal("超过配额应拒绝")
+	}
+}

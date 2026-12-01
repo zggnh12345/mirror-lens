@@ -1,0 +1,240 @@
+package store
+
+import (
+	"database/sql"
+	"errors"
+	"fmt"
+	"net"
+	"net/url"
+	"sort"
+	"strings"
+	"time"
+)
+
+// Endpoint 是 3.5.27 Node 下的一个网络入口。node_id 创建后不可变；
+// 地址变更=新建 Endpoint + 退役旧 Endpoint，ID 不复用（AUTOINCREMENT）。
+type Endpoint struct {
+	ID            int64  `json:"id"`
+	NodeID        int64  `json:"node_id"`
+	Scheme        string `json:"scheme"`
+	AddressKind   string `json:"address_kind"`
+	CanonicalHost string `json:"canonical_host"`
+	EffectivePort int    `json:"effective_port"`
+	Origin        string `json:"origin"`
+	Enabled       bool   `json:"enabled"`
+	Preferred     bool   `json:"preferred"`
+	TLSServerName string `json:"tls_server_name"`
+	Gen           int64  `json:"gen"`
+}
+
+// MaxEndpointsPerNode 是冻结的每 Node Endpoint 数上限（设计冻结 §26）。
+const MaxEndpointsPerNode = 16
+
+var (
+	ErrEndpointNotFound  = errors.New("endpoint not found")
+	ErrEndpointDuplicate = errors.New("duplicate endpoint origin")
+	ErrEndpointQuota     = errors.New("endpoint quota exceeded")
+	ErrEndpointInvalid   = errors.New("invalid endpoint")
+)
+
+// NormalizeEndpoint 把用户输入规范化为 Endpoint 身份字段。
+// 规则：域名大小写/尾点归一；IPv6 压缩；默认端口显式化；
+// http/https 视为不同 Endpoint；IPv4-mapped IPv6 视为 IPv4。
+func NormalizeEndpoint(rawURL string) (scheme, kind, host string, port int, origin string, err error) {
+	u, e := url.Parse(strings.TrimSpace(rawURL))
+	if e != nil || u.Host == "" {
+		return "", "", "", 0, "", fmt.Errorf("%w: 无法解析 %q", ErrEndpointInvalid, rawURL)
+	}
+	scheme = strings.ToLower(u.Scheme)
+	if scheme == "" {
+		scheme = "https"
+	}
+	if scheme != "http" && scheme != "https" {
+		return "", "", "", 0, "", fmt.Errorf("%w: scheme %q", ErrEndpointInvalid, scheme)
+	}
+	host = u.Hostname()
+	if host == "" {
+		return "", "", "", 0, "", fmt.Errorf("%w: 空 host", ErrEndpointInvalid)
+	}
+	portStr := u.Port()
+	if portStr == "" {
+		if scheme == "https" {
+			port = 443
+		} else {
+			port = 80
+		}
+	} else {
+		if _, e := fmt.Sscanf(portStr, "%d", &port); e != nil || port <= 0 || port > 65535 {
+			return "", "", "", 0, "", fmt.Errorf("%w: 非法端口 %q", ErrEndpointInvalid, portStr)
+		}
+	}
+	if ip := net.ParseIP(host); ip != nil {
+		if v4 := ip.To4(); v4 != nil {
+			kind = "ipv4"
+			host = v4.String()
+		} else {
+			kind = "ipv6"
+			host = ip.String()
+		}
+	} else {
+		kind = "domain"
+		host = strings.ToLower(strings.TrimSuffix(host, "."))
+		if net.ParseIP(host) != nil {
+			return "", "", "", 0, "", fmt.Errorf("%w: 域名形态非法 %q", ErrEndpointInvalid, host)
+		}
+	}
+	origin = scheme + "://" + net.JoinHostPort(host, fmt.Sprintf("%d", port))
+	return scheme, kind, host, port, origin, nil
+}
+
+func (s *Store) ListEndpoints(nodeID int64) ([]Endpoint, error) {
+	rows, err := s.db.Query(`SELECT id,node_id,scheme,address_kind,canonical_host,effective_port,
+		origin,enabled,preferred,tls_server_name,gen FROM source_endpoints
+		WHERE node_id=? ORDER BY id`, nodeID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []Endpoint
+	for rows.Next() {
+		var e Endpoint
+		var enabled, preferred int
+		if err := rows.Scan(&e.ID, &e.NodeID, &e.Scheme, &e.AddressKind, &e.CanonicalHost,
+			&e.EffectivePort, &e.Origin, &enabled, &preferred, &e.TLSServerName, &e.Gen); err != nil {
+			return nil, err
+		}
+		e.Enabled = enabled != 0
+		e.Preferred = preferred != 0
+		out = append(out, e)
+	}
+	return out, rows.Err()
+}
+
+func (s *Store) GetEndpoint(id int64) (*Endpoint, error) {
+	var e Endpoint
+	var enabled, preferred int
+	err := s.db.QueryRow(`SELECT id,node_id,scheme,address_kind,canonical_host,effective_port,
+		origin,enabled,preferred,tls_server_name,gen FROM source_endpoints WHERE id=?`, id).
+		Scan(&e.ID, &e.NodeID, &e.Scheme, &e.AddressKind, &e.CanonicalHost,
+			&e.EffectivePort, &e.Origin, &enabled, &preferred, &e.TLSServerName, &e.Gen)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, ErrEndpointNotFound
+	}
+	if err != nil {
+		return nil, err
+	}
+	e.Enabled = enabled != 0
+	e.Preferred = preferred != 0
+	return &e, nil
+}
+
+// AddEndpoint 在 Node 下新建 Endpoint。node_id 不可变；origin 在 Node 内唯一。
+func (s *Store) AddEndpoint(nodeID int64, rawURL, tlsServerName string) (int64, error) {
+	scheme, kind, host, port, origin, err := NormalizeEndpoint(rawURL)
+	if err != nil {
+		return 0, err
+	}
+	tx, err := s.db.Begin()
+	if err != nil {
+		return 0, err
+	}
+	defer tx.Rollback()
+	var nodeRetired int
+	if err := tx.QueryRow(`SELECT retired FROM sources WHERE id=?`, nodeID).Scan(&nodeRetired); errors.Is(err, sql.ErrNoRows) {
+		return 0, fmt.Errorf("node %d 不存在", nodeID)
+	} else if err != nil {
+		return 0, err
+	}
+	if nodeRetired != 0 {
+		return 0, fmt.Errorf("node %d 已退役", nodeID)
+	}
+	var n int
+	if err := tx.QueryRow(`SELECT count(*) FROM source_endpoints WHERE node_id=?`, nodeID).Scan(&n); err != nil {
+		return 0, err
+	}
+	if n >= MaxEndpointsPerNode {
+		return 0, ErrEndpointQuota
+	}
+	var dup int
+	if err := tx.QueryRow(`SELECT count(*) FROM source_endpoints WHERE node_id=? AND origin=?`, nodeID, origin).Scan(&dup); err != nil {
+		return 0, err
+	}
+	if dup > 0 {
+		return 0, ErrEndpointDuplicate
+	}
+	now := time.Now().Unix()
+	res, err := tx.Exec(`INSERT INTO source_endpoints
+		(node_id,scheme,address_kind,canonical_host,effective_port,origin,enabled,preferred,tls_server_name,gen,created_at,updated_at)
+		VALUES (?,?,?,?,?,?,1,?,?,1,?,?)`,
+		nodeID, scheme, kind, host, port, origin, bint(n == 0), tlsServerName, now, now)
+	if err != nil {
+		return 0, err
+	}
+	id, err := res.LastInsertId()
+	if err != nil {
+		return 0, err
+	}
+	return id, tx.Commit()
+}
+
+// RetireEndpoint 标记 Endpoint 退役并 bump gen（在途票据因 gen 不匹配被拒）。
+func (s *Store) RetireEndpoint(id int64) error {
+	tx, err := s.db.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	// 用 origin 后缀标记退役：物理行保留作审计，唯一约束通过改 origin 避开。
+	// 采用 AUTOINCREMENT 保证 ID 永不复用。
+	res, err := tx.Exec(`UPDATE source_endpoints SET enabled=0, preferred=0, gen=gen+1,
+		origin=origin||'#retired-'||gen, updated_at=? WHERE id=?`, time.Now().Unix(), id)
+	if err != nil {
+		return err
+	}
+	if n, _ := res.RowsAffected(); n != 1 {
+		return ErrEndpointNotFound
+	}
+	return tx.Commit()
+}
+
+// BumpEndpointGen 显式递增 Endpoint 代次（地址不变但需失效在途任务时使用）。
+func (s *Store) BumpEndpointGen(id int64, expectedGen int64) error {
+	res, err := s.db.Exec(`UPDATE source_endpoints SET gen=gen+1, updated_at=? WHERE id=? AND gen=?`,
+		time.Now().Unix(), id, expectedGen)
+	if err != nil {
+		return err
+	}
+	if n, _ := res.RowsAffected(); n != 1 {
+		return fmt.Errorf("endpoint %d gen %d 已失效", id, expectedGen)
+	}
+	return nil
+}
+
+// NodeEndpoints 返回 Node 下当前启用的 Endpoint（按 preferred 升序、id 升序）。
+func (s *Store) NodeEndpoints(nodeID int64) ([]Endpoint, error) {
+	all, err := s.ListEndpoints(nodeID)
+	if err != nil {
+		return nil, err
+	}
+	var out []Endpoint
+	for _, e := range all {
+		if e.Enabled {
+			out = append(out, e)
+		}
+	}
+	sort.SliceStable(out, func(i, j int) bool {
+		if out[i].Preferred != out[j].Preferred {
+			return out[i].Preferred
+		}
+		return out[i].ID < out[j].ID
+	})
+	return out, nil
+}
+
+func bint(b bool) int {
+	if b {
+		return 1
+	}
+	return 0
+}
+
