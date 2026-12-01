@@ -17,6 +17,22 @@ import (
 
 // probeAll 对一个 Source 的所有适用协议并发探测，返回 (kind -> Result)。
 // 网络探测只在 ctx 内、不持任何 sl.mu；ctx 派生自 e.lifecycleCtx（DR4-01）。
+// slotForSource 取 Source 的协调槽位，并用持久化 generation 初始化（Stage D）。
+// 测试用 Store（st=nil 或无 generation 行）回退到旧 get()，保持测试等价；
+// 生产 Store 读到有效 gen 时走 getWithGen，关闭跨重启 ABA 窗口。
+func (e *Engine) slotForSource(id int64) *sourceSlot {
+	if e.st != nil {
+		if g, err := e.st.NodeGeneration(id); err == nil && g > 0 {
+			if sl, ok := e.slots.getWithGen(id, g); ok {
+				return sl
+			}
+		}
+	}
+	return e.slots.get(id)
+}
+
+// probeAll 对一个 Source 的所有适用协议并发探测，返回 (kind -> Result)。
+// 网络探测只在 ctx 内、不持任何 sl.mu；ctx 派生自 e.lifecycleCtx（DR4-01）。
 func (e *Engine) probeAll(s store.Source, tier int, ctx context.Context, expected string) map[string]probe.Result {
 	if e.test != nil && e.test.probePanic {
 		panic("test: probeAll panic in parent goroutine")
@@ -88,7 +104,7 @@ func (e *Engine) collectOneWithRound(s store.Source, tier int, tk roundTicket, e
 	if gens == nil {
 		gens = map[string]int64{} // 非 nil 空快照 + hasGens=true（F-13，防 nil 跳过 CAS）
 	}
-	sl := e.slots.get(s.ID) // 捕获具体 sl 实例，全程只用这一个 sl（补强1/DR2-04）
+	sl := e.slotForSource(s.ID) // 捕获具体 sl 实例，全程只用这一个 sl（补强1/DR2-04）；gen 从持久化载入
 	gen, attempt, started := sl.tryStartTicket(tier)
 	if !started {
 		return pending{}, false // 已有在途，rerun 已合并，不建并发任务

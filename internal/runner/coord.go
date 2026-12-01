@@ -36,6 +36,24 @@ func newSourceSlots() *sourceSlots {
 	return &sourceSlots{byID: map[int64]*sourceSlot{}}
 }
 
+// getWithGen 在槽位**首次创建**时用持久化代次初始化 gen（Stage D / §7.6 #1）。
+// 已存在的槽位不动：运行期 gen 由 invalidateLocked 单调递增，是本进程权威；
+// 若已存在的槽是测试/管理路径建的零值槽，强行提升会破坏其相对代次语义。
+// dbGen<=0 视为无效来源，返回 ok=false，调用方不得启动任务/不得建槽。
+func (ss *sourceSlots) getWithGen(id int64, dbGen int64) (*sourceSlot, bool) {
+	if dbGen <= 0 {
+		return nil, false
+	}
+	ss.mu.Lock()
+	defer ss.mu.Unlock()
+	sl := ss.byID[id]
+	if sl == nil {
+		sl = &sourceSlot{gen: uint64(dbGen)}
+		ss.byID[id] = sl
+	}
+	return sl, true
+}
+
 func (ss *sourceSlots) get(id int64) *sourceSlot {
 	ss.mu.Lock()
 	defer ss.mu.Unlock()
