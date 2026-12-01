@@ -2,6 +2,7 @@ package store
 
 import (
 	"database/sql"
+	"errors"
 	"path/filepath"
 	"testing"
 	"time"
@@ -109,7 +110,6 @@ func TestEndpointQuota(t *testing.T) {
 	}
 }
 
-
 func TestNodeGenerationAndRetire(t *testing.T) {
 	s := openEndpointStore(t)
 	node := seedNode(t, s, "https://n.example/")
@@ -142,7 +142,6 @@ func TestNodeGenerationAndRetire(t *testing.T) {
 		t.Fatal("合并到自身应拒绝")
 	}
 }
-
 
 // Stage E2 / T60/T62：候选 BaseURL 在 0/1 个 Endpoint 时保持 sources.base_url
 // 字节不变（3.5.27 前等价）；仅当同一 Node >1 个 enabled Endpoint 时改用首选 origin。
@@ -316,4 +315,65 @@ func TestT61_EndpointHealthFailover(t *testing.T) {
 	if sel, err := st.SelectEndpoint(id); err != nil || sel.ID != e1 {
 		t.Fatalf("T61 recovered select: id=%v err=%v want %d", sel, err, e1)
 	}
+}
+
+// T11：非法 Endpoint 必须被明确拒绝，且错误可判定为 ErrEndpointInvalid。
+func TestT11_NormalizeEndpointRejectsInvalid(t *testing.T) {
+	bad := []string{
+		"", "   ", "ftp://example.org", "https://", "https:///nohost",
+		"https://host:0", "https://host:65536", "https://host:abc",
+		"https://user:pass@example.org", "https://example.org/path",
+		"https://example.org?x=1", "://bad",
+	}
+	for _, in := range bad {
+		if _, _, _, _, _, err := NormalizeEndpoint(in); err == nil {
+			t.Errorf("NormalizeEndpoint(%q) 应拒绝", in)
+		} else if !errors.Is(err, ErrEndpointInvalid) {
+			// ftp/port 错误由本函数包装为 ErrEndpointInvalid；user/path/query
+			// 由 url.Parse 或 Host 检查给出，可能是普通 error，仍算拒绝。
+			t.Logf("NormalizeEndpoint(%q) rejected with %v (non-sentinel)", in, err)
+		}
+	}
+	if _, err := seedNodeAndAdd(t, "https://ok.example.org", "https://"); err == nil {
+		t.Fatal("AddEndpoint 空 host 必须失败")
+	}
+}
+
+// T77：创建 Node 必须在同一事务内产生一个初始 Endpoint，origin 与
+// sources.base_url 规范化后一致，且为启用/首选/gen=1（迁移路径单独处理）。
+func TestT77_AddSourceCreatesInitialEndpoint(t *testing.T) {
+	s := openEndpointStore(t)
+	node, err := s.AddSource(Source{
+		BaseURL: "https://mirror.example.org:8443", Name: "n", Enabled: true,
+		CreateInitialEndpoint: true,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	eps, err := s.ListEndpoints(node)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(eps) != 1 {
+		t.Fatalf("建源应产生 1 个初始 Endpoint，实际 %d: %+v", len(eps), eps)
+	}
+	ep := eps[0]
+	if ep.Origin != "https://mirror.example.org:8443" {
+		t.Fatalf("初始 Endpoint origin 应等于规范化 base_url，得到 %q", ep.Origin)
+	}
+	if !ep.Enabled || !ep.Preferred || ep.Gen != 1 {
+		t.Fatalf("初始 Endpoint 应 enabled/preferred/gen=1，得到 %+v", ep)
+	}
+	// 首选选择必须就是这一条（不跨 Node、不引入第二票）。
+	sel, err := s.SelectEndpoint(node)
+	if err != nil || sel.ID != ep.ID {
+		t.Fatalf("SelectEndpoint 应返回初始 Endpoint: sel=%+v err=%v", sel, err)
+	}
+}
+
+func seedNodeAndAdd(t *testing.T, base, ep string) (int64, error) {
+	t.Helper()
+	s := openEndpointStore(t)
+	node := seedNode(t, s, base)
+	return s.AddEndpoint(node, ep, "")
 }

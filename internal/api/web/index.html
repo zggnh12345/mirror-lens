@@ -401,6 +401,7 @@ var $ = function(s){ return document.querySelector(s); };
 var DATA = [], FILTER = 'all', Q = '', OPEN = null;
 var GROUPS = [], GFILTER = 0, GMANAGE = false, RENAME = null, GRPEDIT = null;
 var MEM = null;   // 成员抽屉：{gid, q}
+var EPDATA = {}, EPOPEN = null;   // 每 Node 的 Endpoint 列表缓存与当前展开项
 var SCORES = {}, KSCORES = {};
 // 行骨架只定义一次，主列表和成员抽屉复用同一套，避免两份模板各改各的。
 var L1 = '<div class="l1">', L2 = '<div class="l2">', MAIN = '<div class="main">';
@@ -806,6 +807,31 @@ function dispName(x){
   return customName(x) || (x.site_name || '').trim() || domainOf(x.base_url || '') || '未知';
 }
 
+/* Endpoint：Node 下的网络入口。列表不合并、不隐藏禁用/退役状态（T84/T85/T103）。 */
+function endpointsHtml(x){
+  var open = String(EPOPEN) === String(x.id);
+  var h = '<div class="cfg"><span class="cfgl">Endpoint</span>'
+    + '<button class="btn sm" data-ep="' + x.id + '">' + (open ? '收起' : '管理 Endpoint') + '</button>'
+    + '<span class="why" style="margin-left:8px">上限 16</span></div>';
+  if (!open) return h;
+  var eps = EPDATA[x.id];
+  if (!eps) return h + '<div class="hint">加载中…</div>';
+  if (!eps.length) return h + '<div class="hint">尚无 Endpoint，当前使用连接地址。</div>'
+    + '<div style="margin-top:6px"><button class="btn sm" data-ep-add="' + x.id + '">＋ 添加 Endpoint</button></div>';
+  h += '<div class="eplist">';
+  eps.forEach(function(e){
+    h += '<div class="eprow' + (e.enabled ? '' : ' off') + '">'
+      + '<span class="epu" title="' + esc(e.origin) + '">' + esc(e.origin) + '</span>'
+      + '<span class="why">#' + e.id + ' · gen ' + e.gen + (e.tls_server_name ? ' · SNI ' + esc(e.tls_server_name) : '') + '</span>'
+      + '<button class="pref' + (e.preferred ? ' on' : '') + '" data-ep-pref="' + e.id + '" data-ep-node="' + x.id + '" title="设为首选（同 Node 至多一个）">' + (e.preferred ? '★' : '☆') + '</button>'
+      + '<label class="sw" title="启用/停用"><input type="checkbox" data-ep-tog="' + e.id + '" data-ep-node="' + x.id + '"' + (e.enabled ? ' checked' : '') + '><span></span></label>'
+      + '<button class="btn sm danger" data-ep-del="' + e.id + '" data-ep-node="' + x.id + '">退役</button>'
+      + '</div>';
+  });
+  h += '</div><div style="margin-top:6px"><button class="btn sm" data-ep-add="' + x.id + '">＋ 添加 Endpoint</button></div>';
+  return h;
+}
+
 function rowHtml(x){
   var l = x.last || {}, d = l.docker, g = l.github;
   var best = d && g ? ((d.speed_kbps||0) >= (g.speed_kbps||0) ? d : g) : (d || g);
@@ -856,6 +882,7 @@ function rowHtml(x){
           + '<div class="detstats">' + detailStats(x) + '</div>'
           + regDiagHtml(x)
           + hostsHtml(x)
+          + endpointsHtml(x)
           + (kindScoreHtml(x) ? '<div class="ksc">' + kindScoreHtml(x) + '</div>' : '')
           + '<svg viewBox="0 0 300 52" preserveAspectRatio="none"></svg>'
           + '<div class="life">'
@@ -1141,6 +1168,11 @@ function drawHist(id){
   }).catch(function(e){ box.innerHTML = '<div class="hint bad">'+esc(e.message)+'</div>'; });
 }
 
+async function loadEndpoints(sid){
+  var d = await api('/api/sources/' + sid + '/endpoints');
+  EPDATA[sid] = (d && d.endpoints) || [];
+}
+
 /* ---- 交互 ---- */
 $('#list').addEventListener('click', async function(ev){
   var pen = ev.target.closest('[data-ren]');
@@ -1207,6 +1239,60 @@ $('#list').addEventListener('click', async function(ev){
     try{
       await api('/api/sources/'+did+'/hosts/'+encodeURIComponent(dh), {method:'DELETE'});
       toast('Host 已移除'); load(true);
+    }catch(e){ toast(e.message); }
+    return;
+  }
+  var ep = ev.target.closest('[data-ep]');
+  if (ep){
+    ev.stopPropagation();
+    var sid = ep.getAttribute('data-ep');
+    if (String(EPOPEN) === String(sid)) { EPOPEN = null; render(); return; }
+    EPOPEN = sid;
+    try{ await loadEndpoints(sid); }catch(e){ toast(e.message); }
+    render();
+    return;
+  }
+  var epa = ev.target.closest('[data-ep-add]');
+  if (epa){
+    ev.stopPropagation();
+    var sid = epa.getAttribute('data-ep-add');
+    var u = prompt('Endpoint 地址（例如 https://registry.example:443）');
+    if (!u || !u.trim()) return;
+    try{
+      await api('/api/sources/' + sid + '/endpoints', {method:'POST', body: JSON.stringify({url: u.trim()})});
+      toast('Endpoint 已添加'); await loadEndpoints(sid); render();
+    }catch(e){ toast(e.message); }
+    return;
+  }
+  var epp = ev.target.closest('[data-ep-pref]');
+  if (epp){
+    ev.stopPropagation();
+    var eid = epp.getAttribute('data-ep-pref'), sid = epp.getAttribute('data-ep-node');
+    try{
+      await api('/api/sources/' + sid + '/endpoints/' + eid + '/preferred', {method:'PUT', body: JSON.stringify({preferred: true})});
+      toast('已设为首选'); await loadEndpoints(sid); render();
+    }catch(e){ toast(e.message); }
+    return;
+  }
+  var ept = ev.target.closest('input[data-ep-tog]');
+  if (ept){
+    ev.stopPropagation();
+    var eid = ept.getAttribute('data-ep-tog'), sid = ept.getAttribute('data-ep-node');
+    try{
+      await api('/api/sources/' + sid + '/endpoints/' + eid + '/enabled', {method:'PUT', body: JSON.stringify({enabled: ept.checked})});
+      toast(ept.checked ? 'Endpoint 已启用' : 'Endpoint 已停用');
+      await loadEndpoints(sid); render();
+    }catch(e){ toast(e.message); ept.checked = !ept.checked; }
+    return;
+  }
+  var epd = ev.target.closest('[data-ep-del]');
+  if (epd){
+    ev.stopPropagation();
+    var eid = epd.getAttribute('data-ep-del'), sid = epd.getAttribute('data-ep-node');
+    if (!confirm('退役这个 Endpoint？历史保留，ID 不复用。')) return;
+    try{
+      await api('/api/sources/' + sid + '/endpoints/' + eid, {method:'DELETE'});
+      toast('Endpoint 已退役'); await loadEndpoints(sid); render();
     }catch(e){ toast(e.message); }
     return;
   }

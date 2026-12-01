@@ -45,6 +45,17 @@ func NormalizeEndpoint(rawURL string) (scheme, kind, host string, port int, orig
 	if e != nil || u.Host == "" {
 		return "", "", "", 0, "", fmt.Errorf("%w: 无法解析 %q", ErrEndpointInvalid, rawURL)
 	}
+	// Origin 只能是 scheme://host[:port]。userinfo / path / query / fragment
+	// 会改变实际请求目标或凭据发送面，必须显式拒绝而不是静默截断（T11）。
+	if u.User != nil {
+		return "", "", "", 0, "", fmt.Errorf("%w: 不允许 userinfo", ErrEndpointInvalid)
+	}
+	if u.Path != "" && u.Path != "/" {
+		return "", "", "", 0, "", fmt.Errorf("%w: 不允许路径 %q", ErrEndpointInvalid, u.Path)
+	}
+	if u.RawQuery != "" || u.ForceQuery || u.Fragment != "" || u.RawFragment != "" {
+		return "", "", "", 0, "", fmt.Errorf("%w: 不允许 query/fragment", ErrEndpointInvalid)
+	}
 	scheme = strings.ToLower(u.Scheme)
 	if scheme == "" {
 		scheme = "https"
@@ -331,8 +342,6 @@ func bint(b bool) int {
 	}
 	return 0
 }
-
-
 
 // RetireNode 标记 Node 退役（M1：非物理删；行保留用于审计与回退）。
 // 退役后该 Node 不参与候选/调度/统计；在途票据因 node generation 失效被拒。

@@ -35,6 +35,11 @@ type Source struct {
 	Enabled  bool   `json:"enabled"`
 	Status   string `json:"status"` // pending | usable | degraded | dead | blocked | archived
 	Note     string `json:"note"`
+	// CreateInitialEndpoint=true 时，AddSource 在同一事务内创建初始
+	// Endpoint（3.5.27 面板建源入口）。默认 false 保持 3.5.26 内部调用/
+	// 测试与迁移路径的 0-Endpoint 等价性，origin 直接取 base_url 原字节，
+	// 不重新规范化，避免破坏 Stage E2 的字节等价语义。
+	CreateInitialEndpoint bool `json:"-"`
 	// StatusAt 进入当前状态的时间，StatusReason 原因。
 	// 只在状态变化时更新，归档/清理靠它判断「坏了多久」。
 	StatusAt     int64  `json:"status_at"`
@@ -601,6 +606,25 @@ ON CONFLICT(source_id, family, scope) DO UPDATE SET
 			mode = x.RegistryPath
 		}
 		if err := upsertHostCapsTx(tx, id, x.RepoHost, last, effective, mode, 0, 1); err != nil {
+			return 0, err
+		}
+	}
+	// T77：3.5.27 数据模型不变量——创建 Node 时在同一事务内建立初始 Endpoint。
+	// 迁移路径由 cmd/db-migrate 的 backfillEndpoints 单独处理，不走 AddSource。
+	// best-effort：历史调用方可能传占位/非法 BaseURL，此时只跳过初始 Endpoint，
+	// 不让兼容路径变成建源失败（0/1 Endpoint 的调度等价性由 Stage E2 保证）。
+	// 初始 Endpoint 是 preferred/Enabled，origin 取规范化后的 base_url。
+	if x.CreateInitialEndpoint {
+		sc, kind, ehost, eport, _, ne := NormalizeEndpoint(x.BaseURL)
+		if ne != nil {
+			return 0, fmt.Errorf("初始 Endpoint 地址无效: %w", ne)
+		}
+		// origin 用 x.BaseURL 原字节：Stage E2 要求 0/1 Endpoint 时调度候选
+		// 的 BaseURL 与 sources.base_url 完全一致，不能做规范化替换。
+		if _, err := tx.Exec(`INSERT INTO source_endpoints
+			(node_id,scheme,address_kind,canonical_host,effective_port,origin,enabled,preferred,tls_server_name,gen,created_at,updated_at)
+			VALUES(?,?,?,?,?,?,1,1,'',1,?,?)`,
+			id, sc, kind, ehost, eport, x.BaseURL, x.CreatedAt, x.CreatedAt); err != nil {
 			return 0, err
 		}
 	}

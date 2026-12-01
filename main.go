@@ -567,6 +567,9 @@ func main() {
 			RecoveryTTL:  st.RecoveryTTL(),
 			Policies:     policyResolver,
 			Guard:        guard,
+			// 3.5.27：启用 Endpoint 级探测，使 source_health_scope/checks 具备
+			// endpoint_id 维度；T61 健康切换与 T64 TLS 排除据此在生产生效。
+			EndpointProbe: true,
 			// 事务提交不会刷新调度器内存缓存，失败与成功都必须显式失效。
 			Invalidate: func() {
 				if sched != nil {

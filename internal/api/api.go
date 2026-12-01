@@ -661,6 +661,8 @@ func (s *Server) addSource(w http.ResponseWriter, r *http.Request) {
 		Origin:   "manual", Enabled: true, Status: "pending",
 		DockerCap: dockerCap, GithubCap: githubCap,
 		RepoHost: host,
+		// T77：面板建 Node 时同事务创建初始 Endpoint（origin=base 原字节）。
+		CreateInitialEndpoint: true,
 	})
 	if err == store.ErrExists {
 		writeJSON(w, 409, map[string]string{"error": "这个地址已经在列表里了"})

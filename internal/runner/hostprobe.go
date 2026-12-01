@@ -23,8 +23,8 @@ type HostProbeJob struct {
 	// EndpointID>0 表示这是 Endpoint 级探测作业（Stage C）。
 	// 此时提交走 CommitEndpointProbe，用 (EndpointID, EndpointGen) CAS。
 	// EndpointID==0 为历史 Host 级作业，提交走 CommitHostProbe（等价性保持）。
-	EndpointID   int64
-	EndpointGen  int64
+	EndpointID  int64
+	EndpointGen int64
 	// Gen 是入队时 registry_host_gen 的代次。只在凭据读取失败、拿不到
 	// 快照时充当执行起点代次；正常路径用快照里的 Generation。
 	Gen int64
@@ -355,12 +355,17 @@ func (r *HostProbeRunner) jobs(ctx context.Context, now time.Time) ([]HostProbeJ
 			return nil, err
 		}
 		for _, e := range eps {
-			if r.o.AllowedHosts != nil && !registryhost.Match(r.o.AllowedHosts, e.Host) {
-				continue
-			}
+			// Endpoint 级健康探测不受 multi_origin_hosts 调度白名单约束：
+			// 该白名单决定「哪些 foreign Host 参与共识候选」，而 e.Host 是
+			// Endpoint 的实际拨号域名（canonical_host，常为镜像域名），
+			// 用调度白名单过滤会把绝大多数 Endpoint 探测直接丢弃，使
+			// T61/T64 在生产成为死代码。SSRF/私网访问仍由 probe guard 管控。
 			repo, _ := r.resolveProbeRepo(e.Host)
 			if repo == "" {
-				continue
+				// Endpoint 级探测目标是连通性/TLS/challenge 诊断，不依赖该 Host
+				// 的具体代表性仓库映射。未配置映射时退回通用探测仓库：即便得到
+				// NAME_UNKNOWN，也会产出有效 TLS/挑战诊断写回 checks（T64 需要）。
+				repo = defaultEndpointProbeRepo
 			}
 			out = append(out, HostProbeJob{
 				SourceID: e.SourceID, Host: e.Host,
@@ -387,6 +392,10 @@ func (r *HostProbeRunner) filterAllowed(in []HostProbeJob) []HostProbeJob {
 	}
 	return out
 }
+
+// defaultEndpointProbeRepo 是 Endpoint 级探测在 Host 未配置代表性仓库时的
+// 通用回退仓库；只用于取得 v2 challenge/TLS 诊断，不代表该仓库一定存在。
+const defaultEndpointProbeRepo = "library/alpine:latest"
 
 func jobKey(j HostProbeJob) string {
 	if j.EndpointID > 0 {
@@ -563,14 +572,17 @@ func (r *HostProbeRunner) runOne(parent context.Context, j HostProbeJob) {
 			epHTTP = out.HostPrefix.HTTPCode
 		}
 		// T64：TLS 校验失败必须被记录，选择/候选侧据此排除该 Endpoint。
-		// 只有「本次确实走 TLS 且失败」才算 TLS 不通过；HTTP 源与认证错误不算。
-		tlsOK := true
-		if capv != store.RegistryCapYes && out.Transport == "tls" {
-			tlsOK = false
-		}
+		// 只认明确的 transport=tls 传输错误；capUnknown/capNo/auth_error/
+		// content_mismatch 都不是 TLS 失败，不能误写 tls_ok=0。
+		tlsOK := out.Transport != "tls"
+		// 健康判据（T61）：Endpoint 级只判「网络传输可用性」，不判
+		// Registry 仓库/能力。cap!=Yes 可能只是 NAME_UNKNOWN、401 challenge
+		// 或 ghcr/git 代理协议差异，属于正常可达；只有明确的传输类错误
+		// （dns/connect/timeout/tls）才计失败，避免 3 次后误排除正常源。
+		transportFail := out.Reason == probe.ReasonTransportError
 		epRes, epErr := r.o.Store.CommitEndpointProbe(store.EndpointProbeCommit{
 			NodeID: j.SourceID, EndpointID: j.EndpointID, Gen: j.EndpointGen,
-			OK: capv == store.RegistryCapYes, At: r.o.Now().Unix(),
+			OK: !transportFail, At: r.o.Now().Unix(),
 			TLSOK: tlsOK, HTTPCode: epHTTP, ErrorText: note,
 		})
 		if epErr != nil || epRes != store.EndpointProbeCommitted {

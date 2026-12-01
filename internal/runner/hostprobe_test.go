@@ -4,8 +4,8 @@ import (
 	"context"
 	"encoding/json"
 	"path/filepath"
-	"sync"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -535,7 +535,6 @@ func TestCredSnapshotGenerationMatchesDBAfterRestart(t *testing.T) {
 	}
 }
 
-
 // Stage C2：同一 Host 的多个 Endpoint 必须各自入队，BaseURL 保留显式端口，
 // 且进程内互斥键按 (node, endpoint) 区分，不能互相覆盖。
 func TestEndpointProbeJobsPerEndpointWithPortAndDistinctKeys(t *testing.T) {
@@ -582,5 +581,80 @@ func TestEndpointProbeJobsPerEndpointWithPortAndDistinctKeys(t *testing.T) {
 	}
 	if b := got[e2].BaseURL; !strings.Contains(b, ":9443") {
 		t.Fatalf("e2 base url lost port: %q", b)
+	}
+}
+
+// T61/T64 生产接线口径：Endpoint 级健康只判网络传输错误。
+// 401 challenge（auth_error）与 NAME_UNKNOWN（capUnknown）都算可达，
+// 不能累计失败把正常源排除；只有 transport=tls 才写 tls_ok=0。
+func TestEndpointProbeOnlyTransportErrorsCountAsFailure(t *testing.T) {
+	cases := []struct {
+		name      string
+		out       probe.RegistryHostOutcome
+		wantOK    bool
+		wantTLSOK bool
+	}{
+		{
+			name: "auth_challenge_is_reachable",
+			out: probe.RegistryHostOutcome{
+				Host: "mirror.example", Cap: probe.CapUnknown,
+				Reason: probe.ReasonAuthError, Transport: "",
+			},
+			wantOK: true, wantTLSOK: true,
+		},
+		{
+			name: "content_mismatch_is_reachable",
+			out: probe.RegistryHostOutcome{
+				Host: "mirror.example", Cap: probe.CapMismatch,
+				Reason: probe.ReasonContentMismatch, Transport: "",
+			},
+			wantOK: true, wantTLSOK: true,
+		},
+		{
+			name: "tls_failure_excludes_endpoint",
+			out: probe.RegistryHostOutcome{
+				Host: "mirror.example", Cap: probe.CapUnknown,
+				Reason: probe.ReasonTransportError, Transport: probe.TransportTLS,
+			},
+			wantOK: false, wantTLSOK: false,
+		},
+		{
+			name: "connect_failure_counts",
+			out: probe.RegistryHostOutcome{
+				Host: "mirror.example", Cap: probe.CapUnknown,
+				Reason: probe.ReasonTransportError, Transport: probe.TransportConnect,
+			},
+			wantOK: false, wantTLSOK: true,
+		},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			f := newHostProbeFixture(t, "quay.io")
+			epID, err := f.st.AddEndpoint(f.srcID, "https://mirror.example:443", "")
+			if err != nil {
+				t.Fatal(err)
+			}
+			jobs := []HostProbeJob{{
+				SourceID: f.srcID, Host: "mirror.example",
+				EndpointID: epID, EndpointGen: 1,
+				BaseURL: "https://mirror.example:443", Repo: "library/alpine:latest",
+			}}
+			r, _ := f.runner(t, jobs, func(context.Context, probe.RegistryHostProbe) probe.RegistryHostOutcome {
+				return tc.out
+			})
+			r.Once(context.Background())
+			// Check 结构体不暴露 endpoint_id，直接查写回行。
+			var ok, tlsOK int
+			err = f.st.DB().QueryRow(
+				`SELECT ok,tls_ok FROM checks WHERE source_id=? AND endpoint_id=? ORDER BY id DESC LIMIT 1`,
+				f.srcID, epID).Scan(&ok, &tlsOK)
+			if err != nil {
+				t.Fatalf("Endpoint 探测必须写回带 endpoint_id 的 checks: %v", err)
+			}
+			gotOK, gotTLS := ok != 0, tlsOK != 0
+			if gotOK != tc.wantOK || gotTLS != tc.wantTLSOK {
+				t.Fatalf("ok/tls_ok = %v/%v, want %v/%v", gotOK, gotTLS, tc.wantOK, tc.wantTLSOK)
+			}
+		})
 	}
 }
