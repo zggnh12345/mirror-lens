@@ -238,3 +238,76 @@ func bint(b bool) int {
 	return 0
 }
 
+
+
+// RetireNode 标记 Node 退役（M1：非物理删；行保留用于审计与回退）。
+// 退役后该 Node 不参与候选/调度/统计；在途票据因 node generation 失效被拒。
+// 禁止调用 DeleteSource（D1 硬禁）。
+func (s *Store) RetireNode(nodeID int64, mergedInto int64) error {
+	tx, err := s.db.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	var exists int
+	if err := tx.QueryRow(`SELECT count(*) FROM sources WHERE id=?`, nodeID).Scan(&exists); err != nil {
+		return err
+	}
+	if exists == 0 {
+		return fmt.Errorf("node %d 不存在", nodeID)
+	}
+	if mergedInto == nodeID {
+		return fmt.Errorf("node 不能合并到自己")
+	}
+	if mergedInto != 0 {
+		var target int
+		if err := tx.QueryRow(`SELECT count(*) FROM sources WHERE id=? AND retired=0`, mergedInto).Scan(&target); err != nil {
+			return err
+		}
+		if target == 0 {
+			return fmt.Errorf("合并目标 node %d 不存在或已退役", mergedInto)
+		}
+	}
+	res, err := tx.Exec(`UPDATE sources SET retired=1, merged_into=?, generation=generation+1 WHERE id=?`,
+		mergedInto, nodeID)
+	if err != nil {
+		return err
+	}
+	if n, _ := res.RowsAffected(); n != 1 {
+		return fmt.Errorf("退役 node %d 失败", nodeID)
+	}
+	// 同时 bump 该 Node 下所有 Endpoint 的 gen，确保端点级在途票据一并失效。
+	if _, err := tx.Exec(`UPDATE source_endpoints SET gen=gen+1, enabled=0 WHERE node_id=?`, nodeID); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
+// NodeGeneration 返回 Node 当前代次（用于票据校验）。
+func (s *Store) NodeGeneration(nodeID int64) (int64, error) {
+	var gen int64
+	err := s.db.QueryRow(`SELECT generation FROM sources WHERE id=?`, nodeID).Scan(&gen)
+	if errors.Is(err, sql.ErrNoRows) {
+		return 0, fmt.Errorf("node %d 不存在", nodeID)
+	}
+	return gen, err
+}
+
+// ActiveNodes 返回未退役 Node 列表（候选集合的基础）。
+func (s *Store) ActiveNodes() ([]Source, error) {
+	all, err := s.ListSources()
+	if err != nil {
+		return nil, err
+	}
+	var out []Source
+	for _, x := range all {
+		var retired int
+		if err := s.db.QueryRow(`SELECT retired FROM sources WHERE id=?`, x.ID).Scan(&retired); err != nil {
+			return nil, err
+		}
+		if retired == 0 {
+			out = append(out, x)
+		}
+	}
+	return out, nil
+}

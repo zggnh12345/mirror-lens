@@ -108,3 +108,37 @@ func TestEndpointQuota(t *testing.T) {
 		t.Fatal("超过配额应拒绝")
 	}
 }
+
+
+func TestNodeGenerationAndRetire(t *testing.T) {
+	s := openEndpointStore(t)
+	node := seedNode(t, s, "https://n.example/")
+	target := seedNode(t, s, "https://target.example/")
+	epID, err := s.AddEndpoint(node, "https://ep.example/", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	gen0, _ := s.NodeGeneration(node)
+	ep0, _ := s.GetEndpoint(epID)
+	if err := s.RetireNode(node, target); err != nil {
+		t.Fatal(err)
+	}
+	gen1, _ := s.NodeGeneration(node)
+	ep1, _ := s.GetEndpoint(epID)
+	if gen1 != gen0+1 {
+		t.Fatalf("node gen 未递增: %d -> %d", gen0, gen1)
+	}
+	if ep1.Gen != ep0.Gen+1 || ep1.Enabled {
+		t.Fatalf("endpoint gen 未递增/未禁用: %+v -> %+v", ep0, ep1)
+	}
+	act, _ := s.ActiveNodes()
+	for _, n := range act {
+		if n.ID == node {
+			t.Fatal("退役 node 不应出现在 ActiveNodes")
+		}
+	}
+	// 不能退役到自己
+	if err := s.RetireNode(target, target); err == nil {
+		t.Fatal("合并到自身应拒绝")
+	}
+}
