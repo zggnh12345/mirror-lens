@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/zggnh12345/mirror-lens/internal/adapter"
+	"github.com/zggnh12345/mirror-lens/internal/endpoint"
 	"github.com/zggnh12345/mirror-lens/internal/store"
 	"github.com/zggnh12345/mirror-lens/internal/v2auth"
 )
@@ -532,5 +533,78 @@ func TestT65_DifferentEndpointRealmsNotShared(t *testing.T) {
 	}
 	if got := atomic.LoadInt32(&hits); got != 2 {
 		t.Fatalf("same realm must hit cache: hits=%d want 2", got)
+	}
+}
+
+type endpointGrantPolicy struct {
+	snap  v2auth.PolicySnapshot
+	grant bool
+}
+
+func (p *endpointGrantPolicy) Resolve(context.Context, int64, string) (v2auth.PolicySnapshot, error) {
+	return p.snap, nil
+}
+
+func (p *endpointGrantPolicy) ResolveTarget(_ context.Context, _ int64, _ string, target *url.URL) (v2auth.PolicySnapshot, error) {
+	s := p.snap
+	if p.grant && target != nil {
+		ep, err := endpoint.FromURL(target)
+		if err != nil {
+			return v2auth.PolicySnapshot{}, err
+		}
+		s.AllowPlainHTTP = true
+		s.SourceOrigin = ep
+	}
+	return s, nil
+}
+
+func TestTokenKeyIncludesEndpoint(t *testing.T) {
+	p := v2auth.PolicySnapshot{
+		SourceID: 7, EndpointID: 11, EndpointGen: 1, LogicalHost: "registry.example",
+		CredGen: 3, PolicyGen: 4,
+	}
+	realm, service, scope := "https://auth.example/token", "registry", "repository:g/p:pull"
+	a := tokenCacheKey(p, realm, service, scope)
+	p.EndpointID = 12
+	b := tokenCacheKey(p, realm, service, scope)
+	p.EndpointID, p.EndpointGen = 11, 2
+	c := tokenCacheKey(p, realm, service, scope)
+	if a == b {
+		t.Fatal("不同 Endpoint 必须得到不同 tokenKey")
+	}
+	if a == c {
+		t.Fatal("EndpointGen 变化必须换 tokenKey")
+	}
+	if b == c {
+		t.Fatal("Endpoint 与 EndpointGen 必须共同参与 tokenKey")
+	}
+}
+
+func TestHTTPDeniedWithoutEndpointGrant(t *testing.T) {
+	target, err := url.Parse("http://plain.example:8080/v2/")
+	if err != nil {
+		t.Fatal(err)
+	}
+	base := v2auth.PolicySnapshot{
+		SourceID: 7, EndpointID: 11, EndpointGen: 1, LogicalHost: "docker.io",
+		Realms: []string{"https://auth.example/token"},
+	}
+	plan := &adapter.Plan{Registry: true, LogicalHost: "docker.io"}
+
+	denied := &endpointGrantPolicy{snap: base}
+	gw := &Gateway{policies: denied}
+	if _, err := gw.withRegistryPolicy(context.Background(), plan, 7, "docker.io", target); !errors.Is(err, v2auth.ErrPolicyMissing) {
+		t.Fatalf("allow_plain_http=0 的 HTTP 回源必须拒绝，实际 err=%v", err)
+	}
+
+	allowed := &endpointGrantPolicy{snap: base, grant: true}
+	gw = &Gateway{policies: allowed}
+	ctx, err := gw.withRegistryPolicy(context.Background(), plan, 7, "docker.io", target)
+	if err != nil {
+		t.Fatalf("allow_plain_http=1 应放行: %v", err)
+	}
+	p, ok := v2auth.PolicyFromContext(ctx)
+	if !ok || !p.AllowPlainHTTP || p.EndpointID != 11 || p.EndpointGen != 1 {
+		t.Fatalf("放行快照缺 Endpoint 身份/明文授权: %+v ok=%v", p, ok)
 	}
 }

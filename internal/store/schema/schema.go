@@ -22,7 +22,7 @@ const Version = "3.5.27"
 //
 // 注意：canonical.sql 文件自身的 SHA-256 是另一个值，不能用于数据库结构校验。
 // 运行时、离线迁移工具和测试都必须引用这一个常量，避免各自维护终态指纹。
-const CanonicalSchemaHash = "75bfb6bec6886797ff3172fa41b30430cbe87e13d5fe0ed55ccd2719f88f394d"
+const CanonicalSchemaHash = "4c07d00b9f2c6f94986276f0f09a2a53e76ad2e5c1f4846d98e21dfddcff97ba"
 
 //go:embed canonical.sql
 var ddl string

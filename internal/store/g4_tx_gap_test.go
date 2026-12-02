@@ -31,7 +31,7 @@ func TestG4AddSourceHostRollsBackAllWrites(t *testing.T) {
 	if n != 0 {
 		t.Fatalf("事务失败后 source_host_caps 不应残留，得到 %d 行", n)
 	}
-	if err := st.db.QueryRow(`SELECT COUNT(*) FROM source_realm_policy WHERE source_id=? AND host='quay.io'`, id).Scan(&n); err != nil {
+	if err := st.db.QueryRow(`SELECT COUNT(*) FROM source_realm_policy WHERE endpoint_id IN (SELECT id FROM source_endpoints WHERE node_id=?) AND host='quay.io'`, id).Scan(&n); err != nil {
 		t.Fatal(err)
 	}
 	if n != 0 {

@@ -61,7 +61,7 @@ func TestSetRealmPolicyConcurrentGenerations(t *testing.T) {
 	}
 
 	var rows int
-	if err := st.db.QueryRow(`SELECT COUNT(*) FROM source_realm_policy WHERE source_id=? AND host=?`, id, "quay.io").Scan(&rows); err != nil {
+	if err := st.db.QueryRow(`SELECT COUNT(*) FROM source_realm_policy WHERE endpoint_id IN (SELECT id FROM source_endpoints WHERE node_id=?) AND host=?`, id, "quay.io").Scan(&rows); err != nil {
 		t.Fatal(err)
 	}
 	if rows != 1 {

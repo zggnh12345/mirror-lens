@@ -774,18 +774,37 @@ func (g *Gateway) withRegistryPolicy(ctx context.Context, plan *adapter.Plan, so
 		return nil, fmt.Errorf("%w: %v", v2auth.ErrPolicyMissing, err)
 	}
 	p.LogicalHost = host
+	// 请求路径必须按实际回源 Endpoint 重解析：EndpointID/EndpointGen 与
+	// allow_plain_http 都是持久化授权，不能从 target scheme 临时派生。
+	if target != nil {
+		if tr, ok := g.policyResolver().(v2auth.TargetPolicyResolver); ok {
+			tp, terr := tr.ResolveTarget(ctx, sourceID, host, target)
+			if terr != nil {
+				metrics.AuthPolicyMissing()
+				return nil, fmt.Errorf("%w: %v", v2auth.ErrPolicyMissing, terr)
+			}
+			p = tp
+			p.LogicalHost = host
+		} else if sourceID > 0 {
+			if se, serr := endpoint.FromURL(target); serr == nil && se.Scheme() == endpoint.HTTP {
+				metrics.AuthPolicyMissing()
+				return nil, fmt.Errorf("%w: 解析器不支持 Endpoint 授权，拒绝明文回源", v2auth.ErrPolicyMissing)
+			}
+		}
+	}
 	if p.Scheme == "" {
 		// 逻辑 RegistryEndpoint 默认 HTTPS；不能回填 SourceEndpoint 的 http。
 		p.Scheme = "https"
 	}
-	// RegistryEndpoint 的逻辑 Scheme 保持策略值（默认 https），
-	// 不随 SourceEndpoint 的 http 改变；HTTP 例外由 AllowPlainHTTP 单独承载。
-	// AllowPlainHTTP 只能由本次实际回源目标的 Scheme 派生；不能读逻辑
-	// plan.Upstream，否则镜像源是 HTTP 时这里永远看不到。
-	if target != nil {
-		if se, serr := endpoint.FromURL(target); serr == nil {
-			p.SourceOrigin = se
-			p.AllowPlainHTTP = se.Scheme() == endpoint.HTTP
+	// HTTP 明文只能由持久化授权承载：候选 Endpoint 必须 allow_plain_http=1
+	// 且完整 Origin 与本次实际回源 target 一致才放行，默认拒绝。官方直连
+	// 没有 Endpoint，不在此列。
+	if target != nil && sourceID > 0 {
+		if se, serr := endpoint.FromURL(target); serr == nil && se.Scheme() == endpoint.HTTP {
+			if !p.AllowPlainHTTP || p.SourceOrigin.IsZero() || !se.Equal(p.SourceOrigin) {
+				metrics.AuthPolicyMissing()
+				return nil, fmt.Errorf("%w: target=%s 未获得 Endpoint 明文授权", v2auth.ErrPolicyMissing, se.Origin())
+			}
 		}
 	}
 	// 身份只能在这里构造：sourceID=0 是官方直连，>0 是候选源。

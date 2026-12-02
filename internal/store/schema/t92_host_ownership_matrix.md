@@ -43,7 +43,7 @@ T92 逐字是「**每张 Host 相关表都有归属结论**」，台账明确写
 
 | # | 表 | 回源锚点（canonical.sql） | 表键 / Host 键 | 物理事实（CODE_PROVEN） | 冻结裁定来源 | 归属结论 | 数据性质 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | `source_realm_policy` | `:88-96` | PK `(source_id, host)`；FK CASCADE `:89` | 一列 `host TEXT NOT NULL`；`policy_gen` | §3「主键改为 `(endpoint_id, host)`」；§23「Realm = Endpoint×Host（AD-03）」 | **Endpoint×Host**（物理键仍 `(source_id,host)`，见 §4 差异 D1） | 配置 |
+| 1 | `source_realm_policy` | `:88-96` | PK `(endpoint_id, host)`；FK `endpoint_id REFERENCES source_endpoints(id) ON DELETE CASCADE`；`host` 索引 | 一列 `host TEXT NOT NULL`；`policy_gen` | §3「主键改为 `(endpoint_id, host)`」；§23「Realm = Endpoint×Host（AD-03）」 | **Endpoint×Host**（物理键 `(endpoint_id,host)`，D1 已消除） | 配置 |
 | 2 | `source_host_caps` | `:101-112` | PK `(source_id, host)`；FK CASCADE `:102`；索引 `idx_source_host_caps_host(host,…)` `:114-115` | 四态 CHECK、registry_path_mode | §3「默认 `(node_id, host)`；仅证实同 Node 两 Endpoint 实际软件版本不同才拆 `(endpoint_id, host)`」；§23「能力：默认 Node×Host，仅版本差异时 Endpoint×Host」 | **Node×Host**（条件性 Endpoint×Host，默认不拆） | 配置 |
 | 3 | `trusted_source_mappings` | `:120-129` | PK `(registry_host, source_id)`；FK CASCADE `:122` | `registry_host TEXT NOT NULL` | §3「保持 `(registry_host, node_id)`；Endpoint 不自动继承」；§23「身份/信任 = Node×Host」；§25 `trusted` = Node×Host | **Node×Host**（Endpoint 不继承） | 配置 |
 | 4 | `trusted_mapping_generation` | `:135-138` | PK `registry_host` | 每 Host 独立 `generation` | §3「任何映射变更同事务递增」；§23「凭据 = Host 级」；§67「四类独立：Host 凭据 gen」 | **Host**（Host 级映射代次） | 代次 |
@@ -75,7 +75,7 @@ T92 只校验「归属结论完整性」，但为严格起见，把「结论」�
 
 | 编号 | 差异 | 冻结设计 | 实现分支 `canonical.sql` 实际 | 判定 |
 | --- | --- | --- | --- | --- |
-| D1 | `source_realm_policy` 主键 | §3「主键改为 `(endpoint_id, host)`」 | 仍 `PRIMARY KEY(source_id, host)`（`:95`），无 `endpoint_id` 列 | **真缺陷（设计未落地）**：仅报告，不修 |
+| D1 | `source_realm_policy` 主键 | §3「主键改为 `(endpoint_id, host)`」 | 已改为 `PRIMARY KEY(endpoint_id, host)`，`endpoint_id` FK CASCADE 到 `source_endpoints(id)` | **已消除**：策略物理归属为 Endpoint×Host |
 | D2 | `registry_host_recovery` 粒度 | §3/§23「Recovery=Endpoint×Host」 | PK `(source_id, family, scope)`（`:329`），无 `endpoint_id` | **真缺陷（设计未落地）**：仅报告，不修 |
 | D3 | 健康表 `endpoint_id` | §5「`source_health`/`source_health_scope` 加 `endpoint_id`」 | `source_health`/`source_health_scope` 有 `endpoint_id` 列（`:285`/`:306`）但 PK 未含；`breaker_state` 有 `endpoint_id`（`:410`）PK 未含；`source_health_archive` 无该列 | 部分落地；PK 粒度未改 → 仅报告 |
 | D4 | 合并向导 / 前端 | §8.5.4 合并向导 | 前端无合并入口（T89 静态证据） | 另案（T89/T106），不属 T92 |

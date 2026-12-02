@@ -74,6 +74,7 @@ CREATE TABLE source_endpoints (
   enabled INTEGER NOT NULL DEFAULT 1 CHECK(enabled IN (0,1)),
   preferred INTEGER NOT NULL DEFAULT 0 CHECK(preferred IN (0,1)),
   tls_server_name TEXT NOT NULL DEFAULT '',
+  allow_plain_http INTEGER NOT NULL DEFAULT 0 CHECK(allow_plain_http IN (0,1)),
   gen INTEGER NOT NULL DEFAULT 1 CHECK(gen > 0),
   created_at INTEGER NOT NULL,
   updated_at INTEGER NOT NULL,
@@ -83,17 +84,20 @@ CREATE TABLE source_endpoints (
 CREATE INDEX idx_source_endpoints_node
 ON source_endpoints(node_id, enabled, preferred);
 
--- 3.5.11b：一个 Source 在一个逻辑 Registry Host 下的 Realm 策略。
--- 运行时只认这张表和 OfficialPolicy；没有旧 Host 白名单 fallback。
+-- 3.5.27：Realm 策略按 Endpoint 归属。同一 Node 的不同 Endpoint
+-- 可以有各自的白名单，认证时不得跨 Endpoint 串用。
 CREATE TABLE source_realm_policy (
-  source_id INTEGER NOT NULL REFERENCES sources(id) ON DELETE CASCADE,
+  endpoint_id INTEGER NOT NULL REFERENCES source_endpoints(id) ON DELETE CASCADE,
   host TEXT NOT NULL,
   primary_realm TEXT NOT NULL,
   extra_realms TEXT NOT NULL DEFAULT '[]',
   policy_gen INTEGER NOT NULL DEFAULT 1 CHECK(policy_gen > 0),
   updated_at INTEGER NOT NULL,
-  PRIMARY KEY(source_id, host)
+  PRIMARY KEY(endpoint_id, host)
 );
+
+CREATE INDEX idx_source_realm_policy_host
+ON source_realm_policy(host);
 
 -- 3.5.14c：一个 Source 对一个逻辑 Registry Host 的唯一能力权威。
 -- 不存 registry_cap / last_supported_at / probe_*；Foreign Host 的探测

@@ -10,6 +10,81 @@ import (
 	"github.com/zggnh12345/mirror-lens/internal/v2auth"
 )
 
+func TestSourceRealmPolicyKeyedByEndpoint(t *testing.T) {
+	st := openTest(t)
+	id, err := st.AddSource(Source{
+		BaseURL: "https://m1.example/", Name: "ep-realm", RepoHost: "docker.io",
+		DockerCap: 1, Status: "usable", Enabled: true,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	eps, err := st.NodeEndpoints(id)
+	if err != nil || len(eps) != 1 {
+		t.Fatalf("初始 Endpoint: %v len=%d", err, len(eps))
+	}
+	e1 := eps[0]
+	e2id, err := st.AddEndpoint(id, "https://m2.example/", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	e2, err := st.GetEndpoint(e2id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// 同一 Node 的两个 Endpoint 写不同 Realm 白名单。
+	for _, x := range []struct {
+		id    int64
+		realm string
+	}{{e1.ID, "https://r1.example"}, {e2.ID, "https://r2.example"}} {
+		if _, err := st.db.Exec(`UPDATE source_realm_policy SET primary_realm=?, extra_realms='[]'
+			WHERE endpoint_id=? AND host='docker.io'`, x.realm, x.id); err != nil {
+			t.Fatal(err)
+		}
+	}
+	pol := NewStorePolicy(st)
+	target := func(origin string) *url.URL {
+		u, err := url.Parse(origin)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return u
+	}
+	p1, err := pol.ResolveTarget(context.Background(), id, "docker.io", target(e1.Origin))
+	if err != nil {
+		t.Fatal(err)
+	}
+	p2, err := pol.ResolveTarget(context.Background(), id, "docker.io", target(e2.Origin))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if p1.EndpointID != e1.ID || p2.EndpointID != e2.ID {
+		t.Fatalf("Endpoint 身份串用: p1=%d p2=%d，期望 %d/%d", p1.EndpointID, p2.EndpointID, e1.ID, e2.ID)
+	}
+	if len(p1.Realms) != 1 || p1.Realms[0] != "https://r1.example" {
+		t.Fatalf("e1 Realm 串用: %+v", p1.Realms)
+	}
+	if len(p2.Realms) != 1 || p2.Realms[0] != "https://r2.example" {
+		t.Fatalf("e2 Realm 串用: %+v", p2.Realms)
+	}
+}
+
+func TestResolveTargetUnknownEndpointFailsClosed(t *testing.T) {
+	st := openTest(t)
+	id, err := st.AddSource(Source{
+		BaseURL: "https://m1.example/", Name: "unknown-ep", RepoHost: "docker.io",
+		DockerCap: 1, Status: "usable", Enabled: true,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	u, _ := url.Parse("https://unknown.example:443/v2/")
+	_, err = NewStorePolicy(st).ResolveTarget(context.Background(), id, "docker.io", u)
+	if !errors.Is(err, v2auth.ErrPolicyMissing) {
+		t.Fatalf("未知 Endpoint 必须 fail closed，实际 err=%v", err)
+	}
+}
+
 func TestAddSourceSeedsPolicyAndEvent(t *testing.T) {
 	st := openTest(t)
 	id, err := st.AddSource(Source{
@@ -114,7 +189,7 @@ func TestSetRepoHostReplacesPolicyAtomically(t *testing.T) {
 		t.Fatalf("新 Host 策略不完整: %+v", p)
 	}
 	var oldCount int
-	if err := st.db.QueryRow(`SELECT count(*) FROM source_realm_policy WHERE source_id=? AND host='quay.io'`, id).Scan(&oldCount); err != nil {
+	if err := st.db.QueryRow(`SELECT count(*) FROM source_realm_policy WHERE endpoint_id IN (SELECT id FROM source_endpoints WHERE node_id=?) AND host='quay.io'`, id).Scan(&oldCount); err != nil {
 		t.Fatal(err)
 	}
 	if oldCount != 0 {

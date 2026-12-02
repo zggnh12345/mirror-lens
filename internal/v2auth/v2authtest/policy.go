@@ -7,6 +7,7 @@ package v2authtest
 import (
 	"context"
 	"fmt"
+	"net/url"
 
 	"github.com/zggnh12345/mirror-lens/internal/endpoint"
 	"github.com/zggnh12345/mirror-lens/internal/v2auth"
@@ -47,6 +48,30 @@ func (p *Policy) Resolve(_ context.Context, sourceID int64, host string) (v2auth
 		snap.AllowPlainHTTP = true
 		snap.SourceOrigin = ep
 		break
+	}
+	return snap, nil
+}
+
+// ResolveTarget 复刻生产按 Endpoint 解析的形状。测试辅助不读数据库，
+// 因此把 target 当作已持久化授权的 Endpoint：HTTP target 显式授权，
+// 同时给非零 EndpointID/EndpointGen 供 token 身份测试观察。
+func (p *Policy) ResolveTarget(ctx context.Context, sourceID int64, host string, target *url.URL) (v2auth.PolicySnapshot, error) {
+	snap, err := p.Resolve(ctx, sourceID, host)
+	if err != nil {
+		return snap, err
+	}
+	if target == nil {
+		return snap, nil
+	}
+	ep, err := endpoint.FromURL(target)
+	if err != nil {
+		return v2auth.PolicySnapshot{}, fmt.Errorf("%w: %v", v2auth.ErrPolicyMissing, err)
+	}
+	snap.SourceOrigin = ep
+	snap.AllowPlainHTTP = ep.Scheme() == endpoint.HTTP
+	if snap.EndpointID == 0 {
+		snap.EndpointID = 1
+		snap.EndpointGen = 1
 	}
 	return snap, nil
 }

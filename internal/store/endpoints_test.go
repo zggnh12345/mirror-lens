@@ -66,8 +66,11 @@ func TestEndpointCRUD(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if err := s.SetEndpointPreferred(id, true); err != nil {
+		t.Fatal(err)
+	}
 	e, err := s.GetEndpoint(id)
-	if err != nil || e.NodeID != node || e.Gen != 1 || !e.Preferred {
+	if err != nil || e.NodeID != node || e.Gen != 2 || !e.Preferred {
 		t.Fatalf("GetEndpoint: %+v %v", e, err)
 	}
 	if _, err := s.AddEndpoint(node, "HTTPS://A.EXAMPLE./", ""); err == nil {
@@ -78,7 +81,7 @@ func TestEndpointCRUD(t *testing.T) {
 		t.Fatalf("http 与 https 应不同: %v", err)
 	}
 	eps, err := s.NodeEndpoints(node)
-	if err != nil || len(eps) != 2 {
+	if err != nil || len(eps) != 3 {
 		t.Fatalf("NodeEndpoints: %d %v", len(eps), err)
 	}
 	if err := s.BumpEndpointGen(id2, 1); err != nil {
@@ -91,7 +94,7 @@ func TestEndpointCRUD(t *testing.T) {
 		t.Fatal(err)
 	}
 	eps, _ = s.ListEndpoints(node)
-	if len(eps) != 2 || eps[0].Enabled {
+	if len(eps) != 3 || eps[1].Enabled {
 		t.Fatalf("退役后应仍保留行但禁用: %+v", eps)
 	}
 }
@@ -99,8 +102,8 @@ func TestEndpointCRUD(t *testing.T) {
 func TestEndpointQuota(t *testing.T) {
 	s := openEndpointStore(t)
 	node := seedNode(t, s, "https://seed.example/")
-	// 运行时 AddSource 不生成 Endpoint（仅迁移工具生成），空 Node 可加满 16 个。
-	for i := 0; i < MaxEndpointsPerNode; i++ {
+	// AddSource 已建立 1 个初始 Endpoint，剩余配额再加满。
+	for i := 0; i < MaxEndpointsPerNode-1; i++ {
 		if _, err := s.AddEndpoint(node, "https://e"+string(rune('a'+i))+".example/", ""); err != nil {
 			t.Fatalf("add %d: %v", i, err)
 		}
@@ -161,25 +164,29 @@ func TestCandidateBaseURLUsesEndpointOnlyWhenMulti(t *testing.T) {
 	src, _ := st.GetSource(id)
 	base := src.BaseURL
 
-	// 0 个 Endpoint → 沿用 base_url。
+	// 1 个 Endpoint（初始）→ 沿用 base_url。
 	cands, err := st.SourceCandidates("docker")
 	if err != nil || len(cands) != 1 {
-		t.Fatalf("0-ep candidates: %v len=%d", err, len(cands))
+		t.Fatalf("1-ep candidates: %v len=%d", err, len(cands))
 	}
 	if cands[0].BaseURL != base {
-		t.Fatalf("0-ep must keep base_url: got %q want %q", cands[0].BaseURL, base)
-	}
-
-	// 1 个 Endpoint → 仍用 base_url（等价性）。
-	if _, err := st.AddEndpoint(id, "https://e1.example", ""); err != nil {
-		t.Fatalf("add e1: %v", err)
-	}
-	cands, _ = st.SourceCandidates("docker")
-	if len(cands) != 1 || cands[0].BaseURL != base {
 		t.Fatalf("1-ep must keep base_url: got %q want %q", cands[0].BaseURL, base)
 	}
 
-	// 2 个 Endpoint → 用首选 origin（e1 为默认首选）。
+	// 2 个 Endpoint → 用首选 origin（e1 显式设为首选）。
+	e1, err := st.AddEndpoint(id, "https://e1.example", "")
+	if err != nil {
+		t.Fatalf("add e1: %v", err)
+	}
+	if err := st.SetEndpointPreferred(e1, true); err != nil {
+		t.Fatalf("prefer e1: %v", err)
+	}
+	cands, _ = st.SourceCandidates("docker")
+	if len(cands) != 1 || cands[0].BaseURL != "https://e1.example:443" {
+		t.Fatalf("multi-ep must use preferred origin: got %q", cands[0].BaseURL)
+	}
+
+	// 再加一个 Endpoint → 仍跟随首选。
 	e2, err := st.AddEndpoint(id, "https://e2.example", "")
 	if err != nil {
 		t.Fatalf("add e2: %v", err)
@@ -213,13 +220,21 @@ func TestT64_TLSFailedEndpointExcluded(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if eps, _ := st.ListEndpoints(id); len(eps) > 0 {
+		if err := st.RetireEndpoint(eps[0].ID); err != nil {
+			t.Fatal(err)
+		}
+	}
 	e1, err := st.AddEndpoint(id, "https://e1.example", "")
 	if err != nil {
+		t.Fatalf("add e1: %v", err)
+	}
+	if err := st.SetEndpointPreferred(e1, true); err != nil {
 		t.Fatal(err)
 	}
 	e2, err := st.AddEndpoint(id, "https://e2.example", "")
 	if err != nil {
-		t.Fatal(err)
+		t.Fatalf("add e2: %v", err)
 	}
 	fail := func(ep int64) {
 		t.Helper()
@@ -284,7 +299,15 @@ func TestT61_EndpointHealthFailover(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if eps, _ := st.ListEndpoints(id); len(eps) > 0 {
+		if err := st.RetireEndpoint(eps[0].ID); err != nil {
+			t.Fatal(err)
+		}
+	}
 	e1, _ := st.AddEndpoint(id, "https://e1.example", "")
+	if err := st.SetEndpointPreferred(e1, true); err != nil {
+		t.Fatal(err)
+	}
 	e2, _ := st.AddEndpoint(id, "https://e2.example", "")
 
 	cur, _ := st.GetEndpoint(e1)

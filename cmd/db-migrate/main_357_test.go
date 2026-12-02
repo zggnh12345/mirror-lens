@@ -117,7 +117,7 @@ func build357Fixture(t *testing.T, path string) {
 func hasPolicyRow(t *testing.T, db *sql.DB, sourceID int64, host string) bool {
 	t.Helper()
 	var n int
-	if err := db.QueryRow(`SELECT count(*) FROM source_realm_policy WHERE source_id=? AND host=?`, sourceID, host).Scan(&n); err != nil {
+	if err := db.QueryRow(`SELECT count(*) FROM source_realm_policy WHERE endpoint_id IN (SELECT id FROM source_endpoints WHERE node_id=?) AND host=?`, sourceID, host).Scan(&n); err != nil {
 		t.Fatal(err)
 	}
 	return n == 1
@@ -128,7 +128,7 @@ func assertPolicyRow(t *testing.T, db *sql.DB, sourceID int64, host string) {
 	var primary, extra string
 	var gen int64
 	if err := db.QueryRow(`SELECT primary_realm, extra_realms, policy_gen
-		FROM source_realm_policy WHERE source_id=? AND host=?`, sourceID, host).Scan(&primary, &extra, &gen); err != nil {
+		FROM source_realm_policy WHERE endpoint_id IN (SELECT id FROM source_endpoints WHERE node_id=?) AND host=?`, sourceID, host).Scan(&primary, &extra, &gen); err != nil {
 		t.Fatalf("source_id=%d host=%s 缺少策略: %v", sourceID, host, err)
 	}
 	if primary == "" || !strings.HasPrefix(primary, "https://") {
@@ -146,7 +146,7 @@ func assertPolicyPrimary(t *testing.T, db *sql.DB, sourceID int64, host, want st
 	t.Helper()
 	var primary string
 	if err := db.QueryRow(`SELECT primary_realm FROM source_realm_policy
-		WHERE source_id=? AND host=?`, sourceID, host).Scan(&primary); err != nil {
+		WHERE endpoint_id IN (SELECT id FROM source_endpoints WHERE node_id=?) AND host=?`, sourceID, host).Scan(&primary); err != nil {
 		t.Fatal(err)
 	}
 	if primary != want {
@@ -157,7 +157,7 @@ func assertPolicyPrimary(t *testing.T, db *sql.DB, sourceID int64, host, want st
 func assertPolicyRealmContains(t *testing.T, db *sql.DB, sourceID int64, want string) {
 	t.Helper()
 	var primary, extra string
-	if err := db.QueryRow(`SELECT primary_realm, extra_realms FROM source_realm_policy WHERE source_id=?`, sourceID).
+	if err := db.QueryRow(`SELECT primary_realm, extra_realms FROM source_realm_policy WHERE endpoint_id IN (SELECT id FROM source_endpoints WHERE node_id=?)`, sourceID).
 		Scan(&primary, &extra); err != nil {
 		t.Fatal(err)
 	}

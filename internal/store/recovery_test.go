@@ -12,12 +12,17 @@ var seedSeq int64
 func seedRegistrySource(t *testing.T, s *Store, host string) int64 {
 	t.Helper()
 	n := atomic.AddInt64(&seedSeq, 1)
+	base := "https://" + host + "/x" + strconv.FormatInt(n, 10)
 	res, err := s.db.Exec(`INSERT INTO sources(base_url,name,created_at) VALUES(?,?,?)`,
-		"https://"+host+"/x"+strconv.FormatInt(n, 10), "src-"+host+"-"+strconv.FormatInt(n, 10), 1)
+		base, "src-"+host+"-"+strconv.FormatInt(n, 10), 1)
 	if err != nil {
 		t.Fatalf("insert source: %v", err)
 	}
 	id, _ := res.LastInsertId()
+	if _, err := s.db.Exec(`INSERT INTO source_endpoints(node_id,scheme,address_kind,canonical_host,effective_port,origin,gen,enabled,preferred,allow_plain_http,created_at,updated_at)
+		VALUES(?,?,?,?,?,?,1,1,1,0,?,?)`, id, "https", "domain", host, 443, "https://"+host+":443", 1, 1); err != nil {
+		t.Fatalf("insert endpoint: %v", err)
+	}
 	if _, err := s.db.Exec(`INSERT INTO source_host_caps(source_id,host,enabled,last_verdict,effective_status)
 		VALUES(?,?,1,'Inconclusive','Unknown')`, id, host); err != nil {
 		t.Fatalf("insert caps: %v", err)

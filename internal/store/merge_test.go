@@ -22,7 +22,8 @@ func mergePair(t *testing.T, s *Store) (keep, merge int64) {
 // 用户对两侧逐 Host 判定做的确认对齐：只改 primary_realm，不碰历史/信任表。
 func alignRealmPolicies(t *testing.T, s *Store, keep, merge int64) {
 	t.Helper()
-	if _, err := s.db.Exec(`UPDATE source_realm_policy SET primary_realm=? WHERE source_id IN (?,?)`,
+	if _, err := s.db.Exec(`UPDATE source_realm_policy SET primary_realm=?
+		WHERE endpoint_id IN (SELECT id FROM source_endpoints WHERE node_id IN (?,?))`,
 		"https://confirmed.example.org", keep, merge); err != nil {
 		t.Fatal(err)
 	}
@@ -35,9 +36,10 @@ func alignRealmPolicies(t *testing.T, s *Store, keep, merge int64) {
 
 func setRealmPolicy(t *testing.T, s *Store, id int64, host, primary string) {
 	t.Helper()
-	if _, err := s.db.Exec(`INSERT INTO source_realm_policy(source_id,host,primary_realm,extra_realms,policy_gen,updated_at)
-		VALUES(?,?,?,?,?,?) ON CONFLICT(source_id,host) DO UPDATE SET primary_realm=excluded.primary_realm`,
-		id, host, primary, "[]", 1, 1); err != nil {
+	if _, err := s.db.Exec(`INSERT INTO source_realm_policy(endpoint_id,host,primary_realm,extra_realms,policy_gen,updated_at)
+		SELECT id,?,?,?,?,? FROM source_endpoints WHERE node_id=?
+		ON CONFLICT(endpoint_id,host) DO UPDATE SET primary_realm=excluded.primary_realm`,
+		host, primary, "[]", 1, 1, id); err != nil {
 		t.Fatal(err)
 	}
 }

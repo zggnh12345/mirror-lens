@@ -108,7 +108,7 @@ func TestDeleteSourceRollsBackWhenPolicyDeleteFails(t *testing.T) {
 	if n != 1 {
 		t.Fatalf("删除失败后源应保留，实际 %d 条", n)
 	}
-	if err := st.db.QueryRow(`SELECT count(*) FROM source_realm_policy WHERE source_id=? AND host='quay.io'`, id).Scan(&n); err != nil {
+	if err := st.db.QueryRow(`SELECT count(*) FROM source_realm_policy WHERE endpoint_id IN (SELECT id FROM source_endpoints WHERE node_id=?) AND host='quay.io'`, id).Scan(&n); err != nil {
 		t.Fatal(err)
 	}
 	if n != 1 {
@@ -299,7 +299,7 @@ func TestCleanupArchivedSourceTxRollsBackWhenPolicyDeleteFails(t *testing.T) {
 	if n != 1 {
 		t.Fatalf("清理失败后源应保留，实际 %d 条", n)
 	}
-	if err := st.db.QueryRow(`SELECT COUNT(*) FROM source_realm_policy WHERE source_id=? AND host='quay.io'`, id).Scan(&n); err != nil {
+	if err := st.db.QueryRow(`SELECT COUNT(*) FROM source_realm_policy WHERE endpoint_id IN (SELECT id FROM source_endpoints WHERE node_id=?) AND host='quay.io'`, id).Scan(&n); err != nil {
 		t.Fatal(err)
 	}
 	if n != 1 {

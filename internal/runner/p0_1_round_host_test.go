@@ -100,7 +100,7 @@ func t41Count(t *testing.T, db *sql.DB, query string) int {
 func t41PolicyGen(t *testing.T, db *sql.DB, id int64, host string) int64 {
 	t.Helper()
 	var gen int64
-	err := db.QueryRow(`SELECT policy_gen FROM source_realm_policy WHERE source_id=? AND host=?`,
+	err := db.QueryRow(`SELECT policy_gen FROM source_realm_policy WHERE endpoint_id IN (SELECT id FROM source_endpoints WHERE node_id=?) AND host=?`,
 		id, host).Scan(&gen)
 	if err == sql.ErrNoRows {
 		return 0
@@ -257,7 +257,7 @@ func TestP1_T41_AddSourceHostF1Race(t *testing.T) {
 		t.Fatalf("AddSourceHost after F1 must create a fresh realm policy, gen=%d", gen)
 	}
 	var realm string
-	if err := db.QueryRow(`SELECT primary_realm FROM source_realm_policy WHERE source_id=? AND host=?`,
+	if err := db.QueryRow(`SELECT primary_realm FROM source_realm_policy WHERE endpoint_id IN (SELECT id FROM source_endpoints WHERE node_id=?) AND host=?`,
 		id, newHost).Scan(&realm); err != nil {
 		t.Fatal(err)
 	}

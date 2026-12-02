@@ -52,7 +52,7 @@ func g3ReadDBHost(t *testing.T, st *store.Store, id int64, host string) (g3HostR
 	err := st.DB().QueryRow(`SELECT c.host,c.enabled,c.last_verdict,c.effective_status,c.registry_path_mode,c.registry_prefix,
 		COALESCE(p.policy_gen,0),COALESCE(r.state,'')
 		FROM source_host_caps c
-		LEFT JOIN source_realm_policy p ON p.source_id=c.source_id AND p.host=c.host
+		LEFT JOIN source_realm_policy p ON p.endpoint_id IN (SELECT id FROM source_endpoints WHERE node_id=c.source_id) AND p.host=c.host
 		LEFT JOIN registry_host_recovery r ON r.source_id=c.source_id AND r.family='registry' AND r.scope=c.host
 		WHERE c.source_id=? AND c.host=?`, id, host).
 		Scan(&h.host, &h.enabled, &h.last, &h.effective, &h.pathMode, &h.prefix, &h.policyGen, &h.recovery)
@@ -478,12 +478,12 @@ func TestP1_T15_F_ConcurrentHardExcludedRejectsWrite(t *testing.T) {
 func TestP1_T15_G_GithubOnlyUsable(t *testing.T) {
 	f := g3NewFixture(t)
 	f.g3SetDBHost(t, "docker.io", func(st *store.Store, id int64) {
-		if _, err := st.DB().Exec(`DELETE FROM source_realm_policy WHERE source_id=? AND host='docker.io'`, id); err != nil {
+		if _, err := st.DB().Exec(`DELETE FROM source_realm_policy WHERE endpoint_id IN (SELECT id FROM source_endpoints WHERE node_id=?) AND host='docker.io'`, id); err != nil {
 			t.Fatal(err)
 		}
 	})
 	f.g3SetDBHost(t, "ghcr.io", func(st *store.Store, id int64) {
-		if _, err := st.DB().Exec(`DELETE FROM source_realm_policy WHERE source_id=? AND host='ghcr.io'`, id); err != nil {
+		if _, err := st.DB().Exec(`DELETE FROM source_realm_policy WHERE endpoint_id IN (SELECT id FROM source_endpoints WHERE node_id=?) AND host='ghcr.io'`, id); err != nil {
 			t.Fatal(err)
 		}
 	})
@@ -528,7 +528,7 @@ func TestP1_T15_H_MismatchNoPolicyStaysPending(t *testing.T) {
 			WHERE source_id=? AND host='docker.io'`, id); err != nil {
 			t.Fatal(err)
 		}
-		if _, err := st.DB().Exec(`DELETE FROM source_realm_policy WHERE source_id=? AND host='docker.io'`, id); err != nil {
+		if _, err := st.DB().Exec(`DELETE FROM source_realm_policy WHERE endpoint_id IN (SELECT id FROM source_endpoints WHERE node_id=?) AND host='docker.io'`, id); err != nil {
 			t.Fatal(err)
 		}
 	})
@@ -627,11 +627,11 @@ func TestP1_T15_J_RemovedHostNotRecreated(t *testing.T) {
 		t.Fatal("caps 行被 INSERT 复活")
 	}
 	for _, q := range []struct{ table, where string }{
-		{"source_realm_policy", "host='docker.io'"},
-		{"registry_host_recovery", "family='registry' AND scope='docker.io'"},
+		{"source_realm_policy", "host='docker.io' AND endpoint_id IN (SELECT id FROM source_endpoints WHERE node_id=?)"},
+		{"registry_host_recovery", "family='registry' AND scope='docker.io' AND source_id=?"},
 	} {
 		var n int
-		if err := f.st.DB().QueryRow(fmt.Sprintf(`SELECT COUNT(*) FROM %s WHERE source_id=? AND %s`, q.table, q.where), f.id).Scan(&n); err != nil {
+		if err := f.st.DB().QueryRow(fmt.Sprintf(`SELECT COUNT(*) FROM %s WHERE %s`, q.table, q.where), f.id).Scan(&n); err != nil {
 			t.Fatal(err)
 		}
 		if n != 0 {

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -25,6 +26,13 @@ func (p *recordingPolicy) Resolve(ctx context.Context, sourceID int64, host stri
 	p.source = append(p.source, sourceID)
 	p.mu.Unlock()
 	return p.base.Resolve(ctx, sourceID, host)
+}
+
+func (p *recordingPolicy) ResolveTarget(ctx context.Context, sourceID int64, host string, target *url.URL) (v2auth.PolicySnapshot, error) {
+	if tr, ok := p.base.(v2auth.TargetPolicyResolver); ok {
+		return tr.ResolveTarget(ctx, sourceID, host, target)
+	}
+	return p.Resolve(ctx, sourceID, host)
 }
 
 func (p *recordingPolicy) sources() []int64 {

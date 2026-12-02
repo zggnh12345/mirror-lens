@@ -64,9 +64,12 @@ func TestStorePolicyHTTPRealmEndToEnd(t *testing.T) {
 		t.Fatal("端到端 R2：同 Host 不同端口的 HTTP Realm 必须拒绝")
 	}
 
-	// R3 / base_url 编辑失效：把 Source 改成 HTTPS 后重新 Resolve，
+	// R3 / 撤销授权：把 Source 改成 HTTPS 并撤销 Endpoint 的明文授权，
 	// 旧 HTTP Realm 仍在策略白名单里，但不得再获得授权。
 	if _, err := st.db.Exec(`UPDATE sources SET base_url=? WHERE id=?`, "https://quay.example:5000", id); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := st.db.Exec(`UPDATE source_endpoints SET allow_plain_http=0 WHERE node_id=?`, id); err != nil {
 		t.Fatal(err)
 	}
 	p2, err := pol.Resolve(context.Background(), id, "quay.io")
@@ -108,9 +111,12 @@ func TestStorePolicySourcePlainOriginDerivation(t *testing.T) {
 				t.Fatalf("AddSource(%q): %v", tc.baseURL, err)
 			}
 			_ = i
-			// 用一个已存在的策略 Host 读取快照。
+			// 非法 base_url 不产生 Endpoint/策略，必须 fail closed。
 			p, err := pol.Resolve(context.Background(), id, "quay.io")
 			if err != nil {
+				if tc.baseURL == "not a url" {
+					return
+				}
 				t.Fatal(err)
 			}
 			if p.AllowPlainHTTP != tc.wantPlain {

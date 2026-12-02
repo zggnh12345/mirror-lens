@@ -73,8 +73,9 @@ func g3SnapshotF1(t *testing.T, st *Store, id int64) g3F1Snapshot {
 	if err := rows.Err(); err != nil {
 		t.Fatal(err)
 	}
-	rows, err = db.Query(`SELECT source_id,host,primary_realm,extra_realms,policy_gen,updated_at
-		FROM source_realm_policy WHERE source_id=? ORDER BY host`, id)
+	rows, err = db.Query(`SELECT e.node_id,p.host,p.primary_realm,p.extra_realms,p.policy_gen,p.updated_at
+		FROM source_realm_policy p JOIN source_endpoints e ON e.id=p.endpoint_id
+		WHERE e.node_id=? ORDER BY p.host`, id)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -187,7 +188,7 @@ func TestG3F1ChangeEndpointRollsBackAllWrites(t *testing.T) {
 	}
 	// policy 行确实存在（前置条件校验：避免空表导致 vacuous 断言）。
 	var policyCnt int
-	if err := st.DB().QueryRow(`SELECT COUNT(*) FROM source_realm_policy WHERE source_id=?`, id).Scan(&policyCnt); err != nil {
+	if err := st.DB().QueryRow(`SELECT COUNT(*) FROM source_realm_policy WHERE endpoint_id IN (SELECT id FROM source_endpoints WHERE node_id=?)`, id).Scan(&policyCnt); err != nil {
 		t.Fatal(err)
 	}
 	if policyCnt < 2 {

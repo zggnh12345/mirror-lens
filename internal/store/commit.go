@@ -151,8 +151,9 @@ func (s *Store) commitHostProbeTx(ctx context.Context, conn *sql.Conn, host stri
 	}
 	if p.HasPolicyGen {
 		var pg int64
-		err := conn.QueryRowContext(ctx, `SELECT COALESCE(policy_gen,0) FROM source_realm_policy
-			WHERE source_id=? AND host=?`, p.SourceID, host).Scan(&pg)
+		err := conn.QueryRowContext(ctx, `SELECT COALESCE(MAX(p.policy_gen),0)
+			FROM source_realm_policy p JOIN source_endpoints e ON e.id=p.endpoint_id
+			WHERE e.node_id=? AND p.host=?`, p.SourceID, host).Scan(&pg)
 		if errors.Is(err, sql.ErrNoRows) {
 			pg = 0
 		} else if err != nil {

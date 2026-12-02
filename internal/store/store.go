@@ -557,6 +557,32 @@ ON CONFLICT(source_id, family, scope) DO UPDATE SET
 			return 0, err
 		}
 	}
+	// T77：3.5.27 数据模型不变量——创建 Node 时在同一事务内建立初始 Endpoint。
+	// 迁移路径由 cmd/db-migrate 的 backfillEndpoints 单独处理，不走 AddSource。
+	// 必须先于策略写入：策略物理归属 Endpoint，0 Endpoint 时无行可写。
+	// 历史调用方可能传占位/非法 BaseURL：显式建源入口保持报错，兼容路径
+	// 只跳过初始 Endpoint；合法地址一律建立 preferred Endpoint，保证每个
+	// 新 Node 至少有 1 个可承载策略的 Endpoint。
+	// 初始 Endpoint 是 preferred/Enabled，origin 取规范化后的 base_url。
+	{
+		sc, kind, ehost, eport, eo, ne := NormalizeEndpoint(x.BaseURL)
+		if ne != nil {
+			if x.CreateInitialEndpoint {
+				return 0, fmt.Errorf("初始 Endpoint 地址无效: %w", ne)
+			}
+		} else {
+			allowPlain := 0
+			if sc == "http" {
+				allowPlain = 1
+			}
+			if _, err := tx.Exec(`INSERT INTO source_endpoints
+				(node_id,scheme,address_kind,canonical_host,effective_port,origin,enabled,preferred,tls_server_name,allow_plain_http,gen,created_at,updated_at)
+				VALUES(?,?,?,?,?,?,1,1,'',?,1,?,?)`,
+				id, sc, kind, ehost, eport, eo, allowPlain, x.CreatedAt, x.CreatedAt); err != nil {
+				return 0, err
+			}
+		}
+	}
 	// 新源立即建立初始 Realm 策略；策略、源、事件必须同一事务。
 	// 未知自定义 Host 也允许新源使用自己的 BaseURL origin，避免新源一创建
 	// 就永远 503；旧库迁移走更严格的 policySeedForSource(..., false)。
@@ -609,25 +635,7 @@ ON CONFLICT(source_id, family, scope) DO UPDATE SET
 			return 0, err
 		}
 	}
-	// T77：3.5.27 数据模型不变量——创建 Node 时在同一事务内建立初始 Endpoint。
-	// 迁移路径由 cmd/db-migrate 的 backfillEndpoints 单独处理，不走 AddSource。
-	// best-effort：历史调用方可能传占位/非法 BaseURL，此时只跳过初始 Endpoint，
-	// 不让兼容路径变成建源失败（0/1 Endpoint 的调度等价性由 Stage E2 保证）。
-	// 初始 Endpoint 是 preferred/Enabled，origin 取规范化后的 base_url。
-	if x.CreateInitialEndpoint {
-		sc, kind, ehost, eport, _, ne := NormalizeEndpoint(x.BaseURL)
-		if ne != nil {
-			return 0, fmt.Errorf("初始 Endpoint 地址无效: %w", ne)
-		}
-		// origin 用 x.BaseURL 原字节：Stage E2 要求 0/1 Endpoint 时调度候选
-		// 的 BaseURL 与 sources.base_url 完全一致，不能做规范化替换。
-		if _, err := tx.Exec(`INSERT INTO source_endpoints
-			(node_id,scheme,address_kind,canonical_host,effective_port,origin,enabled,preferred,tls_server_name,gen,created_at,updated_at)
-			VALUES(?,?,?,?,?,?,1,1,'',1,?,?)`,
-			id, sc, kind, ehost, eport, x.BaseURL, x.CreatedAt, x.CreatedAt); err != nil {
-			return 0, err
-		}
-	}
+	// T77 的初始 Endpoint 已在策略写入前建立，避免策略无物理端点可挂。
 	if err := tx.Commit(); err != nil {
 		return 0, err
 	}
@@ -684,7 +692,8 @@ WHERE source_id=? AND family='registry' AND next_probe_at>?`, now, id, now); err
 		}
 		if boolToInt(*enabled) != wasEnabled {
 			if _, err := tx.Exec(`UPDATE source_realm_policy
-SET policy_gen=policy_gen+1, updated_at=? WHERE source_id=?`, time.Now().Unix(), id); err != nil {
+SET policy_gen=policy_gen+1, updated_at=?
+WHERE endpoint_id IN (SELECT id FROM source_endpoints WHERE node_id=?)`, time.Now().Unix(), id); err != nil {
 				return err
 			}
 			if err := recordPolicyChangeTx(tx, id); err != nil {
@@ -763,8 +772,9 @@ WHERE source_id=? AND host=?
         AND r.scope = source_host_caps.host
         AND r.state = 'hard-excluded'
   )
-  AND COALESCE((SELECT policy_gen FROM source_realm_policy p
-                WHERE p.source_id=source_host_caps.source_id
+  AND COALESCE((SELECT MAX(p.policy_gen) FROM source_realm_policy p
+                JOIN source_endpoints e ON e.id=p.endpoint_id
+                WHERE e.node_id=source_host_caps.source_id
                   AND p.host=source_host_caps.host), 0) = ?`,
 		last, effective, pathMode, prefix, sourceID, host, want)
 	if err != nil {
@@ -827,7 +837,9 @@ func (s *Store) SetCapsLive(id int64, docker, github, ghcr int, ghcrPrefix bool,
 		// 旧结论不能覆盖 SetRealmPolicy 写入的 Unknown。
 		if gens != nil {
 			var pg int64
-			if err := conn.QueryRowContext(ctx, `SELECT COALESCE(policy_gen,0) FROM source_realm_policy WHERE source_id=? AND host=?`, id, x.host).Scan(&pg); err != nil {
+			if err := conn.QueryRowContext(ctx, `SELECT COALESCE(MAX(p.policy_gen),0)
+				FROM source_realm_policy p JOIN source_endpoints e ON e.id=p.endpoint_id
+				WHERE e.node_id=? AND p.host=?`, id, x.host).Scan(&pg); err != nil {
 				if errors.Is(err, sql.ErrNoRows) {
 					continue
 				}
@@ -922,7 +934,8 @@ func (s *Store) SetStatusWhy(id int64, status, reason string) error {
 	// 状态变化不在这里递增 generation。
 	if old != status && (status == "archived" || old == "archived") {
 		if _, err := tx.Exec(`UPDATE source_realm_policy
-SET policy_gen=policy_gen+1, updated_at=? WHERE source_id=?`, now, id); err != nil {
+SET policy_gen=policy_gen+1, updated_at=?
+WHERE endpoint_id IN (SELECT id FROM source_endpoints WHERE node_id=?)`, now, id); err != nil {
 			return err
 		}
 		// 归档期间 MaterializeExpired 会跳过该源，Foreign Host 的
@@ -1083,7 +1096,8 @@ func (s *Store) ArchiveStaleSourceTx(id int64, before, now int64) (bool, error) 
 		return false, nil
 	}
 	if _, err := conn.ExecContext(ctx,
-		`UPDATE source_realm_policy SET policy_gen=policy_gen+1, updated_at=? WHERE source_id=?`,
+		`UPDATE source_realm_policy SET policy_gen=policy_gen+1, updated_at=?
+		 WHERE endpoint_id IN (SELECT id FROM source_endpoints WHERE node_id=?)`,
 		now, id); err != nil {
 		return false, err
 	}
@@ -1180,7 +1194,8 @@ func (s *Store) ArchiveStale(before int64) (int64, error) {
 	}
 	for _, id := range ids {
 		if _, err := tx.Exec(`UPDATE source_realm_policy
-			SET policy_gen=policy_gen+1, updated_at=? WHERE source_id=?`, now, id); err != nil {
+			SET policy_gen=policy_gen+1, updated_at=?
+			WHERE endpoint_id IN (SELECT id FROM source_endpoints WHERE node_id=?)`, now, id); err != nil {
 			return 0, err
 		}
 		if err := recordPolicyChangeTx(tx, id); err != nil {
@@ -1268,7 +1283,7 @@ func (s *Store) DeleteSource(id int64) error {
 // foreign_keys，也一并清掉，不留孤儿。
 var sourceDeleteSQL = []string{
 	`DELETE FROM source_events WHERE source_id=?`,
-	`DELETE FROM source_realm_policy WHERE source_id=?`,
+	`DELETE FROM source_realm_policy WHERE endpoint_id IN (SELECT id FROM source_endpoints WHERE node_id=?)`,
 	`DELETE FROM breaker_state WHERE source_id=?`,
 	`DELETE FROM checks WHERE source_id=?`,
 	`DELETE FROM source_health WHERE source_id=?`,

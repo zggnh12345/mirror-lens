@@ -318,7 +318,9 @@ func (s *Store) capsCandidates(kind string) ([]SourceStat, error) {
 		  AND c.enabled = 1
 		  AND c.effective_status = 'Supported'
 		  AND c.registry_path_mode IN ('native','host_prefix')
-		  AND EXISTS (SELECT 1 FROM source_realm_policy p WHERE p.source_id=s.id AND p.host=c.host)
+		  AND EXISTS (SELECT 1 FROM source_realm_policy p
+		              JOIN source_endpoints e ON e.id=p.endpoint_id
+		              WHERE e.node_id=s.id AND p.host=c.host)
 		  AND s.id NOT IN (SELECT source_id FROM source_health WHERE family = ? AND fails >= ?)
 		  `+endpointNoneUsable+`
 		ORDER BY s.id`, host, Family(kind), HealthFails)
@@ -388,7 +390,9 @@ func (s *Store) registryCandidatesRaw(host string) ([]SourceStat, error) {
 		  AND c.enabled = 1
 		  AND c.effective_status = 'Supported'
 		  AND c.registry_path_mode IN ('native','host_prefix')
-		  AND EXISTS (SELECT 1 FROM source_realm_policy p WHERE p.source_id=s.id AND p.host=c.host)
+		  AND EXISTS (SELECT 1 FROM source_realm_policy p
+		              JOIN source_endpoints e ON e.id=p.endpoint_id
+		              WHERE e.node_id=s.id AND p.host=c.host)
 		  AND r.state = 'ok'
 		  AND r.gen = COALESCE((SELECT gen FROM registry_host_gen WHERE host = c.host), 0)
 		  AND r.last_success_at > 0

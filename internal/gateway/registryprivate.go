@@ -164,6 +164,20 @@ type registryAuthTransport struct {
 	ua       string
 }
 
+func tokenCacheKey(p v2auth.PolicySnapshot, realm, service, scope string) tokenKey {
+	return tokenKey{
+		SourceID:    p.SourceID,
+		EndpointID:  p.EndpointID,
+		EndpointGen: p.EndpointGen,
+		Host:        p.LogicalHost,
+		Realm:       normalizeRealmKey(realm),
+		Service:     service,
+		Scope:       scope,
+		CredGen:     p.CredGen,
+		PolicyGen:   p.PolicyGen,
+	}
+}
+
 func (t *registryAuthTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 	if !v2auth.IsRegistryRequest(req.Context()) {
 		// Git/Private/Raw 走同一个 http.Client，但不属于 Registry 身份链。
@@ -220,15 +234,7 @@ func (t *registryAuthTransport) RoundTrip(req *http.Request) (*http.Response, er
 		return authErrorResponse(req, authStatusFor(cerr), authCodeFor(cerr)), nil
 	}
 	makeKey := func(p v2auth.PolicySnapshot) tokenKey {
-		return tokenKey{
-			SourceID:  p.SourceID,
-			Host:      p.LogicalHost,
-			Realm:     normalizeRealmKey(ch.Realm),
-			Service:   ch.Service,
-			Scope:     scope,
-			CredGen:   p.CredGen,
-			PolicyGen: p.PolicyGen,
-		}
+		return tokenCacheKey(p, ch.Realm, ch.Service, scope)
 	}
 	key := makeKey(policy)
 	if !hasCred {

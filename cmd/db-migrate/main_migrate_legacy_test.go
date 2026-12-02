@@ -264,7 +264,7 @@ func compareLegacyTarget(t *testing.T, baseline, srcPath string, dst *sql.DB) {
 			}
 			var orphans int
 			if err := dst.QueryRow(`SELECT count(*) FROM source_realm_policy p
-				LEFT JOIN sources s ON s.id=p.source_id WHERE s.id IS NULL`).Scan(&orphans); err != nil {
+				LEFT JOIN source_endpoints e ON e.id=p.endpoint_id WHERE e.id IS NULL`).Scan(&orphans); err != nil {
 				t.Fatal(err)
 			}
 			if orphans != 0 {

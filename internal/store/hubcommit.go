@@ -261,9 +261,11 @@ func (s *Store) CommitHubProbe(in HubCommit) (HubCommitOutcome, error) {
 func readHostsConn(ctx context.Context, conn *sql.Conn, sourceID int64) ([]SourceHost, error) {
 	rows, err := conn.QueryContext(ctx,
 		`SELECT c.host,c.enabled,c.last_verdict,c.effective_status,c.registry_path_mode,c.registry_prefix,
-		 COALESCE(p.policy_gen,0),COALESCE(r.state,'')
+		 COALESCE((SELECT MAX(p.policy_gen) FROM source_realm_policy p
+		           JOIN source_endpoints e ON e.id=p.endpoint_id
+		           WHERE e.node_id=c.source_id AND p.host=c.host),0),
+		 COALESCE(r.state,'')
 		 FROM source_host_caps c
-		 LEFT JOIN source_realm_policy p ON p.source_id=c.source_id AND p.host=c.host
 		 LEFT JOIN registry_host_recovery r ON r.source_id=c.source_id AND r.family='registry' AND r.scope=c.host
 		 WHERE c.source_id=?`, sourceID)
 	if err != nil {

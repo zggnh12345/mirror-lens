@@ -57,11 +57,16 @@ func (p *StorePolicy) Resolve(ctx context.Context, sourceID int64, host string) 
 		return v2auth.PolicySnapshot{}, fmt.Errorf("%w: %v", v2auth.ErrPolicyMissing, err)
 	}
 
-	var primary, extraJSON string
-	var policyGen int64
-	err = p.s.db.QueryRowContext(ctx, `SELECT primary_realm, extra_realms, policy_gen
-		FROM source_realm_policy WHERE source_id=? AND host=?`, sourceID, logical).
-		Scan(&primary, &extraJSON, &policyGen)
+	var primary, extraJSON, origin string
+	var policyGen, endpointID, endpointGen int64
+	var allowPlain int
+	err = p.s.db.QueryRowContext(ctx, `SELECT p.primary_realm, p.extra_realms, p.policy_gen,
+			e.id, e.gen, e.allow_plain_http, e.origin
+		FROM source_realm_policy p
+		JOIN source_endpoints e ON e.id=p.endpoint_id
+		WHERE e.node_id=? AND p.host=?
+		ORDER BY e.preferred DESC, e.id LIMIT 1`, sourceID, logical).
+		Scan(&primary, &extraJSON, &policyGen, &endpointID, &endpointGen, &allowPlain, &origin)
 	if errors.Is(err, sql.ErrNoRows) {
 		return v2auth.PolicySnapshot{}, fmt.Errorf("%w: source_id=%d host=%s", v2auth.ErrPolicyMissing, sourceID, logical)
 	}
@@ -76,24 +81,18 @@ func (p *StorePolicy) Resolve(ctx context.Context, sourceID int64, host string) 
 	if err := p.s.db.QueryRowContext(ctx, `SELECT gen FROM registry_host_gen WHERE host=?`, logical).Scan(&credGen); err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return v2auth.PolicySnapshot{}, err
 	}
-	// 3.5.24 HTTP Realm 窄例外的运行时上下文：AllowPlainHTTP/SourceOrigin
-	// 只能由该 Source 的 sources.base_url 派生（冻结 §4，非 DB 字段，
-	// 不得从凭据 Map 或逻辑 RegistryIdentity 推断）。
-	// 每次 Resolve 都重读 base_url：因此把 base_url 从 HTTP 改成 HTTPS 后，
-	// 旧 HTTP Realm 即使仍留在策略白名单里也不会再获得明文授权。
-	// gateway 请求路径会用本次实际回源 target 覆盖这两个字段，但 probe /
-	// RealmAllowed 等直接 Resolve→Allows 的路径依赖这里的派生结果。
-	var baseURL string
-	if err := p.s.db.QueryRowContext(ctx, `SELECT base_url FROM sources WHERE id=?`, sourceID).Scan(&baseURL); err != nil {
-		if !errors.Is(err, sql.ErrNoRows) {
-			return v2auth.PolicySnapshot{}, err
+	var sourceOrigin endpoint.Endpoint
+	if allowPlain != 0 {
+		if ep, perr := endpoint.Parse(origin); perr == nil && ep.Scheme() == endpoint.HTTP {
+			sourceOrigin = ep
+		} else {
+			allowPlain = 0
 		}
-		// 源不存在：不给明文上下文，HTTP Realm 一律拒绝（fail closed）。
-		baseURL = ""
 	}
-	allowPlain, sourceOrigin := sourcePlainOrigin(baseURL)
 	return v2auth.PolicySnapshot{
 		SourceID:       sourceID,
+		EndpointID:     endpointID,
+		EndpointGen:    endpointGen,
 		LogicalHost:    logical,
 		PolicyGen:      policyGen,
 		CredGen:        credGen,
@@ -101,7 +100,72 @@ func (p *StorePolicy) Resolve(ctx context.Context, sourceID int64, host string) 
 		AllowSameHost:  false,
 		Scheme:         "https",
 		Realms:         append([]string{primary}, extras...),
-		AllowPlainHTTP: allowPlain,
+		AllowPlainHTTP: allowPlain != 0,
+		SourceOrigin:   sourceOrigin,
+	}, nil
+}
+
+// ResolveTarget 按实际回源 target 精确匹配 Endpoint，返回该 Endpoint 的
+// 策略快照。origin 不匹配、Endpoint 被停用或没有策略都 fail closed。
+func (p *StorePolicy) ResolveTarget(ctx context.Context, sourceID int64, host string, target *url.URL) (v2auth.PolicySnapshot, error) {
+	if sourceID <= 0 {
+		return p.Resolve(ctx, sourceID, host)
+	}
+	logical, err := normalizePolicyHost(host)
+	if err != nil {
+		return v2auth.PolicySnapshot{}, fmt.Errorf("%w: %v", v2auth.ErrPolicyMissing, err)
+	}
+	if target == nil {
+		return v2auth.PolicySnapshot{}, fmt.Errorf("%w: source_id=%d host=%s 缺少回源 target", v2auth.ErrPolicyMissing, sourceID, logical)
+	}
+	te, err := endpoint.FromURL(target)
+	if err != nil {
+		return v2auth.PolicySnapshot{}, fmt.Errorf("%w: 回源 target 非法: %v", v2auth.ErrPolicyMissing, err)
+	}
+	var primary, extraJSON, origin string
+	var policyGen, endpointID, endpointGen int64
+	var allowPlain int
+	err = p.s.db.QueryRowContext(ctx, `SELECT p.primary_realm, p.extra_realms, p.policy_gen,
+			e.id, e.gen, e.allow_plain_http, e.origin
+		FROM source_endpoints e
+		JOIN source_realm_policy p ON p.endpoint_id=e.id AND p.host=?
+		WHERE e.node_id=? AND e.origin=? AND e.enabled=1`,
+		logical, sourceID, te.Origin()).
+		Scan(&primary, &extraJSON, &policyGen, &endpointID, &endpointGen, &allowPlain, &origin)
+	if errors.Is(err, sql.ErrNoRows) {
+		return v2auth.PolicySnapshot{}, fmt.Errorf("%w: source_id=%d host=%s endpoint=%s", v2auth.ErrPolicyMissing, sourceID, logical, te.Origin())
+	}
+	if err != nil {
+		return v2auth.PolicySnapshot{}, err
+	}
+	primary, extras, err := validatePolicyRealms(primary, extraJSON)
+	if err != nil {
+		return v2auth.PolicySnapshot{}, fmt.Errorf("source_id=%d host=%s 的策略非法: %w", sourceID, logical, err)
+	}
+	var credGen int64
+	if err := p.s.db.QueryRowContext(ctx, `SELECT gen FROM registry_host_gen WHERE host=?`, logical).Scan(&credGen); err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return v2auth.PolicySnapshot{}, err
+	}
+	var sourceOrigin endpoint.Endpoint
+	if allowPlain != 0 {
+		ep, perr := endpoint.Parse(origin)
+		if perr != nil || ep.Scheme() != endpoint.HTTP {
+			return v2auth.PolicySnapshot{}, fmt.Errorf("%w: endpoint=%s allow_plain_http 与 origin 不一致", v2auth.ErrPolicyMissing, te.Origin())
+		}
+		sourceOrigin = ep
+	}
+	return v2auth.PolicySnapshot{
+		SourceID:       sourceID,
+		EndpointID:     endpointID,
+		EndpointGen:    endpointGen,
+		LogicalHost:    logical,
+		PolicyGen:      policyGen,
+		CredGen:        credGen,
+		Official:       false,
+		AllowSameHost:  false,
+		Scheme:         "https",
+		Realms:         append([]string{primary}, extras...),
+		AllowPlainHTTP: allowPlain != 0,
 		SourceOrigin:   sourceOrigin,
 	}, nil
 }
@@ -147,8 +211,11 @@ func (s *Store) GetRealmPolicy(sourceID int64, rawHost string) (*RealmPolicy, er
 	}
 	var primary, extraJSON string
 	var gen, updated int64
-	err = s.db.QueryRow(`SELECT primary_realm, extra_realms, policy_gen, updated_at
-		FROM source_realm_policy WHERE source_id=? AND host=?`, sourceID, host).
+	err = s.db.QueryRow(`SELECT p.primary_realm, p.extra_realms, p.policy_gen, p.updated_at
+		FROM source_realm_policy p
+		JOIN source_endpoints e ON e.id=p.endpoint_id
+		WHERE e.node_id=? AND p.host=?
+		ORDER BY e.preferred DESC, e.id LIMIT 1`, sourceID, host).
 		Scan(&primary, &extraJSON, &gen, &updated)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, v2auth.ErrPolicyMissing
@@ -235,24 +302,53 @@ func (s *Store) SetRealmPolicy(sourceID int64, rawHost, primary string, extra []
 
 // setRealmPolicyTx 只接受事务，确保业务行、策略行和事件不会被拆开提交。
 // bump=false 用于 AddSource 的初始行（policy_gen=1）。
+// 策略物理归属 Endpoint：对 Node 的每个 Endpoint 各写一行；0 Endpoint
+// 时跳过并依赖调用方记录，绝不伪造 endpoint_id=0。
 func setRealmPolicyTx(tx *sql.Tx, sourceID int64, host, primary string, extra []string, bump bool) error {
+	rows, err := tx.Query(`SELECT id FROM source_endpoints WHERE node_id=? ORDER BY id`, sourceID)
+	if err != nil {
+		return err
+	}
+	var ids []int64
+	for rows.Next() {
+		var id int64
+		if err := rows.Scan(&id); err != nil {
+			rows.Close()
+			return err
+		}
+		ids = append(ids, id)
+	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		return err
+	}
+	rows.Close()
+	if len(ids) == 0 {
+		return nil
+	}
 	extraJSON, _ := json.Marshal(extra)
-	if bump {
-		_, err := tx.Exec(`INSERT INTO source_realm_policy
-(source_id, host, primary_realm, extra_realms, policy_gen, updated_at)
+	now := time.Now().Unix()
+	for _, endpointID := range ids {
+		if bump {
+			_, err = tx.Exec(`INSERT INTO source_realm_policy
+(endpoint_id, host, primary_realm, extra_realms, policy_gen, updated_at)
 VALUES(?,?,?,?,1,?)
-ON CONFLICT(source_id, host) DO UPDATE SET
+ON CONFLICT(endpoint_id, host) DO UPDATE SET
   primary_realm=excluded.primary_realm,
   extra_realms=excluded.extra_realms,
   policy_gen=source_realm_policy.policy_gen+1,
   updated_at=excluded.updated_at`,
-			sourceID, host, primary, string(extraJSON), time.Now().Unix())
-		return err
+				endpointID, host, primary, string(extraJSON), now)
+		} else {
+			_, err = tx.Exec(`INSERT INTO source_realm_policy
+(endpoint_id, host, primary_realm, extra_realms, policy_gen, updated_at)
+VALUES(?,?,?,?,1,?)`, endpointID, host, primary, string(extraJSON), now)
+		}
+		if err != nil {
+			return err
+		}
 	}
-	_, err := tx.Exec(`INSERT INTO source_realm_policy
-(source_id, host, primary_realm, extra_realms, policy_gen, updated_at)
-VALUES(?,?,?,?,1,?)`, sourceID, host, primary, string(extraJSON), time.Now().Unix())
-	return err
+	return nil
 }
 
 func recordPolicyChangeTx(tx *sql.Tx, sourceID int64) error {
@@ -511,10 +607,16 @@ func (s *Store) ListRealmPolicies(rawHost string) ([]PolicyListItem, error) {
 	}
 	rows, err := s.db.Query(`SELECT s.id, s.name, s.base_url, c.host, s.enabled, s.status,
 		c.effective_status, c.registry_path_mode,
-		p.primary_realm, p.extra_realms, p.policy_gen, p.updated_at
+		(SELECT p.primary_realm FROM source_realm_policy p JOIN source_endpoints e ON e.id=p.endpoint_id
+		 WHERE e.node_id=s.id AND p.host=c.host ORDER BY e.preferred DESC, e.id LIMIT 1),
+		(SELECT p.extra_realms FROM source_realm_policy p JOIN source_endpoints e ON e.id=p.endpoint_id
+		 WHERE e.node_id=s.id AND p.host=c.host ORDER BY e.preferred DESC, e.id LIMIT 1),
+		(SELECT p.policy_gen FROM source_realm_policy p JOIN source_endpoints e ON e.id=p.endpoint_id
+		 WHERE e.node_id=s.id AND p.host=c.host ORDER BY e.preferred DESC, e.id LIMIT 1),
+		(SELECT p.updated_at FROM source_realm_policy p JOIN source_endpoints e ON e.id=p.endpoint_id
+		 WHERE e.node_id=s.id AND p.host=c.host ORDER BY e.preferred DESC, e.id LIMIT 1)
 		FROM source_host_caps c
 		JOIN sources s ON s.id=c.source_id
-		LEFT JOIN source_realm_policy p ON p.source_id=s.id AND p.host=c.host
 		WHERE c.host=? AND s.status<>'archived'
 		ORDER BY s.id`, host)
 	if err != nil {
@@ -558,10 +660,11 @@ type PolicyHostSummary struct {
 func (s *Store) ListPolicyHosts() ([]PolicyHostSummary, error) {
 	rows, err := s.db.Query(`SELECT c.host,
 		COUNT(*),
-		SUM(CASE WHEN p.source_id IS NULL THEN 0 ELSE 1 END)
+		SUM(CASE WHEN EXISTS (
+			SELECT 1 FROM source_realm_policy p JOIN source_endpoints e ON e.id=p.endpoint_id
+			WHERE e.node_id=c.source_id AND p.host=c.host) THEN 1 ELSE 0 END)
 		FROM source_host_caps c
 		JOIN sources s ON s.id=c.source_id
-		LEFT JOIN source_realm_policy p ON p.source_id=c.source_id AND p.host=c.host
 		WHERE s.status<>'archived'
 		GROUP BY c.host ORDER BY c.host`)
 	if err != nil {
@@ -590,7 +693,8 @@ func (s *Store) DeleteRealmPolicy(sourceID int64, rawHost string) error {
 		return err
 	}
 	defer tx.Rollback()
-	res, err := tx.Exec(`DELETE FROM source_realm_policy WHERE source_id=? AND host=?`, sourceID, host)
+	res, err := tx.Exec(`DELETE FROM source_realm_policy
+		WHERE host=? AND endpoint_id IN (SELECT id FROM source_endpoints WHERE node_id=?)`, host, sourceID)
 	if err != nil {
 		return err
 	}

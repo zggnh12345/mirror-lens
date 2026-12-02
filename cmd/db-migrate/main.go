@@ -273,17 +273,17 @@ func runMigrate(args []string) error {
 		return err
 	}
 	fmt.Fprintln(os.Stderr, "step: host-caps")
-	// 3.5.14 起的 source_host_caps 与 source_realm_policy 已经是权威数据
-	//（3.5.26 与 3.5.17 Canonical 同构）：这两张表随 copy 原样搬过来，
-	// 再回填会撞主键、也会污染既有策略。
+	// 3.5.14 起的 source_host_caps 已经是权威数据（3.5.26 与 3.5.17
+	// Canonical 同构），不再从旧能力列重推；但 source_realm_policy 因
+	// 3.5.27 改为 Endpoint 归属，所有基线都必须重绑定。
 	if *baseline != "3.5.14" && *baseline != "3.5.26" {
 		if err := backfillHostCaps(target, *baseline); err != nil {
 			return err
 		}
-		fmt.Fprintln(os.Stderr, "step: policy")
-		if err := plan.backfillPolicies(target); err != nil {
-			return err
-		}
+	}
+	fmt.Fprintln(os.Stderr, "step: policy")
+	if err := plan.backfillPolicies(target, src); err != nil {
+		return err
 	}
 	fmt.Fprintln(os.Stderr, "step: trusted-mappings")
 	if err := backfillTrustedMappings(target); err != nil {
@@ -858,6 +858,13 @@ func buildPlan(target, src *sql.DB, baseline string, hostMap map[string]string) 
 			}
 			return nil, fmt.Errorf("baseline=%s 缺少 Canonical 表 %s 的输入来源；拒绝把未知结构当成空库", baseline, name)
 		}
+		if name == "source_realm_policy" {
+			// 3.5.27 策略物理归属改为 (endpoint_id,host)。旧表的 source_id
+			// 无法在 copy 时映射到尚未回填的 Endpoint，因此不直接复制，
+			// 由 backfillPolicies 在 Endpoint 建好后逐行重绑定。
+			p.Skipped = append(p.Skipped, name+"（由 backfillPolicies 按 Endpoint 重绑定）")
+			continue
+		}
 		tcols, err := columns(target, "main", name)
 		if err != nil {
 			return nil, err
@@ -1244,10 +1251,14 @@ func backfillEndpoints(db *sql.DB) error {
 			}
 		}
 		origin := scheme + "://" + net.JoinHostPort(host, port)
+		allowPlain := 0
+		if scheme == "http" {
+			allowPlain = 1
+		}
 		res, err := db.Exec(`INSERT INTO source_endpoints
-(node_id, scheme, address_kind, canonical_host, effective_port, origin, enabled, preferred, tls_server_name, gen, created_at, updated_at)
-VALUES (?, ?, ?, ?, ?, ?, 1, 1, '', 1, ?, ?)`,
-			r.id, scheme, kind, host, pnum, origin, now, now)
+(node_id, scheme, address_kind, canonical_host, effective_port, origin, enabled, preferred, tls_server_name, allow_plain_http, gen, created_at, updated_at)
+VALUES (?, ?, ?, ?, ?, ?, 1, 1, '', ?, 1, ?, ?)`,
+			r.id, scheme, kind, host, pnum, origin, allowPlain, now, now)
 		if err != nil {
 			return fmt.Errorf("source %d 生成 endpoint: %w", r.id, err)
 		}
@@ -1429,13 +1440,89 @@ func backfillHostCaps(db *sql.DB, baseline string) error {
 	}
 	return tx.Commit()
 }
-func (p *migrationPlan) backfillPolicies(db *sql.DB) error {
-	rows, err := db.Query(`SELECT s.id, s.base_url, c.host
+func (p *migrationPlan) backfillPolicies(db, src *sql.DB) error {
+	tx, err := db.Begin()
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	now := time.Now().Unix()
+
+	// 1. 旧库已有策略：先按原 source_id 重绑定到该 Node 的每个 Endpoint。
+	var oldTable int
+	if err := src.QueryRow(`SELECT count(*) FROM sqlite_master WHERE type='table' AND name='source_realm_policy'`).Scan(&oldTable); err != nil {
+		return fmt.Errorf("检查旧库 source_realm_policy: %w", err)
+	}
+	if oldTable > 0 {
+		rows, err := src.Query(`SELECT source_id, host, primary_realm, extra_realms, policy_gen, updated_at
+			FROM source_realm_policy ORDER BY source_id, host`)
+		if err != nil {
+			return fmt.Errorf("读取旧库 source_realm_policy: %w", err)
+		}
+		type oldPolicy struct {
+			sourceID                    int64
+			host, primary, extra        string
+			policyGen, updatedAt        int64
+		}
+		var old []oldPolicy
+		for rows.Next() {
+			var o oldPolicy
+			if err := rows.Scan(&o.sourceID, &o.host, &o.primary, &o.extra, &o.policyGen, &o.updatedAt); err != nil {
+				rows.Close()
+				return err
+			}
+			old = append(old, o)
+		}
+		if err := rows.Err(); err != nil {
+			rows.Close()
+			return err
+		}
+		rows.Close()
+		for _, o := range old {
+			if o.host == "" {
+				continue
+			}
+			ids, err := endpointIDsTx(tx, o.sourceID)
+			if err != nil {
+				return err
+			}
+			if len(ids) == 0 {
+				p.PolicyGaps = append(p.PolicyGaps, PolicyGap{
+					SourceID: o.sourceID, Host: o.host,
+					Reason: "Node 没有 Endpoint，无法绑定 Realm 策略",
+				})
+				continue
+			}
+			for _, endpointID := range ids {
+				if _, err := tx.Exec(`INSERT INTO source_realm_policy
+(endpoint_id, host, primary_realm, extra_realms, policy_gen, updated_at)
+VALUES(?,?,?,?,?,?)
+ON CONFLICT(endpoint_id, host) DO UPDATE SET
+  primary_realm=excluded.primary_realm,
+  extra_realms=excluded.extra_realms,
+  policy_gen=excluded.policy_gen,
+  updated_at=excluded.updated_at`,
+					endpointID, o.host, o.primary, o.extra, o.policyGen, o.updatedAt); err != nil {
+					return fmt.Errorf("复制 source_id=%d host=%s 到 endpoint=%d: %w", o.sourceID, o.host, endpointID, err)
+				}
+				p.PolicyRows++
+				if p.PolicyRows == 1 && backfillPolicyHook != nil {
+					if err := backfillPolicyHook(); err != nil {
+						return err
+					}
+				}
+			}
+		}
+	}
+
+	// 2. 旧库没有策略（或个别 Host 缺行）：从权威 Host 能力行种子化。
+	rows, err := tx.Query(`SELECT s.id, s.base_url, c.host
 		FROM source_host_caps c
 		JOIN sources s ON s.id=c.source_id
 		WHERE c.host<>''
 		  AND NOT EXISTS (SELECT 1 FROM source_realm_policy p
-		                  WHERE p.source_id=c.source_id AND p.host=c.host)
+		                  JOIN source_endpoints e ON e.id=p.endpoint_id
+		                  WHERE e.node_id=c.source_id AND p.host=c.host)
 		ORDER BY s.id, c.host`)
 	if err != nil {
 		return err
@@ -1460,14 +1547,19 @@ func (p *migrationPlan) backfillPolicies(db *sql.DB) error {
 	}
 	rows.Close()
 
-	tx, err := db.Begin()
-	if err != nil {
-		return err
-	}
-	defer tx.Rollback()
-	now := time.Now().Unix()
 	for _, s := range srcs {
 		if s.host == "" {
+			continue
+		}
+		ids, err := endpointIDsTx(tx, s.id)
+		if err != nil {
+			return err
+		}
+		if len(ids) == 0 {
+			p.PolicyGaps = append(p.PolicyGaps, PolicyGap{
+				SourceID: s.id, Host: s.host, BaseURL: s.baseURL,
+				Reason: "Node 没有 Endpoint，无法绑定 Realm 策略",
+			})
 			continue
 		}
 		primary, extra, ok := store.SeedPolicyForSource(s.baseURL, s.host, false)
@@ -1487,19 +1579,38 @@ func (p *migrationPlan) backfillPolicies(db *sql.DB) error {
 		if err != nil {
 			return err
 		}
-		if _, err := tx.Exec(`INSERT INTO source_realm_policy
-(source_id, host, primary_realm, extra_realms, policy_gen, updated_at)
-VALUES(?,?,?,?,1,?)`, s.id, s.host, primary, string(extraJSON), now); err != nil {
-			return fmt.Errorf("seed source_id=%d host=%s: %w", s.id, s.host, err)
-		}
-		p.PolicyRows++
-		if p.PolicyRows == 1 && backfillPolicyHook != nil {
-			if err := backfillPolicyHook(); err != nil {
-				return err
+		for _, endpointID := range ids {
+			if _, err := tx.Exec(`INSERT INTO source_realm_policy
+(endpoint_id, host, primary_realm, extra_realms, policy_gen, updated_at)
+VALUES(?,?,?,?,1,?)`, endpointID, s.host, primary, string(extraJSON), now); err != nil {
+				return fmt.Errorf("seed source_id=%d host=%s endpoint=%d: %w", s.id, s.host, endpointID, err)
+			}
+			p.PolicyRows++
+			if p.PolicyRows == 1 && backfillPolicyHook != nil {
+				if err := backfillPolicyHook(); err != nil {
+					return err
+				}
 			}
 		}
 	}
 	return tx.Commit()
+}
+
+func endpointIDsTx(tx *sql.Tx, sourceID int64) ([]int64, error) {
+	rows, err := tx.Query(`SELECT id FROM source_endpoints WHERE node_id=? ORDER BY id`, sourceID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var ids []int64
+	for rows.Next() {
+		var id int64
+		if err := rows.Scan(&id); err != nil {
+			return nil, err
+		}
+		ids = append(ids, id)
+	}
+	return ids, rows.Err()
 }
 
 // hashRows 流式计算一张表在指定列上的内容 hash。列顺序固定，主键排序固定；

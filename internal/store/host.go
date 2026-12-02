@@ -89,7 +89,8 @@ func (s *Store) SetRepoHost(id int64, rawHost string) error {
 			if _, err := tx.Exec(`DELETE FROM source_host_caps WHERE source_id=? AND host NOT IN ('docker.io','ghcr.io')`, id); err != nil {
 				return err
 			}
-			if _, err := tx.Exec(`DELETE FROM source_realm_policy WHERE source_id=? AND host NOT IN ('docker.io','ghcr.io')`, id); err != nil {
+			if _, err := tx.Exec(`DELETE FROM source_realm_policy WHERE host NOT IN ('docker.io','ghcr.io')
+				AND endpoint_id IN (SELECT id FROM source_endpoints WHERE node_id=?)`, id); err != nil {
 				return err
 			}
 			if _, err := tx.Exec(`DELETE FROM source_health_scope WHERE source_id=? AND family='registry' AND scope NOT IN ('docker.io','ghcr.io')`, id); err != nil {
@@ -103,7 +104,8 @@ func (s *Store) SetRepoHost(id int64, rawHost string) error {
 		if _, err := tx.Exec(`DELETE FROM source_host_caps WHERE source_id=? AND host NOT IN ('docker.io','ghcr.io') AND host<>?`, id, host); err != nil {
 			return err
 		}
-		if _, err := tx.Exec(`DELETE FROM source_realm_policy WHERE source_id=? AND host NOT IN ('docker.io','ghcr.io') AND host<>?`, id, host); err != nil {
+		if _, err := tx.Exec(`DELETE FROM source_realm_policy WHERE host NOT IN ('docker.io','ghcr.io') AND host<>?
+			AND endpoint_id IN (SELECT id FROM source_endpoints WHERE node_id=?)`, host, id); err != nil {
 			return err
 		}
 		// 归属切换后，新 Host 也不能继承旧的 scoped 失败/恢复状态；
@@ -138,8 +140,9 @@ func (s *Store) SetRepoHost(id int64, rawHost string) error {
 			return err
 		}
 		res, err := tx.Exec(`UPDATE source_realm_policy
-SET policy_gen=policy_gen+1, updated_at=? WHERE source_id=? AND host=?`,
-			time.Now().Unix(), id, host)
+SET policy_gen=policy_gen+1, updated_at=?
+WHERE host=? AND endpoint_id IN (SELECT id FROM source_endpoints WHERE node_id=?)`,
+			time.Now().Unix(), host, id)
 		if err != nil {
 			return err
 		}
@@ -153,7 +156,8 @@ SET policy_gen=policy_gen+1, updated_at=? WHERE source_id=? AND host=?`,
 			}
 		}
 		var policyN int
-		if err := tx.QueryRow(`SELECT COUNT(*) FROM source_realm_policy WHERE source_id=? AND host=?`, id, host).Scan(&policyN); err != nil {
+		if err := tx.QueryRow(`SELECT COUNT(*) FROM source_realm_policy
+			WHERE host=? AND endpoint_id IN (SELECT id FROM source_endpoints WHERE node_id=?)`, host, id).Scan(&policyN); err != nil {
 			return err
 		}
 		if policyN == 0 {
@@ -236,7 +240,8 @@ func (s *Store) ChangeEndpoint(id int64, baseURL string) (EndpointChangeResult, 
 		return EndpointChangeResult{}, e
 	}
 	// 旧 Realm 绑定旧 Origin/scheme，删除使旧探测快照失效（缺行按 0 代次，fail-closed）。
-	if _, e := conn.ExecContext(ctx, `DELETE FROM source_realm_policy WHERE source_id=?`, id); e != nil {
+	if _, e := conn.ExecContext(ctx, `DELETE FROM source_realm_policy
+		WHERE endpoint_id IN (SELECT id FROM source_endpoints WHERE node_id=?)`, id); e != nil {
 		return EndpointChangeResult{}, e
 	}
 	// F7：非 Mismatch Host 能力重置，清旧路径与其派生字段；不动 enabled/last_verdict/diagnostics/recovery。
@@ -555,7 +560,8 @@ WHERE source_id=? AND host=? AND effective_status=?`,
 	// epoch，重置前启动的旧探测结果会因 policy_gen 不匹配而 stale。
 	now := time.Now().Unix()
 	if _, err := tx.Exec(`UPDATE source_realm_policy
-SET policy_gen=policy_gen+1, updated_at=? WHERE source_id=? AND host=?`, now, id, host); err != nil {
+SET policy_gen=policy_gen+1, updated_at=?
+WHERE host=? AND endpoint_id IN (SELECT id FROM source_endpoints WHERE node_id=?)`, now, host, id); err != nil {
 		return false, err
 	}
 	if _, err := tx.Exec(`UPDATE registry_host_recovery
@@ -607,11 +613,13 @@ type DueHostProbe struct {
 //   - cap=1 但 recovery 行缺失仍会返回——缺行不等于健康，必须重探。
 func (s *Store) ListDueHostProbes(now int64) ([]DueHostProbe, error) {
 	rows, err := s.db.Query(`
-SELECT s.id, s.name, s.base_url, c.host, COALESCE(g.gen,0), COALESCE(p.policy_gen,0)
+SELECT s.id, s.name, s.base_url, c.host, COALESCE(g.gen,0),
+  COALESCE((SELECT MAX(p.policy_gen) FROM source_realm_policy p
+            JOIN source_endpoints e ON e.id=p.endpoint_id
+            WHERE e.node_id=s.id AND p.host=c.host),0)
 FROM sources s
 JOIN source_host_caps c ON c.source_id=s.id
 LEFT JOIN registry_host_gen g ON g.host = c.host
-LEFT JOIN source_realm_policy p ON p.source_id=s.id AND p.host=c.host
 WHERE s.status<>'archived'
   AND c.host<>'ghcr.io'
   AND c.host<>'docker.io'

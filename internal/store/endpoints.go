@@ -185,6 +185,17 @@ func (s *Store) AddEndpoint(nodeID int64, rawURL, tlsServerName string) (int64, 
 	if err != nil {
 		return 0, err
 	}
+	// 新 Endpoint 继承 Node 现有 Realm 策略（复制 primary/extra/gen），
+	// 但明文授权不继承：新行 allow_plain_http 由迁移/后续显式授权决定。
+	if _, err := tx.Exec(`INSERT INTO source_realm_policy
+		(endpoint_id,host,primary_realm,extra_realms,policy_gen,updated_at)
+		SELECT ?,host,primary_realm,extra_realms,policy_gen,?
+		FROM source_realm_policy
+		WHERE endpoint_id=(SELECT id FROM source_endpoints
+		                   WHERE node_id=? AND id<>? ORDER BY preferred DESC,id LIMIT 1)`,
+		id, now, nodeID, id); err != nil {
+		return 0, err
+	}
 	return id, tx.Commit()
 }
 

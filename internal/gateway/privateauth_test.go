@@ -159,6 +159,14 @@ func (p privPolicy) Resolve(_ context.Context, sourceID int64, host string) (v2a
 	}, nil
 }
 
+func (p privPolicy) ResolveTarget(ctx context.Context, sourceID int64, host string, target *url.URL) (v2auth.PolicySnapshot, error) {
+	snap, err := p.Resolve(ctx, sourceID, host)
+	if err != nil {
+		return snap, err
+	}
+	return grantTestTarget(snap, target)
+}
+
 type privFixture struct {
 	gw    *Gateway
 	st    *store.Store
@@ -648,6 +656,14 @@ func (p *seqPolicy) Resolve(_ context.Context, sourceID int64, host string) (v2a
 		Scheme: "https", CredGen: gen, CredGenKnown: true,
 		Realms: v2auth.DefaultRealmsFor(host),
 	}, nil
+}
+
+func (p *seqPolicy) ResolveTarget(ctx context.Context, sourceID int64, host string, target *url.URL) (v2auth.PolicySnapshot, error) {
+	snap, err := p.Resolve(ctx, sourceID, host)
+	if err != nil {
+		return snap, err
+	}
+	return grantTestTarget(snap, target)
 }
 
 // C.1：策略解析后凭据换代，必须重解析一次；第二次 gen 一致后继续认证。

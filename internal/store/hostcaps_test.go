@@ -22,7 +22,7 @@ func TestSourceHostCapsBackfillAndProjection(t *testing.T) {
 		t.Fatalf("期望 docker/ghcr/quay 三行，实际 %+v", hosts)
 	}
 	var n int
-	if err := st.db.QueryRow(`SELECT count(*) FROM source_realm_policy WHERE source_id=?`, id).Scan(&n); err != nil {
+	if err := st.db.QueryRow(`SELECT count(*) FROM source_realm_policy WHERE endpoint_id IN (SELECT id FROM source_endpoints WHERE node_id=?)`, id).Scan(&n); err != nil {
 		t.Fatal(err)
 	}
 	if n != 3 {
@@ -171,7 +171,7 @@ func TestRemoveHostDeletesPolicyAndRecovery(t *testing.T) {
 		t.Fatal("gcr.io caps 应已删除")
 	}
 	var n int
-	if err := st.db.QueryRow(`SELECT count(*) FROM source_realm_policy WHERE source_id=? AND host='gcr.io'`, id).Scan(&n); err != nil {
+	if err := st.db.QueryRow(`SELECT count(*) FROM source_realm_policy WHERE endpoint_id IN (SELECT id FROM source_endpoints WHERE node_id=?) AND host='gcr.io'`, id).Scan(&n); err != nil {
 		t.Fatal(err)
 	}
 	if n != 0 {
@@ -329,7 +329,7 @@ func TestCommitHostProbeRejectsStalePolicyGen(t *testing.T) {
 		t.Fatal(err)
 	}
 	var pg int64
-	if err := st.db.QueryRow(`SELECT policy_gen FROM source_realm_policy WHERE source_id=? AND host='quay.io'`, id).Scan(&pg); err != nil {
+	if err := st.db.QueryRow(`SELECT policy_gen FROM source_realm_policy WHERE endpoint_id IN (SELECT id FROM source_endpoints WHERE node_id=?) AND host='quay.io'`, id).Scan(&pg); err != nil {
 		t.Fatal(err)
 	}
 	res, err := st.CommitHostProbe(HostProbeCommit{
@@ -506,7 +506,7 @@ func TestResetInvalidatesInFlightProbe(t *testing.T) {
 		t.Fatal(err)
 	}
 	var pg int64
-	if err := st.db.QueryRow(`SELECT policy_gen FROM source_realm_policy WHERE source_id=? AND host='quay.io'`, id).Scan(&pg); err != nil {
+	if err := st.db.QueryRow(`SELECT policy_gen FROM source_realm_policy WHERE endpoint_id IN (SELECT id FROM source_endpoints WHERE node_id=?) AND host='quay.io'`, id).Scan(&pg); err != nil {
 		t.Fatal(err)
 	}
 	if err := st.ResetSourceHostVerdict(id, "quay.io"); err != nil {

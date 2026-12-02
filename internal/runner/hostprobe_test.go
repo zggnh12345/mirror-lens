@@ -539,6 +539,11 @@ func TestCredSnapshotGenerationMatchesDBAfterRestart(t *testing.T) {
 // 且进程内互斥键按 (node, endpoint) 区分，不能互相覆盖。
 func TestEndpointProbeJobsPerEndpointWithPortAndDistinctKeys(t *testing.T) {
 	f := newHostProbeFixture(t, "quay.io")
+	if eps, _ := f.st.NodeEndpoints(f.srcID); len(eps) > 0 {
+		if err := f.st.RetireEndpoint(eps[0].ID); err != nil {
+			t.Fatal(err)
+		}
+	}
 	e1, err := f.st.AddEndpoint(f.srcID, "https://quay.io:8443", "")
 	if err != nil {
 		t.Fatalf("add e1: %v", err)
@@ -630,10 +635,11 @@ func TestEndpointProbeOnlyTransportErrorsCountAsFailure(t *testing.T) {
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			f := newHostProbeFixture(t, "quay.io")
-			epID, err := f.st.AddEndpoint(f.srcID, "https://mirror.example:443", "")
-			if err != nil {
-				t.Fatal(err)
+			eps, err := f.st.NodeEndpoints(f.srcID)
+			if err != nil || len(eps) == 0 {
+				t.Fatalf("NodeEndpoints: %v len=%d", err, len(eps))
 			}
+			epID := eps[0].ID
 			jobs := []HostProbeJob{{
 				SourceID: f.srcID, Host: "mirror.example",
 				EndpointID: epID, EndpointGen: 1,

@@ -184,10 +184,12 @@ func (s *Store) attachSourceCaps(list []Source) error {
 		return nil
 	}
 	rows, err := s.db.Query(`SELECT c.source_id,c.host,c.enabled,c.last_verdict,c.effective_status,
-		c.registry_path_mode,c.registry_prefix,c.diagnostics,COALESCE(r.last_probe_at,0),COALESCE(p.policy_gen,0),COALESCE(r.state,'')
+		c.registry_path_mode,c.registry_prefix,c.diagnostics,COALESCE(r.last_probe_at,0),
+		COALESCE((SELECT MAX(p.policy_gen) FROM source_realm_policy p
+		          JOIN source_endpoints e ON e.id=p.endpoint_id
+		          WHERE e.node_id=c.source_id AND p.host=c.host),0),COALESCE(r.state,'')
 		FROM source_host_caps c
 		LEFT JOIN registry_host_recovery r ON r.source_id=c.source_id AND r.family='registry' AND r.scope=c.host
-		LEFT JOIN source_realm_policy p ON p.source_id=c.source_id AND p.host=c.host
 		ORDER BY c.source_id,c.host`)
 	if err != nil {
 		return err
@@ -259,10 +261,12 @@ func (s *Store) attachSourceCaps(list []Source) error {
 // GetSourceHosts 返回一个 Source 的全部 Host 能力行。
 func (s *Store) GetSourceHosts(sourceID int64) ([]SourceHost, error) {
 	rows, err := s.db.Query(`SELECT c.source_id,c.host,c.enabled,c.last_verdict,c.effective_status,
-		c.registry_path_mode,c.registry_prefix,c.diagnostics,COALESCE(r.last_probe_at,0),COALESCE(p.policy_gen,0),COALESCE(r.state,'')
+		c.registry_path_mode,c.registry_prefix,c.diagnostics,COALESCE(r.last_probe_at,0),
+		COALESCE((SELECT MAX(p.policy_gen) FROM source_realm_policy p
+		          JOIN source_endpoints e ON e.id=p.endpoint_id
+		          WHERE e.node_id=c.source_id AND p.host=c.host),0),COALESCE(r.state,'')
 		FROM source_host_caps c
 		LEFT JOIN registry_host_recovery r ON r.source_id=c.source_id AND r.family='registry' AND r.scope=c.host
-		LEFT JOIN source_realm_policy p ON p.source_id=c.source_id AND p.host=c.host
 		WHERE c.source_id=? ORDER BY c.host`, sourceID)
 	if err != nil {
 		return nil, err
@@ -292,10 +296,12 @@ func (s *Store) GetSourceHost(sourceID int64, rawHost string) (*SourceHost, erro
 	var x SourceHost
 	var enabled, prefix int
 	err = s.db.QueryRow(`SELECT c.source_id,c.host,c.enabled,c.last_verdict,c.effective_status,
-		c.registry_path_mode,c.registry_prefix,c.diagnostics,COALESCE(r.last_probe_at,0),COALESCE(p.policy_gen,0),COALESCE(r.state,'')
+		c.registry_path_mode,c.registry_prefix,c.diagnostics,COALESCE(r.last_probe_at,0),
+		COALESCE((SELECT MAX(p.policy_gen) FROM source_realm_policy p
+		          JOIN source_endpoints e ON e.id=p.endpoint_id
+		          WHERE e.node_id=c.source_id AND p.host=c.host),0),COALESCE(r.state,'')
 		FROM source_host_caps c
 		LEFT JOIN registry_host_recovery r ON r.source_id=c.source_id AND r.family='registry' AND r.scope=c.host
-		LEFT JOIN source_realm_policy p ON p.source_id=c.source_id AND p.host=c.host
 		WHERE c.source_id=? AND c.host=?`,
 		sourceID, host).Scan(&x.SourceID, &x.Host, &enabled, &x.LastVerdict,
 		&x.EffectiveStatus, &x.RegistryPathMode, &prefix, &x.Diagnostics, &x.ProbeAt, &x.PolicyGen, &x.RecoveryState)
@@ -353,7 +359,9 @@ func (s *Store) SetSourceHostEnabled(sourceID int64, rawHost string, enabled boo
 	if enabled {
 		now := time.Now().Unix()
 		if _, err := conn.ExecContext(ctx, `UPDATE source_realm_policy
-			SET policy_gen=policy_gen+1, updated_at=? WHERE source_id=? AND host=?`, now, sourceID, host); err != nil {
+			SET policy_gen=policy_gen+1, updated_at=?
+			WHERE host=? AND endpoint_id IN (SELECT id FROM source_endpoints WHERE node_id=?)`,
+			now, host, sourceID); err != nil {
 			return err
 		}
 		if host != "docker.io" && host != "ghcr.io" {
@@ -433,12 +441,12 @@ ON CONFLICT(source_id,host) DO UPDATE SET enabled=1`, sourceID, host, HostVerdic
 		return err
 	}
 	if _, err := conn.ExecContext(ctx, `INSERT INTO source_realm_policy
-(source_id,host,primary_realm,extra_realms,policy_gen,updated_at)
-VALUES(?,?,?,?,1,?)
-ON CONFLICT(source_id,host) DO UPDATE SET
+(endpoint_id,host,primary_realm,extra_realms,policy_gen,updated_at)
+SELECT id,?,?,?,1,? FROM source_endpoints WHERE node_id=?
+ON CONFLICT(endpoint_id,host) DO UPDATE SET
  primary_realm=excluded.primary_realm, extra_realms=excluded.extra_realms,
  policy_gen=source_realm_policy.policy_gen+1, updated_at=excluded.updated_at`,
-		sourceID, host, primary, jsonString(extra), time.Now().Unix()); err != nil {
+		host, primary, jsonString(extra), time.Now().Unix(), sourceID); err != nil {
 		return err
 	}
 	// 策略变更/首次建立都意味着该 Host 需要重新验证；已有旧结论不能继续用。
@@ -534,7 +542,8 @@ func (s *Store) RemoveSourceHost(sourceID int64, rawHost string) error {
 			return err
 		}
 	}
-	if _, err := conn.ExecContext(ctx, `DELETE FROM source_realm_policy WHERE source_id=? AND host=?`, sourceID, host); err != nil {
+	if _, err := conn.ExecContext(ctx, `DELETE FROM source_realm_policy
+		WHERE host=? AND endpoint_id IN (SELECT id FROM source_endpoints WHERE node_id=?)`, host, sourceID); err != nil {
 		return err
 	}
 	if _, err := conn.ExecContext(ctx, `DELETE FROM source_health_scope WHERE source_id=? AND family='registry' AND scope=?`, sourceID, host); err != nil {
@@ -595,7 +604,9 @@ WHERE source_id=? AND host=?`, HostStatusUnknown, sourceID, host); err != nil {
 	}
 	// policy_gen 同时充当探测 epoch：重置后，重置前启动的探测结果必须失效。
 	if _, err := conn.ExecContext(ctx, `UPDATE source_realm_policy
-SET policy_gen=policy_gen+1, updated_at=? WHERE source_id=? AND host=?`, time.Now().Unix(), sourceID, host); err != nil {
+SET policy_gen=policy_gen+1, updated_at=?
+WHERE host=? AND endpoint_id IN (SELECT id FROM source_endpoints WHERE node_id=?)`,
+		time.Now().Unix(), host, sourceID); err != nil {
 		return err
 	}
 	// 重置必须同时清掉当前代的连续失败，否则 candidate 仍会被 scoped 健康门禁挡住。

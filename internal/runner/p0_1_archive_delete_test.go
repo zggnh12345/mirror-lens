@@ -90,7 +90,7 @@ func snapshotLifecycleEvidence(t *testing.T, st *store.Store, id int64, host str
 	out["recFail"] = recFail
 	out["retryFail"] = retryFail
 	var gen int64
-	if err := db.QueryRow(`SELECT policy_gen FROM source_realm_policy WHERE source_id=? AND host=?`, id, host).Scan(&gen); err != nil {
+	if err := db.QueryRow(`SELECT policy_gen FROM source_realm_policy WHERE endpoint_id IN (SELECT id FROM source_endpoints WHERE node_id=?) AND host=?`, id, host).Scan(&gen); err != nil {
 		t.Fatal(err)
 	}
 	out["gen"] = gen
@@ -105,7 +105,7 @@ func snapshotLifecycleEvidence(t *testing.T, st *store.Store, id int64, host str
 func policyGenOf(t *testing.T, st *store.Store, id int64, host string) int64 {
 	t.Helper()
 	var g int64
-	if err := st.DB().QueryRow(`SELECT policy_gen FROM source_realm_policy WHERE source_id=? AND host=?`, id, host).Scan(&g); err != nil {
+	if err := st.DB().QueryRow(`SELECT policy_gen FROM source_realm_policy WHERE endpoint_id IN (SELECT id FROM source_endpoints WHERE node_id=?) AND host=?`, id, host).Scan(&g); err != nil {
 		t.Fatal(err)
 	}
 	return g

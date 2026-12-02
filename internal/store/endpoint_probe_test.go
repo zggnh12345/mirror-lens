@@ -8,11 +8,11 @@ import (
 func seedEndpointNode(t *testing.T, s *Store, url string) (int64, int64) {
 	t.Helper()
 	n := seedNode(t, s, url)
-	eid, err := s.AddEndpoint(n, url, "")
-	if err != nil {
-		t.Fatalf("AddEndpoint: %v", err)
+	eps, err := s.NodeEndpoints(n)
+	if err != nil || len(eps) == 0 {
+		t.Fatalf("NodeEndpoints: %v len=%d", err, len(eps))
 	}
-	return n, eid
+	return n, eps[0].ID
 }
 
 func TestListDueEndpointProbes(t *testing.T) {

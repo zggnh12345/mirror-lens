@@ -59,7 +59,7 @@ type t92Ownership struct {
 // t92Matrix 是 HOST-OWNERSHIP-MATRIX.md §2 主表的机器可读镜像，14 张，顺序一致。
 // 判定口径见文档 §0（10 张 §2.3 L554 显式清单 + 4 张 §23/§5 健康-恢复维度表）。
 var t92Matrix = []t92Ownership{
-	{"source_realm_policy", "Endpoint×Host", "host", false, true, "设计冻结 §3/§23"},
+	{"source_realm_policy", "Endpoint×Host", "host", true, true, "设计冻结 §3/§23"},
 	{"source_host_caps", "Node×Host", "host", false, true, "设计冻结 §3/§23"},
 	{"trusted_source_mappings", "Node×Host", "registry_host", false, true, "设计冻结 §3/§23/§25"},
 	{"trusted_mapping_generation", "Host", "registry_host", false, false, "设计冻结 §3/§4/§23"},
@@ -254,7 +254,8 @@ func TestT92_MatrixTablesExistInCanonicalDDL(t *testing.T) {
 		// FK CASCADE 逐表核对（限定在该表的 CREATE TABLE 块内，避免跨表误命中）。
 		blockRe := regexp.MustCompile(`(?ms)^CREATE TABLE ` + regexp.QuoteMeta(o.table) + `\s*\(.*?^\);`)
 		block := blockRe.FindString(ddl)
-		hasCascade := strings.Contains(block, "REFERENCES sources(id) ON DELETE CASCADE")
+		hasCascade := strings.Contains(block, "REFERENCES sources(id) ON DELETE CASCADE") ||
+			(o.table == "source_realm_policy" && strings.Contains(block, "REFERENCES source_endpoints(id) ON DELETE CASCADE"))
 		if o.wantCascade && !hasCascade {
 			t.Errorf("T92 表 %q 文档声明 FK CASCADE，实际 DDL 未命中", o.table)
 		}
@@ -288,10 +289,10 @@ func TestT92_DesignVsImplDivergencesRecorded(t *testing.T) {
 	db := t92OpenCanonical(t)
 	ddl := DDL()
 
-	// D1：§3 冻结 source_realm_policy 主键改 (endpoint_id, host)；实现仍 (source_id, host)。
+	// D1：§3 冻结 source_realm_policy 主键改 (endpoint_id, host)；本分支已落地。
 	cols := t92TableColumns(t, db, "source_realm_policy")
 	if cols["endpoint_id"] {
-		t.Log("D1 已消除：source_realm_policy 已含 endpoint_id（矩阵 §4 需同步更新）")
+		t.Log("D1 已消除：source_realm_policy 含 endpoint_id，PK/策略归属为 Endpoint×Host")
 	} else {
 		t.Log("D1（设计未落地，仅报告不修）：source_realm_policy 无 endpoint_id，PK 仍 (source_id, host)；冻结 §3 要求 (endpoint_id, host)")
 	}

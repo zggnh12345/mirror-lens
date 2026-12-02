@@ -21,6 +21,8 @@ var ErrPolicyMissing = errors.New("认证策略不存在")
 // 快照必须随请求 context 走，不能在下游重新按 Host 查表。
 type PolicySnapshot struct {
 	SourceID    int64
+	EndpointID  int64
+	EndpointGen int64
 	LogicalHost string
 	PolicyGen   int64
 	CredGen     int64
@@ -32,11 +34,10 @@ type PolicySnapshot struct {
 	Scheme        string
 	Realms        []string
 
-	// AllowPlainHTTP 是 3.5.24 的运行时字段（不是 DB 字段），默认 false。
-	// 仅由对应 Source 的 sources.base_url Scheme=http 派生。
+	// AllowPlainHTTP 只由 source_endpoints.allow_plain_http 持久化授权，
+	// 默认 false；不得从请求 target scheme 推断。
 	AllowPlainHTTP bool
-	// SourceOrigin 是该 Source 的实际连接 Origin（sources.base_url 的
-	// Scheme + CanonicalHost + EffectivePort），用于 HTTP Realm 窄例外。
+	// SourceOrigin 是该 Endpoint 的实际连接 Origin，用于 HTTP Realm 窄例外。
 	// 零值表示未知，此时 HTTP Realm 一律拒绝。
 	SourceOrigin endpoint.Endpoint
 }
@@ -47,6 +48,13 @@ type PolicySnapshot struct {
 // 11a 的 LegacyHostPolicy 会忽略 source_id，11b 的 StorePolicy 必须使用它。
 type PolicyResolver interface {
 	Resolve(ctx context.Context, sourceID int64, host string) (PolicySnapshot, error)
+}
+
+// TargetPolicyResolver 是按实际回源 Endpoint 解析策略的扩展入口。
+// 请求路径必须优先使用它，才能把 Endpoint 身份、代次与持久化 HTTP
+// 授权带入 token 缓存和安全判定。
+type TargetPolicyResolver interface {
+	ResolveTarget(ctx context.Context, sourceID int64, host string, target *url.URL) (PolicySnapshot, error)
 }
 
 // OfficialPolicy 是 sourceID=0 的官方直连策略。

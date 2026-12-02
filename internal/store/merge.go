@@ -84,7 +84,9 @@ func readHostVerdicts(ctx context.Context, q queryer, nodeID int64) (map[string]
 		}
 		return v
 	}
-	rows, err := q.QueryContext(ctx, `SELECT host, primary_realm, extra_realms FROM source_realm_policy WHERE source_id=?`, nodeID)
+	rows, err := q.QueryContext(ctx, `SELECT p.host, p.primary_realm, p.extra_realms
+		FROM source_realm_policy p JOIN source_endpoints e ON e.id=p.endpoint_id
+		WHERE e.node_id=? ORDER BY p.host, e.id`, nodeID)
 	if err != nil {
 		return nil, err
 	}
@@ -342,15 +344,17 @@ func mergeChainReaches(ctx context.Context, conn *sql.Conn, from, target int64) 
 }
 
 type mergeEpRow struct {
+	id                              int64
 	scheme, kind, host, origin, tls string
 	port                            int
+	allowPlain                      int
 }
 
 // mergeReadEndpoints 先把待迁移 Endpoint 读进内存并关闭游标：单连接下不能边开着
 // rows 边在同一 conn 上做 INSERT/UPDATE。
 func mergeReadEndpoints(ctx context.Context, conn *sql.Conn, nodeID int64) ([]mergeEpRow, error) {
 	rows, err := conn.QueryContext(ctx,
-		`SELECT scheme,address_kind,canonical_host,effective_port,origin,tls_server_name
+		`SELECT id,scheme,address_kind,canonical_host,effective_port,origin,tls_server_name,allow_plain_http
 		 FROM source_endpoints WHERE node_id=? AND enabled=1 ORDER BY id`, nodeID)
 	if err != nil {
 		return nil, err
@@ -359,7 +363,7 @@ func mergeReadEndpoints(ctx context.Context, conn *sql.Conn, nodeID int64) ([]me
 	var eps []mergeEpRow
 	for rows.Next() {
 		var e mergeEpRow
-		if err := rows.Scan(&e.scheme, &e.kind, &e.host, &e.port, &e.origin, &e.tls); err != nil {
+		if err := rows.Scan(&e.id, &e.scheme, &e.kind, &e.host, &e.port, &e.origin, &e.tls, &e.allowPlain); err != nil {
 			return nil, err
 		}
 		eps = append(eps, e)
@@ -396,10 +400,21 @@ func mergeCopyEndpoints(ctx context.Context, conn *sql.Conn, keepID, mergeID int
 		if keepCount >= MaxEndpointsPerNode {
 			return fmt.Errorf("merge: 保留方 node %d 的 Endpoint 数已达上限 %d", keepID, MaxEndpointsPerNode)
 		}
-		if _, err := conn.ExecContext(ctx, `INSERT INTO source_endpoints
-			(node_id,scheme,address_kind,canonical_host,effective_port,origin,enabled,preferred,tls_server_name,gen,created_at,updated_at)
-			VALUES (?,?,?,?,?,?,1,0,?,1,?,?)`,
-			keepID, e.scheme, e.kind, e.host, e.port, e.origin, e.tls, now, now); err != nil {
+		res, err := conn.ExecContext(ctx, `INSERT INTO source_endpoints
+			(node_id,scheme,address_kind,canonical_host,effective_port,origin,enabled,preferred,tls_server_name,allow_plain_http,gen,created_at,updated_at)
+			VALUES (?,?,?,?,?,?,1,0,?,?,1,?,?)`,
+			keepID, e.scheme, e.kind, e.host, e.port, e.origin, e.tls, e.allowPlain, now, now)
+		if err != nil {
+			return err
+		}
+		newID, err := res.LastInsertId()
+		if err != nil {
+			return err
+		}
+		if _, err := conn.ExecContext(ctx, `INSERT INTO source_realm_policy
+			(endpoint_id,host,primary_realm,extra_realms,policy_gen,updated_at)
+			SELECT ?,host,primary_realm,extra_realms,policy_gen,? FROM source_realm_policy WHERE endpoint_id=?`,
+			newID, now, e.id); err != nil {
 			return err
 		}
 		keepCount++

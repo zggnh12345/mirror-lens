@@ -184,7 +184,7 @@ func TestCommitHubProbeNoPolicyNotUsable(t *testing.T) {
 	s, _ := openTestStore(t)
 	id := addSourceAt(t, s, "quay.io", true, CapUnknown)
 	src, _ := s.GetSource(id)
-	if _, err := s.db.Exec(`DELETE FROM source_realm_policy WHERE source_id=? AND host='docker.io'`, id); err != nil {
+	if _, err := s.db.Exec(`DELETE FROM source_realm_policy WHERE endpoint_id IN (SELECT id FROM source_endpoints WHERE node_id=?) AND host='docker.io'`, id); err != nil {
 		t.Fatal(err)
 	}
 	gens := map[string]int64{"docker.io": 0, "ghcr.io": hubGens(t, s, id)["ghcr.io"]}
