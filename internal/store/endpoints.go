@@ -196,7 +196,11 @@ func (s *Store) AddEndpoint(nodeID int64, rawURL, tlsServerName string) (int64, 
 		id, now, nodeID, id); err != nil {
 		return 0, err
 	}
-	return id, tx.Commit()
+	if err := tx.Commit(); err != nil {
+		return 0, err
+	}
+	s.invalidateMultiEndpointCache()
+	return id, nil
 }
 
 // RetireEndpoint 标记 Endpoint 退役并 bump gen（在途票据因 gen 不匹配被拒）。
@@ -216,7 +220,11 @@ func (s *Store) RetireEndpoint(id int64) error {
 	if n, _ := res.RowsAffected(); n != 1 {
 		return ErrEndpointNotFound
 	}
-	return tx.Commit()
+	if err := tx.Commit(); err != nil {
+		return err
+	}
+	s.invalidateMultiEndpointCache()
+	return nil
 }
 
 // BumpEndpointGen 显式递增 Endpoint 代次（地址不变但需失效在途任务时使用）。
@@ -395,6 +403,7 @@ func (s *Store) SetEndpointEnabled(id int64, enabled bool) error {
 	if n, _ := res.RowsAffected(); n != 1 {
 		return ErrEndpointNotFound
 	}
+	s.invalidateMultiEndpointCache()
 	return nil
 }
 

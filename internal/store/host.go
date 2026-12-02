@@ -293,6 +293,7 @@ SET enabled=0, preferred=0, gen=gen+1, origin=origin||'#retired-'||gen, updated_
 		return EndpointChangeResult{}, err
 	}
 	res.Changed = true
+	s.invalidateMultiEndpointCache()
 	return res, nil
 }
 // ChangeEndpoint 在单一 BEGIN IMMEDIATE 事务内完成地址变更及全部附属状态：
@@ -358,6 +359,7 @@ WHERE source_id=? AND effective_status <> 'Mismatch'`, id); e != nil {
 		return EndpointChangeResult{}, e
 	}
 	res.Changed = true
+	s.invalidateMultiEndpointCache()
 	return res, nil
 }
 

@@ -249,6 +249,9 @@ func (s *Store) multiEndpointMode() bool {
 	return v
 }
 
+// invalidateMultiEndpointCache 使 Endpoint 变更后的候选快路径立即重算。
+func (s *Store) invalidateMultiEndpointCache() { s.multiEPCheckedNano.Store(0) }
+
 func (s *Store) SourceCandidates(kind string) ([]SourceStat, error) {
 	// registry:<host> 是独立调度族：只认 source_host_caps 的
 	// effective_status 与已验证的路径模式，绝不借用 Docker/GHCR 能力放行。

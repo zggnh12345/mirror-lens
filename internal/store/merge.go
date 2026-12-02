@@ -293,6 +293,7 @@ func (s *Store) MergeNodes(keepID, mergeID int64) error {
 		return err
 	}
 	committed = true
+	s.invalidateMultiEndpointCache()
 	return nil
 }
 
