@@ -41,8 +41,12 @@ type RegistryHostProbe struct {
 	SourceID int64
 	// Policy 是 Realm 解析器；为空时使用 OfficialPolicy（只允许官方直连身份，
 	// 不按 Host 猜 Source 的 Realm）。生产路径由 Runner 注入 StorePolicy。
-	Policy  v2auth.PolicyResolver
-	Timeout time.Duration
+	Policy v2auth.PolicyResolver
+	// EndpointMode=true 表示这是 Endpoint 地址级连通性探测：地址可能是
+	// IP 字面量或非标准端口，不是 Registry Host，不能套 Host 白名单/路径
+	// 能力探测；只验证 DNS/拨号/TLS/HTTP 可达性。
+	EndpointMode bool
+	Timeout      time.Duration
 }
 
 // PathOutcome 是一条路径格式的独立结论。两条路径各自保留完整诊断，
@@ -151,6 +155,9 @@ var manifestTypes = map[string]bool{
 //		0 = 有明确证据表明该路径格式不被支持（需 native 对照）
 //	  -1 = 其余一切：超时、5xx、401、HTML、双 404……
 func ProbeRegistryHost(ctx context.Context, p RegistryHostProbe) RegistryHostOutcome {
+	if p.EndpointMode {
+		return probeEndpointTransport(ctx, p)
+	}
 	out := RegistryHostOutcome{Host: p.Host, Cap: capUnknown}
 	host, err := registryhost.Check(p.Host)
 	if err != nil {
@@ -194,6 +201,56 @@ func ProbeRegistryHost(ctx context.Context, p RegistryHostProbe) RegistryHostOut
 	out.Verdict, out.Cap, out.Selected = aggregate(out.Native, out.HostPrefix)
 	out.Warnings = collectWarnings(out.Native, out.HostPrefix, out.Selected, out.Cap)
 	out.Reason, out.Transport = outcomeReason(out.Native, out.HostPrefix, out.Cap)
+	return out
+}
+
+// probeEndpointTransport 只回答 Endpoint 地址是否可达：DNS、拨号、TLS、
+// HTTP 状态。它不验证 Registry Host 白名单、不带凭据、不判定路径/内容
+// 能力，因此 IP 字面量、IPv6 与非 443 端口都是合法输入。
+func probeEndpointTransport(ctx context.Context, p RegistryHostProbe) RegistryHostOutcome {
+	out := RegistryHostOutcome{Host: p.Host, Cap: capUnknown}
+	po := PathOutcome{Mode: modeNative, Path: "/v2/", Cap: capUnknown, DigestOK: -1}
+	out.Native = po
+	base := trimBase(p.BaseURL)
+	if base == "" {
+		out.Native.Error = "源地址为空"
+		out.Native.Reason = ReasonIncomplete
+		out.Reason = ReasonIncomplete
+		return out
+	}
+	if p.Timeout <= 0 {
+		p.Timeout = 25 * time.Second
+	}
+	ctx, cancel := context.WithTimeout(ctx, p.Timeout)
+	defer cancel()
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, base+"/v2/", nil)
+	if err != nil {
+		out.Native.Error = err.Error()
+		out.Native.Reason = ReasonIncomplete
+		out.Reason = ReasonIncomplete
+		return out
+	}
+	start := time.Now()
+	client := &http.Client{Timeout: p.Timeout}
+	resp, err := client.Do(req)
+	out.Native.LatencyMS = time.Since(start).Milliseconds()
+	if err != nil {
+		reason, transport := classifyErr(err)
+		out.Native.Error = err.Error()
+		out.Native.Reason = reason
+		out.Native.Transport = transport
+		out.Reason, out.Transport = reason, transport
+		return out
+	}
+	defer resp.Body.Close()
+	out.Native.HTTPCode = resp.StatusCode
+	switch {
+	case resp.StatusCode == http.StatusUnauthorized || resp.StatusCode == http.StatusForbidden:
+		out.Native.Reason = ReasonAuthError
+	case resp.StatusCode >= 500:
+		out.Native.Reason = ReasonIncomplete
+	}
+	out.Reason = out.Native.Reason
 	return out
 }
 

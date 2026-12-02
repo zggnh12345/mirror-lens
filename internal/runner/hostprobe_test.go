@@ -589,6 +589,49 @@ func TestEndpointProbeJobsPerEndpointWithPortAndDistinctKeys(t *testing.T) {
 	}
 }
 
+// Endpoint 地址允许 IPv6/IPv4 字面量，而 registry_host_gen 只存合法域名。
+// Endpoint 级探测是匿名诊断，不能因为地址是 IP 就跳过探测。
+func TestEndpointProbeIPHostDoesNotRequireRegistryCredentialGen(t *testing.T) {
+	f := newHostProbeFixture(t, "quay.io")
+	epID, err := f.st.AddEndpoint(f.srcID, "https://[fd00:5::12]:5000", "")
+	if err != nil {
+		t.Fatalf("add ipv6 endpoint: %v", err)
+	}
+	eps, err := f.st.NodeEndpoints(f.srcID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var gen int64
+	for _, e := range eps {
+		if e.ID == epID {
+			gen = e.Gen
+		}
+	}
+	if gen == 0 {
+		t.Fatalf("endpoint %d not found", epID)
+	}
+	job := HostProbeJob{
+		SourceID: f.srcID, Host: "fd00:5::12",
+		EndpointID: epID, EndpointGen: gen,
+		BaseURL: "https://[fd00:5::12]:5000", Repo: "prometheus/node-exporter",
+	}
+	r, calls := f.runner(t, []HostProbeJob{job}, func(context.Context, probe.RegistryHostProbe) probe.RegistryHostOutcome {
+		return yesOutcome()
+	})
+	r.Once(context.Background())
+	if *calls != 1 {
+		t.Fatalf("IP Endpoint 必须实际探测一次，实际 %d", *calls)
+	}
+	var n int
+	if err := f.st.DB().QueryRow(`SELECT COUNT(*) FROM checks WHERE source_id=? AND endpoint_id=?`,
+		f.srcID, epID).Scan(&n); err != nil {
+		t.Fatal(err)
+	}
+	if n == 0 {
+		t.Fatal("IP Endpoint 探测结果必须按 endpoint_id 写回 checks")
+	}
+}
+
 // T61/T64 生产接线口径：Endpoint 级健康只判网络传输错误。
 // 401 challenge（auth_error）与 NAME_UNKNOWN（capUnknown）都算可达，
 // 不能累计失败把正常源排除；只有 transport=tls 才写 tls_ok=0。

@@ -496,16 +496,19 @@ func (r *HostProbeRunner) runOne(parent context.Context, j HostProbeJob) {
 	key := jobKey(j)
 	defer r.release(key)
 
-	// 15-C.2：候选 Source 探测不读取、不传递官方凭据。
-	//
-	// 这里只读 registry_host_gen 的 (gen, digest) 元数据用于提交 CAS；
-	// 探测请求本身是匿名的。401/403 由 probe 归为 auth_error /
-	// Inconclusive，不标 Unsupported，也不惩罚候选源。
-	gen, digest, err := r.o.Store.HostGenState(j.Host)
-	if err != nil {
-		log.Printf("读取 %s 凭据代次失败: %v", j.Host, err)
-		r.scheduleRetry(j, j.Gen, retryLocalExecution)
-		return
+	// Endpoint 级作业是匿名连通性/TLS 诊断，不读官方凭据；且 Endpoint
+	// 地址可能是 IPv6/IPv4 字面量，不是合法的 Registry Host，不能拿它
+	// 去查 registry_host_gen（否则会被拒绝并在探测前直接返回）。
+	var gen int64
+	var digest string
+	if j.EndpointID == 0 {
+		var err error
+		gen, digest, err = r.o.Store.HostGenState(j.Host)
+		if err != nil {
+			log.Printf("读取 %s 凭据代次失败: %v", j.Host, err)
+			r.scheduleRetry(j, j.Gen, retryLocalExecution)
+			return
+		}
 	}
 	snap := secret.Snapshot{
 		Host:          j.Host,
@@ -532,9 +535,10 @@ func (r *HostProbeRunner) runOne(parent context.Context, j HostProbeJob) {
 				TokenAuth:   snap.Credential.TokenAuth,
 			},
 		},
-		SourceID: j.SourceID,
-		Policy:   r.o.Policies,
-		Timeout:  r.o.Timeout,
+		SourceID:     j.SourceID,
+		Policy:       r.o.Policies,
+		EndpointMode: j.EndpointID > 0,
+		Timeout:      r.o.Timeout,
 	})
 
 	// O1 优先于 O4：取消后的结果不参与任何分类，连「矛盾结果」的屏蔽
@@ -565,12 +569,7 @@ func (r *HostProbeRunner) runOne(parent context.Context, j HostProbeJob) {
 	if j.EndpointID > 0 {
 		// 从支撑结论的路径取 HTTP 码；TLS/DNS 诊断在 PathOutcome 内，
 		// 本阶段不臆造独立字段（Endpoint TLS/DNS 独立探测属后续增量）。
-		epHTTP := 0
-		if out.Selected == "native" {
-			epHTTP = out.Native.HTTPCode
-		} else if out.Selected == "host_prefix" {
-			epHTTP = out.HostPrefix.HTTPCode
-		}
+		epHTTP := out.Native.HTTPCode
 		// T64：TLS 校验失败必须被记录，选择/候选侧据此排除该 Endpoint。
 		// 只认明确的 transport=tls 传输错误；capUnknown/capNo/auth_error/
 		// content_mismatch 都不是 TLS 失败，不能误写 tls_ok=0。
