@@ -273,9 +273,10 @@ func runMigrate(args []string) error {
 		return err
 	}
 	fmt.Fprintln(os.Stderr, "step: host-caps")
-	// 3.5.14 的 source_host_caps 与 source_realm_policy 已经是权威数据：
-	// 这两张表随 copy 原样搬过来，再回填会撞主键、也会污染既有策略。
-	if *baseline != "3.5.14" {
+	// 3.5.14 起的 source_host_caps 与 source_realm_policy 已经是权威数据
+	//（3.5.26 与 3.5.17 Canonical 同构）：这两张表随 copy 原样搬过来，
+	// 再回填会撞主键、也会污染既有策略。
+	if *baseline != "3.5.14" && *baseline != "3.5.26" {
 		if err := backfillHostCaps(target, *baseline); err != nil {
 			return err
 		}
@@ -930,9 +931,10 @@ func buildPlan(target, src *sql.DB, baseline string, hostMap map[string]string) 
 func (p *migrationPlan) validate() error {
 	for _, t := range p.Tables {
 		if t.Name == "sources" {
-			// 3.5.14 的 sources 已是 Canonical 形态（14c 已删旧能力列），
-			// 它需要的是「直接复制」而不是旧列映射，因此不要求 docker_cap。
-			if p.Baseline == "3.5.14" {
+			// 3.5.14 起 sources 已是 Canonical 形态（14c 已删旧能力列），
+			// 3.5.26 与 3.5.17 Canonical 同构，只需「直接复制」而不是旧列映射，
+			// 因此不要求 docker_cap/ghcr_cap；3.5.27 新列由 missingTargetExpr 派生。
+			if p.Baseline == "3.5.14" || p.Baseline == "3.5.26" {
 				for _, c := range []string{"id", "base_url", "github_cap"} {
 					if !t.SourceCols[c] {
 						return fmt.Errorf("sources 缺少必要列 %s", c)

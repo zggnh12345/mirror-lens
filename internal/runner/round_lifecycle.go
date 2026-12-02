@@ -56,6 +56,12 @@ func (e *Engine) roundRegister(rd *round, tk *roundTicket, id int64, baseURL str
 	if rd.sealed || !rd.valid {
 		return false
 	}
+	// §11 / T95：每 (Round, Node) 只允许注册一次。第二个 Endpoint 是同一
+	// Node 的执行载体，不得二次 roundRegister、不得覆盖已绑定成员的
+	// baseURL/gen（否则旧 Endpoint 的迟到结果会抢先占位）。
+	if _, exists := rd.members[id]; exists {
+		return false
+	}
 	rd.members[id] = roundMember{baseURL: baseURL, gen: gen}
 	tk.rd = rd
 	tk.id = rd.id
