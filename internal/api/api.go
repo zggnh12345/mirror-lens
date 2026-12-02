@@ -233,6 +233,9 @@ func New(st *store.Store, eng *runner.Engine, gw *gateway.Gateway, j *janitor.Ja
 	mux.HandleFunc("/api/alerts/clear", guard(csrf(s.alertsClear)))
 	mux.HandleFunc("/api/sources", guard(csrf(s.sources)))
 	mux.HandleFunc("/api/sources/", guard(csrf(s.sourceItem)))
+	// 3.5.27 §7：Node 资源面别名（/api/nodes 与 /api/sources 同语义）。
+	mux.HandleFunc("/api/nodes", guard(csrf(s.nodes)))
+	mux.HandleFunc("/api/nodes/", guard(csrf(s.nodesItem)))
 	// 3.5.16：Host 级竞速总开关与「星标/能力/开关」三态视图。
 	mux.HandleFunc("/api/star-race", guard(csrf(s.starRace)))
 	mux.HandleFunc("/api/star-race/", guard(csrf(s.starRace)))
