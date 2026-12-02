@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"sort"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	_ "modernc.org/sqlite"
@@ -179,6 +180,12 @@ type Store struct {
 	auditDone    chan struct{}
 	auditStarted bool
 	auditStopped bool
+
+	// multiEPCheckedNano/multiEPValue 缓存「是否存在多 Endpoint Node」的判定，
+	// 避免每次候选查询都为单 Endpoint 用户付相关子查询（G6）。200ms 内
+	// 复用结果；Endpoint 管理变更后最迟 200ms 生效。
+	multiEPCheckedNano atomic.Int64
+	multiEPValue       atomic.Bool
 }
 
 // Ready 做一次「真能写」的轻量检查：抢写锁、空更新、回滚。

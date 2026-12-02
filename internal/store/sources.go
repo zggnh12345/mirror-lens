@@ -231,6 +231,24 @@ var endpointNoneUsable = `AND NOT (EXISTS (SELECT 1 FROM source_endpoints e WHER
 // 不参与首选排序；0/1 个 enabled Endpoint 时保持 sources.base_url 字节（等价性）。
 var endpointOriginExpr = `CASE WHEN (SELECT COUNT(*) FROM source_endpoints e WHERE e.node_id=s.id AND e.enabled=1) > 1 THEN COALESCE((SELECT e.origin FROM source_endpoints e WHERE e.node_id=s.id AND e.enabled=1 AND ` + endpointUsable + ` ORDER BY e.preferred DESC, e.id ASC LIMIT 1), s.base_url) ELSE s.base_url END`
 
+
+// multiEndpointMode 判断是否存在「一个 Node 多个 enabled Endpoint」。
+// 没有时走 3.5.26 等价的 s.base_url 快路径，避免单 Endpoint 用户为
+// 多 Endpoint 能力承担逐行相关子查询开销（G6）。
+func (s *Store) multiEndpointMode() bool {
+	now := time.Now().UnixNano()
+	const ttl = int64(200 * time.Millisecond)
+	if last := s.multiEPCheckedNano.Load(); last != 0 && now-last >= 0 && now-last < ttl {
+		return s.multiEPValue.Load()
+	}
+	var one int
+	err := s.db.QueryRow(`SELECT 1 FROM source_endpoints WHERE enabled=1 GROUP BY node_id HAVING COUNT(*)>1 LIMIT 1`).Scan(&one)
+	v := err == nil
+	s.multiEPValue.Store(v)
+	s.multiEPCheckedNano.Store(now)
+	return v
+}
+
 func (s *Store) SourceCandidates(kind string) ([]SourceStat, error) {
 	// registry:<host> 是独立调度族：只认 source_host_caps 的
 	// effective_status 与已验证的路径模式，绝不借用 Docker/GHCR 能力放行。
@@ -261,12 +279,16 @@ func (s *Store) SourceCandidates(kind string) ([]SourceStat, error) {
 	// Docker 源可以同时是一个 foreign Registry 源（caps 行相互独立）；
 	// GHCR 池则必须精确匹配 ghcr.io，不能仅凭非空 Host 把 quay/gcr 混进来。
 	hostFilter := ""
-	rows, err := s.db.Query(`SELECT s.id, s.name, `+endpointOriginExpr+`, s.status, s.preferred,
+	originExpr, noneExpr := endpointOriginExpr, endpointNoneUsable
+	if !s.multiEndpointMode() {
+		originExpr, noneExpr = "s.base_url", ""
+	}
+	rows, err := s.db.Query(`SELECT s.id, s.name, `+originExpr+`, s.status, s.preferred,
 		0, COALESCE(g.rank, 999), s.range_cap, s.range_at
 		FROM sources s LEFT JOIN source_groups g ON g.id = s.group_id
 		WHERE s.enabled = 1 AND s.retired = 0 AND s.status IN ('usable','degraded') AND s.`+col+` = 1`+hostFilter+`
 		  AND s.id NOT IN (SELECT source_id FROM source_health WHERE family = ? AND fails >= ?)
-		  `+endpointNoneUsable+`
+		  `+noneExpr+`
 		ORDER BY s.id`, Family(kind), HealthFails)
 	if err != nil {
 		return nil, err
@@ -309,7 +331,11 @@ func (s *Store) capsCandidates(kind string) ([]SourceStat, error) {
 	if kind == "ghcr" {
 		host = "ghcr.io"
 	}
-	rows, err := s.db.Query(`SELECT s.id, s.name, `+endpointOriginExpr+`, s.status, s.preferred,
+	originExpr, noneExpr := endpointOriginExpr, endpointNoneUsable
+	if !s.multiEndpointMode() {
+		originExpr, noneExpr = "s.base_url", ""
+	}
+	rows, err := s.db.Query(`SELECT s.id, s.name, `+originExpr+`, s.status, s.preferred,
 		c.registry_prefix, COALESCE(g.rank, 999), s.range_cap, s.range_at, c.registry_path_mode
 		FROM sources s
 		JOIN source_host_caps c ON c.source_id=s.id AND c.host=?
@@ -322,7 +348,7 @@ func (s *Store) capsCandidates(kind string) ([]SourceStat, error) {
 		              JOIN source_endpoints e ON e.id=p.endpoint_id
 		              WHERE e.node_id=s.id AND p.host=c.host)
 		  AND s.id NOT IN (SELECT source_id FROM source_health WHERE family = ? AND fails >= ?)
-		  `+endpointNoneUsable+`
+		  `+noneExpr+`
 		ORDER BY s.id`, host, Family(kind), HealthFails)
 	if err != nil {
 		return nil, err
@@ -378,7 +404,11 @@ func (s *Store) registryCandidatesRaw(host string) ([]SourceStat, error) {
 		return nil, nil
 	}
 	cutoff := s.nowTime().Unix() - int64(s.RecoveryTTL()/time.Second)
-	rows, err := s.db.Query(`SELECT s.id, s.name, `+endpointOriginExpr+`, s.status, s.preferred,
+	originExpr, noneExpr := endpointOriginExpr, endpointNoneUsable
+	if !s.multiEndpointMode() {
+		originExpr, noneExpr = "s.base_url", ""
+	}
+	rows, err := s.db.Query(`SELECT s.id, s.name, `+originExpr+`, s.status, s.preferred,
 		c.registry_prefix, COALESCE(g.rank, 999), s.range_cap, s.range_at, c.registry_path_mode,
 		r.last_success_at
 		FROM sources s
@@ -402,7 +432,7 @@ func (s *Store) registryCandidatesRaw(host string) ([]SourceStat, error) {
 		    WHERE z.source_id = s.id AND z.family = 'registry' AND z.scope = c.host
 		      AND z.fails <> 0
 		      AND z.gen = COALESCE((SELECT gen FROM registry_host_gen WHERE host = c.host), 0))
-		  `+endpointNoneUsable+`
+		  `+noneExpr+`
 		ORDER BY s.id`, host, cutoff)
 	if err != nil {
 		return nil, err
