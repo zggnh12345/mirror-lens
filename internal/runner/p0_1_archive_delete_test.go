@@ -647,8 +647,22 @@ func TestP1_T44_DeleteVsInFlightAndRestore(t *testing.T) {
 	close(release)
 	<-runDone
 
-	if _, err := st.GetSource(id); err == nil {
-		t.Fatal("DeleteSource 后源仍存在")
+	// 3.5.27：DeleteSource 语义为退役，不物理删除；行保留、默认列表不可见。
+	var retired int
+	if err := st.DB().QueryRow(`SELECT retired FROM sources WHERE id=?`, id).Scan(&retired); err != nil {
+		t.Fatalf("退役后源行应保留: %v", err)
+	}
+	if retired != 1 {
+		t.Fatalf("DeleteSource 后 retired 应为 1，得到 %d", retired)
+	}
+	list, lerr := st.ListSources()
+	if lerr != nil {
+		t.Fatal(lerr)
+	}
+	for _, x := range list {
+		if x.ID == id {
+			t.Fatal("DeleteSource 后退役 Node 不得出现在默认列表")
+		}
 	}
 	slAfter := e.slots.get(id)
 	if slAfter == slBefore {

@@ -6,11 +6,10 @@
 //
 // 语义界定（本测试覆盖什么、不覆盖什么）：
 //   - 覆盖：所有随二进制 embed 的前端文件（web/*.html，JS 内联在 HTML 中，
-//     无独立 .js 文件）中不存在「按地址/Host/名称把多个 Node 归并成一行」的
-//     自动合并逻辑，也不存在任何合并向导/合并请求入口。
-//   - 不覆盖：后端 /api/sources/{id}/merge（internal/api/merge.go）的显式人工
-//     合并语义 —— 那是 §8.5.4「合并向导」要求的人工确认操作，属「显式合并」，
-//     不是「前端自动合并」。本测试断言前端不存在该入口，而非断言后端无合并。
+//     无独立 .js 文件）中不存在「按地址/Host/名称把多个 Node 自动归并成一行」
+//     的逻辑；不存在页面加载/筛选/渲染时自动调用合并 API 的行为。
+//   - 允许且要求：§8.5.4 的人工合并向导入口（data-merge 按钮 + 明确确认后
+//     POST /api/nodes/merge）。它是用户显式触发的运维动作，不是自动合并。
 //   - 不覆盖：实机浏览器交互（无 DOM 运行时）；这里是静态源码契约，与
 //     T84/T85/T90/T103 的 TestEndpointUIContract 同口径。
 //
@@ -66,13 +65,11 @@ func TestT89_FrontendDoesNotAutoMergeNodes(t *testing.T) {
 	// (A) 禁止出现的合并标识：覆盖常见自动合并实现命名与 §7、§8.5.4 冻结的
 	//     合并路由/字段。任一命中即视为前端存在（或正在接入）合并逻辑。
 	forbidden := []string{
-		// 合并函数/变量命名
+		// 自动合并函数/变量命名（显式 openMerge 不在此列）
 		"mergeNodes", "mergeNode(", "mergeSource", "autoMerge", "autoMergeNode",
-		"combineNodes", "nodeMerge", "merge(",
-		// DOM / data-* 合并控件（§8.5.4 合并向导）
-		"data-merge-node", "data-merge", "id=\"merge", "合并向导", "自动合并",
-		// 冻结的合并 API 与退役字段（§7 / §1）
-		"/api/nodes/merge", "/merge", "merged_into",
+		"combineNodes", "nodeMerge",
+		// 自动合并 DOM 标记
+		"data-merge-node", "自动合并",
 		// 按地址/Host 把多个 Node 归并的通用模式
 		"dedup", "groupBy(", "byOrigin",
 	}
@@ -101,6 +98,20 @@ func TestT89_FrontendDoesNotAutoMergeNodes(t *testing.T) {
 	for _, m := range must {
 		if !strings.Contains(index, m) {
 			t.Errorf("T89 DOM 契约缺失 %q", m)
+		}
+	}
+
+	// (B2) 人工合并向导必须是显式入口：按钮 data-merge + 确认复选框 + 提交
+	//      /api/nodes/merge；禁止在 load/render 路径里自动调用。
+	for _, m := range []string{"data-merge=\"' + x.id + '\"", "id=\"mergeConfirm\"", "/api/nodes/merge", "function openMerge("} {
+		if !strings.Contains(index, m) {
+			t.Errorf("T89 合并向导缺少显式入口 %q", m)
+		}
+	}
+	if strings.Contains(index, "load(){") && strings.Contains(index, "api('/api/nodes/merge'") {
+		// 粗检：合并 API 只允许出现在 mergeGo 的点击处理里。
+		if strings.Count(index, "/api/nodes/merge") > 1 {
+			t.Error("T89：/api/nodes/merge 只允许出现在显式确认提交处")
 		}
 	}
 

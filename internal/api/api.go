@@ -1031,9 +1031,9 @@ func (s *Server) sourceItem(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, 500, map[string]string{"error": err.Error()})
 			return
 		}
-		// Engine.DeleteSource 内部已 Forget + Changed，API 不重复。
-		s.audit(r, "source_delete", strconv.FormatInt(id, 10), "", true)
-		writeJSON(w, 200, map[string]any{"ok": true})
+		// Engine.DeleteSource 3.5.27 起为退役（非物理删），内部已 Forget + Changed。
+		s.audit(r, "source_retire", strconv.FormatInt(id, 10), "", true)
+		writeJSON(w, 200, map[string]any{"ok": true, "retired": true})
 	default:
 		writeJSON(w, 405, map[string]string{"error": "method"})
 	}

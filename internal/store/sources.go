@@ -264,7 +264,7 @@ func (s *Store) SourceCandidates(kind string) ([]SourceStat, error) {
 	rows, err := s.db.Query(`SELECT s.id, s.name, `+endpointOriginExpr+`, s.status, s.preferred,
 		0, COALESCE(g.rank, 999), s.range_cap, s.range_at
 		FROM sources s LEFT JOIN source_groups g ON g.id = s.group_id
-		WHERE s.enabled = 1 AND s.status IN ('usable','degraded') AND s.`+col+` = 1`+hostFilter+`
+		WHERE s.enabled = 1 AND s.retired = 0 AND s.status IN ('usable','degraded') AND s.`+col+` = 1`+hostFilter+`
 		  AND s.id NOT IN (SELECT source_id FROM source_health WHERE family = ? AND fails >= ?)
 		  `+endpointNoneUsable+`
 		ORDER BY s.id`, Family(kind), HealthFails)
@@ -314,7 +314,7 @@ func (s *Store) capsCandidates(kind string) ([]SourceStat, error) {
 		FROM sources s
 		JOIN source_host_caps c ON c.source_id=s.id AND c.host=?
 		LEFT JOIN source_groups g ON g.id = s.group_id
-		WHERE s.enabled = 1 AND s.status IN ('usable','degraded')
+		WHERE s.enabled = 1 AND s.retired = 0 AND s.status IN ('usable','degraded')
 		  AND c.enabled = 1
 		  AND c.effective_status = 'Supported'
 		  AND c.registry_path_mode IN ('native','host_prefix')
@@ -386,7 +386,7 @@ func (s *Store) registryCandidatesRaw(host string) ([]SourceStat, error) {
 		LEFT JOIN source_groups g ON g.id = s.group_id
 		JOIN registry_host_recovery r
 		  ON r.source_id = s.id AND r.family = 'registry' AND r.scope = c.host
-		WHERE s.enabled = 1 AND s.status IN ('usable','degraded')
+		WHERE s.enabled = 1 AND s.retired = 0 AND s.status IN ('usable','degraded')
 		  AND c.enabled = 1
 		  AND c.effective_status = 'Supported'
 		  AND c.registry_path_mode IN ('native','host_prefix')

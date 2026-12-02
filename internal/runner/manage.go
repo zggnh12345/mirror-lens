@@ -180,10 +180,11 @@ func (e *Engine) Wake(id int64, tier int) {
 	e.launchProbe(id, tier)
 }
 
-// DeleteSource 走统一删除协调，成功后调度器 Forget（forget=true）。
+// DeleteSource 走统一删除协调，但 3.5.27 起为「退役」而非物理删除：
+// 行、历史、凭据保留，retired=1；成功后调度器 Forget（forget=true）。
 func (e *Engine) DeleteSource(id int64) error {
 	_, err := e.coordinateSource(id, true, true, true, func() (bool, error) {
-		if err := e.st.DeleteSource(id); err != nil {
+		if err := e.st.RetireNode(id, 0); err != nil {
 			return false, err
 		}
 		return true, nil

@@ -877,6 +877,7 @@ function rowHtml(x){
           + '</div>'
           + '<div class="cfg"><span class="cfgl">连接地址</span>'
           +   '<button class="btn sm" data-edit="' + x.id + '">编辑地址/协议/归属</button>'
+          +   '<button class="btn sm" data-merge="' + x.id + '">合并到其他 Node…</button>'
           +   (String(x.base_url||'').indexOf('http://') === 0 ? '<span class="why" title="HTTP 明文传输">⚠ 明文 HTTP</span>' : '')
           + '</div>'
           + '<div class="detstats">' + detailStats(x) + '</div>'
@@ -1164,7 +1165,7 @@ function drawHist(id){
           return '<div class="kv"><span>可信度</span><span>'+txt+'</span></div>';
         })()
       + (last.error?'<div class="kv"><span>错误</span><span style="color:var(--bad);text-align:right;max-width:62%">'+esc(last.error)+'</span></div>':'')
-      + '<div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="btn danger" data-del="'+id+'">删除这个源</button></div>';
+      + '<div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="btn danger" data-del="'+id+'">退役这个 Node</button></div>';
   }).catch(function(e){ box.innerHTML = '<div class="hint bad">'+esc(e.message)+'</div>'; });
 }
 
@@ -1208,6 +1209,12 @@ $('#list').addEventListener('click', async function(ev){
       toast(act === 'archived' ? '已归档' : '已恢复，正在复检');
       load(true);
     }catch(e){ toast(e.message); }
+    return;
+  }
+  var mg = ev.target.closest('[data-merge]');
+  if (mg){
+    ev.stopPropagation();
+    openMerge(Number(mg.getAttribute('data-merge')));
     return;
   }
   var ht = ev.target.closest('input[data-host-tog]');
@@ -1318,10 +1325,10 @@ $('#list').addEventListener('click', async function(ev){
   var del = ev.target.closest('[data-del]');
   if (del){
     ev.stopPropagation();
-    if (!confirm('删除后不再监测这个源，确定？')) return;
+    if (!confirm('退役后不再探测/调度，历史与凭据保留；旧 ID 仍可查询。确定？')) return;
     try{
       await api('/api/sources/'+del.getAttribute('data-del'), {method:'DELETE'});
-      OPEN = null; toast('已删除'); load(true);
+      OPEN = null; toast('已退役'); load(true);
     }catch(e){ toast(e.message); }
     return;
   }
@@ -2020,5 +2027,55 @@ if (_crossRunsEl) _crossRunsEl.addEventListener('toggle', function(){ if (this.o
 </script>
 
 
+<div id="mergeBox" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:120;align-items:center;justify-content:center">
+  <div style="background:var(--card,#fff);color:inherit;padding:18px 18px 14px;border-radius:14px;max-width:430px;width:92%;box-shadow:0 18px 60px rgba(0,0,0,.28)">
+    <div style="font-weight:700;font-size:15px;margin-bottom:6px">合并 Node</div>
+    <div id="mergeDesc" class="hint" style="margin-bottom:10px;line-height:1.5"></div>
+    <div class="cfg" style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+      <span class="cfgl">保留</span>
+      <select id="mergeKeep" class="gs" style="flex:1"></select>
+    </div>
+    <label class="hint" style="display:flex;gap:8px;align-items:flex-start;margin-bottom:12px;line-height:1.45">
+      <input type="checkbox" id="mergeConfirm" style="margin-top:2px">
+      <span>我已逐 Host 核对 Trust / Realm / Caps；冲突会被拒绝，不会自动取并集。</span>
+    </label>
+    <div style="display:flex;gap:8px;justify-content:flex-end">
+      <button class="btn sm" id="mergeCancel">取消</button>
+      <button class="btn sm danger" id="mergeGo">确认合并</button>
+    </div>
+  </div>
+</div>
+<script>
+var MERGE_FROM = 0;
+function openMerge(fromId){
+  MERGE_FROM = fromId;
+  var box = document.getElementById('mergeBox');
+  var sel = document.getElementById('mergeKeep');
+  var src = DATA.find(function(v){ return v.id === fromId; });
+  sel.innerHTML = DATA.filter(function(v){ return v.id !== fromId; }).map(function(v){
+    return '<option value="' + v.id + '">#' + v.id + ' ' + esc(dispName(v)) + ' · ' + esc(domainOf(v.base_url)) + '</option>';
+  }).join('');
+  document.getElementById('mergeDesc').textContent = '把 Node #' + fromId + '（' + (src ? dispName(src) : '') + '）并入保留 Node。被合并方将退役，旧 ID 返回 410 并指向保留方；历史与凭据保留。';
+  document.getElementById('mergeConfirm').checked = false;
+  box.style.display = 'flex';
+}
+function closeMerge(){ document.getElementById('mergeBox').style.display = 'none'; }
+document.getElementById('mergeCancel').addEventListener('click', closeMerge);
+document.getElementById('mergeBox').addEventListener('click', function(e){ if (e.target === this) closeMerge(); });
+document.getElementById('mergeGo').addEventListener('click', async function(){
+  var keep = Number(document.getElementById('mergeKeep').value);
+  if (!keep || keep === MERGE_FROM) { toast('请选择不同的保留 Node'); return; }
+  if (!document.getElementById('mergeConfirm').checked) { toast('请先勾选逐 Host 核对确认'); return; }
+  var btn = this; btn.disabled = true;
+  try{
+    await api('/api/nodes/merge', {method:'POST', body: JSON.stringify({keep_id: keep, merge_id: MERGE_FROM, confirm: true})});
+    closeMerge();
+    toast('已合并到 #' + keep);
+    load(true);
+  }catch(e){
+    toast(e.message);
+  }finally{ btn.disabled = false; }
+});
+</script>
 </body>
 </html>

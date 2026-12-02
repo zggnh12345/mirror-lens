@@ -267,7 +267,7 @@ func deriveRegistryIdentity(x Source) string {
 }
 
 func (s *Store) ListSources() ([]Source, error) {
-	rows, err := s.db.Query(`SELECT ` + srcCols + ` FROM sources ORDER BY CASE status WHEN 'usable' THEN 0 WHEN 'degraded' THEN 1 WHEN 'pending' THEN 2 WHEN 'dead' THEN 3 WHEN 'blocked' THEN 4 WHEN 'archived' THEN 5 ELSE 6 END, preferred DESC, name`)
+	rows, err := s.db.Query(`SELECT ` + srcCols + ` FROM sources WHERE retired=0 ORDER BY CASE status WHEN 'usable' THEN 0 WHEN 'degraded' THEN 1 WHEN 'pending' THEN 2 WHEN 'dead' THEN 3 WHEN 'blocked' THEN 4 WHEN 'archived' THEN 5 ELSE 6 END, preferred DESC, name`)
 	if err != nil {
 		return nil, err
 	}
