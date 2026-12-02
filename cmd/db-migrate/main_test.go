@@ -220,10 +220,9 @@ func TestValidateRegistryHosts(t *testing.T) {
 
 // 3.5.3 必须在打开输入、创建输出之前被拒绝；--force-baseline 不得绕过。
 func TestMigrateRejects353BeforeWritingOutput(t *testing.T) {
-	out := filepath.Join(t.TempDir(), "must-not-exist.db")
+	dbPath := filepath.Join(t.TempDir(), "must-not-exist.db")
 	err := runMigrate([]string{
-		"--in", filepath.Join(t.TempDir(), "does-not-matter.db"),
-		"--out", out,
+		"--db", dbPath,
 		"--baseline", "3.5.3",
 		"--force-baseline",
 	})
@@ -233,8 +232,8 @@ func TestMigrateRejects353BeforeWritingOutput(t *testing.T) {
 	if !strings.Contains(err.Error(), "3.5.3") || !strings.Contains(err.Error(), "不支持") {
 		t.Fatalf("错误信息没有说明 3.5.3 不支持: %v", err)
 	}
-	if _, statErr := os.Stat(out); !os.IsNotExist(statErr) {
-		t.Fatalf("拒绝发生在输出创建之后: stat=%v", statErr)
+	if _, statErr := os.Stat(dbPath); !os.IsNotExist(statErr) {
+		t.Fatalf("拒绝发生在数据库创建之后: stat=%v", statErr)
 	}
 }
 
@@ -357,16 +356,16 @@ func tableFingerprint(t *testing.T, db *sql.DB, table string) (int, string) {
 func TestMigrate355Fidelity(t *testing.T) {
 	srcPath := filepath.Join(t.TempDir(), "src355.db")
 	build355Fixture(t, srcPath)
-	outPath := filepath.Join(t.TempDir(), "out357.db")
-	if err := runMigrate([]string{"--in", srcPath, "--out", outPath, "--baseline", "3.5.5"}); err != nil {
+	refPath := snapshotDB(t, srcPath)
+	if err := runMigrate([]string{"--db", srcPath, "--baseline", "3.5.5"}); err != nil {
 		t.Fatalf("3.5.5 迁移失败: %v", err)
 	}
-	src, err := sql.Open("sqlite", srcPath)
+	src, err := sql.Open("sqlite", refPath)
 	if err != nil {
 		t.Fatal(err)
 	}
 	defer src.Close()
-	dst, err := sql.Open("sqlite", outPath)
+	dst, err := sql.Open("sqlite", srcPath)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -479,25 +478,12 @@ func TestMigrate355PreservesEmptyBaseline(t *testing.T) {
 	if err := db.Close(); err != nil {
 		t.Fatal(err)
 	}
-	before, err := os.ReadFile(srcPath)
-	if err != nil {
-		t.Fatal(err)
-	}
-	beforeHash := sha256.Sum256(before)
 
-	outPath := filepath.Join(t.TempDir(), "out357.db")
-	if err := runMigrate([]string{"--in", srcPath, "--out", outPath, "--baseline", "3.5.5"}); err != nil {
+	if err := runMigrate([]string{"--db", srcPath, "--baseline", "3.5.5"}); err != nil {
 		t.Fatalf("3.5.5 空 baseline 迁移失败: %v", err)
 	}
-	after, err := os.ReadFile(srcPath)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if beforeHash != sha256.Sum256(after) {
-		t.Fatal("迁移不得修改 3.5.5 源文件")
-	}
 
-	dst, err := sql.Open("sqlite", outPath)
+	dst, err := sql.Open("sqlite", srcPath)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -570,16 +556,12 @@ func TestMigrate355RejectsWrongMetaRowCount(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			outPath := filepath.Join(t.TempDir(), "must-not-exist.db")
-			err = runMigrate([]string{"--in", srcPath, "--out", outPath, "--baseline", "3.5.5"})
+			err = runMigrate([]string{"--db", srcPath, "--baseline", "3.5.5"})
 			if err == nil {
 				t.Fatalf("schema_meta %s 行时必须拒绝迁移", tc.name)
 			}
 			if !strings.Contains(err.Error(), "schema_meta 必须恰好一行") {
 				t.Fatalf("错误信息应说明 schema_meta 行数异常: %v", err)
-			}
-			if _, statErr := os.Stat(outPath); !os.IsNotExist(statErr) {
-				t.Fatalf("拒绝后不应产生目标文件: %v", statErr)
 			}
 			after, err := os.ReadFile(srcPath)
 			if err != nil {

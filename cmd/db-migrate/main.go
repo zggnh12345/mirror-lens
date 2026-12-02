@@ -14,18 +14,14 @@ import (
 	"fmt"
 	"io"
 	"math"
-	"net"
-	"net/url"
 	"os"
 	"path/filepath"
 	"sort"
 	"strings"
-	"time"
 
 	_ "modernc.org/sqlite"
 
 	"github.com/zggnh12345/mirror-lens/internal/registryhost"
-	"github.com/zggnh12345/mirror-lens/internal/store"
 	"github.com/zggnh12345/mirror-lens/internal/store/schema"
 )
 
@@ -33,19 +29,20 @@ func main() {
 	if len(os.Args) < 2 {
 		usage()
 	}
-	// ML_MIGRATE_FAULT 仅供 11b 验收：在真实备份库上确定性注入四个
-	// 迁移阶段的失败，验证失败后不留半成品。不设置时所有 hook 保持 nil，
-	// 生产路径完全不受影响（v1.6 §2.4）。
+	// ML_MIGRATE_FAULT 仅供验收：在真实备份库上确定性注入迁移阶段的失败，
+	// 验证失败后事务回滚、原库仍是旧版本、备份保留。不设置时所有 hook 保持
+	// nil，生产路径完全不受影响。
 	if f := os.Getenv("ML_MIGRATE_FAULT"); f != "" {
 		switch f {
 		case "copy":
 			copyAllHook = func() error { return errors.New("fault injection: copy 完成后失败") }
 		case "policy":
 			backfillPolicyHook = func() error { return errors.New("fault injection: backfill 写入后失败") }
-		case "verify":
-			targetVerifyHook = func(*sql.DB) error { return errors.New("fault injection: finalize 前失败") }
+		case "verify", "commit":
+			commitHook = func(*sql.Tx) error { return errors.New("fault injection: 提交前失败") }
 		case "publish":
-			targetPublishHook = func() error { return errors.New("fault injection: publish 失败") }
+			fmt.Fprintln(os.Stderr, "db-migrate: ML_MIGRATE_FAULT=publish 已废弃：同库原地迁移没有发布阶段")
+			os.Exit(2)
 		default:
 			fmt.Fprintf(os.Stderr, "db-migrate: 未知 ML_MIGRATE_FAULT=%q\n", f)
 			os.Exit(2)
@@ -78,13 +75,17 @@ func usage() {
 	fmt.Fprintln(os.Stderr, `用法:
   db-migrate init       --out 新库 [--baseline fresh]
   db-migrate checkpoint --db 副本数据库
-  db-migrate migrate    --in 旧库 --out 新库 --baseline 3.4.6|3.5.4|3.5.5|3.5.7|3.5.11|3.5.14
+  db-migrate migrate    --db 数据库 --baseline 3.4.6|3.5.4|3.5.5|3.5.7|3.5.11|3.5.14|3.5.26
   db-migrate upgrade356 --in 3.5.6库 --out 新库
   db-migrate verify     --db 数据库
   db-migrate inspect    --db 数据库
 
-迁移前必须停服务，并确保旧库没有未合并的 -wal。工具会拒绝覆盖已存在的目标文件。
-migrate 的输入库必须匹配已冻结的 3.4.6/3.5.4/3.5.5/3.5.7/3.5.11/3.5.14 Schema 指纹；--force-baseline 不再绕过结构校验。
+migrate 同库原地执行：先 VACUUM INTO 生成 <db>.backup-<unix> 一致性备份，
+再在唯一 BEGIN IMMEDIATE 事务内完成 DDL、复制、回填与校验；失败回滚，原库
+保持旧版本。--in 是 --db 的兼容别名；--out 已废弃并会被拒绝。
+迁移前必须停服务，并确保旧库没有未合并的 -wal。
+migrate 的输入库必须匹配已冻结的 3.4.6/3.5.4/3.5.5/3.5.7/3.5.11/3.5.14/3.5.26
+Schema 指纹；--force-baseline 不再绕过结构校验。
 upgrade356 要求源库为 3.5.6 Canonical（结构 hash 已等于 3.5.7 Canonical），只改版本标签。`)
 	os.Exit(2)
 }
@@ -150,215 +151,6 @@ func runInit(args []string) error {
 	return nil
 }
 
-func runMigrate(args []string) error {
-	fs := flag.NewFlagSet("migrate", flag.ContinueOnError)
-	in := fs.String("in", "", "旧数据库路径（只读）")
-	out := fs.String("out", "", "新数据库路径")
-	baseline := fs.String("baseline", "", "旧库版本标识，例如 3.4.6 / 3.5.4 / 3.5.5")
-	force := fs.Bool("force-baseline", false, "已废弃；不再绕过输入 Schema 指纹校验")
-	policyReport := fs.String("policy-report", "", "可选：把 source_realm_policy 缺失报告写入该 JSON 文件")
-	if err := fs.Parse(args); err != nil {
-		return err
-	}
-	_ = force // 保留参数以拒绝旧脚本的“绕过”期待，但绝不改变校验路径。
-	if *in == "" || *out == "" || *baseline == "" {
-		return errors.New("migrate 需要 --in、--out、--baseline")
-	}
-	// 3.5.3 的 docker_cap=1 + repo_host='' 记录没有可恢复的身份事实。
-	// 这条拒绝必须先于任何输入/输出操作，且 --force-baseline 不能绕过。
-	if *baseline == "3.5.3" {
-		return errors.New("3.5.3 是不支持的输入版本：缺少独立身份快照，docker_cap=1 且 repo_host='' 的 34 条记录会被静默归为无归属；--force-baseline 不能绕过")
-	}
-	if expected, ok := inputFingerprint(*baseline); !ok {
-		return fmt.Errorf("未识别的 baseline %q；只接受已冻结 Schema 指纹的 3.4.6 / 3.5.4 / 3.5.5 / 3.5.7", *baseline)
-	} else if expected == "" {
-		return fmt.Errorf("baseline %q 的 Schema 指纹尚未冻结", *baseline)
-	}
-	if _, err := os.Stat(*out); err == nil {
-		return fmt.Errorf("目标已存在，拒绝覆盖: %s", *out)
-	} else if !os.IsNotExist(err) {
-		return err
-	}
-	if err := rejectDirtySidecars(*in); err != nil {
-		return err
-	}
-	if err := os.MkdirAll(filepath.Dir(*out), 0o755); err != nil {
-		return err
-	}
-
-	src, err := sql.Open("sqlite", "file:"+*in+"?mode=ro&_pragma=query_only(1)")
-	if err != nil {
-		return err
-	}
-	defer src.Close()
-	src.SetMaxOpenConns(1)
-	if err := src.Ping(); err != nil {
-		return fmt.Errorf("打开旧库: %w", err)
-	}
-	// 旧库只读：显式再开一次 query_only，并在整个搬迁期间保持该连接。
-	if _, err := src.Exec("PRAGMA query_only=ON"); err != nil {
-		return err
-	}
-	actualFingerprint, err := schema.Hash(src)
-	if err != nil {
-		return fmt.Errorf("计算输入 Schema 指纹: %w", err)
-	}
-	expectedFingerprint, _ := inputFingerprint(*baseline)
-	if actualFingerprint != expectedFingerprint {
-		return fmt.Errorf("输入 Schema 指纹不匹配 baseline=%s：实际=%s，期望=%s；拒绝迁移未知结构（--force-baseline 不能绕过）",
-			*baseline, actualFingerprint, expectedFingerprint)
-	}
-	hostMap, err := validateRegistryHosts(src, *baseline)
-	if err != nil {
-		return err
-	}
-
-	// 3.5.5 源库需要读取并保留其真实 baseline_version，不能让 EnsureFresh 的默认值覆盖。
-	// 用指针区分“非 3.5.5 路径没有源值”（nil）和“3.5.5 源值就是空字符串”（非 nil 指向 ""）。
-	var srcBaselineVersion *string
-	if *baseline == "3.5.5" || *baseline == "3.5.7" {
-		srcMeta, err := readMetaRaw(src)
-		if err != nil {
-			return fmt.Errorf("读取 %s 源元数据: %w", *baseline, err)
-		}
-		if srcMeta.SchemaVersion != *baseline {
-			return fmt.Errorf("%s 升级要求源 schema_version=%s，实际 %q", *baseline, *baseline, srcMeta.SchemaVersion)
-		}
-		v := srcMeta.BaselineVersion
-		srcBaselineVersion = &v
-	}
-
-	tmp := fmt.Sprintf("%s.tmp-%d", *out, os.Getpid())
-	_ = os.Remove(tmp)
-	target, err := sql.Open("sqlite", "file:"+tmp+"?mode=rwc")
-	if err != nil {
-		return err
-	}
-	defer func() {
-		target.Close()
-		// 无论成功或失败都清掉 staging 及其 sidecar：失败不留半成品，
-		// 成功时兜底 publishNoClobber 收尾删除 staging 的漏网情形。
-		_ = removeSQLiteSidecars(tmp)
-		_ = os.Remove(tmp)
-	}()
-	target.SetMaxOpenConns(1)
-	if _, err := target.Exec("PRAGMA foreign_keys=OFF"); err != nil {
-		return err
-	}
-	fmt.Fprintln(os.Stderr, "step: canonical ddl")
-	if err := schema.EnsureFresh(target, *baseline); err != nil {
-		return err
-	}
-	fmt.Fprintln(os.Stderr, "step: attach")
-	if _, err := target.Exec("ATTACH DATABASE ? AS src", "file:"+*in+"?mode=ro"); err != nil {
-		return fmt.Errorf("只读挂载旧库: %w", err)
-	}
-	fmt.Fprintln(os.Stderr, "step: attached")
-	defer target.Exec("DETACH DATABASE src")
-
-	plan, err := buildPlan(target, src, *baseline, hostMap)
-	if err != nil {
-		return err
-	}
-	fmt.Fprintln(os.Stderr, "step: plan", len(plan.Tables))
-	if err := plan.validate(); err != nil {
-		return err
-	}
-	fmt.Fprintln(os.Stderr, "step: copy")
-	if err := copyAll(target, plan); err != nil {
-		return err
-	}
-	fmt.Fprintln(os.Stderr, "step: endpoints")
-	if err := backfillEndpoints(target); err != nil {
-		return err
-	}
-	fmt.Fprintln(os.Stderr, "step: host-caps")
-	// 3.5.14 起的 source_host_caps 已经是权威数据（3.5.26 与 3.5.17
-	// Canonical 同构），不再从旧能力列重推；但 source_realm_policy 因
-	// 3.5.27 改为 Endpoint 归属，所有基线都必须重绑定。
-	if *baseline != "3.5.14" && *baseline != "3.5.26" {
-		if err := backfillHostCaps(target, *baseline); err != nil {
-			return err
-		}
-	}
-	fmt.Fprintln(os.Stderr, "step: policy")
-	if err := plan.backfillPolicies(target, src); err != nil {
-		return err
-	}
-	fmt.Fprintln(os.Stderr, "step: trusted-mappings")
-	if err := backfillTrustedMappings(target); err != nil {
-		return err
-	}
-	// copyAll 的 Counts 是回填前的快照；这两张表在回填后行数会变，报告必须
-	// 反映最终库，否则会把 194 行误报成 40 行。
-	for _, t := range []string{"source_host_caps", "source_realm_policy", "trusted_mapping_generation"} {
-		var n int64
-		if err := target.QueryRow(`SELECT count(*) FROM "` + t + `"`).Scan(&n); err != nil {
-			return fmt.Errorf("统计回填后 %s: %w", t, err)
-		}
-		plan.Counts[t] = n
-	}
-	fmt.Fprintln(os.Stderr, "step: sequences")
-	if err := rebuildSequences(target, plan); err != nil {
-		return err
-	}
-	fmt.Fprintln(os.Stderr, "step: fk")
-	if _, err := target.Exec("PRAGMA foreign_keys=ON"); err != nil {
-		return err
-	}
-	if err := checkIntegrity(target); err != nil {
-		return err
-	}
-	fmt.Fprintln(os.Stderr, "step: hash")
-	h, err := schema.Hash(target)
-	if err != nil {
-		return err
-	}
-	// 实际输出结构必须等于冻结的 Canonical 哈希，而不只是与 schema_meta 自洽。
-	if err := requireCanonicalOutputHash(h); err != nil {
-		return err
-	}
-	if err := finalizeTargetMeta(target, h, srcBaselineVersion); err != nil {
-		return err
-	}
-	if _, err := schema.Verify(target); err != nil {
-		return fmt.Errorf("迁移后校验失败: %w", err)
-	}
-	if targetVerifyHook != nil {
-		if err := targetVerifyHook(target); err != nil {
-			return err
-		}
-	}
-	if err := target.Close(); err != nil {
-		return err
-	}
-	if err := removeSQLiteSidecars(tmp); err != nil {
-		return fmt.Errorf("清理 staging sidecar: %w", err)
-	}
-	if err := publishNoClobber(tmp, *out); err != nil {
-		if errors.Is(err, errPublishedButCleanupFailed) {
-			// 硬链接已建立，目标已发布；收尾失败不能反转迁移结果。
-			fmt.Fprintf(os.Stderr, "警告: %v\n", err)
-		} else {
-			return err
-		}
-	}
-	report := map[string]any{
-		"ok": true, "baseline": *baseline, "schema_hash": h,
-		"tables": plan.Counts, "skipped": plan.Skipped,
-		"policy_rows": plan.PolicyRows, "policy_gaps": plan.PolicyGaps,
-	}
-	b, _ := json.MarshalIndent(report, "", "  ")
-	if *policyReport != "" {
-		if err := writePolicyReport(*policyReport, b); err != nil {
-			// 目标库已发布，报告写失败不能反转迁移结果，降级为警告。
-			fmt.Fprintf(os.Stderr, "警告: 策略报告写入失败（目标库已发布）: %v\n", err)
-		}
-	}
-	fmt.Println(string(b))
-	return nil
-}
-
 // readMetaRaw 读取 schema_meta 的当前值，不强制目标版本；用于读取尚未升级的源库元数据。
 func readMetaRaw(db *sql.DB) (schema.Meta, error) {
 	var m schema.Meta
@@ -374,22 +166,6 @@ func readMetaRaw(db *sql.DB) (schema.Meta, error) {
 		return m, fmt.Errorf("读取 schema_meta: %w", err)
 	}
 	return m, nil
-}
-
-// finalizeTargetMeta 写入升级后的 schema_meta。
-// srcBaseline 为 nil 时（3.4.6/3.5.4 路径）只刷新 schema_hash/applied_at，
-// 保留 EnsureFresh 写入的 baseline_version；
-// 非 nil 时（3.5.5 路径）用源库真实 baseline_version 显式覆盖，
-// 空字符串也是合法源值，必须原样写入。
-func finalizeTargetMeta(target *sql.DB, h string, srcBaseline *string) error {
-	if srcBaseline == nil {
-		_, err := target.Exec(`UPDATE schema_meta SET schema_hash=?, applied_at=? WHERE schema_version=?`,
-			h, time.Now().Unix(), schema.Version)
-		return err
-	}
-	_, err := target.Exec(`UPDATE schema_meta SET schema_version=?, schema_hash=?, baseline_version=?, applied_at=? WHERE id=1`,
-		schema.Version, h, *srcBaseline, time.Now().Unix())
-	return err
 }
 
 // requireCanonicalOutputHash 校验输出库的实际结构哈希必须等于冻结的 Canonical 哈希。
@@ -419,15 +195,17 @@ func requireLegacy357MetadataHash(h string) error {
 // 使测试能确定性触发“发生部分写入后失败”。
 var copyFileWriteHook func(written int64) error
 
-// targetVerifyHook / targetPublishHook / upgradeCommitHook 是仅供测试的
-// 故障注入点；生产均为 nil。它们分别覆盖校验、发布和事务提交阶段，
-// 让清理路径可以在不破坏生产逻辑的前提下被确定性验证。
+// targetVerifyHook / targetPublishHook / upgradeCommitHook 是仅供 upgrade356
+// 测试的故障注入点；生产均为 nil。migrate 的注入点在事务内触发：
+// copyAllHook / backfillPolicyHook / commitHook。
 var (
 	targetVerifyHook   func(*sql.DB) error
 	targetPublishHook  func() error
 	upgradeCommitHook  func(*sql.Tx) error
-	copyAllHook        func() error // copy 完成后、backfill 前
-	backfillPolicyHook func() error // backfill 写入第一行后
+	copyAllHook        func() error // 事务内 copy 完成后、backfill 前
+	backfillPolicyHook func() error // 事务内 backfill 写入第一行后
+	commitHook         func(*sql.Tx) error
+	postCommitFKHook   func(int)
 )
 
 type copyHookWriter struct {
@@ -773,8 +551,12 @@ type tablePlan struct {
 	Exprs       []string
 	KeyCols     []string
 	KeyExprs    []string
+	EquivCols   []string
 	Count       int64
 	ContentHash string
+	// Mutated 表示该表在 copy 之后被回填改写（source_host_caps），
+	// 不能用 copy 时的内容 hash 做提交前等价校验。
+	Mutated bool
 }
 
 type migrationPlan struct {
@@ -825,114 +607,6 @@ func inputFingerprint(baseline string) (string, bool) {
 		return h, true
 	}
 	return "", false
-}
-
-func buildPlan(target, src *sql.DB, baseline string, hostMap map[string]string) (*migrationPlan, error) {
-	targetTables, err := tableNames(target, "main")
-	if err != nil {
-		return nil, err
-	}
-	srcTables, err := tableNames(src, "main")
-	if err != nil {
-		return nil, err
-	}
-	p := &migrationPlan{Counts: map[string]int64{}, Baseline: baseline}
-	names := make([]string, 0, len(targetTables))
-	for name := range targetTables {
-		names = append(names, name)
-	}
-	sort.Strings(names)
-	for _, name := range names {
-		if name == "schema_meta" || name == "sqlite_sequence" {
-			continue
-		}
-		sourceName := name
-		if name == "schema_migrations_audit" {
-			// 3.5.4 的历史表名是 schema_migrations；3.4.6 没有该表。
-			sourceName = "schema_migrations"
-		}
-		if !srcTables[sourceName] {
-			if name == "schema_migrations_audit" || allowedMissingSourceTable(baseline, name) {
-				p.Skipped = append(p.Skipped, name+"（旧库无此表，保留空表）")
-				continue
-			}
-			return nil, fmt.Errorf("baseline=%s 缺少 Canonical 表 %s 的输入来源；拒绝把未知结构当成空库", baseline, name)
-		}
-		if name == "source_realm_policy" {
-			// 3.5.27 策略物理归属改为 (endpoint_id,host)。旧表的 source_id
-			// 无法在 copy 时映射到尚未回填的 Endpoint，因此不直接复制，
-			// 由 backfillPolicies 在 Endpoint 建好后逐行重绑定。
-			p.Skipped = append(p.Skipped, name+"（由 backfillPolicies 按 Endpoint 重绑定）")
-			continue
-		}
-		tcols, err := columns(target, "main", name)
-		if err != nil {
-			return nil, err
-		}
-		scols, err := columns(src, "main", sourceName)
-		if err != nil {
-			return nil, err
-		}
-		tp := &tablePlan{Name: name, SourceName: sourceName, SourceCols: map[string]bool{}}
-		for _, c := range scols {
-			tp.SourceCols[c] = true
-		}
-		for _, c := range scols {
-			if !containsString(tcols, c) && !allowedSourceExtra(baseline, name, c) {
-				return nil, fmt.Errorf("表 %s 的源端多余列 %s 不在明确忽略清单；拒绝静默丢弃", sourceName, c)
-			}
-		}
-		for _, c := range tcols {
-			expr, ok := columnExpr(baseline, name, c, tp.SourceCols, hostMap)
-			if !ok {
-				return nil, fmt.Errorf("表 %s 的目标列 %s 没有明确映射；拒绝依赖隐式默认值", name, c)
-			}
-			tp.TargetCols = append(tp.TargetCols, c)
-			tp.Exprs = append(tp.Exprs, expr)
-		}
-		if len(tp.TargetCols) == 0 {
-			return nil, fmt.Errorf("表 %s 没有可搬迁的列", name)
-		}
-		keyCols, err := primaryKey(target, "main", name)
-		if err != nil {
-			return nil, err
-		}
-		if len(keyCols) == 0 {
-			return nil, fmt.Errorf("表 %s 没有主键；无法做主键排序的确定性内容校验", name)
-		}
-		tp.KeyCols = keyCols
-		for _, c := range keyCols {
-			if !containsString(tp.TargetCols, c) {
-				return nil, fmt.Errorf("表 %s 的主键列 %s 不在目标列映射中", name, c)
-			}
-			if !tp.SourceCols[c] {
-				return nil, fmt.Errorf("表 %s 的源端缺少主键列 %s；拒绝用 rowid 猜测顺序", name, c)
-			}
-			tp.KeyExprs = append(tp.KeyExprs, qcol(c))
-		}
-		p.Tables = append(p.Tables, tp)
-	}
-	// 旧库中存在但目标没有的非空表必须报错，不能静默丢数据。
-	for name := range srcTables {
-		if name == "sqlite_sequence" || name == "_writable" {
-			continue
-		}
-		if name == "schema_migrations" && baseline == "3.5.4" {
-			// 已由 schema_migrations_audit 专项保留。
-			continue
-		}
-		if !targetTables[name] {
-			var n int64
-			if err := src.QueryRow(`SELECT count(*) FROM "` + strings.ReplaceAll(name, `"`, `""`) + `"`).Scan(&n); err != nil {
-				return nil, err
-			}
-			if n > 0 {
-				return nil, fmt.Errorf("旧库表 %s 有 %d 行，但 Canonical 目标没有对应表；拒绝静默丢弃", name, n)
-			}
-			p.Skipped = append(p.Skipped, name+"（旧库有表但为空，已忽略）")
-		}
-	}
-	return p, nil
 }
 
 func (p *migrationPlan) validate() error {
@@ -1117,485 +791,6 @@ func validateRegistryHosts(db *sql.DB, baseline string) (map[string]string, erro
 	return out, nil
 }
 
-func copyAll(db *sql.DB, p *migrationPlan) error {
-	tx, err := db.Begin()
-	if err != nil {
-		return err
-	}
-	defer tx.Rollback()
-	for _, t := range p.Tables {
-		srcCount, err := countTable(tx, "src", t.SourceName)
-		if err != nil {
-			return err
-		}
-		cols := quoteList(t.TargetCols)
-		exprs := strings.Join(t.Exprs, ",")
-		q := fmt.Sprintf(`INSERT INTO main."%s" (%s) SELECT %s FROM src."%s"`,
-			strings.ReplaceAll(t.Name, `"`, `""`), cols, exprs, strings.ReplaceAll(t.SourceName, `"`, `""`))
-		if _, err := tx.Exec(q); err != nil {
-			return fmt.Errorf("复制 %s: %w", t.Name, err)
-		}
-		dstCount, err := countTable(tx, "main", t.Name)
-		if err != nil {
-			return err
-		}
-		if dstCount != srcCount {
-			return fmt.Errorf("表 %s 行数不一致：旧=%d 新=%d", t.Name, srcCount, dstCount)
-		}
-		// 3.5.27 派生列不参与源/目标内容等价：只对源端已有的列做 hash。
-		equivIdx := make([]int, 0, len(t.TargetCols))
-		for i, c := range t.TargetCols {
-			if srcHasDerivedColumn(t.Name, c) {
-				continue
-			}
-			equivIdx = append(equivIdx, i)
-		}
-		srcExprs := make([]string, 0, len(equivIdx))
-		dstCols := make([]string, 0, len(equivIdx))
-		for _, i := range equivIdx {
-			srcExprs = append(srcExprs, t.Exprs[i])
-			dstCols = append(dstCols, qcol(t.TargetCols[i]))
-		}
-		srcHash, err := hashRows(tx, "src", t.SourceName, strings.Join(srcExprs, ","), len(srcExprs), t.KeyExprs)
-		if err != nil {
-			return fmt.Errorf("计算 %s 源端内容 hash: %w", t.Name, err)
-		}
-		dstHash, err := hashRows(tx, "main", t.Name, strings.Join(dstCols, ","), len(dstCols), t.KeyCols)
-		if err != nil {
-			return fmt.Errorf("计算 %s 目标端内容 hash: %w", t.Name, err)
-		}
-		if srcHash != dstHash {
-			return fmt.Errorf("表 %s 内容 hash 不一致：源=%s 目标=%s", t.Name, srcHash, dstHash)
-		}
-		t.ContentHash = dstHash
-		t.Count = dstCount
-		p.Counts[t.Name] = dstCount
-	}
-	if copyAllHook != nil {
-		if err := copyAllHook(); err != nil {
-			return err
-		}
-	}
-	return tx.Commit()
-}
-
-// backfillHostCaps 从旧 sources 能力列生成 source_host_caps。
-// 规则与 docs/3.5.14-freeze.md §3.2 一致：
-//   - 每个 Source 都生成 docker.io 和 ghcr.io 行；
-//   - 原 repo_host 是非 Hub Host 时生成一行 Foreign；
-//
-// backfillTrustedMappings 为「已配置过能力的每个 Registry Host」建一行
-// generation=1。映射本身不从旧结构推断：F08 是显式可信关系，只能管理员
-// 录入，迁移不能凭 repo_host 或 probes 猜出一份「看起来可信」的映射。
-// backfillEndpoints 是 3.5.27 Stage A 的数据迁移：为每个 Source 从其 base_url
-// 生成唯一的 Endpoint，并把历史表行的 endpoint_id 回填到该 Endpoint。
-// 单 Endpoint 场景下这与旧行为等价；多 Endpoint 选择在后续阶段接入。
-func backfillEndpoints(db *sql.DB) error {
-	rows, err := db.Query(`SELECT id, base_url FROM sources ORDER BY id`)
-	if err != nil {
-		return fmt.Errorf("读取 sources: %w", err)
-	}
-	type srcRow struct {
-		id  int64
-		url string
-	}
-	var list []srcRow
-	for rows.Next() {
-		var r srcRow
-		if err := rows.Scan(&r.id, &r.url); err != nil {
-			rows.Close()
-			return err
-		}
-		list = append(list, r)
-	}
-	if err := rows.Err(); err != nil {
-		rows.Close()
-		return err
-	}
-	rows.Close()
-	now := time.Now().Unix()
-	history := []string{
-		"checks", "source_health", "source_health_scope", "breaker_state",
-	}
-	for _, r := range list {
-		u, err := url.Parse(r.url)
-		if err != nil || u.Host == "" {
-			return fmt.Errorf("source %d 的 base_url 无法解析: %q", r.id, r.url)
-		}
-		scheme := strings.ToLower(u.Scheme)
-		if scheme == "" {
-			scheme = "https"
-		}
-		if scheme != "http" && scheme != "https" {
-			return fmt.Errorf("source %d 的 base_url scheme 非法: %q", r.id, r.url)
-		}
-		host := u.Hostname()
-		port := u.Port()
-		if port == "" {
-			if scheme == "https" {
-				port = "443"
-			} else {
-				port = "80"
-			}
-		}
-		var pnum int
-		if _, err := fmt.Sscanf(port, "%d", &pnum); err != nil || pnum <= 0 || pnum > 65535 {
-			return fmt.Errorf("source %d 的 base_url 端口非法: %q", r.id, r.url)
-		}
-		kind := "domain"
-		if ip := net.ParseIP(host); ip != nil {
-			if ip.To4() != nil {
-				kind = "ipv4"
-			} else {
-				kind = "ipv6"
-			}
-		}
-		origin := scheme + "://" + net.JoinHostPort(host, port)
-		allowPlain := 0
-		if scheme == "http" {
-			allowPlain = 1
-		}
-		res, err := db.Exec(`INSERT INTO source_endpoints
-(node_id, scheme, address_kind, canonical_host, effective_port, origin, enabled, preferred, tls_server_name, allow_plain_http, gen, created_at, updated_at)
-VALUES (?, ?, ?, ?, ?, ?, 1, 1, '', ?, 1, ?, ?)`,
-			r.id, scheme, kind, host, pnum, origin, allowPlain, now, now)
-		if err != nil {
-			return fmt.Errorf("source %d 生成 endpoint: %w", r.id, err)
-		}
-		eid, err := res.LastInsertId()
-		if err != nil {
-			return err
-		}
-		for _, t := range history {
-			if _, err := db.Exec(`UPDATE "`+t+`" SET endpoint_id=? WHERE source_id=?`, eid, r.id); err != nil {
-				return fmt.Errorf("回填 %s.endpoint_id: %w", t, err)
-			}
-		}
-	}
-	return nil
-}
-
-func backfillTrustedMappings(db *sql.DB) error {
-	rows, err := db.Query(`SELECT DISTINCT host FROM source_host_caps WHERE host <> '' ORDER BY host`)
-	if err != nil {
-		return fmt.Errorf("读取候选 Host: %w", err)
-	}
-	var hosts []string
-	for rows.Next() {
-		var h string
-		if err := rows.Scan(&h); err != nil {
-			rows.Close()
-			return err
-		}
-		hosts = append(hosts, h)
-	}
-	rows.Close()
-	if err := rows.Err(); err != nil {
-		return err
-	}
-	tx, err := db.Begin()
-	if err != nil {
-		return err
-	}
-	defer tx.Rollback()
-	for _, h := range hosts {
-		if _, err := tx.Exec(`INSERT INTO trusted_mapping_generation(registry_host, generation)
-			VALUES(?, 1) ON CONFLICT(registry_host) DO NOTHING`, h); err != nil {
-			return fmt.Errorf("建 %s 的 Generation 行: %w", h, err)
-		}
-	}
-	return tx.Commit()
-}
-
-// 规则与 docs/3.5.14-freeze.md §3.2 一致：
-//   - 每个 Source 都生成 docker.io 和 ghcr.io 行；
-//   - 原 repo_host 是非 Hub Host 时生成一行 Foreign；
-//   - repo_host 为空不生成 Foreign 行，也不从 base_url 猜 Host；
-//   - docker/ghcr 只接受 1/0/-1，出现 2 直接 fail closed；
-//   - Supported 必须有合法 path_mode，否则降为 Unknown（旧候选查询本来也会排除它）。
-func backfillHostCaps(db *sql.DB, baseline string) error {
-	// 旧列只存在于源库；目标库 14c 已删除，所以必须从 ATTACH 的 src 读。
-	cols := map[string]bool{}
-	crows, err := db.Query(`PRAGMA src.table_info(sources)`)
-	if err != nil {
-		return err
-	}
-	for crows.Next() {
-		var cid, notnull, pk int
-		var name, ctype string
-		var dflt sql.NullString
-		if err := crows.Scan(&cid, &name, &ctype, &notnull, &dflt, &pk); err != nil {
-			crows.Close()
-			return err
-		}
-		cols[name] = true
-	}
-	crows.Close()
-	if err := crows.Err(); err != nil {
-		return err
-	}
-	repoExpr := `CASE WHEN docker_cap=1 THEN 'docker.io' WHEN ghcr_cap=1 THEN 'ghcr.io' ELSE '' END`
-	if cols["repo_host"] {
-		repoExpr = `COALESCE(repo_host,'')`
-	}
-	prefixExpr := "0"
-	if cols["ghcr_prefix"] {
-		prefixExpr = "COALESCE(ghcr_prefix,0)"
-	}
-	regCapExpr := "-1"
-	if cols["registry_cap"] {
-		regCapExpr = "COALESCE(registry_cap,-1)"
-	}
-	regPathExpr := "''"
-	if cols["registry_path_mode"] {
-		regPathExpr = "COALESCE(registry_path_mode,'')"
-	}
-	regErrExpr := "''"
-	if cols["registry_probe_error"] {
-		regErrExpr = "COALESCE(registry_probe_error,'')"
-	}
-	q := fmt.Sprintf(`SELECT id, %s, COALESCE(docker_cap,-1), COALESCE(ghcr_cap,-1),
-		%s, %s, %s, %s FROM src.sources ORDER BY id`, repoExpr, prefixExpr, regCapExpr, regPathExpr, regErrExpr)
-	type row struct {
-		id       int64
-		repoHost string
-		docker   int
-		ghcr     int
-		prefix   int
-		regCap   int
-		regPath  string
-		regErr   string
-	}
-	rows, err := db.Query(q)
-	if err != nil {
-		return err
-	}
-	var src []row
-	for rows.Next() {
-		var r row
-		if err := rows.Scan(&r.id, &r.repoHost, &r.docker, &r.ghcr, &r.prefix, &r.regCap, &r.regPath, &r.regErr); err != nil {
-			rows.Close()
-			return err
-		}
-		if r.docker < -1 || r.docker > 1 {
-			rows.Close()
-			return fmt.Errorf("source_id=%d docker_cap=%d 超出 1/0/-1，3.5.14 拒绝迁移", r.id, r.docker)
-		}
-		if r.ghcr < -1 || r.ghcr > 1 {
-			rows.Close()
-			return fmt.Errorf("source_id=%d ghcr_cap=%d 超出 1/0/-1，3.5.14 拒绝迁移", r.id, r.ghcr)
-		}
-		src = append(src, r)
-	}
-	rows.Close()
-	if err := rows.Err(); err != nil {
-		return err
-	}
-	tx, err := db.Begin()
-	if err != nil {
-		return err
-	}
-	defer tx.Rollback()
-	ins := `INSERT INTO source_host_caps
-		(source_id,host,enabled,last_verdict,effective_status,registry_path_mode,registry_prefix,diagnostics)
-		VALUES(?,?,?,?,?,?,?,?)`
-	for _, r := range src {
-		repoHost := r.repoHost
-		if repoHost != "" {
-			norm, err := registryhost.Check(repoHost)
-			if err != nil {
-				return fmt.Errorf("source_id=%d repo_host=%q 未通过 Registry Host 校验: %w", r.id, repoHost, err)
-			}
-			repoHost = norm
-		}
-		for _, h := range []struct {
-			host string
-			cap  int
-			path string
-			pre  int
-		}{
-			{"docker.io", r.docker, "native", 0},
-			{"ghcr.io", r.ghcr, "native", r.prefix},
-		} {
-			last, effective := store.VerdictForCap(h.cap)
-			mode := h.path
-			if effective != store.HostStatusSupported {
-				mode = ""
-			}
-			if _, err := tx.Exec(ins, r.id, h.host, 1, last, effective, mode, h.pre, ""); err != nil {
-				return err
-			}
-		}
-		if repoHost != "" && repoHost != "docker.io" && repoHost != "ghcr.io" {
-			last, effective := store.VerdictForCap(r.regCap)
-			mode := r.regPath
-			if effective != store.HostStatusSupported || (mode != store.PathNative && mode != store.PathHostPrefix) {
-				effective = store.HostStatusUnknown
-				mode = ""
-			}
-			if _, err := tx.Exec(ins, r.id, repoHost, 1, last, effective, mode, 0, r.regErr); err != nil {
-				return err
-			}
-		}
-	}
-	return tx.Commit()
-}
-func (p *migrationPlan) backfillPolicies(db, src *sql.DB) error {
-	tx, err := db.Begin()
-	if err != nil {
-		return err
-	}
-	defer tx.Rollback()
-	now := time.Now().Unix()
-
-	// 1. 旧库已有策略：先按原 source_id 重绑定到该 Node 的每个 Endpoint。
-	var oldTable int
-	if err := src.QueryRow(`SELECT count(*) FROM sqlite_master WHERE type='table' AND name='source_realm_policy'`).Scan(&oldTable); err != nil {
-		return fmt.Errorf("检查旧库 source_realm_policy: %w", err)
-	}
-	if oldTable > 0 {
-		rows, err := src.Query(`SELECT source_id, host, primary_realm, extra_realms, policy_gen, updated_at
-			FROM source_realm_policy ORDER BY source_id, host`)
-		if err != nil {
-			return fmt.Errorf("读取旧库 source_realm_policy: %w", err)
-		}
-		type oldPolicy struct {
-			sourceID                    int64
-			host, primary, extra        string
-			policyGen, updatedAt        int64
-		}
-		var old []oldPolicy
-		for rows.Next() {
-			var o oldPolicy
-			if err := rows.Scan(&o.sourceID, &o.host, &o.primary, &o.extra, &o.policyGen, &o.updatedAt); err != nil {
-				rows.Close()
-				return err
-			}
-			old = append(old, o)
-		}
-		if err := rows.Err(); err != nil {
-			rows.Close()
-			return err
-		}
-		rows.Close()
-		for _, o := range old {
-			if o.host == "" {
-				continue
-			}
-			ids, err := endpointIDsTx(tx, o.sourceID)
-			if err != nil {
-				return err
-			}
-			if len(ids) == 0 {
-				p.PolicyGaps = append(p.PolicyGaps, PolicyGap{
-					SourceID: o.sourceID, Host: o.host,
-					Reason: "Node 没有 Endpoint，无法绑定 Realm 策略",
-				})
-				continue
-			}
-			for _, endpointID := range ids {
-				if _, err := tx.Exec(`INSERT INTO source_realm_policy
-(endpoint_id, host, primary_realm, extra_realms, policy_gen, updated_at)
-VALUES(?,?,?,?,?,?)
-ON CONFLICT(endpoint_id, host) DO UPDATE SET
-  primary_realm=excluded.primary_realm,
-  extra_realms=excluded.extra_realms,
-  policy_gen=excluded.policy_gen,
-  updated_at=excluded.updated_at`,
-					endpointID, o.host, o.primary, o.extra, o.policyGen, o.updatedAt); err != nil {
-					return fmt.Errorf("复制 source_id=%d host=%s 到 endpoint=%d: %w", o.sourceID, o.host, endpointID, err)
-				}
-				p.PolicyRows++
-				if p.PolicyRows == 1 && backfillPolicyHook != nil {
-					if err := backfillPolicyHook(); err != nil {
-						return err
-					}
-				}
-			}
-		}
-	}
-
-	// 2. 旧库没有策略（或个别 Host 缺行）：从权威 Host 能力行种子化。
-	rows, err := tx.Query(`SELECT s.id, s.base_url, c.host
-		FROM source_host_caps c
-		JOIN sources s ON s.id=c.source_id
-		WHERE c.host<>''
-		  AND NOT EXISTS (SELECT 1 FROM source_realm_policy p
-		                  JOIN source_endpoints e ON e.id=p.endpoint_id
-		                  WHERE e.node_id=c.source_id AND p.host=c.host)
-		ORDER BY s.id, c.host`)
-	if err != nil {
-		return err
-	}
-	type sourceRow struct {
-		id      int64
-		baseURL string
-		host    string
-	}
-	var srcs []sourceRow
-	for rows.Next() {
-		var s sourceRow
-		if err := rows.Scan(&s.id, &s.baseURL, &s.host); err != nil {
-			rows.Close()
-			return err
-		}
-		srcs = append(srcs, s)
-	}
-	if err := rows.Err(); err != nil {
-		rows.Close()
-		return err
-	}
-	rows.Close()
-
-	for _, s := range srcs {
-		if s.host == "" {
-			continue
-		}
-		ids, err := endpointIDsTx(tx, s.id)
-		if err != nil {
-			return err
-		}
-		if len(ids) == 0 {
-			p.PolicyGaps = append(p.PolicyGaps, PolicyGap{
-				SourceID: s.id, Host: s.host, BaseURL: s.baseURL,
-				Reason: "Node 没有 Endpoint，无法绑定 Realm 策略",
-			})
-			continue
-		}
-		primary, extra, ok := store.SeedPolicyForSource(s.baseURL, s.host, false)
-		if !ok {
-			p.PolicyGaps = append(p.PolicyGaps, PolicyGap{
-				SourceID: s.id, Host: s.host, BaseURL: s.baseURL,
-				Reason: "Host 无内置 Realm，且不能安全猜测 BaseURL origin",
-			})
-			// 没有策略的 Host 必须同时停用，避免 UI/调度看到 enabled=1 的
-			// 半可用状态；candidate 本来会 fail-closed，这里把状态也对齐。
-			if _, err := tx.Exec(`UPDATE source_host_caps SET enabled=0 WHERE source_id=? AND host=?`, s.id, s.host); err != nil {
-				return fmt.Errorf("停用无策略 source_id=%d host=%s: %w", s.id, s.host, err)
-			}
-			continue
-		}
-		extraJSON, err := json.Marshal(extra)
-		if err != nil {
-			return err
-		}
-		for _, endpointID := range ids {
-			if _, err := tx.Exec(`INSERT INTO source_realm_policy
-(endpoint_id, host, primary_realm, extra_realms, policy_gen, updated_at)
-VALUES(?,?,?,?,1,?)`, endpointID, s.host, primary, string(extraJSON), now); err != nil {
-				return fmt.Errorf("seed source_id=%d host=%s endpoint=%d: %w", s.id, s.host, endpointID, err)
-			}
-			p.PolicyRows++
-			if p.PolicyRows == 1 && backfillPolicyHook != nil {
-				if err := backfillPolicyHook(); err != nil {
-					return err
-				}
-			}
-		}
-	}
-	return tx.Commit()
-}
-
 func endpointIDsTx(tx *sql.Tx, sourceID int64) ([]int64, error) {
 	rows, err := tx.Query(`SELECT id FROM source_endpoints WHERE node_id=? ORDER BY id`, sourceID)
 	if err != nil {
@@ -1727,91 +922,6 @@ func primaryKey(db *sql.DB, schemaName, table string) ([]string, error) {
 		out[i] = c.name
 	}
 	return out, nil
-}
-
-func rebuildSequences(db *sql.DB, p *migrationPlan) error {
-	// 只处理真正带 AUTOINCREMENT 的表。序列取高水位：
-	//   seq_new = max(seq_old, max(id)_new)
-	// 防止「最大 ID 行迁移前已删除」时序列回退、ID 重用（ABA 窗口）。
-	// AD-21 §1/§5 要求删除后身份不复用；D2-08 §10.3 给出同一等式。
-	// src 以只读 ATTACH 且 target.SetMaxOpenConns(1)，故可在同一连接读旧库序列。
-	var names []string
-	rows, err := db.Query(`SELECT name,sql FROM sqlite_master WHERE type='table' AND sql LIKE '%AUTOINCREMENT%'`)
-	if err != nil {
-		return err
-	}
-	for rows.Next() {
-		var n, s string
-		if err := rows.Scan(&n, &s); err != nil {
-			rows.Close()
-			return err
-		}
-		names = append(names, n)
-	}
-	rows.Close()
-	if err := rows.Err(); err != nil {
-		return err
-	}
-	sort.Strings(names)
-
-	// 读旧库高水位。旧库可能无 AUTOINCREMENT 表而不存在 sqlite_sequence，
-	// 此时视为无旧序列（高水位为 0）。
-	oldSeq := make(map[string]int64)
-	var hasSeq int
-	if err := db.QueryRow(`SELECT count(*) FROM src.sqlite_master WHERE type='table' AND name='sqlite_sequence'`).Scan(&hasSeq); err != nil {
-		return fmt.Errorf("探测旧库 sqlite_sequence: %w", err)
-	}
-	if hasSeq > 0 {
-		srows, err := db.Query(`SELECT name, seq FROM src.sqlite_sequence`)
-		if err != nil {
-			return fmt.Errorf("读旧库序列: %w", err)
-		}
-		for srows.Next() {
-			var n string
-			var seq int64
-			if err := srows.Scan(&n, &seq); err != nil {
-				srows.Close()
-				return err
-			}
-			oldSeq[n] = seq
-		}
-		srows.Close()
-		if err := srows.Err(); err != nil {
-			return err
-		}
-	}
-
-	tx, err := db.Begin()
-	if err != nil {
-		return err
-	}
-	defer tx.Rollback()
-	if _, err := tx.Exec(`DELETE FROM sqlite_sequence`); err != nil {
-		return err
-	}
-	for _, n := range names {
-		var max sql.NullInt64
-		q := `SELECT max(id) FROM "` + strings.ReplaceAll(n, `"`, `""`) + `"`
-		if err := tx.QueryRow(q).Scan(&max); err != nil {
-			return err
-		}
-		var seq int64
-		if max.Valid {
-			seq = max.Int64
-		}
-		// 高水位保留：旧序列更大时保留旧序列，防删除后回退。
-		if o, ok := oldSeq[n]; ok && o > seq {
-			seq = o
-		}
-		// 空表且无旧序列：省略 sqlite_sequence 行（D2-08 §10.3 边界 5）。
-		if seq == 0 {
-			continue
-		}
-		if _, err := tx.Exec(`INSERT INTO sqlite_sequence(name,seq) VALUES(?,?)`, n, seq); err != nil {
-			return fmt.Errorf("重建 %s 的 sqlite_sequence: %w", n, err)
-		}
-	}
-	return tx.Commit()
 }
 
 func checkIntegrity(db *sql.DB) error {

@@ -66,17 +66,19 @@ func testLegacyMigration(t *testing.T, baseline, ddl, wantFingerprint string) {
 		t.Fatal(err)
 	}
 
-	outPath := filepath.Join(t.TempDir(), "out-"+baseline+".db")
-	if err := runMigrate([]string{"--in", srcPath, "--out", outPath, "--baseline", baseline}); err != nil {
+	outPath := srcPath
+	refPath := snapshotDB(t, srcPath)
+	if err := runMigrate([]string{"--db", srcPath, "--baseline", baseline}); err != nil {
 		t.Fatalf("%s 迁移失败: %v", baseline, err)
 	}
 
-	afterBytes, err := os.ReadFile(srcPath)
+	// 迁移前快照必须保持旧结构；同库原地迁移只改写目标库本身。
+	afterBytes, err := os.ReadFile(refPath)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if beforeSHA != sha256.Sum256(afterBytes) {
-		t.Fatal("迁移修改了源库文件")
+		t.Fatal("迁移前快照被修改")
 	}
 
 	dst, err := sql.Open("sqlite", outPath)
@@ -92,7 +94,7 @@ func testLegacyMigration(t *testing.T, baseline, ddl, wantFingerprint string) {
 		t.Fatalf("目标 schema_meta 不符: %+v，期望 version=%s baseline=%s", meta, schema.Version, baseline)
 	}
 	checkTargetIntegrity(t, dst)
-	compareLegacyTarget(t, baseline, srcPath, dst)
+	compareLegacyTarget(t, baseline, refPath, dst)
 }
 
 // buildLegacyFixture 建一个带完整旧结构、且每张业务表都有非空行的隔离源库。
@@ -572,13 +574,10 @@ func TestMigrateLegacyFailureLeavesNoOutput(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			outPath := filepath.Join(t.TempDir(), "must-not-exist.db")
-			if err := runMigrate([]string{"--in", srcPath, "--out", outPath, "--baseline", c.baseline}); err == nil {
+			if err := runMigrate([]string{"--db", srcPath, "--baseline", c.baseline}); err == nil {
 				t.Fatal("输入指纹被破坏时迁移应失败")
 			}
-			if _, err := os.Stat(outPath); !os.IsNotExist(err) {
-				t.Fatalf("失败后仍发布目标文件: %v", err)
-			}
+			assertNoLegacyTables(t, srcPath)
 			after, err := os.ReadFile(srcPath)
 			if err != nil {
 				t.Fatal(err)

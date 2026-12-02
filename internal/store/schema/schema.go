@@ -67,6 +67,19 @@ func EnsureFresh(db *sql.DB, baseline string) error {
 		return err
 	}
 	defer tx.Rollback()
+	if err := ApplyTx(tx, baseline); err != nil {
+		return err
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("提交 Canonical 初始化: %w", err)
+	}
+	return nil
+}
+
+// ApplyTx 在调用方提供的唯一事务内执行 Canonical DDL、计算结构 hash 并写入
+// schema_meta。EnsureFresh 与 3.5.27 同库原地迁移共用这一实现，保证
+// “DDL 与元数据必须同事务”的约束只有一份代码。
+func ApplyTx(tx *sql.Tx, baseline string) error {
 	if _, err := tx.Exec(ddl); err != nil {
 		return fmt.Errorf("执行 Canonical DDL: %w", err)
 	}
@@ -77,9 +90,6 @@ func EnsureFresh(db *sql.DB, baseline string) error {
 	if _, err := tx.Exec(`INSERT INTO schema_meta(schema_version,schema_hash,baseline_version,applied_at)
 		VALUES(?,?,?,strftime('%s','now'))`, Version, h, baseline); err != nil {
 		return fmt.Errorf("写入 schema_meta: %w", err)
-	}
-	if err := tx.Commit(); err != nil {
-		return fmt.Errorf("提交 Canonical 初始化: %w", err)
 	}
 	return nil
 }
@@ -185,6 +195,10 @@ func normSQL(s string) string { return strings.Join(strings.Fields(s), " ") }
 // Hash 对实际数据库结构做稳定 hash。hash 不包含任何业务行，也不包含
 // schema_meta 里的值和 sqlite_sequence 的当前值。
 func Hash(db *sql.DB) (string, error) { return hashQuery(db) }
+
+// HashTx 在事务内计算结构 hash。迁移必须在提交前证明即将提交的结构就是
+// Canonical，而不能用另一个连接读取尚未提交的 DDL。
+func HashTx(tx *sql.Tx) (string, error) { return hashQuery(tx) }
 
 // queryer 让 *sql.DB 和 *sql.Tx 都能参与结构 hash。初始化事务需要在提交前
 // 计算 hash，不能用另一个连接读取尚未提交的 DDL。

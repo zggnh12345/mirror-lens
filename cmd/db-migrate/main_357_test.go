@@ -34,26 +34,22 @@ func TestMigrate357To3511(t *testing.T) {
 
 	srcPath := filepath.Join(t.TempDir(), "src-3.5.7.db")
 	build357Fixture(t, srcPath)
-	before, err := os.ReadFile(srcPath)
-	if err != nil {
-		t.Fatal(err)
-	}
-	beforeSum := sha256.Sum256(before)
+	beforeSum := fileSHA(t, srcPath)
+	refPath := snapshotDB(t, srcPath)
 
-	outPath := filepath.Join(t.TempDir(), "out-3.5.11.db")
-	if err := runMigrate([]string{"--in", srcPath, "--out", outPath, "--baseline", "3.5.7"}); err != nil {
+	if err := runMigrate([]string{"--db", srcPath, "--baseline", "3.5.7"}); err != nil {
 		t.Fatalf("3.5.7 迁移失败: %v", err)
 	}
 
-	after, err := os.ReadFile(srcPath)
+	after, err := os.ReadFile(refPath)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := sha256.Sum256(after); got != beforeSum {
-		t.Fatal("迁移不得修改 3.5.7 源库")
+	if sha256.Sum256(after) != beforeSum {
+		t.Fatal("迁移前快照被修改")
 	}
 
-	db, err := sql.Open("sqlite", outPath)
+	db, err := sql.Open("sqlite", srcPath)
 	if err != nil {
 		t.Fatal(err)
 	}

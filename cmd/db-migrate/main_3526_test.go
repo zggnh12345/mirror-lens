@@ -35,8 +35,8 @@ func build3526Fixture(t *testing.T, path string) {
 	if h != canonicalSameInputBaselines["3.5.26"] {
 		t.Fatalf("fixture 结构不是 3.5.26 基线：实际=%s 期望=%s", h, canonicalSameInputBaselines["3.5.26"])
 	}
-	if _, err := db.Exec(`UPDATE schema_meta SET schema_version='3.5.26', schema_hash=?,
-		baseline_version='test-3.5.26'`, h); err != nil {
+	if _, err := db.Exec(`INSERT OR REPLACE INTO schema_meta(id, schema_version, schema_hash, baseline_version, applied_at)
+		VALUES(1, '3.5.26', ?, 'test-3.5.26', 1700000000)`, h); err != nil {
 		t.Fatalf("写 schema_meta: %v", err)
 	}
 	// 造带显式端口、http、不同 scheme 的多个 Node，覆盖 backfill 归一化。
@@ -84,20 +84,21 @@ func TestMigrate3526To3527EndToEnd(t *testing.T) {
 	before, _ := os.ReadFile(src)
 	beforeSHA := sha256.Sum256(before)
 
-	out := filepath.Join(dir, "out-3.5.27.db")
+	refPath := snapshotDB(t, src)
+
 	// 这是修复前会失败的两个点：validate() 要求 docker_cap、host-caps 阶段
 	// 再查 docker_cap。修复后必须整链成功。
-	if err := runMigrate([]string{"--in", src, "--out", out, "--baseline", "3.5.26"}); err != nil {
+	if err := runMigrate([]string{"--db", src, "--baseline", "3.5.26"}); err != nil {
 		t.Fatalf("3.5.26→3.5.27 迁移失败: %v", err)
 	}
 
-	// 源库字节不变（回滚路径）。
-	after, _ := os.ReadFile(src)
+	// 迁移前快照（回滚路径）字节不变；同库原地迁移只改写目标库本身。
+	after, _ := os.ReadFile(refPath)
 	if beforeSHA != sha256.Sum256(after) {
-		t.Fatal("迁移修改了源库文件")
+		t.Fatal("迁移前快照被修改")
 	}
 
-	dst, err := sql.Open("sqlite", out)
+	dst, err := sql.Open("sqlite", src)
 	if err != nil {
 		t.Fatal(err)
 	}
