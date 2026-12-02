@@ -1,0 +1,439 @@
+// merge.go — 3.5.27 设计冻结 §31：Node 合并的 Store 层最小闭环。
+//
+// 冻结约束（逐字来自 §31 / 任务书 §20）：
+//   - 合并是独立管理操作，禁止借 DeleteSource/新增实现合并；不物理删源、不删历史。
+//   - Trust / Realm / Caps 冲突未确认时合并必须被拒绝，绝不取并集、不自动改写。
+//   - 历史表（checks / source_events / trusted_mapping_audit）保留原始 source_id，不被全局改写。
+//   - 合并不修改凭据文件：本实现只碰 sources / source_endpoints / source_events，不触碰
+//     任何凭据表或 registry_host_gen / registry_host_recovery 的凭据摘要字段。
+//   - active Round 时合并被拒绝或 Round 先失效；迟到写入由 generation/attempt 拒绝
+//     （本实现通过双 Node generation+1 使在途票据失效；Round 表不在此 schema，见 open_items）。
+//   - 被合并 Node 保留行：retired=1、merged_into=保留方ID、generation+1。
+//   - 旧 ID 兼容由 API 层处理，本文件不做。
+package store
+
+import (
+	"context"
+	"database/sql"
+	"errors"
+	"fmt"
+	"strings"
+	"sync"
+	"time"
+)
+
+// 合并相关错误。调用方（API 层）可据此区分「确定性冲突」与「系统/参数错误」。
+var (
+	// ErrMergeConflict：Trust / Realm / Caps 配置逐 Host 不一致导致合并被拒绝。
+	// 冻结约束：冲突未确认时绝不取并集、绝不自动改写；调用方必须人工对齐后再合并。
+	ErrMergeConflict = errors.New("merge conflict: host-scoped Trust/Realm/Caps 判定不一致，需逐 Host 确认")
+	// ErrMergeInvalidTarget：参数校验失败（自合并 / 不存在 / 已退役 / merged_into 链冲突）。
+	ErrMergeInvalidTarget = errors.New("merge invalid: keep/merge 必须是两个不同的有效 Node")
+	// ErrMergeAlreadyBusy：同一被合并 Node 的并发第二次合并立即返回确定性冲突，不排队等锁。
+	ErrMergeAlreadyBusy = errors.New("merge busy: 该 Node 正在被另一个合并操作占用")
+)
+
+// SourceEventNodeMerge 是 Node 合并动作的 source_events.kind。
+// 事件挂在「被合并 Node」的原始 source_id 上；不改写任何已有历史行。
+const SourceEventNodeMerge = "node_merge"
+
+// mergeBusy 是进程内「独立管理占用判定」：同一被合并 Node 的并发第二次合并
+// 立即返回确定性冲突（§31 / AD-09 P3），不排队等锁。
+var mergeBusy = struct {
+	mu   sync.Mutex
+	seen map[int64]bool
+}{seen: map[int64]bool{}}
+
+// mergeCopyHook 仅供测试注入故障（模拟 Endpoint 复制中途失败）以证明整笔回滚。
+// 生产恒为 nil；参数是「本事务内已成功新建到保留 Node 的 Endpoint 数」。
+// 放在包级而非注入到 Store，是因为 Store 构造点遍布全仓库且本任务禁止改现有文件。
+var mergeCopyHook func(copied int) error
+
+// hostVerdict 是某个 Node 对某个逻辑 Registry Host 的安全判定快照（去掉 source_id）。
+// 合并不得把两个 Node 的判定取并集：只有逐 Host 完全一致才允许合并。
+// 只纳入配置权威字段；last_verdict / diagnostics 是探测证据，刻意不纳入，
+// 否则任何一次探测差异都会误判成「未确认冲突」。
+type hostVerdict struct {
+	realmPrimary  string
+	realmExtra    string
+	capEnabled    int
+	capStatus     string
+	capPathMode   string
+	capPrefix     int
+	trustEnabled  int
+	trustPriority int
+	trustFrom     int64
+	trustUntil    int64
+	trustPresent  bool
+}
+
+// queryer 让 readHostVerdicts 接受 *sql.Conn（BEGIN IMMEDIATE 事务连接）。
+// 只用 QueryContext：*sql.Conn 没有非 Context 的 Query 方法。
+type queryer interface {
+	QueryContext(context.Context, string, ...any) (*sql.Rows, error)
+}
+
+// readHostVerdicts 读取一个 Node 在 Trust/Realm/Caps 三张权威表上的逐 Host 判定。
+// 只读取，不改写任何历史表。
+func readHostVerdicts(ctx context.Context, q queryer, nodeID int64) (map[string]hostVerdict, error) {
+	out := map[string]hostVerdict{}
+	ensure := func(host string) hostVerdict {
+		v, ok := out[host]
+		if !ok {
+			v = hostVerdict{}
+		}
+		return v
+	}
+	rows, err := q.QueryContext(ctx, `SELECT host, primary_realm, extra_realms FROM source_realm_policy WHERE source_id=?`, nodeID)
+	if err != nil {
+		return nil, err
+	}
+	for rows.Next() {
+		var h, p, e string
+		if err := rows.Scan(&h, &p, &e); err != nil {
+			rows.Close()
+			return nil, err
+		}
+		v := ensure(h)
+		v.realmPrimary, v.realmExtra = p, e
+		out[h] = v
+	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		return nil, err
+	}
+	rows.Close()
+
+	rows, err = q.QueryContext(ctx, `SELECT host, enabled, effective_status, registry_path_mode, registry_prefix
+		FROM source_host_caps WHERE source_id=?`, nodeID)
+	if err != nil {
+		return nil, err
+	}
+	for rows.Next() {
+		var h, es, pm string
+		var en, pref int
+		if err := rows.Scan(&h, &en, &es, &pm, &pref); err != nil {
+			rows.Close()
+			return nil, err
+		}
+		v := ensure(h)
+		v.capEnabled, v.capStatus, v.capPathMode, v.capPrefix = en, es, pm, pref
+		out[h] = v
+	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		return nil, err
+	}
+	rows.Close()
+
+	rows, err = q.QueryContext(ctx, `SELECT registry_host, enabled, priority, valid_from, valid_until
+		FROM trusted_source_mappings WHERE source_id=?`, nodeID)
+	if err != nil {
+		return nil, err
+	}
+	for rows.Next() {
+		var h string
+		var en, pri int
+		var vf, vu int64
+		if err := rows.Scan(&h, &en, &pri, &vf, &vu); err != nil {
+			rows.Close()
+			return nil, err
+		}
+		v := ensure(h)
+		v.trustEnabled, v.trustPriority, v.trustFrom, v.trustUntil, v.trustPresent = en, pri, vf, vu, true
+		out[h] = v
+	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		return nil, err
+	}
+	rows.Close()
+	return out, nil
+}
+
+// hostVerdictsConflict 逐 Host 比较：只要任一 Host 的安全判定不一致（包括
+// 一侧有、另一侧没有），就返回冲突。绝不自动取并集（T108 / DEC-006）。
+func hostVerdictsConflict(a, b map[string]hostVerdict) bool {
+	for h, va := range a {
+		vb, ok := b[h]
+		if !ok || va != vb {
+			return true
+		}
+	}
+	for h := range b {
+		if _, ok := a[h]; !ok {
+			return true
+		}
+	}
+	return false
+}
+
+// MergeNodes 把 mergeID 合并进 keepID（keepID 保留、mergeID 退役）。
+//
+// 全部读、冲突检测、Endpoint 迁移、退役标记、事件写入都在同一 BEGIN IMMEDIATE
+// 事务内完成；任一步返回错误即整笔 ROLLBACK，不会留下半迁移状态。
+// 不物理删除任何 sources / source_endpoints / 历史行；不改凭据文件。
+func (s *Store) MergeNodes(keepID, mergeID int64) error {
+	if keepID <= 0 || mergeID <= 0 || keepID == mergeID {
+		return fmt.Errorf("%w: keepID=%d mergeID=%d", ErrMergeInvalidTarget, keepID, mergeID)
+	}
+
+	// 独立管理占用判定：先于 DB 事务，立即给并发第二请求确定性冲突。
+	mergeBusy.mu.Lock()
+	if mergeBusy.seen[mergeID] {
+		mergeBusy.mu.Unlock()
+		return ErrMergeAlreadyBusy
+	}
+	mergeBusy.seen[mergeID] = true
+	mergeBusy.mu.Unlock()
+	defer func() {
+		mergeBusy.mu.Lock()
+		delete(mergeBusy.seen, mergeID)
+		mergeBusy.mu.Unlock()
+	}()
+
+	ctx := context.Background()
+	conn, err := beginImmediate(ctx, s.db)
+	if err != nil {
+		return err
+	}
+	defer conn.Close()
+	committed := false
+	defer func() {
+		if !committed {
+			rollbackConn(ctx, conn)
+		}
+	}()
+
+	// ---- 1. 参数校验（事务内读，避免与并发退役/合并竞态）----
+	keep, err := mergeLoadNode(ctx, conn, keepID)
+	if err != nil {
+		return err
+	}
+	merge, err := mergeLoadNode(ctx, conn, mergeID)
+	if err != nil {
+		return err
+	}
+	if !keep.exists {
+		return fmt.Errorf("%w: 保留方 node %d 不存在", ErrMergeInvalidTarget, keepID)
+	}
+	if !merge.exists {
+		return fmt.Errorf("%w: 被合并 node %d 不存在", ErrMergeInvalidTarget, mergeID)
+	}
+	if keep.retired != 0 {
+		return fmt.Errorf("%w: 保留方 node %d 已退役", ErrMergeInvalidTarget, keepID)
+	}
+	if merge.retired != 0 {
+		return fmt.Errorf("%w: 被合并 node %d 已退役", ErrMergeInvalidTarget, mergeID)
+	}
+	if bad, err := mergeChainReaches(ctx, conn, keepID, mergeID); err != nil {
+		return err
+	} else if bad {
+		return fmt.Errorf("%w: keepID %d 的 merged_into 链指向 mergeID %d", ErrMergeInvalidTarget, keepID, mergeID)
+	}
+	if bad, err := mergeChainReaches(ctx, conn, mergeID, keepID); err != nil {
+		return err
+	} else if bad {
+		return fmt.Errorf("%w: mergeID %d 的 merged_into 链指向 keepID %d", ErrMergeInvalidTarget, mergeID, keepID)
+	}
+
+	// ---- 2. 冲突检测：Realm / Caps / Trust 逐 Host 比对；任一不一致即拒绝 ----
+	kv, err := readHostVerdicts(ctx, conn, keepID)
+	if err != nil {
+		return fmt.Errorf("读取保留方安全判定: %w", err)
+	}
+	mv, err := readHostVerdicts(ctx, conn, mergeID)
+	if err != nil {
+		return fmt.Errorf("读取被合并方安全判定: %w", err)
+	}
+	if hostVerdictsConflict(kv, mv) {
+		return fmt.Errorf("%w: realm/caps/trust 逐 Host 判定不一致 (keep=%d merge=%d)，拒绝合并、不取并集、不自动改写",
+			ErrMergeConflict, keepID, mergeID)
+	}
+
+	// ---- 3. Endpoint 迁移：以「新建 Endpoint 到 keepID」方式复制 ----
+	if err := mergeCopyEndpoints(ctx, conn, keepID, mergeID); err != nil {
+		return err
+	}
+
+	// ---- 4. 退役（复用 RetireNode 语义，但落在同一事务内）----
+	now := time.Now().Unix()
+	res, err := conn.ExecContext(ctx,
+		`UPDATE sources SET retired=1, merged_into=?, generation=generation+1 WHERE id=?`, keepID, mergeID)
+	if err != nil {
+		return err
+	}
+	if n, _ := res.RowsAffected(); n != 1 {
+		return fmt.Errorf("退役 node %d 失败", mergeID)
+	}
+	// keepID 同样推进代次：让在途票据（generation/attempt）在合并后一并失效。
+	if _, err := conn.ExecContext(ctx, `UPDATE sources SET generation=generation+1 WHERE id=?`, keepID); err != nil {
+		return err
+	}
+	// 禁用被合并 Node 下全部 Endpoint（物理行保留作审计），bump gen 使端点级票据失效。
+	// 与 RetireNode 完全相同的语义：gen=gen+1, enabled=0。
+	if _, err := conn.ExecContext(ctx,
+		`UPDATE source_endpoints SET gen=gen+1, enabled=0 WHERE node_id=?`, mergeID); err != nil {
+		return err
+	}
+
+	// ---- 5. 合并事件：挂在被合并 Node 的原始 source_id 上 ----
+	// 不 UPDATE 任何历史行；source_events 既有行的 source_id 原样保留。
+	// code 记录合并目标 keepID，便于审计反查，不改写 source_id 语义。
+	if _, err := conn.ExecContext(ctx,
+		`INSERT INTO source_events(source_id,kind,ts,ok,neutral,ms,code) VALUES(?,?,?,1,1,0,?)`,
+		mergeID, SourceEventNodeMerge, now, keepID); err != nil {
+		return err
+	}
+
+	// ---- 6. 提交 ----
+	if _, err := conn.ExecContext(ctx, "COMMIT"); err != nil {
+		return err
+	}
+	committed = true
+	return nil
+}
+
+// mergeNode 是校验所需的最小 Node 状态。
+type mergeNode struct {
+	exists     bool
+	retired    int
+	mergedInto int64
+}
+
+func mergeLoadNode(ctx context.Context, conn *sql.Conn, id int64) (mergeNode, error) {
+	var n mergeNode
+	err := conn.QueryRowContext(ctx, `SELECT retired, merged_into FROM sources WHERE id=?`, id).
+		Scan(&n.retired, &n.mergedInto)
+	if errors.Is(err, sql.ErrNoRows) {
+		return n, nil
+	}
+	if err != nil {
+		return n, err
+	}
+	n.exists = true
+	return n, nil
+}
+
+// mergeChainReaches 沿 merged_into 指针从 from 出发，判断是否会走到 target。
+// 用于拒绝「任一是对方 merged_into 链」的合并；带 seen 与深度上限防环/脏数据死循环。
+func mergeChainReaches(ctx context.Context, conn *sql.Conn, from, target int64) (bool, error) {
+	cur := from
+	seen := map[int64]bool{}
+	for i := 0; i < 64; i++ {
+		if cur == target {
+			return true, nil
+		}
+		if cur == 0 || seen[cur] {
+			return false, nil
+		}
+		seen[cur] = true
+		var next int64
+		err := conn.QueryRowContext(ctx, `SELECT merged_into FROM sources WHERE id=?`, cur).Scan(&next)
+		if errors.Is(err, sql.ErrNoRows) {
+			return false, nil
+		}
+		if err != nil {
+			return false, err
+		}
+		cur = next
+	}
+	return false, nil
+}
+
+type mergeEpRow struct {
+	scheme, kind, host, origin, tls string
+	port                            int
+}
+
+// mergeReadEndpoints 先把待迁移 Endpoint 读进内存并关闭游标：单连接下不能边开着
+// rows 边在同一 conn 上做 INSERT/UPDATE。
+func mergeReadEndpoints(ctx context.Context, conn *sql.Conn, nodeID int64) ([]mergeEpRow, error) {
+	rows, err := conn.QueryContext(ctx,
+		`SELECT scheme,address_kind,canonical_host,effective_port,origin,tls_server_name
+		 FROM source_endpoints WHERE node_id=? AND enabled=1 ORDER BY id`, nodeID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var eps []mergeEpRow
+	for rows.Next() {
+		var e mergeEpRow
+		if err := rows.Scan(&e.scheme, &e.kind, &e.host, &e.port, &e.origin, &e.tls); err != nil {
+			return nil, err
+		}
+		eps = append(eps, e)
+	}
+	return eps, rows.Err()
+}
+
+// mergeCopyEndpoints 把被合并 Node 的启用 Endpoint 以「新建 Endpoint 到保留 Node」
+// 方式迁移。origin 不冲突才迁；冲突则该 Endpoint 不迁、随 mergeID 整体退役，
+// 物理行保留作审计（不删、不取并集、不自动改写）。
+// 复制出的新 Endpoint preferred=0，保留 Node 原有首选不变，保证单一确定选择。
+func mergeCopyEndpoints(ctx context.Context, conn *sql.Conn, keepID, mergeID int64) error {
+	eps, err := mergeReadEndpoints(ctx, conn, mergeID)
+	if err != nil {
+		return err
+	}
+	var keepCount int
+	if err := conn.QueryRowContext(ctx,
+		`SELECT count(*) FROM source_endpoints WHERE node_id=?`, keepID).Scan(&keepCount); err != nil {
+		return err
+	}
+	now := time.Now().Unix()
+	copied := 0
+	for _, e := range eps {
+		var dup int
+		if err := conn.QueryRowContext(ctx,
+			`SELECT count(*) FROM source_endpoints WHERE node_id=? AND origin=?`, keepID, e.origin).Scan(&dup); err != nil {
+			return err
+		}
+		if dup > 0 {
+			// origin 冲突：不新建重复 Endpoint；该行随后由步骤 4 批量禁用，保留作审计。
+			continue
+		}
+		if keepCount >= MaxEndpointsPerNode {
+			return fmt.Errorf("merge: 保留方 node %d 的 Endpoint 数已达上限 %d", keepID, MaxEndpointsPerNode)
+		}
+		if _, err := conn.ExecContext(ctx, `INSERT INTO source_endpoints
+			(node_id,scheme,address_kind,canonical_host,effective_port,origin,enabled,preferred,tls_server_name,gen,created_at,updated_at)
+			VALUES (?,?,?,?,?,?,1,0,?,1,?,?)`,
+			keepID, e.scheme, e.kind, e.host, e.port, e.origin, e.tls, now, now); err != nil {
+			return err
+		}
+		keepCount++
+		copied++
+		// 测试故障注入点：在「已新建至少 1 个 Endpoint」之后触发，用来证明整笔回滚。
+		if mergeCopyHook != nil {
+			if err := mergeCopyHook(copied); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+// mergeBuildSig 把逐 Host 判定映射序列化为稳定字符串，仅用于测试断言与调试。
+func mergeBuildSig(v map[string]hostVerdict) string {
+	keys := make([]string, 0, len(v))
+	for h := range v {
+		keys = append(keys, h)
+	}
+	// 避免引入 sort 依赖：用插入顺序无关的简单拼接（键序在 Go 中无序，故排序）。
+	for i := 0; i < len(keys); i++ {
+		for j := i + 1; j < len(keys); j++ {
+			if keys[j] < keys[i] {
+				keys[i], keys[j] = keys[j], keys[i]
+			}
+		}
+	}
+	var b strings.Builder
+	for _, h := range keys {
+		x := v[h]
+		fmt.Fprintf(&b, "%s\x1f%s\x1f%s\x1f%d\x1f%s\x1f%s\x1f%d\x1f%d\x1f%d\x1f%d\x1f%d\x1f%t\x1e",
+			h, x.realmPrimary, x.realmExtra, x.capEnabled, x.capStatus, x.capPathMode, x.capPrefix,
+			x.trustEnabled, x.trustPriority, x.trustFrom, x.trustUntil, x.trustPresent)
+	}
+	return b.String()
+}
