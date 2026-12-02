@@ -42,7 +42,7 @@ func (e *Engine) roundBegin(candidates []store.Source) *round {
 // 若 rd 已 seal / 已失效 / 不再是 activeRound，返回 false：
 // 调用方必须放弃该任务绑定（settler 仍收尾，不提交），靠下一轮 Run 重新发现。
 // 成功时把成员票据 {baseURL, gen} 写回传入的 ticket。
-func (e *Engine) roundRegister(rd *round, tk *roundTicket, id int64, baseURL string, gen uint64) bool {
+func (e *Engine) roundRegister(rd *round, tk *roundTicket, id int64, baseURL string, gen uint64, endpointID int64, endpointGen uint64) bool {
 	if rd == nil || tk == nil {
 		return false
 	}
@@ -62,11 +62,11 @@ func (e *Engine) roundRegister(rd *round, tk *roundTicket, id int64, baseURL str
 	if _, exists := rd.members[id]; exists {
 		return false
 	}
-	rd.members[id] = roundMember{baseURL: baseURL, gen: gen}
+	rd.members[id] = roundMember{baseURL: baseURL, gen: gen, endpointID: endpointID, endpointGen: endpointGen}
 	tk.rd = rd
 	tk.id = rd.id
 	tk.sourceID = id
-	tk.member = roundMember{baseURL: baseURL, gen: gen}
+	tk.member = roundMember{baseURL: baseURL, gen: gen, endpointID: endpointID, endpointGen: endpointGen}
 	tk.bound = true
 	return true
 }

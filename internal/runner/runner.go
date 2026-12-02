@@ -129,6 +129,21 @@ func (e *Engine) Changed() {
 	}
 }
 
+// InvalidateSource 使某 Node 的在途任务与当前 active Round 全部失效。
+// Endpoint 增删/启停/改址、Node 合并等管理变更必须走这里，而不是只
+// Changed() 清缓存：否则已禁用/退役 Endpoint 的在途票据仍能提交（G3 P0）。
+func (e *Engine) InvalidateSource(id int64) {
+	if sl := e.slots.get(id); sl != nil {
+		sl.invalidate()
+	}
+	e.roundGate.Lock()
+	if rd := e.activeRound; rd != nil {
+		rd.invalidate()
+	}
+	e.roundGate.Unlock()
+	e.Changed()
+}
+
 func New(st *store.Store, opts ...Options) *Engine {
 	var o Options
 	if len(opts) > 0 {

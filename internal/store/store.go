@@ -137,9 +137,10 @@ func (s Source) Supports(kind string) bool {
 }
 
 type Check struct {
-	ID        int64  `json:"id"`
-	SourceID  int64  `json:"source_id"`
-	Kind      string `json:"kind"`
+	ID         int64 `json:"id"`
+	SourceID   int64 `json:"source_id"`
+	EndpointID int64 `json:"endpoint_id"`
+	Kind       string `json:"kind"`
 	TS        int64  `json:"ts"`
 	Tier      int    `json:"tier"`
 	OK        bool   `json:"ok"`
@@ -1316,9 +1317,9 @@ func (s *Store) AddCheck(c Check) error {
 	if c.TS == 0 {
 		c.TS = time.Now().Unix()
 	}
-	_, err := s.db.Exec(`INSERT INTO checks(source_id,kind,ts,tier,ok,latency_ms,speed_kbps,digest,digest_ok,blob_ok,ttfb_ms,tls_ok,cert_days,http_code,error)
-		VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
-		c.SourceID, c.Kind, c.TS, c.Tier, c.OK, c.LatencyMS, c.SpeedKBps, c.Digest, c.DigestOK, c.BlobOK, c.TTFBMS, c.TLSOK, c.CertDays, c.HTTPCode, c.Error)
+	_, err := s.db.Exec(`INSERT INTO checks(source_id,endpoint_id,kind,ts,tier,ok,latency_ms,speed_kbps,digest,digest_ok,blob_ok,ttfb_ms,tls_ok,cert_days,http_code,error)
+		VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+		c.SourceID, c.EndpointID, c.Kind, c.TS, c.Tier, c.OK, c.LatencyMS, c.SpeedKBps, c.Digest, c.DigestOK, c.BlobOK, c.TTFBMS, c.TLSOK, c.CertDays, c.HTTPCode, c.Error)
 	return err
 }
 

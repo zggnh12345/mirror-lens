@@ -65,7 +65,7 @@ func (s *Server) sourceEndpoints(w http.ResponseWriter, r *http.Request, rest st
 				writeJSON(w, endpointErrStatus(err), map[string]string{"error": err.Error()})
 				return
 			}
-			s.eng.Changed()
+			s.eng.InvalidateSource(id)
 			s.audit(r, "source_endpoint_add", strconv.FormatInt(id, 10), strconv.FormatInt(eid, 10), true)
 			writeJSON(w, 200, map[string]any{"ok": true, "endpoint_id": eid})
 		default:
@@ -93,7 +93,7 @@ func (s *Server) sourceEndpoints(w http.ResponseWriter, r *http.Request, rest st
 			writeJSON(w, endpointErrStatus(err), map[string]string{"error": err.Error()})
 			return
 		}
-		s.eng.Changed()
+		s.eng.InvalidateSource(id)
 		s.audit(r, "source_endpoint_retire", strconv.FormatInt(id, 10), strconv.FormatInt(eid, 10), true)
 		writeJSON(w, 200, map[string]any{"ok": true})
 		return
@@ -119,7 +119,7 @@ func (s *Server) sourceEndpoints(w http.ResponseWriter, r *http.Request, rest st
 			writeJSON(w, endpointErrStatus(err), map[string]string{"error": err.Error()})
 			return
 		}
-		s.eng.Changed()
+		s.eng.InvalidateSource(id)
 		action := "source_endpoint_disable"
 		if in.Enabled {
 			action = "source_endpoint_enable"
@@ -142,7 +142,7 @@ func (s *Server) sourceEndpoints(w http.ResponseWriter, r *http.Request, rest st
 			writeJSON(w, endpointErrStatus(err), map[string]string{"error": err.Error()})
 			return
 		}
-		s.eng.Changed()
+		s.eng.InvalidateSource(id)
 		s.audit(r, "source_endpoint_prefer", strconv.FormatInt(id, 10), strconv.FormatInt(eid, 10), true)
 		writeJSON(w, 200, map[string]any{"ok": true})
 	default:

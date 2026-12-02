@@ -30,7 +30,7 @@ func TestT95_RoundRegisterRejectsDuplicateNode(t *testing.T) {
 
 	sl.mu.Lock()
 	tk := roundTicket{}
-	ok := e.roundRegister(rd, &tk, 7, "https://a.example", gen)
+	ok := e.roundRegister(rd, &tk, 7, "https://a.example", gen, 0, 0)
 	sl.mu.Unlock()
 	if !ok || !tk.isBound() || tk.member.baseURL != "https://a.example" || tk.member.gen != gen {
 		t.Fatalf("首次注册失败: ok=%v tk=%+v", ok, tk)
@@ -39,7 +39,7 @@ func TestT95_RoundRegisterRejectsDuplicateNode(t *testing.T) {
 	// 第二次注册：必须是 false，且 members 中仍是最初的 baseURL/gen。
 	sl.mu.Lock()
 	tk2 := roundTicket{}
-	ok2 := e.roundRegister(rd, &tk2, 7, "https://b.example", gen+99)
+	ok2 := e.roundRegister(rd, &tk2, 7, "https://b.example", gen+99, 0, 0)
 	sl.mu.Unlock()
 	if ok2 {
 		t.Fatal("同一 Node 第二次 roundRegister 必须被拒绝")
@@ -62,7 +62,7 @@ func TestT95_RoundRegisterRejectsDuplicateNode(t *testing.T) {
 	gen2, _, _ := sl2.tryStartTicket(3)
 	sl2.mu.Lock()
 	tk3 := roundTicket{}
-	ok3 := e.roundRegister(rd, &tk3, 8, "https://c.example", gen2)
+	ok3 := e.roundRegister(rd, &tk3, 8, "https://c.example", gen2, 0, 0)
 	sl2.mu.Unlock()
 	if !ok3 || len(rd.members) != 2 {
 		t.Fatalf("不同 Node 应能各自注册: ok=%v members=%d", ok3, len(rd.members))
@@ -72,7 +72,7 @@ func TestT95_RoundRegisterRejectsDuplicateNode(t *testing.T) {
 	e.roundSeal(rd)
 	sl.mu.Lock()
 	tk4 := roundTicket{}
-	ok4 := e.roundRegister(rd, &tk4, 7, "https://d.example", gen)
+	ok4 := e.roundRegister(rd, &tk4, 7, "https://d.example", gen, 0, 0)
 	sl.mu.Unlock()
 	if ok4 {
 		t.Fatal("seal 后注册必须被拒绝")
@@ -103,7 +103,7 @@ func TestT98_EndpointsDoNotIncreaseRoundMembers(t *testing.T) {
 		gen, _, _ := sl.tryStartTicket(3)
 		sl.mu.Lock()
 		tk := roundTicket{}
-		if !e.roundRegister(rd, &tk, n.ID, n.BaseURL, gen) {
+		if !e.roundRegister(rd, &tk, n.ID, n.BaseURL, gen, 0, 0) {
 			sl.mu.Unlock()
 			t.Fatalf("Node %d 首次注册失败", n.ID)
 		}
@@ -111,7 +111,7 @@ func TestT98_EndpointsDoNotIncreaseRoundMembers(t *testing.T) {
 		// 同 Node 第二次（第二个 Endpoint 载体）不得成为新票。
 		sl.mu.Lock()
 		tk2 := roundTicket{}
-		dup := e.roundRegister(rd, &tk2, n.ID, n.BaseURL+"/other", gen)
+		dup := e.roundRegister(rd, &tk2, n.ID, n.BaseURL+"/other", gen, 0, 0)
 		sl.mu.Unlock()
 		if dup {
 			t.Fatalf("Node %d 的第二个 Endpoint 不得二次注册", n.ID)

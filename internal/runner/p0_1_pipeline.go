@@ -2,6 +2,7 @@ package runner
 
 import (
 	"context"
+	"fmt"
 	"log"
 	"sync"
 	"time"
@@ -114,9 +115,17 @@ func (e *Engine) collectOneWithRound(s store.Source, tier int, tk roundTicket, e
 	// e.roundGate → rd.barrier.Lock() → 写 members[id]。
 	// 若 rd 已 seal/失效/不再是 activeRound，放弃任务绑定（settler 仍收尾，不提交）。
 	if tk.rd != nil {
-		sl.mu.Lock()
-		ok := e.roundRegister(tk.rd, &tk, s.ID, s.BaseURL, gen)
-		sl.mu.Unlock()
+		// 候选 origin → Endpoint 身份在进入槽位锁之前解析；解析失败/歧义
+		// 一律放弃绑定（不猜测 Endpoint），由下一轮重新发现。
+		epID, epGen, ierr := e.st.EndpointIdentity(s.ID, s.BaseURL)
+		var ok bool
+		if ierr == nil {
+			sl.mu.Lock()
+			ok = e.roundRegister(tk.rd, &tk, s.ID, s.BaseURL, gen, epID, uint64(epGen))
+			sl.mu.Unlock()
+		} else {
+			log.Printf("runner: endpoint identity %d/%s: %v", s.ID, s.BaseURL, ierr)
+		}
 		if !ok {
 			st0 := &settler{sl: sl, token: probeRunToken{
 				sourceID: s.ID, runGen: gen, attempt: attempt, baseURL: s.BaseURL,
@@ -216,6 +225,18 @@ func (e *Engine) commitWithToken(s store.Source, outcome probeOutcome, token pro
 	if e.test != nil && e.test.commitErr != nil {
 		return e.test.commitErr // 测试替身：模拟提交错误（验证失败路径不通知）
 	}
+	// Round 票据的 Endpoint 身份在写库前再校验一次：Endpoint 被停用/退役/
+	// 改址都会 bump gen，此处不匹配即整笔拒绝（G3 P0：旧票据不得写回）。
+	if token.round.isBound() && token.round.member.endpointID > 0 {
+		ok, err := e.st.EndpointCurrent(token.round.member.endpointID, int64(token.round.member.endpointGen))
+		if err != nil {
+			return err
+		}
+		if !ok {
+			return fmt.Errorf("endpoint %d gen %d 已失效，拒绝提交旧票据",
+				token.round.member.endpointID, token.round.member.endpointGen)
+		}
+	}
 	results := make(map[string]probe.Result, len(outcome.results))
 	for k, v := range outcome.results {
 		results[k] = v.res
@@ -224,6 +245,7 @@ func (e *Engine) commitWithToken(s store.Source, outcome probeOutcome, token pro
 	for kind, r := range results {
 		c := store.Check{
 			SourceID: s.ID, Kind: kind, Tier: token.tier,
+			EndpointID: token.round.member.endpointID,
 			OK: r.OK, LatencyMS: r.LatencyMS, SpeedKBps: r.SpeedKBps,
 			Digest: r.Digest, DigestOK: r.DigestOK, BlobOK: r.BlobOK,
 			TTFBMS: r.TTFBMS, TLSOK: r.TLSOK, CertDays: r.CertDays,

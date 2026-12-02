@@ -290,7 +290,7 @@ func TestRoundLifecycle(t *testing.T) {
 	}
 	sl.mu.Lock()
 	tk := roundTicket{}
-	ok := e.roundRegister(rd, &tk, 1, "https://a.example", gen)
+	ok := e.roundRegister(rd, &tk, 1, "https://a.example", gen, 0, 0)
 	sl.mu.Unlock()
 	if !ok || !tk.isBound() || tk.id != rd.id || tk.sourceID != 1 || tk.member.gen != gen {
 		t.Fatalf("roundRegister failed: ok=%v tk=%+v", ok, tk)
@@ -298,7 +298,7 @@ func TestRoundLifecycle(t *testing.T) {
 	e.roundSeal(rd)
 	sl.mu.Lock()
 	tk2 := roundTicket{}
-	ok2 := e.roundRegister(rd, &tk2, 2, "https://b.example", 5)
+	ok2 := e.roundRegister(rd, &tk2, 2, "https://b.example", 5, 0, 0)
 	sl.mu.Unlock()
 	if ok2 {
 		t.Fatal("register after seal must be refused")

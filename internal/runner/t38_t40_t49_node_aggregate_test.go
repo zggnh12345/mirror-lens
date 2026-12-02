@@ -171,14 +171,14 @@ func TestT40_SameNodeMultiEndpointSingleConsensusVote(t *testing.T) {
 	}
 	sl1.mu.Lock()
 	tk1 := roundTicket{}
-	okFirst := e.roundRegister(rd, &tk1, n1, eps1[0].Origin, gen1)
+	okFirst := e.roundRegister(rd, &tk1, n1, eps1[0].Origin, gen1, 0, 0)
 	sl1.mu.Unlock()
 	if !okFirst || !tk1.isBound() {
 		t.Fatalf("Node1 首个 Endpoint 注册失败: ok=%v tk=%+v", okFirst, tk1)
 	}
 	sl1.mu.Lock()
 	tk1b := roundTicket{}
-	okSecond := e.roundRegister(rd, &tk1b, n1, eps1[1].Origin, gen1)
+	okSecond := e.roundRegister(rd, &tk1b, n1, eps1[1].Origin, gen1, 0, 0)
 	sl1.mu.Unlock()
 	if okSecond || tk1b.isBound() {
 		t.Fatalf("同 Node 第二个 Endpoint 不得二次注册: ok=%v bound=%v", okSecond, tk1b.isBound())
@@ -191,7 +191,7 @@ func TestT40_SameNodeMultiEndpointSingleConsensusVote(t *testing.T) {
 	}
 	sl2.mu.Lock()
 	tk2 := roundTicket{}
-	okNode2 := e.roundRegister(rd, &tk2, n2, eps2[0].Origin, gen2)
+	okNode2 := e.roundRegister(rd, &tk2, n2, eps2[0].Origin, gen2, 0, 0)
 	sl2.mu.Unlock()
 	if !okNode2 {
 		t.Fatal("Node2 注册失败")
@@ -287,7 +287,7 @@ func TestT49_RoundDenominatorIndependentOfEndpointCount(t *testing.T) {
 			for i, ep := range n.eps {
 				sl.mu.Lock()
 				tk := roundTicket{}
-				ok := e.roundRegister(rd, &tk, n.id, ep.Origin, gen)
+				ok := e.roundRegister(rd, &tk, n.id, ep.Origin, gen, 0, 0)
 				sl.mu.Unlock()
 				if i == 0 && !ok {
 					t.Fatalf("Node %d 首个 Endpoint 注册失败", n.id)

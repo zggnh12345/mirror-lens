@@ -152,8 +152,10 @@ func (sl *sourceSlot) finish() (rerun bool, tier int) {
 
 // roundMember 是 Round 发布时冻结的不可变成员票据（C11，不落 Schema）。
 type roundMember struct {
-	baseURL string
-	gen     uint64
+	baseURL     string
+	gen         uint64
+	endpointID  int64
+	endpointGen uint64
 }
 
 // round 是一轮 tier3 探测的有效性屏障。barrier 独立于生命周期准入对象：

@@ -232,6 +232,57 @@ func (s *Store) BumpEndpointGen(id int64, expectedGen int64) error {
 	return nil
 }
 
+// EndpointIdentity 返回 Node 当前候选 origin 对应的 Endpoint 身份 (id, gen)。
+// 0 个 enabled Endpoint 时返回 (0,0,nil)，保持旧 0-Endpoint 兼容语义；
+// 多个 enabled Endpoint 但 origin 不匹配时报错，绝不猜测。
+func (s *Store) EndpointIdentity(nodeID int64, origin string) (int64, int64, error) {
+	var id, gen int64
+	err := s.db.QueryRow(`SELECT id, gen FROM source_endpoints
+		WHERE node_id=? AND origin=? AND enabled=1`, nodeID, origin).Scan(&id, &gen)
+	if err == nil {
+		return id, gen, nil
+	}
+	if !errors.Is(err, sql.ErrNoRows) {
+		return 0, 0, err
+	}
+	rows, qerr := s.db.Query(`SELECT id, gen FROM source_endpoints WHERE node_id=? AND enabled=1 ORDER BY preferred DESC, id`, nodeID)
+	if qerr != nil {
+		return 0, 0, qerr
+	}
+	defer rows.Close()
+	var ids []int64
+	var gens []int64
+	for rows.Next() {
+		var i, g int64
+		if err := rows.Scan(&i, &g); err != nil {
+			return 0, 0, err
+		}
+		ids = append(ids, i)
+		gens = append(gens, g)
+	}
+	if err := rows.Err(); err != nil {
+		return 0, 0, err
+	}
+	switch len(ids) {
+	case 0:
+		return 0, 0, nil
+	case 1:
+		return ids[0], gens[0], nil
+	default:
+		return 0, 0, fmt.Errorf("node %d 的候选 origin %q 不匹配任何 enabled Endpoint（有 %d 个候选）", nodeID, origin, len(ids))
+	}
+}
+
+// EndpointCurrent 校验 Endpoint 仍存在、启用且代次未变；提交守卫在写库前调用。
+func (s *Store) EndpointCurrent(id, gen int64) (bool, error) {
+	var n int
+	err := s.db.QueryRow(`SELECT count(*) FROM source_endpoints WHERE id=? AND gen=? AND enabled=1`, id, gen).Scan(&n)
+	if err != nil {
+		return false, err
+	}
+	return n == 1, nil
+}
+
 // NodeEndpoints 返回 Node 下当前启用的 Endpoint（按 preferred 升序、id 升序）。
 func (s *Store) NodeEndpoints(nodeID int64) ([]Endpoint, error) {
 	all, err := s.ListEndpoints(nodeID)

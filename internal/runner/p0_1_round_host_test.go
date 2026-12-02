@@ -419,7 +419,7 @@ func TestP1_T42_RoundTicketMemberBinding(t *testing.T) {
 			// 注册成员（持 sl.mu，roundRegister 内部取 gate+barrier 写锁）。
 			tk := roundTicket{}
 			sl.mu.Lock()
-			ok := e.roundRegister(rd, &tk, id, src.BaseURL, gen)
+			ok := e.roundRegister(rd, &tk, id, src.BaseURL, gen, 0, 0)
 			sl.mu.Unlock()
 			if !ok || !tk.isBound() {
 				t.Fatalf("roundRegister failed: ok=%v tk=%+v", ok, tk)
