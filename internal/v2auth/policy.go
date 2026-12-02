@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net"
 	"net/url"
 	"strings"
 
@@ -127,7 +128,7 @@ func (p PolicySnapshot) Allows(realm *url.URL) error {
 		}
 	}
 	for _, allow := range p.Realms {
-		ae, err := endpoint.Parse(allow)
+		ae, err := parseAllowedRealm(allow)
 		if err != nil {
 			continue
 		}
@@ -142,6 +143,31 @@ func (p PolicySnapshot) Allows(realm *url.URL) error {
 		}
 	}
 	return fmt.Errorf("%w: %s 的 Realm %s", ErrRealmDenied, p.LogicalHost, re.Origin())
+}
+
+// parseAllowedRealm 解析白名单条目。
+//
+// 3.5.27 早期构建把 IPv6 Realm 规范化成了不带方括号的
+// "https://fd00:5::12"，这不是合法 URL。这里兼容读回旧值：仅在
+// scheme 为 https、无路径/查询/方括号、host 为 IPv6 字面量时补方括号
+// 后重试，避免旧数据让合法 Challenge 永远被拒。
+func parseAllowedRealm(raw string) (endpoint.Endpoint, error) {
+	ep, err := endpoint.Parse(raw)
+	if err == nil {
+		return ep, nil
+	}
+	const prefix = "https://"
+	if !strings.HasPrefix(raw, prefix) {
+		return ep, err
+	}
+	host := strings.TrimPrefix(raw, prefix)
+	if host == "" || strings.ContainsAny(host, "/?#[]") || strings.Count(host, ":") < 2 {
+		return ep, err
+	}
+	if ip := net.ParseIP(host); ip == nil || ip.To4() != nil {
+		return ep, err
+	}
+	return endpoint.Parse(prefix + "[" + host + "]")
 }
 
 // canonicalPolicyHost 把策略里的 LogicalHost 收敛成 CanonicalHost。

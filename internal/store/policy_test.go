@@ -69,6 +69,55 @@ func TestSourceRealmPolicyKeyedByEndpoint(t *testing.T) {
 	}
 }
 
+func TestResolveTargetIPv6RealmMatchesChallenge(t *testing.T) {
+	for _, tc := range []struct {
+		name      string
+		stored    string
+		wantCanon string
+	}{
+		{"IPv6 带端口输入", "https://[fd00:5::12]:5001", "https://[fd00:5::12]"},
+		{"兼容旧的 IPv6 无方括号持久值", "https://fd00:5::12", "https://[fd00:5::12]"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			st := openTest(t)
+			id, err := st.AddSource(Source{
+				BaseURL: "https://[fd00:5::12]:443/", Name: "ipv6-realm", RepoHost: "docker.io",
+				DockerCap: 1, Status: "usable", Enabled: true,
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			eps, err := st.NodeEndpoints(id)
+			if err != nil || len(eps) != 1 {
+				t.Fatalf("初始 Endpoint: %v len=%d", err, len(eps))
+			}
+			if _, err := st.db.Exec(`UPDATE source_realm_policy SET primary_realm=?, extra_realms='[]'
+				WHERE endpoint_id=? AND host='docker.io'`, tc.stored, eps[0].ID); err != nil {
+				t.Fatal(err)
+			}
+			target, err := url.Parse("https://[fd00:5::12]:443/v2/")
+			if err != nil {
+				t.Fatal(err)
+			}
+			snap, err := NewStorePolicy(st).ResolveTarget(context.Background(), id, "docker.io", target)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(snap.Realms) != 1 || snap.Realms[0] != tc.wantCanon {
+				t.Fatalf("IPv6 Realm canonical=%q，期望 %q", snap.Realms, tc.wantCanon)
+			}
+			challenge, _ := url.Parse("https://[fd00:5::12]:5001/token")
+			if err := snap.Allows(challenge); err != nil {
+				t.Fatalf("IPv6 Challenge 应被同一 Endpoint 策略放行: %v", err)
+			}
+			other, _ := url.Parse("https://[fd00:5::13]:5001/token")
+			if err := snap.Allows(other); err == nil {
+				t.Fatal("其它 IPv6 Realm 不应放行")
+			}
+		})
+	}
+}
+
 func TestResolveTargetUnknownEndpointFailsClosed(t *testing.T) {
 	st := openTest(t)
 	id, err := st.AddSource(Source{

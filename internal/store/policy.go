@@ -517,7 +517,37 @@ func sourcePlainOrigin(baseURL string) (bool, endpoint.Endpoint) {
 	return true, ep
 }
 
+// bracketLegacyIPv6Realm 兼容早期构建写入的无方括号 IPv6 Realm。
+// 仅当整串是 https://<IPv6 字面量> 时才补方括号，带 path/query/端口
+// 或非法 Host 一律保持原样交给后续校验拒绝。
+func bracketLegacyIPv6Realm(raw string) string {
+	trimmed := strings.TrimSpace(raw)
+	const prefix = "https://"
+	if !strings.HasPrefix(trimmed, prefix) {
+		return raw
+	}
+	host := strings.TrimPrefix(trimmed, prefix)
+	if host == "" || strings.ContainsAny(host, "/?#[]") || strings.Count(host, ":") < 2 {
+		return raw
+	}
+	if ip := net.ParseIP(host); ip == nil || ip.To4() != nil {
+		return raw
+	}
+	return prefix + "[" + host + "]"
+}
+
+// httpsRealmOrigin 生成不带端口的 HTTPS Realm 规范串。
+// IPv6 字面量必须保留方括号，否则 "https://fd00:5::12" 不是合法 URL，
+// 后续 endpoint.Parse 会失败，导致该 Realm 永远无法匹配 Challenge。
+func httpsRealmOrigin(host string) string {
+	if ip := net.ParseIP(host); ip != nil && ip.To4() == nil {
+		return "https://[" + host + "]"
+	}
+	return "https://" + host
+}
+
 func normalizeRealm(raw string, allowPlain bool, sourceOrigin endpoint.Endpoint) (string, error) {
+	raw = bracketLegacyIPv6Realm(raw)
 	u, err := url.Parse(strings.TrimSpace(raw))
 	if err != nil {
 		return "", fmt.Errorf("Realm 无法解析: %w", err)
@@ -540,7 +570,7 @@ func normalizeRealm(raw string, allowPlain bool, sourceOrigin endpoint.Endpoint)
 		if ep.Scheme() == endpoint.HTTP {
 			return ep.Origin(), nil
 		}
-		return "https://" + ep.Host(), nil
+		return httpsRealmOrigin(ep.Host()), nil
 	}
 
 	// HTTP 窄例外：只有该 Source 的 base_url 是 HTTP，且 Realm 与它
@@ -563,7 +593,7 @@ func normalizeRealm(raw string, allowPlain bool, sourceOrigin endpoint.Endpoint)
 		if sourceOrigin.IsZero() || !strings.EqualFold(ep.Host(), sourceOrigin.Host()) {
 			return "", fmt.Errorf("IP Realm 必须精确匹配 SourceEndpoint Host: %q", raw)
 		}
-		return "https://" + ep.Host(), nil
+		return httpsRealmOrigin(ep.Host()), nil
 	}
 	host, err := registryhost.Normalize(ep.Host())
 	if err != nil {

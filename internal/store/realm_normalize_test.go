@@ -38,8 +38,11 @@ func TestNormalizeRealmOriginException(t *testing.T) {
 		{"HTTPS 白名单跨 Host 保留", "https://ghcr.io", true, httpOrigin, "https://ghcr.io", false},
 		{"HTTPS IP 精确 Origin 放行", "https://192.0.2.10:5443", true, httpsIP, "https://192.0.2.10", false},
 		{"HTTPS IP 未匹配 Origin 拒绝", "https://192.0.2.11:5443", true, httpsIP, "", true},
+		{"HTTPS IPv6 去端口保留方括号", "https://[fd00:5::12]:5443", true, mustEP(t, "https://[fd00:5::12]:443"), "https://[fd00:5::12]", false},
+		{"HTTPS IPv6 未匹配 Origin 拒绝", "https://[fd00:5::13]:5443", true, mustEP(t, "https://[fd00:5::12]:443"), "", true},
 		{"读模式允许已存 HTTP Realm", "http://h:5000", true, endpoint.Endpoint{}, "http://h:5000", false},
 		{"读模式允许已存 HTTPS IP Realm", "https://192.0.2.10:5443", true, endpoint.Endpoint{}, "https://192.0.2.10", false},
+		{"读模式允许已存 HTTPS IPv6 Realm", "https://[fd00:5::12]:5443", true, endpoint.Endpoint{}, "https://[fd00:5::12]", false},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

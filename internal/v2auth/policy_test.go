@@ -87,6 +87,20 @@ func TestAllowsNormalizesChallengeRealm(t *testing.T) {
 	}
 }
 
+func TestAllowsIPv6RealmCanonicalForms(t *testing.T) {
+	// 新写入是带方括号的合法 origin；旧 3.5.27 构建写成无方括号
+	// "https://fd00:5::12"。两者都必须能匹配真实 Challenge。
+	for _, allow := range []string{"https://[fd00:5::12]", "https://fd00:5::12"} {
+		p := PolicySnapshot{LogicalHost: "lscr.io", Realms: []string{allow}}
+		if err := p.Allows(mustURL(t, "https://[fd00:5::12]:5001/token")); err != nil {
+			t.Fatalf("白名单 %q 应匹配 IPv6 Challenge: %v", allow, err)
+		}
+		if err := p.Allows(mustURL(t, "https://[fd00:5::13]:5001/token")); err == nil {
+			t.Fatalf("白名单 %q 不应放行其它 IPv6", allow)
+		}
+	}
+}
+
 func TestPolicyContextRoundTrip(t *testing.T) {
 	p := PolicySnapshot{SourceID: 42, LogicalHost: "quay.io", PolicyGen: 3, CredGen: 4}
 	ctx := WithPolicy(context.Background(), p)
