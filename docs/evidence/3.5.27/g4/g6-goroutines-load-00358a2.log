@@ -1,0 +1,485 @@
+time=2026-12-02T10:14:59.675Z level=INFO msg="mirror-lens 3.5.27 commit=unknown built=unknown"
+time=2026-12-02T10:14:59.675Z level=INFO msg="探测已允许内网地址（probe.allow_private=true），仅限自建源场景"
+time=2026-12-02T10:14:59.765Z level=INFO msg="已补 5 个源的站点名"
+time=2026-12-02T10:14:59.765Z level=INFO msg="Registry 加速已开: /v2/ → registry-1.docker.io（docker=true ghcr=true 多源范围=9 禁用Host=0）"
+time=2026-12-02T10:14:59.765Z level=INFO msg="仓库凭据对账完成：变更 0 条，隔离 0 个 Host"
+time=2026-12-02T10:14:59.765Z level=INFO msg=私有分片内存窗口 并发文件=2 worker=4 段大小MB=4 最坏MB=32
+time=2026-12-02T10:14:59.765Z level=INFO msg="代理路径匿名放行（auth.require_token=false），面板仍需登录"
+time=2026-12-02T10:14:59.765Z level=INFO msg="成功结论有效期 24h0m0s（ML_RECOVERY_TTL）"
+time=2026-12-02T10:14:59.765Z level=INFO msg="多源调度已开：每个协议最多试 3 个源，速度饱和点 12000 KB/s"
+time=2026-12-02T10:14:59.765Z level=INFO msg="数据库每日快照: /data/backup（保留 7 份）"
+time=2026-12-02T10:14:59.765Z level=INFO msg="缓存上限 100 GB"
+time=2026-12-02T10:14:59.765Z level=INFO msg="入口限流已开: 全局 20/s 并发 200 | 每 IP 300/分 并发 8 | 每 Token 1200/分 并发 32 | 可信代理 [172.16.0.0/12 fd00::/8 127.0.0.1/32 ::1/128]"
+time=2026-12-02T10:14:59.767Z level=INFO msg="Mirror Lens 已启动: http://:8080"
+SIGQUIT: quit
+PC=0x48ee61 m=0 sigcode=0
+
+goroutine 60 gp=0x25609dc49860 m=0 mp=0x1312460 [syscall]:
+runtime.notetsleepg(0x1333e40, 0xffffffffffffffff)
+	runtime/lock_futex.go:123 +0x29 fp=0x25609e0cafa0 sp=0x25609e0caf78 pc=0x41dd09
+os/signal.signal_recv()
+	runtime/sigqueue.go:152 +0x98 fp=0x25609e0cafc0 sp=0x25609e0cafa0 pc=0x488758
+os/signal.loop()
+	os/signal/signal_unix.go:23 +0x13 fp=0x25609e0cafe0 sp=0x25609e0cafc0 pc=0x703953
+runtime.goexit({})
+	runtime/asm_amd64.s:1264 +0x1 fp=0x25609e0cafe8 sp=0x25609e0cafe0 pc=0x48d321
+created by os/signal.Notify.func2.1 in goroutine 1
+	os/signal/signal.go:164 +0x1f
+
+goroutine 1 gp=0x25609dc481e0 m=nil [chan receive]:
+runtime.gopark(0xa?, 0x1400000122a280?, 0x40?, 0xa1?, 0x7fb3a3f14a00?)
+	runtime/proc.go:474 +0xca fp=0x25609e1cb1a8 sp=0x25609e1cb188 pc=0x48662a
+runtime.chanrecv(0x25609dd040e0, 0x0, 0x1)
+	runtime/chan.go:667 +0x4ae fp=0x25609e1cb220 sp=0x25609e1cb1a8 pc=0x4183ee
+runtime.chanrecv1(0x18?, 0x12468c8?)
+	runtime/chan.go:509 +0x12 fp=0x25609e1cb248 sp=0x25609e1cb220 pc=0x417f12
+main.main()
+	github.com/zggnh12345/mirror-lens/main.go:689 +0x4290 fp=0x25609e1cbeb8 sp=0x25609e1cb248 pc=0xb13d50
+runtime.main()
+	runtime/proc.go:302 +0x427 fp=0x25609e1cbfe0 sp=0x25609e1cbeb8 pc=0x44f447
+runtime.goexit({})
+	runtime/asm_amd64.s:1264 +0x1 fp=0x25609e1cbfe8 sp=0x25609e1cbfe0 pc=0x48d321
+
+goroutine 2 gp=0x25609dc48780 m=nil [force gc (idle)]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:474 +0xca fp=0x25609dca0fa8 sp=0x25609dca0f88 pc=0x48662a
+runtime.goparkunlock(...)
+	runtime/proc.go:480
+runtime.forcegchelper()
+	runtime/proc.go:387 +0xb3 fp=0x25609dca0fe0 sp=0x25609dca0fa8 pc=0x44f713
+runtime.goexit({})
+	runtime/asm_amd64.s:1264 +0x1 fp=0x25609dca0fe8 sp=0x25609dca0fe0 pc=0x48d321
+created by runtime.init.7 in goroutine 1
+	runtime/proc.go:375 +0x1a
+
+goroutine 3 gp=0x25609dc48d20 m=nil [GC sweep wait]:
+runtime.gopark(0x1?, 0x0?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:474 +0xca fp=0x25609dca1788 sp=0x25609dca1768 pc=0x48662a
+runtime.goparkunlock(...)
+	runtime/proc.go:480
+runtime.bgsweep(0x25609dcc0000)
+	runtime/mgcsweep.go:324 +0x151 fp=0x25609dca17c8 sp=0x25609dca1788 pc=0x43a3d1
+runtime.gcenable.gowrap1()
+	runtime/mgc.go:214 +0x17 fp=0x25609dca17e0 sp=0x25609dca17c8 pc=0x47d2f7
+runtime.goexit({})
+	runtime/asm_amd64.s:1264 +0x1 fp=0x25609dca17e8 sp=0x25609dca17e0 pc=0x48d321
+created by runtime.gcenable in goroutine 1
+	runtime/mgc.go:214 +0x66
+
+goroutine 4 gp=0x25609dc48f00 m=nil [GC scavenge wait]:
+runtime.gopark(0x157639?, 0xe93a2?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:474 +0xca fp=0x25609dca1f78 sp=0x25609dca1f58 pc=0x48662a
+runtime.goparkunlock(...)
+	runtime/proc.go:480
+runtime.(*scavengerState).park(0x1310720)
+	runtime/mgcscavenge.go:425 +0x49 fp=0x25609dca1fa8 sp=0x25609dca1f78 pc=0x437ee9
+runtime.bgscavenge(0x25609dcc0000)
+	runtime/mgcscavenge.go:658 +0x59 fp=0x25609dca1fc8 sp=0x25609dca1fa8 pc=0x438459
+runtime.gcenable.gowrap2()
+	runtime/mgc.go:215 +0x17 fp=0x25609dca1fe0 sp=0x25609dca1fc8 pc=0x47d2b7
+runtime.goexit({})
+	runtime/asm_amd64.s:1264 +0x1 fp=0x25609dca1fe8 sp=0x25609dca1fe0 pc=0x48d321
+created by runtime.gcenable in goroutine 1
+	runtime/mgc.go:215 +0xa5
+
+goroutine 17 gp=0x25609dd00000 m=nil [GOMAXPROCS updater (idle)]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:474 +0xca fp=0x25609dc9c788 sp=0x25609dc9c768 pc=0x48662a
+runtime.goparkunlock(...)
+	runtime/proc.go:480
+runtime.updateMaxProcsGoroutine()
+	runtime/proc.go:7146 +0xe7 fp=0x25609dc9c7e0 sp=0x25609dc9c788 pc=0x45cb67
+runtime.goexit({})
+	runtime/asm_amd64.s:1264 +0x1 fp=0x25609dc9c7e8 sp=0x25609dc9c7e0 pc=0x48d321
+created by runtime.defaultGOMAXPROCSUpdateEnable in goroutine 1
+	runtime/proc.go:7134 +0x37
+
+goroutine 18 gp=0x25609dd001e0 m=nil [finalizer wait]:
+runtime.gopark(0x70?, 0x1312460?, 0x0?, 0x40?, 0x25609dca0668?)
+	runtime/proc.go:474 +0xca fp=0x25609dca0620 sp=0x25609dca0600 pc=0x48662a
+runtime.runFinalizers()
+	runtime/mfinal.go:210 +0x107 fp=0x25609dca07e0 sp=0x25609dca0620 pc=0x42b647
+runtime.goexit({})
+	runtime/asm_amd64.s:1264 +0x1 fp=0x25609dca07e8 sp=0x25609dca07e0 pc=0x48d321
+created by runtime.createfing in goroutine 1
+	runtime/mfinal.go:172 +0x3d
+
+goroutine 19 gp=0x25609dd003c0 m=nil [cleanup wait]:
+runtime.gopark(0x7fb35d01b200?, 0x25609dc9cf90?, 0xd5?, 0xd5?, 0x7fb35d01b200?)
+	runtime/proc.go:474 +0xca fp=0x25609dc9cf68 sp=0x25609dc9cf48 pc=0x48662a
+runtime.goparkunlock(...)
+	runtime/proc.go:480
+runtime.(*cleanupQueue).dequeue(0x1310a00)
+	runtime/mcleanup.go:522 +0xd3 fp=0x25609dc9cfa0 sp=0x25609dc9cf68 pc=0x428373
+runtime.runCleanups()
+	runtime/mcleanup.go:718 +0x45 fp=0x25609dc9cfe0 sp=0x25609dc9cfa0 pc=0x4289e5
+runtime.goexit({})
+	runtime/asm_amd64.s:1264 +0x1 fp=0x25609dc9cfe8 sp=0x25609dc9cfe0 pc=0x48d321
+created by runtime.(*cleanupQueue).createGs in goroutine 1
+	runtime/mcleanup.go:672 +0xa5
+
+goroutine 20 gp=0x25609dd005a0 m=nil [select]:
+runtime.gopark(0x25609dc9d788?, 0x2?, 0x0?, 0x0?, 0x25609dc9d784?)
+	runtime/proc.go:474 +0xca fp=0x25609dc9d610 sp=0x25609dc9d5f0 pc=0x48662a
+runtime.selectgo(0x25609dc9d788, 0x25609dc9d780, 0x0?, 0x0, 0x0?, 0x1)
+	runtime/select.go:351 +0xa97 fp=0x25609dc9d750 sp=0x25609dc9d610 pc=0x4615b7
+database/sql.(*DB).connectionOpener(0x25609ddf45b0, {0x128e2d0, 0x25609dd205f0})
+	database/sql/sql.go:1266 +0x89 fp=0x25609dc9d7b8 sp=0x25609dc9d750 pc=0x70e2a9
+database/sql.OpenDB.gowrap1()
+	database/sql/sql.go:846 +0x1f fp=0x25609dc9d7e0 sp=0x25609dc9d7b8 pc=0x716aff
+runtime.goexit({})
+	runtime/asm_amd64.s:1264 +0x1 fp=0x25609dc9d7e8 sp=0x25609dc9d7e0 pc=0x48d321
+created by database/sql.OpenDB in goroutine 1
+	database/sql/sql.go:846 +0x135
+
+goroutine 21 gp=0x25609dd00780 m=nil [select]:
+runtime.gopark(0x25609de93e88?, 0x3?, 0xa8?, 0x3c?, 0x25609de93e7a?)
+	runtime/proc.go:474 +0xca fp=0x25609e1d2cc0 sp=0x25609e1d2ca0 pc=0x48662a
+runtime.selectgo(0x25609e1d2e88, 0x25609de93e74, 0x0?, 0x0, 0x0?, 0x1)
+	runtime/select.go:351 +0xa97 fp=0x25609e1d2e00 sp=0x25609e1d2cc0 pc=0x4615b7
+github.com/zggnh12345/mirror-lens/internal/store.(*Store).auditLoop(0x25609dd265a0)
+	github.com/zggnh12345/mirror-lens/internal/store/audit.go:83 +0x147 fp=0x25609e1d2fc8 sp=0x25609e1d2e00 pc=0x9898a7
+github.com/zggnh12345/mirror-lens/internal/store.(*Store).startAuditor.gowrap2()
+	github.com/zggnh12345/mirror-lens/internal/store/audit.go:41 +0x17 fp=0x25609e1d2fe0 sp=0x25609e1d2fc8 pc=0x9ce4f7
+runtime.goexit({})
+	runtime/asm_amd64.s:1264 +0x1 fp=0x25609e1d2fe8 sp=0x25609e1d2fe0 pc=0x48d321
+created by github.com/zggnh12345/mirror-lens/internal/store.(*Store).startAuditor in goroutine 1
+	github.com/zggnh12345/mirror-lens/internal/store/audit.go:41 +0x198
+
+goroutine 69 gp=0x25609df2f4a0 m=nil [IO wait]:
+runtime.gopark(0x5a8c80?, 0x1609df598e8?, 0x28?, 0x12?, 0x7fb3a3f27a00?)
+	runtime/proc.go:474 +0xca fp=0x25609df256b0 sp=0x25609df25690 pc=0x48662a
+runtime.netpollblock(0xffffffffffffffff?, 0x9df59730?, 0x60?)
+	runtime/netpoll.go:575 +0xf7 fp=0x25609df256e8 sp=0x25609df256b0 pc=0x448457
+internal/poll.runtime_pollWait(0x7fb3a3c5ba00, 0x72)
+	runtime/netpoll.go:351 +0x85 fp=0x25609df25708 sp=0x25609df256e8 pc=0x485825
+internal/poll.(*pollDesc).wait(0x25609e0de400?, 0x25609e19b200?, 0x0)
+	internal/poll/fd_poll_runtime.go:84 +0x27 fp=0x25609df25740 sp=0x25609df25708 pc=0x4e0447
+internal/poll.(*pollDesc).waitRead(...)
+	internal/poll/fd_poll_runtime.go:89
+internal/poll.(*FD).Read(0x25609e0de400, {0x25609e19b200, 0x240, 0x240})
+	internal/poll/fd_unix.go:170 +0x2a8 fp=0x25609df257d8 sp=0x25609df25740 pc=0x4e1368
+net.(*netFD).Read(0x25609e0de400, {0x25609e19b200?, 0x0?, 0x0?})
+	net/fd_posix.go:68 +0x25 fp=0x25609df25820 sp=0x25609df257d8 pc=0x5c6be5
+net.(*conn).Read(0x25609dda6040, {0x25609e19b200?, 0x0?, 0x0?})
+	net/net.go:196 +0x45 fp=0x25609df25868 sp=0x25609df25820 pc=0x5cfda5
+crypto/tls.(*Conn).readFromUntil(0x25609e18c408, {0x128bb10, 0x25609dda6040}, 0x0?)
+	crypto/tls/conn.go:820 +0xf4 fp=0x25609df258d8 sp=0x25609df25868 pc=0x628914
+crypto/tls.(*Conn).readRecordOrCCS(0x25609e18c408, 0x0)
+	crypto/tls/conn.go:626 +0x3fb fp=0x25609df25ac0 sp=0x25609df258d8 pc=0x62597b
+crypto/tls.(*Conn).readRecord(...)
+	crypto/tls/conn.go:588
+crypto/tls.(*Conn).readHandshakeBytes(0x25609e18c408, 0x4)
+	crypto/tls/conn.go:1083 +0x51 fp=0x25609df25ae0 sp=0x25609df25ac0 pc=0x629fb1
+crypto/tls.(*Conn).readHandshake(0x25609e18c408, {0x0, 0x0})
+	crypto/tls/conn.go:1094 +0x39 fp=0x25609df25b70 sp=0x25609df25ae0 pc=0x62a039
+crypto/tls.(*Conn).clientHandshake(0x25609e18c408, {0x128e2d0, 0x25609e298370})
+	crypto/tls/handshake_client.go:301 +0x507 fp=0x25609df25d88 sp=0x25609df25b70 pc=0x631427
+crypto/tls.(*Conn).clientHandshake-fm({0x128e2d0?, 0x25609e298370?})
+	<autogenerated>:1 +0x2a fp=0x25609df25db0 sp=0x25609df25d88 pc=0x65db4a
+crypto/tls.(*Conn).handshakeContext(0x25609e18c408, {0x128e2d0, 0x25609e1399f0})
+	crypto/tls/conn.go:1561 +0x32e fp=0x25609df25f70 sp=0x25609df25db0 pc=0x62ca6e
+crypto/tls.(*Conn).HandshakeContext(...)
+	crypto/tls/conn.go:1515
+net/http.(*persistConn).addTLS.func2()
+	net/http/transport.go:1803 +0x6e fp=0x25609df25fe0 sp=0x25609df25f70 pc=0x6f9e8e
+runtime.goexit({})
+	runtime/asm_amd64.s:1264 +0x1 fp=0x25609df25fe8 sp=0x25609df25fe0 pc=0x48d321
+created by net/http.(*persistConn).addTLS in goroutine 120
+	net/http/transport.go:1799 +0x329
+
+goroutine 120 gp=0x25609df9ed20 m=nil [chan receive]:
+runtime.gopark(0x25609e2357a8?, 0x48a4b0?, 0xf0?, 0x5c?, 0x2e4925cf51963?)
+	runtime/proc.go:474 +0xca fp=0x25609e235758 sp=0x25609e235738 pc=0x48662a
+runtime.chanrecv(0x25609dd85c70, 0x25609e235928, 0x1)
+	runtime/chan.go:667 +0x4ae fp=0x25609e2357d0 sp=0x25609e235758 pc=0x4183ee
+runtime.chanrecv1(0x38?, 0x12654f8?)
+	runtime/chan.go:509 +0x12 fp=0x25609e2357f8 sp=0x25609e2357d0 pc=0x417f12
+net/http.(*persistConn).addTLS(0x25609e120500, {0x128e2d0, 0x25609e1399f0}, {0x25609df142b8, 0x14}, 0x0)
+	net/http/transport.go:1809 +0x347 fp=0x25609e235950 sp=0x25609e2357f8 pc=0x6ed6a7
+net/http.(*Transport).dialConn(0x25609e2ac1c0, {0x128e2d0, 0x25609e1399f0}, {{}, 0x0, {0x25609df7c140, 0x5}, {0x25609df142b8, 0x18}, 0x0}, ...)
+	net/http/transport.go:1930 +0xb7e fp=0x25609e235f08 sp=0x25609e235950 pc=0x6ee4de
+net/http.(*Transport).dialConnFor(0x25609e2ac1c0, 0x25609df128f0)
+	net/http/transport.go:1715 +0x8e fp=0x25609e235f90 sp=0x25609e235f08 pc=0x6ece0e
+net/http.(*Transport).startDialConnForLocked.func1()
+	net/http/transport.go:1696 +0x35 fp=0x25609e235fe0 sp=0x25609e235f90 pc=0x6f9cf5
+runtime.goexit({})
+	runtime/asm_amd64.s:1264 +0x1 fp=0x25609e235fe8 sp=0x25609e235fe0 pc=0x48d321
+created by net/http.(*Transport).startDialConnForLocked in goroutine 81
+	net/http/transport.go:1695 +0x11c
+
+goroutine 5 gp=0x25609e01f4a0 m=nil [select, locked to thread]:
+runtime.gopark(0x25609dfecfa8?, 0x2?, 0x2?, 0x0?, 0x25609dfecf94?)
+	runtime/proc.go:474 +0xca fp=0x25609dfece18 sp=0x25609dfecdf8 pc=0x48662a
+runtime.selectgo(0x25609dfecfa8, 0x25609dfecf90, 0x0?, 0x0, 0x417f12?, 0x1)
+	runtime/select.go:351 +0xa97 fp=0x25609dfecf58 sp=0x25609dfece18 pc=0x4615b7
+runtime.ensureSigM.func1()
+	runtime/signal_unix.go:1093 +0x188 fp=0x25609dfecfe0 sp=0x25609dfecf58 pc=0x4813c8
+runtime.goexit({})
+	runtime/asm_amd64.s:1264 +0x1 fp=0x25609dfecfe8 sp=0x25609dfecfe0 pc=0x48d321
+created by runtime.ensureSigM in goroutine 1
+	runtime/signal_unix.go:1076 +0xc5
+
+goroutine 52 gp=0x25609e01f860 m=nil [GC worker (idle)]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:474 +0xca fp=0x25609dfed740 sp=0x25609dfed720 pc=0x48662a
+runtime.gcBgMarkWorker(0x25609dd047e0)
+	runtime/mgc.go:1807 +0xeb fp=0x25609dfed7c8 sp=0x25609dfed740 pc=0x42e88b
+runtime.gcBgMarkStartWorkers.gowrap1()
+	runtime/mgc.go:1711 +0x17 fp=0x25609dfed7e0 sp=0x25609dfed7c8 pc=0x47d7f7
+runtime.goexit({})
+	runtime/asm_amd64.s:1264 +0x1 fp=0x25609dfed7e8 sp=0x25609dfed7e0 pc=0x48d321
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	runtime/mgc.go:1711 +0xfc
+
+goroutine 53 gp=0x25609e01fa40 m=nil [GC worker (idle)]:
+runtime.gopark(0x2e48fb0e9278e?, 0x0?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:474 +0xca fp=0x25609dfedf40 sp=0x25609dfedf20 pc=0x48662a
+runtime.gcBgMarkWorker(0x25609dd047e0)
+	runtime/mgc.go:1807 +0xeb fp=0x25609dfedfc8 sp=0x25609dfedf40 pc=0x42e88b
+runtime.gcBgMarkStartWorkers.gowrap1()
+	runtime/mgc.go:1711 +0x17 fp=0x25609dfedfe0 sp=0x25609dfedfc8 pc=0x47d7f7
+runtime.goexit({})
+	runtime/asm_amd64.s:1264 +0x1 fp=0x25609dfedfe8 sp=0x25609dfedfe0 pc=0x48d321
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	runtime/mgc.go:1711 +0xfc
+
+goroutine 54 gp=0x25609e01fc20 m=nil [GC worker (idle)]:
+runtime.gopark(0x2e4901d907719?, 0x3?, 0x8?, 0x38?, 0x0?)
+	runtime/proc.go:474 +0xca fp=0x25609dfee740 sp=0x25609dfee720 pc=0x48662a
+runtime.gcBgMarkWorker(0x25609dd047e0)
+	runtime/mgc.go:1807 +0xeb fp=0x25609dfee7c8 sp=0x25609dfee740 pc=0x42e88b
+runtime.gcBgMarkStartWorkers.gowrap1()
+	runtime/mgc.go:1711 +0x17 fp=0x25609dfee7e0 sp=0x25609dfee7c8 pc=0x47d7f7
+runtime.goexit({})
+	runtime/asm_amd64.s:1264 +0x1 fp=0x25609dfee7e8 sp=0x25609dfee7e0 pc=0x48d321
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	runtime/mgc.go:1711 +0xfc
+
+goroutine 55 gp=0x25609e0c0000 m=nil [GC worker (idle)]:
+runtime.gopark(0x2e48fb0df91c2?, 0x0?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:474 +0xca fp=0x25609dfeef40 sp=0x25609dfeef20 pc=0x48662a
+runtime.gcBgMarkWorker(0x25609dd047e0)
+	runtime/mgc.go:1807 +0xeb fp=0x25609dfeefc8 sp=0x25609dfeef40 pc=0x42e88b
+runtime.gcBgMarkStartWorkers.gowrap1()
+	runtime/mgc.go:1711 +0x17 fp=0x25609dfeefe0 sp=0x25609dfeefc8 pc=0x47d7f7
+runtime.goexit({})
+	runtime/asm_amd64.s:1264 +0x1 fp=0x25609dfeefe8 sp=0x25609dfeefe0 pc=0x48d321
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	runtime/mgc.go:1711 +0xfc
+
+goroutine 56 gp=0x25609e0c01e0 m=nil [GC worker (idle)]:
+runtime.gopark(0x2e4901c6ea33e?, 0x1?, 0x6b?, 0x81?, 0x0?)
+	runtime/proc.go:474 +0xca fp=0x25609dfef740 sp=0x25609dfef720 pc=0x48662a
+runtime.gcBgMarkWorker(0x25609dd047e0)
+	runtime/mgc.go:1807 +0xeb fp=0x25609dfef7c8 sp=0x25609dfef740 pc=0x42e88b
+runtime.gcBgMarkStartWorkers.gowrap1()
+	runtime/mgc.go:1711 +0x17 fp=0x25609dfef7e0 sp=0x25609dfef7c8 pc=0x47d7f7
+runtime.goexit({})
+	runtime/asm_amd64.s:1264 +0x1 fp=0x25609dfef7e8 sp=0x25609dfef7e0 pc=0x48d321
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	runtime/mgc.go:1711 +0xfc
+
+goroutine 57 gp=0x25609e0c03c0 m=nil [GC worker (idle)]:
+runtime.gopark(0x2e4901c6fa893?, 0x0?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:474 +0xca fp=0x25609dfeff40 sp=0x25609dfeff20 pc=0x48662a
+runtime.gcBgMarkWorker(0x25609dd047e0)
+	runtime/mgc.go:1807 +0xeb fp=0x25609dfeffc8 sp=0x25609dfeff40 pc=0x42e88b
+runtime.gcBgMarkStartWorkers.gowrap1()
+	runtime/mgc.go:1711 +0x17 fp=0x25609dfeffe0 sp=0x25609dfeffc8 pc=0x47d7f7
+runtime.goexit({})
+	runtime/asm_amd64.s:1264 +0x1 fp=0x25609dfeffe8 sp=0x25609dfeffe0 pc=0x48d321
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	runtime/mgc.go:1711 +0xfc
+
+goroutine 58 gp=0x25609e0c05a0 m=nil [GC worker (idle)]:
+runtime.gopark(0x2e4901d90fbf3?, 0x0?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:474 +0xca fp=0x25609e0c8740 sp=0x25609e0c8720 pc=0x48662a
+runtime.gcBgMarkWorker(0x25609dd047e0)
+	runtime/mgc.go:1807 +0xeb fp=0x25609e0c87c8 sp=0x25609e0c8740 pc=0x42e88b
+runtime.gcBgMarkStartWorkers.gowrap1()
+	runtime/mgc.go:1711 +0x17 fp=0x25609e0c87e0 sp=0x25609e0c87c8 pc=0x47d7f7
+runtime.goexit({})
+	runtime/asm_amd64.s:1264 +0x1 fp=0x25609e0c87e8 sp=0x25609e0c87e0 pc=0x48d321
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	runtime/mgc.go:1711 +0xfc
+
+goroutine 59 gp=0x25609e0c0780 m=nil [GC worker (idle)]:
+runtime.gopark(0x2e48fb0df91f2?, 0x0?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:474 +0xca fp=0x25609e0c8f40 sp=0x25609e0c8f20 pc=0x48662a
+runtime.gcBgMarkWorker(0x25609dd047e0)
+	runtime/mgc.go:1807 +0xeb fp=0x25609e0c8fc8 sp=0x25609e0c8f40 pc=0x42e88b
+runtime.gcBgMarkStartWorkers.gowrap1()
+	runtime/mgc.go:1711 +0x17 fp=0x25609e0c8fe0 sp=0x25609e0c8fc8 pc=0x47d7f7
+runtime.goexit({})
+	runtime/asm_amd64.s:1264 +0x1 fp=0x25609e0c8fe8 sp=0x25609e0c8fe0 pc=0x48d321
+created by runtime.gcBgMarkStartWorkers in goroutine 1
+	runtime/mgc.go:1711 +0xfc
+
+goroutine 61 gp=0x25609dc49a40 m=nil [select]:
+runtime.gopark(0x25609e0cb798?, 0x2?, 0x0?, 0x0?, 0x25609e0cb78c?)
+	runtime/proc.go:474 +0xca fp=0x25609e0cb618 sp=0x25609e0cb5f8 pc=0x48662a
+runtime.selectgo(0x25609e0cb798, 0x25609e0cb788, 0x0?, 0x0, 0x0?, 0x1)
+	runtime/select.go:351 +0xa97 fp=0x25609e0cb758 sp=0x25609e0cb618 pc=0x4615b7
+os/signal.NotifyContext.func1()
+	os/signal/signal.go:304 +0x7c fp=0x25609e0cb7e0 sp=0x25609e0cb758 pc=0x703d5c
+runtime.goexit({})
+	runtime/asm_amd64.s:1264 +0x1 fp=0x25609e0cb7e8 sp=0x25609e0cb7e0 pc=0x48d321
+created by os/signal.NotifyContext in goroutine 1
+	os/signal/signal.go:303 +0x165
+
+goroutine 62 gp=0x25609dc49c20 m=nil [select]:
+runtime.gopark(0x25609e0cbf30?, 0x2?, 0xf2?, 0x15?, 0x25609e0cbeec?)
+	runtime/proc.go:474 +0xca fp=0x25609dd0cd70 sp=0x25609dd0cd50 pc=0x48662a
+runtime.selectgo(0x25609dd0cf30, 0x25609e0cbee8, 0x0?, 0x0, 0x0?, 0x1)
+	runtime/select.go:351 +0xa97 fp=0x25609dd0ceb0 sp=0x25609dd0cd70 pc=0x4615b7
+main.retryPendingCredsEvery({0x128e538, 0x25609dc7a7c0}, {0x128a750, 0x25609dd20550}, 0x0?)
+	github.com/zggnh12345/mirror-lens/main.go:758 +0xf6 fp=0x25609dd0cfa8 sp=0x25609dd0ceb0 pc=0xb14b76
+main.retryPendingCreds(...)
+	github.com/zggnh12345/mirror-lens/main.go:742
+main.main.gowrap3()
+	github.com/zggnh12345/mirror-lens/main.go:548 +0x30 fp=0x25609dd0cfe0 sp=0x25609dd0cfa8 pc=0xb16990
+runtime.goexit({})
+	runtime/asm_amd64.s:1264 +0x1 fp=0x25609dd0cfe8 sp=0x25609dd0cfe0 pc=0x48d321
+created by main.main in goroutine 1
+	github.com/zggnh12345/mirror-lens/main.go:548 +0x2fc5
+
+goroutine 64 gp=0x25609e0c0f00 m=nil [select]:
+runtime.gopark(0x25609dca2750?, 0x2?, 0xf2?, 0x15?, 0x25609dca26c4?)
+	runtime/proc.go:474 +0xca fp=0x25609dca2548 sp=0x25609dca2528 pc=0x48662a
+runtime.selectgo(0x25609dca2750, 0x25609dca26c0, 0x0?, 0x0, 0x0?, 0x1)
+	runtime/select.go:351 +0xa97 fp=0x25609dca2688 sp=0x25609dca2548 pc=0x4615b7
+github.com/zggnh12345/mirror-lens/internal/runner.(*Engine).Loop(0x25609de12000, {0x128e538, 0x25609dc7a7c0})
+	github.com/zggnh12345/mirror-lens/internal/runner/runner.go:699 +0x1b7 fp=0x25609dca27b8 sp=0x25609dca2688 pc=0xad42f7
+main.main.gowrap5()
+	github.com/zggnh12345/mirror-lens/main.go:555 +0x1f fp=0x25609dca27e0 sp=0x25609dca27b8 pc=0xb168df
+runtime.goexit({})
+	runtime/asm_amd64.s:1264 +0x1 fp=0x25609dca27e8 sp=0x25609dca27e0 pc=0x48d321
+created by main.main in goroutine 1
+	github.com/zggnh12345/mirror-lens/main.go:555 +0x3186
+
+goroutine 65 gp=0x25609e0c10e0 m=nil [select]:
+runtime.gopark(0x25609de51f48?, 0x3?, 0x6a?, 0x15?, 0x25609de51f02?)
+	runtime/proc.go:474 +0xca fp=0x25609e1d1d88 sp=0x25609e1d1d68 pc=0x48662a
+runtime.selectgo(0x25609e1d1f48, 0x25609de51efc, 0x25609dc7a7c0?, 0x0, 0x0?, 0x1)
+	runtime/select.go:351 +0xa97 fp=0x25609e1d1ec8 sp=0x25609e1d1d88 pc=0x4615b7
+github.com/zggnh12345/mirror-lens/internal/runner.(*HostProbeRunner).Run(0x25609e0d4000, {0x128e538, 0x25609dc7a7c0})
+	github.com/zggnh12345/mirror-lens/internal/runner/hostprobe.go:180 +0x1e5 fp=0x25609e1d1fb8 sp=0x25609e1d1ec8 pc=0xac7da5
+main.main.gowrap6()
+	github.com/zggnh12345/mirror-lens/main.go:579 +0x1f fp=0x25609e1d1fe0 sp=0x25609e1d1fb8 pc=0xb1685f
+runtime.goexit({})
+	runtime/asm_amd64.s:1264 +0x1 fp=0x25609e1d1fe8 sp=0x25609e1d1fe0 pc=0x48d321
+created by main.main in goroutine 1
+	github.com/zggnh12345/mirror-lens/main.go:558 +0x3475
+
+goroutine 81 gp=0x25609dd012c0 m=nil [select]:
+runtime.gopark(0x25609de62120?, 0x2?, 0xc0?, 0x12?, 0x25609de62054?)
+	runtime/proc.go:474 +0xca fp=0x25609de61ed8 sp=0x25609de61eb8 pc=0x48662a
+runtime.selectgo(0x25609de62120, 0x25609de62050, 0x404dd5?, 0x0, 0x25609de62050?, 0x1)
+	runtime/select.go:351 +0xa97 fp=0x25609de62018 sp=0x25609de61ed8 pc=0x4615b7
+net/http.(*Transport).getConn(0x25609e2ac1c0, 0x25609e1399a0, {{}, 0x0, {0x25609df7c140, 0x5}, {0x25609df142b8, 0x18}, 0x0})
+	net/http/transport.go:1619 +0x4b0 fp=0x25609de621f0 sp=0x25609de62018 pc=0x6ec510
+net/http.(*Transport).roundTrip(0x25609e2ac1c0, 0x25609e1203c0)
+	net/http/transport.go:714 +0xa99 fp=0x25609de62398 sp=0x25609de621f0 pc=0x6e85f9
+net/http.(*Transport).RoundTrip(0x25609e1203c0?, 0x128aed0?)
+	net/http/roundtrip.go:33 +0x18 fp=0x25609de623b8 sp=0x25609de62398 pc=0x6fbfb8
+net/http.send(0x25609e120280, {0x128aed0, 0x25609e2ac1c0}, {0x25609de62608?, 0x489006?, 0x1310600?})
+	net/http/client.go:266 +0x654 fp=0x25609de62580 sp=0x25609de623b8 pc=0x6b8d34
+net/http.(*Client).send(0x25609df7a990, 0x25609e120280, {0xc1b040?, 0x1?, 0x1310600?})
+	net/http/client.go:187 +0x250 fp=0x25609de62618 sp=0x25609de62580 pc=0x6b8570
+net/http.(*Client).do(0x25609df7a990, 0x25609e120280)
+	net/http/client.go:745 +0x9f7 fp=0x25609de62810 sp=0x25609de62618 pc=0x6ba637
+net/http.(*Client).Do(...)
+	net/http/client.go:604
+github.com/zggnh12345/mirror-lens/internal/probe.DockerWithImage({0x128e340, 0x25609de442a0}, {0xb95f3e?, 0x42205d?}, 0x2, {0x0, 0x0}, {0xb88c93, 0xe})
+	github.com/zggnh12345/mirror-lens/internal/probe/docker.go:119 +0x398 fp=0x25609de62b18 sp=0x25609de62810 pc=0xaada58
+github.com/zggnh12345/mirror-lens/internal/probe.Docker(...)
+	github.com/zggnh12345/mirror-lens/internal/probe/docker.go:68
+github.com/zggnh12345/mirror-lens/internal/runner.(*Engine).baseline(0x25609de12000, {0x128e2d0, 0x25609dd20780})
+	github.com/zggnh12345/mirror-lens/internal/runner/runner.go:674 +0x1fe fp=0x25609de62d70 sp=0x25609de62b18 pc=0xad3e9e
+github.com/zggnh12345/mirror-lens/internal/runner.(*Engine).Run(0x25609de12000, 0x2)
+	github.com/zggnh12345/mirror-lens/internal/runner/runner.go:346 +0xabd fp=0x25609de63fa8 sp=0x25609de62d70 pc=0xad217d
+github.com/zggnh12345/mirror-lens/internal/runner.(*Engine).Loop.func1()
+	github.com/zggnh12345/mirror-lens/internal/runner/runner.go:690 +0x4c fp=0x25609de63fe0 sp=0x25609de63fa8 pc=0xad700c
+runtime.goexit({})
+	runtime/asm_amd64.s:1264 +0x1 fp=0x25609de63fe8 sp=0x25609de63fe0 pc=0x48d321
+created by github.com/zggnh12345/mirror-lens/internal/runner.(*Engine).Loop in goroutine 64
+	github.com/zggnh12345/mirror-lens/internal/runner/runner.go:686 +0x90
+
+goroutine 66 gp=0x25609e0c12c0 m=nil [select]:
+runtime.gopark(0x25609e08ff70?, 0x2?, 0x6a?, 0x15?, 0x25609e08ff64?)
+	runtime/proc.go:474 +0xca fp=0x25609dfd4db0 sp=0x25609dfd4d90 pc=0x48662a
+runtime.selectgo(0x25609dfd4f70, 0x25609e08ff60, 0x1900000000?, 0x0, 0x0?, 0x1)
+	runtime/select.go:351 +0xa97 fp=0x25609dfd4ef0 sp=0x25609dfd4db0 pc=0x4615b7
+github.com/zggnh12345/mirror-lens/internal/janitor.(*Janitor).Run(0x25609dd66000, {0x128e538, 0x25609dc7a7c0})
+	github.com/zggnh12345/mirror-lens/internal/janitor/janitor.go:93 +0xf7 fp=0x25609dfd4fb8 sp=0x25609dfd4ef0 pc=0xaab517
+main.main.gowrap7()
+	github.com/zggnh12345/mirror-lens/main.go:618 +0x1f fp=0x25609dfd4fe0 sp=0x25609dfd4fb8 pc=0xb1681f
+runtime.goexit({})
+	runtime/asm_amd64.s:1264 +0x1 fp=0x25609dfd4fe8 sp=0x25609dfd4fe0 pc=0x48d321
+created by main.main in goroutine 1
+	github.com/zggnh12345/mirror-lens/main.go:618 +0x3a9f
+
+goroutine 67 gp=0x25609e0c14a0 m=nil [select]:
+runtime.gopark(0x25609dca3fa8?, 0x2?, 0x6a?, 0x15?, 0x25609dca3f2c?)
+	runtime/proc.go:474 +0xca fp=0x25609dca3da8 sp=0x25609dca3d88 pc=0x48662a
+runtime.selectgo(0x25609dca3fa8, 0x25609dca3f28, 0x0?, 0x0, 0x0?, 0x1)
+	runtime/select.go:351 +0xa97 fp=0x25609dca3ee8 sp=0x25609dca3da8 pc=0x4615b7
+main.main.func7()
+	github.com/zggnh12345/mirror-lens/main.go:630 +0xd2 fp=0x25609dca3fe0 sp=0x25609dca3ee8 pc=0xb16592
+runtime.goexit({})
+	runtime/asm_amd64.s:1264 +0x1 fp=0x25609dca3fe8 sp=0x25609dca3fe0 pc=0x48d321
+created by main.main in goroutine 1
+	github.com/zggnh12345/mirror-lens/main.go:621 +0x3b27
+
+goroutine 97 gp=0x25609df2e000 m=nil [IO wait]:
+runtime.gopark(0x0?, 0x0?, 0x0?, 0x0?, 0x0?)
+	runtime/proc.go:474 +0xca fp=0x25609e0f9b60 sp=0x25609e0f9b40 pc=0x48662a
+runtime.netpollblock(0x25609e0f9bb0?, 0x4e4a57?, 0x0?)
+	runtime/netpoll.go:575 +0xf7 fp=0x25609e0f9b98 sp=0x25609e0f9b60 pc=0x448457
+internal/poll.runtime_pollWait(0x7fb3a3c5be00, 0x72)
+	runtime/netpoll.go:351 +0x85 fp=0x25609e0f9bb8 sp=0x25609e0f9b98 pc=0x485825
+internal/poll.(*pollDesc).wait(0x25609e110480?, 0x100?, 0x0)
+	internal/poll/fd_poll_runtime.go:84 +0x27 fp=0x25609e0f9bf0 sp=0x25609e0f9bb8 pc=0x4e0447
+internal/poll.(*pollDesc).waitRead(...)
+	internal/poll/fd_poll_runtime.go:89
+internal/poll.(*FD).Accept(0x25609e110480)
+	internal/poll/fd_unix.go:618 +0x27d fp=0x25609e0f9c98 sp=0x25609e0f9bf0 pc=0x4e217d
+net.(*netFD).accept(0x25609e110480)
+	net/fd_unix.go:149 +0x29 fp=0x25609e0f9d50 sp=0x25609e0f9c98 pc=0x5c79a9
+net.(*TCPListener).accept(0x25609de68940)
+	net/tcpsock_posix.go:159 +0x1b fp=0x25609e0f9da0 sp=0x25609e0f9d50 pc=0x5d747b
+net.(*TCPListener).Accept(0x25609de68940)
+	net/tcpsock.go:387 +0x30 fp=0x25609e0f9de0 sp=0x25609e0f9da0 pc=0x5d68f0
+net/http.(*Server).Serve(0x25609e120140, {0x128de90, 0x25609de68940})
+	net/http/server.go:3578 +0x379 fp=0x25609e0f9f10 sp=0x25609e0f9de0 pc=0x6de199
+net/http.(*Server).ListenAndServe(0x25609e120140)
+	net/http/server.go:3489 +0x71 fp=0x25609e0f9f40 sp=0x25609e0f9f10 pc=0x6ddd31
+main.main.func8()
+	github.com/zggnh12345/mirror-lens/main.go:684 +0xaf fp=0x25609e0f9fe0 sp=0x25609e0f9f40 pc=0xb1596f
+runtime.goexit({})
+	runtime/asm_amd64.s:1264 +0x1 fp=0x25609e0f9fe8 sp=0x25609e0f9fe0 pc=0x48d321
+created by main.main in goroutine 1
+	github.com/zggnh12345/mirror-lens/main.go:682 +0x4273
+
+rax    0xca
+rbx    0x0
+rcx    0x48ee63
+rdx    0x0
+rdi    0x1333e40
+rsi    0x80
+rbp    0x25609e0caf28
+rsp    0x25609e0caee0
+r8     0x0
+r9     0x0
+r10    0x0
+r11    0x286
+r12    0x7ffff4f1e5d0
+r13    0x25609dc49860
+r14    0x25609dc49860
+r15    0x0
+rip    0x48ee61
+rflags 0x286
+cs     0x33
+fs     0x0
+gs     0x0

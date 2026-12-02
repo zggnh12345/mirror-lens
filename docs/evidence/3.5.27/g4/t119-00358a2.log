@@ -1,0 +1,12 @@
+go: downloading modernc.org/sqlite v1.61.0
+go: downloading modernc.org/libc v1.79.0
+go: downloading golang.org/x/sys v0.49.0
+go: downloading github.com/google/uuid v1.6.0
+go: downloading modernc.org/memory v1.12.1
+go: downloading github.com/dustin/go-humanize v1.1.0
+go: downloading modernc.org/mathutil v1.7.1
+go: downloading github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec
+=== RUN   TestT119_InPlaceProcessKill
+--- PASS: TestT119_InPlaceProcessKill (4.36s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/cmd/db-migrate	4.358s
