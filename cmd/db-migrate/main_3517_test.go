@@ -49,8 +49,8 @@ func build3514Fixture(t *testing.T, path string) {
 		`DROP TABLE trusted_replica_audit`,
 		`DROP TABLE trusted_replica_generation`,
 		`DROP TABLE trusted_registry_replicas`,
-		`UPDATE schema_meta SET schema_version='3.5.14', schema_hash=?,
-			baseline_version='test-3.5.14'`,
+		`INSERT OR REPLACE INTO schema_meta(id, schema_version, schema_hash, baseline_version, applied_at)
+			VALUES(1, '3.5.14', ?, 'test-3.5.14', 1700000000)`,
 	}
 	for i, q := range stmts {
 		var err error
@@ -99,22 +99,23 @@ func TestMigrate3514To3517AndRollback(t *testing.T) {
 		t.Fatal(err)
 	}
 	beforeSHA := sha256.Sum256(before)
+	refPath := snapshotDB(t, src)
 
-	out := filepath.Join(dir, "out-3.5.17.db")
-	if err := runMigrate([]string{"--in", src, "--out", out, "--baseline", "3.5.14"}); err != nil {
+	if err := runMigrate([]string{"--db", src, "--baseline", "3.5.14"}); err != nil {
 		t.Fatalf("迁移失败: %v", err)
 	}
 
-	// 源库必须一个字节都不变（回滚就是继续用它）。
-	after, err := os.ReadFile(src)
+	// 同库原地迁移会改写目标文件；迁移前快照的字节必须保持不变，
+	// 这就是失败/回滚时继续使用旧库的依据。
+	after, err := os.ReadFile(refPath)
 	if err != nil {
 		t.Fatal(err)
 	}
 	if beforeSHA != sha256.Sum256(after) {
-		t.Fatal("迁移修改了源库文件")
+		t.Fatal("迁移前快照被修改")
 	}
 
-	dst, err := sql.Open("sqlite", out)
+	dst, err := sql.Open("sqlite", src)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -159,9 +160,9 @@ func TestMigrate3514To3517AndRollback(t *testing.T) {
 		}
 	}
 
-	// 回滚演练：源库仍是 3.5.14 结构，新二进制对它会 fail closed（版本不匹配），
-	// 但数据可读、结构指纹未变——这就是「继续用旧库」的回滚路径。
-	old, err := sql.Open("sqlite", src)
+	// 回滚演练：迁移前快照仍是 3.5.14 结构，新二进制对它会 fail closed
+	// （版本不匹配），但数据可读、结构指纹未变——这就是「继续用旧库」的回滚路径。
+	old, err := sql.Open("sqlite", refPath)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -222,8 +223,8 @@ func TestMigratePreservesSequenceHighWater(t *testing.T) {
 	}
 	db.Close()
 
-	out := filepath.Join(dir, "out-seq.db")
-	if err := runMigrate([]string{"--in", src, "--out", out, "--baseline", "3.5.14"}); err != nil {
+	out := src
+	if err := runMigrate([]string{"--db", src, "--baseline", "3.5.14"}); err != nil {
 		t.Fatalf("迁移失败: %v", err)
 	}
 	dst, err := sql.Open("sqlite", out)
