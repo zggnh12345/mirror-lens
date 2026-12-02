@@ -314,3 +314,38 @@ func TestRoundLifecycle(t *testing.T) {
 		t.Fatal("roundEnd must clear activeRound")
 	}
 }
+
+// BenchmarkG6RoundLifecycle100 measures the single-process coordination cost of
+// one 100-member tier3 round (begin, register all members, seal, end), without
+// network probes. Used by the G6 performance report for round completion time.
+func BenchmarkG6RoundLifecycle100(b *testing.B) {
+	cands := make([]store.Source, 100)
+	for i := range cands {
+		cands[i] = store.Source{ID: int64(i + 1)}
+	}
+	b.ReportAllocs()
+	b.ResetTimer()
+	for i := 0; i < b.N; i++ {
+		e := New(nil)
+		rd := e.roundBegin(cands)
+		if rd == nil {
+			b.Fatal("roundBegin returned nil")
+		}
+		for _, c := range cands {
+			sl := e.slots.get(c.ID)
+			gen, _, started := sl.tryStartTicket(3)
+			if !started {
+				b.Fatal("tryStart failed")
+			}
+			sl.mu.Lock()
+			tk := roundTicket{}
+			ok := e.roundRegister(rd, &tk, c.ID, "https://r.example", gen, 0, 0)
+			sl.mu.Unlock()
+			if !ok {
+				b.Fatal("roundRegister failed")
+			}
+		}
+		e.roundSeal(rd)
+		e.roundEnd(rd)
+	}
+}
