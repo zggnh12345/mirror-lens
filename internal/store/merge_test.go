@@ -326,3 +326,51 @@ func TestMerge_CopiesEndpointsWithoutDuplicates(t *testing.T) {
 		t.Fatalf("被合并方 Endpoint 未全部禁用或物理行被删: disabled=%d total=%d", disabled, total)
 	}
 }
+
+
+// T111 Store 层基座：旧 ID 解析到活跃 Node（含多级合并链、防环、不存在）。
+func TestMerge_ResolveMergedNode(t *testing.T) {
+	s := openEndpointStore(t)
+	a := seedNode(t, s, "https://a.example.org")
+	b := seedNode(t, s, "https://b.example.org")
+	c := seedNode(t, s, "https://c.example.org")
+
+	// 活跃 Node 原样返回。
+	got, retired, err := s.ResolveMergedNode(a)
+	if err != nil || got != a || retired {
+		t.Fatalf("活跃 Node 解析错误: got=%d retired=%v err=%v", got, retired, err)
+	}
+
+	// 造 b→a 单跳（走 RetireNode 正常语义）；c→b 用手工 UPDATE 模拟历史多级
+	// 合并链（真实合并总指向活跃保留方，多级链只作为旧数据兼容形态验证）。
+	if err := s.RetireNode(b, a); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.db.Exec(`UPDATE sources SET retired=1, merged_into=? WHERE id=?`, b, c); err != nil {
+		t.Fatal(err)
+	}
+	got, retired, err = s.ResolveMergedNode(b)
+	if err != nil || got != a || !retired {
+		t.Fatalf("单跳解析错误: got=%d retired=%v err=%v", got, retired, err)
+	}
+	got, retired, err = s.ResolveMergedNode(c)
+	if err != nil || got != a || !retired {
+		t.Fatalf("多跳链解析错误: got=%d retired=%v err=%v", got, retired, err)
+	}
+
+	// 不存在的 ID。
+	if _, _, err = s.ResolveMergedNode(999999); !errors.Is(err, ErrMergeInvalidTarget) {
+		t.Fatalf("不存在 ID 应拒绝: %v", err)
+	}
+	if _, _, err = s.ResolveMergedNode(0); !errors.Is(err, ErrMergeInvalidTarget) {
+		t.Fatalf("非法 ID 应拒绝: %v", err)
+	}
+
+	// 环：手工把 a 改成退役并 merged_into=c（c→b→a→c 成环），解析必须报错。
+	if _, err := s.db.Exec(`UPDATE sources SET retired=1, merged_into=? WHERE id=?`, c, a); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err = s.ResolveMergedNode(c); !errors.Is(err, ErrMergeChainCycle) {
+		t.Fatalf("环必须被拒绝: %v", err)
+	}
+}

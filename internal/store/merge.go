@@ -437,3 +437,55 @@ func mergeBuildSig(v map[string]hostVerdict) string {
 	}
 	return b.String()
 }
+
+
+// ErrMergeChainCycle：merged_into 链出现环（数据损坏），旧 ID 无法安全解析。
+var ErrMergeChainCycle = errors.New("merge chain cycle: merged_into 链存在环，拒绝解析")
+
+// ResolveMergedNode 解析旧 ID 到当前活跃 Node（T111 旧 ID 兼容的 Store 层基座）。
+//
+// 语义：
+//   - id 是活跃 Node（retired=0）→ 返回 (id, false, nil)；
+//   - id 是退役 Node（retired=1, merged_into=k）→ 沿链走到第一个活跃 Node，
+//     返回 (activeID, true, nil)；若链上任一节点不存在 → ErrMergeInvalidTarget；
+//     若链有环（步数超过表内 Node 总数）→ ErrMergeChainCycle。
+//   - 不修改任何数据；只做只读解析，供 API 层决定 301/410/别名响应。
+//
+// 冻结设计 §25「保留方 ID、另一方 retired+merged_into」+ L49「旧 ID 兼容：
+// /api/sources 保留为 Node 别名（旧 ID 直接解析；退役行返回 410/重定向到 merged_into）」。
+func (s *Store) ResolveMergedNode(id int64) (activeID int64, wasRetired bool, err error) {
+	if id <= 0 {
+		return 0, false, ErrMergeInvalidTarget
+	}
+	// 防环上限：一次查询表内 Node 总数，链长不可能超过它。
+	var maxSteps int
+	if err := s.db.QueryRow(`SELECT count(*) FROM sources`).Scan(&maxSteps); err != nil {
+		return 0, false, err
+	}
+	cur := id
+	seen := map[int64]bool{}
+	for step := 0; step <= maxSteps; step++ {
+		if seen[cur] {
+			return 0, wasRetired, ErrMergeChainCycle
+		}
+		seen[cur] = true
+		var retired int
+		var into int64
+		e := s.db.QueryRow(`SELECT retired, merged_into FROM sources WHERE id=?`, cur).Scan(&retired, &into)
+		if errors.Is(e, sql.ErrNoRows) {
+			return 0, wasRetired, fmt.Errorf("%w: node %d 不存在", ErrMergeInvalidTarget, cur)
+		}
+		if e != nil {
+			return 0, wasRetired, e
+		}
+		if retired == 0 {
+			return cur, wasRetired, nil
+		}
+		wasRetired = true
+		if into <= 0 || into == cur {
+			return 0, true, ErrMergeChainCycle
+		}
+		cur = into
+	}
+	return 0, wasRetired, ErrMergeChainCycle
+}

@@ -859,9 +859,19 @@ func (s *Server) sourceItem(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 	}
+	// T106–T111：Node 合并入口 /api/sources/{keep_id}/merge（guard+csrf 已由路由包裹）。
+	if keepID, ok := mergeSubPath(rest); ok {
+		s.sourceMerge(w, r, keepID)
+		return
+	}
 	id, err := strconv.ParseInt(rest, 10, 64)
 	if err != nil {
 		writeJSON(w, 400, map[string]string{"error": "id 不对"})
+		return
+	}
+	// T111 旧 ID 兼容：退役合并方不再可改/可删，返回 410 + merged_into/Location。
+	// 活跃 Node 放行；不改变后续 body/字段严格校验语义。
+	if _, handled := s.sourceItemRetired(w, id); handled {
 		return
 	}
 	switch r.Method {
