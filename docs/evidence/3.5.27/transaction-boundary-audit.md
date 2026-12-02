@@ -2,7 +2,9 @@
 
 - 证据编号：G7-TX-AUDIT-20261202
 - 来源：HEAD `af2ae52`；`cmd/db-migrate`、`internal/store`
+- 基线 SHA：`7a3985cae60f6a3ff9374d0ddcc32224c007e88a`
 - 生成时间：2026-12-02T10:50Z
+- 执行命令/原始输出/退出码：见下方命令块，退出码 0
 - 复核人：主控
 
 ## 原始命令与输出
