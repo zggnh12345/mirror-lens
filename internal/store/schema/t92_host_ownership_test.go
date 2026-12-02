@@ -64,7 +64,7 @@ var t92Matrix = []t92Ownership{
 	{"trusted_source_mappings", "Node×Host", "registry_host", false, true, "设计冻结 §3/§23/§25"},
 	{"trusted_mapping_generation", "Host", "registry_host", false, false, "设计冻结 §3/§4/§23"},
 	{"trusted_mapping_audit", "Node×Host + 审计/历史", "registry_host", false, false, "任务书 §9.7 规则5 / §2.3"},
-	{"registry_host_recovery", "Endpoint×Host", "scope", false, true, "设计冻结 §3/§23"},
+	{"registry_host_recovery", "Endpoint×Host", "scope", true, true, "设计冻结 §3/§23"},
 	{"registry_host_gen", "Host", "host", false, false, "设计冻结 §3/§4/§23"},
 	{"trusted_registry_replicas", "Host", "authority_registry", false, false, "G1-S67-closure-spec.md:37"},
 	{"trusted_replica_generation", "Host", "authority_registry", false, false, "设计冻结 §4 / closure-spec:37"},
@@ -72,7 +72,7 @@ var t92Matrix = []t92Ownership{
 	{"source_health", "Endpoint×Host", "family", true, true, "设计冻结 §4/§5"},
 	{"source_health_scope", "Endpoint×Host", "scope", true, true, "设计冻结 §4/§5"},
 	{"source_health_archive", "历史（原始归属）", "family", false, false, "任务书 §9.7 规则5 / 设计冻结 §5"},
-	{"checks", "Endpoint×Host", "source_id", true, true, "设计冻结 §1/§5 / 任务书 §2.3 R2-06"},
+	{"checks", "Endpoint×Host", "source_id", true, false, "设计冻结 §1/§5 / 任务书 §2.3 R2-06"},
 }
 
 // t92AllowedClasses 是任务书 §2.3 L560-572 的统一分类白名单。

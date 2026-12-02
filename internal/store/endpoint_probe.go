@@ -166,7 +166,7 @@ func commitEndpointProbeTx(ctx context.Context, conn *sql.Conn, p EndpointProbeC
 		if _, err := conn.ExecContext(ctx,
 			`INSERT INTO source_health_scope(source_id, endpoint_id, family, scope, gen, fails, ok_at, last_at)
 			 VALUES(?,?,?,?,?,0,?,?)
-			 ON CONFLICT(source_id, family, scope, gen)
+			 ON CONFLICT(source_id, endpoint_id, family, scope, gen)
 			 DO UPDATE SET fails=0, ok_at=excluded.ok_at, last_at=excluded.last_at`,
 			p.NodeID, p.EndpointID, kind, scope, p.Gen, p.At, p.At); err != nil {
 			return EndpointProbeUnavailable, err
@@ -175,7 +175,7 @@ func commitEndpointProbeTx(ctx context.Context, conn *sql.Conn, p EndpointProbeC
 		if _, err := conn.ExecContext(ctx,
 			`INSERT INTO source_health_scope(source_id, endpoint_id, family, scope, gen, fails, last_at)
 			 VALUES(?,?,?,?,?,1,?)
-			 ON CONFLICT(source_id, family, scope, gen)
+			 ON CONFLICT(source_id, endpoint_id, family, scope, gen)
 			 DO UPDATE SET fails=fails+1, last_at=excluded.last_at`,
 			p.NodeID, p.EndpointID, kind, scope, p.Gen, p.At); err != nil {
 			return EndpointProbeUnavailable, err

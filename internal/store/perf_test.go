@@ -39,7 +39,7 @@ func seedPerfRegistry(tb testing.TB, st *Store, n int) {
 		if _, err := st.db.Exec(`INSERT INTO registry_host_recovery
 			(source_id,family,scope,state,gen,last_probe_at,last_success_at,next_probe_at,updated_at)
 			VALUES(?, 'registry', 'quay.io', 'ok', 0, ?, ?, 0, ?)
-			ON CONFLICT(source_id,family,scope) DO UPDATE SET state='ok', last_probe_at=excluded.last_probe_at,
+			ON CONFLICT(source_id,endpoint_id,family,scope) DO UPDATE SET state='ok', last_probe_at=excluded.last_probe_at,
 				last_success_at=excluded.last_success_at, next_probe_at=0, updated_at=excluded.updated_at`,
 			id, now, now, now); err != nil {
 			tb.Fatal(err)

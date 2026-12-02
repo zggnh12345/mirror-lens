@@ -25,7 +25,7 @@ func TestMigrateRecoverySchemaFresh(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if pk != "source_id,family,scope" {
+	if pk != "source_id,endpoint_id,family,scope" {
 		t.Fatalf("recovery 主键不符: %q", pk)
 	}
 	var n int

@@ -200,7 +200,7 @@ ON trusted_replica_audit(authority_registry, created_at DESC);
 
 CREATE TABLE checks (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
-  source_id INTEGER NOT NULL REFERENCES sources(id) ON DELETE CASCADE,
+  source_id INTEGER REFERENCES sources(id) ON DELETE SET NULL,
   endpoint_id INTEGER NOT NULL DEFAULT 0,
   kind TEXT NOT NULL DEFAULT '',
   ts INTEGER NOT NULL,
@@ -291,7 +291,7 @@ CREATE TABLE source_health (
   fails INTEGER NOT NULL DEFAULT 0,
   ok_at INTEGER NOT NULL DEFAULT 0,
   last_at INTEGER NOT NULL DEFAULT 0,
-  PRIMARY KEY(source_id, family)
+  PRIMARY KEY(source_id, endpoint_id, family)
 );
 
 CREATE TABLE source_health_archive (
@@ -314,11 +314,12 @@ CREATE TABLE source_health_scope (
   fails INTEGER NOT NULL DEFAULT 0,
   ok_at INTEGER NOT NULL DEFAULT 0,
   last_at INTEGER NOT NULL DEFAULT 0,
-  PRIMARY KEY(source_id, family, scope, gen)
+  PRIMARY KEY(source_id, endpoint_id, family, scope, gen)
 );
 
 CREATE TABLE registry_host_recovery (
   source_id INTEGER NOT NULL REFERENCES sources(id) ON DELETE CASCADE,
+  endpoint_id INTEGER NOT NULL DEFAULT 0,
   family TEXT NOT NULL DEFAULT 'registry',
   scope TEXT NOT NULL DEFAULT '',
   state TEXT NOT NULL DEFAULT 'initial',
@@ -330,7 +331,7 @@ CREATE TABLE registry_host_recovery (
   retry_failures INTEGER NOT NULL DEFAULT 0,
   last_error TEXT NOT NULL DEFAULT '',
   updated_at INTEGER NOT NULL DEFAULT 0,
-  PRIMARY KEY(source_id, family, scope)
+  PRIMARY KEY(source_id, endpoint_id, family, scope)
 );
 
 CREATE TABLE registry_host_gen (
@@ -417,7 +418,7 @@ CREATE TABLE breaker_state (
   until INTEGER NOT NULL DEFAULT 0,
   rev INTEGER NOT NULL DEFAULT 0,
   updated_at INTEGER NOT NULL DEFAULT 0,
-  PRIMARY KEY(source_id, kind)
+  PRIMARY KEY(source_id, endpoint_id, kind)
 );
 
 CREATE UNIQUE INDEX idx_sources_base_url_active ON sources(base_url) WHERE base_url <> '' AND retired = 0;

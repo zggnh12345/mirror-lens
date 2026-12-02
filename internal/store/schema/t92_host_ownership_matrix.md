@@ -48,7 +48,7 @@ T92 逐字是「**每张 Host 相关表都有归属结论**」，台账明确写
 | 3 | `trusted_source_mappings` | `:120-129` | PK `(registry_host, source_id)`；FK CASCADE `:122` | `registry_host TEXT NOT NULL` | §3「保持 `(registry_host, node_id)`；Endpoint 不自动继承」；§23「身份/信任 = Node×Host」；§25 `trusted` = Node×Host | **Node×Host**（Endpoint 不继承） | 配置 |
 | 4 | `trusted_mapping_generation` | `:135-138` | PK `registry_host` | 每 Host 独立 `generation` | §3「任何映射变更同事务递增」；§23「凭据 = Host 级」；§67「四类独立：Host 凭据 gen」 | **Host**（Host 级映射代次） | 代次 |
 | 5 | `trusted_mapping_audit` | `:141-150` | `id` PK；`registry_host` + `source_id`；索引 `idx_trusted_mapping_audit_host` `:152-153` | 无 FK、追加式 | §9.7 规则 5「只增不改」；§2.3「审计实体归属 Node×Host」 | **Node×Host** + **审计/历史**（保留原 `source_id`） | 审计 |
-| 6 | `registry_host_recovery` | `:316-330` | PK `(source_id, family, scope)`；FK CASCADE `:317`；索引 `idx_recovery_due` `:430` | `gen`/`last_probe_at`/`next_probe_at` | §3「recovery = Endpoint×Host（与证据表同粒度，§5.3 L1139）」；§23「恢复/代次：Recovery=Endpoint×Host」 | **Endpoint×Host**（物理键仍含 `source_id,scope`，见 §4 差异 D2） | 状态 |
+| 6 | `registry_host_recovery` | `:316-330` | PK `(source_id, endpoint_id, family, scope)`；FK CASCADE `:317`；索引 `idx_recovery_due` `:430` | `gen`/`last_probe_at`/`next_probe_at` | §3「recovery = Endpoint×Host（与证据表同粒度，§5.3 L1139）」；§23「恢复/代次：Recovery=Endpoint×Host」 | **Endpoint×Host**（物理键含 `endpoint_id`） | 状态 |
 | 7 | `registry_host_gen` | `:332-337` | PK `host` | `gen`、`cred_digest`、`updated_at` | §3「`registry_host_gen` = Host 级凭据代次」；§4「四类独立：Host 凭据 gen」；§23「凭据 = Host 级」 | **Host**（Host 级凭据代次） | 代次 |
 | 8 | `trusted_registry_replicas` | `:158-170` | PK `(authority_registry, authority_repository, replica_registry)` | 无 `source_id`；CHECK `replica_registry <> authority_registry` | §7/§23 副本映射为 Host 逻辑层；`G1-S67-closure-spec.md:37`「增删写 → 有独立 `trusted_replica_generation` 代次」 | **Host**（权威↔副本 Registry 关系，与 Node/Endpoint 正交） | 配置 |
 | 9 | `trusted_replica_generation` | `:176-179` | PK `authority_registry` | 每权威 Registry 独立代次 | §4「四类独立」；`G1-S67-closure-spec.md:37` | **Host** | 代次 |
@@ -56,7 +56,7 @@ T92 逐字是「**每张 Host 相关表都有归属结论**」，台账明确写
 | 11 | `source_health` | `:283-291` | PK `(source_id, family)`；`endpoint_id INTEGER DEFAULT 0` `:285`；FK CASCADE `:284` | 已含 `endpoint_id` 列但 PK 未含 | §5「`source_health`/`source_health_scope`/`breaker_state` 加 `endpoint_id`」；§4「scoped-health gen（Endpoint×Host）」 | **Endpoint×Host**（scoped 健康；当前物理 PK 未含 endpoint_id，见 §4 差异 D3） | 状态 |
 | 12 | `source_health_scope` | `:304-314` | PK `(source_id, family, scope, gen)`；`endpoint_id DEFAULT 0` `:306`；FK CASCADE `:305` | `gen` 为 scope 代次 | §5「加 `endpoint_id`」；§4「Recovery/scoped-health gen（Endpoint×Host）」 | **Endpoint×Host** | 状态 |
 | 13 | `source_health_archive` | `:293-302` | PK `(source_id, family, batch)` | 无 FK、无 `endpoint_id`、只增不改 | §9.7 规则 5「`source_health_archive` 只增不改」；§5 健康表加 `endpoint_id` | **历史**（原始归属只增不改，实体为 Endpoint×Host 快照） | 历史 |
-| 14 | `checks` | `:197-215` | `id` PK；`source_id` CASCADE `:199`；`endpoint_id DEFAULT 0` `:200`；索引 `idx_checks_endpoint` `:420` | 已含 `endpoint_id` | §1/§5「`checks` 加 `endpoint_id`，去 CASCADE」；§23 恢复/代次维度；§2.3 R2-06「`checks` 必须扩展 Endpoint 维度」 | **Endpoint×Host**（探测历史按 Endpoint 归属，Host 由探测作业的 Registry Host 维度确定；`source_id` 保留原始主体） | 历史 |
+| 14 | `checks` | `:197-215` | `id` PK；`source_id` 无 FK（保留历史行）；`endpoint_id DEFAULT 0` `:200`；索引 `idx_checks_endpoint` `:420` | 已含 `endpoint_id` | §1/§5「`checks` 加 `endpoint_id`，去 CASCADE」；§23 恢复/代次维度；§2.3 R2-06「`checks` 必须扩展 Endpoint 维度」 | **Endpoint×Host**（探测历史按 Endpoint 归属，Host 由探测作业的 Registry Host 维度确定；`source_id` 保留原始主体） | 历史 |
 
 **结论列完整性**：14 行全部有非空、非 `待裁定`/`TO_VERIFY` 的归属结论；分类全部落在 §2.3 八类口径内（含「+审计/历史」复合标签）。无缺列 → **T92 的「缺一列即失败」命题成立**。
 
@@ -76,7 +76,7 @@ T92 只校验「归属结论完整性」，但为严格起见，把「结论」�
 | 编号 | 差异 | 冻结设计 | 实现分支 `canonical.sql` 实际 | 判定 |
 | --- | --- | --- | --- | --- |
 | D1 | `source_realm_policy` 主键 | §3「主键改为 `(endpoint_id, host)`」 | 已改为 `PRIMARY KEY(endpoint_id, host)`，`endpoint_id` FK CASCADE 到 `source_endpoints(id)` | **已消除**：策略物理归属为 Endpoint×Host |
-| D2 | `registry_host_recovery` 粒度 | §3/§23「Recovery=Endpoint×Host」 | PK `(source_id, family, scope)`（`:329`），无 `endpoint_id` | **真缺陷（设计未落地）**：仅报告，不修 |
+| D2 | `registry_host_recovery` 粒度 | §3/§23「Recovery=Endpoint×Host」 | PK `(source_id, endpoint_id, family, scope)`，含 `endpoint_id` | **已落地** |
 | D3 | 健康表 `endpoint_id` | §5「`source_health`/`source_health_scope` 加 `endpoint_id`」 | `source_health`/`source_health_scope` 有 `endpoint_id` 列（`:285`/`:306`）但 PK 未含；`breaker_state` 有 `endpoint_id`（`:410`）PK 未含；`source_health_archive` 无该列 | 部分落地；PK 粒度未改 → 仅报告 |
 | D4 | 合并向导 / 前端 | §8.5.4 合并向导 | 前端无合并入口（T89 静态证据） | 另案（T89/T106），不属 T92 |
 

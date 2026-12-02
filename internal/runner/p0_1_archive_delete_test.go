@@ -30,11 +30,11 @@ func seedLifecycleState(t *testing.T, st *store.Store, id int64, host string) {
 	}{
 		{`UPDATE source_host_caps SET effective_status='Supported', registry_path_mode='native', last_verdict='Supported' WHERE source_id=? AND host=?`, []any{id, host}},
 		{`INSERT INTO source_health(source_id,family,fails,ok_at,last_at) VALUES(?,?,?,?,?)
-		   ON CONFLICT(source_id,family) DO UPDATE SET fails=excluded.fails, last_at=excluded.last_at`, []any{id, "docker", 3, now, now}},
+		   ON CONFLICT(source_id,endpoint_id,family) DO UPDATE SET fails=excluded.fails, last_at=excluded.last_at`, []any{id, "docker", 3, now, now}},
 		{`INSERT INTO source_health_scope(source_id,family,scope,gen,fails,ok_at,last_at) VALUES(?,?,?,?,?,?,?)`, []any{id, "docker", host, 1, 2, now, now}},
 		{`INSERT INTO registry_host_recovery(source_id,family,scope,state,gen,last_probe_at,last_success_at,next_probe_at,rec_failures,retry_failures,last_error,updated_at)
 		   VALUES(?,?,?,'failed',1,?,?,?,5,2,'seeded',?)
-		   ON CONFLICT(source_id,family,scope) DO UPDATE SET state='failed', rec_failures=5, retry_failures=2,
+		   ON CONFLICT(source_id,endpoint_id,family,scope) DO UPDATE SET state='failed', rec_failures=5, retry_failures=2,
 		   last_error='seeded', last_probe_at=excluded.last_probe_at, last_success_at=excluded.last_success_at,
 		   next_probe_at=excluded.next_probe_at, updated_at=excluded.updated_at`,
 			[]any{id, "registry", host, now, now - 10, now + 100, now}},

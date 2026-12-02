@@ -232,7 +232,7 @@ func (s *Store) commitHostProbeTx(ctx context.Context, conn *sql.Conn, host stri
 			if _, err := conn.ExecContext(ctx,
 				`INSERT INTO source_health_scope(source_id, family, scope, gen, fails, ok_at, last_at)
 				 VALUES(?,?,?,?,0,?,?)
-				 ON CONFLICT(source_id, family, scope, gen)
+				 ON CONFLICT(source_id, endpoint_id, family, scope, gen)
 				 DO UPDATE SET fails=0, ok_at=excluded.ok_at, last_at=excluded.last_at`,
 				p.SourceID, "registry", host, p.Gen, p.At, p.At); err != nil {
 				return HostCapsCommitted, err
@@ -241,7 +241,7 @@ func (s *Store) commitHostProbeTx(ctx context.Context, conn *sql.Conn, host stri
 			if _, err := conn.ExecContext(ctx,
 				`INSERT INTO source_health_scope(source_id, family, scope, gen, fails, last_at)
 				 VALUES(?,?,?,?,1,?)
-				 ON CONFLICT(source_id, family, scope, gen)
+				 ON CONFLICT(source_id, endpoint_id, family, scope, gen)
 				 DO UPDATE SET fails=fails+1, last_at=excluded.last_at`,
 				p.SourceID, "registry", host, p.Gen, p.At); err != nil {
 				return HostCapsCommitted, err
@@ -337,7 +337,7 @@ func (s *Store) commitHostProbeTx(ctx context.Context, conn *sql.Conn, host stri
 		 (source_id, family, scope, state, gen, last_probe_at, last_success_at,
 		  next_probe_at, rec_failures, retry_failures, last_error, updated_at)
 		 VALUES(?,?,?,?,?,?,?,?,?,0,?,?)
-		 ON CONFLICT(source_id, family, scope) DO UPDATE SET
+		 ON CONFLICT(source_id, endpoint_id, family, scope) DO UPDATE SET
 		   state=excluded.state, gen=excluded.gen, last_probe_at=excluded.last_probe_at,
 		   last_success_at=excluded.last_success_at, next_probe_at=excluded.next_probe_at,
 		   rec_failures=excluded.rec_failures, retry_failures=0, last_error=excluded.last_error,

@@ -550,7 +550,7 @@ func (s *Store) AddSource(x Source) (int64, error) {
 		if _, err := tx.Exec(`INSERT INTO registry_host_recovery
 (source_id, family, scope, state, gen, last_probe_at, last_success_at, next_probe_at, rec_failures, retry_failures, last_error, updated_at)
 VALUES(?, 'registry', ?, 'initial', COALESCE((SELECT gen FROM registry_host_gen WHERE host=?), 0), 0, 0, ?, 0, 0, '', ?)
-ON CONFLICT(source_id, family, scope) DO UPDATE SET
+ON CONFLICT(source_id, endpoint_id, family, scope) DO UPDATE SET
   state='initial', gen=excluded.gen, last_probe_at=0,
   next_probe_at=excluded.next_probe_at, rec_failures=0, retry_failures=0, last_error='',
   updated_at=excluded.updated_at`,

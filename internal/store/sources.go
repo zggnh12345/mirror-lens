@@ -124,13 +124,13 @@ func (s *Store) NoteProbeScoped(id int64, family, scope string, ok bool) error {
 	if ok {
 		_, err := s.db.Exec(`INSERT INTO source_health(source_id, family, fails, ok_at, last_at)
 			VALUES(?,?,0,?,?)
-			ON CONFLICT(source_id, family) DO UPDATE SET fails=0, ok_at=excluded.ok_at, last_at=excluded.last_at`,
+			ON CONFLICT(source_id, endpoint_id, family) DO UPDATE SET fails=0, ok_at=excluded.ok_at, last_at=excluded.last_at`,
 			id, family, now, now)
 		return err
 	}
 	_, err := s.db.Exec(`INSERT INTO source_health(source_id, family, fails, last_at)
 		VALUES(?,?,1,?)
-		ON CONFLICT(source_id, family) DO UPDATE SET fails=fails+1, last_at=excluded.last_at`,
+		ON CONFLICT(source_id, endpoint_id, family) DO UPDATE SET fails=fails+1, last_at=excluded.last_at`,
 		id, family, now)
 	return err
 }
@@ -984,7 +984,7 @@ func (s *Store) RecordOutcome(rec OutcomeRecord) error {
 		}
 		if _, err := tx.Exec(`INSERT INTO breaker_state(source_id, kind, fails, until, rev, updated_at)
 			VALUES(?,?,?,?,?,?)
-			ON CONFLICT(source_id, kind) DO UPDATE SET
+			ON CONFLICT(source_id, endpoint_id, kind) DO UPDATE SET
 				fails=excluded.fails, until=excluded.until, rev=excluded.rev, updated_at=excluded.updated_at
 			WHERE excluded.rev > breaker_state.rev`,
 			rec.SourceID, rec.Kind, fails, until, bs.Rev, bs.UpdatedAt); err != nil {

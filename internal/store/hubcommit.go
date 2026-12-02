@@ -358,14 +358,14 @@ func noteProbeConn(ctx context.Context, conn *sql.Conn, id int64, family string,
 		_, err := conn.ExecContext(ctx,
 			`INSERT INTO source_health(source_id, family, fails, ok_at, last_at)
 			 VALUES(?,?,0,?,?)
-			 ON CONFLICT(source_id, family) DO UPDATE SET fails=0, ok_at=excluded.ok_at, last_at=excluded.last_at`,
+			 ON CONFLICT(source_id, endpoint_id, family) DO UPDATE SET fails=0, ok_at=excluded.ok_at, last_at=excluded.last_at`,
 			id, family, now, now)
 		return err
 	}
 	_, err := conn.ExecContext(ctx,
 		`INSERT INTO source_health(source_id, family, fails, last_at)
 		 VALUES(?,?,1,?)
-		 ON CONFLICT(source_id, family) DO UPDATE SET fails=fails+1, last_at=excluded.last_at`,
+		 ON CONFLICT(source_id, endpoint_id, family) DO UPDATE SET fails=fails+1, last_at=excluded.last_at`,
 		id, family, now)
 	return err
 }

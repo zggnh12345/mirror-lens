@@ -388,7 +388,7 @@ func TestG3ProtectedGhcrHardExcludedPrefixFalse(t *testing.T) {
 	if _, err := st.DB().Exec(`INSERT INTO registry_host_recovery
 		(source_id,family,scope,state,gen,last_probe_at,last_success_at,next_probe_at,rec_failures,retry_failures,last_error,updated_at)
 		VALUES(?,'registry','ghcr.io','hard-excluded',0,0,0,0,0,0,'',?)
-		ON CONFLICT(source_id,family,scope) DO UPDATE SET state='hard-excluded'`, id, time.Now().Unix()); err != nil {
+		ON CONFLICT(source_id,endpoint_id,family,scope) DO UPDATE SET state='hard-excluded'`, id, time.Now().Unix()); err != nil {
 		t.Fatal(err)
 	}
 	out, err := st.CommitHubProbe(HubCommit{

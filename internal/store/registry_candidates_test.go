@@ -46,7 +46,7 @@ func addRegSource(t *testing.T, st *Store, host, path string, cap int, enabled b
 		if _, err := st.db.Exec(`INSERT INTO registry_host_recovery
 			(source_id, family, scope, state, gen, last_success_at, next_probe_at, updated_at)
 			VALUES(?, 'registry', ?, 'ok', 0, ?, 0, ?)
-			ON CONFLICT(source_id, family, scope) DO UPDATE SET
+			ON CONFLICT(source_id, endpoint_id, family, scope) DO UPDATE SET
 			state='ok', gen=0, last_success_at=excluded.last_success_at`,
 			id, host, now, now); err != nil {
 			t.Fatalf("seed recovery: %v", err)

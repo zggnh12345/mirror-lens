@@ -478,7 +478,7 @@ ON CONFLICT(endpoint_id,host) DO UPDATE SET
 		if _, err := conn.ExecContext(ctx, `INSERT INTO registry_host_recovery
 (source_id,family,scope,state,gen,last_probe_at,last_success_at,next_probe_at,rec_failures,retry_failures,last_error,updated_at)
 VALUES(?, 'registry', ?, 'initial', COALESCE((SELECT gen FROM registry_host_gen WHERE host=?),0),0,0,?,0,0,'',?)
-ON CONFLICT(source_id,family,scope) DO NOTHING`, sourceID, host, host, now, now); err != nil {
+ON CONFLICT(source_id,endpoint_id,family,scope) DO NOTHING`, sourceID, host, host, now, now); err != nil {
 			return err
 		}
 	}

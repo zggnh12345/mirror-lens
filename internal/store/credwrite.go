@@ -150,7 +150,7 @@ SELECT c.source_id, 'registry', ?, 'initial', ?, 0, 0, ?, 0, 0, '', ?
 FROM source_host_caps c
 JOIN sources s ON s.id=c.source_id
 WHERE c.host=? AND s.status<>'archived'
-ON CONFLICT(source_id, family, scope) DO UPDATE SET
+ON CONFLICT(source_id, endpoint_id, family, scope) DO UPDATE SET
   state='initial', gen=excluded.gen,
   next_probe_at=excluded.next_probe_at, rec_failures=0, retry_failures=0,
   last_error='', updated_at=excluded.updated_at`,

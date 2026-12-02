@@ -27,7 +27,7 @@ func seedExpiredOK(t *testing.T, st *Store, host string, lastSuccess, gen int64)
 		gen, lastSuccess, lastSuccess, lastSuccess, lastSuccess, id, host)
 	seedExpireExec(t, st, `INSERT INTO source_health_scope(source_id, family, scope, gen, fails, ok_at, last_at)
 		VALUES(?, 'registry', ?, ?, 0, ?, ?)
-		ON CONFLICT(source_id, family, scope, gen) DO UPDATE SET
+		ON CONFLICT(source_id, endpoint_id, family, scope, gen) DO UPDATE SET
 		  fails=0, ok_at=excluded.ok_at, last_at=excluded.last_at`,
 		id, host, gen, lastSuccess, lastSuccess)
 	return id

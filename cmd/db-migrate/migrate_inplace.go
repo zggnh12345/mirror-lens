@@ -620,6 +620,13 @@ func buildPlanTx(tx *sql.Tx, baseline string, hostMap map[string]string) (*migra
 				return nil, fmt.Errorf("表 %s 的主键列 %s 不在目标列映射中", name, c)
 			}
 			if !tp.SourceCols[c] {
+				// 3.5.27 复合主键新增的 endpoint_id 在旧库不存在，统一合成 0；
+				// 语义由迁移后的 endpoint 回填/运行时写入承担，不能猜具体 Endpoint。
+				if e, ok := missingTargetExpr(baseline, name, c); ok && c == "endpoint_id" && e == "0" {
+					// ORDER BY 里的裸 0 会被当成列序号；用表达式保证是常量。
+					tp.KeyExprs = append(tp.KeyExprs, "0+0")
+					continue
+				}
 				return nil, fmt.Errorf("表 %s 的源端缺少主键列 %s；拒绝用 rowid 猜测顺序", name, c)
 			}
 			tp.KeyExprs = append(tp.KeyExprs, qcol(c))
