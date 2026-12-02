@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"strconv"
 	"strings"
 	"time"
@@ -197,6 +198,103 @@ type EndpointChangeResult struct {
 	PersistedPending bool
 }
 
+// ReplaceEndpoint 是 3.5.27 §16 的地址变更语义：不原地改 sources.base_url，
+// 而是在同一事务内新建一个 Endpoint、退役旧 Endpoint，并把旧 Endpoint 的
+// Realm 策略复制到新 Endpoint；sources.base_url 仅作为 0/1 Endpoint 兼容镜像
+// 同步为新 origin。历史 checks 保留（带旧 endpoint_id），不删除。
+func (s *Store) ReplaceEndpoint(id int64, rawURL string) (EndpointChangeResult, error) {
+	var res EndpointChangeResult
+	scheme, kind, host, port, origin, nerr := NormalizeEndpoint(rawURL)
+	if nerr != nil {
+		return res, fmt.Errorf("%w: %v", ErrEndpointInvalid, nerr)
+	}
+	ctx := context.Background()
+	conn, err := beginImmediate(ctx, s.db)
+	if err != nil {
+		return res, err
+	}
+	defer conn.Close()
+	defer rollbackConn(ctx, conn)
+
+	var status, curBase string
+	if e := conn.QueryRowContext(ctx, `SELECT status, base_url FROM sources WHERE id=?`, id).Scan(&status, &curBase); e != nil {
+		if errors.Is(e, sql.ErrNoRows) {
+			return res, ErrSourceNotFound
+		}
+		return res, e
+	}
+	if status == "archived" {
+		return res, ErrArchived
+	}
+	if origin == curBase {
+		return res, nil
+	}
+	var oldIDs []int64
+	rows, err := conn.QueryContext(ctx, `SELECT id FROM source_endpoints WHERE node_id=? AND enabled=1 ORDER BY id`, id)
+	if err != nil {
+		return res, err
+	}
+	for rows.Next() {
+		var oid int64
+		if err := rows.Scan(&oid); err != nil {
+			rows.Close()
+			return res, err
+		}
+		oldIDs = append(oldIDs, oid)
+	}
+	rows.Close()
+	if err := rows.Err(); err != nil {
+		return res, err
+	}
+
+	allowPlain := 0
+	if scheme == "http" {
+		allowPlain = 1
+	}
+	now := time.Now().Unix()
+	r, err := conn.ExecContext(ctx, `INSERT INTO source_endpoints
+(node_id,scheme,address_kind,canonical_host,effective_port,origin,enabled,preferred,tls_server_name,allow_plain_http,gen,created_at,updated_at)
+VALUES(?,?,?,?,?,?,1,1,'',?,1,?,?)`,
+		id, scheme, kind, host, port, origin, allowPlain, now, now)
+	if err != nil {
+		return res, fmt.Errorf("新建 Endpoint: %w", err)
+	}
+	newID, err := r.LastInsertId()
+	if err != nil {
+		return res, err
+	}
+	for _, oid := range oldIDs {
+		if _, err := conn.ExecContext(ctx, `INSERT INTO source_realm_policy
+(endpoint_id,host,primary_realm,extra_realms,policy_gen,updated_at)
+SELECT ?,host,primary_realm,extra_realms,policy_gen,? FROM source_realm_policy WHERE endpoint_id=?`,
+			newID, now, oid); err != nil {
+			return res, fmt.Errorf("复制 Realm 策略: %w", err)
+		}
+		if _, err := conn.ExecContext(ctx, `UPDATE source_endpoints
+SET enabled=0, preferred=0, gen=gen+1, origin=origin||'#retired-'||gen, updated_at=? WHERE id=?`, now, oid); err != nil {
+			return res, fmt.Errorf("退役旧 Endpoint: %w", err)
+		}
+	}
+
+	nextStatus := "pending"
+	switch status {
+	case "blocked":
+		nextStatus = "blocked"
+	default:
+		res.PersistedPending = true
+	}
+	if _, err := conn.ExecContext(ctx, `UPDATE sources SET base_url=?, probe_at=0, status=? WHERE id=?`, origin, nextStatus, id); err != nil {
+		return EndpointChangeResult{}, err
+	}
+	if err := recordPolicyChangeConn(ctx, conn, id); err != nil {
+		return EndpointChangeResult{}, err
+	}
+	if _, err := conn.ExecContext(ctx, `COMMIT`); err != nil {
+		return EndpointChangeResult{}, err
+	}
+	res.Changed = true
+	return res, nil
+}
 // ChangeEndpoint 在单一 BEGIN IMMEDIATE 事务内完成地址变更及全部附属状态：
 // base_url + probe_at=0 + status（按 §3 C6-2 状态矩阵分流）一条 SQL 更新、
 // 删除全部 Realm policy、F7 Host 能力重置、审计事件、旧 checks 删除。

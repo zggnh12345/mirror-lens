@@ -210,7 +210,7 @@ func TestP1_T16c_PersistedState(t *testing.T) {
 func TestP1_T16d_PeriodicScanTwoLayers(t *testing.T) {
 	// (1) enabled + PersistedPending=true：真实 Run(2) 重新发现并用新 Endpoint 提交。
 	st, id, e := p0Engine(t)
-	newURL := "https://scan-new.example"
+	newURL := "https://scan-new.example:443"
 	if _, err := e.ChangeEndpoint(id, newURL); err != nil {
 		t.Fatal(err)
 	}
@@ -305,7 +305,7 @@ func TestP1_T16e_WakeFallbackNewEndpoint(t *testing.T) {
 	e.officialDigest = "sha256:official"
 	fixedProbes(e)
 
-	newURL := "https://wake-fallback-new.example"
+	newURL := "https://wake-fallback-new.example:443"
 	if _, err := e.ChangeEndpoint(id, newURL); err != nil {
 		t.Fatal(err)
 	}

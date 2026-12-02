@@ -92,7 +92,7 @@ func (e *Engine) ChangeEndpoint(id int64, baseURL string) (store.EndpointChangeR
 	var res store.EndpointChangeResult
 	changed, err := e.coordinateSource(id, true, false, false, func() (bool, error) {
 		var err error
-		res, err = e.st.ChangeEndpoint(id, baseURL)
+		res, err = e.st.ReplaceEndpoint(id, baseURL)
 		if err != nil {
 			return false, err
 		}

@@ -242,8 +242,8 @@ func TestP1_T41_AddSourceHostF1Race(t *testing.T) {
 	if err := db.QueryRow(`SELECT base_url, status FROM sources WHERE id=?`, id).Scan(&baseURL, &status); err != nil {
 		t.Fatal(err)
 	}
-	if baseURL != newURL {
-		t.Fatalf("base_url = %q, want F1 value %q (no old config written back)", baseURL, newURL)
+	if baseURL != "https://new.example:443" {
+		t.Fatalf("base_url = %q, want normalized F1 origin %q (no old config written back)", baseURL, "https://new.example:443")
 	}
 	if status != "pending" {
 		t.Fatalf("status = %q, want pending after F1 (old probe must not overwrite)", status)
