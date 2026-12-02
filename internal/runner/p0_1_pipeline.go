@@ -227,6 +227,9 @@ func (e *Engine) commitWithToken(s store.Source, outcome probeOutcome, token pro
 	}
 	// Round 票据的 Endpoint 身份在写库前再校验一次：Endpoint 被停用/退役/
 	// 改址都会 bump gen，此处不匹配即整笔拒绝（G3 P0：旧票据不得写回）。
+	if token.round.isBound() && !token.round.rd.isValid() {
+		return fmt.Errorf("round %d 已失效，拒绝迟到票据写回", token.round.id)
+	}
 	if token.round.isBound() && token.round.member.endpointID > 0 {
 		ok, err := e.st.EndpointCurrent(token.round.member.endpointID, int64(token.round.member.endpointGen))
 		if err != nil {

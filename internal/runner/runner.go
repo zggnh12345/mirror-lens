@@ -202,9 +202,13 @@ func tamperedKindFor(kind string, addErr error, r probe.Result) string {
 // 这样「原始结果丢失」在结构上不可表示，Run/RunSource 也天然一致。
 func (e *Engine) commitProbeResults(s store.Source, results map[string]probe.Result, tier int) {
 	addErrs := map[string]error{}
+	epID := int64(0)
+	if id, _, err := e.st.EndpointIdentity(s.ID, s.BaseURL); err == nil {
+		epID = id
+	}
 	for kind, r := range results {
 		c := store.Check{
-			SourceID: s.ID, Kind: kind, Tier: tier,
+			SourceID: s.ID, EndpointID: epID, Kind: kind, Tier: tier,
 			OK: r.OK, LatencyMS: r.LatencyMS, SpeedKBps: r.SpeedKBps,
 			Digest: r.Digest, DigestOK: r.DigestOK, BlobOK: r.BlobOK,
 			TTFBMS: r.TTFBMS, TLSOK: r.TLSOK, CertDays: r.CertDays,
