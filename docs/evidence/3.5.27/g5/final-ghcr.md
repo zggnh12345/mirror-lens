@@ -3,7 +3,7 @@
 - 日期：2026-12-03
 - 被测版本：`mirror-lens 3.5.27`，commit `6e17c82`，镜像 `mirror-lens:g4-3.5.27-final`
 - 环境：隔离 Docker 网络 `ml-g5`；未触碰生产配置、生产数据库或生产数据
-- 授权依据：Registry 为所有者自有命名空间 `ghcr.io/zggnh12345/mirror-lens`；用户于 2026-12-03 指令“全部全量实测及修复完善”。未使用第三方测试 Registry，也未使用生产 NAS 配置。
+- 授权依据：用户于 2026-12-03 明确授权：“授权使用 ghcr.io/zggnh12345/mirror-lens 作为测试 Registry。”Registry 为所有者自有命名空间。未使用第三方测试 Registry，也未使用生产 NAS 配置。
 - 边界：两个 Endpoint 通过本机 TCP 透传代理访问真实 GHCR；TLS 不终止、内容不改写。故障注入是停止 TCP 代理，不是 GHCR 服务真实宕机；DNS 走本机代理 fake-ip，不是裸公网直连。
 
 ## §16.2 链路原始记录（2026-12-03）
