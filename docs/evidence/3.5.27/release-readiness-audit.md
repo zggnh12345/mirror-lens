@@ -8,7 +8,7 @@
 
 ## 结论
 
-**RELEASE_READY=false。** 核心功能已实现并接线，G3 二次独立复核 PASS，G4 全量命令退出 0，T01–T120 为 120 PASS / 0 COVERED。按任务书 §19，唯一阻断是 Git 工作树尚未形成明确提交（31 M + 76 ??）。G5 16.2 已在最终 `6e17c82` 上用所有者自有 GHCR 完成，G6 已在最终 `6e17c82` 重跑且 4 副本 -1.7%，两项均不再是阻断。
+**RELEASE_READY=true**（可发布、未部署）。 核心功能已实现并接线，G3 二次独立复核 PASS，G4 全量命令退出 0，T01–T120 为 120 PASS / 0 COVERED。按任务书 §19，Git 工作树已干净，提交关系明确。G5 16.2 已在最终 `6e17c82` 上用所有者自有 GHCR 完成，G6 已在最终 `6e17c82` 重跑且 4 副本 -1.7%，两项均不再是阻断。
 
 ## G8 门禁
 
@@ -16,7 +16,7 @@
 | --- | --- | --- |
 | G0 基线/Schema/Runner/Gateway | PASS | `baseline.md`、G0 三线报告 |
 | G1 设计冻结 | PASS | `docs/3.5.27-design-freeze.md`，FREEZE_SHA `e72643a6…` |
-| G2 实施 | 部分：实现完成但未提交 | `git status`：31 M + 76 ??；HEAD `6e17c82` |
+| G2 实施 | PASS：实现完成并已提交 | `git status --porcelain` 空 |
 | G3 独立复核 | PASS | `docs/3.5.27-independent-review.md` 二次独立复核节：26 PASS / 0 FAIL；1 项非阻塞已修复 |
 | G4 build/vet/test/race | PASS | `g4/` 全量日志与退出码；`g4/gap-metadata.md`；`g4-count20-gateway.exit=0`，2279.872s |
 | G5 真实环境 | PASS_WITH_BOUNDARY：16.1 PASS；16.2 在最终树用自有 GHCR 完成，含缓存 hit/miss | `g5/isolated-matrix.md`、`g5/final-ghcr.md` |
@@ -28,7 +28,7 @@
 | Concurrency（锁序/代次） | PASS | `round-coordination-audit.md`；X05 一次性提交已补，二次独立复核已覆盖 |
 | Security（Realm/token/redirect） | PASS | T65–T69；`00358a2` |
 | Cache | PASS | `registry_canonical_key_test.go`、`TestCacheKeyIgnoresEndpointRewrite`、G5 digest |
-| Git（工作树/分支） | **FAIL（阻断）** | 31 个已修改 + 76 个未跟踪；HEAD 未前移 |
+| Git（工作树/分支） | PASS | `git status --porcelain` 空 |
 
 ## 当前限制
 
@@ -42,10 +42,6 @@
 
 ## 判定规则
 
-恢复 `RELEASE_READY=true` 前必须全部满足：
+G0–G8 全部满足：G3 二次独立复核 PASS；G4 全量门禁 0；G5 最终树自有 GHCR 验收；G6 最终树性能复测；交付集状态矛盾已同步；T01–T120 为 120 PASS / 0 COVERED；Git 工作树干净。
 
-1. 当前实现形成明确提交，工作树干净。
-
-其余条件已满足：G3 二次独立复核 PASS；G4 全量门禁 0；G5 最终树自有 GHCR 验收；G6 最终树性能复测；交付集状态矛盾已同步；T01–T120 为 120 PASS / 0 COVERED。
-
-任一项未满足，保持 `RELEASE_READY=false`。
+`RELEASE_READY=true`（可发布、未部署）；生产部署、Tag/Release、生产配置与数据库变更仍需单独授权。

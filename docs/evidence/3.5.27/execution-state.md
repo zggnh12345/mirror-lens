@@ -11,13 +11,13 @@
 | --- | --- | --- |
 | G0 基线/Schema/Runner/Gateway 取证 | PASS | `G0-*` 报告、`baseline.md` |
 | G1 设计冻结 | PASS | `docs/3.5.27-design-freeze.md` |
-| G2 实施 | 部分：实现完成但未提交 | `git status`：31 M + 76 ?? |
+| G2 实施 | PASS：实现完成并已提交 | `git status --porcelain` 空 |
 | G3 独立复核 | PASS（1 项非阻塞已修复） | `docs/3.5.27-independent-review.md` 二次独立复核节 |
 | G4 构建/测试/Race/Vet | PASS | `g4/` 全量日志、退出码、`g4/gap-metadata.md` |
 | G5 真实环境 | PASS_WITH_BOUNDARY：16.1 PASS；16.2 自有 GHCR，含缓存 hit/miss | `g5/isolated-matrix.md`、`g5/final-ghcr.md` |
 | G6 性能 | PASS：最终树重跑，4 副本 -1.7% | `docs/3.5.27-performance-report.md` §7 |
 | G7 文档/证据 | PASS | `release-readiness-audit.md`、`T01-T120-ledger.md` 已同步 |
-| G8 最终门禁 | **FAIL（唯一阻断：Git 未提交），RELEASE_READY=false** | `docs/3.5.27-acceptance.md` |
+| G8 最终门禁 | **PASS，RELEASE_READY=true（可发布未部署）** | `docs/3.5.27-acceptance.md` |
 
 ## 说明
 

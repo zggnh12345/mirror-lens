@@ -28,7 +28,7 @@
 - G5 隔离双 Realm + 真实 Registry 双 Endpoint 故障回退：16.1 PASS；16.2 在最终树用所有者自有 GHCR 完成，含缓存 hit/miss，PASS_WITH_BOUNDARY（`g5/final-ghcr.md`）。
 - G6 性能：PASS；最终 `6e17c82` 重跑，4 副本 1.268 ms 对比 3.5.26 1.29 ms（-1.7%），原 +18% 旧数据已关闭（`docs/3.5.27-performance-report.md` §7）。
 - T01–T120：PASS 120 / COVERED 0 / N/A 0 / UNVERIFIED 0；原 27 项 COVERED 已由具名测试或浏览器实机证据收敛。
-- 发布状态：`RELEASE_READY=false`；唯一阻断是 Git 工作树未提交。
+- 发布状态：`RELEASE_READY=true`（可发布、未部署）；Git 工作树干净。
 
 ## 已知限制
 
