@@ -117,8 +117,8 @@
     },
     {
       "id": 69,
-      "name": "dockerproxy.cool",
-      "base_url": "https://dockerproxy.cool",
+      "name": "source-beta.example.net",
+      "base_url": "https://source-beta.example.net",
       "status": "usable"
     },
     {
@@ -168,8 +168,8 @@
     },
     {
       "id": 69,
-      "name": "dockerproxy.cool",
-      "base_url": "https://dockerproxy.cool",
+      "name": "source-beta.example.net",
+      "base_url": "https://source-beta.example.net",
       "status": "usable"
     },
     {
@@ -1183,8 +1183,8 @@
     },
     {
       "id": 69,
-      "name": "dockerproxy.cool",
-      "base_url": "https://dockerproxy.cool",
+      "name": "source-beta.example.net",
+      "base_url": "https://source-beta.example.net",
       "repo_host": "",
       "origin": "discovered",
       "status": "usable",

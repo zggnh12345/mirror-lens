@@ -1,37 +1,37 @@
 [
   [
     1,
-    "docker.sparkcr.cn",
+    "source-alpha.example.net",
     "degraded",
     "探测失败，未达判死阈值"
   ],
   [
     1,
-    "dockerproxy.cool",
+    "source-beta.example.net",
     "usable",
     ""
   ],
   [
     2,
-    "docker.sparkcr.cn",
+    "source-alpha.example.net",
     "degraded",
     "探测失败，未达判死阈值"
   ],
   [
     2,
-    "dockerproxy.cool",
+    "source-beta.example.net",
     "usable",
     ""
   ],
   [
     3,
-    "docker.sparkcr.cn",
+    "source-alpha.example.net",
     "degraded",
     "探测失败，未达判死阈值"
   ],
   [
     3,
-    "dockerproxy.cool",
+    "source-beta.example.net",
     "usable",
     ""
   ]

@@ -871,7 +871,7 @@ func TestPreferMirrorsPutsOfficialLast(t *testing.T) {
 	srcs := []parSource{
 		mk("https://ghcr.io/v2/sagernet/sing-box/blobs/sha256:x"),
 		mk("https://ghcr.nju.edu.cn/v2/ghcr.io/sagernet/sing-box/blobs/sha256:x"),
-		mk("https://docker.sparkcr.cn/v2/ghcr.io/sagernet/sing-box/blobs/sha256:x"),
+		mk("https://source-alpha.example.net/v2/ghcr.io/sagernet/sing-box/blobs/sha256:x"),
 	}
 	preferMirrors(srcs, "https://ghcr.io/v2/sagernet/sing-box/blobs/sha256:x")
 	if got := srcs[len(srcs)-1].t.u.Host; got != "ghcr.io" {

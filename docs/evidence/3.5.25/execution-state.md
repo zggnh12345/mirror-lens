@@ -113,7 +113,7 @@
 ## G5 真实验收补验（2026-11-27，用户授权后）
 
 - 从 3.5.25-fix HEAD a30d289 现场构建验收镜像，在 traefik 网络起两个隔离容器，只有一个变量=DNS。
-- 只读导出生产 sources 表两个 Endpoint（Source-Alpha=https://docker.sparkcr.cn, Source-Beta=https://dockerproxy.cool），副本查完即删。
+- 只读导出生产 sources 表两个 Endpoint（Source-Alpha=https://source-alpha.example.net, Source-Beta=https://source-beta.example.net），副本查完即删。
 - A/B 对照结论：Source-Beta dead 的根因=fakeip 前门(192.0.2.53)返回保留段 198.18.0.43/fc00::2d 被 safehttp 拨号层 SSRF 防护拒绝；换真实 IP DNS(192.0.2.54)后 usable，三轮稳定。Source-Alpha 国内域名不受影响，degraded 来自源站 CDN/404 非 TLS。
 - 3.5.25 结构化 TLS 错误链在真实环境生效：错误码 CONNECT_FAILED/TIMEOUT/stage=tls_dial，不再混淆证书错误。
 - 全程未关闭 TLS 验证、未放宽安全策略、未改生产；两验收容器已删除。
