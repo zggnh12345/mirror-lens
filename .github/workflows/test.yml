@@ -31,5 +31,6 @@ jobs:
         run: go test ./... -count=1 -timeout 10m
 
       # 竞态检测单独一步：它慢得多，失败时能直接看出是并发问题
+      # 串行跑包，避免 CI 资源争抢把限流/计时类测试放大成假失败；测试集合不缩减
       - name: race
-        run: go test -race ./... -count=1 -timeout 20m
+        run: go test -race -p 1 ./... -count=1 -timeout 20m

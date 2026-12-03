@@ -310,21 +310,18 @@ func TestP1_T16e_WakeFallbackNewEndpoint(t *testing.T) {
 		t.Fatal(err)
 	}
 	var commits atomic.Int64
-	var gotURL string
-	var urlMu sync.Mutex
+	var gotURL atomic.Value
 	e.test = &engineTestHooks{
 		commitEnter: func(probeRunToken) { commits.Add(1) },
 		hubCommit: func(hc store.HubCommit) {
-			urlMu.Lock()
-			gotURL = hc.BaseURLSnapshot
-			urlMu.Unlock()
+			gotURL.Store(hc.BaseURLSnapshot)
 		},
 	}
 
 	e.Wake(id, 1)
 	deadline := time.Now().Add(2 * time.Second)
 	for time.Now().Before(deadline) {
-		if commits.Load() > 0 {
+		if commits.Load() > 0 && gotURL.Load() != nil {
 			break
 		}
 		time.Sleep(10 * time.Millisecond)
@@ -332,9 +329,10 @@ func TestP1_T16e_WakeFallbackNewEndpoint(t *testing.T) {
 	if commits.Load() == 0 {
 		t.Fatal("Wake on disabled source must start a probe (idle root entry)")
 	}
-	urlMu.Lock()
-	u := gotURL
-	urlMu.Unlock()
+	if gotURL.Load() == nil {
+		t.Fatal("Wake probe must reach hub commit")
+	}
+	u, _ := gotURL.Load().(string)
 	if u != newURL {
 		t.Fatalf("Wake probe must use new endpoint: got %q want %q", u, newURL)
 	}

@@ -235,7 +235,7 @@ func TestTokenLayer(t *testing.T) {
 // 全局层先挡：一台机器再快也压不垮整站。
 func TestGlobalLimit(t *testing.T) {
 	c := Default()
-	c.GlobalRPS = 6000 // 100/s
+	c.GlobalRPS = 0.001 // 极低补充速率：race 调度延迟也不能在第三次请求前补足令牌
 	c.GlobalBurst = 2
 	c.IPPerMinute = 600000
 	c.IPBurst = 1000
