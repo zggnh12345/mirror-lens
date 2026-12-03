@@ -3,7 +3,7 @@
 **版本：** 3.5.27
 **程序版本：** `internal/version/version.go` 为唯一权威来源，已设为 `3.5.27`。
 **Schema：** CanonicalSchemaHash `75687cb9ab847d2303df59e373a5c6bdd3a27cf726ea71b5b7936b6494a47814`；提供 3.4.6/3.5.4/3.5.5/3.5.7/3.5.11/3.5.14/3.5.26 → 3.5.27 同库原地单事务迁移 + `VACUUM INTO` 备份。
-**发布状态：** Git tag `v3.5.27` 与 `main` 指向同一发布提交；生产切换按授权窗口执行。
+**发布状态：** 已发布并部署到生产（ml.xnat.cc）。Git tag `v3.5.27` 与生产镜像指向发布提交 `0f5aad11cda67123a65c9308903eb5fce09ea913`；`main` 在其上仅追加发布后文档修正，不改变发布制品。
 
 ## 本版本变化
 
@@ -25,10 +25,10 @@
 
 - G3 §14 26 项：PASS（26 PASS / 0 FAIL；1 项非阻塞已修复，见 `docs/3.5.27-independent-review.md` 二次独立复核节）。
 - G4 全仓 build/vet/test/race、count=20、版本门禁与容器构建：PASS（`docs/evidence/3.5.27/g4/`）。
-- G5 隔离双 Realm + 真实 Registry 双 Endpoint 故障回退：16.1 PASS；16.2 在最终树用所有者自有 GHCR 完成，含缓存 hit/miss，PASS_WITH_BOUNDARY（`g5/final-ghcr.md`）。
-- G6 性能：PASS；最终 `6e17c82` 重跑，4 副本 1.268 ms 对比 3.5.26 1.29 ms（-1.7%），原 +18% 旧数据已关闭（`docs/3.5.27-performance-report.md` §7）。
+- G5 隔离双 Realm + 真实 Registry 双 Endpoint 故障回退：16.1 PASS；16.2 在最终发布镜像 `0f5aad1` 上用所有者自有 GHCR 完成，含缓存 hit/miss，PASS_WITH_BOUNDARY（`g5/final-ghcr.md`、`g5/final-ghcr-0f5aad1.log`）。
+- G6 性能：PASS；在最终代码内容上重跑，4 副本 1.268 ms 对比 3.5.26 1.29 ms（-1.7%），原 +18% 旧数据已关闭（`docs/3.5.27-performance-report.md` §7）。
 - T01–T120：PASS 120 / COVERED 0 / N/A 0 / UNVERIFIED 0；原 27 项 COVERED 已由具名测试或浏览器实机证据收敛。
-- 发布状态：`RELEASE_READY=true`（可发布、未部署）；Git 工作树干净。
+- 发布状态：`RELEASE_READY=true`（已发布并部署）；Tag/Release/生产切换完成，Git 工作树干净。
 
 ## 已知限制
 

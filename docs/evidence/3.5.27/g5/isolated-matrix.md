@@ -122,6 +122,6 @@ A 200 23 sha256:59bc687c20d05a937f9c0b8df02d0a9add2c69761efc58629c2304d95f0c18b0
 
 ## 最终 16.2（2026-12-03，最终树）
 
-已在最终 `6e17c82` 上用所有者自有 `ghcr.io/zggnh12345/mirror-lens` 完成 16.2，记录双 Endpoint、preferred、故障回退、恢复、缓存 MISS/HIT、manifest/blob digest；详见 `final-ghcr.md`。G5 最终记 **PASS_WITH_BOUNDARY**。
+已在最终发布提交 `0f5aad1` 的发布镜像上，用所有者自有 `ghcr.io/zggnh12345/mirror-lens` 完成 16.2，记录双 Endpoint、preferred、故障回退、恢复、缓存 MISS/HIT、manifest/blob digest；详见 `final-ghcr.md` 与 `final-ghcr-0f5aad1.log`。G5 最终记 **PASS_WITH_BOUNDARY**。
 
 

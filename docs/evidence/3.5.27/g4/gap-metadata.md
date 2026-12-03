@@ -1,8 +1,8 @@
 # G4 复验元数据（2026-12-03）
 
-- 代码 HEAD：`6e17c827ab2072069bfa5002a2d73c54e4ebf227`
+- 代码 HEAD（G4 复验时点，历史）：`6e17c827ab2072069bfa5002a2d73c54e4ebf227`；最终发布 HEAD：`0f5aad11cda67123a65c9308903eb5fce09ea913`
 - 分支：`feat/3.5.27-impl`
-- 工作树：31 个已修改 + 76 个未跟踪文件（未提交）
+- 工作树（G4 复验时点，历史）：31 个已修改 + 76 个未跟踪文件（未提交）；该状态已由后续提交 `1c734f4` / `0907022` / `0f5aad1` 收敛，最终工作树干净，本行不代表当前状态
 - 权威任务书：`9f54e9a1` / blob `a13ff547`
 - 运行环境：Docker `golang:1.27`，`GOFLAGS=-buildvcs=false`，`-p 4`（race 用 `-p 1`）
 - 证据目录：`docs/evidence/3.5.27/g4/`
@@ -36,7 +36,7 @@
 
 ## 边界
 
-- 这是发布提交前对最终代码内容的复验；发布提交 `0907022` 后工作树干净，G8 Git 项满足。
+- 这是发布提交前对最终代码内容的复验；最终发布提交为 `0f5aad11cda67123a65c9308903eb5fce09ea913`，其后工作树干净，G8 Git 项满足。
 - G5 16.2 的最终 GHCR 证据见 `g5/final-ghcr.md`；G6 最终树证据见 `g6/final-*-bench.log`。
 - `internal/gateway` 不依赖 `internal/runner`（`go list -deps` 验证 `NO_RUNNER_DEP`），因此既有 `g4-count20-gateway`（exit 0，2279.872s）仍适用于本工作树；新增 runner 测试由 `gap-newtests-race -count=5` 覆盖。
 - `gap-race-all` 首次用 `-p 4` 被环境资源中断，未产生断言失败；最终以 `-p 1` 完整跑完并归档，退出码 0。

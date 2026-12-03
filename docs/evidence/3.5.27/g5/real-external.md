@@ -87,4 +87,4 @@ X509v3 Subject Alternative Name:
 - 任务书 16.2 的“真实外部 Registry 双 Endpoint 故障注入与恢复”已在本隔离 lab 中按真实公网 Docker Hub 完成：双 Endpoint 独立可用、preferred 生效、单 Endpoint 故障可回退、恢复后继续服务、manifest 与 blob digest 均与真实上游一致。
 - 该证据使用真实外部网络与真实 Registry，但端点故障通过停止 TCP 代理注入，不是 Docker Hub 侧真实宕机；README/发布说明必须如实注明此边界。
 - **2026-12-03 复核修正：本节证明真实 Docker Hub 链路与故障回退，但没有任务书 16.2 要求的“明确授权测试 Registry”书面授权，也没有记录真实外部缓存 hit/miss；因此 16.2 不能记 PASS，G5 整体为 BLOCKED。** 生产发布仍未执行。
-- 最终 16.2 已在 `6e17c82` 上用所有者自有 GHCR 重做，见 `final-ghcr.md`；本节仅作为 Docker Hub 历史链路证据，不再作为最终 G5 结论。
+- 最终 16.2 已在发布提交 `0f5aad1` 的发布镜像上用所有者自有 GHCR 重做，见 `final-ghcr.md` 与 `final-ghcr-0f5aad1.log`；本节仅作为 Docker Hub 历史链路证据，不再作为最终 G5 结论。

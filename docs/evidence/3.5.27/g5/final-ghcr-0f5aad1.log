@@ -1,0 +1,32 @@
+# G5 16.2 final rerun on release commit 0f5aad1 (raw)
+
+Date: 2026-12-03
+Image: ghcr.io/zggnh12345/mirror-lens:3.5.27
+Image ID: sha256:9aa0f7728b72b3002449ccafabf4132817aa287d55d7f719e0d053c1e6d160cd
+Index digest: sha256:fada5827e650990efd226ccfbaf1839cab55714e64616c5349f410d920105d58
+Version: mirror-lens 3.5.27 commit=0f5aad11cda67123a65c9308903eb5fce09ea913 built=2026-12-03T01:22:14Z
+Network: ml-g5 (isolated)
+App container: g5-final-mirror
+Data volume: g5f-data
+Node: 41; initial endpoint: 41 (disabled); A: 42 https://g5-final-a:443 (tls_server_name=ghcr.io); B: 43 https://g5-final-b:443 (tls_server_name=ghcr.io, preferred)
+
+## Raw phase outputs
+
+```json
+--- both ---
+{"phase": "both", "login": 200, "csrf": true, "cold": {"status": 200, "cache": "MISS", "source": null, "digest": "sha256:837947702b3cc1d5e042fe5b45ced2f9e785ed66f504604428e9e6a0a3f7b8ee", "len": 1609, "sha256": "sha256:837947702b3cc1d5e042fe5b45ced2f9e785ed66f504604428e9e6a0a3f7b8ee"}, "hit": {"status": 200, "cache": "HIT", "source": null, "digest": "sha256:837947702b3cc1d5e042fe5b45ced2f9e785ed66f504604428e9e6a0a3f7b8ee", "len": 1609, "sha256": "sha256:837947702b3cc1d5e042fe5b45ced2f9e785ed66f504604428e9e6a0a3f7b8ee"}, "child_digest": "sha256:03244df953c2356bb841fc809e7b840bc233c4e0d3a947b30d853b178ef03bd8", "child": {"status": 200, "cache": "MISS", "source": null, "len": 1238, "sha256": "sha256:03244df953c2356bb841fc809e7b840bc233c4e0d3a947b30d853b178ef03bd8"}, "layer_digest": "sha256:710f3da1112f360bed5d2908205aeee86b9d04ecd471354cf7049a2f0bdb5c72", "layer": {"status": 200, "cache": "MISS", "source": null, "len": 3794375, "sha256": "sha256:710f3da1112f360bed5d2908205aeee86b9d04ecd471354cf7049a2f0bdb5c72", "digest_ok": true}}
+--- bfail (B stopped, A enabled, B preferred) ---
+{"phase": "bfail", "login": 200, "csrf": true, "cold": {"status": 200, "cache": "MISS", "source": null, "digest": "sha256:837947702b3cc1d5e042fe5b45ced2f9e785ed66f504604428e9e6a0a3f7b8ee", "len": 1609, "sha256": "sha256:837947702b3cc1d5e042fe5b45ced2f9e785ed66f504604428e9e6a0a3f7b8ee"}, "hit": {"status": 200, "cache": "HIT", "source": null, "digest": "sha256:837947702b3cc1d5e042fe5b45ced2f9e785ed66f504604428e9e6a0a3f7b8ee", "len": 1609, "sha256": "sha256:837947702b3cc1d5e042fe5b45ced2f9e785ed66f504604428e9e6a0a3f7b8ee"}}
+--- restore (B restarted) ---
+{"phase": "restore", "login": 200, "csrf": true, "cold": {"status": 200, "cache": "MISS", "source": null, "digest": "sha256:837947702b3cc1d5e042fe5b45ced2f9e785ed66f504604428e9e6a0a3f7b8ee", "len": 1609, "sha256": "sha256:837947702b3cc1d5e042fe5b45ced2f9e785ed66f504604428e9e6a0a3f7b8ee"}, "hit": {"status": 200, "cache": "HIT", "source": null, "digest": "sha256:837947702b3cc1d5e042fe5b45ced2f9e785ed66f504604428e9e6a0a3f7b8ee", "len": 1609, "sha256": "sha256:837947702b3cc1d5e042fe5b45ced2f9e785ed66f504604428e9e6a0a3f7b8ee"}}
+--- onlyA (B disabled) ---
+{"phase": "onlyA", "login": 200, "csrf": true, "cold": {"status": 200, "cache": "MISS", "source": null, "digest": "sha256:837947702b3cc1d5e042fe5b45ced2f9e785ed66f504604428e9e6a0a3f7b8ee", "len": 1609, "sha256": "sha256:837947702b3cc1d5e042fe5b45ced2f9e785ed66f504604428e9e6a0a3f7b8ee"}, "hit": {"status": 200, "cache": "HIT", "source": null, "digest": "sha256:837947702b3cc1d5e042fe5b45ced2f9e785ed66f504604428e9e6a0a3f7b8ee", "len": 1609, "sha256": "sha256:837947702b3cc1d5e042fe5b45ced2f9e785ed66f504604428e9e6a0a3f7b8ee"}}
+--- onlyB (A disabled) ---
+{"phase": "onlyB", "login": 200, "csrf": true, "cold": {"status": 200, "cache": "MISS", "source": null, "digest": "sha256:837947702b3cc1d5e042fe5b45ced2f9e785ed66f504604428e9e6a0a3f7b8ee", "len": 1609, "sha256": "sha256:837947702b3cc1d5e042fe5b45ced2f9e785ed66f504604428e9e6a0a3f7b8ee"}, "hit": {"status": 200, "cache": "HIT", "source": null, "digest": "sha256:837947702b3cc1d5e042fe5b45ced2f9e785ed66f504604428e9e6a0a3f7b8ee", "len": 1609, "sha256": "sha256:837947702b3cc1d5e042fe5b45ced2f9e785ed66f504604428e9e6a0a3f7b8ee"}}
+```
+
+## Notes
+
+- Each phase purged cache via authenticated `POST /api/accel/purge` before the cold request; all cold requests returned `X-ML-Cache: MISS`, all immediately repeated requests returned `HIT` with identical body SHA-256 and `Docker-Content-Digest`.
+- The endpoint failover phase stopped `g5-final-b` while B remained enabled and preferred; request still returned 200 through A. After `g5-final-b` restarted, restore phase returned 200. `onlyA` and `onlyB` prove each endpoint independently serves real GHCR content.
+- Two endpoints are real TCP passthrough proxies to `ghcr.io:443`; TLS is not terminated and content is not rewritten. Fault injection is stopping the local TCP proxy, not taking GHCR down. DNS uses local fake-ip egress proxy. These boundaries match the previously recorded G5 boundary and do not affect real TLS/HTTP content or digest.
