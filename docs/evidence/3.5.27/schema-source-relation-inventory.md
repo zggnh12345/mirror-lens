@@ -3,7 +3,7 @@
 - 证据编号：G7-SCHEMA-REL-20261202
 - 来源：`internal/store/schema/canonical.sql`、`cmd/db-migrate/migrate_inplace.go`、`MIGRATION-TABLE-MATRIX.md`
 - 基线 SHA：`7a3985cae60f6a3ff9374d0ddcc32224c007e88a`
-- 当前代码 HEAD：`af2ae52`
+- 生成时点代码 HEAD：`af2ae52`（历史；最终发布提交 `0f5aad1`）
 - 生成时间：2026-12-02T10:52Z
 - 执行命令/原始输出/退出码：见文末命令块，退出码 0
 - 复核人：主控

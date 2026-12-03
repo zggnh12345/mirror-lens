@@ -3,7 +3,7 @@
 - 证据编号：G7-MIGRATION-INVENTORY-20261202
 - 来源：`cmd/db-migrate/migrate_inplace.go`、`cmd/db-migrate/main.go`、`cmd/db-migrate/*_test.go`
 - 基线 SHA：`7a3985cae60f6a3ff9374d0ddcc32224c007e88a`
-- 当前代码 HEAD：`af2ae52`
+- 生成时点代码 HEAD：`af2ae52`（历史；最终发布提交 `0f5aad1`）
 - 生成时间：2026-12-02T11:10Z
 - 复核人：主控
 - 结论：单一原地事务迁移模型，含一致性备份与进程级恢复证据。
