@@ -195,6 +195,11 @@ func requireLegacy357MetadataHash(h string) error {
 // 使测试能确定性触发“发生部分写入后失败”。
 var copyFileWriteHook func(written int64) error
 
+// integrityCheckHook 是仅供测试的 PRAGMA integrity_check 失败注入点；
+// 生产为 nil。foreign_key_check 与结构/内容 hash 已有独立测试，此钩子
+// 只补“数据库页级损坏”这一条无法用正常 SQL 构造的失败路径。
+var integrityCheckHook func() error
+
 // targetVerifyHook / targetPublishHook / upgradeCommitHook 是仅供 upgrade356
 // 测试的故障注入点；生产均为 nil。migrate 的注入点在事务内触发：
 // copyAllHook / backfillPolicyHook / commitHook。
@@ -934,6 +939,11 @@ func checkIntegrity(db *sql.DB) error {
 		return fmt.Errorf("foreign_key_check 发现孤儿记录: %s", fk.String)
 	}
 	var ok string
+	if integrityCheckHook != nil {
+		if err := integrityCheckHook(); err != nil {
+			return fmt.Errorf("integrity_check: %w", err)
+		}
+	}
 	if err := db.QueryRow(`PRAGMA integrity_check`).Scan(&ok); err != nil {
 		return fmt.Errorf("integrity_check: %w", err)
 	}

@@ -255,6 +255,14 @@ func (s *Store) attachSourceCaps(list []Source) error {
 		}
 		list[i].RegistryIdentity = deriveRegistryIdentity(list[i])
 	}
+	// 必须先释放本轮查询占用的连接；单连接池（测试/部分部署）下，
+	// 未关闭 rows 再发聚合查询会自锁。
+	if err := rows.Close(); err != nil {
+		return err
+	}
+	if err := s.attachEndpointAggregates(list); err != nil {
+		return err
+	}
 	return nil
 }
 

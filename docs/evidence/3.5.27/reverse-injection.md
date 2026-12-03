@@ -43,3 +43,17 @@ preferred=B 正常      -> B digest sha256:820724ab...
 ## 结论
 
 关键安全/共识属性有反例注入证据，不是仅正向测试。详细原始记录见 `g5/isolated-matrix.md`、`g5/real-external.md`、`T01-T120-ledger.md`。
+
+## 2026-12-02 二次反向注入（临时副本，已清理）
+
+- 临时副本：`/opt/data/cache/scratch/reverse-inj-20261202`（从当前实现工作树复制，未改生产树）。
+- 注入操作：删除 `internal/runner/round_lifecycle.go` 中 `rd.members[id]` 已存在时的 `return false`，保留其余代码。
+- 运行命令：`go test ./internal/runner -run "TestT95_RoundRegisterRejectsDuplicateNode|TestT98_EndpointsDoNotIncreaseRoundMembers" -count=1 -v`
+- 原始日志：`docs/evidence/3.5.27/reverse-injection-20261202-rerun.log`
+- 退出码文件：`docs/evidence/3.5.27/reverse-injection-20261202-rerun.exit`（内容为 `1`，表示注入后测试按预期失败）
+- 失败断言：
+  - `t95_single_vote_test.go:45: 同一 Node 第二次 roundRegister 必须被拒绝`
+  - `t95_single_vote_test.go:117: Node 1 的第二个 Endpoint 不得二次注册`
+- 清理：临时副本已删除；生产工作树未应用注入。
+
+该结果证明反向注入仍有效：删除 Node 单票守卫后，T95/T98 立即转红，不是只靠代码静态存在判定。

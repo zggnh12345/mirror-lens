@@ -10,7 +10,13 @@ import (
 // T110：合并进行时 active Round 必须先失效；迟到写入被 generation 拒绝。
 // API 层（merge.go/nodes.go）在 MergeNodes 成功后调用 InvalidateSource；
 // 这里在 runner 包内复现同一序列，验证 Round 状态与迟到票据。
-func TestT110_MergeInvalidatesActiveRound(t *testing.T) {
+func TestT110_MergeInvalidatesActiveRound(t *testing.T) { assertMergeCommitInvalidatesOldGen(t) }
+
+// TestMerge_CommitInvalidatesOldGen 是设计冻结 §31 的具名反例：合并 COMMIT 后，
+// 旧 Round 成员票据的迟到写入必须被拒绝。与 T110 共用同一代码路径。
+func TestMerge_CommitInvalidatesOldGen(t *testing.T) { assertMergeCommitInvalidatesOldGen(t) }
+
+func assertMergeCommitInvalidatesOldGen(t *testing.T) {
 	st, err := store.Open(filepath.Join(t.TempDir(), "t110.db"))
 	if err != nil {
 		t.Fatalf("打开库: %v", err)

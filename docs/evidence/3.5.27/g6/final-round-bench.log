@@ -1,0 +1,9 @@
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/runner
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkG6RoundLifecycle100-8   	   48241	     24759 ns/op	   17584 B/op	     123 allocs/op
+BenchmarkG6RoundLifecycle100-8   	   47754	     22088 ns/op	   17584 B/op	     123 allocs/op
+BenchmarkG6RoundLifecycle100-8   	   52934	     22608 ns/op	   17584 B/op	     123 allocs/op
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/runner	4.190s

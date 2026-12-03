@@ -454,6 +454,19 @@ func mergeBuildSig(v map[string]hostVerdict) string {
 	return b.String()
 }
 
+// RetiredWithoutMerge 判断 Node 是否为“直接删除退役”（retired=1 且无 merged_into）。
+// 这类旧 ID 没有可解析的合并目标，API 应返回 410 已删除，而不是合并链损坏 409。
+func (s *Store) RetiredWithoutMerge(id int64) (bool, error) {
+	var retired int
+	var into int64
+	if err := s.db.QueryRow(`SELECT retired, merged_into FROM sources WHERE id=?`, id).Scan(&retired, &into); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return false, nil
+		}
+		return false, err
+	}
+	return retired == 1 && into <= 0, nil
+}
 
 // ErrMergeChainCycle：merged_into 链出现环（数据损坏），旧 ID 无法安全解析。
 var ErrMergeChainCycle = errors.New("merge chain cycle: merged_into 链存在环，拒绝解析")

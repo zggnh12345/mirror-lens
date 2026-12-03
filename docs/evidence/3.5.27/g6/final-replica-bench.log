@@ -1,0 +1,19 @@
+go: downloading go.uber.org/goleak v1.3.0
+go: downloading golang.org/x/crypto v0.58.0
+go: downloading gopkg.in/yaml.v3 v3.0.1
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkReplicaTargetsFourReplicas-8   	     936	   1254693 ns/op	   55061 B/op	    1100 allocs/op
+BenchmarkReplicaTargetsFourReplicas-8   	     876	   1294100 ns/op	   55066 B/op	    1100 allocs/op
+BenchmarkReplicaTargetsFourReplicas-8   	     897	   1268006 ns/op	   55063 B/op	    1100 allocs/op
+BenchmarkReplicaTargetsFourReplicas-8   	     934	   1268687 ns/op	   55061 B/op	    1100 allocs/op
+BenchmarkReplicaTargetsFourReplicas-8   	     906	   1273736 ns/op	   55062 B/op	    1100 allocs/op
+BenchmarkReplicaTargetsFourReplicas-8   	     925	   1292959 ns/op	   55061 B/op	    1100 allocs/op
+BenchmarkReplicaTargetsFourReplicas-8   	     937	   1277406 ns/op	   55061 B/op	    1100 allocs/op
+BenchmarkReplicaTargetsFourReplicas-8   	     861	   1267274 ns/op	   55065 B/op	    1100 allocs/op
+BenchmarkReplicaTargetsFourReplicas-8   	     936	   1265455 ns/op	   55062 B/op	    1100 allocs/op
+BenchmarkReplicaTargetsFourReplicas-8   	     913	   1262413 ns/op	   55062 B/op	    1100 allocs/op
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	14.250s

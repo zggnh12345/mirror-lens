@@ -327,7 +327,7 @@ func TestT92_DesignVsImplDivergencesRecorded(t *testing.T) {
 // 断言 embed 的矩阵副本与证据目录权威文档逐字节一致；容器内（仅 /src）
 // 读不到证据目录时跳过外部读取并明确记录，不把「未读到」当成 PASS。
 func TestT92_EmbeddedMatrixMatchesEvidenceDoc(t *testing.T) {
-	const docPath = "/opt/data/cache/scratch/3.5.27-evidence/G1-20261201/HOST-OWNERSHIP-MATRIX.md"
+	const docPath = "/opt/data/cache/scratch/3.5.27-evidence/G1-20261201/HOST-OWNERSHIP-MATRIX-v2.md"
 	raw, err := os.ReadFile(docPath)
 	if err != nil {
 		t.Logf("外部证据目录不可读（容器内预期），跳过字节比对；embed 自洽: %v", err)

@@ -1,0 +1,127 @@
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            Install the buildx component to build images with BuildKit:
+            https://docs.docker.com/go/buildx/
+
+Sending build context to Docker daemon  11.18MB
+Step 1/25 : FROM golang:1.27-alpine AS build
+1.27-alpine: Pulling from library/golang
+881fc932939e: Already exists
+1d88fd0fb393: Pulling fs layer
+83d129a974dd: Pulling fs layer
+c050182f513f: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+4f4fb700ef54: Waiting
+c050182f513f: Verifying Checksum
+c050182f513f: Download complete
+1d88fd0fb393: Verifying Checksum
+1d88fd0fb393: Download complete
+4f4fb700ef54: Download complete
+1d88fd0fb393: Pull complete
+83d129a974dd: Download complete
+83d129a974dd: Pull complete
+c050182f513f: Pull complete
+4f4fb700ef54: Pull complete
+Digest: sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280
+Status: Downloaded newer image for golang:1.27-alpine
+ ---> 3f9f7b68d230
+Step 2/25 : WORKDIR /src
+ ---> Running in 79bda19aeed8
+ ---> Removed intermediate container 79bda19aeed8
+ ---> 69e421cbf750
+Step 3/25 : ENV CGO_ENABLED=0 GOOS=linux
+ ---> Running in 5a5b07957946
+ ---> Removed intermediate container 5a5b07957946
+ ---> 0e528839ea19
+Step 4/25 : ARG VERSION=dev
+ ---> Running in 0ef75f37bce7
+ ---> Removed intermediate container 0ef75f37bce7
+ ---> 65b2ac404e98
+Step 5/25 : ARG COMMIT=unknown
+ ---> Running in fb7a1ef49c27
+ ---> Removed intermediate container fb7a1ef49c27
+ ---> 85e839520c7b
+Step 6/25 : ARG BUILD_DATE=unknown
+ ---> Running in 1bf6a3f98e8d
+ ---> Removed intermediate container 1bf6a3f98e8d
+ ---> 03a2a79d771f
+Step 7/25 : COPY go.mod go.sum ./
+ ---> 3a7d20a43e36
+Step 8/25 : RUN go mod download
+ ---> Running in 5467b372d469
+ ---> Removed intermediate container 5467b372d469
+ ---> b0b994bb7819
+Step 9/25 : COPY . .
+ ---> 0a64718f7c36
+Step 10/25 : RUN if [ "$VERSION" != "dev" ]; then       want=$(sed -n 's/^const Version = "\([^"]*\)"$/\1/p' internal/version/version.go);       [ "$VERSION" = "$want" ] || { echo "VERSION($VERSION) != Go Version($want)" >&2; exit 1; };     fi
+ ---> Running in 4ddd1f6036a4
+ ---> Removed intermediate container 4ddd1f6036a4
+ ---> a4e2eeea1bb7
+Step 11/25 : RUN go build -trimpath       -ldflags="-s -w -X github.com/zggnh12345/mirror-lens/internal/version.Commit=${COMMIT} -X github.com/zggnh12345/mirror-lens/internal/version.BuildDate=${BUILD_DATE}"       -o /out/mirror-lens .
+ ---> Running in 0595c39b0bd4
+ ---> Removed intermediate container 0595c39b0bd4
+ ---> de6f98b9ba36
+Step 12/25 : FROM alpine:3.22
+3.22: Pulling from library/alpine
+710f3da1112f: Already exists
+Digest: sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f
+Status: Downloaded newer image for alpine:3.22
+ ---> 812e99317af7
+Step 13/25 : ARG VERSION=dev
+ ---> Running in 350bc885b079
+ ---> Removed intermediate container 350bc885b079
+ ---> 9a60c8a51898
+Step 14/25 : ARG COMMIT=unknown
+ ---> Running in 7c8b68e1915f
+ ---> Removed intermediate container 7c8b68e1915f
+ ---> c68510e82bce
+Step 15/25 : ARG BUILD_DATE=unknown
+ ---> Running in 4373b132682c
+ ---> Removed intermediate container 4373b132682c
+ ---> e4ec437978fa
+Step 16/25 : LABEL org.opencontainers.image.title="mirror-lens"       org.opencontainers.image.version="${VERSION}"       org.opencontainers.image.revision="${COMMIT}"       org.opencontainers.image.created="${BUILD_DATE}"
+ ---> Running in 2db917afc362
+ ---> Removed intermediate container 2db917afc362
+ ---> 6a895116ea14
+Step 17/25 : RUN apk add --no-cache ca-certificates tzdata && adduser -D -u 10001 lens
+ ---> Running in 9a8a27ff0fc8
+fetch https://dl-cdn.alpinelinux.org/alpine/v3.22/main/x86_64/APKINDEX.tar.gz
+fetch https://dl-cdn.alpinelinux.org/alpine/v3.22/community/x86_64/APKINDEX.tar.gz
+(1/2) Installing ca-certificates (20261020-r0)
+(2/2) Installing tzdata (2026f-r0)
+Executing busybox-1.37.0-r20.trigger
+Executing ca-certificates-20261020-r0.trigger
+OK: 8 MiB in 18 packages
+ ---> Removed intermediate container 9a8a27ff0fc8
+ ---> 5d96c0e863a6
+Step 18/25 : COPY --from=build /out/mirror-lens /usr/local/bin/mirror-lens
+ ---> d00a868c2176
+Step 19/25 : ENV DATA_DIR=/data TZ=Asia/Shanghai
+ ---> Running in e082e8e405bd
+ ---> Removed intermediate container e082e8e405bd
+ ---> 2da940894680
+Step 20/25 : RUN mkdir -p /data && chown lens:lens /data
+ ---> Running in b884eb164a3d
+ ---> Removed intermediate container b884eb164a3d
+ ---> b2ffa65bcdd9
+Step 21/25 : USER lens
+ ---> Running in 763b59905071
+ ---> Removed intermediate container 763b59905071
+ ---> a5fa8e042bdc
+Step 22/25 : WORKDIR /data
+ ---> Running in 5329cdf367ba
+ ---> Removed intermediate container 5329cdf367ba
+ ---> ea96f1b9e3e5
+Step 23/25 : VOLUME ["/data"]
+ ---> Running in 4556e31440bc
+ ---> Removed intermediate container 4556e31440bc
+ ---> d8cbbf78f861
+Step 24/25 : EXPOSE 8080
+ ---> Running in 6b7ecf9a9fe2
+ ---> Removed intermediate container 6b7ecf9a9fe2
+ ---> d0fb3c550d9f
+Step 25/25 : ENTRYPOINT ["mirror-lens"]
+ ---> Running in 6a3c652142ad
+ ---> Removed intermediate container 6a3c652142ad
+ ---> 12fd4b63e16d
+Successfully built 12fd4b63e16d
+Successfully tagged mirror-lens:g4-3.5.27-final

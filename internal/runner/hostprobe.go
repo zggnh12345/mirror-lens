@@ -50,6 +50,10 @@ type HostProbeOptions struct {
 	Interval    time.Duration
 	Timeout     time.Duration
 	Concurrency int
+	// PerNodeConcurrency 是同一 Node 同时执行的探测上限（G1 冻结 M2 的
+	// K_node，默认 2）。每 Endpoint 仍由 jobKey 保证单飞；本上限防止一个
+	// 拥有大量 Endpoint 的 Node 占满全局 worker，饿死其他 Node。
+	PerNodeConcurrency int
 
 	// RecoveryTTL 是 cap=1 成功结论的有效期；0 用 store.RecoveryDefaultTTL。
 	RecoveryTTL time.Duration
@@ -136,6 +140,9 @@ func NewHostProbeRunner(o HostProbeOptions) *HostProbeRunner {
 	if o.Concurrency <= 0 {
 		o.Concurrency = 2
 	}
+	if o.PerNodeConcurrency <= 0 {
+		o.PerNodeConcurrency = 2
+	}
 	if o.RecoveryTTL <= 0 {
 		o.RecoveryTTL = store.RecoveryDefaultTTL
 	}
@@ -216,19 +223,35 @@ func (r *HostProbeRunner) Once(ctx context.Context) {
 		return
 	}
 	sem := make(chan struct{}, r.o.Concurrency)
+	// M2：每 Node 独立上限。map 只在启动 goroutine 前串行访问，无需加锁。
+	nodeSem := make(map[int64]chan struct{})
 	var wg sync.WaitGroup
 	for _, j := range jobs {
 		key := jobKey(j)
 		if !r.claim(key) {
 			continue
 		}
+		ns := nodeSem[j.SourceID]
+		if ns == nil {
+			ns = make(chan struct{}, r.o.PerNodeConcurrency)
+			nodeSem[j.SourceID] = ns
+		}
+		// 超过该 Node 的本轮上限就跳过，留给下一轮扫描；不能用阻塞获取，
+		// 否则一个 Endpoint 很多的 Node 会卡住后续其他 Node 的入队。
+		select {
+		case ns <- struct{}{}:
+		default:
+			r.release(key)
+			continue
+		}
 		wg.Add(1)
 		sem <- struct{}{}
-		go func(j HostProbeJob) {
+		go func(j HostProbeJob, ns chan struct{}) {
 			defer wg.Done()
 			defer func() { <-sem }()
+			defer func() { <-ns }()
 			r.runOne(ctx, j)
-		}(j)
+		}(j, ns)
 	}
 	wg.Wait()
 

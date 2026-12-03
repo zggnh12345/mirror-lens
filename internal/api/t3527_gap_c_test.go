@@ -1,0 +1,194 @@
+package api
+
+import (
+	"encoding/json"
+	"errors"
+	"net/http"
+	"strconv"
+	"strings"
+	"testing"
+
+	"github.com/zggnh12345/mirror-lens/internal/store"
+)
+
+// t3527CreateNode 走面板建源接口创建 Node；AddSource 同事务创建 1 个初始 Endpoint。
+func t3527CreateNode(t *testing.T, h http.Handler, ck *http.Cookie, tok, name, address string) int64 {
+	t.Helper()
+	body := `{"name":"` + name + `","endpoint":{"scheme":"https","address":"` + address + `"}}`
+	rec := post(h, "/api/sources", body, map[string]string{"X-CSRF-Token": tok}, ck)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("建源应 200，得到 %d %s", rec.Code, rec.Body.String())
+	}
+	var out struct {
+		ID int64 `json:"id"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &out); err != nil || out.ID <= 0 {
+		t.Fatalf("建源应返回 id：%s", rec.Body.String())
+	}
+	return out.ID
+}
+
+func t3527EndpointsPath(node int64) string {
+	return "/api/sources/" + strconv.FormatInt(node, 10) + "/endpoints"
+}
+
+func t3527ListEndpoints(t *testing.T, h http.Handler, node int64, ck *http.Cookie) []store.Endpoint {
+	t.Helper()
+	rec := get(h, t3527EndpointsPath(node), nil, ck)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("读取 Endpoint 应 200，得到 %d %s", rec.Code, rec.Body.String())
+	}
+	var out struct {
+		Endpoints []store.Endpoint `json:"endpoints"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &out); err != nil {
+		t.Fatalf("Endpoint 列表 JSON: %v %s", err, rec.Body.String())
+	}
+	return out.Endpoints
+}
+
+// T102：Endpoint 配额错误的 API 契约。POST /api/sources/{id}/endpoints 超过
+// 冻结上限 N(=store.MaxEndpointsPerNode，不在测试里硬编码) 必须 400，错误体
+// 明确为 endpoint quota exceeded，且不得部分写入（Endpoint 数仍为 N）。
+func TestT102_EndpointQuotaAPI400(t *testing.T) {
+	st, h := newAuthServer(t, false)
+	ck, tok := signedIn(t, st, h)
+	hdr := map[string]string{"X-CSRF-Token": tok}
+
+	node := t3527CreateNode(t, h, ck, tok, "quota-node", "quota.example")
+	path := t3527EndpointsPath(node)
+
+	// AddSource 已建立 1 个初始 Endpoint，剩余配额逐个加满，每个都应 200。
+	for i := 0; i < store.MaxEndpointsPerNode-1; i++ {
+		body := `{"url":"https://quota-ep-` + strconv.Itoa(i) + `.example"}`
+		if rec := post(h, path, body, hdr, ck); rec.Code != http.StatusOK {
+			t.Fatalf("填充第 %d 个 Endpoint 应 200，得到 %d %s", i, rec.Code, rec.Body.String())
+		}
+	}
+	if got := len(t3527ListEndpoints(t, h, node, ck)); got != store.MaxEndpointsPerNode {
+		t.Fatalf("加满后 Endpoint 数应为 N=%d，实际 %d", store.MaxEndpointsPerNode, got)
+	}
+
+	// 已达上限，再来一个必须 400 + endpoint quota exceeded。
+	over := post(h, path, `{"url":"https://quota-overflow.example"}`, hdr, ck)
+	if over.Code != http.StatusBadRequest {
+		t.Fatalf("超配额应 400，得到 %d %s", over.Code, over.Body.String())
+	}
+	if !strings.Contains(over.Body.String(), store.ErrEndpointQuota.Error()) {
+		t.Fatalf("超配额错误体应含 %q，得到 %s", store.ErrEndpointQuota.Error(), over.Body.String())
+	}
+
+	// 状态：拒绝请求没有留下部分写入，Endpoint 数仍为 N。
+	if got := len(t3527ListEndpoints(t, h, node, ck)); got != store.MaxEndpointsPerNode {
+		t.Fatalf("拒绝后 Endpoint 数应仍为 N=%d，实际 %d（存在部分写入）", store.MaxEndpointsPerNode, got)
+	}
+}
+
+// T102：重复 Origin 的 API 契约。以规范化等价（大写+尾点+显式默认端口）
+// 的写法再次添加已存在的 origin，必须 400 + duplicate endpoint origin，
+// 且不新增任何 Endpoint 行。
+func TestT102_DuplicateOriginAPI400(t *testing.T) {
+	st, h := newAuthServer(t, false)
+	ck, tok := signedIn(t, st, h)
+	hdr := map[string]string{"X-CSRF-Token": tok}
+
+	node := t3527CreateNode(t, h, ck, tok, "dup-node", "dup.example")
+	path := t3527EndpointsPath(node)
+	// 初始 Endpoint origin = https://dup.example:443。
+	if got := len(t3527ListEndpoints(t, h, node, ck)); got != 1 {
+		t.Fatalf("建源应只有 1 个初始 Endpoint，实际 %d", got)
+	}
+
+	// 规范化后与初始 origin 相同：HTTPS://DUP.EXAMPLE.:443 → https://dup.example:443。
+	dup := post(h, path, `{"url":"HTTPS://DUP.EXAMPLE.:443"}`, hdr, ck)
+	if dup.Code != http.StatusBadRequest {
+		t.Fatalf("重复 origin 应 400，得到 %d %s", dup.Code, dup.Body.String())
+	}
+	if !strings.Contains(dup.Body.String(), store.ErrEndpointDuplicate.Error()) {
+		t.Fatalf("重复错误体应含 %q，得到 %s", store.ErrEndpointDuplicate.Error(), dup.Body.String())
+	}
+
+	// 状态：重复被拒后仍只有 1 个 Endpoint（无部分写入、无重复行）。
+	if got := len(t3527ListEndpoints(t, h, node, ck)); got != 1 {
+		t.Fatalf("重复被拒后 Endpoint 数应仍为 1，实际 %d", got)
+	}
+}
+
+// T13：退役最后一个 Endpoint 后的状态。通过 DELETE /api/sources/{id}/endpoints/{eid}
+// 退役 Node 下唯一的 Endpoint：Node 仍存活、Endpoint 物理行保留但禁用且带
+// 退役后缀、无可选 Endpoint、Node 聚合状态为 disabled。
+func TestT13_RetireLastEndpointStateAPI(t *testing.T) {
+	st, h := newAuthServer(t, false)
+	ck, tok := signedIn(t, st, h)
+	hdr := map[string]string{"X-CSRF-Token": tok}
+
+	node := t3527CreateNode(t, h, ck, tok, "t13-node", "t13.example")
+	path := t3527EndpointsPath(node)
+
+	before := t3527ListEndpoints(t, h, node, ck)
+	if len(before) != 1 || !before[0].Enabled {
+		t.Fatalf("建源应有 1 个启用初始 Endpoint，实际 %+v", before)
+	}
+	ep := before[0]
+
+	// 经 API 退役最后一个 Endpoint。
+	del := apiReq(h, http.MethodDelete, path+"/"+strconv.FormatInt(ep.ID, 10), "", hdr, ck)
+	if del.Code != http.StatusOK || !strings.Contains(del.Body.String(), `"ok":true`) {
+		t.Fatalf("退役最后一个 Endpoint 应 200 ok=true，得到 %d %s", del.Code, del.Body.String())
+	}
+
+	// 状态 1：Node 未随最后一个 Endpoint 一起被删除（退役 Endpoint != 删 Node）。
+	// 注意 /api/sources/{id} 没有 GET 方法（只有 PATCH/DELETE），这里用 store 直接断言状态；
+	// 上面 GET /api/sources/{id}/endpoints 返回 200 本身也已证明 Node 未被删。
+	if src, err := st.GetSource(node); err != nil || src == nil {
+		t.Fatalf("退役最后一个 Endpoint 后 Node 应仍存在，err=%v", err)
+	}
+
+	// 状态 2：行保留作审计但禁用、取消首选、origin 带退役后缀、健康为 disabled。
+	after := t3527ListEndpoints(t, h, node, ck)
+	if len(after) != 1 {
+		t.Fatalf("退役应保留物理行，得到 %d 行", len(after))
+	}
+	retired := after[0]
+	if retired.ID != ep.ID || retired.Enabled || retired.Preferred {
+		t.Fatalf("退役后应保留 ID 且禁用/非首选，实际 %+v", retired)
+	}
+	if !strings.Contains(retired.Origin, "#retired-") {
+		t.Fatalf("退役 origin 应带 #retired- 后缀，实际 %q", retired.Origin)
+	}
+	if retired.Health != "disabled" {
+		t.Fatalf("退役 Endpoint 健康应为 disabled，实际 %q", retired.Health)
+	}
+
+	// 状态 3：Node 下已无可选 Endpoint（与仅禁用路径等价的最终语义）。
+	if _, err := st.SelectEndpoint(node); !errors.Is(err, store.ErrEndpointNotFound) {
+		t.Fatalf("退役最后一个 Endpoint 后应无可选 Endpoint，得到 %v", err)
+	}
+
+	// 状态 4：列表聚合状态为 disabled，API 与存储状态一致。
+	list := get(h, "/api/sources", nil, ck)
+	if list.Code != http.StatusOK {
+		t.Fatalf("sources 列表应 200，得到 %d %s", list.Code, list.Body.String())
+	}
+	var out struct {
+		Sources []struct {
+			ID                int64  `json:"id"`
+			EndpointAggregate string `json:"endpoint_aggregate"`
+		} `json:"sources"`
+	}
+	if err := json.Unmarshal(list.Body.Bytes(), &out); err != nil {
+		t.Fatalf("sources 列表 JSON: %v %s", err, list.Body.String())
+	}
+	found := false
+	for _, x := range out.Sources {
+		if x.ID == node {
+			found = true
+			if x.EndpointAggregate != "disabled" {
+				t.Fatalf("无可用 Endpoint 时聚合应为 disabled，实际 %q", x.EndpointAggregate)
+			}
+		}
+	}
+	if !found {
+		t.Fatal("sources 列表未找到刚创建的 Node")
+	}
+}

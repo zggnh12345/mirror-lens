@@ -3,6 +3,8 @@ package store
 import (
 	"fmt"
 	"path/filepath"
+	"sort"
+	"sync"
 	"testing"
 	"time"
 )
@@ -208,3 +210,54 @@ func seedG6RegistrySources(tb testing.TB, st *Store, n int) {
 }
 
 func timeNowForG6() int64 { return time.Now().Unix() }
+
+// TestG6LockWaitP95 以 8 个并发写者提交 Endpoint 探测结果，量化 SQLite
+// 单写者锁排队（锁等待）与吞吐。失败阈值只防死锁/长阻塞，不把性能抖动
+// 当成功能失败。
+func TestG6LockWaitP95(t *testing.T) {
+	st := openG6Store(t)
+	seedG6Nodes(t, st, 4, 4)
+	eps, err := st.ListEndpoints(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const workers, perWorker = 8, 50
+	var wg sync.WaitGroup
+	var mu sync.Mutex
+	lat := make([]time.Duration, 0, workers*perWorker)
+	start := time.Now()
+	for w := 0; w < workers; w++ {
+		wg.Add(1)
+		go func(w int) {
+			defer wg.Done()
+			for i := 0; i < perWorker; i++ {
+				ep := eps[(w*perWorker+i)%len(eps)]
+				t0 := time.Now()
+				_, err := st.CommitEndpointProbe(EndpointProbeCommit{
+					NodeID: 1, EndpointID: ep.ID, Gen: ep.Gen,
+					OK: true, At: int64(1_700_000_000 + w*perWorker + i), Kind: "registry",
+					LatencyMS: 3, TLSOK: true, CertDays: 90, HTTPCode: 200,
+				})
+				d := time.Since(t0)
+				if err != nil {
+					t.Errorf("commit: %v", err)
+					return
+				}
+				mu.Lock()
+				lat = append(lat, d)
+				mu.Unlock()
+			}
+		}(w)
+	}
+	wg.Wait()
+	elapsed := time.Since(start)
+	sort.Slice(lat, func(i, j int) bool { return lat[i] < lat[j] })
+	p50 := lat[len(lat)*50/100]
+	p95 := lat[len(lat)*95/100]
+	max := lat[len(lat)-1]
+	if max > 2*time.Second {
+		t.Fatalf("单次提交锁等待过长: max=%s", max)
+	}
+	t.Logf("workers=%d ops=%d total=%s throughput=%.0f ops/s p50=%s p95=%s max=%s",
+		workers, len(lat), elapsed, float64(len(lat))/elapsed.Seconds(), p50, p95, max)
+}

@@ -1,0 +1,41 @@
+go: downloading modernc.org/sqlite v1.61.0
+go: downloading golang.org/x/sys v0.49.0
+go: downloading modernc.org/libc v1.79.0
+go: downloading github.com/dustin/go-humanize v1.1.0
+go: downloading github.com/google/uuid v1.6.0
+go: downloading modernc.org/mathutil v1.7.1
+go: downloading modernc.org/memory v1.12.1
+go: downloading github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/store
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkG6NodeEndpoints1EP-8             	    9098	    127698 ns/op	    5864 B/op	      99 allocs/op
+BenchmarkG6NodeEndpoints1EP-8             	    9193	    129636 ns/op	    5864 B/op	      99 allocs/op
+BenchmarkG6NodeEndpoints1EP-8             	    9024	    128320 ns/op	    5864 B/op	      99 allocs/op
+BenchmarkG6NodeEndpoints2EP-8             	    8433	    136504 ns/op	    7504 B/op	     120 allocs/op
+BenchmarkG6NodeEndpoints2EP-8             	    8077	    136338 ns/op	    7504 B/op	     120 allocs/op
+BenchmarkG6NodeEndpoints2EP-8             	    8646	    136834 ns/op	    7504 B/op	     120 allocs/op
+BenchmarkG6SelectEndpoint2EP-8            	    7910	    140334 ns/op	    7504 B/op	     120 allocs/op
+BenchmarkG6SelectEndpoint2EP-8            	    8656	    138692 ns/op	    7504 B/op	     120 allocs/op
+BenchmarkG6SelectEndpoint2EP-8            	    7735	    136434 ns/op	    7504 B/op	     120 allocs/op
+BenchmarkG6ListDueEndpointProbes200EP-8   	    2496	    467176 ns/op	   91256 B/op	    1836 allocs/op
+BenchmarkG6ListDueEndpointProbes200EP-8   	    2566	    463268 ns/op	   91256 B/op	    1836 allocs/op
+BenchmarkG6ListDueEndpointProbes200EP-8   	    2647	    484722 ns/op	   91256 B/op	    1836 allocs/op
+BenchmarkG6CommitEndpointProbe200EP-8     	   10000	    197375 ns/op	    1977 B/op	      51 allocs/op
+BenchmarkG6CommitEndpointProbe200EP-8     	   10000	    172002 ns/op	    1976 B/op	      51 allocs/op
+BenchmarkG6CommitEndpointProbe200EP-8     	   10000	    191803 ns/op	    1976 B/op	      51 allocs/op
+BenchmarkG6OnboardNode8EP-8               	     270	   5706226 ns/op	   68534 B/op	    1777 allocs/op
+BenchmarkG6OnboardNode8EP-8               	     291	   4784878 ns/op	   68449 B/op	    1783 allocs/op
+BenchmarkG6OnboardNode8EP-8               	     284	   4334586 ns/op	   68422 B/op	    1781 allocs/op
+BenchmarkG6OnboardNode1EP-8               	    1892	    563253 ns/op	    8689 B/op	     213 allocs/op
+BenchmarkG6OnboardNode1EP-8               	    3345	    484847 ns/op	    8697 B/op	     214 allocs/op
+BenchmarkG6OnboardNode1EP-8               	    2358	    486219 ns/op	    8693 B/op	     214 allocs/op
+BenchmarkG6SetEndpointPreferred-8         	   21627	     53783 ns/op	     788 B/op	      19 allocs/op
+BenchmarkG6SetEndpointPreferred-8         	   22753	     61443 ns/op	     788 B/op	      19 allocs/op
+BenchmarkG6SetEndpointPreferred-8         	   21819	     54922 ns/op	     788 B/op	      19 allocs/op
+BenchmarkG6RegistryCandidates10-8         	    3708	    329219 ns/op	   21688 B/op	     314 allocs/op
+BenchmarkG6RegistryCandidates10-8         	    3440	    323417 ns/op	   21688 B/op	     314 allocs/op
+BenchmarkG6RegistryCandidates10-8         	    3597	    323894 ns/op	   21688 B/op	     314 allocs/op
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/store	44.997s

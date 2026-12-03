@@ -48,6 +48,49 @@ type migrationReport struct {
 //     回填、序列高水位重建和全部提交前校验；
 //   - 提交后重新启用 foreign_keys 并重新打开库跑运行时 schema.Verify；
 //   - 任意失败 ROLLBACK，原库保持旧版本可打开，备份保留。
+//
+// commitMigrateTx 是唯一提交点。生产路径直接调用 sql.Tx.Commit；测试可在
+// 真实提交后注入错误，用来验证“提交返回错误但落盘结果已确定”的恢复分支。
+var commitMigrateTx = func(tx *sql.Tx) error { return tx.Commit() }
+
+// inspectMigratedDatabase 用独立只读连接核对落盘真实状态：
+//   - new：结构 hash、schema_version、schema_meta.schema_hash 全部为 3.5.27；
+//   - old：结构 hash 等于迁移前冻结指纹；
+//   - 其它：状态不确定。
+//
+// 提交返回错误时不能凭错误文本猜事务是否落盘，必须用这个结果决定能否重试。
+func inspectMigratedDatabase(path, oldHash string) (string, schema.Meta, map[string]int64, error) {
+	vdb, err := sql.Open("sqlite", "file:"+path+"?mode=ro&_pragma=query_only(1)")
+	if err != nil {
+		return "unknown", schema.Meta{}, nil, err
+	}
+	defer vdb.Close()
+	vdb.SetMaxOpenConns(1)
+	if err := checkIntegrity(vdb); err != nil {
+		return "unknown", schema.Meta{}, nil, err
+	}
+	h, err := schema.Hash(vdb)
+	if err != nil {
+		return "unknown", schema.Meta{}, nil, err
+	}
+	meta, metaErr := schema.ReadMeta(vdb)
+	if metaErr == nil && meta.SchemaVersion == schema.Version &&
+		meta.SchemaHash == schema.CanonicalSchemaHash && h == schema.CanonicalSchemaHash {
+		counts, err := tableCounts(vdb)
+		if err != nil {
+			return "unknown", schema.Meta{}, nil, err
+		}
+		return "new", meta, counts, nil
+	}
+	if h == schema.CanonicalSchemaHash {
+		return "unknown", meta, nil, fmt.Errorf("结构已是 Canonical，但 schema_meta 不自洽（version=%q hash=%q）：不能确认迁移完整", meta.SchemaVersion, meta.SchemaHash)
+	}
+	if h == oldHash {
+		return "old", meta, nil, nil
+	}
+	return "unknown", meta, nil, fmt.Errorf("结构 hash=%s，既不是 Canonical 也不是迁移前指纹 %s", h, oldHash)
+}
+
 func runMigrate(args []string) error {
 	started := time.Now()
 	fs := flag.NewFlagSet("migrate", flag.ContinueOnError)
@@ -179,10 +222,31 @@ func runMigrate(args []string) error {
 		_, _ = db.Exec(`PRAGMA foreign_keys=ON`)
 		return err
 	}
-	if err := tx.Commit(); err != nil {
+	commitErr := commitMigrateTx(tx)
+	if commitErr != nil {
 		_ = tx.Rollback()
 		_, _ = db.Exec(`PRAGMA foreign_keys=ON`)
-		return fmt.Errorf("提交迁移事务: %w", err)
+		_ = db.Close()
+
+		state, meta, counts, inspectErr := inspectMigratedDatabase(*dbPath, expectedFingerprint)
+		if inspectErr != nil {
+			return fmt.Errorf("提交迁移事务失败（%v），且落盘状态不确定（%v）；禁止直接重跑，请先从备份恢复并人工核查", commitErr, inspectErr)
+		}
+		switch state {
+		case "new":
+			// COMMIT 的返回值不可靠时，以独立连接看到的完整 3.5.27 结构为准。
+			fmt.Fprintf(os.Stderr, "警告: 提交返回错误，但独立校验确认落盘已是 3.5.27，按已提交处理: %v\n", commitErr)
+			return emitReport(migrationReport{
+				OK: true, From: *baseline, To: schema.Version, Backup: backup,
+				SchemaHash: meta.SchemaHash, BaselineVersion: meta.BaselineVersion,
+				Counts: counts, Skipped: plan.Skipped, PolicyRows: plan.PolicyRows,
+				PolicyGaps: plan.PolicyGaps, Elapsed: elapsed(started),
+			}, *policyReport)
+		case "old":
+			return fmt.Errorf("提交迁移事务失败（%v），已确认数据库仍为 %s；可安全重试", commitErr, *baseline)
+		default:
+			return fmt.Errorf("提交迁移事务失败（%v），落盘状态不确定；禁止直接重跑，请先从备份恢复并人工核查", commitErr)
+		}
 	}
 
 	// 提交后重新启用并确认外键约束生效。
@@ -204,19 +268,12 @@ func runMigrate(args []string) error {
 	}
 
 	// 重开库跑运行时校验，证明落盘结果就是 Canonical。
-	vdb, err := sql.Open("sqlite", "file:"+*dbPath+"?mode=ro&_pragma=query_only(1)")
+	state, meta, counts, err := inspectMigratedDatabase(*dbPath, expectedFingerprint)
 	if err != nil {
-		return err
+		return fmt.Errorf("迁移后独立校验失败: %w", err)
 	}
-	defer vdb.Close()
-	vdb.SetMaxOpenConns(1)
-	meta, err := schema.Verify(vdb)
-	if err != nil {
-		return fmt.Errorf("迁移后运行时校验失败: %w", err)
-	}
-	counts, err := tableCounts(vdb)
-	if err != nil {
-		return err
+	if state != "new" {
+		return fmt.Errorf("迁移后数据库状态=%s，未达到 3.5.27 Canonical；拒绝报告成功", state)
 	}
 	return emitReport(migrationReport{
 		OK: true, From: *baseline, To: schema.Version, Backup: backup,

@@ -118,6 +118,10 @@ A 200 23 sha256:59bc687c20d05a937f9c0b8df02d0a9add2c69761efc58629c2304d95f0c18b0
 - amd64 manifest `sha256:c64c687c...`（1023 B）；layer `sha256:25f1d6b1...`（3630321 B）经 Mirror Lens 取回，本地 sha256 与 digest 一致。
 - 边界：端点故障通过停止 TCP 代理注入，不是 Docker Hub 真实宕机；真实 DNS/TLS/Bearer/manifest/blob 均来自公网 Docker Hub。
 
-结论：G5 隔离 16.1 与真实外部 16.2 均已完成。G5 记 **PASS**（边界见上）；生产发布仍未执行。
+结论：G5 隔离 16.1 与真实外部 16.2 均已执行。**2026-12-03 复核修正：16.1 PASS；16.2 缺任务书要求的“明确授权测试 Registry”书面证据，且真实外部段未记录缓存 hit/miss，因此 G5 整体改记 BLOCKED，历史 PASS 结论被本节覆盖。** 生产发布仍未执行。
+
+## 最终 16.2（2026-12-03，最终树）
+
+已在最终 `6e17c82` 上用所有者自有 `ghcr.io/zggnh12345/mirror-lens` 完成 16.2，记录双 Endpoint、preferred、故障回退、恢复、缓存 MISS/HIT、manifest/blob digest；详见 `final-ghcr.md`。G5 最终记 **PASS_WITH_BOUNDARY**。
 
 

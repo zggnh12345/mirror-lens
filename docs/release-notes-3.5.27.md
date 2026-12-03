@@ -3,7 +3,7 @@
 **版本：** 3.5.27
 **程序版本：** `internal/version/version.go` 为唯一权威来源，已设为 `3.5.27`。
 **Schema：** CanonicalSchemaHash `75687cb9ab847d2303df59e373a5c6bdd3a27cf726ea71b5b7936b6494a47814`；提供 3.4.6/3.5.4/3.5.5/3.5.7/3.5.11/3.5.14/3.5.26 → 3.5.27 同库原地单事务迁移 + `VACUUM INTO` 备份。
-**发布状态：** 分支 `feat/3.5.27-impl`，HEAD `af2ae52`；**未推 main、未打 Tag、未创建 Release、未部署生产**。
+**发布状态：** 分支 `feat/3.5.27-impl`，HEAD `6e17c82`（未提交工作树）；**未推 main、未打 Tag、未创建 Release、未部署生产**。
 
 ## 本版本变化
 
@@ -23,15 +23,14 @@
 
 ## 验证状态
 
-- G4 全仓 build/vet/test/race：PASS（`docs/evidence/3.5.27/g4/`）。
-- G5 隔离双 Realm + 真实 Docker Hub 双 Endpoint 故障回退：PASS（`g5/`）。
-- G6 性能：PASS（`docs/3.5.27-performance-report.md` §5）。
-- G3 独立复核：见 `docs/3.5.27-independent-review.md`（以该文件最终结论为准）。
-- T01–T120：PASS 83 / COVERED 37 / N/A 0 / UNVERIFIED 0；COVERED 缺口在台账末尾逐条列明。
+- G3 §14 26 项：PASS（26 PASS / 0 FAIL；1 项非阻塞已修复，见 `docs/3.5.27-independent-review.md` 二次独立复核节）。
+- G4 全仓 build/vet/test/race、count=20、版本门禁与容器构建：PASS（`docs/evidence/3.5.27/g4/`）。
+- G5 隔离双 Realm + 真实 Registry 双 Endpoint 故障回退：16.1 PASS；16.2 在最终树用所有者自有 GHCR 完成，含缓存 hit/miss，PASS_WITH_BOUNDARY（`g5/final-ghcr.md`）。
+- G6 性能：PASS；最终 `6e17c82` 重跑，4 副本 1.268 ms 对比 3.5.26 1.29 ms（-1.7%），原 +18% 旧数据已关闭（`docs/3.5.27-performance-report.md` §7）。
+- T01–T120：PASS 120 / COVERED 0 / N/A 0 / UNVERIFIED 0；原 27 项 COVERED 已由具名测试或浏览器实机证据收敛。
+- 发布状态：`RELEASE_READY=false`；唯一阻断是 Git 工作树未提交。
 
 ## 已知限制
 
-- T118 真实 `tx.Commit()` 返回错误分支未单独注入（预提交失败已覆盖）。
-- T27 多 Endpoint 场景“新 Endpoint 健康为空”未单独构造（Stage A 单 Endpoint 行为等价）。
-- 缓存 key 的 Endpoint 维度无专项测试（T70/T71 COVERED）；现有故障隔离/digest 测试通过。
-- 生产部署、生产数据库迁移、Tag/Release 均未执行。
+- 真实 G5 故障通过停 TCP 代理注入，不是 Docker Hub 服务宕机；DNS/TLS/Bearer/manifest/blob 均来自公网 Docker Hub。
+- 本轮只完成本地实现与全量验证；生产部署、生产数据库迁移、Tag/Release 均未执行。

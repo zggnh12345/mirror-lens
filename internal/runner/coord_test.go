@@ -166,6 +166,9 @@ func TestCommitIfRoundValidRejections(t *testing.T) {
 		{"baseURL mismatch", func(r *round, sl *sourceSlot, tk *roundTicket) {
 			tk.member.baseURL = "https://evil.example"
 		}, gen, 7},
+		{"member endpoint mismatch", func(r *round, sl *sourceSlot, tk *roundTicket) {
+			tk.member.endpointGen = 2
+		}, gen, 7},
 		{"round invalidated", func(r *round, sl *sourceSlot, tk *roundTicket) {
 			r.invalidate()
 		}, gen, 7},
@@ -227,6 +230,65 @@ func TestCommitIfRoundValidAccepts(t *testing.T) {
 	if accepted || committed || err != nil || calls != 1 {
 		t.Fatalf("non-round stale gen: accepted=%v committed=%v err=%v calls=%d, want (false,false,nil,1)",
 			accepted, committed, err, calls)
+	}
+}
+
+// TestCommitIfRoundValid_OneShot: 同一 bound ticket 成功后再次提交必须被拒，
+// 不允许同一 Round 成员执行两次 fn（设计冻结 §6.5 / AD-21）。
+func TestCommitIfRoundValid_OneShot(t *testing.T) {
+	const id = int64(42)
+	const gen = uint64(3)
+	r, sl, tk := roundForTest(t, 1, id, "https://good.example", gen)
+
+	calls := 0
+	accepted, committed, err := sl.commitIfRoundValid(gen, 7, tk, func() error {
+		calls++
+		return nil
+	})
+	if !accepted || !committed || err != nil || calls != 1 {
+		t.Fatalf("first commit: accepted=%v committed=%v err=%v calls=%d", accepted, committed, err, calls)
+	}
+	accepted, committed, err = sl.commitIfRoundValid(gen, 7, tk, func() error {
+		calls++
+		return nil
+	})
+	if accepted || committed || err != nil || calls != 1 {
+		t.Fatalf("second commit must be rejected: accepted=%v committed=%v err=%v calls=%d", accepted, committed, err, calls)
+	}
+	if r.commitSeq != 1 {
+		t.Fatalf("commitSeq=%d, want 1", r.commitSeq)
+	}
+}
+
+// TestCommitIfRoundValid_ConcurrentTwoTickets: 两个 goroutine 同时提交同一
+// 成员票据，只有一次 fn 成功；必须配合 -race 运行。
+func TestCommitIfRoundValid_ConcurrentTwoTickets(t *testing.T) {
+	const id = int64(42)
+	const gen = uint64(3)
+	_, sl, tk := roundForTest(t, 1, id, "https://good.example", gen)
+
+	var calls int32
+	var acceptedN int32
+	var wg sync.WaitGroup
+	for i := 0; i < 2; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			accepted, _, err := sl.commitIfRoundValid(gen, 7, tk, func() error {
+				atomic.AddInt32(&calls, 1)
+				return nil
+			})
+			if err != nil {
+				t.Errorf("commit err: %v", err)
+			}
+			if accepted {
+				atomic.AddInt32(&acceptedN, 1)
+			}
+		}()
+	}
+	wg.Wait()
+	if calls != 1 || acceptedN != 1 {
+		t.Fatalf("calls=%d accepted=%d, want 1/1", calls, acceptedN)
 	}
 }
 

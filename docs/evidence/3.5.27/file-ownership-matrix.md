@@ -53,3 +53,17 @@
 - 同一阶段内若派多个 agent，按文件切分，禁止共享文件；主控负责合并。
 - 核心文件（coord.go/store.go/policy.go/gateway 主文件）任何时刻仅主控或一个指定 agent 持有。
 - 审计 worktree（9f54e9a）只读：不提交、不改生产代码/Schema/DB/权威任务书。
+
+## 审计边界补充（2026-12-02，G3 #26）
+
+| 包 / 目录 | 是否纳入 3.5.27 审计 | 边界说明 | 证据 |
+| --- | --- | --- | --- |
+| `internal/endpoint` | 是（既有包，只读兼容范围） | 未改生产逻辑；纳入全量 `go test ./...` 与依赖链检查 | `go test ./internal/endpoint` PASS；`go test ./...` PASS |
+| `cmd/db-migrate` | 是（核心改造包） | 单事务迁移、T115/T118/T119/T120 均在此；本轮只改迁移提交后状态判定 | `cmd/db-migrate/main_inplace_test.go`、`g4/t119-af2ae52.log`、T118 三态测试 |
+| `internal/runner` | 是 | Node 单票、Round ticket、Endpoint 代次、一次性提交 | T95/T98/T110、X05 具名测试 |
+| `internal/store` | 是 | Schema/Endpoint/健康聚合/合并事务/锁等待 | T86/T112、T92、T106/T110、G6 锁等待测试 |
+| `internal/api`、`internal/api/web` | 是 | diagnostics API、`endpoint_aggregate`、UI 双轨展示 | `t86_endpoint_diagnostics_test.go`、`ui/endpoint-health.md` |
+| `internal/gateway`、`internal/v2auth` | 是（回归范围） | IPv6 Realm、跨 Endpoint token 隔离、TLS/DNS 防护；生产逻辑本轮仅在 `00358a2` 修 Realm | G5 隔离/真实外部证据、T65、Realm 测试 |
+| 审计 worktree / 任务书 repo | 否（只读） | 不提交、不创建测试文件、不改权威任务书 | `G0-1-20261201/worktree-state.md`；任务书只读快照 `/opt/data/cache/scratch/taskbook-9f54.md` |
+
+说明：本表是 G3 #26 要求的单文档边界声明；不扩大 §12.2 的文件所有权规则，也不把“纳入审计”解释为“已授权修改”。

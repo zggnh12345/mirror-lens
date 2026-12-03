@@ -119,3 +119,37 @@ func TestLocalUpstreamWithCacheOrigin(t *testing.T) {
 		t.Errorf("CacheKey=%q 不应含本地回源地址 %q", p.CacheKey, localHost)
 	}
 }
+
+// TestCacheKeyIgnoresEndpointRewrite：同一逻辑源经不同 Endpoint/Local Upstream
+// 回源时，CacheKey 与 digest 身份必须相同，否则 Endpoint 切换会破坏缓存命中。
+func TestCacheKeyIgnoresEndpointRewrite(t *testing.T) {
+	paths := []string{
+		"/v2/library/alpine/manifests/latest",
+		"/v2/library/alpine/manifests/sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef",
+	}
+	for _, path := range paths {
+		var first string
+		for _, upstream := range []string{"127.0.0.1:38241", "127.0.0.1:38242", "172.30.5.21:443"} {
+			a := New(upstream, 0, time.Minute)
+			a.Scheme = "http"
+			a.CacheOrigin = "registry.test"
+			r, _ := http.NewRequest(http.MethodGet, "http://gw"+path, nil)
+			r.Header.Set("Accept", dhTestAccept)
+			p, err := a.Plan(r)
+			if err != nil {
+				t.Fatalf("%s upstream=%s: %v", path, upstream, err)
+			}
+			if p.Upstream.Host != upstream {
+				t.Fatalf("%s: 回源 Host=%q，期望 %q", path, p.Upstream.Host, upstream)
+			}
+			if strings.Contains(p.CacheKey, upstream) {
+				t.Errorf("%s: CacheKey=%q 含 Endpoint 地址 %q", path, p.CacheKey, upstream)
+			}
+			if first == "" {
+				first = p.CacheKey
+			} else if p.CacheKey != first {
+				t.Errorf("%s upstream=%s: CacheKey=%q，期望与首个 Endpoint 一致 %q", path, upstream, p.CacheKey, first)
+			}
+		}
+	}
+}

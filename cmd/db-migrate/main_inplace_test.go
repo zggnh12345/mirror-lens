@@ -70,6 +70,93 @@ func TestMigrateCLICompatAndDeprecatedOut(t *testing.T) {
 	}
 }
 
+// TestT118_CommitErrorAfterCommitDetectsNewState 证明 COMMIT 返回错误不能直接
+// 当成“未提交”：只要独立连接确认落盘是完整 3.5.27，就按已提交处理。
+func TestT118_CommitErrorAfterCommitDetectsNewState(t *testing.T) {
+	src := filepath.Join(t.TempDir(), "src-3.5.26.db")
+	build3526Fixture(t, src)
+
+	commitMigrateTx = func(tx *sql.Tx) error {
+		if err := tx.Commit(); err != nil {
+			return err
+		}
+		return errors.New("injected error after real commit")
+	}
+	t.Cleanup(func() { commitMigrateTx = func(tx *sql.Tx) error { return tx.Commit() } })
+
+	if err := runMigrate([]string{"--db", src, "--baseline", "3.5.26"}); err != nil {
+		t.Fatalf("提交已落盘时应按成功处理，实际: %v", err)
+	}
+	db := openRO(t, src)
+	if _, err := schema.Verify(db); err != nil {
+		t.Fatalf("落盘结果不是 Canonical: %v", err)
+	}
+}
+
+// TestT118_CommitErrorBeforeCommitKeepsOldState 证明真正的未提交错误会回到
+// 旧版本，并明确告诉调用方可以重试。
+func TestT118_CommitErrorBeforeCommitKeepsOldState(t *testing.T) {
+	src := filepath.Join(t.TempDir(), "src-3.5.26.db")
+	build3526Fixture(t, src)
+
+	commitMigrateTx = func(*sql.Tx) error { return errors.New("injected commit failure") }
+	t.Cleanup(func() { commitMigrateTx = func(tx *sql.Tx) error { return tx.Commit() } })
+
+	err := runMigrate([]string{"--db", src, "--baseline", "3.5.26"})
+	if err == nil || !strings.Contains(err.Error(), "可安全重试") {
+		t.Fatalf("未提交错误应提示可重试，实际 err=%v", err)
+	}
+	db := openRO(t, src)
+	h, err := schema.Hash(db)
+	if err != nil {
+		t.Fatalf("失败后原库不可读: %v", err)
+	}
+	if h != canonicalSameInputBaselines["3.5.26"] {
+		t.Fatalf("失败后结构 hash=%s，期望 3.5.26", h)
+	}
+	var ver string
+	if err := db.QueryRow(`SELECT schema_version FROM schema_meta`).Scan(&ver); err != nil {
+		t.Fatal(err)
+	}
+	if ver != "3.5.26" {
+		t.Fatalf("失败后版本=%q，期望 3.5.26", ver)
+	}
+}
+
+// TestT118_CommitUncertainStateFailsClosed 证明结构已提交但元数据不自洽时
+// 必须判为不确定，不能报告成功，也不能建议直接重跑。
+func TestT118_CommitUncertainStateFailsClosed(t *testing.T) {
+	src := filepath.Join(t.TempDir(), "src-3.5.26.db")
+	build3526Fixture(t, src)
+
+	commitMigrateTx = func(tx *sql.Tx) error {
+		if err := tx.Commit(); err != nil {
+			return err
+		}
+		// tx 已提交结束，不能再借用它；用独立连接篡改元数据，
+		// 模拟“结构已落盘但 schema_meta 不自洽”的不确定状态。
+		db, err := sql.Open("sqlite", "file:"+src+"?_pragma=busy_timeout(5000)")
+		if err != nil {
+			return err
+		}
+		defer db.Close()
+		db.SetMaxOpenConns(1)
+		if _, err := db.Exec(`UPDATE schema_meta SET schema_hash='tampered' WHERE id=1`); err != nil {
+			return err
+		}
+		return errors.New("injected error after commit with bad metadata")
+	}
+	t.Cleanup(func() { commitMigrateTx = func(tx *sql.Tx) error { return tx.Commit() } })
+
+	err := runMigrate([]string{"--db", src, "--baseline", "3.5.26"})
+	if err == nil || !strings.Contains(err.Error(), "状态不确定") {
+		t.Fatalf("元数据不自洽必须失败关闭，实际 err=%v", err)
+	}
+	if strings.Contains(err.Error(), "可安全重试") {
+		t.Fatalf("状态不确定时不得建议直接重跑: %v", err)
+	}
+}
+
 // TestInPlaceMigrationSingleTransaction 证明迁移只有一个提交点：
 // 在 commitHook（COMMIT 之前）时，事务内已经能看到完整 Canonical 结构，
 // 但另一个连接仍只能看到旧的 3.5.26 结构。

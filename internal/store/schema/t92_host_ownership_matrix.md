@@ -53,9 +53,9 @@ T92 逐字是「**每张 Host 相关表都有归属结论**」，台账明确写
 | 8 | `trusted_registry_replicas` | `:158-170` | PK `(authority_registry, authority_repository, replica_registry)` | 无 `source_id`；CHECK `replica_registry <> authority_registry` | §7/§23 副本映射为 Host 逻辑层；`G1-S67-closure-spec.md:37`「增删写 → 有独立 `trusted_replica_generation` 代次」 | **Host**（权威↔副本 Registry 关系，与 Node/Endpoint 正交） | 配置 |
 | 9 | `trusted_replica_generation` | `:176-179` | PK `authority_registry` | 每权威 Registry 独立代次 | §4「四类独立」；`G1-S67-closure-spec.md:37` | **Host** | 代次 |
 | 10 | `trusted_replica_audit` | `:182-192` | `id` PK；`authority_registry`/`replica_registry`；索引 `:194-195` | 无 FK、追加式 | §9.7 规则 5 同类「只增不改」；§2.3 审计口径 | **Host** + **审计/历史** | 审计 |
-| 11 | `source_health` | `:283-291` | PK `(source_id, family)`；`endpoint_id INTEGER DEFAULT 0` `:285`；FK CASCADE `:284` | 已含 `endpoint_id` 列但 PK 未含 | §5「`source_health`/`source_health_scope`/`breaker_state` 加 `endpoint_id`」；§4「scoped-health gen（Endpoint×Host）」 | **Endpoint×Host**（scoped 健康；当前物理 PK 未含 endpoint_id，见 §4 差异 D3） | 状态 |
-| 12 | `source_health_scope` | `:304-314` | PK `(source_id, family, scope, gen)`；`endpoint_id DEFAULT 0` `:306`；FK CASCADE `:305` | `gen` 为 scope 代次 | §5「加 `endpoint_id`」；§4「Recovery/scoped-health gen（Endpoint×Host）」 | **Endpoint×Host** | 状态 |
-| 13 | `source_health_archive` | `:293-302` | PK `(source_id, family, batch)` | 无 FK、无 `endpoint_id`、只增不改 | §9.7 规则 5「`source_health_archive` 只增不改」；§5 健康表加 `endpoint_id` | **历史**（原始归属只增不改，实体为 Endpoint×Host 快照） | 历史 |
+| 11 | `source_health` | `:287-295` | PK `(source_id, endpoint_id, family)`；`endpoint_id INTEGER NOT NULL DEFAULT 0` `:289`；FK CASCADE `:288` | 物理 PK 已含 `endpoint_id` | §5「`source_health`/`source_health_scope`/`breaker_state` 加 `endpoint_id`」；§4「scoped-health gen（Endpoint×Host）」 | **Endpoint×Host**（物理键含 `endpoint_id`，D3 已消除） | 状态 |
+| 12 | `source_health_scope` | `:308-318` | PK `(source_id, endpoint_id, family, scope, gen)`；`endpoint_id INTEGER NOT NULL DEFAULT 0` `:310`；FK CASCADE `:309` | `gen` 为 scope 代次 | §5「加 `endpoint_id`」；§4「Recovery/scoped-health gen（Endpoint×Host）」 | **Endpoint×Host**（物理键含 `endpoint_id`，D3 已消除） | 状态 |
+| 13 | `source_health_archive` | `:297-306` | PK `(source_id, family, batch)` | 无 FK、无 `endpoint_id`、只增不改 | §9.7 规则 5「`source_health_archive` 只增不改」；§5 健康表加 `endpoint_id` | **历史**（原始归属只增不改，实体为 Endpoint×Host 快照） | 历史 |
 | 14 | `checks` | `:197-215` | `id` PK；`source_id` 无 FK（保留历史行）；`endpoint_id DEFAULT 0` `:200`；索引 `idx_checks_endpoint` `:420` | 已含 `endpoint_id` | §1/§5「`checks` 加 `endpoint_id`，去 CASCADE」；§23 恢复/代次维度；§2.3 R2-06「`checks` 必须扩展 Endpoint 维度」 | **Endpoint×Host**（探测历史按 Endpoint 归属，Host 由探测作业的 Registry Host 维度确定；`source_id` 保留原始主体） | 历史 |
 
 **结论列完整性**：14 行全部有非空、非 `待裁定`/`TO_VERIFY` 的归属结论；分类全部落在 §2.3 八类口径内（含「+审计/历史」复合标签）。无缺列 → **T92 的「缺一列即失败」命题成立**。
@@ -77,7 +77,7 @@ T92 只校验「归属结论完整性」，但为严格起见，把「结论」�
 | --- | --- | --- | --- | --- |
 | D1 | `source_realm_policy` 主键 | §3「主键改为 `(endpoint_id, host)`」 | 已改为 `PRIMARY KEY(endpoint_id, host)`，`endpoint_id` FK CASCADE 到 `source_endpoints(id)` | **已消除**：策略物理归属为 Endpoint×Host |
 | D2 | `registry_host_recovery` 粒度 | §3/§23「Recovery=Endpoint×Host」 | PK `(source_id, endpoint_id, family, scope)`，含 `endpoint_id` | **已落地** |
-| D3 | 健康表 `endpoint_id` | §5「`source_health`/`source_health_scope` 加 `endpoint_id`」 | `source_health`/`source_health_scope` 有 `endpoint_id` 列（`:285`/`:306`）但 PK 未含；`breaker_state` 有 `endpoint_id`（`:410`）PK 未含；`source_health_archive` 无该列 | 部分落地；PK 粒度未改 → 仅报告 |
+| D3 | 健康表 `endpoint_id` | §5「`source_health`/`source_health_scope` 加 `endpoint_id`」 | `source_health` PK `(source_id,endpoint_id,family)`（`:294`）；`source_health_scope` PK `(source_id,endpoint_id,family,scope,gen)`（`:317`）；`breaker_state` PK `(source_id,endpoint_id,kind)`（`:421`）；`source_health_archive` 无该列（历史快照） | **已消除**：活动健康/熔断表物理 PK 含 `endpoint_id`；归档表按设计保留历史粒度 |
 | D4 | 合并向导 / 前端 | §8.5.4 合并向导 | 前端无合并入口（T89 静态证据） | 另案（T89/T106），不属 T92 |
 
 > 这些差异说明：T92 的「归属结论」是**冻结设计层面的裁定完整性**，不是「实现已按裁定改完」的证明。故最终建议为 COVERED 而非 PASS（见汇总文档）。
@@ -92,7 +92,7 @@ T92 只校验「归属结论完整性」，但为严格起见，把「结论」�
 | `live_speed` | `:226-233` | 同上 |
 | `source_events` | `:272-281` | 事件历史，无 Host 键；§9.7「保留原 source_id」属 T105 |
 | `blob_integrity_failures` | `:353-364` | 完整性诊断历史，`source_id` 可空、无 Host 键；属 T105 |
-| `breaker_state` | `:408-417` | 熔断状态（有 `endpoint_id` 列但按 `(source_id,kind)`），§4.5 D2 健康/熔断专项；非 §5.3 Host 维度对象 |
+| `breaker_state` | `:413-422` | 熔断状态（PK `(source_id,endpoint_id,kind)`，D3 已消除），§4.5 D2 健康/熔断专项；非 §5.3 Host 维度对象 |
 | `trusted_source_mappings` 之外的 `tokens`/`blobs`/`cache_entries`/`trusted_relays`/`settings`/`audit`/`source_groups`/`traffic_stats`/`pending_blobs`/`meta`/`sessions`/`schema_meta`/`schema_migrations_audit`/`sources`/`source_endpoints` | 各 `CREATE TABLE` | 无 Registry Host 维度状态；§2.3 L549 归入「间接依赖表」由 §9.7/T105 处理，§0.2 四维矩阵已把 Registry Identity 判为「Host 键本身，非待分配归属的数据」 |
 
 ## 6. 机器可读断言

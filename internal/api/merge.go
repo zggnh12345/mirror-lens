@@ -73,6 +73,20 @@ func (s *Server) sourceItemRetired(w http.ResponseWriter, id int64) (activeID in
 	if err != nil {
 		switch {
 		case errors.Is(err, store.ErrMergeChainCycle):
+			deleted, derr := s.st.RetiredWithoutMerge(id)
+			if derr != nil {
+				writeJSON(w, 500, map[string]string{"error": "读取退役状态失败"})
+				return 0, true
+			}
+			if deleted {
+				w.Header().Set("X-Retired", "deleted")
+				writeJSON(w, 410, map[string]any{
+					"error":   "该 Node 已删除，历史数据保留但在管理接口中不再可用",
+					"deleted": true,
+					"old_id":  id,
+				})
+				return 0, true
+			}
 			writeJSON(w, 409, map[string]string{"error": "旧 ID 合并链损坏，拒绝解析"})
 		case errors.Is(err, store.ErrMergeInvalidTarget):
 			writeJSON(w, 404, map[string]string{"error": "Node 不存在"})

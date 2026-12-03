@@ -25,6 +25,18 @@ type Endpoint struct {
 	Preferred     bool   `json:"preferred"`
 	TLSServerName string `json:"tls_server_name"`
 	Gen           int64  `json:"gen"`
+
+	// Health 是该 Endpoint 最近一次独立探测的派生诊断（不落库）：
+	// ok | degraded | error | unknown | disabled。与 Node 聚合状态分开，
+	// 便于 UI 在单个 Endpoint 行显示真实原因（T86）。
+	Health      string `json:"health"`
+	LastProbeAt int64  `json:"last_probe_at"`
+	Fails       int    `json:"fails"`
+	LatencyMS   int64  `json:"latency_ms"`
+	TLSOK       bool   `json:"tls_ok"`
+	CertDays    int    `json:"cert_days"`
+	HTTPCode    int    `json:"http_code"`
+	ErrorText   string `json:"error"`
 }
 
 // MaxEndpointsPerNode 是冻结的每 Node Endpoint 数上限（设计冻结 §26）。
@@ -118,7 +130,16 @@ func (s *Store) ListEndpoints(nodeID int64) ([]Endpoint, error) {
 		e.Preferred = preferred != 0
 		out = append(out, e)
 	}
-	return out, rows.Err()
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	if err := rows.Close(); err != nil {
+		return nil, err
+	}
+	if err := s.attachEndpointHealth(nodeID, out); err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 func (s *Store) GetEndpoint(id int64) (*Endpoint, error) {

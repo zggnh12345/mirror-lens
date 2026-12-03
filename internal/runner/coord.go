@@ -172,6 +172,12 @@ type round struct {
 	barrier     sync.RWMutex
 	sealed      bool // barrier 写锁保护
 	valid       bool // barrier 写锁置 false；读锁读取
+
+	// commitMu 保护 committed / commitSeq：同一成员票据只允许成功提交一次。
+	// 不并入 barrier，避免把 fn 的数据库写放大成整轮串行。
+	commitMu  sync.Mutex
+	committed map[int64]bool
+	commitSeq uint64
 }
 
 func (r *round) isValid() bool {
@@ -287,19 +293,35 @@ func (sl *sourceSlot) commitIfRoundValid(
 	if rd.id != tk.id || !rd.valid {
 		return false, false, nil
 	}
-	// ③ 成员票据校验：必须是冻结成员，且 baseURL/gen 与票据一致。
+	// ③ 成员票据校验：必须是冻结成员，且 baseURL/gen/Endpoint 身份与票据一致。
 	m, ok := rd.memberTicket(tk.sourceID)
-	if !ok || m.baseURL != tk.member.baseURL || m.gen != tk.member.gen {
+	if !ok || m.baseURL != tk.member.baseURL || m.gen != tk.member.gen ||
+		m.endpointID != tk.member.endpointID || m.endpointGen != tk.member.endpointGen {
 		return false, false, nil
 	}
 	// ④ 冻结成员 gen 必须仍等于当前槽位 gen（与管理侧 invalidateLocked 叠加）。
 	if m.gen != sl.gen {
 		return false, false, nil
 	}
+	// ⑤ 成员票据一次性：同一 Round 成员成功提交后，重复调用一律拒绝。
+	// sl.mu 已串行化同一 Source，不会出现两次检查都通过的并发窗口。
+	rd.commitMu.Lock()
+	already := rd.committed[tk.sourceID]
+	rd.commitMu.Unlock()
+	if already {
+		return false, false, nil
+	}
 	// 全部通过：在同一 sl.mu + barrier.RLock 临界区内执行写入至 COMMIT。
 	if err := fn(); err != nil {
 		return true, false, err
 	}
+	rd.commitMu.Lock()
+	if rd.committed == nil {
+		rd.committed = make(map[int64]bool)
+	}
+	rd.committed[tk.sourceID] = true
+	rd.commitSeq++
+	rd.commitMu.Unlock()
 	return true, true, nil
 }
 

@@ -54,6 +54,14 @@ CPU profile（`g6-impl-top.txt` / `g6-base-top.txt`）未出现新的应用层�
 
 区分：Endpoint 管理（onboarding 0.5–3.3ms/次，低频运维）、正常请求路径（候选查询 +10%～+44%，0.15–0.17ms/次，受缓存摊薄）、并发探测（单次 CAS 写回 0.2ms，200 Endpoint 到期扫描 0.25ms）。
 
+口径补充：
+
+- **Node 选择耗时**：`RegistryCandidatesRaw` 10 源 0.328 ms、300 源 2.06 ms；`DockerCandidates` 300 源 1.73–1.82 ms。该基准包含候选 SQL 与 Node 过滤，不是单纯内存排序。
+- **Endpoint 选择耗时**：`SelectEndpoint`（100 Node × 2 Endpoint）49.7 µs；`NodeEndpoints` 同规模 49.3 µs。
+- **数据库事务耗时**：新建 Node + 1 Endpoint（含 sources/endpoint/policy/caps 同一事务）496 µs；新建 Node + 8 Endpoint（上限）3.26 ms；单次探测 CAS 写回 202 µs。
+- **多 Node 多 Endpoint**：上表 `NodeEndpoints2EP` 与 `SelectEndpoint2EP` 均为 100 Node × 2 Endpoint；200 Endpoint 到期扫描 248 µs。
+- **端点切换开销**：见 5.2；隔离双 Endpoint 停 B 后首个冷请求 1057.35 ms（含真实上游回源），热请求 2.47–2.99 ms；真实外部停 B 代理后 518.27 ms、恢复后 513.72 ms，均无 5xx。
+
 ## 5. 补充实测（00358a2，隔离 lab + 真实外网）
 
 ### 5.1 缓存命中率与 TTFB
@@ -93,6 +101,20 @@ CPU profile（`g6-impl-top.txt` / `g6-base-top.txt`）未出现新的应用层�
 ```
 
 中位 **22.65 µs/轮**（100 Node），单进程协调开销可忽略；网络探测时间由并发探测基准单独覆盖（200 Endpoint 到期扫描 248 µs、单次 CAS 202 µs）。
+
+### 5.5 吞吐、锁等待与并发探测（新增实测）
+
+`TestG6LockWaitP95`：8 个并发写者向同一 SQLite 库提交 Endpoint 探测结果，共 400 次：
+
+```
+workers=8 ops=400 total=62.572371ms throughput=6393 ops/s
+p50=594.377µs p95=3.269087ms max=12.961214ms
+```
+
+- **吞吐**：受控并发探测写回 6393 ops/s；这是本地 SQLite 单写者上限场景，不代表公网并发。
+- **锁等待**：p95 排队 3.27 ms、最大 12.96 ms，远低于连接 `busy_timeout`，未出现锁超时或死锁；等待来自 SQLite 单写者串行化，不是应用层锁。
+- 串行热 manifest 吞吐（由 5.1 的 0.58 ms 中位延迟换算）：约 1724 req/s；这是单连接串行推导值，不是并发压测值。
+- 探测并发与写回分开：200 Endpoint 到期扫描 248 µs；8 路并发写回吞吐 6393 ops/s。
 
 ## 6. 结论与建议
 

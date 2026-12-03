@@ -530,6 +530,45 @@ function statusChip(x){
   return '<span class="st ' + s.c + '" title="' + esc(title) + '">' + s.t + '</span>';
 }
 
+/* Node 的 Endpoint 聚合状态（T87/T112）。与旧 status 分开显示：
+   旧字段只代表协议族探测，不冒充多 Endpoint 的健康结论。 */
+var EPT = {
+  available:{t:'Endpoint 全部可用', c:'ok'},
+  partial:  {t:'Endpoint 部分可用', c:'warn'},
+  abnormal: {t:'Endpoint 异常',   c:'bad'},
+  unknown:  {t:'Endpoint 未知',   c:'arc'},
+  disabled: {t:'Endpoint 已停用', c:'arc'}
+};
+function endpointAggChip(x){
+  var s = EPT[x.endpoint_aggregate];
+  if (!s) return '';
+  var tip = '按该 Node 下 enabled Endpoint 的独立健康状态聚合\n'
+    + 'available=全部正常，partial=部分可用，abnormal=全部失败，'
+    + 'unknown=无足够证据，disabled=Node 或全部 Endpoint 停用';
+  return '<span class="st ' + s.c + '" title="' + esc(tip) + '">' + s.t + '</span>';
+}
+
+var EPH = {
+  ok:      {t:'正常',   c:'ok'},
+  degraded:{t:'降级',   c:'warn'},
+  error:   {t:'异常',   c:'bad'},
+  unknown: {t:'未探测', c:'arc'},
+  disabled:{t:'已停用', c:'arc'}
+};
+function epHealthChip(e){
+  var s = EPH[e.health];
+  if (!s) return '';
+  var bits = [];
+  if (e.last_probe_at) bits.push('最近探测 ' + new Date(e.last_probe_at * 1000).toLocaleString());
+  if (e.fails) bits.push('连续失败 ' + e.fails + ' 次');
+  if (e.latency_ms) bits.push('延迟 ' + latText(e.latency_ms));
+  if (e.http_code) bits.push('HTTP ' + e.http_code);
+  if (e.tls_ok === false) bits.push('TLS 证书校验失败');
+  else if (e.cert_days) bits.push('证书剩余 ' + e.cert_days + ' 天');
+  if (e.error) bits.push('原因：' + e.error);
+  return '<span class="st ' + s.c + '" title="' + esc(bits.join('\n')) + '">Endpoint ' + s.t + '</span>';
+}
+
 /* --- Registry 诊断（数据来自 /api/sources 的 registry_* 字段） ---
    只有 JSON 对象且 version 为 1/2 才结构化展示；未知版本、坏 JSON、纯文本
    一律原文降级，绝不把未知版本按 v2 猜字段。 */
@@ -822,6 +861,7 @@ function endpointsHtml(x){
   eps.forEach(function(e){
     h += '<div class="eprow' + (e.enabled ? '' : ' off') + '">'
       + '<span class="epu" title="' + esc(e.origin) + '">' + esc(e.origin) + '</span>'
+      + epHealthChip(e)
       + '<span class="why">#' + e.id + ' · gen ' + e.gen + (e.tls_server_name ? ' · SNI ' + esc(e.tls_server_name) : '') + '</span>'
       + '<button class="pref' + (e.preferred ? ' on' : '') + '" data-ep-pref="' + e.id + '" data-ep-node="' + x.id + '" title="设为首选（同 Node 至多一个）">' + (e.preferred ? '★' : '☆') + '</button>'
       + '<label class="sw" title="启用/停用"><input type="checkbox" data-ep-tog="' + e.id + '" data-ep-node="' + x.id + '"' + (e.enabled ? ' checked' : '') + '><span></span></label>'
@@ -844,7 +884,7 @@ function rowHtml(x){
             + Math.round(SCORES[x.id]*100) + '</span>' : ''))
     + (x.group_name ? '<span class="gtag">' + esc(x.group_name) + '</span>' : '')
     + '<span class="host">' + esc(domainOf(x.base_url)) + '</span>'
-    + '<span class="caps">' + capTags(x) + '</span>' + statusChip(x);
+    + '<span class="caps">' + capTags(x) + '</span>' + statusChip(x) + endpointAggChip(x);
   var l2 = '';
   if (bad){
     var err = (best && !best.ok && best.error) || x.status_reason || '';

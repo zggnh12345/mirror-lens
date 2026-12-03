@@ -329,7 +329,6 @@ func TestMerge_CopiesEndpointsWithoutDuplicates(t *testing.T) {
 	}
 }
 
-
 // T111 Store 层基座：旧 ID 解析到活跃 Node（含多级合并链、防环、不存在）。
 func TestMerge_ResolveMergedNode(t *testing.T) {
 	s := openEndpointStore(t)
@@ -374,5 +373,32 @@ func TestMerge_ResolveMergedNode(t *testing.T) {
 	}
 	if _, _, err = s.ResolveMergedNode(c); !errors.Is(err, ErrMergeChainCycle) {
 		t.Fatalf("环必须被拒绝: %v", err)
+	}
+}
+
+// TestMerge_DBFailureNoMemoryMutation 是设计冻结 §31 的具名反例：DB 事务失败后，
+// 合并并发守卫不得残留内存占用，否则后续合法合并会被错误地判为“正在合并”。
+func TestMerge_DBFailureNoMemoryMutation(t *testing.T) {
+	s := openEndpointStore(t)
+	keep, merge := mergePair(t, s)
+
+	fired := false
+	mergeCopyHook = func(copied int) error {
+		fired = true
+		return errors.New("injected DB failure")
+	}
+	defer func() { mergeCopyHook = nil }()
+
+	if err := s.MergeNodes(keep, merge); err == nil {
+		t.Fatal("注入 DB 失败后 MergeNodes 必须返回错误")
+	}
+	if !fired {
+		t.Fatal("故障注入点未触发（测试前置不成立）")
+	}
+
+	mergeBusy.mu.Lock()
+	defer mergeBusy.mu.Unlock()
+	if mergeBusy.seen[keep] || mergeBusy.seen[merge] {
+		t.Fatalf("DB 失败后内存守卫残留: keep=%v merge=%v", mergeBusy.seen[keep], mergeBusy.seen[merge])
 	}
 }

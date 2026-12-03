@@ -110,6 +110,11 @@ type Source struct {
 	// Recent 最近 N 次探测摘要（时间升序，最多 RecentN 条），由 /api/sources 批量填充。
 	// 单独放字段而不是让前端逐源拉 /api/series/{id}：100+ 个源会变成 100+ 个请求。
 	Recent []RecentPoint `json:"recent,omitempty"`
+
+	// EndpointAggregate 是 Node 下所有 enabled Endpoint 的聚合状态（T87/T112）：
+	// available | partial | abnormal | unknown | disabled。与旧 status 字段
+	// （协议族探测状态）分层，不覆盖也不伪造旧字段。
+	EndpointAggregate string `json:"endpoint_aggregate,omitempty"`
 }
 
 // Kinds 返回该源被确认支持的加速类型。
@@ -138,23 +143,23 @@ func (s Source) Supports(kind string) bool {
 }
 
 type Check struct {
-	ID         int64 `json:"id"`
-	SourceID   int64 `json:"source_id"`
-	EndpointID int64 `json:"endpoint_id"`
+	ID         int64  `json:"id"`
+	SourceID   int64  `json:"source_id"`
+	EndpointID int64  `json:"endpoint_id"`
 	Kind       string `json:"kind"`
-	TS        int64  `json:"ts"`
-	Tier      int    `json:"tier"`
-	OK        bool   `json:"ok"`
-	LatencyMS int64  `json:"latency_ms"`
-	SpeedKBps int64  `json:"speed_kbps"`
-	Digest    string `json:"digest"`
-	DigestOK  int    `json:"digest_ok"` // -1 未知 0 不一致 1 一致
-	BlobOK    int    `json:"blob_ok"`   // layer 字节：-1 未校验 0 不符 1 一致
-	TTFBMS    int64  `json:"ttfb_ms"`   // 首字节耗时；0 表示这次没测
-	TLSOK     bool   `json:"tls_ok"`
-	CertDays  int    `json:"cert_days"`
-	HTTPCode  int    `json:"http_code"`
-	Error     string `json:"error"`
+	TS         int64  `json:"ts"`
+	Tier       int    `json:"tier"`
+	OK         bool   `json:"ok"`
+	LatencyMS  int64  `json:"latency_ms"`
+	SpeedKBps  int64  `json:"speed_kbps"`
+	Digest     string `json:"digest"`
+	DigestOK   int    `json:"digest_ok"` // -1 未知 0 不一致 1 一致
+	BlobOK     int    `json:"blob_ok"`   // layer 字节：-1 未校验 0 不符 1 一致
+	TTFBMS     int64  `json:"ttfb_ms"`   // 首字节耗时；0 表示这次没测
+	TLSOK      bool   `json:"tls_ok"`
+	CertDays   int    `json:"cert_days"`
+	HTTPCode   int    `json:"http_code"`
+	Error      string `json:"error"`
 }
 
 // DB 仅用于测试夹具和离线工具访问底层连接；业务代码不要绕过 Store 方法。

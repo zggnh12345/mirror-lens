@@ -103,6 +103,17 @@ func (s *Server) sourceEndpoints(w http.ResponseWriter, r *http.Request, rest st
 		return
 	}
 	switch parts[3] {
+	case "diagnostics":
+		if r.Method != http.MethodGet {
+			writeJSON(w, 405, map[string]string{"error": "method"})
+			return
+		}
+		diag, err := s.st.EndpointDiagnostic(id, eid)
+		if err != nil {
+			writeJSON(w, endpointErrStatus(err), map[string]string{"error": err.Error()})
+			return
+		}
+		writeJSON(w, 200, map[string]any{"source_id": id, "endpoint": diag})
 	case "enabled":
 		if r.Method != http.MethodPut {
 			writeJSON(w, 405, map[string]string{"error": "method"})
