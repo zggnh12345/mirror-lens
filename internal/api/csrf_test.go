@@ -121,7 +121,7 @@ func TestCSRFOriginBehindTrustedProxy(t *testing.T) {
 	st, h := newAuthServer(t, false)
 	ck, tok := signedIn(t, st, h)
 	defer auth.SetTrustedProxies(nil)
-	auth.SetTrustedProxies([]string{"10.0.0.0/8"})
+	auth.SetTrustedProxies([]string{"192.0.2.0/24"})
 
 	with := func(kv map[string]string) map[string]string {
 		m := map[string]string{"X-CSRF-Token": tok}
@@ -146,11 +146,11 @@ func TestCSRFOriginBehindTrustedProxy(t *testing.T) {
 	}
 
 	// 反代后面：协议和主机都从可信转发头还原，端口一致 → 放行。
-	req("https://ml.xnat.cc:3333", "https", "ml.xnat.cc:3333", "10.1.1.5:51000", "mirror-lens:8080", 200)
+	req("https://gateway.example.net:3333", "https", "gateway.example.net:3333", "192.0.2.5:51000", "mirror-lens:8080", 200)
 	// 端口不同 → 跨站。
-	req("https://ml.xnat.cc:8443", "https", "ml.xnat.cc:3333", "10.1.1.5:51000", "mirror-lens:8080", 403)
+	req("https://gateway.example.net:8443", "https", "gateway.example.net:3333", "192.0.2.5:51000", "mirror-lens:8080", 403)
 	// 协议不同 → 跨站（http 页面伪造 https Origin 也算）。
-	req("http://ml.xnat.cc:3333", "https", "ml.xnat.cc:3333", "10.1.1.5:51000", "mirror-lens:8080", 403)
+	req("http://gateway.example.net:3333", "https", "gateway.example.net:3333", "192.0.2.5:51000", "mirror-lens:8080", 403)
 	// 不可信对端自带转发头：一律忽略，伪造 Origin 仍然拦下。
 	req("https://evil.example", "https", "evil.example", "203.0.113.5:40000", "mirror-lens:8080", 403)
 	// 默认端口归一：http://a:80 与 http://a 同源。
@@ -172,7 +172,7 @@ func TestCSRFOriginBehindDefaultDockerProxy(t *testing.T) {
 		"X-Forwarded-Host":  "ml.example.com:3333",
 		"X-Forwarded-For":   "203.0.113.9",
 	}
-	if got := putRaw(h, "/api/settings", `{"l1_minutes":12}`, hdr, "172.18.0.2:5555", "mirror-lens:8080", ck); got != 200 {
+	if got := putRaw(h, "/api/settings", `{"l1_minutes":12}`, hdr, "172.20.0.2:5555", "mirror-lens:8080", ck); got != 200 {
 		t.Fatalf("Docker 网桥反代应放行，得到 %d", got)
 	}
 	// 非可信网段照旧不采信转发头。

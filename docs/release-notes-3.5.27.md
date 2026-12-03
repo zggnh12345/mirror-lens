@@ -3,7 +3,7 @@
 **版本：** 3.5.27
 **程序版本：** `internal/version/version.go` 为唯一权威来源，已设为 `3.5.27`。
 **Schema：** CanonicalSchemaHash `75687cb9ab847d2303df59e373a5c6bdd3a27cf726ea71b5b7936b6494a47814`；提供 3.4.6/3.5.4/3.5.5/3.5.7/3.5.11/3.5.14/3.5.26 → 3.5.27 同库原地单事务迁移 + `VACUUM INTO` 备份。
-**发布状态：** 已发布并部署到生产（ml.xnat.cc）。Git tag `v3.5.27` 与生产镜像指向发布提交 `0f5aad11cda67123a65c9308903eb5fce09ea913`；`main` 在其上仅追加发布后文档修正，不改变发布制品。
+**发布状态：** 已发布并部署到生产（gateway.example.net）。Git tag `v3.5.27` 与生产镜像指向发布提交 `0f5aad11cda67123a65c9308903eb5fce09ea913`；`main` 在其上仅追加发布后文档修正，不改变发布制品。
 
 ## 本版本变化
 

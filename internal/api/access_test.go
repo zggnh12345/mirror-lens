@@ -24,13 +24,13 @@ func TestAccessEmptyAllowsAll(t *testing.T) {
 }
 
 func TestAccessAllowDeny(t *testing.T) {
-	p := policyWith([]string{"10.1.1.0/24", "2001:db8::/32"}, []string{"10.1.1.66"}, "panel")
+	p := policyWith([]string{"192.0.2.0/24", "2001:db8::/32"}, []string{"192.0.2.66"}, "panel")
 	cases := []struct {
 		ip    string
 		block bool
 	}{
-		{"10.1.1.9", false},
-		{"10.1.1.66", true}, // deny 优先
+		{"192.0.2.9", false},
+		{"192.0.2.66", true}, // deny 优先
 		{"10.2.0.1", true},
 		{"2001:db8::1", false},
 		{"2001:db9::1", true},
@@ -61,7 +61,7 @@ func TestAccessScope(t *testing.T) {
 func TestAccessMiddleware(t *testing.T) {
 	s := &Server{}
 	cfg := config.Default()
-	cfg.Access = config.Access{Allow: []string{"10.1.1.0/24"}, Scope: "panel"}
+	cfg.Access = config.Access{Allow: []string{"192.0.2.0/24"}, Scope: "panel"}
 	s.cfg.Store(cfg)
 
 	h := s.access(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { w.WriteHeader(200) }))
@@ -73,7 +73,7 @@ func TestAccessMiddleware(t *testing.T) {
 		h.ServeHTTP(w, r)
 		return w.Code
 	}
-	if got := send("/api/config", "10.1.1.5:1234"); got != 200 {
+	if got := send("/api/config", "192.0.2.5:1234"); got != 200 {
 		t.Fatalf("白名单内应 200，得到 %d", got)
 	}
 	if got := send("/api/config", "203.0.113.7:1234"); got != 403 {
@@ -97,7 +97,7 @@ func TestParseCIDRSingleIP(t *testing.T) {
 func TestAccessPolicyReload(t *testing.T) {
 	s := &Server{}
 	cfg := config.Default()
-	cfg.Access = config.Access{Allow: []string{"10.1.1.0/24"}, Scope: "panel"}
+	cfg.Access = config.Access{Allow: []string{"192.0.2.0/24"}, Scope: "panel"}
 	s.cfg.Store(cfg)
 	if !s.accessPolicy().block(netip.MustParseAddr("203.0.113.7")) {
 		t.Fatal("白名单外应被拒")
@@ -113,7 +113,7 @@ func TestAccessPolicyReload(t *testing.T) {
 func TestAccessHealthzAlwaysOpen(t *testing.T) {
 	s := &Server{}
 	cfg := config.Default()
-	cfg.Access = config.Access{Allow: []string{"10.1.1.0/24"}, Scope: "all"}
+	cfg.Access = config.Access{Allow: []string{"192.0.2.0/24"}, Scope: "all"}
 	s.cfg.Store(cfg)
 	p := s.accessPolicy()
 	if p.applies("/healthz") {

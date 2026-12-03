@@ -323,7 +323,7 @@ var cfgSchema = []cfgField{
 	{Section: "访问控制", Key: "auth.require_token", Label: "代理路径需 Token", Kind: "bool", Restart: true,
 		Hint: "默认匿名放行；true 时非浏览器客户端必须带 Access Token", Get: func(c *config.Config) string { return b2s(c.Auth.RequireToken) }, Set: func(c *config.Config, v string) error { c.Auth.RequireToken = parseBool(v); return nil }},
 	{Section: "访问控制", Key: "access.allow_cidrs", Label: "允许来源（白名单）", Kind: "list",
-		Hint: "作用：只允许名单内的来源访问（默认不限）。用法：一行一个 IP 或网段，也可用逗号/空格隔开，例如 10.1.1.0/24, 192.168.1.5；留空 = 不限来源。保存前会弹风险提示",
+		Hint: "作用：只允许名单内的来源访问（默认不限）。用法：一行一个 IP 或网段，也可用逗号/空格隔开，例如 192.0.2.0/24, 198.51.100.5；留空 = 不限来源。保存前会弹风险提示",
 		Get:  func(c *config.Config) string { return strings.Join(c.Access.Allow, "\n") }, Set: func(c *config.Config, v string) error {
 			c.Access.Allow = splitLines(v)
 			return nil

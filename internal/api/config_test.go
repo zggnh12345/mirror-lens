@@ -241,12 +241,12 @@ probe:
 		t.Fatal(err)
 	}
 	if err := writeConfigFile(path, map[string]string{
-		"limits.trusted_proxies": "192.168.1.0/24\n10.1.1.0/24",
+		"limits.trusted_proxies": "192.168.1.0/24\n192.0.2.0/24",
 	}); err != nil {
 		t.Fatalf("写列表键失败: %v", err)
 	}
 	raw, _ := os.ReadFile(path)
-	if !strings.Contains(string(raw), "192.168.1.0/24") || !strings.Contains(string(raw), "10.1.1.0/24") {
+	if !strings.Contains(string(raw), "192.168.1.0/24") || !strings.Contains(string(raw), "192.0.2.0/24") {
 		t.Fatalf("列表没写进去:\n%s", raw)
 	}
 	if strings.Contains(string(raw), "10.0.0.0/8") {

@@ -11,7 +11,7 @@ import (
 func TestScrubURLsDropsQueryAndUserinfo(t *testing.T) {
 	cases := []string{
 		`Get "https://user:pass@host/path?token=abc&X-Amz-Signature=def": dial tcp: timeout`,
-		`回源失败 http://10.1.1.5:8080/relay?token=secret#frag`,
+		`回源失败 http://192.0.2.5:8080/relay?token=secret#frag`,
 		`http:host/path?access_token=1&sig=2`,
 	}
 	for _, in := range cases {
