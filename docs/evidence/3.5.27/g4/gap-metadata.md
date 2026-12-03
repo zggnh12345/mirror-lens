@@ -36,7 +36,7 @@
 
 ## 边界
 
-- 这是最终工作树上的复验；工作树仍未提交，因此 G8 Git 项仍不满足。
-- G5 16.2 的授权/缓存证据缺口另行阻断发布，不在 G4 范围内。
+- 这是发布提交前对最终代码内容的复验；发布提交 `0907022` 后工作树干净，G8 Git 项满足。
+- G5 16.2 的最终 GHCR 证据见 `g5/final-ghcr.md`；G6 最终树证据见 `g6/final-*-bench.log`。
 - `internal/gateway` 不依赖 `internal/runner`（`go list -deps` 验证 `NO_RUNNER_DEP`），因此既有 `g4-count20-gateway`（exit 0，2279.872s）仍适用于本工作树；新增 runner 测试由 `gap-newtests-race -count=5` 覆盖。
 - `gap-race-all` 首次用 `-p 4` 被环境资源中断，未产生断言失败；最终以 `-p 1` 完整跑完并归档，退出码 0。

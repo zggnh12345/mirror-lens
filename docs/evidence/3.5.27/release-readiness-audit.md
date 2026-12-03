@@ -33,7 +33,7 @@
 ## 当前限制
 
 - G3 二次独立复核已给出 PASS；非阻塞项已关闭。
-- Git 工作树不干净，提交关系不明确；§19 Git 项不满足。
+- Git 工作树已干净，提交关系明确；§19 Git 项满足。
 - G7 交付集内部状态矛盾已同步。
 - T01–T120：PASS 120 / COVERED 0；原 27 项 COVERED 已由具名测试或浏览器实机证据收敛。
 - G5 故障通过停 TCP 代理注入，不是 Docker Hub 真实宕机；DNS/TLS/Bearer/manifest/blob 来自公网。

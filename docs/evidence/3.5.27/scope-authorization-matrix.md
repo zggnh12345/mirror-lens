@@ -12,7 +12,7 @@
 | T118 COMMIT 错误三态恢复 | 任务书 R2.3-15 / T118 | `cmd/db-migrate/migrate_inplace.go` | `TestT118_*` 三项 PASS | PASS |
 | Round 成员一次性提交 `committed/commitSeq` | 设计冻结 §14、AD-21、X05 | `internal/runner/coord.go` | `TestCommitIfRoundValid_OneShot`、`_ConcurrentTwoTickets`（`-race -count=10`）PASS | PASS |
 | T92 矩阵 v2 | 任务书 §14 第 2/20 项；设计 §3/§5 | `docs/evidence/3.5.27/t92-matrix-v2.md`；测试指向 v2 | 挂载证据目录后逐字节 PASS | PASS |
-| G5 真实外部双 Endpoint 切换 | 任务书 §16 G5；设计 §10 | 运行配置，不改生产代码 | `g5/real-external.md` DNS/TLS/Challenge/digest 原始输出 | BLOCKED（缺明确授权测试 Registry 与真实缓存 hit/miss） |
+| G5 真实外部双 Endpoint 切换 | 任务书 §16 G5；设计 §10 | 运行配置，不改生产代码 | `g5/final-ghcr.md` DNS/TLS/Challenge/缓存/Manifest/blob 原始输出 | PASS_WITH_BOUNDARY（自有 GHCR；TCP 代理故障注入） |
 
 ## 明确未扩展的边界
 

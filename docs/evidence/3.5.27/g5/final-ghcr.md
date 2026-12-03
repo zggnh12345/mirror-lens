@@ -6,6 +6,34 @@
 - 授权依据：Registry 为所有者自有命名空间 `ghcr.io/zggnh12345/mirror-lens`；用户于 2026-12-03 指令“全部全量实测及修复完善”。未使用第三方测试 Registry，也未使用生产 NAS 配置。
 - 边界：两个 Endpoint 通过本机 TCP 透传代理访问真实 GHCR；TLS 不终止、内容不改写。故障注入是停止 TCP 代理，不是 GHCR 服务真实宕机；DNS 走本机代理 fake-ip，不是裸公网直连。
 
+## §16.2 链路原始记录（2026-12-03）
+
+```text
+$ getent hosts ghcr.io
+fc00::6d          ghcr.io  ghcr.io
+
+$ curl -sS -D - -o /dev/null --max-time 20 https://ghcr.io/v2/
+HTTP/2 401
+content-type: application/json
+docker-distribution-api-version: registry/2.0
+strict-transport-security: max-age=63072000; includeSubDomains; preload
+www-authenticate: Bearer realm="https://ghcr.io/token",service="ghcr.io",scope="repository:user/image:pull"
+date: Thu, 03 Dec 2026 00:13:40 GMT
+content-length: 73
+x-github-request-id: A070:BE892:852A:13CBC:6B10B433
+x-github-edge-region: koreacentral
+
+$ echo | openssl s_client -connect ghcr.io:443 -servername ghcr.io | openssl x509 -noout -subject -issuer -dates -ext subjectAltName
+subject=CN=*.ghcr.io
+issuer=C=GB, O=Sectigo Limited, CN=Sectigo Public Server Authentication CA DV R36
+notBefore=Oct  8 00:00:00 2026 GMT
+notAfter=Jan  5 23:59:59 2027 GMT
+X509v3 Subject Alternative Name:
+    DNS:*.ghcr.io, DNS:ghcr.io
+```
+
+说明：DNS 与拨号目标为 `fc00::6d`（IPv6 fake-ip），由本机出口代理转发；这是经代理访问真实 GHCR，不是裸公网直连。TLS 证书链、Bearer Challenge、manifest/blob digest 均来自真实 GHCR。
+
 ## 拓扑
 
 - Node/Source `g5-final`（隔离 DB id=27），base `https://ghcr.io:443`，status `usable`。
