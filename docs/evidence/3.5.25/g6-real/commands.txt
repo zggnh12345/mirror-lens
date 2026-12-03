@@ -3,10 +3,10 @@
 ## 容器与配对槽位
 
 ```
-# 交替换镜像（基线/候选共用同一 IP 槽位 172.18.0.28，消除槽位变量）
+# 交替换镜像（基线/候选共用同一 IP 槽位 198.51.100.28，消除槽位变量）
 docker rm -f ml3525-g6-aa28
-docker run -d --name ml3525-g6-aa28 --network traefik --ip 172.18.0.28 \
-  --dns 10.1.1.4 --dns 223.5.5.5 -e DATA_DIR=/data -e TZ=Asia/Shanghai <IMAGE>
+docker run -d --name ml3525-g6-aa28 --network traefik --ip 198.51.100.28 \
+  --dns 192.0.2.54 --dns 223.5.5.5 -e DATA_DIR=/data -e TZ=Asia/Shanghai <IMAGE>
 docker cp /opt/data/cache/scratch/g6-config-nolimit.yaml ml3525-g6-aa28:/data/config.yaml
 docker restart ml3525-g6-aa28
 docker exec ml3525-g6-aa28 mirror-lens --version   # 逐轮记录 commit
@@ -17,7 +17,7 @@ docker exec ml3525-g6-aa28 mirror-lens --version   # 逐轮记录 commit
 ## 一次性账号（每次新容器）
 
 ```
-python3 /opt/data/cache/scratch/g6_setup.py 172.18.0.28 <auth.json>
+python3 /opt/data/cache/scratch/g6_setup.py 198.51.100.28 <auth.json>
 # 内部：POST /api/setup → POST /api/login → GET /api/me 取 csrf；随机密码仅内存，不落盘、不回显
 ```
 
@@ -25,13 +25,13 @@ python3 /opt/data/cache/scratch/g6_setup.py 172.18.0.28 <auth.json>
 
 ```
 # 热缓存：每轮 500 次（5×100），3 轮交替
-python3 g6_harness.py hot 172.18.0.28 hot-<ver>-r<r>.json
+python3 g6_harness.py hot 198.51.100.28 hot-<ver>-r<r>.json
 
 # 冷缓存：每轮 purge → 首次 MISS，warmup=3，正式 25 轮
-python3 g6_harness2.py cold 172.18.0.28 cold-<ver>.json <auth.json> 25
+python3 g6_harness2.py cold 198.51.100.28 cold-<ver>.json <auth.json> 25
 
 # 并发 Pull：100 并发 × 5 批
-python3 g6_harness2.py concurrent 172.18.0.28 concurrent-<ver>.json 100 5
+python3 g6_harness2.py concurrent 198.51.100.28 concurrent-<ver>.json 100 5
 ```
 
 3 轮交替热缓存的驱动脚本：`g6_hot_paired.sh`；控制台输出见 `hot-paired-console.log`。

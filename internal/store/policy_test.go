@@ -75,13 +75,13 @@ func TestResolveTargetIPv6RealmMatchesChallenge(t *testing.T) {
 		stored    string
 		wantCanon string
 	}{
-		{"IPv6 带端口输入", "https://[fd00:5::12]:5001", "https://[fd00:5::12]"},
-		{"兼容旧的 IPv6 无方括号持久值", "https://fd00:5::12", "https://[fd00:5::12]"},
+		{"IPv6 带端口输入", "https://[2001:db8::12]:5001", "https://[2001:db8::12]"},
+		{"兼容旧的 IPv6 无方括号持久值", "https://2001:db8::12", "https://[2001:db8::12]"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			st := openTest(t)
 			id, err := st.AddSource(Source{
-				BaseURL: "https://[fd00:5::12]:443/", Name: "ipv6-realm", RepoHost: "docker.io",
+				BaseURL: "https://[2001:db8::12]:443/", Name: "ipv6-realm", RepoHost: "docker.io",
 				DockerCap: 1, Status: "usable", Enabled: true,
 			})
 			if err != nil {
@@ -95,7 +95,7 @@ func TestResolveTargetIPv6RealmMatchesChallenge(t *testing.T) {
 				WHERE endpoint_id=? AND host='docker.io'`, tc.stored, eps[0].ID); err != nil {
 				t.Fatal(err)
 			}
-			target, err := url.Parse("https://[fd00:5::12]:443/v2/")
+			target, err := url.Parse("https://[2001:db8::12]:443/v2/")
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -106,7 +106,7 @@ func TestResolveTargetIPv6RealmMatchesChallenge(t *testing.T) {
 			if len(snap.Realms) != 1 || snap.Realms[0] != tc.wantCanon {
 				t.Fatalf("IPv6 Realm canonical=%q，期望 %q", snap.Realms, tc.wantCanon)
 			}
-			challenge, _ := url.Parse("https://[fd00:5::12]:5001/token")
+			challenge, _ := url.Parse("https://[2001:db8::12]:5001/token")
 			if err := snap.Allows(challenge); err != nil {
 				t.Fatalf("IPv6 Challenge 应被同一 Endpoint 策略放行: %v", err)
 			}

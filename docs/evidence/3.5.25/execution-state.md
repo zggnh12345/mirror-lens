@@ -68,10 +68,10 @@
 - 状态：**BLOCKED_REAL_ENV**（任务书 §16.1 / §9.6）。
 - 取证（2026-11-27，只读）：
   - 生产容器 `mirror-lens` 仍为 3.5.24（`mirror-lens 3.5.24 commit=84b013d…`），无 3.5.25 验收实例；
-  - 生产 `/config/config.yaml` 中 grep `SparkCR|SUNBALCONY` 无匹配；本轮按约束不连生产数据库、不读凭据；
+  - 生产 `/config/config.yaml` 中 grep `Source-Alpha|Source-Beta` 无匹配；本轮按约束不连生产数据库、不读凭据；
   - 任务书未冻结两个 Source 的真实 SourceEndpoint / DNS / 证书 / Token 流程；
   - 无 NAS / 生产验收权限，无法取得 §9.6 要求的 11 项逐源证据（脱敏 Endpoint、DNS A/AAAA、Guard、拨号 IP、SNI、证书链/Subject/Issuer/SAN/有效期、系统根验证、HTTP 状态与内容、API JSON、UI 技术详情、三轮重复）。
-- 结论：不得宣称已定位 SparkCR/SUNBALCONY 真实根因或完成验收；保持 BLOCKED_REAL_ENV，待用户提供验收实例与脱敏端点后独立补验。
+- 结论：不得宣称已定位 Source-Alpha/Source-Beta 真实根因或完成验收；保持 BLOCKED_REAL_ENV，待用户提供验收实例与脱敏端点后独立补验。
 - 两个 Source 的通过条件（任务书 §9.6）：真实健康时状态恢复正确；源站自身有问题时 UI 报唯一根因；证书错误不与连接错误混淆；不靠跳过验证变绿。
 
 ## G6 性能对照
@@ -113,8 +113,8 @@
 ## G5 真实验收补验（2026-11-27，用户授权后）
 
 - 从 3.5.25-fix HEAD a30d289 现场构建验收镜像，在 traefik 网络起两个隔离容器，只有一个变量=DNS。
-- 只读导出生产 sources 表两个 Endpoint（SparkCR=https://docker.sparkcr.cn, SUNBALCONY=https://dockerproxy.cool），副本查完即删。
-- A/B 对照结论：SUNBALCONY dead 的根因=fakeip 前门(10.1.1.3)返回保留段 198.18.0.43/fc00::2d 被 safehttp 拨号层 SSRF 防护拒绝；换真实 IP DNS(10.1.1.4)后 usable，三轮稳定。SparkCR 国内域名不受影响，degraded 来自源站 CDN/404 非 TLS。
+- 只读导出生产 sources 表两个 Endpoint（Source-Alpha=https://docker.sparkcr.cn, Source-Beta=https://dockerproxy.cool），副本查完即删。
+- A/B 对照结论：Source-Beta dead 的根因=fakeip 前门(192.0.2.53)返回保留段 198.18.0.43/fc00::2d 被 safehttp 拨号层 SSRF 防护拒绝；换真实 IP DNS(192.0.2.54)后 usable，三轮稳定。Source-Alpha 国内域名不受影响，degraded 来自源站 CDN/404 非 TLS。
 - 3.5.25 结构化 TLS 错误链在真实环境生效：错误码 CONNECT_FAILED/TIMEOUT/stage=tls_dial，不再混淆证书错误。
 - 全程未关闭 TLS 验证、未放宽安全策略、未改生产；两验收容器已删除。
 - 证据：g5-real-acceptance.md / g5-two-sources-full.json / g5-fakeip-control-full.json / g5-three-rounds.json / g5-api-3.5.25-sources.json。
@@ -123,5 +123,5 @@
 
 - 在最终 HEAD 干净导出上现场重跑四门禁 + diff-check，不沿用门禁日志锚定的旧 SHA：gofmt/build/vet/test/race/diff-check 全绿。
 - 发现并闭合 4 项证据链问题：① `internal/store/g6_bench_test.go` 未 gofmt（P0 发布阻塞，已 gofmt -w 修复并重跑门禁）；② `final-sha-reconciliation.md` G4 SHA 尾段 `fc224` 无效，更正为 `fc2847802`；③ g7-release-readiness/lock-release 补验前旧结论加「补验后状态更新」块指向最终裁定；④ findings.md 重复 CLOSED 链收敛。
-- 最终裁定见 `release-readiness-final.md`：第 21 节 26 项门禁全满足，`RELEASE_READY=true`（SparkCR 口径按 §9.6 错误保真判定，详见裁定文档说明）。
+- 最终裁定见 `release-readiness-final.md`：第 21 节 26 项门禁全满足，`RELEASE_READY=true`（Source-Alpha 口径按 §9.6 错误保真判定，详见裁定文档说明）。
 - 边界不变：未推送/未合并/未打 tag/未建 Release/未部署，生产仍为 3.5.24（§19.2，需独立授权）。

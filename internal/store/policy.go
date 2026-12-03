@@ -537,7 +537,7 @@ func bracketLegacyIPv6Realm(raw string) string {
 }
 
 // httpsRealmOrigin 生成不带端口的 HTTPS Realm 规范串。
-// IPv6 字面量必须保留方括号，否则 "https://fd00:5::12" 不是合法 URL，
+// IPv6 字面量必须保留方括号，否则 "https://2001:db8::12" 不是合法 URL，
 // 后续 endpoint.Parse 会失败，导致该 Realm 永远无法匹配 Challenge。
 func httpsRealmOrigin(host string) string {
 	if ip := net.ParseIP(host); ip != nil && ip.To4() == nil {

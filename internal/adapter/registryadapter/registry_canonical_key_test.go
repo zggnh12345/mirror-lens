@@ -129,7 +129,7 @@ func TestCacheKeyIgnoresEndpointRewrite(t *testing.T) {
 	}
 	for _, path := range paths {
 		var first string
-		for _, upstream := range []string{"127.0.0.1:38241", "127.0.0.1:38242", "172.30.5.21:443"} {
+		for _, upstream := range []string{"127.0.0.1:38241", "127.0.0.1:38242", "198.51.100.21:443"} {
 			a := New(upstream, 0, time.Minute)
 			a.Scheme = "http"
 			a.CacheOrigin = "registry.test"

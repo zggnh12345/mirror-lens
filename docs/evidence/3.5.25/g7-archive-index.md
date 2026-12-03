@@ -53,7 +53,7 @@
 
 ## 未执行 / 阻塞项（不得当作 PASS）
 
-- SparkCR / SUNBALCONY 真实全链路 11 项证据：未执行（阻塞）
+- Source-Alpha / Source-Beta 真实全链路 11 项证据：未执行（阻塞）
 - 热/冷缓存 P95 门槛、并发 Pull 成功率：未执行（NOT_RUN，隔离基准未覆盖 gateway 缓存路径）
 - 提交前/后进程退出崩溃注入：不可单测，标 NOT_RUN
 - 真实证书“正确 SAN 通过”：依赖系统信任库，由 G5 真实环境覆盖（阻塞）

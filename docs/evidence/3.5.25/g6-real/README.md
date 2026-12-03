@@ -2,9 +2,9 @@
 
 ## 环境
 
-- 两版均为从冻结源码现场构建的镜像，运行于同宿主（i3-12300T）、同 Docker 网络（traefik 172.18.0.0/24）、同真实 IP DNS（`10.1.1.4` + `223.5.5.5`），关闭应用限流（`config.yaml limits.enabled=false`，两版一致）。
+- 两版均为从冻结源码现场构建的镜像，运行于同宿主（i3-12300T）、同 Docker 网络（traefik 198.51.100.0/24）、同真实 IP DNS（`192.0.2.54` + `223.5.5.5`），关闭应用限流（`config.yaml limits.enabled=false`，两版一致）。
 - 基线 `mirror-lens:3.5.24-g6` = commit `84b013d23f0c11eaf86de9d5e776789467cb4192`；候选 `mirror-lens:3.5.25-verify` = commit `a30d2893a7fa31a8651d91a387a3174882b4abb1`。`mirror-lens --version` 输出逐轮记录于 `hot-paired-console.log`。
-- **配对纪律**：三个场景（热缓存、冷缓存、并发）全部在**同一 IP 槽位 172.18.0.28** 上先后换镜像采集，消除容器网络位置/调度亲和差异。每轮换镜像后重新预热到稳定 `X-ML-Cache: HIT`。
+- **配对纪律**：三个场景（热缓存、冷缓存、并发）全部在**同一 IP 槽位 198.51.100.28** 上先后换镜像采集，消除容器网络位置/调度亲和差异。每轮换镜像后重新预热到稳定 `X-ML-Cache: HIT`。
 - 代理路径固定 `/raw/octocat/Hello-World/762941318ee16e59dabbacb1b4049eec22f0d303/README`（13 字节），真实回源 raw.githubusercontent.com，未关闭 TLS 验证、未放宽 SSRF 策略。
 
 ## 口径（任务书 §17.1 / 冻结门槛 §17.2 / 回归门槛 §17.3）

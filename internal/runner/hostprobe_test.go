@@ -593,7 +593,7 @@ func TestEndpointProbeJobsPerEndpointWithPortAndDistinctKeys(t *testing.T) {
 // Endpoint 级探测是匿名诊断，不能因为地址是 IP 就跳过探测。
 func TestEndpointProbeIPHostDoesNotRequireRegistryCredentialGen(t *testing.T) {
 	f := newHostProbeFixture(t, "quay.io")
-	epID, err := f.st.AddEndpoint(f.srcID, "https://[fd00:5::12]:5000", "")
+	epID, err := f.st.AddEndpoint(f.srcID, "https://[2001:db8::12]:5000", "")
 	if err != nil {
 		t.Fatalf("add ipv6 endpoint: %v", err)
 	}
@@ -611,9 +611,9 @@ func TestEndpointProbeIPHostDoesNotRequireRegistryCredentialGen(t *testing.T) {
 		t.Fatalf("endpoint %d not found", epID)
 	}
 	job := HostProbeJob{
-		SourceID: f.srcID, Host: "fd00:5::12",
+		SourceID: f.srcID, Host: "2001:db8::12",
 		EndpointID: epID, EndpointGen: gen,
-		BaseURL: "https://[fd00:5::12]:5000", Repo: "prometheus/node-exporter",
+		BaseURL: "https://[2001:db8::12]:5000", Repo: "prometheus/node-exporter",
 	}
 	r, calls := f.runner(t, []HostProbeJob{job}, func(context.Context, probe.RegistryHostProbe) probe.RegistryHostOutcome {
 		return yesOutcome()

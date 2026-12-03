@@ -46,10 +46,10 @@ X509v3 Subject Alternative Name:
 ## 目标与拓扑
 
 - Source `g5-real2`（隔离 DB id=47），base `https://registry-1.docker.io:443`，host `registry-1.docker.io`。
-- Endpoint 59 = `https://172.30.5.21:443`，`tls_server_name=registry-1.docker.io`，经 `g5-real-a` TCP 代理直连真实 Docker Hub `198.18.0.14:443`（TLS 透传）。
-- Endpoint 60 = `https://172.30.5.22:443`，`tls_server_name=registry-1.docker.io`，经 `g5-real-b` TCP 代理直连同一真实 Docker Hub。
+- Endpoint 59 = `https://198.51.100.21:443`，`tls_server_name=registry-1.docker.io`，经 `g5-real-a` TCP 代理直连真实 Docker Hub `198.18.0.14:443`（TLS 透传）。
+- Endpoint 60 = `https://198.51.100.22:443`，`tls_server_name=registry-1.docker.io`，经 `g5-real-b` TCP 代理直连同一真实 Docker Hub。
 - 代理仅做 TCP 透传，不终止 TLS、不改写内容；真实 DNS、TLS 证书、Bearer Challenge、manifest/blob 均来自 Docker Hub。
-- 运行时 `/etc/hosts` 已移除旧的 `docker.io`/`registry-1.docker.io -> 172.30.5.11` 隔离别名，确保走真实公网。
+- 运行时 `/etc/hosts` 已移除旧的 `docker.io`/`registry-1.docker.io -> 198.51.100.11` 隔离别名，确保走真实公网。
 - Source 46（早期 `g5-real`）已禁用，避免同 host 竞争干扰本组证据。
 
 ## 双 Endpoint 独立可用

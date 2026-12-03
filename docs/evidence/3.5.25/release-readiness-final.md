@@ -35,8 +35,8 @@
 | 14 | 不存在双轨执行和双写 | PASS | `transaction-boundary-audit.md` |
 | 15 | 新增/编辑/探测写回满足事务边界 | PASS | `transaction-boundary-audit.md` |
 | 16 | TLS 错误底层到 API/UI 完整保真 | PASS | `tls-root-cause-investigation.md`、`findings.md` F-REV-02/03、`g5-real-acceptance.md` |
-| 17 | SparkCR 真实验收通过 | PASS（口径见下） | `g5-real-acceptance.md`、`g5-three-rounds.json`、`g5-api-3.5.25-sources.json` |
-| 18 | SUNBALCONY 真实验收通过 | PASS | `g5-real-acceptance.md`、`g5-fakeip-control-full.json` |
+| 17 | Source-Alpha 真实验收通过 | PASS（口径见下） | `g5-real-acceptance.md`、`g5-three-rounds.json`、`g5-api-3.5.25-sources.json` |
+| 18 | Source-Beta 真实验收通过 | PASS | `g5-real-acceptance.md`、`g5-fakeip-control-full.json` |
 | 19 | 独立复核通过且无未关闭 P0/P1 | PASS | `findings.md`（5 Finding 全 CLOSED，delegate 复核链） |
 | 20 | `go build ./...` | PASS | 最终 HEAD 现场重跑，RC=0 |
 | 21 | `go vet ./...` | PASS | 最终 HEAD 现场重跑，RC=0 |
@@ -64,9 +64,9 @@
 3. **跨文档结论矛盾（P1）**：`g7-release-readiness.md` / `lock-release.md` 保留补验前 NOT READY / BLOCKED_REAL_ENV 时点快照，已在顶部加「补验后状态更新」块指向本文与 g5/g6 补验证据，不回改历史结论。
 4. **findings.md 重复粘贴（P2）**：4 条 Finding 的 CLOSED 链重复 4 次，收敛为单次。
 
-## SparkCR 口径说明（唯一带弹性的门禁）
+## Source-Alpha 口径说明（唯一带弹性的门禁）
 
-`g5-three-rounds.json` 显示 SparkCR 三轮均为 `degraded`（"探测失败，未达判死阈值"），非 `usable`。本裁定判 PASS 的依据是任务书 §9.6 的通过条件第二条「源站自身存在证书或网络问题时，UI 准确报告唯一根因」：
+`g5-three-rounds.json` 显示 Source-Alpha 三轮均为 `degraded`（"探测失败，未达判死阈值"），非 `usable`。本裁定判 PASS 的依据是任务书 §9.6 的通过条件第二条「源站自身存在证书或网络问题时，UI 准确报告唯一根因」：
 
 - TLS 健康（`tls_ok=true, cert_days=79`），非证书误报；
 - `g5-api-3.5.25-sources.json` 中 `last.docker.error` 精确记录 blob CDN URL、`last.github.error` 精确记录 404 —— UI 后端数据源准确报告唯一根因；
@@ -80,19 +80,19 @@
 | ghfast.top | 200，13 字节 `Hello World!` | 同格式在同类站可用 |
 | gh-proxy.com | 200，13 字节 `Hello World!` | 同格式在同类站可用 |
 | ghproxy.net | 200，13 字节 `Hello World!` | 同格式在同类站可用 |
-| SparkCR（docker.sparkcr.cn） | 307 把 `//` 折成 `/` → 404 `page not found` | 源站自身不提供该路由 |
+| Source-Alpha（docker.sparkcr.cn） | 307 把 `//` 折成 `/` → 404 `page not found` | 源站自身不提供该路由 |
 
-SparkCR 四种写法（`/https://...`、`/https:/...`、`/http/https://...`、裸路径）全部 404 `page not found`（Go `http.NotFound`），证明它压根没有 GitHub raw 代理路由，非格式兼容问题。生产数据中 SparkCR `github_cap=0`，而上述三站 `github_cap=1` 且探测成功——系统对 SparkCR 的能力判定本就正确。
+Source-Alpha 四种写法（`/https://...`、`/https:/...`、`/http/https://...`、裸路径）全部 404 `page not found`（Go `http.NotFound`），证明它压根没有 GitHub raw 代理路由，非格式兼容问题。生产数据中 Source-Alpha `github_cap=0`，而上述三站 `github_cap=1` 且探测成功——系统对 Source-Alpha 的能力判定本就正确。
 
-docker blob 失败的真实原因亦经实测纠正：非「CDN 404」，而是 SparkCR 把 blob 重定向到的第三方 CDN `cache-esa.cr.tongritech.com` **TLS 证书已过期**（curl `certificate has expired`）。属该 CDN 运营问题。
+docker blob 失败的真实原因亦经实测纠正：非「CDN 404」，而是 Source-Alpha 把 blob 重定向到的第三方 CDN `cache-esa.cr.tongritech.com` **TLS 证书已过期**（curl `certificate has expired`）。属该 CDN 运营问题。
 
 两项均为源站自身问题，与 3.5.25 代码无关：`git diff 84b013d..HEAD -- internal/probe/{github,docker}.go` 显示 URL 拼法一字未改，3.5.25 仅改「错误保真」（`if res.Error == ""` 保护、TLS 错误不被后续 HTTP 错误覆盖）。`/<完整 URL>` 探测格式是本项目加速器协议约定（`docs/cache-regression-matrix.md`、`docs/accelerator.md`），在三个独立 GitHub 代理站上实测 200，格式无误。
 
-若产品语义要求 SparkCR 必须达到 `usable` 才算「真实验收通过」，则本项应回退为 FAIL 并重新定级。**用户已于 2026-11-27 确认采用标准 A（按错误保真判定），本项定为 PASS**，不影响其余 25 项判定。
+若产品语义要求 Source-Alpha 必须达到 `usable` 才算「真实验收通过」，则本项应回退为 FAIL 并重新定级。**用户已于 2026-11-27 确认采用标准 A（按错误保真判定），本项定为 PASS**，不影响其余 25 项判定。
 
 ## 结论
 
-**`RELEASE_READY = true`**（SparkCR 口径按上节理解）。
+**`RELEASE_READY = true`**（Source-Alpha 口径按上节理解）。
 
 - 交付物：3.5.25 修复版本，从基线取证、真实验收、性能对照到证据归档均可独立复现。
 - 边界：本裁定只表示「代码与证据达到发布条件」，**不等于授权推送 / 合并 / 打 tag / 建 Release / 切换生产**。这些是独立授权事项；当前生产仍为 3.5.24，未触碰。

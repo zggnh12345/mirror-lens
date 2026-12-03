@@ -378,7 +378,7 @@ out.L2=(h1.match(/class="l2"/g)||[]).length;
 out.Tags=tagsOf(h1);
 out.Cells=(h1.match(/class="pip/g)||[]).length;
 out.NameShown=h1.indexOf('毫秒镜像')>=0 && h1.indexOf('docker.1ms.run')>=0;
-var h2=rowHtml(base({status:'dead',last:{docker:{ok:false,error:'Get "https://docker.1ms.run/v2/": dial tcp: lookup docker.1ms.run on 10.1.1.3:53: no such host'}}}));
+var h2=rowHtml(base({status:'dead',last:{docker:{ok:false,error:'Get "https://docker.1ms.run/v2/": dial tcp: lookup docker.1ms.run on 192.0.2.53:53: no such host'}}}));
 out.DeadHuman=h2.indexOf('域名解析失败')>=0;
 out.DeadZero=h2.indexOf('0ms')>=0;
 out.DeadDetl=h2.indexOf('edetail')>=0;

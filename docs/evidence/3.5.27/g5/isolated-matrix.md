@@ -2,8 +2,8 @@
 
 环境：本地 `ml-g5` 网络，一个 Node（lab source id=44）两个 Endpoint：
 
-- 49：`https://lscr.io:443`，IPv4 172.30.5.11，证书 A（SAN `lscr.io` / `registry-a.test` / 172.30.5.11）。
-- 50：`https://[fd00:5::12]:443`，IPv6 fd00:5::12，证书 B（SAN `registry-b.test` / FD00:5::12）。
+- 49：`https://lscr.io:443`，IPv4 198.51.100.11，证书 A（SAN `lscr.io` / `registry-a.test` / 198.51.100.11）。
+- 50：`https://[2001:db8::12]:443`，IPv6 2001:db8::12，证书 B（SAN `registry-b.test` / 2001:DB8::12）。
 - 两个 registry 内容不同：A manifest `sha256:e9a13c57…f012` / layer `sha256:59bc687c…18b0`；B manifest `sha256:820724ab…a85e` / layer `sha256:48166072…43ca`。
 - Mirror Lens 使用 `mirror-lens-g5iso3`（HEAD `572c6ab` 前一轮的 EndpointMode 修复），配置 `probe.allow_private: true`、`probe.host_probe_repos.lscr.io: library/g5app`。
 
@@ -26,7 +26,7 @@
 
 `572c6ab fix(3.5.27): endpoint-level probes bypass Registry Host validation and record native HTTP/TLS results (G5)`：
 
-- Endpoint 级探测不再调用 `registryhost.Check` / `HostGenState`，IPv6 字面量 `fd00:5::12` 与显式端口不再被“Registry Host 不合法”拒绝。
+- Endpoint 级探测不再调用 `registryhost.Check` / `HostGenState`，IPv6 字面量 `2001:db8::12` 与显式端口不再被“Registry Host 不合法”拒绝。
 - Endpoint 探测走匿名连通性 `/v2/`：401/403 记 auth，>=500 记 incomplete，传输/DNS/TLS 分别归类；不再把 Registry Host 能力结论冒充 Endpoint 健康。
 - HTTP 码直接取本次 Endpoint 传输结果，不再按 Host 级 `Selected` 回填。
 - 新增 `TestEndpointProbeIPHostDoesNotRequireRegistryCredentialGen`、`TestEndpointModeAcceptsIPLiteral`、`TestEndpointModeTransportFailureIsClassified`，`internal/probe` + `internal/runner` 全量 PASS。
@@ -37,7 +37,7 @@
 
 ```
 https://lscr.io:443/v2/         401 Basic realm="G5 Realm A"
-https://[fd00:5::12]:443/v2/    401 Basic realm="G5 Realm B"
+https://[2001:db8::12]:443/v2/    401 Basic realm="G5 Realm B"
 ```
 
 - 证书 A/B 同时保留 `gcr.io` / `lscr.io` / 各自 DNS+IP SAN，可分别终止 TLS。
@@ -66,10 +66,10 @@ docker start g5-reg-b
 为排除 Basic 凭据注入限制，改用两个独立 Token 服务，验证“不同 Endpoint 的 Realm 不共享”：
 
 - Registry A `auth.token`：realm `https://lscr.io:5001/token`、service `registry-a`、issuer `g5-token-a`，JWT RS256，公钥证书 `token-a.crt`。
-- Registry B `auth.token`：realm `https://[fd00:5::12]:5001/token`、service `registry-b`、issuer `g5-token-b`，另一把 RSA 密钥和证书。
+- Registry B `auth.token`：realm `https://[2001:db8::12]:5001/token`、service `registry-b`、issuer `g5-token-b`，另一把 RSA 密钥和证书。
 - 真实 challenge：
   - `https://lscr.io:443/v2/` → `401 Bearer realm="https://lscr.io:5001/token",service="registry-a"`
-  - `https://[fd00:5::12]:443/v2/` → `401 Bearer realm="https://[fd00:5::12]:5001/token",service="registry-b"`
+  - `https://[2001:db8::12]:443/v2/` → `401 Bearer realm="https://[2001:db8::12]:5001/token",service="registry-b"`
 - 各自 token 拉取各自 v11：
   - A：`200 sha256:e9a13c57d7fddbac2c8942c6d9e79920ddede86b7d7ca8625b32288e1e51f012`
   - B：`200 sha256:820724ab9d7765dda6e1fd1c61e89af015d2e1acabd27f618e688d70bbe6a85e`
@@ -82,10 +82,10 @@ docker start g5-reg-b
 
 上节的“最终仍返回 A”已定位为 Realm 白名单规范化缺陷，不是 Endpoint 选择错误：
 
-- B Endpoint 的策略行写入 `primary_realm=https://[fd00:5::12]:5001` 后，`store.normalizeRealm` 在 IP 分支返回 `"https://" + ep.Host()`，把 IPv6 写成无方括号的 `https://fd00:5::12`。
-- 该值不是合法 URL；`v2auth.PolicySnapshot.Allows` 对白名单执行 `endpoint.Parse(allow)` 失败，按 fail-closed 跳过，B 的 `Bearer realm="https://[fd00:5::12]:5001/token"` 被拒绝。
-- 结果：Mirror Lens 不向 B token 服务申请 token，B 匿名请求 401 后回退 A；A token 签发并 200，最终返回 A。DB 当时 B 行为 `primary_realm='https://[fd00:5::12]:5001'`，读回 canonical 为 `https://fd00:5::12`；诊断输出 `allows https://[fd00:5::12]:5001 => Realm 不在白名单`。
-- 修复：`store.normalizeRealm` 统一输出带方括号的 IPv6 canonical origin（`https://[fd00:5::12]`），并兼容读回早期构建已落库的无方括号值；`v2auth.parseAllowedRealm` 对旧值做同样的严格兜底解析（仅 https、无 path/query、IPv6 字面量）。端口仍按冻结语义忽略，不改变 Realm 身份边界。
+- B Endpoint 的策略行写入 `primary_realm=https://[2001:db8::12]:5001` 后，`store.normalizeRealm` 在 IP 分支返回 `"https://" + ep.Host()`，把 IPv6 写成无方括号的 `https://2001:db8::12`。
+- 该值不是合法 URL；`v2auth.PolicySnapshot.Allows` 对白名单执行 `endpoint.Parse(allow)` 失败，按 fail-closed 跳过，B 的 `Bearer realm="https://[2001:db8::12]:5001/token"` 被拒绝。
+- 结果：Mirror Lens 不向 B token 服务申请 token，B 匿名请求 401 后回退 A；A token 签发并 200，最终返回 A。DB 当时 B 行为 `primary_realm='https://[2001:db8::12]:5001'`，读回 canonical 为 `https://2001:db8::12`；诊断输出 `allows https://[2001:db8::12]:5001 => Realm 不在白名单`。
+- 修复：`store.normalizeRealm` 统一输出带方括号的 IPv6 canonical origin（`https://[2001:db8::12]`），并兼容读回早期构建已落库的无方括号值；`v2auth.parseAllowedRealm` 对旧值做同样的严格兜底解析（仅 https、无 path/query、IPv6 字面量）。端口仍按冻结语义忽略，不改变 Realm 身份边界。
 - 新增测试：`TestResolveTargetIPv6RealmMatchesChallenge`（含旧值兼容子用例）、`TestAllowsIPv6RealmCanonicalForms`、`realm_normalize_test` 的 IPv6 读写用例；`go test ./internal/store ./internal/v2auth -count=1` PASS。
 
 修复后同一隔离环境（双 Endpoint 健康、双独立 Bearer Realm、preferred=B）实测：
@@ -104,7 +104,7 @@ B 200 23 sha256:4816607251083fe0c2b0c1ac367613a775135c1b08e61f522a1fc3f61d0a43ca
 A 200 23 sha256:59bc687c20d05a937f9c0b8df02d0a9add2c69761efc58629c2304d95f0c18b0 OK
 ```
 
-策略行修复后为 endpoint 49 `primary=https://lscr.io:5001 extra=[]`、endpoint 50 `primary=https://[fd00:5::12]:5001 extra=[]`，`policy_gen=3`；各 Endpoint 只接受自己的 Realm。
+策略行修复后为 endpoint 49 `primary=https://lscr.io:5001 extra=[]`、endpoint 50 `primary=https://[2001:db8::12]:5001 extra=[]`，`policy_gen=3`；各 Endpoint 只接受自己的 Realm。
 
 结论：隔离环境 16.1 的 Realm 差异、内容不一致、preferred 选择、故障回退、独立健康、恢复切换、缓存身份与 blob 完整性均已实测闭环，G5 隔离环境记 **PASS**。
 
@@ -112,7 +112,7 @@ A 200 23 sha256:59bc687c20d05a937f9c0b8df02d0a9add2c69761efc58629c2304d95f0c18b0
 
 已按真实公网 Docker Hub 完成双 Endpoint 故障注入与恢复，详见 `G5-REAL-EXTERNAL-20261202.md`：
 
-- Source 47 `g5-real2`，base `https://registry-1.docker.io:443`；Endpoint 59/60 分别经两个 TCP 透传代理 `172.30.5.21`/`172.30.5.22` 访问真实 Docker Hub，TLS 不终止、内容不改写；运行时移除旧 `docker.io`/`registry-1.docker.io` hosts 别名，禁用竞争 Source 46。
+- Source 47 `g5-real2`，base `https://registry-1.docker.io:443`；Endpoint 59/60 分别经两个 TCP 透传代理 `198.51.100.21`/`198.51.100.22` 访问真实 Docker Hub，TLS 不终止、内容不改写；运行时移除旧 `docker.io`/`registry-1.docker.io` hosts 别名，禁用竞争 Source 46。
 - 仅 B、仅 A、双 Endpoint preferred=B 均 200，Docker Hub `library/alpine:3.20` index digest `sha256:d9e853e87e55526f6b2917df91a2115c36dd7c696a35be12163d44e6e2a4b6bc`（9226 B）。
 - 停止 B 代理后清缓存请求仍 200（518.27 ms，A 回退）；重启 B 后清缓存请求 200（513.72 ms，恢复）。
 - amd64 manifest `sha256:c64c687c...`（1023 B）；layer `sha256:25f1d6b1...`（3630321 B）经 Mirror Lens 取回，本地 sha256 与 digest 一致。

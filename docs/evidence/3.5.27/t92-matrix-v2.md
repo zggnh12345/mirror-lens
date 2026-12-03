@@ -27,8 +27,8 @@
 
 ```bash
 docker run --rm \
-  -v /vol1/1000/docker/hermes/data/cache/scratch/3.5.27-impl:/src \
-  -v /vol1/1000/docker/hermes/data/cache/scratch/3.5.27-evidence:/opt/data/cache/scratch/3.5.27-evidence:ro \
+  -v /path/to/workspace/3.5.27-impl:/src \
+  -v /path/to/workspace/3.5.27-evidence:/opt/data/cache/scratch/3.5.27-evidence:ro \
   -w /src golang:1.27 \
   go test ./internal/store/schema -run TestT92_EmbeddedMatrixMatchesEvidenceDoc -count=1 -v
 ```

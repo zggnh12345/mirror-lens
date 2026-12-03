@@ -38,7 +38,7 @@ preferred=B 正常      -> B digest sha256:820724ab...
 
 ## G5 Realm 反例
 
-修复前 B Endpoint 的 `primary_realm=https://[fd00:5::12]:5001` 被规范化/读回成无方括号值，`PolicySnapshot.Allows` 解析失败并 fail-closed，B token 服务无请求；修复 `00358a2` 后 B token 签发、B manifest 返回。
+修复前 B Endpoint 的 `primary_realm=https://[2001:db8::12]:5001` 被规范化/读回成无方括号值，`PolicySnapshot.Allows` 解析失败并 fail-closed，B token 服务无请求；修复 `00358a2` 后 B token 签发、B manifest 返回。
 
 ## 结论
 

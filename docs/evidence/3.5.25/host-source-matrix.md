@@ -36,4 +36,4 @@ public.ecr.aws 无 Docker-Content-Digest 头、用正文 SHA-256；lscr.io 不�
 
 - D2：Manifest 404/410 的真实语义仍待取证，任务书冻结为 `HOLD_CURRENT_404_SEMANTICS`，不得判 VerdictNo。
 - lscr.io 真实 Host 能力（token challenge + manifest 验证）待 G5；当前只有 401 challenge 证据。
-- SparkCR/SUNBALCONY 真实告警根因待 G0/G5 从证据调查，不得猜测。
+- Source-Alpha/Source-Beta 真实告警根因待 G0/G5 从证据调查，不得猜测。
