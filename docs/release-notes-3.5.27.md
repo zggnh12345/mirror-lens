@@ -1,9 +1,9 @@
-# Mirror Lens 3.5.27 发布说明（本地实施中，未发布）
+# Mirror Lens 3.5.27 发布说明
 
 **版本：** 3.5.27
 **程序版本：** `internal/version/version.go` 为唯一权威来源，已设为 `3.5.27`。
 **Schema：** CanonicalSchemaHash `75687cb9ab847d2303df59e373a5c6bdd3a27cf726ea71b5b7936b6494a47814`；提供 3.4.6/3.5.4/3.5.5/3.5.7/3.5.11/3.5.14/3.5.26 → 3.5.27 同库原地单事务迁移 + `VACUUM INTO` 备份。
-**发布状态：** 分支 `feat/3.5.27-impl`，HEAD `6e17c82`（未提交工作树）；**未推 main、未打 Tag、未创建 Release、未部署生产**。
+**发布状态：** Git tag `v3.5.27` 与 `main` 指向同一发布提交；生产切换按授权窗口执行。
 
 ## 本版本变化
 
@@ -32,5 +32,5 @@
 
 ## 已知限制
 
-- 真实 G5 故障通过停 TCP 代理注入，不是 Docker Hub 服务宕机；DNS/TLS/Bearer/manifest/blob 均来自公网 Docker Hub。
-- 本轮只完成本地实现与全量验证；生产部署、生产数据库迁移、Tag/Release 均未执行。
+- G5 最终 16.2 在所有者自有 GHCR 上完成；故障通过停止 TCP 透传代理注入，DNS 走 fake-ip，不是 Registry 服务宕机或裸公网直连。
+- 跨 Schema 升级必须先停服、备份、离线 `db-migrate migrate --baseline 3.5.26`、验证后再启动；不得只拉新镜像重启，也不得用 Watchtower 自动更新。

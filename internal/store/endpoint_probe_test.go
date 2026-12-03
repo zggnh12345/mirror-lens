@@ -142,7 +142,6 @@ func TestCommitEndpointProbeTwoEndpointsDistinct(t *testing.T) {
 	}
 }
 
-
 // T60/T62/T63：选择只在 Node 内；人工首选生效；禁用 Endpoint 不被选中。
 func TestSelectEndpointWithinNodeOnly(t *testing.T) {
 	s := openEndpointStore(t)

@@ -231,7 +231,6 @@ var endpointNoneUsable = `AND NOT (EXISTS (SELECT 1 FROM source_endpoints e WHER
 // 不参与首选排序；0/1 个 enabled Endpoint 时保持 sources.base_url 字节（等价性）。
 var endpointOriginExpr = `CASE WHEN (SELECT COUNT(*) FROM source_endpoints e WHERE e.node_id=s.id AND e.enabled=1) > 1 THEN COALESCE((SELECT e.origin FROM source_endpoints e WHERE e.node_id=s.id AND e.enabled=1 AND ` + endpointUsable + ` ORDER BY e.preferred DESC, e.id ASC LIMIT 1), s.base_url) ELSE s.base_url END`
 
-
 // multiEndpointMode 判断是否存在「一个 Node 多个 enabled Endpoint」。
 // 没有时走 3.5.26 等价的 s.base_url 快路径，避免单 Endpoint 用户为
 // 多 Endpoint 能力承担逐行相关子查询开销（G6）。

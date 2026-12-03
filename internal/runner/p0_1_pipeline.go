@@ -249,7 +249,7 @@ func (e *Engine) commitWithToken(s store.Source, outcome probeOutcome, token pro
 		c := store.Check{
 			SourceID: s.ID, Kind: kind, Tier: token.tier,
 			EndpointID: token.round.member.endpointID,
-			OK: r.OK, LatencyMS: r.LatencyMS, SpeedKBps: r.SpeedKBps,
+			OK:         r.OK, LatencyMS: r.LatencyMS, SpeedKBps: r.SpeedKBps,
 			Digest: r.Digest, DigestOK: r.DigestOK, BlobOK: r.BlobOK,
 			TTFBMS: r.TTFBMS, TLSOK: r.TLSOK, CertDays: r.CertDays,
 			HTTPCode: r.HTTPCode, Error: r.Error, TS: time.Now().Unix(),

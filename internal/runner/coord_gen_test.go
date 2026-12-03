@@ -52,7 +52,6 @@ func TestSlotsGetWithGenAfterForgetUsesNewGen(t *testing.T) {
 	}
 }
 
-
 // Stage D2 / §7.1：成功提交后持久化代次 +1（权威防重载体）。
 func TestStageD2_SuccessfulCommitBumpsDBGen(t *testing.T) {
 	st, id, e := p0Engine(t)
@@ -89,7 +88,6 @@ func TestStageD2_RestartReloadsBumpedGen(t *testing.T) {
 		t.Fatalf("old ticket gen %d must differ from reloaded gen %d", oldGen, fresh.gen)
 	}
 }
-
 
 // Stage D2 负路径：提交失败（commitErr）不得推进 DB 代次。
 func TestStageD2_FailedCommitDoesNotBumpDBGen(t *testing.T) {

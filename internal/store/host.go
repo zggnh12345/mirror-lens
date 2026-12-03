@@ -296,6 +296,7 @@ SET enabled=0, preferred=0, gen=gen+1, origin=origin||'#retired-'||gen, updated_
 	s.invalidateMultiEndpointCache()
 	return res, nil
 }
+
 // ChangeEndpoint 在单一 BEGIN IMMEDIATE 事务内完成地址变更及全部附属状态：
 // base_url + probe_at=0 + status（按 §3 C6-2 状态矩阵分流）一条 SQL 更新、
 // 删除全部 Realm policy、F7 Host 能力重置、审计事件、旧 checks 删除。
