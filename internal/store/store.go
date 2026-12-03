@@ -41,6 +41,9 @@ type Source struct {
 	// 测试与迁移路径的 0-Endpoint 等价性，origin 直接取 base_url 原字节，
 	// 不重新规范化，避免破坏 Stage E2 的字节等价语义。
 	CreateInitialEndpoint bool `json:"-"`
+	// AdditionalEndpoints 与 CreateInitialEndpoint 搭配使用：同一事务内
+	// 再创建 1..N 个 Endpoint（HTTP 双 IP 的第二个地址），元素为完整 origin。
+	AdditionalEndpoints []string `json:"-"`
 	// StatusAt 进入当前状态的时间，StatusReason 原因。
 	// 只在状态变化时更新，归档/清理靠它判断「坏了多久」。
 	StatusAt     int64  `json:"status_at"`
@@ -596,6 +599,41 @@ ON CONFLICT(source_id, endpoint_id, family, scope) DO UPDATE SET
 			}
 		}
 	}
+	if len(x.AdditionalEndpoints) > 0 {
+		if !x.CreateInitialEndpoint {
+			return 0, fmt.Errorf("附加 Endpoint 需要创建初始 Endpoint")
+		}
+		for _, raw := range x.AdditionalEndpoints {
+			sc, kind, ehost, eport, eo, ne := NormalizeEndpoint(raw)
+			if ne != nil {
+				return 0, fmt.Errorf("附加 Endpoint 地址无效: %w", ne)
+			}
+			var count int
+			if err := tx.QueryRow(`SELECT count(*) FROM source_endpoints WHERE node_id=?`, id).Scan(&count); err != nil {
+				return 0, err
+			}
+			if count >= MaxEndpointsPerNode {
+				return 0, ErrEndpointQuota
+			}
+			var dup int
+			if err := tx.QueryRow(`SELECT count(*) FROM source_endpoints WHERE node_id=? AND origin=?`, id, eo).Scan(&dup); err != nil {
+				return 0, err
+			}
+			if dup > 0 {
+				return 0, ErrEndpointDuplicate
+			}
+			allowPlain := 0
+			if sc == "http" {
+				allowPlain = 1
+			}
+			if _, err := tx.Exec(`INSERT INTO source_endpoints
+				(node_id,scheme,address_kind,canonical_host,effective_port,origin,enabled,preferred,tls_server_name,allow_plain_http,gen,created_at,updated_at)
+				VALUES(?,?,?,?,?,?,1,0,'',?,1,?,?)`,
+				id, sc, kind, ehost, eport, eo, allowPlain, x.CreatedAt, x.CreatedAt); err != nil {
+				return 0, err
+			}
+		}
+	}
 	// 新源立即建立初始 Realm 策略；策略、源、事件必须同一事务。
 	// 未知自定义 Host 也允许新源使用自己的 BaseURL origin，避免新源一创建
 	// 就永远 503；旧库迁移走更严格的 policySeedForSource(..., false)。
@@ -651,6 +689,9 @@ ON CONFLICT(source_id, endpoint_id, family, scope) DO UPDATE SET
 	// T77 的初始 Endpoint 已在策略写入前建立，避免策略无物理端点可挂。
 	if err := tx.Commit(); err != nil {
 		return 0, err
+	}
+	if len(x.AdditionalEndpoints) > 0 {
+		s.invalidateMultiEndpointCache()
 	}
 	return id, nil
 }

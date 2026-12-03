@@ -58,6 +58,34 @@ func rawEqualNull(raw json.RawMessage) bool {
 	return bytes.Equal(bytes.TrimSpace(raw), []byte("null"))
 }
 
+// firstUnknownArrayField 检查数组对象的字段；返回首个未知字段及下标。
+func firstUnknownArrayField(raw []byte, key string, allowed []string) (string, int) {
+	var obj map[string]json.RawMessage
+	if json.Unmarshal(raw, &obj) != nil {
+		return "", -1
+	}
+	nested, ok := obj[key]
+	if !ok {
+		return "", -1
+	}
+	var arr []map[string]json.RawMessage
+	if json.Unmarshal(nested, &arr) != nil {
+		return "", -1
+	}
+	okset := make(map[string]bool, len(allowed))
+	for _, a := range allowed {
+		okset[a] = true
+	}
+	for i, item := range arr {
+		for k := range item {
+			if !okset[k] {
+				return k, i
+			}
+		}
+	}
+	return "", -1
+}
+
 // parseEndpointAddress 把地址栏输入（Host 或 Host:Port，支持 IPv6 方括号）
 // 统一解析为 Endpoint。裸 IPv6 [fd00::1] 不带端口时补 Scheme 默认端口。
 func parseEndpointAddress(scheme, address string) (endpoint.Endpoint, error) {

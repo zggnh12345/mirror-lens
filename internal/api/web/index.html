@@ -253,14 +253,29 @@
       <h2>添加自定义加速</h2>
       <button class="iconbtn" data-close><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
     </div>
-    <p class="hint" style="margin-top:2px">指定协议与连接地址（域名 / IPv4 / IPv6，可带端口），保存后自动识别实际能力。</p>
+    <p class="hint" id="addIntro" style="margin-top:2px">指定协议与连接地址（域名 / IPv4 / IPv6，可带端口），保存后自动识别实际能力。</p>
     <label for="addScheme">协议</label>
     <select id="addScheme">
       <option value="https" selected>HTTPS（默认，推荐）</option>
       <option value="http">HTTP（明文，不推荐）</option>
     </select>
-    <label for="addHost">连接地址（域名 / IPv4 / IPv6，可带端口，不含协议）</label>
-    <input type="text" id="addHost" placeholder="docker.1panel.live 或 gh-proxy.com:5000 或 [fd00::1]:5000" autocomplete="off" spellcheck="false">
+    <div id="addHttpsWrap">
+      <label for="addHost">连接地址（域名 / IPv4 / IPv6，可带端口，不含协议）</label>
+      <input type="text" id="addHost" placeholder="docker.1panel.live 或 gh-proxy.com:5000 或 [fd00::1]:5000" autocomplete="off" spellcheck="false">
+    </div>
+    <div id="addHttpWrap" hidden>
+      <div class="addr-head"><label for="addV4Host">IPv4 地址</label><label for="addV4Port">端口</label></div>
+      <div class="addr-row">
+        <input type="text" id="addV4Host" placeholder="203.0.113.10" autocomplete="off" spellcheck="false">
+        <input type="text" id="addV4Port" class="port" placeholder="80" inputmode="numeric" autocomplete="off">
+      </div>
+      <div class="addr-head"><label for="addV6Host">IPv6 地址</label><label for="addV6Port">端口</label></div>
+      <div class="addr-row">
+        <input type="text" id="addV6Host" placeholder="2001:db8::10" autocomplete="off" spellcheck="false">
+        <input type="text" id="addV6Port" class="port" placeholder="80" inputmode="numeric" autocomplete="off">
+      </div>
+      <div class="hint">至少填一个；两个都填会创建同一节点下的两个 Endpoint，端口各自独立。IPv6 直接填地址，不要方括号。</div>
+    </div>
     <label for="addName">备注名（必填）</label>
     <input type="text" id="addName" placeholder="例如 我的加速站" autocomplete="off">
     <label for="addGroup">所属分组（可选）</label>
@@ -1602,40 +1617,92 @@ document.querySelectorAll('.sheet').forEach(function(s){
 });
 document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeSheets(); });
 
+function syncAddScheme(){
+  var http = $('#addScheme').value === 'http';
+  $('#addHttpsWrap').hidden = http;
+  $('#addHttpWrap').hidden = !http;
+  $('#addHttpWarn').style.display = http ? '' : 'none';
+  $('#addIntro').textContent = http
+    ? '指定协议与连接地址；HTTP 的 IPv4 / IPv6 分开填写，两个地址同属一个节点、各自独立 Endpoint。'
+    : '指定协议与连接地址（域名 / IPv4 / IPv6，可带端口），保存后自动识别实际能力。';
+}
 $('#btnAdd').addEventListener('click', function(){
   $('#addMsg').textContent = ''; $('#addMsg').className = 'hint';
   $('#addGroup').innerHTML = groupOptions(0, true);   // 每次都按当前分组刷新
-  $('#addHost').value = '';
+  $('#addHost').value = ''; $('#addV4Host').value = ''; $('#addV4Port').value = '';
+  $('#addV6Host').value = ''; $('#addV6Port').value = '';
   $('#addScheme').value = 'https';
-  $('#addHttpWarn').style.display = 'none';
+  syncAddScheme();
   openSheet('sheetAdd');
   setTimeout(function(){ $('#addHost').focus(); }, 240);
 });
 $('#addScheme').addEventListener('change', function(){
-  $('#addHttpWarn').style.display = (this.value === 'http') ? '' : 'none';
+  var target = this.value === 'http' ? '#addV4Host' : '#addHost';
+  syncAddScheme();
+  setTimeout(function(){ $(target).focus(); }, 0);
 });
 
 $('#btnAddGo').addEventListener('click', async function(){
-  var host = $('#addHost').value.trim(), msg = $('#addMsg'), btn = $('#btnAddGo');
-  if (!host){ msg.className = 'hint bad'; msg.textContent = '先填连接地址'; return; }
-  if (/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(host)){ msg.className = 'hint bad'; msg.textContent = '地址栏只填 Host 和可选端口，不要带 http:// 或 https://'; return; }
-  var scheme = $('#addScheme').value;
+  var msg = $('#addMsg'), btn = $('#btnAddGo'), scheme = $('#addScheme').value;
+  var name = $('#addName').value.trim(), multi = false;
+  function bad(t){ msg.className = 'hint bad'; msg.textContent = t; }
+  function addAddr(host, port, label, family){
+    host = (host || '').trim(); port = (port || '').trim();
+    if (!host) return '';
+    if (/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(host)) throw new Error(label + '只填地址，不要带 http:// 或 https://');
+    if (/[\/@?#\s]/.test(host)) throw new Error(label + '格式不对');
+    if (family === 4) {
+      if (host.indexOf(':') >= 0) throw new Error(label + '只填地址，端口填右侧端口栏');
+      if (!/^(25[0-5]|2[0-4]\d|1?\d?\d)(\.(25[0-5]|2[0-4]\d|1?\d?\d)){3}$/.test(host)) throw new Error(label + '格式不对');
+    } else {
+      if (host.charAt(0) === '[' || host.indexOf(']') >= 0) {
+        if (!(host.charAt(0) === '[' && host.charAt(host.length - 1) === ']')) throw new Error(label + '只填地址，端口填右侧端口栏');
+        host = host.slice(1, -1);
+      }
+      if (host.indexOf(':') < 0) throw new Error(label + '必须包含冒号');
+    }
+    if (port && !/^\d+$/.test(port)) throw new Error(label + '端口必须是数字');
+    if (port) { var n = Number(port); if (n < 1 || n > 65535) throw new Error(label + '端口范围 1-65535'); }
+    if (family === 6) return '[' + host + ']' + (port ? ':' + port : '');
+    return host + (port ? ':' + port : '');
+  }
+  if (!name){ bad('备注名不能为空'); return; }
+  var body;
+  try{
+    if (scheme === 'http') {
+      var a4 = addAddr($('#addV4Host').value, $('#addV4Port').value, 'IPv4 地址', 4);
+      var a6 = addAddr($('#addV6Host').value, $('#addV6Port').value, 'IPv6 地址', 6);
+      if (!a4 && !a6){ bad('IPv4 或 IPv6 至少填一个'); return; }
+      var endpoints = [];
+      if (a4) endpoints.push({scheme:'http', address:a4});
+      if (a6) endpoints.push({scheme:'http', address:a6});
+      if (endpoints.length === 2 && endpoints[0].address === endpoints[1].address){ bad('两个地址不能相同'); return; }
+      multi = endpoints.length > 1;
+      body = {endpoints: endpoints, name: name};
+    } else {
+      var host = $('#addHost').value.trim();
+      if (!host){ bad('先填连接地址'); return; }
+      if (/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//.test(host)){ bad('地址栏只填 Host 和可选端口，不要带 http:// 或 https://'); return; }
+      body = {endpoint: {scheme: scheme, address: host}, name: name};
+    }
+  }catch(e){ bad(e.message); return; }
   btn.disabled = true; msg.className = 'hint'; msg.textContent = '正在加入…';
   try{
-    var d = await api('/api/sources', {method:'POST', body: JSON.stringify({
-      endpoint: {scheme: scheme, address: host},
-      name: $('#addName').value.trim()
-    })});
+    var d = await api('/api/sources', {method:'POST', body: JSON.stringify(body)});
     var gsel = Number($('#addGroup').value || 0);
     if (gsel) await api('/api/sources/'+d.id, {method:'PATCH', body: JSON.stringify({group_id: gsel})});
-    $('#addHost').value = ''; $('#addName').value = ''; $('#addGroup').value = '0';
+    $('#addHost').value = ''; $('#addV4Host').value = ''; $('#addV4Port').value = '';
+    $('#addV6Host').value = ''; $('#addV6Port').value = '';
+    $('#addName').value = ''; $('#addGroup').value = '0';
     closeSheets();
-    toast('已加入，正在后台识别支持的协议');
+    toast(multi ? '已加入同一节点（2 个 Endpoint），正在后台识别支持的协议' : '已加入，正在后台识别支持的协议');
     load(true);
   }catch(e){ msg.className = 'hint bad'; msg.textContent = e.message; btn.disabled = false; return; }
   btn.disabled = false;
 });
-$('#addHost').addEventListener('keydown', function(e){ if (e.key === 'Enter') $('#btnAddGo').click(); });
+['addHost','addV4Host','addV4Port','addV6Host','addV6Port'].forEach(function(id){
+  $('#'+id).addEventListener('keydown', function(e){ if (e.key === 'Enter') $('#btnAddGo').click(); });
+});
 
 var EDIT_ID = null;
 $('#editScheme').addEventListener('change', function(){

@@ -600,12 +600,14 @@ func sortByScore(list []store.Source, scores map[int64]float64) {
 }
 
 func (s *Server) addSource(w http.ResponseWriter, r *http.Request) {
+	type endpointIn struct {
+		Scheme  string `json:"scheme"`
+		Address string `json:"address"`
+	}
 	var in struct {
-		Name     string `json:"name"`
-		Endpoint *struct {
-			Scheme  string `json:"scheme"`
-			Address string `json:"address"`
-		} `json:"endpoint"`
+		Name      string       `json:"name"`
+		Endpoint  *endpointIn  `json:"endpoint"`
+		Endpoints []endpointIn `json:"endpoints"`
 	}
 	body := http.MaxBytesReader(w, r.Body, 8192)
 	raw, err := io.ReadAll(body)
@@ -617,7 +619,7 @@ func (s *Server) addSource(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, 400, map[string]string{"error": "legacy_field_not_supported", "field": legacy})
 		return
 	}
-	if unknown := firstUnknownField(raw, []string{"name", "endpoint"}, nil); unknown != "" {
+	if unknown := firstUnknownField(raw, []string{"name", "endpoint", "endpoints"}, nil); unknown != "" {
 		writeJSON(w, 400, map[string]string{"error": "unknown_field", "field": unknown})
 		return
 	}
@@ -625,31 +627,69 @@ func (s *Server) addSource(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, 400, map[string]string{"error": "请求格式不对"})
 		return
 	}
-	if in.Endpoint == nil {
-		writeJSON(w, 400, map[string]string{"error": "endpoint is required", "field": "endpoint"})
+	if in.Endpoint == nil && in.Endpoints == nil {
+		writeJSON(w, 400, map[string]string{"error": "endpoint 或 endpoints 必填", "field": "endpoint"})
 		return
 	}
-	if unknown := firstUnknownField(raw, []string{"scheme", "address"}, []string{"endpoint"}); unknown != "" {
-		writeJSON(w, 400, map[string]string{"error": "unknown_field", "field": "endpoint." + unknown})
+	if in.Endpoint != nil && in.Endpoints != nil {
+		writeJSON(w, 400, map[string]string{"error": "endpoint 与 endpoints 只能二选一"})
 		return
 	}
-	scheme := strings.ToLower(strings.TrimSpace(in.Endpoint.Scheme))
-	if scheme != "http" && scheme != "https" {
-		writeJSON(w, 400, map[string]string{"error": "scheme 只能是 http 或 https", "field": "endpoint.scheme"})
-		return
-	}
-	ep, err := parseEndpointAddress(scheme, in.Endpoint.Address)
-	if err != nil {
-		writeJSON(w, 400, map[string]string{"error": "地址无效：" + err.Error(), "field": "endpoint.address"})
-		return
-	}
-	base := ep.Origin()
-	if u, perr := url.Parse(base); perr == nil {
-		if err := probe.CheckURL(u); err != nil {
-			writeJSON(w, 400, map[string]string{"error": "这个地址探测不了：" + err.Error()})
+
+	input := make([]endpointIn, 0, 2)
+	if in.Endpoint != nil {
+		if unknown := firstUnknownField(raw, []string{"scheme", "address"}, []string{"endpoint"}); unknown != "" {
+			writeJSON(w, 400, map[string]string{"error": "unknown_field", "field": "endpoint." + unknown})
 			return
 		}
+		input = append(input, *in.Endpoint)
+	} else {
+		if len(in.Endpoints) == 0 {
+			writeJSON(w, 400, map[string]string{"error": "endpoints 至少 1 个", "field": "endpoints"})
+			return
+		}
+		if len(in.Endpoints) > 2 {
+			writeJSON(w, 400, map[string]string{"error": "endpoints 最多 2 个", "field": "endpoints"})
+			return
+		}
+		if unknown, idx := firstUnknownArrayField(raw, "endpoints", []string{"scheme", "address"}); unknown != "" {
+			writeJSON(w, 400, map[string]string{"error": "unknown_field", "field": fmt.Sprintf("endpoints[%d].%s", idx, unknown)})
+			return
+		}
+		input = append(input, in.Endpoints...)
 	}
+
+	eps := make([]endpoint.Endpoint, 0, len(input))
+	seenOrigins := make(map[string]bool, len(input))
+	for i, e := range input {
+		field := "endpoint"
+		if in.Endpoints != nil {
+			field = fmt.Sprintf("endpoints[%d]", i)
+		}
+		scheme := strings.ToLower(strings.TrimSpace(e.Scheme))
+		if scheme != "http" && scheme != "https" {
+			writeJSON(w, 400, map[string]string{"error": "scheme 只能是 http 或 https", "field": field + ".scheme"})
+			return
+		}
+		ep, err := parseEndpointAddress(scheme, e.Address)
+		if err != nil {
+			writeJSON(w, 400, map[string]string{"error": "地址无效：" + err.Error(), "field": field + ".address"})
+			return
+		}
+		if seenOrigins[ep.Origin()] {
+			writeJSON(w, 400, map[string]string{"error": "两个地址重复"})
+			return
+		}
+		seenOrigins[ep.Origin()] = true
+		if u, perr := url.Parse(ep.Origin()); perr == nil {
+			if err := probe.CheckURL(u); err != nil {
+				writeJSON(w, 400, map[string]string{"error": "这个地址探测不了：" + err.Error()})
+				return
+			}
+		}
+		eps = append(eps, ep)
+	}
+	base := eps[0].Origin()
 	name := strings.TrimSpace(in.Name)
 	if name == "" {
 		writeJSON(w, 400, map[string]string{"error": "name 必填且非空", "field": "name"})
@@ -658,7 +698,7 @@ func (s *Server) addSource(w http.ResponseWriter, r *http.Request) {
 	// F1: 归属不再必选、不再强制推断能力；未知地址由独立 Hosts API 登记。
 	dockerCap, githubCap := store.CapUnknown, store.CapUnknown
 	host := ""
-	id, err := s.st.AddSource(store.Source{
+	src := store.Source{
 		BaseURL: base, Name: name,
 		SiteName: discover.ResolveSiteName("", base),
 		Origin:   "manual", Enabled: true, Status: "pending",
@@ -666,9 +706,21 @@ func (s *Server) addSource(w http.ResponseWriter, r *http.Request) {
 		RepoHost: host,
 		// T77：面板建 Node 时同事务创建初始 Endpoint（origin=base 原字节）。
 		CreateInitialEndpoint: true,
-	})
-	if err == store.ErrExists {
+	}
+	if len(eps) > 1 {
+		src.AdditionalEndpoints = []string{eps[1].Origin()}
+	}
+	id, err := s.st.AddSource(src)
+	if errors.Is(err, store.ErrExists) {
 		writeJSON(w, 409, map[string]string{"error": "这个地址已经在列表里了"})
+		return
+	}
+	if errors.Is(err, store.ErrEndpointDuplicate) {
+		writeJSON(w, 409, map[string]string{"error": "两个地址重复"})
+		return
+	}
+	if errors.Is(err, store.ErrEndpointQuota) {
+		writeJSON(w, 400, map[string]string{"error": "单个节点最多 16 个 Endpoint"})
 		return
 	}
 	if err != nil {
