@@ -1,4 +1,4 @@
-3.5.28 R0.8 文件身份清单（首次提交，待回填 Commit SHA）
+3.5.28 R0.8 文件身份清单（已提交，待冻结审查）
 
 SOURCE_TASKBOOK_BLOB_SHA=ad3a97d9b51f2735044b4ff2266c7c5fbaeeca5b
 PREVIOUS_TASKBOOK_BLOB_SHA=d4854928135376aca0fcb83115d83188047d7bb6
@@ -9,7 +9,7 @@ UI_SPEC_REVISION_FILE_SHA256=228e038cd604305bd02f4981313bbf9b32b2491bbd69486ead6
 UI_SPEC_REVISION_GIT_BLOB=214cc38d1b8321f93e1fdc095f4f1392b9af452a
 LIFECYCLE_FREEZE_BLOB_SHA=1e743c95467ce497376b4889522f19c8b81c410e
 CODE_BASELINE_SHA=a5be2d4fe8858b0dad9ca3f40aaf9508b22327d8
-TASKBOOK_COMMIT_SHA=待登记（首次提交后由第二次提交回填）
+TASKBOOK_COMMIT_SHA=173f847254e8a5792c4c8ec062a2ec24a350f8d8
 TASKBOOK_FILE_SHA256=5c998f12721bea031a398c4dd088b4d5ca8f85e00e6b52dda8334b26fa240a05
 
 关键代码证据（与 a5be2d4 一致）：
@@ -23,6 +23,6 @@ internal/store/schema/canonical.sql=b1864998c81717390b3c0e8436ce740f02b5c6e6
 
 重要：
 - ACTIVE_TASKBOOK_BLOB_SHA 使用 git hash-object 对本地 R0.8 任务书计算；PREVIOUS 为 R0.7 的 ACTIVE blob。
-- 本文件首次提交时 TASKBOOK_COMMIT_SHA 记为“待登记”；第二次提交只更新本清单，回填首次引入 R0.8 任务书的 Commit SHA，避免自引用错误。
+- TASKBOOK_COMMIT_SHA 指向首次引入 R0.8 任务书的提交（本清单的第二次提交只回填该值），避免自引用错误。
 - UI_SPEC_BLOB_SHA 仍是仓库旧 UI 文档 Blob，直到 R0.8 修订正式合入并写入仓库。
 - UI §16 修订稿是补丁草案，不代表原 UI Spec Blob 已改变。
