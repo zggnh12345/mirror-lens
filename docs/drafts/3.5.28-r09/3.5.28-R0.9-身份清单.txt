@@ -1,0 +1,36 @@
+3.5.28 R0.9 文件身份清单（已提交，待冻结审查）
+
+SOURCE_TASKBOOK_BLOB_SHA=ad3a97d9b51f2735044b4ff2266c7c5fbaeeca5b
+PREVIOUS_TASKBOOK_BLOB_SHA=917c2f16b09aa896b8266434c4861a04f1913f04
+ACTIVE_TASKBOOK_BLOB_SHA=9a035632573cd556ef26b729b9ff3880c78ad23a
+TASKBOOK_FILE=3.5.28-版本总任务书-R0.9.md
+TASKBOOK_FILE_SHA256=b0d6d8748cf2d3fe9502dae428e2e0b3e0930c65b31b4ac0c518f8e3bbc032d0
+UI_SPEC_BLOB_SHA=5ec0224821bc52bf47310414229adf8850e813e7
+UI_SPEC_REVISION_FILE=3.5.28-UI-Spec-§16-修订稿-R0.9.md
+UI_SPEC_REVISION_FILE_SHA256=de320353abaf82774af10ad83c7b0658452cea9805fbf7f11243baa80acb241e
+UI_SPEC_REVISION_GIT_BLOB=a151223321b189189946aad3a469ec523ac6d686
+LIFECYCLE_FREEZE_BLOB_SHA=1e743c95467ce497376b4889522f19c8b81c410e
+CODE_BASELINE_SHA=a5be2d4fe8858b0dad9ca3f40aaf9508b22327d8
+TASKBOOK_COMMIT_SHA=待登记（首次提交后由第二次提交回填）
+IDENTITY_MANIFEST_SHA256=记录在首次提交说明中（文件内容自引用不可内嵌）
+
+关键代码证据（与 a5be2d4 一致）：
+internal/store/endpoints.go=20aad527bd709383326b17814fedd5ba3c45efa3
+internal/store/host.go=fc53d49c88b43330e43e4a7509232433b9df105d
+internal/store/store.go=0e6fff7f5343472ad26c992fc607700f70585566
+internal/store/merge.go=a34dba05d41a63fc774bc476735db5d76add23fe
+internal/store/sources.go=286c8fdde73765323e84cf2bf9fc9be147908dfd
+internal/store/policy.go=02a33ac6e375c3e85533579eaa66f6ca89483474
+internal/store/trusted.go=ab191656d39600675a0e192cf867f3d6e59ab771
+internal/probe/probe.go=02cd2cbfaef05d6224ac180eb008ea1adea215c2
+internal/runner/manage.go=357df8bed08ef4a028671a69555fa21cab735787
+internal/api/api.go=2314e93e214e0d1fb0d3c4b42e6ef2c1c829b02d
+internal/v2auth/auth.go=644b62ec3840e3bcecb40c0837177375e691f58f
+internal/store/schema/canonical.sql=b1864998c81717390b3c0e8436ce740f02b5c6e6
+
+重要：
+- ACTIVE_TASKBOOK_BLOB_SHA 使用 git hash-object 对本地 R0.9 任务书计算；PREVIOUS 为 R0.8 的 ACTIVE blob。
+- TASKBOOK_COMMIT_SHA 指向首次引入 R0.9 任务书的提交（本清单的第二次提交只回填该值），避免自引用错误。
+- UI_SPEC_BLOB_SHA 仍是仓库旧 UI 文档 Blob，直到 R0.9 修订正式合入并写入仓库。
+- UI §16 修订稿是补丁草案，不代表原 UI Spec Blob 已改变。
+- R0.9 是 DRAFT / NOT_FROZEN；文档写入不等于 P1 关闭，也不授权 G0。
