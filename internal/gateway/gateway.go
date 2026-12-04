@@ -768,8 +768,17 @@ func (g *Gateway) withRegistryPolicy(ctx context.Context, plan *adapter.Plan, so
 		}
 		return ctx, nil
 	}
+	// 请求取消/超时不是认证策略缺失：必须在解析前原样返回，不能
+	// 包装成 ErrPolicyMissing 计入 auth_policy_missing，否则并发取消
+	// 会污染 breaker 和日报。
+	if err := ctx.Err(); err != nil {
+		return nil, err
+	}
 	p, err := g.policyResolver().Resolve(ctx, sourceID, host)
 	if err != nil {
+		if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
+			return nil, err
+		}
 		metrics.AuthPolicyMissing()
 		return nil, fmt.Errorf("%w: %v", v2auth.ErrPolicyMissing, err)
 	}
@@ -780,6 +789,9 @@ func (g *Gateway) withRegistryPolicy(ctx context.Context, plan *adapter.Plan, so
 		if tr, ok := g.policyResolver().(v2auth.TargetPolicyResolver); ok {
 			tp, terr := tr.ResolveTarget(ctx, sourceID, host, target)
 			if terr != nil {
+				if errors.Is(terr, context.Canceled) || errors.Is(terr, context.DeadlineExceeded) {
+					return nil, terr
+				}
 				metrics.AuthPolicyMissing()
 				return nil, fmt.Errorf("%w: %v", v2auth.ErrPolicyMissing, terr)
 			}

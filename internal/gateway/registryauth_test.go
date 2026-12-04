@@ -324,11 +324,41 @@ func (failingPolicy) Resolve(context.Context, int64, string) (v2auth.PolicySnaps
 	return v2auth.PolicySnapshot{}, errors.New("policy backend down")
 }
 
+type canceledPolicy struct{}
+
+func (canceledPolicy) Resolve(context.Context, int64, string) (v2auth.PolicySnapshot, error) {
+	return v2auth.PolicySnapshot{}, context.Canceled
+}
+
 func TestWithRegistryPolicyResolverError(t *testing.T) {
 	g := &Gateway{policies: failingPolicy{}}
 	_, err := g.withRegistryPolicy(context.Background(), &adapter.Plan{Registry: true, LogicalHost: "registry.example"}, 3, "", nil)
 	if !errors.Is(err, v2auth.ErrPolicyMissing) {
 		t.Fatalf("resolver 失败必须包装成 ErrPolicyMissing，实际 %v", err)
+	}
+}
+
+func TestWithRegistryPolicyCanceledContextIsNotPolicyMissing(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	g := &Gateway{policies: failingPolicy{}}
+	_, err := g.withRegistryPolicy(ctx, &adapter.Plan{Registry: true, LogicalHost: "registry.example"}, 3, "", nil)
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("已取消的 context 必须原样返回 context.Canceled，实际 %v", err)
+	}
+	if errors.Is(err, v2auth.ErrPolicyMissing) {
+		t.Fatalf("取消不能被包装成 ErrPolicyMissing: %v", err)
+	}
+}
+
+func TestWithRegistryPolicyCanceledResolverIsNotPolicyMissing(t *testing.T) {
+	g := &Gateway{policies: canceledPolicy{}}
+	_, err := g.withRegistryPolicy(context.Background(), &adapter.Plan{Registry: true, LogicalHost: "registry.example"}, 3, "", nil)
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("resolver 返回 context.Canceled 时必须原样返回，实际 %v", err)
+	}
+	if errors.Is(err, v2auth.ErrPolicyMissing) {
+		t.Fatalf("resolver 取消不能被包装成 ErrPolicyMissing: %v", err)
 	}
 }
 

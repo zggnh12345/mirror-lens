@@ -402,7 +402,10 @@ func (g *Gateway) headBlob(w http.ResponseWriter, r *http.Request, plan *adapter
 		code, hdr, err := g.headOnce(r.Context(), plan, t.u, sourceIDFor(t), logicalHostFor(t, plan))
 		if err != nil {
 			lastErr = err
-			g.reportSource(plan.Sched(), t, false, time.Since(start), scheduler.Hint{Mode: "head"})
+			// 客户端取消/超时不是源故障：不写失败样本，避免取消污染 breaker。
+			if r.Context().Err() == nil {
+				g.reportSource(plan.Sched(), t, false, time.Since(start), scheduler.Hint{Mode: "head"})
+			}
 			continue
 		}
 		lastCode, lastHdr = code, hdr
