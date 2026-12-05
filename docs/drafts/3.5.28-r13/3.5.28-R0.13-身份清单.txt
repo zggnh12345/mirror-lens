@@ -1,0 +1,70 @@
+3.5.28 R0.13 文件身份清单（DRAFT / NOT_FROZEN）
+
+SOURCE_TASKBOOK_BLOB_SHA=ad3a97d9b51f2735044b4ff2266c7c5fbaeeca5b
+PREVIOUS_TASKBOOK_BLOB_SHA=4a22912a152a6f10ea19d9d11ea71692895fbbb0
+ACTIVE_TASKBOOK_BLOB_SHA=1fd940513f6e2fac497d4f6a63cdda815d04ee00
+TASKBOOK_FILE=3.5.28-版本总任务书-R0.13.md
+TASKBOOK_FILE_SHA256=4ede61a6978e7356edfaf5a272312e71fedc749ef37fae9b9ef8d7e6ad80afa5
+UI_SPEC_BLOB_SHA=5ec0224821bc52bf47310414229adf8850e813e7
+UI_REVISION_FILE=3.5.28-UI-Spec-§16-修订稿-R0.13.md
+UI_REVISION_BLOB_SHA=a7a8cd0eb4b896ae722cedad504fb6dda3568751
+UI_REVISION_FILE_SHA256=dd76f5c3d68f83046393b409ff77e836eaf6df3033516f045d01e27b7f43c87a
+LIFECYCLE_FREEZE_BLOB_SHA=1e743c95467ce497376b4889522f19c8b81c410e
+CODE_BASELINE_SHA=a5be2d4fe8858b0dad9ca3f40aaf9508b22327d8
+REFERENCE_3.5.29_HEAD=4d37d06755f1c7a1db05f081f397d3a7c16f77a5
+REFERENCE_CANCELLATION_FIX=effc88cd88d086bc9525cf7ff7b48ef1ea56ad0d
+TASKBOOK_COMMIT_SHA=PENDING_R0.13_FIRST_COMMIT
+IDENTITY_MANIFEST_SHA256=记录在最后一次修改本清单的提交说明中
+
+R0.12 保留快照（不覆盖）：
+R12_TASKBOOK_BLOB_SHA=4a22912a152a6f10ea19d9d11ea71692895fbbb0
+R12_UI_REVISION_BLOB_SHA=7e1cae923f62f23c102a7e0e450ce974332227a3
+R12_IDENTITY_MANIFEST_BLOB_SHA=14d887c0d6a996ebd32a02db7ccfdf6fc95ca52d
+R12_IDENTITY_MANIFEST_FINAL_SHA256=75644311612a9ff861ea4214062427fc7612ef0bf4527d1ad07ef6a22e518e2a
+
+R0.11 保留快照（不覆盖）：
+R11_TASKBOOK_BLOB_SHA=2e6c2195ef0ba0a030b3c557c10f503a3a2456f9
+R11_UI_REVISION_BLOB_SHA=355a63b31784cdc3ad64f76207bf292916a4e24f
+R11_IDENTITY_MANIFEST_FINAL_SHA256=ca7507c8acfc475ea70d7096e4729f12cd147946958239c1fd2ea429e91e9e9e
+
+R0.10 保留快照（不覆盖）：
+R10_TASKBOOK_BLOB_SHA=dcdaaf01d09946aa77f54b4c483cbfc505d0a28c
+R10_UI_REVISION_BLOB_SHA=5fad5771f3b2d2fe74188bdf7ce69c89dae51ffa
+R10_IDENTITY_MANIFEST_FINAL_SHA256=682e81412bc8e1ce889df41a2b56f7aa7050bb95df6caebe1044b9a0a8d697c5
+
+R0.9 保留快照（不覆盖）：
+R09_TASKBOOK_BLOB_SHA=9a035632573cd556ef26b729b9ff3880c78ad23a
+R09_UI_REVISION_BLOB_SHA=a151223321b189189946aad3a469ec523ac6d686
+R09_IDENTITY_MANIFEST_FINAL_SHA256=81896d644595df47aafd0f4d74826d5d86f137c93e092ddfb1fbf86b1ba3b35e
+
+关键代码证据（与 a5be2d4 一致）：
+internal/registryhost/registryhost.go=47e9623f6164eaee74b4e562e1aaa415e74b1470
+internal/store/endpoints.go=20aad527bd709383326b17814fedd5ba3c45efa3
+internal/store/host.go=fc53d49c88b43330e43e4a7509232433b9df105d
+internal/store/store.go=0e6fff7f5343472ad26c992fc607700f70585566
+internal/store/merge.go=a34dba05d41a63fc774bc476735db5d76add23fe
+internal/store/sources.go=286c8fdde73765323e84cf2bf9fc9be147908dfd
+internal/store/hostcaps.go=93d2f6a0a82b7d2ecb9c2899fcf93f6901c9c095
+internal/store/policy.go=02a33ac6e375c3e85533579eaa66f6ca89483474
+internal/store/trusted.go=ab191656d39600675a0e192cf867f3d6e59ab771
+internal/probe/probe.go=02cd2cbfaef05d6224ac180eb008ea1adea215c2
+internal/runner/manage.go=357df8bed08ef4a028671a69555fa21cab735787
+internal/api/api.go=2314e93e214e0d1fb0d3c4b42e6ef2c1c829b02d
+internal/api/policy.go=9844f787f4dc01d1ac73eca743e7cdd9e0e337f1
+internal/api/endpoints.go=01f569218229cf677c7aa0ba0fce1dad1dc8e73c
+internal/v2auth/auth.go=644b62ec3840e3bcecb40c0837177375e691f58f
+internal/v2auth/policy.go=f3a5b021eeb4d9a6aa7dd8f92ea61c2c24769919
+internal/v2auth/identity.go=21a56d073809b564c89fdd59ef6098cfa0181723
+internal/gateway/gateway.go=ab846dc077b83364ec0feb9a56f30d043852b21e
+internal/gateway/registryprivate.go=50513877f8798d45075b0373c30fc816628415a6
+internal/store/schema/canonical.sql=b1864998c81717390b3c0e8436ce740f02b5c6e6
+
+重要：
+- R0.13 只修 R0.12 冻结前复核的三项 Redirect P1：CDN 与外部 Host allowlist 分离并绑定 Registry 逻辑 Host；C 类独立无认证外部重定向；A/disabled/retired 分类与历史 tombstone 优先级；补充多跳和 RoundTrip 级 no-reauth 回归。不重写 §3.2、§3.8.1–§3.8.9、§5.7.1 或任何 DEC 状态。
+- ACTIVE_TASKBOOK_BLOB_SHA 与 UI_REVISION_BLOB_SHA 均使用 git hash-object 对 R0.13 本地文件计算；与提交后的 Git Blob 必须一致。
+- TASKBOOK_COMMIT_SHA 指向首次引入 R0.13 任务书的提交；本清单的第二次提交只回填该值，避免自引用。
+- UI_REVISION_BLOB_SHA 是 R0.13 UI §16 草案 Blob；R0.13 不改变 UI 页面、布局或 Realm CRUD，UI_SPEC_BLOB_SHA 仍是仓库旧 UI 文档 Blob，直到草案正式合入。
+- R0.12、R0.11、R0.10、R0.9 的快照文件保持原样，不覆盖、不回写。
+- R0.13 是 DRAFT / NOT_FROZEN；EP-009、EP-010 等仍待用户批准，文档写入不等于批准或 P1 关闭，也不授权 G0、生产代码修改或发布。
+- 3.5.29 只作为取消语义前向兼容参考；不迁移 probing、Token、hedge、Docker 大层或 FakeIP 设计。
+- R0.13 的 CDN/外部 Host allowlist 尚无实际条目时一律 fail closed；G0 必须用真实重定向证据逐条建立 allowlist，不能凭空填写 CDN 域名。
