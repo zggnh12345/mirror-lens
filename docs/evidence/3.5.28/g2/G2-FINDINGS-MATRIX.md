@@ -1,0 +1,103 @@
+# G2 全量 finding 逐项台账（3.5.28）
+
+- 基线：`988e80b12a952736c5287468e56ba1dfc2b4ec74`（G1 事后审查归档后）
+- 口径：7 P0 / 49 P1 / 25 P2 = 81 项，跨文件未去重；全部尚未 `CLOSED`。
+- 状态：`FIXED_PENDING_REVIEW`=已提交代码/具名测试但未独立关闭；`PARTIAL_PENDING_REVIEW`=部分实施仍留缺口；`COVERED_BY_P0_POTENTIAL`=生产调用链已由 P0 关闭但导出方法仍在；`OPEN_G2`=未实施或未闭合。
+- 原始日志：门禁原始输出见 `G2-ACCEPTANCE.md` §2 与 `g1-postreview/REVIEW-G1-C.md` §1；逐 finding 原始日志若未归档，按缺口登记，不以本表代替。
+- 独立 Reviewer：目前仅 G1 事后三线审查；任何 finding 均未被独立复核关闭，`CLOSED=0`。
+
+## P0（7）
+
+| ID | 组 | DEC/设计落点 | 当前实现文件 | 修复提交 | 具名测试 | 原始日志 | 独立 Reviewer | 状态 |
+|---|---|---|---|---|---|---|---|---|
+| EP-P0-01 | Endpoint | EP-009；R0.26 §3.5/§3.9 | internal/store/sources.go; internal/store/endpoints.go; internal/runner/p0_1_pipeline.go | 054c61f | TestEP_P0_01_*; TestCandidateBaseURLComesFromEnabledEndpointOnly | G2-ACCEPTANCE §2 / REVIEW-G1-C §1 | 未关闭 | FIXED_PENDING_REVIEW |
+| EP-P0-02 | Endpoint | EP-009/EP-010；R0.26 §3.8 | internal/api/api.go; internal/store/endpoints.go | 3282506 | TestEP_P0_02_* | G2-ACCEPTANCE §2 / REVIEW-G1-C §1 | 未关闭 | FIXED_PENDING_REVIEW |
+| G0-REALM-P0-01 | Realm | EP-010；R0.26 §3.8 | internal/api/policy.go; internal/api/endpoints.go; internal/store/endpoint_realm.go | aa9a0fd | TestPolicyAPISourceLevel; TestREALM_P0_* | G2-ACCEPTANCE §2 / REVIEW-G1-C §1 | 未关闭 | FIXED_PENDING_REVIEW |
+| GW-01 | Gateway策略 | FIP-010；R0.26 §5.7 | internal/gateway/gateway.go | 28a34b4 | TestGW01_* | G2-ACCEPTANCE §2 / REVIEW-G1-C §1 | 未关闭 | FIXED_PENDING_REVIEW |
+| GW-02 | Gateway策略 | FIP-010；R0.26 §5.7 | internal/gateway/gateway.go | 6416d27 | TestGW02_* | G2-ACCEPTANCE §2 / REVIEW-G1-C §1 | 未关闭 | FIXED_PENDING_REVIEW |
+| R-01 | Redirect/Token | FIP-010；R0.26 §5.7/§9.4 | internal/gateway/gateway.go | 6416d27 | TestR01_* | G2-ACCEPTANCE §2 / REVIEW-G1-C §1 | 未关闭 | FIXED_PENDING_REVIEW |
+| R-02 | Redirect/Token | FIP-010；R0.26 §5.7 | internal/v2auth/hop.go; internal/gateway/registryprivate.go | 6416d27 | TestR02_NoReauthSkipsTokenFetch | G2-ACCEPTANCE §2 / REVIEW-G1-C §1 | 未关闭 | FIXED_PENDING_REVIEW |
+
+## P1（49）
+
+| ID | 组 | DEC/设计落点 | 当前实现文件 | 修复提交 | 具名测试 | 原始日志 | 独立 Reviewer | 状态 |
+|---|---|---|---|---|---|---|---|---|
+| EP-P1-01 | Endpoint | EP-002/003/008/009/010；§3.1–§3.5 | 见 G2-LEDGER P1 batch 1/4/5 | ce21441/367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 1/4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
+| EP-P1-02 | Endpoint | EP-002/003/008/009/010；§3.1–§3.5 | 见 G2-LEDGER P1 batch 1/4/5 | ce21441/367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 1/4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
+| EP-P1-03 | Endpoint | EP-002/003/008/009/010；§3.1–§3.5 | 见 G2-LEDGER P1 batch 1/4/5 | ce21441/367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 1/4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | COVERED_BY_P0_POTENTIAL |
+| EP-P1-04 | Endpoint | EP-002/003/008/009/010；§3.1–§3.5 | 见 G2-LEDGER P1 batch 1/4/5 | ce21441/367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 1/4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | COVERED_BY_P0_POTENTIAL |
+| EP-P1-05 | Endpoint | EP-002/003/008/009/010；§3.1–§3.5 | 见 G2-LEDGER P1 batch 1/4/5 | ce21441/367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 1/4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
+| EP-P1-06 | Endpoint | EP-002/003/008/009/010；§3.1–§3.5 | 见 G2-LEDGER P1 batch 1/4/5 | ce21441/367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 1/4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
+| EP-P1-07 | Endpoint | EP-002/003/008/009/010；§3.1–§3.5 | 见 G2-LEDGER P1 batch 1/4/5 | ce21441/367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 1/4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | COVERED_BY_P0_POTENTIAL |
+| EP-P1-08 | Endpoint | EP-002/003/008/009/010；§3.1–§3.5 | 见 G2-LEDGER P1 batch 1/4/5 | ce21441/367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 1/4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
+| EP-P1-09 | Endpoint | EP-002/003/008/009/010；§3.1–§3.5 | 见 G2-LEDGER P1 batch 1/4/5 | ce21441/367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 1/4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
+| EP-P1-10 | Endpoint | EP-002/003/008/009/010；§3.1–§3.5 | 见 G2-LEDGER P1 batch 1/4/5 | ce21441/367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 1/4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
+| G0-REALM-P1-01 | Realm | EP-002/003/006/007/010；§3.1/§3.3/§3.8 | 见 G2-LEDGER P1 batch 4/5 或 C 线审查 | 367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
+| G0-REALM-P1-02 | Realm | EP-002/003/006/007/010；§3.1/§3.3/§3.8 | 见 G2-LEDGER P1 batch 4/5 或 C 线审查 | 367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
+| G0-REALM-P1-03 | Realm | EP-002/003/006/007/010；§3.1/§3.3/§3.8 | 见 G2-LEDGER P1 batch 4/5 或 C 线审查 | 367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | COVERED_BY_P0_POTENTIAL |
+| G0-REALM-P1-04 | Realm | EP-002/003/006/007/010；§3.1/§3.3/§3.8 | 见 G2-LEDGER P1 batch 4/5 或 C 线审查 | 367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | COVERED_BY_P0_POTENTIAL |
+| G0-REALM-P1-05 | Realm | EP-002/003/006/007/010；§3.1/§3.3/§3.8 | 见 G2-LEDGER P1 batch 4/5 或 C 线审查 | 367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
+| G0-REALM-P1-06 | Realm | EP-002/003/006/007/010；§3.1/§3.3/§3.8 | 见 G2-LEDGER P1 batch 4/5 或 C 线审查 | 367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
+| G0-REALM-P1-07 | Realm | EP-002/003/006/007/010；§3.1/§3.3/§3.8 | 见 G2-LEDGER P1 batch 4/5 或 C 线审查 | 367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
+| G0-REALM-P1-08 | Realm | EP-002/003/006/007/010；§3.1/§3.3/§3.8 | 见 G2-LEDGER P1 batch 4/5 或 C 线审查 | 367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | COVERED_BY_P0_POTENTIAL |
+| G0-REALM-P1-09 | Realm | EP-002/003/006/007/010；§3.1/§3.3/§3.8 | 见 G2-LEDGER P1 batch 4/5 或 C 线审查 | 367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
+| G0-REALM-P1-10 | Realm | EP-002/003/006/007/010；§3.1/§3.3/§3.8 | 见 G2-LEDGER P1 batch 4/5 或 C 线审查 | 367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
+| G0-REALM-P1-11 | Realm | EP-002/003/006/007/010；§3.1/§3.3/§3.8 | 见 G2-LEDGER P1 batch 4/5 或 C 线审查 | 367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
+| GW-03 | Gateway策略 | FIP-009/010；§5.7 | 未实施/未闭合 | — | — | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
+| GW-05 | Gateway策略 | FIP-009/010；§5.7 | 未实施/未闭合 | — | — | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
+| GW-04 | Gateway策略 | FIP-010；§5.7 | internal/gateway/gateway.go; internal/v2auth/policy.go | e8bfdf1 | TestGW02_*; TestGW04 待补 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | PARTIAL_PENDING_REVIEW |
+| TP-01 | Trust/Pin | FIP-009/010；§5.7 | internal/store/trusted.go | ce21441 | Pin/Trust/Relay 定向测试 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
+| TP-02 | Trust/Pin | FIP-009/010；§5.7 | internal/store/trusted.go | ce21441 | Pin/Trust/Relay 定向测试 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
+| TP-04 | Trust/Pin | FIP-009/010；§5.7 | internal/store/trusted.go | ce21441 | Pin/Trust/Relay 定向测试 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
+| TP-03 | Trust/Pin | FIP-009/010；§5.7 | 未实施 | — | — | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
+| SN-01 | SNI | FIP-010；§5.7 | internal/api/endpoints.go; internal/gateway/sni.go; internal/probe/registryhost.go | ce21441/e8bfdf1 | EP_P1/SN 相关具名测试 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
+| SN-02 | SNI | FIP-010；§5.7 | internal/api/endpoints.go; internal/gateway/sni.go; internal/probe/registryhost.go | ce21441/e8bfdf1 | EP_P1/SN 相关具名测试 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
+| SN-03 | SNI | FIP-010；§5.7 | internal/api/endpoints.go; internal/gateway/sni.go; internal/probe/registryhost.go | ce21441/e8bfdf1 | EP_P1/SN 相关具名测试 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
+| SN-04 | SNI | FIP-010；§5.7 | internal/api/endpoints.go; internal/gateway/sni.go; internal/probe/registryhost.go | ce21441/e8bfdf1 | EP_P1/SN 相关具名测试 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
+| SN-05 | SNI | EP-010；§3.8 | covered_by_p0; internal/api/api.go | 3282506 | TestEP_P0_02_* | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | COVERED_BY_P0_POTENTIAL |
+| OB-01 | 出站 | FIP-009；§5 | internal/probe/registryhost.go | ce21441 | Probe Guard 定向测试 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
+| OB-02 | 出站 | FIP-010；§5.7 | covered_by_p0; internal/gateway/gateway.go | 6416d27 | TestR01_* | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | COVERED_BY_P0_POTENTIAL |
+| G0-CANCEL-01 | 取消 | FIP-010；§5.7 | covered_by_p0; internal/gateway/gateway.go | 28a34b4 | TestGW01_* | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | COVERED_BY_P0_POTENTIAL |
+| G0-CANCEL-02 | 取消 | FIP-010；§5.7 | internal/gateway/registryprivate.go | 71b594a | 定向 gateway auth/stale 测试 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
+| R-03 | Redirect/Token | FIP-010；§5.7/§9.4 | 未实施完整分类 | — | — | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
+| R-04 | Redirect/Token | FIP-010；§5.7 | internal/gateway/gateway.go; internal/gateway/registryauth.go | 6416d27 | TestR01_* | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | PARTIAL_PENDING_REVIEW |
+| R-05 | Redirect/Token | FIP-011；§5.7 | internal/gateway/gateway.go; internal/gateway/registryprivate.go | e8bfdf1 | Token Transport 定向测试 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | PARTIAL_PENDING_REVIEW |
+| R-06 | Redirect/Token | FIP-010；§9.4 | 未实施运行时 allowlist | — | — | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
+| R-07 | Redirect/Token | FIP-010；§5.7 | 未实施 RegistryRequestIdentity | — | — | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
+| R-13 | Redirect/Token | FIP-010；§5.7 | 未实施 initialOfficialSnapshot | — | — | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
+| P1-1 | Resolver/IP | FIP-001/002/003/005/006；§5 | internal/probe/*; internal/safehttp/*; internal/api/endpoints.go | ce21441 | RESOLVER-P1 相关具名测试 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
+| P1-2 | Resolver/IP | FIP-001/002/003/005/006；§5 | internal/probe/*; internal/safehttp/*; internal/api/endpoints.go | ce21441 | RESOLVER-P1 相关具名测试 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
+| P1-3 | Resolver/IP | FIP-001/002/003/005/006；§5 | internal/probe/*; internal/safehttp/*; internal/api/endpoints.go | ce21441 | RESOLVER-P1 相关具名测试 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
+| P1-4 | Resolver/IP | FIP-001/002/003/005/006；§5 | internal/probe/*; internal/safehttp/*; internal/api/endpoints.go | ce21441 | RESOLVER-P1 相关具名测试 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
+| P1-5 | Resolver/IP | FIP-001/002/003/005/006；§5 | internal/probe/*; internal/safehttp/*; internal/api/endpoints.go | ce21441 | RESOLVER-P1 相关具名测试 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
+| P1-6 | Resolver/IP | FIP-001/002/003/005/006；§5 | internal/probe/*; internal/safehttp/*; internal/api/endpoints.go | ce21441 | RESOLVER-P1 相关具名测试 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
+
+## P2（25）
+
+| ID | 组 | DEC/设计落点 | 当前实现文件 | 修复提交 | 具名测试 | 原始日志 | 独立 Reviewer | 状态 |
+|---|---|---|---|---|---|---|---|---|
+| EP-P2-01 | Endpoint | §3.1–§3.5 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
+| EP-P2-02 | Endpoint | §3.1–§3.5 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
+| EP-P2-03 | Endpoint | §3.1–§3.5 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
+| EP-P2-04 | Endpoint | §3.1–§3.5 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
+| EP-P2-05 | Endpoint | §3.1–§3.5 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
+| G0-REALM-P2-01 | Realm | §3.1/§3.3/§3.8 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
+| G0-REALM-P2-02 | Realm | §3.1/§3.3/§3.8 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
+| G0-REALM-P2-03 | Realm | §3.1/§3.3/§3.8 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
+| G0-REALM-P2-04 | Realm | §3.1/§3.3/§3.8 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
+| G0-REALM-P2-05 | Realm | §3.1/§3.3/§3.8 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
+| G0-REALM-P2-06 | Realm | §3.1/§3.3/§3.8 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
+| TP-05 | Trust/SNI/出站 | §5.7/§5 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
+| TP-06 | Trust/SNI/出站 | §5.7/§5 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
+| SN-06 | Trust/SNI/出站 | §5.7/§5 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
+| OB-03 | Trust/SNI/出站 | §5.7/§5 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
+| R-08 | Redirect/Token | §5.7/§9.4 | R-10 部分（tokenKey 现有代际），Guard/Transport 代际未实施 | e8bfdf1 | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
+| R-09 | Redirect/Token | §5.7/§9.4 | R-10 部分（tokenKey 现有代际），Guard/Transport 代际未实施 | e8bfdf1 | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
+| R-10 | Redirect/Token | §5.7/§9.4 | R-10 部分（tokenKey 现有代际），Guard/Transport 代际未实施 | e8bfdf1 | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
+| R-11 | Redirect/Token | §5.7/§9.4 | R-10 部分（tokenKey 现有代际），Guard/Transport 代际未实施 | e8bfdf1 | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
+| P2-1 | Resolver/IP | §5 | P2-5 已修 | 0504b4a | TestClassifyErrDNSBeforeTimeout | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
+| P2-2 | Resolver/IP | §5 | P2-5 已修 | 0504b4a | TestClassifyErrDNSBeforeTimeout | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
+| P2-3 | Resolver/IP | §5 | P2-5 已修 | 0504b4a | TestClassifyErrDNSBeforeTimeout | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
+| P2-4 | Resolver/IP | §5 | P2-5 已修 | 0504b4a | TestClassifyErrDNSBeforeTimeout | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
+| P2-5 | Resolver/IP | §5 | P2-5 已修 | 0504b4a | TestClassifyErrDNSBeforeTimeout | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
+| P2-6 | Resolver/IP | §5 | P2-5 已修 | 0504b4a | TestClassifyErrDNSBeforeTimeout | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
