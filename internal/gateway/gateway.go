@@ -195,8 +195,10 @@ type Options struct {
 	// 配额管"缓存能用多少"，这条管"别把同一块盘上的别人挤死"。
 	CacheMinFreeBytes int64
 	Guard             *safehttp.Guard
-	Parallel          ParOptions
-	Hedge             HedgeOptions
+	// TokenGuard 是 Token 端点专用地址门禁；为空时退回 Guard。
+	TokenGuard *safehttp.Guard
+	Parallel   ParOptions
+	Hedge      HedgeOptions
 	// Race 是 3.5.16 Registry Manifest 竞速的运行时参数（默认零值 = 用 hedge.After）。
 	Race RaceOptions
 	// 默认 false 匿名可读（适合公共加速站）；true 时客户端必须带 token。
@@ -257,6 +259,12 @@ func New(st *store.Store, o Options) *Gateway {
 		o.Pool = unified.NewPool(unified.GlobalCapacity(0, 0, 2, 2))
 	}
 	cli := guard.Client()
+	installSNIDialer(cli)
+	tokenGuard := o.TokenGuard
+	if tokenGuard == nil {
+		tokenGuard = guard
+	}
+	tokenRT := tokenGuard.Client().Transport
 	var privNeg *negCache
 	if o.Registry != nil {
 		privNeg = newNegCache()
@@ -275,6 +283,7 @@ func New(st *store.Store, o Options) *Gateway {
 		cli = &http.Client{
 			Transport: &registryAuthTransport{
 				base:     meter,
+				tokenRT:  tokenRT,
 				tokens:   newTokenCache(o.TokenCacheMax),
 				priv:     o.PrivateAuth,
 				neg:      privNeg,
@@ -679,6 +688,9 @@ func applyRedirectPolicy(r *http.Request, via []*http.Request, _ bool, resolver 
 	if r == nil || len(via) == 0 {
 		return errors.New("重定向缺少上一跳")
 	}
+	if len(via) > 5 {
+		return fmt.Errorf("%w: Registry 重定向超过 5 跳", v2auth.ErrPolicyMissing)
+	}
 	p, ok := v2auth.PolicyFromContext(r.Context())
 	if !ok {
 		return v2auth.ErrPolicyMissing
@@ -761,7 +773,9 @@ func recheckRedirectPolicy(ctx context.Context, resolver v2auth.PolicyResolver, 
 			return terr
 		}
 		if np.EndpointID != p.EndpointID || np.EndpointGen != p.EndpointGen ||
-			np.CredGen != p.CredGen || np.CredGenKnown != p.CredGenKnown {
+			np.CredGen != p.CredGen || np.CredGenKnown != p.CredGenKnown ||
+			np.PolicyGen != p.PolicyGen || np.AllowPlainHTTP != p.AllowPlainHTTP ||
+			np.SourceOrigin.Origin() != p.SourceOrigin.Origin() {
 			return fmt.Errorf("%w: 重定向目标 Endpoint 快照发生变化", v2auth.ErrPolicyMissing)
 		}
 		return nil

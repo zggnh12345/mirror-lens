@@ -41,6 +41,8 @@ type PolicySnapshot struct {
 	// SourceOrigin 是该 Endpoint 的实际连接 Origin，用于 HTTP Realm 窄例外。
 	// 零值表示未知，此时 HTTP Realm 一律拒绝。
 	SourceOrigin endpoint.Endpoint
+	// TLSServerName 是该 Endpoint 显式配置的 TLS SNI；空串表示使用 Origin Host。
+	TLSServerName string
 }
 
 // PolicyResolver 把 (source_id, host) 解析成策略快照。

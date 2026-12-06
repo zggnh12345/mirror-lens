@@ -156,12 +156,20 @@ func (c *negCache) clearHost(host string) {
 //  5. 认证失败不回退匿名缓存（缓存绕过在 Gateway 层已保证）。
 type registryAuthTransport struct {
 	base     http.RoundTripper
+	tokenRT  http.RoundTripper
 	tokens   *tokenCache
 	priv     PrivateAuthOptions
 	neg      *negCache
 	resolver v2auth.PolicyResolver
 	now      func() time.Time
 	ua       string
+}
+
+func (t *registryAuthTransport) tokenEndpoint() http.RoundTripper {
+	if t.tokenRT != nil {
+		return t.tokenRT
+	}
+	return t.base
 }
 
 func tokenCacheKey(p v2auth.PolicySnapshot, realm, service, scope string) tokenKey {
@@ -245,7 +253,7 @@ func (t *registryAuthTransport) RoundTrip(req *http.Request) (*http.Response, er
 	key := makeKey(policy)
 	if !hasCred {
 		// 匿名 Bearer：保持 3.5.11 的既有行为（公共 Registry 走这条）。
-		tok, terr := t.tokens.get(req.Context(), t.base, key, ch, scope, nil)
+		tok, terr := t.tokens.get(req.Context(), t.tokenEndpoint(), key, ch, scope, nil)
 		if terr != nil {
 			metrics.TokenRefreshError()
 			// 预算耗尽不是「拿不到 Token」：它是独立最高优先级通道，
@@ -291,7 +299,7 @@ func (t *registryAuthTransport) RoundTrip(req *http.Request) (*http.Response, er
 		return out, nil
 	case v2auth.ModeBearerTokenBasic, v2auth.ModeBearerTokenNone:
 		creds := &snap.Credentials
-		tok, terr := t.tokens.get(req.Context(), t.base, key, ch, scope, creds)
+		tok, terr := t.tokens.get(req.Context(), t.tokenEndpoint(), key, ch, scope, creds)
 		if terr != nil {
 			drainClose(resp)
 			if unified.IsBudgetExhausted(terr) {
@@ -309,7 +317,7 @@ func (t *registryAuthTransport) RoundTrip(req *http.Request) (*http.Response, er
 		if out.StatusCode == http.StatusUnauthorized {
 			// 401 失效：删 key、重取一次、重试一次；第二次仍 401 直接返回。
 			t.tokens.invalidate(key)
-			tok2, terr2 := t.tokens.get(req.Context(), t.base, key, ch, scope, creds)
+			tok2, terr2 := t.tokens.get(req.Context(), t.tokenEndpoint(), key, ch, scope, creds)
 			if terr2 != nil {
 				drainClose(out)
 				t.neg.fail(negKey)

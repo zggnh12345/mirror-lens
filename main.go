@@ -437,6 +437,8 @@ func main() {
 		// 与探测共用放行策略：自建局域网源要能回源，否则面板允许探测、
 		// 真正下载时又被拦下，等于配置无效。
 		Guard: safehttp.New(safehttp.Options{MaxRedirects: 6, AllowPrivate: cfg.Probe.AllowPrivate, IPFamily: cfg.Network.IPFamily}),
+		// Token 端点用独立连接池与门禁，不继承 Registry 回源 Transport。
+		TokenGuard: safehttp.New(safehttp.Options{MaxRedirects: 6, AllowPrivate: cfg.Probe.AllowPrivate, IPFamily: cfg.Network.IPFamily}),
 		// 三个独立加速开关：总开关关闭时 regAd 为 nil，/v2/ 整体不挂。
 		DockerOff:     !cfg.Registry.Docker,
 		GHCROff:       !cfg.Registry.GHCR,

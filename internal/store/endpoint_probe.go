@@ -54,13 +54,14 @@ func (r EndpointProbeCommitResult) String() string {
 
 // DueEndpointProbe 是一条到期的 Endpoint 级探测作业输入。
 type DueEndpointProbe struct {
-	SourceID   int64
-	EndpointID int64
-	Gen        int64
-	Origin     string
-	Scheme     string
-	Host       string
-	Port       int
+	SourceID      int64
+	EndpointID    int64
+	Gen           int64
+	Origin        string
+	Scheme        string
+	Host          string
+	Port          int
+	TLSServerName string
 }
 
 // ListDueEndpointProbes 列出到期的 Endpoint 探测作业。
@@ -70,7 +71,7 @@ type DueEndpointProbe struct {
 // 本阶段先以「有 Endpoint 且未禁用」为入口，由 probe 结果写回驱动状态）。
 func (s *Store) ListDueEndpointProbes(now int64) ([]DueEndpointProbe, error) {
 	rows, err := s.db.Query(`
-SELECT e.node_id, e.id, e.gen, e.origin, e.scheme, e.canonical_host, e.effective_port
+SELECT e.node_id, e.id, e.gen, e.origin, e.scheme, e.canonical_host, e.effective_port, e.tls_server_name
 FROM source_endpoints e
 JOIN sources s ON s.id=e.node_id
 WHERE s.status<>'archived' AND s.enabled=1 AND e.enabled=1
@@ -85,7 +86,7 @@ ORDER BY e.node_id, e.id`, now)
 	var out []DueEndpointProbe
 	for rows.Next() {
 		var x DueEndpointProbe
-		if err := rows.Scan(&x.SourceID, &x.EndpointID, &x.Gen, &x.Origin, &x.Scheme, &x.Host, &x.Port); err != nil {
+		if err := rows.Scan(&x.SourceID, &x.EndpointID, &x.Gen, &x.Origin, &x.Scheme, &x.Host, &x.Port, &x.TLSServerName); err != nil {
 			return nil, err
 		}
 		out = append(out, x)

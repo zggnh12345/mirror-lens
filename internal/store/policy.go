@@ -63,16 +63,16 @@ func (p *StorePolicy) Resolve(ctx context.Context, sourceID int64, host string) 
 		return v2auth.PolicySnapshot{}, fmt.Errorf("%w: %v", v2auth.ErrPolicyMissing, err)
 	}
 
-	var primary, extraJSON, origin string
+	var primary, extraJSON, origin, tlsServerName string
 	var policyGen, endpointID, endpointGen int64
 	var allowPlain int
 	err = p.s.db.QueryRowContext(ctx, `SELECT p.primary_realm, p.extra_realms, p.policy_gen,
-			e.id, e.gen, e.allow_plain_http, e.origin
+			e.id, e.gen, e.allow_plain_http, e.origin, e.tls_server_name
 		FROM source_realm_policy p
 		JOIN source_endpoints e ON e.id=p.endpoint_id
 		WHERE e.node_id=? AND p.host=? AND e.enabled=1 AND instr(e.origin,'#retired-')=0
 		ORDER BY e.preferred DESC, e.id LIMIT 1`, sourceID, logical).
-		Scan(&primary, &extraJSON, &policyGen, &endpointID, &endpointGen, &allowPlain, &origin)
+		Scan(&primary, &extraJSON, &policyGen, &endpointID, &endpointGen, &allowPlain, &origin, &tlsServerName)
 	if errors.Is(err, sql.ErrNoRows) {
 		return v2auth.PolicySnapshot{}, fmt.Errorf("%w: source_id=%d host=%s", v2auth.ErrPolicyMissing, sourceID, logical)
 	}
@@ -108,6 +108,7 @@ func (p *StorePolicy) Resolve(ctx context.Context, sourceID int64, host string) 
 		Realms:         append([]string{primary}, extras...),
 		AllowPlainHTTP: allowPlain != 0,
 		SourceOrigin:   sourceOrigin,
+		TLSServerName:  tlsServerName,
 	}, nil
 }
 
@@ -128,16 +129,16 @@ func (p *StorePolicy) ResolveTarget(ctx context.Context, sourceID int64, host st
 	if err != nil {
 		return v2auth.PolicySnapshot{}, fmt.Errorf("%w: 回源 target 非法: %v", v2auth.ErrPolicyMissing, err)
 	}
-	var primary, extraJSON, origin string
+	var primary, extraJSON, origin, tlsServerName string
 	var policyGen, endpointID, endpointGen int64
 	var allowPlain int
 	err = p.s.db.QueryRowContext(ctx, `SELECT p.primary_realm, p.extra_realms, p.policy_gen,
-			e.id, e.gen, e.allow_plain_http, e.origin
+			e.id, e.gen, e.allow_plain_http, e.origin, e.tls_server_name
 		FROM source_endpoints e
 		JOIN source_realm_policy p ON p.endpoint_id=e.id AND p.host=?
 		WHERE e.node_id=? AND e.origin=? AND e.enabled=1 AND instr(e.origin,'#retired-')=0`,
 		logical, sourceID, te.Origin()).
-		Scan(&primary, &extraJSON, &policyGen, &endpointID, &endpointGen, &allowPlain, &origin)
+		Scan(&primary, &extraJSON, &policyGen, &endpointID, &endpointGen, &allowPlain, &origin, &tlsServerName)
 	if errors.Is(err, sql.ErrNoRows) {
 		return v2auth.PolicySnapshot{}, fmt.Errorf("%w: source_id=%d host=%s endpoint=%s", v2auth.ErrPolicyMissing, sourceID, logical, te.Origin())
 	}
@@ -173,6 +174,7 @@ func (p *StorePolicy) ResolveTarget(ctx context.Context, sourceID int64, host st
 		Realms:         append([]string{primary}, extras...),
 		AllowPlainHTTP: allowPlain != 0,
 		SourceOrigin:   sourceOrigin,
+		TLSServerName:  tlsServerName,
 	}, nil
 }
 

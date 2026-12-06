@@ -23,8 +23,10 @@ type HostProbeJob struct {
 	// EndpointID>0 表示这是 Endpoint 级探测作业（Stage C）。
 	// 此时提交走 CommitEndpointProbe，用 (EndpointID, EndpointGen) CAS。
 	// EndpointID==0 为历史 Host 级作业，提交走 CommitHostProbe（等价性保持）。
-	EndpointID  int64
-	EndpointGen int64
+	EndpointID int64
+	// TLSServerName 是该 Endpoint 的显式 SNI；仅 Endpoint 级探测使用。
+	TLSServerName string
+	EndpointGen   int64
 	// Gen 是入队时 registry_host_gen 的代次。只在凭据读取失败、拿不到
 	// 快照时充当执行起点代次；正常路径用快照里的 Generation。
 	Gen int64
@@ -392,7 +394,7 @@ func (r *HostProbeRunner) jobs(ctx context.Context, now time.Time) ([]HostProbeJ
 			}
 			out = append(out, HostProbeJob{
 				SourceID: e.SourceID, Host: e.Host,
-				EndpointID: e.EndpointID, EndpointGen: e.Gen,
+				EndpointID: e.EndpointID, EndpointGen: e.Gen, TLSServerName: e.TLSServerName,
 				BaseURL: endpointProbeBaseURL(e), Repo: repo,
 			})
 		}
@@ -558,10 +560,11 @@ func (r *HostProbeRunner) runOne(parent context.Context, j HostProbeJob) {
 				TokenAuth:   snap.Credential.TokenAuth,
 			},
 		},
-		SourceID:     j.SourceID,
-		Policy:       r.o.Policies,
-		EndpointMode: j.EndpointID > 0,
-		Timeout:      r.o.Timeout,
+		SourceID:      j.SourceID,
+		Policy:        r.o.Policies,
+		EndpointMode:  j.EndpointID > 0,
+		TLSServerName: j.TLSServerName,
+		Timeout:       r.o.Timeout,
 	})
 
 	// O1 优先于 O4：取消后的结果不参与任何分类，连「矛盾结果」的屏蔽

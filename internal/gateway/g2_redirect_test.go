@@ -31,15 +31,16 @@ func (r *gwTargetResolver) ResolveTarget(_ context.Context, sourceID int64, host
 	ep, _ := endpoint.FromURL(target)
 	return v2auth.PolicySnapshot{
 		SourceID: sourceID, LogicalHost: host, EndpointID: 5, EndpointGen: r.gen,
-		CredGen: 1, CredGenKnown: true, SourceOrigin: ep,
+		PolicyGen: 1, CredGen: 1, CredGenKnown: true, SourceOrigin: ep,
 	}, nil
 }
 
 func candidateCtx(endpointGen int64) context.Context {
 	id, _ := v2auth.NewCandidateIdentity(1, "quay.io")
+	ep, _ := endpoint.FromURL(&url.URL{Scheme: "https", Host: "m.example"})
 	return v2auth.WithPolicy(v2auth.WithIdentity(context.Background(), id), v2auth.PolicySnapshot{
 		SourceID: 1, LogicalHost: "quay.io", EndpointID: 5, EndpointGen: endpointGen,
-		CredGen: 1, CredGenKnown: true, Scheme: "https",
+		PolicyGen: 1, CredGen: 1, CredGenKnown: true, Scheme: "https", SourceOrigin: ep,
 	})
 }
 

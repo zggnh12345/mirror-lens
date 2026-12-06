@@ -46,7 +46,9 @@ type RegistryHostProbe struct {
 	// IP 字面量或非标准端口，不是 Registry Host，不能套 Host 白名单/路径
 	// 能力探测；只验证 DNS/拨号/TLS/HTTP 可达性。
 	EndpointMode bool
-	Timeout      time.Duration
+	// TLSServerName 是该 Endpoint 显式配置的 SNI；空串表示使用地址 Host。
+	TLSServerName string
+	Timeout       time.Duration
 }
 
 // PathOutcome 是一条路径格式的独立结论。两条路径各自保留完整诊断，
@@ -232,6 +234,9 @@ func probeEndpointTransport(ctx context.Context, p RegistryHostProbe) RegistryHo
 	}
 	start := time.Now()
 	client := newClient(p.Timeout)
+	if p.TLSServerName != "" {
+		client = clientWithSNI(client, p.TLSServerName)
+	}
 	resp, err := client.Do(req)
 	out.Native.LatencyMS = time.Since(start).Milliseconds()
 	if err != nil {
@@ -733,4 +738,32 @@ func NormalizeRepo(repo string) string {
 func (o *RegistryHostOutcome) setReason(r string) {
 	o.Native.Reason, o.HostPrefix.Reason = r, r
 	o.Reason = r
+}
+
+// clientWithSNI 返回共享 Guard 拨号能力、但固定 TLS ServerName 的浅拷贝客户端。
+// 仅用于 Endpoint 级探测：地址可能是 IP 字面量而证书绑定在域名上。
+func clientWithSNI(base *http.Client, serverName string) *http.Client {
+	tr, ok := base.Transport.(*http.Transport)
+	if !ok || tr == nil {
+		return base
+	}
+	clone := tr.Clone()
+	dial := clone.DialContext
+	if dial == nil {
+		d := &net.Dialer{}
+		dial = d.DialContext
+	}
+	clone.DialTLSContext = func(ctx context.Context, network, addr string) (net.Conn, error) {
+		raw, err := dial(ctx, "tcp", addr)
+		if err != nil {
+			return nil, err
+		}
+		conn := tls.Client(raw, &tls.Config{ServerName: serverName, MinVersion: tls.VersionTLS12})
+		if err := conn.HandshakeContext(ctx); err != nil {
+			raw.Close()
+			return nil, err
+		}
+		return conn, nil
+	}
+	return &http.Client{Transport: clone, CheckRedirect: base.CheckRedirect, Timeout: base.Timeout}
 }
