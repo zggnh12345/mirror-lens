@@ -262,6 +262,23 @@ func (s *Store) BumpEndpointGen(id int64, expectedGen int64) error {
 }
 
 // EndpointIdentity 返回 Node 当前候选 origin 对应的 Endpoint 身份 (id, gen)。
+// SourceRouteOrigin 返回该 Node 当前可路由的 Endpoint origin。
+// 没有任何 enabled 且可用的 Endpoint 时 ok=false：调用方必须 fail closed，
+// 绝不得回退到 sources.base_url（3.5.28 EP-P0-01）。
+func (s *Store) SourceRouteOrigin(nodeID int64) (string, bool, error) {
+	var origin string
+	err := s.db.QueryRow(`SELECT e.origin FROM source_endpoints e
+		WHERE e.node_id=? AND e.enabled=1 AND `+endpointUsable+`
+		ORDER BY e.preferred DESC, e.id ASC LIMIT 1`, nodeID).Scan(&origin)
+	if err == sql.ErrNoRows {
+		return "", false, nil
+	}
+	if err != nil {
+		return "", false, err
+	}
+	return origin, true, nil
+}
+
 // 0 个 enabled Endpoint 时返回 (0,0,nil)，保持旧 0-Endpoint 兼容语义；
 // 多个 enabled Endpoint 但 origin 不匹配时报错，绝不猜测。
 func (s *Store) EndpointIdentity(nodeID int64, origin string) (int64, int64, error) {

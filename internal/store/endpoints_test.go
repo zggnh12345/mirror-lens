@@ -146,9 +146,9 @@ func TestNodeGenerationAndRetire(t *testing.T) {
 	}
 }
 
-// Stage E2 / T60/T62：候选 BaseURL 在 0/1 个 Endpoint 时保持 sources.base_url
-// 字节不变（3.5.27 前等价）；仅当同一 Node >1 个 enabled Endpoint 时改用首选 origin。
-func TestCandidateBaseURLUsesEndpointOnlyWhenMulti(t *testing.T) {
+// 3.5.28 EP-P0-01：候选地址只能来自 enabled 且可用的 Endpoint；
+// 0 个可用 Endpoint 时 Node 不进入候选，绝不回退 sources.base_url。
+func TestCandidateBaseURLComesFromEnabledEndpointOnly(t *testing.T) {
 	st, err := Open(filepath.Join(t.TempDir(), "cand.db"))
 	if err != nil {
 		t.Fatal(err)
@@ -164,13 +164,17 @@ func TestCandidateBaseURLUsesEndpointOnlyWhenMulti(t *testing.T) {
 	src, _ := st.GetSource(id)
 	base := src.BaseURL
 
-	// 1 个 Endpoint（初始）→ 沿用 base_url。
+	// 1 个 Endpoint（初始）→ 用该 Endpoint 的规范 origin，不回退 base_url。
 	cands, err := st.SourceCandidates("docker")
 	if err != nil || len(cands) != 1 {
 		t.Fatalf("1-ep candidates: %v len=%d", err, len(cands))
 	}
-	if cands[0].BaseURL != base {
-		t.Fatalf("1-ep must keep base_url: got %q want %q", cands[0].BaseURL, base)
+	want := "https://m.example:443"
+	if base == want {
+		t.Fatalf("fixture: base_url 不应与规范化 origin 相同")
+	}
+	if cands[0].BaseURL != want {
+		t.Fatalf("1-ep must use endpoint origin: got %q want %q", cands[0].BaseURL, want)
 	}
 
 	// 2 个 Endpoint → 用首选 origin（e1 显式设为首选）。

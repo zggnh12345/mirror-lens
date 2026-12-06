@@ -225,11 +225,11 @@ var endpointUsable = `(` + endpointTLSOK + ` AND NOT EXISTS (SELECT 1 FROM sourc
 
 // endpointNoneUsable：Node 至少有一个 enabled Endpoint，但全部不可用时，
 // 整个 Node 不进入候选（fail closed，绝不回退到同一失败 Origin 的 base_url）。
-var endpointNoneUsable = `AND NOT (EXISTS (SELECT 1 FROM source_endpoints e WHERE e.node_id=s.id AND e.enabled=1) AND NOT EXISTS (SELECT 1 FROM source_endpoints e WHERE e.node_id=s.id AND e.enabled=1 AND ` + endpointUsable + `))`
+var endpointNoneUsable = `AND EXISTS (SELECT 1 FROM source_endpoints e WHERE e.node_id=s.id AND e.enabled=1 AND ` + endpointUsable + `)`
 
 // endpointOriginExpr 在 Node 内选可用 Endpoint：不可用的 Endpoint 不参与计数、
 // 不参与首选排序；0/1 个 enabled Endpoint 时保持 sources.base_url 字节（等价性）。
-var endpointOriginExpr = `CASE WHEN (SELECT COUNT(*) FROM source_endpoints e WHERE e.node_id=s.id AND e.enabled=1) > 1 THEN COALESCE((SELECT e.origin FROM source_endpoints e WHERE e.node_id=s.id AND e.enabled=1 AND ` + endpointUsable + ` ORDER BY e.preferred DESC, e.id ASC LIMIT 1), s.base_url) ELSE s.base_url END`
+var endpointOriginExpr = `(SELECT e.origin FROM source_endpoints e WHERE e.node_id=s.id AND e.enabled=1 AND ` + endpointUsable + ` ORDER BY e.preferred DESC, e.id ASC LIMIT 1)`
 
 // multiEndpointMode 判断是否存在「一个 Node 多个 enabled Endpoint」。
 // 没有时走 3.5.26 等价的 s.base_url 快路径，避免单 Endpoint 用户为
@@ -282,9 +282,6 @@ func (s *Store) SourceCandidates(kind string) ([]SourceStat, error) {
 	// GHCR 池则必须精确匹配 ghcr.io，不能仅凭非空 Host 把 quay/gcr 混进来。
 	hostFilter := ""
 	originExpr, noneExpr := endpointOriginExpr, endpointNoneUsable
-	if !s.multiEndpointMode() {
-		originExpr, noneExpr = "s.base_url", ""
-	}
 	rows, err := s.db.Query(`SELECT s.id, s.name, `+originExpr+`, s.status, s.preferred,
 		0, COALESCE(g.rank, 999), s.range_cap, s.range_at
 		FROM sources s LEFT JOIN source_groups g ON g.id = s.group_id
@@ -334,9 +331,6 @@ func (s *Store) capsCandidates(kind string) ([]SourceStat, error) {
 		host = "ghcr.io"
 	}
 	originExpr, noneExpr := endpointOriginExpr, endpointNoneUsable
-	if !s.multiEndpointMode() {
-		originExpr, noneExpr = "s.base_url", ""
-	}
 	rows, err := s.db.Query(`SELECT s.id, s.name, `+originExpr+`, s.status, s.preferred,
 		c.registry_prefix, COALESCE(g.rank, 999), s.range_cap, s.range_at, c.registry_path_mode
 		FROM sources s
@@ -407,9 +401,6 @@ func (s *Store) registryCandidatesRaw(host string) ([]SourceStat, error) {
 	}
 	cutoff := s.nowTime().Unix() - int64(s.RecoveryTTL()/time.Second)
 	originExpr, noneExpr := endpointOriginExpr, endpointNoneUsable
-	if !s.multiEndpointMode() {
-		originExpr, noneExpr = "s.base_url", ""
-	}
 	rows, err := s.db.Query(`SELECT s.id, s.name, `+originExpr+`, s.status, s.preferred,
 		c.registry_prefix, COALESCE(g.rank, 999), s.range_cap, s.range_at, c.registry_path_mode,
 		r.last_success_at

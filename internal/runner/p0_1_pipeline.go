@@ -98,6 +98,16 @@ func (e *Engine) collectOne(s store.Source, tier int, roundHint uint64, expected
 // (b) token.round = tk。其余（gens 快照、settler、setCancelWithTicket、
 // probeAll、panic defer）完全不变。
 func (e *Engine) collectOneWithRound(s store.Source, tier int, tk roundTicket, expected string) (pending, bool) {
+	// EP-P0-01：没有任何 enabled 且可用的 Endpoint 时不可路由，禁止回退
+	// sources.base_url 拨号。
+	_, routable, rerr := e.st.SourceRouteOrigin(s.ID)
+	if rerr != nil {
+		log.Printf("runner: route endpoint %d: %v", s.ID, rerr)
+		return pending{}, false
+	}
+	if !routable {
+		return pending{}, false
+	}
 	if e.test != nil && e.test.gensPanic {
 		panic("test: gens panic before tryStart")
 	}
