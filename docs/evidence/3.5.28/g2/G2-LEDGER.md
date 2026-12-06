@@ -26,6 +26,8 @@
 - batch 1 同批：TP-01/02/04（Trust 只认当前可路由 Endpoint，空 pin/Host 漂移需重确认）、OB-01（Probe 走 Guard）、RESOLVER-P1-1/P1-2/P1-3/P1-5。
 - batch 2 `e8bfdf1`：SN-01/02/03/04（Endpoint SNI 规范化、批量更新、Gateway 与 Probe 消费）、SN-05（批量入口保留 SNI）、R-05（Token 独立 Guard/Transport）、TOKEN-P1 部分（Token 连接池隔离）、GW-04（重定向快照 PolicyGen/AllowPlainHTTP/SourceOrigin 校验）、GW-02 跳数上限 5、G0-CANCEL-02 未完成。
 - batch 3 `71b594a`：G0-CANCEL-02（stale 凭据重解析前后原样返回 context 取消/超时）。
+- batch 4 `367150a`：G0-REALM-P1-01/P1-09 读取绑定单一 preferred Enabled Endpoint，首选缺策略不再跨行回退；具名测试 `TestREALM_P1_01_NoFallbackFromPreferred`。
+- batch 5 `dfbb4f3`：G0-REALM-P1-02 Host 策略只写 enabled 且未退役 Endpoint；具名测试 `TestREALM_P1_02_NoFanoutToRetired`。
 - P2 部分：RESOLVER-P2-5（DNS 超时归 TransportDNS）已修，`TestClassifyErrDNSBeforeTimeout`。
 - 仍未实施/未闭合：REALM-P1-01/02/05/06/09/10/11，GW-03/05，GW-04 的下一跳快照持久化，R-03/04/06/07/13，TOKEN-P1 代际失效，G0-CANCEL-02，EP-P1-03/04（导出方法仍潜在）、EP-P1-07/09，以及全部 P2 其余项。
 
