@@ -365,9 +365,16 @@ func (t *registryAuthTransport) authSnapshot(ctx context.Context, policy v2auth.
 		if !errors.Is(err, v2auth.ErrCredentialStale) || t.resolver == nil {
 			return policy, snap, has, err
 		}
+		// 取消/超时原样返回，不把 context 错误吞成凭据过期，也不发起无意义查询。
+		if cerr := ctx.Err(); cerr != nil {
+			return policy, snap, has, cerr
+		}
 		p2, rerr := t.resolver.Resolve(ctx, policy.SourceID, policy.LogicalHost)
 		if rerr != nil {
-			return policy, snap, has, err
+			return policy, snap, has, rerr
+		}
+		if cerr := ctx.Err(); cerr != nil {
+			return policy, snap, has, cerr
 		}
 		p2.LogicalHost = policy.LogicalHost
 		p2.Scheme = policy.Scheme
