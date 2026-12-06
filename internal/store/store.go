@@ -536,12 +536,19 @@ func (s *Store) AddSource(x Source) (int64, error) {
 	}
 	// 源与 recovery 行必须同一事务落库：只建源不建 recovery，会让新源在
 	// 「cap 未知但 recovery 缺失」状态下被 §6 的到期查询反复漏掉。
-	tx, err := s.db.Begin()
+	ctx := context.Background()
+	conn, err := beginImmediate(ctx, s.db)
 	if err != nil {
 		return 0, err
 	}
-	defer tx.Rollback()
-	res, err := tx.Exec(`INSERT OR IGNORE INTO sources(base_url,name,site_name,origin,enabled,status,note,github_cap,git_cap,preferred,status_at,created_at)
+	defer conn.Close()
+	committed := false
+	defer func() {
+		if !committed {
+			rollbackConn(ctx, conn)
+		}
+	}()
+	res, err := conn.ExecContext(ctx, `INSERT OR IGNORE INTO sources(base_url,name,site_name,origin,enabled,status,note,github_cap,git_cap,preferred,status_at,created_at)
 		VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`,
 		x.BaseURL, x.Name, x.SiteName, x.Origin, x.Enabled, x.Status, x.Note, x.GithubCap, x.GitCap, x.Preferred, x.StatusAt, x.CreatedAt)
 	if err != nil {
@@ -562,7 +569,7 @@ func (s *Store) AddSource(x Source) (int64, error) {
 	// 空 Host（历史 Docker Hub）、docker.io 与 ghcr.io 不参与 Host 探测，不建行。
 	if x.RepoHost != "" && x.RepoHost != "ghcr.io" && x.RepoHost != "docker.io" {
 		now := time.Now().Unix()
-		if _, err := tx.Exec(`INSERT INTO registry_host_recovery
+		if _, err := conn.ExecContext(ctx, `INSERT INTO registry_host_recovery
 (source_id, family, scope, state, gen, last_probe_at, last_success_at, next_probe_at, rec_failures, retry_failures, last_error, updated_at)
 VALUES(?, 'registry', ?, 'initial', COALESCE((SELECT gen FROM registry_host_gen WHERE host=?), 0), 0, 0, ?, 0, 0, '', ?)
 ON CONFLICT(source_id, endpoint_id, family, scope) DO UPDATE SET
@@ -575,11 +582,6 @@ ON CONFLICT(source_id, endpoint_id, family, scope) DO UPDATE SET
 	}
 	// T77：3.5.27 数据模型不变量——创建 Node 时在同一事务内建立初始 Endpoint。
 	// 迁移路径由 cmd/db-migrate 的 backfillEndpoints 单独处理，不走 AddSource。
-	// 必须先于策略写入：策略物理归属 Endpoint，0 Endpoint 时无行可写。
-	// 历史调用方可能传占位/非法 BaseURL：显式建源入口保持报错，兼容路径
-	// 只跳过初始 Endpoint；合法地址一律建立 preferred Endpoint，保证每个
-	// 新 Node 至少有 1 个可承载策略的 Endpoint。
-	// 初始 Endpoint 是 preferred/Enabled，origin 取规范化后的 base_url。
 	{
 		sc, kind, ehost, eport, eo, ne := NormalizeEndpoint(x.BaseURL)
 		if ne != nil {
@@ -587,11 +589,14 @@ ON CONFLICT(source_id, endpoint_id, family, scope) DO UPDATE SET
 				return 0, fmt.Errorf("初始 Endpoint 地址无效: %w", ne)
 			}
 		} else {
+			if err := CheckEndpointAdmission(eo); err != nil {
+				return 0, err
+			}
 			allowPlain := 0
 			if sc == "http" {
 				allowPlain = 1
 			}
-			if _, err := tx.Exec(`INSERT INTO source_endpoints
+			if _, err := conn.ExecContext(ctx, `INSERT INTO source_endpoints
 				(node_id,scheme,address_kind,canonical_host,effective_port,origin,enabled,preferred,tls_server_name,allow_plain_http,gen,created_at,updated_at)
 				VALUES(?,?,?,?,?,?,1,1,'',?,1,?,?)`,
 				id, sc, kind, ehost, eport, eo, allowPlain, x.CreatedAt, x.CreatedAt); err != nil {
@@ -608,15 +613,18 @@ ON CONFLICT(source_id, endpoint_id, family, scope) DO UPDATE SET
 			if ne != nil {
 				return 0, fmt.Errorf("附加 Endpoint 地址无效: %w", ne)
 			}
+			if err := CheckEndpointAdmission(eo); err != nil {
+				return 0, err
+			}
 			var count int
-			if err := tx.QueryRow(`SELECT count(*) FROM source_endpoints WHERE node_id=?`, id).Scan(&count); err != nil {
+			if err := conn.QueryRowContext(ctx, `SELECT count(*) FROM source_endpoints WHERE node_id=? AND instr(origin,'#retired-')=0`, id).Scan(&count); err != nil {
 				return 0, err
 			}
 			if count >= MaxEndpointsPerNode {
 				return 0, ErrEndpointQuota
 			}
 			var dup int
-			if err := tx.QueryRow(`SELECT count(*) FROM source_endpoints WHERE node_id=? AND origin=?`, id, eo).Scan(&dup); err != nil {
+			if err := conn.QueryRowContext(ctx, `SELECT count(*) FROM source_endpoints WHERE node_id=? AND origin=?`, id, eo).Scan(&dup); err != nil {
 				return 0, err
 			}
 			if dup > 0 {
@@ -626,7 +634,7 @@ ON CONFLICT(source_id, endpoint_id, family, scope) DO UPDATE SET
 			if sc == "http" {
 				allowPlain = 1
 			}
-			if _, err := tx.Exec(`INSERT INTO source_endpoints
+			if _, err := conn.ExecContext(ctx, `INSERT INTO source_endpoints
 				(node_id,scheme,address_kind,canonical_host,effective_port,origin,enabled,preferred,tls_server_name,allow_plain_http,gen,created_at,updated_at)
 				VALUES(?,?,?,?,?,?,1,0,'',?,1,?,?)`,
 				id, sc, kind, ehost, eport, eo, allowPlain, x.CreatedAt, x.CreatedAt); err != nil {
@@ -634,30 +642,8 @@ ON CONFLICT(source_id, endpoint_id, family, scope) DO UPDATE SET
 			}
 		}
 	}
-	// 新源立即建立初始 Realm 策略；策略、源、事件必须同一事务。
-	// 未知自定义 Host 也允许新源使用自己的 BaseURL origin，避免新源一创建
-	// 就永远 503；旧库迁移走更严格的 policySeedForSource(..., false)。
-	// 3.5.14a：一个 Source 可能有 Docker/GHCR/Foreign 多个 Host，每个
-	// Supported 能力行都必须有对应策略，不能只给 repo_host 建。
-	// 每个实际落 caps 的 Host 都要有策略：能力可能从 Unknown 被后续探测
-	// 改成 Supported，若那时才补策略，SetCapsLive 会留下「Supported 但无策略」
-	// 的不可调度状态。Docker/GHCR 的 caps 行始终会建，所以策略也始终建。
-	policyHosts := map[string]bool{"docker.io": true, "ghcr.io": true}
-	if x.RepoHost != "" {
-		policyHosts[x.RepoHost] = true
-	}
-	for ph := range policyHosts {
-		if primary, extra, ok := policySeedForSource(x.BaseURL, ph, true); ok {
-			if err := setRealmPolicyTx(tx, id, ph, primary, extra, false); err != nil {
-				return 0, err
-			}
-		}
-	}
-	if err := recordPolicyChangeTx(tx, id); err != nil {
-		return 0, err
-	}
 	// 3.5.14a：新源同时建立 Docker/GHCR/Foreign 的能力行；
-	// 14c 起不再写任何旧 Registry 列。
+	// 14c 起不再写任何旧 Registry 列。Realm 必须在 caps 之后按 caps.host 全集初始化。
 	for _, h := range []struct {
 		host string
 		cap  int
@@ -672,7 +658,7 @@ ON CONFLICT(source_id, endpoint_id, family, scope) DO UPDATE SET
 		if effective == HostStatusSupported {
 			mode = h.path
 		}
-		if err := upsertHostCapsTx(tx, id, h.host, last, effective, mode, h.pre, 1); err != nil {
+		if err := upsertHostCapsConn(ctx, conn, id, h.host, last, effective, mode, h.pre, 1); err != nil {
 			return 0, err
 		}
 	}
@@ -682,14 +668,52 @@ ON CONFLICT(source_id, endpoint_id, family, scope) DO UPDATE SET
 		if effective == HostStatusSupported {
 			mode = x.RegistryPath
 		}
-		if err := upsertHostCapsTx(tx, id, x.RepoHost, last, effective, mode, 0, 1); err != nil {
+		if err := upsertHostCapsConn(ctx, conn, id, x.RepoHost, last, effective, mode, 0, 1); err != nil {
 			return 0, err
 		}
 	}
-	// T77 的初始 Endpoint 已在策略写入前建立，避免策略无物理端点可挂。
-	if err := tx.Commit(); err != nil {
+	capsRows, err := conn.QueryContext(ctx, `SELECT host FROM source_host_caps WHERE source_id=? ORDER BY host`, id)
+	if err != nil {
 		return 0, err
 	}
+	var policyHosts []string
+	for capsRows.Next() {
+		var h string
+		if err := capsRows.Scan(&h); err != nil {
+			capsRows.Close()
+			return 0, err
+		}
+		policyHosts = append(policyHosts, h)
+	}
+	if err := capsRows.Err(); err != nil {
+		capsRows.Close()
+		return 0, err
+	}
+	capsRows.Close()
+	var endpointCount int
+	if err := conn.QueryRowContext(ctx, `SELECT count(*) FROM source_endpoints WHERE node_id=? AND enabled=1 AND instr(origin,'#retired-')=0`, id).Scan(&endpointCount); err != nil {
+		return 0, err
+	}
+	for _, ph := range policyHosts {
+		if endpointCount == 0 {
+			break
+		}
+		if primary, extra, ok := policySeedForSource(x.BaseURL, ph, true); ok {
+			if err := setRealmPolicyConn(ctx, conn, id, ph, primary, extra, false); err != nil {
+				return 0, err
+			}
+		}
+	}
+	// 零 Endpoint 不写 policy_change 成功事件；兼容路径只建 Node。
+	if endpointCount > 0 {
+		if err := recordPolicyChangeOn(ctx, conn, id); err != nil {
+			return 0, err
+		}
+	}
+	if _, err := conn.ExecContext(ctx, "COMMIT"); err != nil {
+		return 0, err
+	}
+	committed = true
 	if len(x.AdditionalEndpoints) > 0 {
 		s.invalidateMultiEndpointCache()
 	}

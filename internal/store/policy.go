@@ -312,12 +312,28 @@ func (s *Store) SetRealmPolicy(sourceID int64, rawHost, primary string, extra []
 	return tx.Commit()
 }
 
+// sqlWriteQuerier 让同一段写逻辑同时接受 *sql.Tx 与 BEGIN IMMEDIATE 的 *sql.Conn。
+type sqlWriteQuerier interface {
+	ExecContext(context.Context, string, ...any) (sql.Result, error)
+	QueryContext(context.Context, string, ...any) (*sql.Rows, error)
+	QueryRowContext(context.Context, string, ...any) *sql.Row
+}
+
 // setRealmPolicyTx 只接受事务，确保业务行、策略行和事件不会被拆开提交。
+func setRealmPolicyTx(tx *sql.Tx, sourceID int64, host, primary string, extra []string, bump bool) error {
+	return setRealmPolicyOn(context.Background(), tx, sourceID, host, primary, extra, bump)
+}
+
+// setRealmPolicyConn 是 BEGIN IMMEDIATE 同一连接上的策略写入。
+func setRealmPolicyConn(ctx context.Context, conn *sql.Conn, sourceID int64, host, primary string, extra []string, bump bool) error {
+	return setRealmPolicyOn(ctx, conn, sourceID, host, primary, extra, bump)
+}
+
 // bump=false 用于 AddSource 的初始行（policy_gen=1）。
 // 策略物理归属 Endpoint：对 Node 的每个 Endpoint 各写一行；0 Endpoint
 // 时跳过并依赖调用方记录，绝不伪造 endpoint_id=0。
-func setRealmPolicyTx(tx *sql.Tx, sourceID int64, host, primary string, extra []string, bump bool) error {
-	rows, err := tx.Query(`SELECT id FROM source_endpoints WHERE node_id=? AND enabled=1 AND instr(origin,'#retired-')=0 ORDER BY id`, sourceID)
+func setRealmPolicyOn(ctx context.Context, q sqlWriteQuerier, sourceID int64, host, primary string, extra []string, bump bool) error {
+	rows, err := q.QueryContext(ctx, `SELECT id FROM source_endpoints WHERE node_id=? AND enabled=1 AND instr(origin,'#retired-')=0 ORDER BY id`, sourceID)
 	if err != nil {
 		return err
 	}
@@ -342,7 +358,7 @@ func setRealmPolicyTx(tx *sql.Tx, sourceID int64, host, primary string, extra []
 	now := time.Now().Unix()
 	for _, endpointID := range ids {
 		if bump {
-			_, err = tx.Exec(`INSERT INTO source_realm_policy
+			_, err = q.ExecContext(ctx, `INSERT INTO source_realm_policy
 (endpoint_id, host, primary_realm, extra_realms, policy_gen, updated_at)
 VALUES(?,?,?,?,1,?)
 ON CONFLICT(endpoint_id, host) DO UPDATE SET
@@ -352,7 +368,7 @@ ON CONFLICT(endpoint_id, host) DO UPDATE SET
   updated_at=excluded.updated_at`,
 				endpointID, host, primary, string(extraJSON), now)
 		} else {
-			_, err = tx.Exec(`INSERT INTO source_realm_policy
+			_, err = q.ExecContext(ctx, `INSERT INTO source_realm_policy
 (endpoint_id, host, primary_realm, extra_realms, policy_gen, updated_at)
 VALUES(?,?,?,?,1,?)`, endpointID, host, primary, string(extraJSON), now)
 		}
@@ -364,7 +380,11 @@ VALUES(?,?,?,?,1,?)`, endpointID, host, primary, string(extraJSON), now)
 }
 
 func recordPolicyChangeTx(tx *sql.Tx, sourceID int64) error {
-	_, err := tx.Exec(`INSERT INTO source_events(source_id, kind, ts, ok, neutral, ms, code)
+	return recordPolicyChangeOn(context.Background(), tx, sourceID)
+}
+
+func recordPolicyChangeOn(ctx context.Context, q sqlWriteQuerier, sourceID int64) error {
+	_, err := q.ExecContext(ctx, `INSERT INTO source_events(source_id, kind, ts, ok, neutral, ms, code)
 		VALUES(?,?,?,?,?,0,0)`, sourceID, SourceEventPolicyChange, time.Now().Unix(), 1, 1)
 	return err
 }
