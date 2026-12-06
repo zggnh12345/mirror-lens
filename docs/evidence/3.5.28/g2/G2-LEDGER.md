@@ -1,0 +1,25 @@
+# G2 实施台账（3.5.28）
+
+- 分支：`feat/3.5.28-g2`，起点 `7c13c3e`，授权见 `G2-AUTHORIZATION.md`。
+- 口径：G0 底层 7 P0 / 49 P1 / 25 P2（跨文件未去重），本台账按 finding 关闭；仅代码改动或单测断言不足以关闭，须具名测试或运行期证据。
+- 状态：`OPEN` / `FIXED_PENDING_REVIEW` / `CLOSED`（CLOSED 仅由独立复核确认）。
+
+## P0
+
+| ID | 缺口 | 实施决策 | 改动文件 | 关闭证据 | 状态 |
+|---|---|---|---|---|---|
+| EP-P0-01 | 零 Endpoint/零 enabled 未 fail closed，base_url 仍拨号 | 待裁定 | - | - | OPEN |
+| EP-P0-02 | 旧 PATCH 改址压扁多 Endpoint | 待裁定 | - | - | OPEN |
+| G0-REALM-P0-01 | 旧 Node 级 Realm 写入 fan-out | 待裁定 | - | - | OPEN |
+| GW-01 | target 已知仍先 Node Resolve | 待裁定 | - | - | OPEN |
+| GW-02 | Redirect 复核只用 Host 级 Resolve | 待裁定 | - | - | OPEN |
+| R-01 | Blob 首跳预置 CDN，无逐跳分类 | 待裁定 | - | - | OPEN |
+| R-02 | 无 RedirectHopState / no-reauth | 待裁定 | - | - | OPEN |
+
+## P1（49）
+
+按取证线分批：Endpoint 10、Realm 11、Gateway/Trust/SNI/Outbound/Cancel 16、Redirect/Token/Allowlist 6、Resolver/IP/Config 6。每批双顾问→主控裁定→实施→具名测试；明细见实施提交与 `G2-ACCEPTANCE.md`。
+
+## P2（25）
+
+同上，随相关 P1 同批处理；不单独降低 P0/P1 验收标准。
