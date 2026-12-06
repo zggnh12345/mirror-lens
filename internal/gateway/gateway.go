@@ -283,7 +283,7 @@ func New(st *store.Store, o Options) *Gateway {
 			},
 			CheckRedirect: func(r *http.Request, via []*http.Request) error {
 				if v2auth.IsRegistryRequest(r.Context()) {
-					return applyRedirectPolicy(r, via, isCDNRedirect(r.Context()), policies)
+					return applyRedirectPolicy(r, via, false, policies)
 				}
 				if baseCheck != nil {
 					return baseCheck(r, via)
@@ -663,17 +663,6 @@ func (g *Gateway) policyResolver() v2auth.PolicyResolver {
 	return defaultGatewayPolicy
 }
 
-type cdnRedirectKey struct{}
-
-func withCDNRedirect(ctx context.Context) context.Context {
-	return context.WithValue(ctx, cdnRedirectKey{}, true)
-}
-
-func isCDNRedirect(ctx context.Context) bool {
-	v, _ := ctx.Value(cdnRedirectKey{}).(bool)
-	return v
-}
-
 // isBlobPlan 只把 Registry blob 请求标记为 CDN 可重定向；Manifest 仍走
 // Registry 规则，不能被 CDN 的跨 Host 规则放宽。
 func isBlobPlan(plan *adapter.Plan) bool {
@@ -682,38 +671,66 @@ func isBlobPlan(plan *adapter.Plan) bool {
 
 // applyRedirectPolicy 是 Registry 重定向的唯一裁决入口。
 //
-// cdn=true 表示上一跳是 blob：按 CDN 规则只允许 GET/HEAD、HTTPS，
-// 清 Authorization 和 Cookie，保留签名 query；cdn=false 走 Registry
-// 规则，跨 Host 清 Authorization，同 Host 重新校验策略。
-func applyRedirectPolicy(r *http.Request, via []*http.Request, cdn bool, resolver v2auth.PolicyResolver) error {
+// 生产不再按「首跳是否 blob」预置 CDN：每一跳都按当前请求的
+// PolicySnapshot 与目标 Origin 分类。官方直连（sourceID=0）跨 Origin
+// 跳转按 CDN 语义处置并标记 no-reauth；候选源只允许同 Origin 跳转，
+// 目标必须命中当前 Endpoint 快照，跨 Origin 一律失败关闭。
+func applyRedirectPolicy(r *http.Request, via []*http.Request, _ bool, resolver v2auth.PolicyResolver) error {
 	if r == nil || len(via) == 0 {
 		return errors.New("重定向缺少上一跳")
 	}
+	p, ok := v2auth.PolicyFromContext(r.Context())
+	if !ok {
+		return v2auth.ErrPolicyMissing
+	}
 	from := via[len(via)-1].URL
-	kind := v2auth.RedirectRegistry
-	if cdn {
-		kind = v2auth.RedirectCDN
-	}
-	d, err := v2auth.RedirectPolicy(kind, r.Method, from, r.URL, len(via))
+	fromEP, err := endpoint.FromURL(from)
 	if err != nil {
-		return err
+		return fmt.Errorf("%w: 重定向来源无效: %v", v2auth.ErrPolicyMissing, err)
 	}
-	if d.StripAuth {
-		r.Header.Del("Authorization")
+	toEP, err := endpoint.FromURL(r.URL)
+	if err != nil {
+		return fmt.Errorf("%w: 重定向目标无效: %v", v2auth.ErrPolicyMissing, err)
 	}
-	if cdn {
-		r.Header.Del("Cookie")
+	sameOrigin := fromEP.Equal(toEP)
+
+	if p.SourceID == 0 {
+		// 官方直连：跨 Origin（CDN/官方别名）按 CDN 语义，清认证与 Cookie，
+		// 限 GET/HEAD、HTTPS、跳数；并标记本跳 no-reauth，防止在目标
+		// Host 401 后回源 Realm 取 Token 再发送。
+		kind := v2auth.RedirectRegistry
+		if !sameOrigin {
+			kind = v2auth.RedirectCDN
+		}
+		d, derr := v2auth.RedirectPolicy(kind, r.Method, from, r.URL, len(via))
+		if derr != nil {
+			return derr
+		}
+		if d.StripAuth {
+			r.Header.Del("Authorization")
+		}
+		if !sameOrigin {
+			r.Header.Del("Cookie")
+			*r = *r.WithContext(v2auth.WithNoReauth(r.Context()))
+		}
+		return nil
 	}
-	if d.RecheckPolicy {
-		return recheckRedirectPolicy(r.Context(), resolver, from, r.URL)
+
+	// 候选源：目标必须是当前 Endpoint 的完整同 Origin 跳转。
+	// 不允许借重定向切换到其他 Host/端口，更不允许退回 Node 摘要。
+	if !sameOrigin {
+		metrics.AuthPolicyMissing()
+		return fmt.Errorf("%w: 候选源跨 Origin 重定向未授权: %s -> %s", v2auth.ErrPolicyMissing, fromEP.Origin(), toEP.Origin())
 	}
-	return nil
+	if _, derr := v2auth.RedirectPolicy(v2auth.RedirectRegistry, r.Method, from, r.URL, len(via)); derr != nil {
+		return derr
+	}
+	return recheckRedirectPolicy(r.Context(), resolver, from, r.URL)
 }
 
-// recheckRedirectPolicy 在 Registry 每一跳重新校验目标 Host 的策略。
-//
-// 3.5.24 起不再对跨 Host/跨 Scheme 提前放行：必须解析目标 CanonicalHost
-// 的策略；解析失败即拒绝。同 Host 时还要求 LogicalHost/Official 不变。
+// recheckRedirectPolicy 在候选源每一跳重新绑定目标 Endpoint 快照。
+// 官方路径保持 Host 级重解析；候选路径必须 ResolveTarget 且 Endpoint
+// ID/gen 与当前快照一致，跨 Origin 已在上层拒绝。
 func recheckRedirectPolicy(ctx context.Context, resolver v2auth.PolicyResolver, from, to *url.URL) error {
 	if from == nil || to == nil {
 		return v2auth.ErrPolicyMissing
@@ -732,6 +749,22 @@ func recheckRedirectPolicy(ctx context.Context, resolver v2auth.PolicyResolver, 
 	toEP, err := endpoint.FromURL(to)
 	if err != nil {
 		return fmt.Errorf("%w: 重定向目标无效: %v", v2auth.ErrPolicyMissing, err)
+	}
+	if p.SourceID > 0 {
+		tr, ok := resolver.(v2auth.TargetPolicyResolver)
+		if !ok {
+			metrics.AuthPolicyMissing()
+			return fmt.Errorf("%w: 解析器不支持 Endpoint 授权", v2auth.ErrPolicyMissing)
+		}
+		np, terr := tr.ResolveTarget(ctx, p.SourceID, p.LogicalHost, to)
+		if terr != nil {
+			return terr
+		}
+		if np.EndpointID != p.EndpointID || np.EndpointGen != p.EndpointGen ||
+			np.CredGen != p.CredGen || np.CredGenKnown != p.CredGenKnown {
+			return fmt.Errorf("%w: 重定向目标 Endpoint 快照发生变化", v2auth.ErrPolicyMissing)
+		}
+		return nil
 	}
 	np, err := resolver.Resolve(ctx, p.SourceID, toEP.Host())
 	if err != nil {
@@ -1639,9 +1672,6 @@ func withScopeCancel(ctx context.Context) context.Context {
 func (g *Gateway) openUpstreamAs(ctx context.Context, plan *adapter.Plan, prev *store.CacheEntry, u *url.URL, sourceID int64, policyHost, identityHost string, dispatched *bool) (*upstream, error) {
 	if dispatched != nil {
 		*dispatched = false
-	}
-	if isBlobPlan(plan) {
-		ctx = withCDNRedirect(ctx)
 	}
 	// 预算已耗尽：不再启动任何新派发（Range/Hedge/Preflight/换源也走这里）。
 	if sc := unified.FromContext(ctx); sc != nil && sc.Exhausted() {

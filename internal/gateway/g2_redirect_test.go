@@ -1,0 +1,124 @@
+package gateway
+
+import (
+	"context"
+	"errors"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
+	"testing"
+
+	"github.com/zggnh12345/mirror-lens/internal/endpoint"
+	"github.com/zggnh12345/mirror-lens/internal/v2auth"
+)
+
+type gwTargetResolver struct {
+	calls int
+	gen   int64
+	err   error
+}
+
+func (r *gwTargetResolver) Resolve(context.Context, int64, string) (v2auth.PolicySnapshot, error) {
+	r.calls++
+	return v2auth.PolicySnapshot{}, errors.New("Node Resolve 不应被调用")
+}
+
+func (r *gwTargetResolver) ResolveTarget(_ context.Context, sourceID int64, host string, target *url.URL) (v2auth.PolicySnapshot, error) {
+	r.calls++
+	if r.err != nil {
+		return v2auth.PolicySnapshot{}, r.err
+	}
+	ep, _ := endpoint.FromURL(target)
+	return v2auth.PolicySnapshot{
+		SourceID: sourceID, LogicalHost: host, EndpointID: 5, EndpointGen: r.gen,
+		CredGen: 1, CredGenKnown: true, SourceOrigin: ep,
+	}, nil
+}
+
+func candidateCtx(endpointGen int64) context.Context {
+	id, _ := v2auth.NewCandidateIdentity(1, "quay.io")
+	return v2auth.WithPolicy(v2auth.WithIdentity(context.Background(), id), v2auth.PolicySnapshot{
+		SourceID: 1, LogicalHost: "quay.io", EndpointID: 5, EndpointGen: endpointGen,
+		CredGen: 1, CredGenKnown: true, Scheme: "https",
+	})
+}
+
+func TestGW02_CandidateCrossOriginRedirectRejected(t *testing.T) {
+	from := httptest.NewRequest(http.MethodGet, "https://m.example/v2/x/manifests/1", nil)
+	to := httptest.NewRequest(http.MethodGet, "https://cdn.example/blob", nil)
+	to = to.WithContext(candidateCtx(2))
+	r := &gwTargetResolver{gen: 2}
+	err := applyRedirectPolicy(to, []*http.Request{from}, false, r)
+	if !errors.Is(err, v2auth.ErrPolicyMissing) {
+		t.Fatalf("候选源跨 Origin 重定向必须拒绝，得到 %v", err)
+	}
+	if r.calls != 0 {
+		t.Fatalf("不得回退 Node/目标解析，calls=%d", r.calls)
+	}
+}
+
+func TestGW02_CandidateSameOriginBindsTargetSnapshot(t *testing.T) {
+	from := httptest.NewRequest(http.MethodGet, "https://m.example/v2/x/manifests/1", nil)
+	to := httptest.NewRequest(http.MethodGet, "https://m.example/v2/x/manifests/2", nil)
+	to = to.WithContext(candidateCtx(2))
+	r := &gwTargetResolver{gen: 2}
+	if err := applyRedirectPolicy(to, []*http.Request{from}, false, r); err != nil {
+		t.Fatalf("同 Origin + 同 Endpoint 快照应放行: %v", err)
+	}
+	if r.calls != 1 {
+		t.Fatalf("应恰好 ResolveTarget 一次，calls=%d", r.calls)
+	}
+
+	to2 := httptest.NewRequest(http.MethodGet, "https://m.example/v2/x/manifests/3", nil)
+	to2 = to2.WithContext(candidateCtx(2))
+	r2 := &gwTargetResolver{gen: 3}
+	if err := applyRedirectPolicy(to2, []*http.Request{from}, false, r2); !errors.Is(err, v2auth.ErrPolicyMissing) {
+		t.Fatalf("Endpoint 代次漂移必须拒绝，得到 %v", err)
+	}
+}
+
+func TestR01_OfficialCrossOriginRedirectStripsAndMarksNoReauth(t *testing.T) {
+	from := httptest.NewRequest(http.MethodGet, "https://registry-1.docker.io/v2/x/blobs/1", nil)
+	to := httptest.NewRequest(http.MethodGet, "https://cdn.example/blob?sig=1", nil)
+	to = to.WithContext(v2auth.WithPolicy(context.Background(), v2auth.PolicySnapshot{
+		SourceID: 0, LogicalHost: "docker.io", Official: true, CredGen: 1, CredGenKnown: true,
+	}))
+	to.Header.Set("Authorization", "Bearer secret")
+	to.Header.Set("Cookie", "s=1")
+	if err := applyRedirectPolicy(to, []*http.Request{from}, false, nil); err != nil {
+		t.Fatalf("官方跨 Origin 应放行: %v", err)
+	}
+	if to.Header.Get("Authorization") != "" || to.Header.Get("Cookie") != "" {
+		t.Fatalf("必须清认证头/Cookie")
+	}
+	if !v2auth.IsNoReauth(to.Context()) {
+		t.Fatal("跨 Origin 跳转必须标记 no-reauth")
+	}
+}
+
+func TestR02_NoReauthSkipsTokenFetch(t *testing.T) {
+	var baseCalls int
+	base := roundTripFunc(func(req *http.Request) (*http.Response, error) {
+		baseCalls++
+		return authResponse(http.StatusUnauthorized, "", map[string]string{
+			"WWW-Authenticate": `Bearer realm="https://auth.example/token",service="registry"`,
+		}), nil
+	})
+	tr := &registryAuthTransport{base: base, tokens: newTokenCache(), neg: newNegCache()}
+	req := httptest.NewRequest(http.MethodGet, "https://cdn.example/blob", nil)
+	ctx := v2auth.WithPolicy(context.Background(), v2auth.PolicySnapshot{
+		SourceID: 0, LogicalHost: "docker.io", Official: true, CredGen: 1, CredGenKnown: true,
+	})
+	req = req.WithContext(v2auth.WithNoReauth(v2auth.WithRegistry(ctx)))
+	resp, err := tr.RoundTrip(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusUnauthorized {
+		t.Fatalf("no-reauth 应直接透传 401，得到 %d", resp.StatusCode)
+	}
+	if baseCalls != 1 {
+		t.Fatalf("no-reauth 不得重试或取 Token，baseCalls=%d", baseCalls)
+	}
+}

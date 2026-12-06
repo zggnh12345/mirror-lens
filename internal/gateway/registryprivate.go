@@ -183,6 +183,12 @@ func (t *registryAuthTransport) RoundTrip(req *http.Request) (*http.Response, er
 		// Git/Private/Raw 走同一个 http.Client，但不属于 Registry 身份链。
 		return t.base.RoundTrip(req)
 	}
+	if v2auth.IsNoReauth(req.Context()) {
+		// 跨 Origin 跳转：禁止重新获取/回放源 Realm 凭据，也不做 401 重试。
+		req.Header.Del("Authorization")
+		req.Header.Del("Cookie")
+		return t.base.RoundTrip(req)
+	}
 	policy, ok := v2auth.PolicyFromContext(req.Context())
 	if !ok {
 		metrics.AuthIdentityMissing()

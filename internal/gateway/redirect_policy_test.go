@@ -126,8 +126,9 @@ func TestApplyRedirectPolicyCDN(t *testing.T) {
 	to := httptest.NewRequest(http.MethodGet, "https://cdn.example/blob?X-Amz-Signature=abc", nil)
 	to.Header.Set("Authorization", "Bearer secret")
 	to.Header.Set("Cookie", "session=1")
+	to = to.WithContext(v2auth.WithPolicy(to.Context(), v2auth.PolicySnapshot{SourceID: 0, Official: true}))
 
-	if err := applyRedirectPolicy(to, []*http.Request{from}, true, nil); err != nil {
+	if err := applyRedirectPolicy(to, []*http.Request{from}, false, nil); err != nil {
 		t.Fatalf("CDN 重定向应放行: %v", err)
 	}
 	if got := to.Header.Get("Authorization"); got != "" {
@@ -144,13 +145,14 @@ func TestApplyRedirectPolicyCDN(t *testing.T) {
 func TestApplyRedirectPolicyCDNRejectsUnsafe(t *testing.T) {
 	from := httptest.NewRequest(http.MethodGet, "https://registry.example/v2/library/alpine/blobs/sha256:abc", nil)
 
-	httpTo := httptest.NewRequest(http.MethodGet, "http://cdn.example/blob", nil)
-	if err := applyRedirectPolicy(httpTo, []*http.Request{from}, true, nil); err == nil {
+	ctx := v2auth.WithPolicy(context.Background(), v2auth.PolicySnapshot{SourceID: 0, Official: true})
+	httpTo := httptest.NewRequest(http.MethodGet, "http://cdn.example/blob", nil).WithContext(ctx)
+	if err := applyRedirectPolicy(httpTo, []*http.Request{from}, false, nil); err == nil {
 		t.Fatal("CDN HTTPS 降级必须拒绝")
 	}
 
-	post := httptest.NewRequest(http.MethodPost, "https://cdn.example/blob", nil)
-	if err := applyRedirectPolicy(post, []*http.Request{from}, true, nil); err == nil {
+	post := httptest.NewRequest(http.MethodPost, "https://cdn.example/blob", nil).WithContext(ctx)
+	if err := applyRedirectPolicy(post, []*http.Request{from}, false, nil); err == nil {
 		t.Fatal("CDN POST 必须拒绝")
 	}
 }
@@ -222,6 +224,7 @@ func TestRedirectCDN302Fixture(t *testing.T) {
 	}
 	req.Header.Set("Authorization", "Bearer secret")
 	req.Header.Set("Cookie", "session=1")
+	req = req.WithContext(v2auth.WithPolicy(req.Context(), v2auth.PolicySnapshot{SourceID: 0, Official: true}))
 	resp, err := client.Do(req)
 	if err != nil {
 		t.Fatalf("跟随 CDN 302 失败: %v", err)
@@ -266,7 +269,7 @@ func TestOpenUpstreamCDN302(t *testing.T) {
 	client := &http.Client{
 		Transport: &http.Transport{TLSClientConfig: &tls.Config{RootCAs: pool, MinVersion: tls.VersionTLS12}},
 		CheckRedirect: func(r *http.Request, via []*http.Request) error {
-			return applyRedirectPolicy(r, via, isCDNRedirect(r.Context()), nil)
+			return applyRedirectPolicy(r, via, false, nil)
 		},
 	}
 	g := &Gateway{cli: client, policies: privPolicy{gen: 1}}
