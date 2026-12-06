@@ -25,7 +25,8 @@ func apiReq(h http.Handler, method, path, body string, hdr map[string]string, ck
 	return rec
 }
 
-// T79：编辑 Endpoint 必须经 API 真正落库，并产生新 Endpoint、退役旧 Endpoint。
+// T79（EP-P0-02 契约迁移）：旧 Node 级 PATCH 不得改址；同址提交幂等 200。
+// 地址集合变更的唯一入口是 Endpoint 批量接口，由 EP-P1-08 覆盖。
 func TestT79_EditEndpointAPI(t *testing.T) {
 	st, h := newAuthServer(t, false)
 	ck, tok := signedIn(t, st, h)
@@ -34,18 +35,8 @@ func TestT79_EditEndpointAPI(t *testing.T) {
 
 	body := `{"endpoint":{"scheme":"https","address":"edited.example.org:443"}}`
 	rec := apiReq(h, http.MethodPatch, "/api/sources/"+strconv.FormatInt(keep, 10), body, hdr, ck)
-	if rec.Code != http.StatusOK {
-		t.Fatalf("编辑 Endpoint 应 200，得到 %d %s", rec.Code, rec.Body.String())
-	}
-	var out struct {
-		OK             bool `json:"ok"`
-		EndpointChange bool `json:"endpoint_changed"`
-	}
-	if err := json.Unmarshal(rec.Body.Bytes(), &out); err != nil {
-		t.Fatalf("PATCH 响应 JSON: %v %s", err, rec.Body.String())
-	}
-	if !out.OK || !out.EndpointChange {
-		t.Fatalf("编辑 Endpoint 未生效: %+v %s", out, rec.Body.String())
+	if rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), "endpoint_change_requires_endpoints_api") {
+		t.Fatalf("改址应 400，得到 %d %s", rec.Code, rec.Body.String())
 	}
 
 	eps := get(h, "/api/sources/"+strconv.FormatInt(keep, 10)+"/endpoints", nil, ck)
@@ -61,14 +52,13 @@ func TestT79_EditEndpointAPI(t *testing.T) {
 	if err := json.Unmarshal(eps.Body.Bytes(), &list); err != nil {
 		t.Fatalf("Endpoint 列表 JSON: %v %s", err, eps.Body.String())
 	}
-	found := false
-	for _, ep := range list.Endpoints {
-		if ep.Origin == "https://edited.example.org:443" && ep.Enabled {
-			found = true
-		}
+	if len(list.Endpoints) == 0 {
+		t.Fatal("fixture: 缺少 Endpoint")
 	}
-	if !found {
-		t.Fatalf("新 Endpoint 未落库或未启用: %s", eps.Body.String())
+	for _, ep := range list.Endpoints {
+		if ep.Origin == "https://edited.example.org:443" {
+			t.Fatalf("被拒的改址不得产生新 Endpoint: %s", eps.Body.String())
+		}
 	}
 }
 

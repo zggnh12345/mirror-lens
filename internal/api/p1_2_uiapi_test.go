@@ -63,17 +63,17 @@ func TestPatchSourceEndpoint(t *testing.T) {
 		t.Fatal("新增源未落库")
 	}
 	rec = patchJSON(h, "/api/sources/"+itoa(id), `{"endpoint":{"scheme":"http","address":"mirror.example.org:5000"}}`, ck)
-	if rec.Code != http.StatusOK {
-		t.Fatalf("PATCH endpoint 失败 %d %s", rec.Code, rec.Body.String())
+	if rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), "endpoint_change_requires_endpoints_api") {
+		t.Fatalf("PATCH 改址应 400，得到 %d %s", rec.Code, rec.Body.String())
 	}
 	list, _ = st.ListSources()
 	for _, x := range list {
 		if x.ID == id {
-			if !strings.HasPrefix(x.BaseURL, "http://mirror.example.org:5000") {
-				t.Fatalf("base_url=%q 期望 http://mirror.example.org:5000", x.BaseURL)
+			if !strings.HasPrefix(x.BaseURL, "https://mirror.example.org") {
+				t.Fatalf("改址被拒后 base_url 不得变化，得到 %q", x.BaseURL)
 			}
 			return
 		}
 	}
-	t.Fatal("编辑后源丢失")
+	t.Fatal("源丢失")
 }

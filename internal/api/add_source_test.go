@@ -74,8 +74,10 @@ func TestPatchSourceEndpointContract(t *testing.T) {
 	if rec := sendJSON(h, http.MethodPatch, p, `{"name":"renamed"}`, ck); rec.Code != http.StatusOK {
 		t.Fatalf("PATCH 元数据失败 %d %s", rec.Code, rec.Body.String())
 	}
-	if rec := sendJSON(h, http.MethodPatch, p, `{"endpoint":{"scheme":"http","address":"new.example.org:5000"}}`, ck); rec.Code != http.StatusOK {
-		t.Fatalf("PATCH 完整 endpoint 失败 %d %s", rec.Code, rec.Body.String())
+	// EP-P0-02：旧 PATCH 不得改址；完整集合必须走 Endpoint 批量接口。
+	rec = sendJSON(h, http.MethodPatch, p, `{"endpoint":{"scheme":"http","address":"new.example.org:5000"}}`, ck)
+	if rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), "endpoint_change_requires_endpoints_api") {
+		t.Fatalf("PATCH 改址应 400 endpoint_change_requires_endpoints_api，得到 %d %s", rec.Code, rec.Body.String())
 	}
 }
 

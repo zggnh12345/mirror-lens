@@ -11,8 +11,8 @@ import (
 // F5 最终文案必须逐字一致；前端依 endpoint_changed 决定显示，不凭提交值。
 const f5FinalMessage = "地址已更新。该源原有的全部 Realm 策略已清除，包括 docker.io、ghcr.io 及其他 Host。重新配置前，该源不会作为 Registry 回源目标；已缓存内容仍可能命中。请重新配置 Realm。"
 
-// TestEndpointChangedFlag 验证 PATCH 成功响应的 endpoint_changed 由服务端按
-// 实际新旧地址比较得出：改动地址返回 true，重复提交同一地址返回 false（R4/R9）。
+// TestEndpointChangedFlag 验证旧 PATCH 的地址语义（EP-P0-02）：
+// 改到新地址必须 400 且 base_url 不变；重复提交现有地址幂等 200/false。
 func TestEndpointChangedFlag(t *testing.T) {
 	st, h := newTestServer(t)
 	ck := setupPanel(t, h)
@@ -24,11 +24,24 @@ func TestEndpointChangedFlag(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	// 改到新地址：endpoint_changed 应为 true。
 	rec := patchJSON(h, "/api/sources/"+itoa(id),
 		`{"endpoint":{"scheme":"https","address":"127.0.0.2:2"}}`, ck)
+	if rec.Code != 400 || !strings.Contains(rec.Body.String(), "endpoint_change_requires_endpoints_api") {
+		t.Fatalf("改地址应 400，得到 %d %s", rec.Code, rec.Body.String())
+	}
+	cur, _ := st.GetSource(id)
+	if cur == nil || cur.BaseURL != "https://127.0.0.1:1" {
+		t.Fatalf("改址被拒后 base_url 不得变化：%+v", cur)
+	}
+
+	eps, _ := st.ListEndpoints(id)
+	if len(eps) == 0 {
+		t.Fatal("fixture: 缺少初始 Endpoint")
+	}
+	rec = patchJSON(h, "/api/sources/"+itoa(id),
+		`{"endpoint":{"scheme":"https","address":"127.0.0.1:1"}}`, ck)
 	if rec.Code != 200 {
-		t.Fatalf("改地址应成功，得到 %d %s", rec.Code, rec.Body.String())
+		t.Fatalf("同地址提交应成功，得到 %d %s", rec.Code, rec.Body.String())
 	}
 	var out struct {
 		OK              bool `json:"ok"`
@@ -37,29 +50,8 @@ func TestEndpointChangedFlag(t *testing.T) {
 	if err := json.Unmarshal(rec.Body.Bytes(), &out); err != nil {
 		t.Fatalf("解析响应失败: %v / %s", err, rec.Body.String())
 	}
-	if !out.OK || !out.EndpointChanged {
-		t.Fatalf("改地址应 endpoint_changed=true，得到 %s", rec.Body.String())
-	}
-	cur, _ := st.GetSource(id)
-	if cur == nil || cur.BaseURL != "https://127.0.0.2:2" {
-		t.Fatalf("base_url 未落库：%+v", cur)
-	}
-
-	// 重复提交同一地址：endpoint_changed 应为 false。
-	rec = patchJSON(h, "/api/sources/"+itoa(id),
-		`{"endpoint":{"scheme":"https","address":"127.0.0.2:2"}}`, ck)
-	if rec.Code != 200 {
-		t.Fatalf("同地址提交应成功，得到 %d %s", rec.Code, rec.Body.String())
-	}
-	out = struct {
-		OK              bool `json:"ok"`
-		EndpointChanged bool `json:"endpoint_changed"`
-	}{}
-	if err := json.Unmarshal(rec.Body.Bytes(), &out); err != nil {
-		t.Fatalf("解析响应失败: %v / %s", err, rec.Body.String())
-	}
-	if out.EndpointChanged {
-		t.Fatalf("同地址提交应 endpoint_changed=false，得到 %s", rec.Body.String())
+	if !out.OK || out.EndpointChanged {
+		t.Fatalf("同地址应 endpoint_changed=false，得到 %s", rec.Body.String())
 	}
 }
 

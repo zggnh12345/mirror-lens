@@ -9,7 +9,7 @@
 | ID | 缺口 | 实施决策 | 改动文件 | 关闭证据 | 状态 |
 |---|---|---|---|---|---|
 | EP-P0-01 | 零 Endpoint/零 enabled 未 fail closed，base_url 仍拨号 | 候选只取 enabled+可用 Endpoint，0 个即不路由；Runner 入口同闸；不回退 base_url | `internal/store/sources.go`、`internal/store/endpoints.go`、`internal/runner/p0_1_pipeline.go`、`internal/store/ep_p0_01_test.go`、`internal/store/endpoints_test.go` | `TestEP_P0_01_NoEndpointNotRoutable`、`TestEP_P0_01_AllDisabledNotRoutable`、`TestEP_P0_01_DisabledPreferredIgnored`、`TestCandidateBaseURLComesFromEnabledEndpointOnly` | FIXED_PENDING_REVIEW |
-| EP-P0-02 | 旧 PATCH 改址压扁多 Endpoint | 待裁定 | - | - | OPEN |
+| EP-P0-02 | 旧 PATCH 改址压扁多 Endpoint | PATCH 仅允许命中现有未退役 Origin；否则 400 `endpoint_change_requires_endpoints_api`，改址唯一入口留给批量接口 | `internal/api/api.go`、`internal/store/endpoints.go`、`internal/api/ep_p0_02_test.go`、`internal/api/{add_source,f5_endpoint,p1_2_uiapi,t79_t83_t88_api}_test.go` | `TestEP_P0_02_*`（4 项） | FIXED_PENDING_REVIEW |
 | G0-REALM-P0-01 | 旧 Node 级 Realm 写入 fan-out | 待裁定 | - | - | OPEN |
 | GW-01 | target 已知仍先 Node Resolve | 待裁定 | - | - | OPEN |
 | GW-02 | Redirect 复核只用 Host 级 Resolve | 待裁定 | - | - | OPEN |

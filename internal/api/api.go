@@ -977,27 +977,33 @@ func (s *Server) sourceItem(w http.ResponseWriter, r *http.Request) {
 				writeJSON(w, 400, map[string]string{"error": "地址无效：" + eerr.Error(), "field": "endpoint.address"})
 				return
 			}
-			newBase, nerr := normalizeURL(ep.Origin())
-			if nerr != nil {
-				writeJSON(w, 400, map[string]string{"error": nerr.Error()})
-				return
-			}
 			cur, gerr := s.st.GetSource(id)
 			if gerr != nil || cur == nil {
 				writeJSON(w, 404, map[string]string{"error": "源不存在"})
 				return
 			}
-			if newBase != cur.BaseURL {
-				res, err := s.eng.ChangeEndpoint(id, newBase)
-				if err != nil {
-					if errors.Is(err, store.ErrArchived) {
-						writeJSON(w, 400, map[string]string{"error": err.Error()})
-						return
-					}
-					writeJSON(w, 500, map[string]string{"error": err.Error()})
-					return
+			// EP-P0-02：PATCH 只允许“同一地址”幂等提交，地址集合变更必须走
+			// PUT /api/sources/{id}/endpoints（BatchUpdateEndpoints），禁止用
+			// sources.base_url 单值镜像覆盖多个 Endpoint。
+			origins, lerr := s.st.ActiveEndpointOrigins(id)
+			if lerr != nil {
+				writeJSON(w, 500, map[string]string{"error": lerr.Error()})
+				return
+			}
+			matched := false
+			for _, o := range origins {
+				if o == ep.Origin() {
+					matched = true
+					break
 				}
-				endpointChanged = res.Changed
+			}
+			if !matched {
+				writeJSON(w, 400, map[string]string{
+					"error":              "endpoint_change_requires_endpoints_api",
+					"endpoint_id_required": "true",
+					"message":            "地址变更必须通过 Endpoint 批量接口提交完整集合",
+				})
+				return
 			}
 		}
 		// 先落状态再落开关：恢复归档源必须同请求给 pending 走 RestoreSource。

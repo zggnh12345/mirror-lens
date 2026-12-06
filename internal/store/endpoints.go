@@ -262,6 +262,27 @@ func (s *Store) BumpEndpointGen(id int64, expectedGen int64) error {
 }
 
 // EndpointIdentity 返回 Node 当前候选 origin 对应的 Endpoint 身份 (id, gen)。
+// ActiveEndpointOrigins 返回该 Node 所有未退役 Endpoint 的规范 origin
+// （enabled 与 disabled 都算）。用于旧 PATCH 的地址幂等判断：
+// 地址集合的正式写入口是 Endpoint 批量接口，不是 sources.base_url（EP-P0-02）。
+func (s *Store) ActiveEndpointOrigins(nodeID int64) ([]string, error) {
+	rows, err := s.db.Query(`SELECT origin FROM source_endpoints
+		WHERE node_id=? AND instr(origin,'#retired-')=0 ORDER BY id`, nodeID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []string
+	for rows.Next() {
+		var o string
+		if err := rows.Scan(&o); err != nil {
+			return nil, err
+		}
+		out = append(out, o)
+	}
+	return out, rows.Err()
+}
+
 // SourceRouteOrigin 返回该 Node 当前可路由的 Endpoint origin。
 // 没有任何 enabled 且可用的 Endpoint 时 ok=false：调用方必须 fail closed，
 // 绝不得回退到 sources.base_url（3.5.28 EP-P0-01）。
