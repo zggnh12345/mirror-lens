@@ -227,6 +227,8 @@
     <div id="polEdit" hidden>
       <h2 style="margin-top:18px">编辑策略</h2>
       <div class="hint" id="polEditWho"></div>
+      <label for="polEndpoint">Endpoint</label>
+      <select id="polEndpoint"></select>
       <label for="polPrimary">主 Realm</label>
       <input type="text" id="polPrimary" placeholder="https://quay.io" spellcheck="false">
       <label for="polExtra">额外 Realm（每行一个，最多 3 个）</label>
@@ -511,39 +513,69 @@ function findPolicy(id){
   return null;
 }
 
-function openPolicy(id){
+function polEndpointPath(){
+  return '/api/sources/' + POL.edit + '/endpoints/' + POL.editEid + '/realm-policy?host=' + encodeURIComponent(POL.host);
+}
+
+async function loadEndpointPolicy(){
+  var sel = $('#polEndpoint');
+  POL.editEid = parseInt(sel.value, 10) || 0;
+  POL.gen = 0;
+  $('#polPrimary').value = ''; $('#polExtra').value = '';
+  if (!POL.editEid) return;
+  try{
+    var p = await api(polEndpointPath());
+    POL.gen = p.policy_gen || 0;
+    $('#polPrimary').value = p.primary_realm || '';
+    $('#polExtra').value = p.extra_realms && p.extra_realms.length ? p.extra_realms.join('\n') : '';
+    say($('#polEditMsg'), '');
+  }catch(err){
+    if (!/policy|缺失|not found/i.test(err.message)) say($('#polEditMsg'), err.message, 'bad');
+  }
+}
+
+async function openPolicy(id){
   var x = findPolicy(id); if (!x) return;
-  POL.edit = id;
+  POL.edit = id; POL.editEid = 0;
   $('#polEdit').hidden = false;
   $('#polEditWho').textContent = '#' + id + ' ' + x.name + ' · ' + x.repo_host;
-  $('#polPrimary').value = x.policy ? x.policy.primary_realm : '';
-  $('#polExtra').value = x.policy && x.policy.extra_realms ? x.policy.extra_realms.join('\n') : '';
   say($('#polEditMsg'), '');
+  try{
+    var d = await api('/api/sources/' + id + '/endpoints');
+    var eps = d.endpoints || [];
+    $('#polEndpoint').innerHTML = eps.map(function(e){
+      var state = e.enabled === false ? '已停用' : (e.preferred ? '首选' : '启用');
+      return '<option value="' + e.id + '">#' + e.id + ' ' + esc(e.origin) + ' · ' + state + '</option>';
+    }).join('');
+    if (!eps.length){ say($('#polEditMsg'), '该 Source 没有 Endpoint，无法配置 Realm', 'bad'); }
+    await loadEndpointPolicy();
+  }catch(err){ say($('#polEditMsg'), err.message, 'bad'); }
   $('#polEdit').scrollIntoView({behavior:'smooth', block:'nearest'});
 }
 
 async function savePolicy(){
   if (!POL.edit) return;
+  if (!POL.editEid){ say($('#polEditMsg'), '请先选择 Endpoint', 'bad'); return; }
   var msg = $('#polEditMsg');
   var extra = $('#polExtra').value.split('\n').map(function(s){ return s.trim(); }).filter(function(s){ return s; });
   try{
-    await api('/api/policies/' + POL.edit + '?host=' + encodeURIComponent(POL.host), {
+    await api(polEndpointPath(), {
       method: 'PUT',
-      body: JSON.stringify({ primary_realm: $('#polPrimary').value.trim(), extra_realms: extra })
+      body: JSON.stringify({ primary_realm: $('#polPrimary').value.trim(), extra_realms: extra, expected_policy_gen: POL.gen })
     });
     toast('策略已保存');
-    $('#polEdit').hidden = true; POL.edit = 0;
+    $('#polEdit').hidden = true; POL.edit = 0; POL.editEid = 0;
     await loadPolicies();
   }catch(err){ say(msg, err.message, 'bad'); }
 }
 
 async function deletePolicy(){
-  if (!POL.edit) return;
-  if (!confirm('删除该策略？删除后这个 Source 会 fail closed，直到重新配置。')) return;
+  if (!POL.edit || !POL.editEid) return;
+  if (!confirm('只删除所选 Endpoint 的该 Host 策略？删除后该 Endpoint 会 fail closed，直到重新配置。')) return;
   try{
-    await api('/api/policies/' + POL.edit + '?host=' + encodeURIComponent(POL.host), {method:'DELETE'});
+    await api(polEndpointPath() + '&confirm=true', {method:'DELETE'});
     toast('策略已删除');
-    $('#polEdit').hidden = true; POL.edit = 0;
+    $('#polEdit').hidden = true; POL.edit = 0; POL.editEid = 0;
     await loadPolicies();
   }catch(err){ say($('#polEditMsg'), err.message, 'bad'); }
 }
@@ -568,7 +600,8 @@ $('#polHost').addEventListener('change', loadPolicies);
 $('#polReload').addEventListener('click', loadPolicyHosts);
 $('#polSave').addEventListener('click', savePolicy);
 $('#polDelete').addEventListener('click', deletePolicy);
-$('#polCancel').addEventListener('click', function(){ $('#polEdit').hidden = true; POL.edit = 0; });
+$('#polCancel').addEventListener('click', function(){ $('#polEdit').hidden = true; POL.edit = 0; POL.editEid = 0; });
+$('#polEndpoint').addEventListener('change', loadEndpointPolicy);
 
 /* ---- 加载 ---- */
 var ME = {};

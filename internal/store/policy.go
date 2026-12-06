@@ -24,6 +24,12 @@ const SourceEventPolicyChange = "policy_change"
 const maxPolicyExtraRealms = 3
 
 // RealmPolicy 是 source_realm_policy 的一行。
+var (
+	ErrRealmPolicyExists      = errors.New("realm policy already exists")
+	ErrRealmPolicyGenConflict = errors.New("realm policy gen conflict")
+	ErrRealmEndpointRetired   = errors.New("endpoint retired")
+)
+
 type RealmPolicy struct {
 	SourceID     int64    `json:"source_id"`
 	Host         string   `json:"host"`

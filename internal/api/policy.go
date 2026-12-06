@@ -1,7 +1,6 @@
 package api
 
 import (
-	"encoding/json"
 	"errors"
 	"net/http"
 	"strconv"
@@ -56,15 +55,15 @@ func (s *Server) policyItem(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, 400, map[string]string{"error": "缺少 host"})
 		return
 	}
-	if r.Method != http.MethodGet {
-		if _, serr := s.st.GetSource(id); serr != nil {
-			writeJSON(w, 404, map[string]string{"error": "Source 不存在"})
-			return
-		}
-		if _, herr := s.st.GetSourceHost(id, host); herr != nil {
-			writeJSON(w, 400, map[string]string{"error": "host 不属于该 Source"})
-			return
-		}
+	// G0-REALM-P0-01：Node 级写接口已废弃，必须显式 409 并在任何 Store
+	// 读写/审计之前返回；Realm 写入唯一入口是 Endpoint 级 realm-policy。
+	if r.Method == http.MethodPut || r.Method == http.MethodPatch || r.Method == http.MethodDelete {
+		writeJSON(w, 409, map[string]any{
+			"error":                "legacy_policy_endpoint_required",
+			"endpoint_id_required": true,
+			"message":              "Realm 策略必须按 Endpoint 提交：/api/sources/{id}/endpoints/{eid}/realm-policy",
+		})
+		return
 	}
 	switch r.Method {
 	case http.MethodGet:
@@ -78,36 +77,6 @@ func (s *Server) policyItem(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		writeJSON(w, 200, p)
-	case http.MethodPut, http.MethodPatch:
-		var in struct {
-			PrimaryRealm string   `json:"primary_realm"`
-			ExtraRealms  []string `json:"extra_realms"`
-		}
-		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 8192)).Decode(&in); err != nil {
-			writeJSON(w, 400, map[string]string{"error": "请求格式不对"})
-			return
-		}
-		old, _ := s.st.GetRealmPolicy(id, host)
-		if err := s.st.SetRealmPolicy(id, host, in.PrimaryRealm, in.ExtraRealms); err != nil {
-			writeJSON(w, 400, map[string]string{"error": err.Error()})
-			return
-		}
-		s.eng.Changed()
-		s.audit(r, "policy_update", strconv.FormatInt(id, 10), policyAuditDetail(host, old, in.PrimaryRealm, in.ExtraRealms), true)
-		writeJSON(w, 200, map[string]any{"ok": true})
-	case http.MethodDelete:
-		old, _ := s.st.GetRealmPolicy(id, host)
-		if err := s.st.DeleteRealmPolicy(id, host); err != nil {
-			if errors.Is(err, v2auth.ErrPolicyMissing) {
-				writeJSON(w, 404, map[string]string{"error": "策略不存在"})
-				return
-			}
-			writeJSON(w, 400, map[string]string{"error": err.Error()})
-			return
-		}
-		s.eng.Changed()
-		s.audit(r, "policy_delete", strconv.FormatInt(id, 10), policyAuditDetail(host, old, "", nil), true)
-		writeJSON(w, 200, map[string]any{"ok": true})
 	default:
 		writeJSON(w, 405, map[string]string{"error": "method"})
 	}

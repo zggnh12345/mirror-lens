@@ -999,9 +999,9 @@ func (s *Server) sourceItem(w http.ResponseWriter, r *http.Request) {
 			}
 			if !matched {
 				writeJSON(w, 400, map[string]string{
-					"error":              "endpoint_change_requires_endpoints_api",
+					"error":                "endpoint_change_requires_endpoints_api",
 					"endpoint_id_required": "true",
-					"message":            "地址变更必须通过 Endpoint 批量接口提交完整集合",
+					"message":              "地址变更必须通过 Endpoint 批量接口提交完整集合",
 				})
 				return
 			}

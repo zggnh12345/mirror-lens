@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/zggnh12345/mirror-lens/internal/store"
+	"github.com/zggnh12345/mirror-lens/internal/v2auth"
 )
 
 // sourceEndpoints 处理 /api/sources/{id}/endpoints 及其子路径。
@@ -156,8 +157,144 @@ func (s *Server) sourceEndpoints(w http.ResponseWriter, r *http.Request, rest st
 		s.eng.InvalidateSource(id)
 		s.audit(r, "source_endpoint_prefer", strconv.FormatInt(id, 10), strconv.FormatInt(eid, 10), true)
 		writeJSON(w, 200, map[string]any{"ok": true})
+	case "realm-policy":
+		s.endpointRealmPolicy(w, r, id, eid)
 	default:
 		writeJSON(w, 404, map[string]string{"error": "not found"})
+	}
+}
+
+// endpointRealmPolicy 是 Endpoint 级 Realm 的唯一生产写入口（G0-REALM-P0-01）。
+func (s *Server) endpointRealmPolicy(w http.ResponseWriter, r *http.Request, nodeID, endpointID int64) {
+	host := strings.TrimSpace(r.URL.Query().Get("host"))
+	writeRow := func(p *store.RealmPolicy, status int) {
+		writeJSON(w, status, map[string]any{
+			"source_id": nodeID, "endpoint_id": endpointID, "host": p.Host,
+			"primary_realm": p.PrimaryRealm, "extra_realms": p.ExtraRealms,
+			"policy_gen": p.PolicyGen,
+		})
+	}
+	switch r.Method {
+	case http.MethodGet:
+		if host == "" {
+			writeJSON(w, 400, map[string]string{"error": "缺少 host"})
+			return
+		}
+		p, err := s.st.GetEndpointRealmPolicy(nodeID, endpointID, host)
+		if err != nil {
+			writeJSON(w, realmPolicyErrStatus(err), map[string]string{"error": err.Error()})
+			return
+		}
+		writeRow(p, 200)
+	case http.MethodPut:
+		var in struct {
+			Host              string   `json:"host"`
+			PrimaryRealm      string   `json:"primary_realm"`
+			ExtraRealms       []string `json:"extra_realms"`
+			ExpectedPolicyGen *int64   `json:"expected_policy_gen"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 8192)).Decode(&in); err != nil {
+			writeJSON(w, 400, map[string]string{"error": "请求格式不对"})
+			return
+		}
+		if in.Host == "" {
+			in.Host = host
+		}
+		if strings.TrimSpace(in.Host) == "" {
+			writeJSON(w, 400, map[string]string{"error": "缺少 host"})
+			return
+		}
+		_, gerr := s.st.GetEndpointRealmPolicy(nodeID, endpointID, in.Host)
+		exists := gerr == nil
+		expected := int64(-1)
+		if in.ExpectedPolicyGen != nil {
+			expected = *in.ExpectedPolicyGen
+		}
+		p, err := s.st.PutEndpointRealmPolicy(r.Context(), nodeID, endpointID, in.Host, in.PrimaryRealm, in.ExtraRealms, expected, false)
+		if err != nil {
+			writeJSON(w, realmPolicyErrStatus(err), map[string]string{"error": err.Error()})
+			return
+		}
+		s.eng.InvalidateSource(nodeID)
+		s.audit(r, "endpoint_policy_update", strconv.FormatInt(nodeID, 10), strconv.FormatInt(endpointID, 10), true)
+		if exists {
+			writeRow(p, 200)
+		} else {
+			writeRow(p, 201)
+		}
+	case http.MethodPatch:
+		if host == "" {
+			writeJSON(w, 400, map[string]string{"error": "缺少 host"})
+			return
+		}
+		cur, err := s.st.GetEndpointRealmPolicy(nodeID, endpointID, host)
+		if err != nil {
+			writeJSON(w, realmPolicyErrStatus(err), map[string]string{"error": err.Error()})
+			return
+		}
+		var in struct {
+			PrimaryRealm *string   `json:"primary_realm"`
+			ExtraRealms  *[]string `json:"extra_realms"`
+			ExpectedGen  *int64    `json:"expected_policy_gen"`
+		}
+		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 8192)).Decode(&in); err != nil {
+			writeJSON(w, 400, map[string]string{"error": "请求格式不对"})
+			return
+		}
+		if in.PrimaryRealm == nil && in.ExtraRealms == nil {
+			writeJSON(w, 400, map[string]string{"error": "至少提供一个字段"})
+			return
+		}
+		primary, extra := cur.PrimaryRealm, cur.ExtraRealms
+		if in.PrimaryRealm != nil {
+			primary = *in.PrimaryRealm
+		}
+		if in.ExtraRealms != nil {
+			extra = *in.ExtraRealms
+		}
+		expected := cur.PolicyGen
+		if in.ExpectedGen != nil {
+			expected = *in.ExpectedGen
+		}
+		p, err := s.st.PutEndpointRealmPolicy(r.Context(), nodeID, endpointID, host, primary, extra, expected, false)
+		if err != nil {
+			writeJSON(w, realmPolicyErrStatus(err), map[string]string{"error": err.Error()})
+			return
+		}
+		s.eng.InvalidateSource(nodeID)
+		s.audit(r, "endpoint_policy_update", strconv.FormatInt(nodeID, 10), strconv.FormatInt(endpointID, 10), true)
+		writeRow(p, 200)
+	case http.MethodDelete:
+		if host == "" {
+			writeJSON(w, 400, map[string]string{"error": "缺少 host"})
+			return
+		}
+		if r.URL.Query().Get("confirm") != "true" {
+			writeJSON(w, 400, map[string]string{"error": "删除须带 confirm=true"})
+			return
+		}
+		if err := s.st.DeleteEndpointRealmPolicy(r.Context(), nodeID, endpointID, host); err != nil {
+			writeJSON(w, realmPolicyErrStatus(err), map[string]string{"error": err.Error()})
+			return
+		}
+		s.eng.InvalidateSource(nodeID)
+		s.audit(r, "endpoint_policy_delete", strconv.FormatInt(nodeID, 10), strconv.FormatInt(endpointID, 10), true)
+		writeJSON(w, 200, map[string]any{"ok": true})
+	default:
+		writeJSON(w, 405, map[string]string{"error": "method"})
+	}
+}
+
+func realmPolicyErrStatus(err error) int {
+	switch {
+	case errors.Is(err, v2auth.ErrPolicyMissing), errors.Is(err, store.ErrEndpointNotFound):
+		return 404
+	case errors.Is(err, store.ErrRealmPolicyExists), errors.Is(err, store.ErrRealmPolicyGenConflict), errors.Is(err, store.ErrRealmEndpointRetired):
+		return 409
+	case errors.Is(err, store.ErrSourceNotFound), errors.Is(err, store.ErrHostCapsNotFound):
+		return 400
+	default:
+		return 400
 	}
 }
 
