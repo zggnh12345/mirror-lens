@@ -1,8 +1,10 @@
 # G2 实施验收记录（3.5.28）
 
-- 分支：`feat/3.5.28-g2`（本地，未推送；不合并 `main`、不打 tag）
+- 分支：`feat/3.5.28-g2`（**已推送至 origin**；不合并 `main`、不打 tag）
 - G2 起点：`7c13c3e158cac0760db201b5e26fff63a2a46482`
-- 记录 HEAD：`c6f1fc1`（本文件提交前）
+- 测试代码 HEAD：`c6f1fc183290a392178ae062e80413b9627ed380`（普通测试、race、vet 均在此代码快照上执行）
+- 首次报告提交 HEAD：`47384a31790e48f19dc668bdc9791c1bf64f2679`（验收报告首次落盘；本文件为后续现场修正）
+- 推送核验：`47384a3` 已推送到 `origin/feat/3.5.28-g2`，与当时本地 HEAD 一致、工作树干净；现场修正提交另在 `G2-BASELINE-LOCK.md` 登记。
 - 结论：**未通过 G2 全量验收**。已完成 7 个 P0 与部分 P1/P2 的生产修复、具名测试和全仓门禁，但仍有 P1/P2 未实施，且没有任何 finding 经独立复核关闭为 `CLOSED`。
 
 ## 1. 已实施提交
@@ -24,7 +26,7 @@
 | `dfbb4f3` | G0-REALM-P1-02 Host 策略不写退役 Endpoint |
 | `c6f1fc1` | F1 竞态测试断言收敛到存活 Endpoint |
 
-## 2. 门禁结果（HEAD `c6f1fc1`）
+## 2. 门禁结果（测试代码 HEAD `c6f1fc1`，报告提交 HEAD `47384a3`）
 
 - `go vet ./...`：通过
 - `go test ./... -count=1`：全部包 `ok`，无 FAIL
@@ -45,4 +47,4 @@
 
 - 真实网络重定向链、真实 DNS/TLS 拨号、真实凭据/Token 行为、CDN allowlist 运行时效果
 - 默认 `/opt/data` TMPDIR 下 `TestMigrateModePreserved` 的 700/640 权限差异（本记录使用 `TMPDIR=/tmp`）
-- 远端分支推送与远端 CI；本分支未推送
+- 远端分支推送已完成并核验；远端 CI/状态检查不作为通过证据：未查到与 `47384a3` 关联的 push workflow run。
