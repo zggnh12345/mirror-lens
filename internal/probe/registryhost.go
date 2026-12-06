@@ -231,7 +231,7 @@ func probeEndpointTransport(ctx context.Context, p RegistryHostProbe) RegistryHo
 		return out
 	}
 	start := time.Now()
-	client := &http.Client{Timeout: p.Timeout}
+	client := newClient(p.Timeout)
 	resp, err := client.Do(req)
 	out.Native.LatencyMS = time.Since(start).Milliseconds()
 	if err != nil {

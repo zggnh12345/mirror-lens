@@ -45,7 +45,7 @@ func TestPinUsableStates(t *testing.T) {
 		{"confirmed 只有 v6", TrustedRelay{PinState: "confirmed", PinIPv6: "2606:4700::1111"}, true, false},
 		{"stale 沿用旧地址", TrustedRelay{PinState: "stale", PinIPv4: "1.1.1.1"}, true, false},
 		{"pending 没地址", TrustedRelay{PinState: "pending"}, false, true},
-		{"未初始化走旧解析", TrustedRelay{}, false, false},
+		{"未初始化必须重新确认", TrustedRelay{}, false, true},
 		{"unresolved 窗口内", TrustedRelay{PinState: "unresolved", GraceEnd: future}, false, false},
 		{"unresolved 窗口外", TrustedRelay{PinState: "unresolved", GraceEnd: past}, false, true},
 	}

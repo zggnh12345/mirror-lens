@@ -43,7 +43,7 @@ func TestAllowPrivateStillAllowsRFC1918AndULA(t *testing.T) {
 	g := New(Options{AllowPrivate: true})
 	for _, s := range []string{
 		"10.0.0.1", "172.16.5.5", "192.168.1.5",
-		"fc00::1", "fd12:3456::1",
+		"fc00:4000::1", "fd12:3456::1",
 		"::ffff:10.0.0.1",
 	} {
 		if err := g.CheckIP(netip.MustParseAddr(s)); err != nil {

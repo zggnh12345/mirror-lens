@@ -66,9 +66,9 @@ func effectivePort(u *url.URL) string {
 // pinned=false 时走 g.privClient（系统解析），这是升级过渡期的唯一让步。
 func (g *Gateway) pinUsable(t TrustedRelay) (pinned bool, err error) {
 	switch t.PinState {
-	case "expired":
+	case "expired", "needs_reconfirmation", "source_not_routable", "":
 		return false, errRelayUnpinned
-	case "", "unresolved":
+	case "unresolved":
 		if t.PinState == "unresolved" && !t.GraceEnd.IsZero() && time.Now().After(t.GraceEnd) {
 			return false, errRelayUnpinned
 		}

@@ -43,7 +43,7 @@ func relayGateway(t *testing.T, relayURL string) (*Gateway, *adapter.Plan) {
 		Policies: testGatewayPolicy, Cache: cs, Guard: guard})
 	// 本地中转桩：测试专用注入可回环的回落客户端，生产回落仍严格 public-only（F2）。
 	g.setFallbackClientForTest(guard.Client())
-	g.SetTrusted([]TrustedRelay{{ID: 1, Name: "自建站", URL: relayURL}})
+	g.SetTrusted([]TrustedRelay{{ID: 1, Name: "自建站", URL: relayURL, PinState: "unresolved"}})
 	u, _ := url.Parse("https://github.com/o/r/releases/download/v1/big.bin")
 	return g, &adapter.Plan{
 		Kind:         "release",

@@ -44,14 +44,36 @@ func (s *Store) ListTrustedRelays() ([]TrustedRelay, error) {
 			&t.PinAt, &t.PinConfirmedAt, &t.PinGraceUntil); err != nil {
 			return nil, err
 		}
-		// 老库升级上来的行还没有 pin_host，按 base_url 补出来给上层用；
-		// 落库仍等第一次勾选或解析时写。
-		if t.PinHost == "" {
-			t.PinHost = RelayHost(t.URL)
-		}
 		out = append(out, t)
 	}
-	return out, rows.Err()
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	rows.Close()
+	// 只允许把可信流量发往当前可路由 Endpoint；历史空 pin_host 或 Host
+	// 漂移都要求重新确认，绝不静默信任 base_url。必须在关闭 rows 后再查，
+	// 否则 MaxOpenConns=1 会自锁。
+	for i := range out {
+		t := &out[i]
+		origin, ok, rerr := s.SourceRouteOrigin(t.ID)
+		if rerr != nil {
+			return nil, rerr
+		}
+		if !ok {
+			t.PinState = "source_not_routable"
+			t.PinIPv4, t.PinIPv6 = "", ""
+			t.URL = ""
+			continue
+		}
+		t.URL = origin
+		want := RelayHost(origin)
+		if t.PinHost == "" || !strings.EqualFold(t.PinHost, want) {
+			t.PinState = "needs_reconfirmation"
+			t.PinIPv4, t.PinIPv6 = "", ""
+			t.PinHost = want
+		}
+	}
+	return out, nil
 }
 
 // RelayHost 从源的 base_url 取规范化主机（含端口），作为钉住记录的键。
@@ -111,20 +133,33 @@ func RelayPinIPs(list string) []string {
 // SetSourceTrusted 勾选或取消某个源的信任标记。
 // 勾选时顺手记下 base_url 的域名（pin_host），作为后续解析与钉 IP 的键。
 func (s *Store) SetSourceTrusted(id int64, on bool) (bool, error) {
-	var base string
-	err := s.db.QueryRow(`SELECT base_url FROM sources WHERE id = ?`, id).Scan(&base)
+	if !on {
+		_, err := s.db.Exec(`UPDATE sources SET trusted = 0 WHERE id = ?`, id)
+		return err == nil, err
+	}
+	origin, ok, err := s.SourceRouteOrigin(id)
+	if err != nil {
+		return false, err
+	}
+	if !ok {
+		// 没有可路由 Endpoint 就不允许开启信任：base_url 不是地址来源。
+		return false, nil
+	}
+	var cur string
+	err = s.db.QueryRow(`SELECT pin_host FROM sources WHERE id=?`, id).Scan(&cur)
 	if errors.Is(err, sql.ErrNoRows) {
 		return false, nil
 	}
 	if err != nil {
 		return false, err
 	}
-	if on {
-		_, err = s.db.Exec(`UPDATE sources SET trusted = 1,
-			pin_host = CASE WHEN pin_host = '' THEN ? ELSE pin_host END
-			WHERE id = ?`, RelayHost(base), id)
+	want := RelayHost(origin)
+	if cur != "" && !strings.EqualFold(cur, want) {
+		_, err = s.db.Exec(`UPDATE sources SET trusted=1, pin_host=?, pin_state='needs_reconfirmation',
+			pin_ipv4='', pin_ipv6='', pin_confirmed_at=0, pin_grace_until=0 WHERE id=?`, want, id)
 		return err == nil, err
 	}
-	_, err = s.db.Exec(`UPDATE sources SET trusted = 0 WHERE id = ?`, id)
+	_, err = s.db.Exec(`UPDATE sources SET trusted=1,
+		pin_host=CASE WHEN pin_host='' THEN ? ELSE pin_host END WHERE id=?`, want, id)
 	return err == nil, err
 }

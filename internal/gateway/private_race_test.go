@@ -39,7 +39,7 @@ func relayGatewayMulti(t *testing.T, urls []string) (*Gateway, *adapter.Plan) {
 	g.setFallbackClientForTest(guard.Client())
 	list := make([]TrustedRelay, 0, len(urls))
 	for i, u := range urls {
-		list = append(list, TrustedRelay{ID: int64(i + 1), Name: fmt.Sprintf("站%d", i+1), URL: u})
+		list = append(list, TrustedRelay{ID: int64(i + 1), Name: fmt.Sprintf("站%d", i+1), URL: u, PinState: "unresolved"})
 	}
 	g.SetTrusted(list)
 	up, _ := url.Parse("https://github.com/o/r/releases/download/v1/big.bin")

@@ -1,10 +1,12 @@
 package store
 
 import (
+	"context"
 	"database/sql"
 	"errors"
 	"fmt"
 	"net"
+	"net/netip"
 	"net/url"
 	"sort"
 	"strings"
@@ -161,18 +163,54 @@ func (s *Store) GetEndpoint(id int64) (*Endpoint, error) {
 }
 
 // AddEndpoint 在 Node 下新建 Endpoint。node_id 不可变；origin 在 Node 内唯一。
+// CheckEndpointAdmission 是 Endpoint 地址的统一准入：FakeIP4/FakeIP6 字面量
+// 无条件拒绝，与 AllowPrivate/AllowLoopback 无关；域名留给拨号层 Guard。
+func CheckEndpointAdmission(origin string) error {
+	u, err := url.Parse(origin)
+	if err != nil {
+		return fmt.Errorf("%w: %v", ErrEndpointInvalid, err)
+	}
+	ip, err := netip.ParseAddr(u.Hostname())
+	if err != nil {
+		return nil
+	}
+	ip = ip.Unmap()
+	if netip.MustParsePrefix("198.18.0.0/15").Contains(ip) || netip.MustParsePrefix("fc00::/18").Contains(ip) {
+		return fmt.Errorf("%w: FakeIP 字面量 %s 不允许作为 Endpoint", ErrEndpointInvalid, ip)
+	}
+	return nil
+}
+
+// activeEndpointCount 只统计未退役行：tombstone 不占配额，也不参与首选判定。
+func activeEndpointCount(q interface {
+	QueryRow(string, ...any) *sql.Row
+}, nodeID int64) (int, error) {
+	var n int
+	err := q.QueryRow(`SELECT count(*) FROM source_endpoints WHERE node_id=? AND instr(origin,'#retired-')=0`, nodeID).Scan(&n)
+	return n, err
+}
+
 func (s *Store) AddEndpoint(nodeID int64, rawURL, tlsServerName string) (int64, error) {
 	scheme, kind, host, port, origin, err := NormalizeEndpoint(rawURL)
 	if err != nil {
 		return 0, err
 	}
-	tx, err := s.db.Begin()
+	if err := CheckEndpointAdmission(origin); err != nil {
+		return 0, err
+	}
+	tlsServerName, err = NormalizeTLSServerName(tlsServerName)
 	if err != nil {
 		return 0, err
 	}
-	defer tx.Rollback()
+	ctx := context.Background()
+	conn, err := beginImmediate(ctx, s.db)
+	if err != nil {
+		return 0, err
+	}
+	defer conn.Close()
+	defer conn.ExecContext(ctx, "ROLLBACK")
 	var nodeRetired int
-	if err := tx.QueryRow(`SELECT retired FROM sources WHERE id=?`, nodeID).Scan(&nodeRetired); errors.Is(err, sql.ErrNoRows) {
+	if err := conn.QueryRowContext(ctx, `SELECT retired FROM sources WHERE id=?`, nodeID).Scan(&nodeRetired); errors.Is(err, sql.ErrNoRows) {
 		return 0, fmt.Errorf("node %d 不存在", nodeID)
 	} else if err != nil {
 		return 0, err
@@ -180,22 +218,22 @@ func (s *Store) AddEndpoint(nodeID int64, rawURL, tlsServerName string) (int64, 
 	if nodeRetired != 0 {
 		return 0, fmt.Errorf("node %d 已退役", nodeID)
 	}
-	var n int
-	if err := tx.QueryRow(`SELECT count(*) FROM source_endpoints WHERE node_id=?`, nodeID).Scan(&n); err != nil {
+	n, err := activeEndpointCount(connQueryRow{conn, ctx}, nodeID)
+	if err != nil {
 		return 0, err
 	}
 	if n >= MaxEndpointsPerNode {
 		return 0, ErrEndpointQuota
 	}
 	var dup int
-	if err := tx.QueryRow(`SELECT count(*) FROM source_endpoints WHERE node_id=? AND origin=?`, nodeID, origin).Scan(&dup); err != nil {
+	if err := conn.QueryRowContext(ctx, `SELECT count(*) FROM source_endpoints WHERE node_id=? AND origin=?`, nodeID, origin).Scan(&dup); err != nil {
 		return 0, err
 	}
 	if dup > 0 {
 		return 0, ErrEndpointDuplicate
 	}
 	now := time.Now().Unix()
-	res, err := tx.Exec(`INSERT INTO source_endpoints
+	res, err := conn.ExecContext(ctx, `INSERT INTO source_endpoints
 		(node_id,scheme,address_kind,canonical_host,effective_port,origin,enabled,preferred,tls_server_name,gen,created_at,updated_at)
 		VALUES (?,?,?,?,?,?,1,?,?,1,?,?)`,
 		nodeID, scheme, kind, host, port, origin, bint(n == 0), tlsServerName, now, now)
@@ -206,34 +244,57 @@ func (s *Store) AddEndpoint(nodeID int64, rawURL, tlsServerName string) (int64, 
 	if err != nil {
 		return 0, err
 	}
-	// 新 Endpoint 继承 Node 现有 Realm 策略（复制 primary/extra/gen），
-	// 但明文授权不继承：新行 allow_plain_http 由迁移/后续显式授权决定。
-	if _, err := tx.Exec(`INSERT INTO source_realm_policy
+	// 新 Endpoint 只从 enabled 且未退役的行继承 Realm；disabled/退役行不是来源。
+	if _, err := conn.ExecContext(ctx, `INSERT INTO source_realm_policy
 		(endpoint_id,host,primary_realm,extra_realms,policy_gen,updated_at)
 		SELECT ?,host,primary_realm,extra_realms,policy_gen,?
 		FROM source_realm_policy
 		WHERE endpoint_id=(SELECT id FROM source_endpoints
-		                   WHERE node_id=? AND id<>? ORDER BY preferred DESC,id LIMIT 1)`,
+		                   WHERE node_id=? AND id<>? AND enabled=1 AND instr(origin,'#retired-')=0
+		                   ORDER BY preferred DESC,id LIMIT 1)`,
 		id, now, nodeID, id); err != nil {
 		return 0, err
 	}
-	if err := tx.Commit(); err != nil {
+	if err := recomputeBaseURLConn(ctx, conn, nodeID, now); err != nil {
+		return 0, err
+	}
+	if _, err := conn.ExecContext(ctx, "COMMIT"); err != nil {
 		return 0, err
 	}
 	s.invalidateMultiEndpointCache()
 	return id, nil
 }
 
+type connQueryRow struct {
+	conn *sql.Conn
+	ctx  context.Context
+}
+
+func (c connQueryRow) QueryRow(q string, args ...any) *sql.Row {
+	return c.conn.QueryRowContext(c.ctx, q, args...)
+}
+
+// recomputeBaseURLConn 在同一事务内把 sources.base_url 重算为当前可用
+// Endpoint 的 preferred 首个 origin；零可用时保留旧值（路由已不再读它）。
+func recomputeBaseURLConn(ctx context.Context, conn *sql.Conn, nodeID int64, now int64) error {
+	_, err := conn.ExecContext(ctx, `UPDATE sources SET base_url=COALESCE((
+		SELECT origin FROM source_endpoints
+		WHERE node_id=? AND enabled=1 AND instr(origin,'#retired-')=0
+		ORDER BY preferred DESC,id LIMIT 1), base_url) WHERE id=?`, nodeID, nodeID)
+	return err
+}
+
 // RetireEndpoint 标记 Endpoint 退役并 bump gen（在途票据因 gen 不匹配被拒）。
 func (s *Store) RetireEndpoint(id int64) error {
-	tx, err := s.db.Begin()
+	ctx := context.Background()
+	conn, err := beginImmediate(ctx, s.db)
 	if err != nil {
 		return err
 	}
-	defer tx.Rollback()
+	defer conn.Close()
+	defer conn.ExecContext(ctx, "ROLLBACK")
 	// 用 origin 后缀标记退役：物理行保留作审计，唯一约束通过改 origin 避开。
-	// 采用 AUTOINCREMENT 保证 ID 永不复用。
-	res, err := tx.Exec(`UPDATE source_endpoints SET enabled=0, preferred=0, gen=gen+1,
+	res, err := conn.ExecContext(ctx, `UPDATE source_endpoints SET enabled=0, preferred=0, gen=gen+1,
 		origin=origin||'#retired-'||gen, updated_at=? WHERE id=?`, time.Now().Unix(), id)
 	if err != nil {
 		return err
@@ -241,7 +302,14 @@ func (s *Store) RetireEndpoint(id int64) error {
 	if n, _ := res.RowsAffected(); n != 1 {
 		return ErrEndpointNotFound
 	}
-	if err := tx.Commit(); err != nil {
+	var nodeID int64
+	if err := conn.QueryRowContext(ctx, `SELECT node_id FROM source_endpoints WHERE id=?`, id).Scan(&nodeID); err != nil {
+		return err
+	}
+	if err := recomputeBaseURLConn(ctx, conn, nodeID, time.Now().Unix()); err != nil {
+		return err
+	}
+	if _, err := conn.ExecContext(ctx, "COMMIT"); err != nil {
 		return err
 	}
 	s.invalidateMultiEndpointCache()
@@ -422,20 +490,28 @@ func (s *Store) SelectEndpoint(nodeID int64) (*Endpoint, error) {
 // SetEndpointPreferred 设置人工首选；设为 true 时清除同 Node 其他 Endpoint 的
 // preferred（每 Node 至多一个首选，保证选择确定）。变更 bump gen（路由变更使旧票据失效）。
 func (s *Store) SetEndpointPreferred(id int64, preferred bool) error {
-	tx, err := s.db.Begin()
+	ctx := context.Background()
+	conn, err := beginImmediate(ctx, s.db)
 	if err != nil {
 		return err
 	}
-	defer tx.Rollback()
+	defer conn.Close()
+	defer conn.ExecContext(ctx, "ROLLBACK")
 	now := time.Now().Unix()
+	var nodeID int64
+	if err := conn.QueryRowContext(ctx, `SELECT node_id FROM source_endpoints WHERE id=? AND instr(origin,'#retired-')=0`, id).Scan(&nodeID); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return ErrEndpointNotFound
+		}
+		return err
+	}
 	if preferred {
-		if _, err := tx.Exec(`UPDATE source_endpoints SET preferred=0, gen=gen+1, updated_at=?
-			WHERE node_id=(SELECT node_id FROM source_endpoints WHERE id=?) AND id<>? AND preferred=1`,
-			now, id, id); err != nil {
+		if _, err := conn.ExecContext(ctx, `UPDATE source_endpoints SET preferred=0, gen=gen+1, updated_at=?
+			WHERE node_id=? AND id<>? AND preferred=1`, now, nodeID, id); err != nil {
 			return err
 		}
 	}
-	res, err := tx.Exec(`UPDATE source_endpoints SET preferred=?, gen=gen+1, updated_at=? WHERE id=? AND enabled=1`,
+	res, err := conn.ExecContext(ctx, `UPDATE source_endpoints SET preferred=?, gen=gen+1, updated_at=? WHERE id=? AND enabled=1`,
 		bint(preferred), now, id)
 	if err != nil {
 		return err
@@ -443,24 +519,52 @@ func (s *Store) SetEndpointPreferred(id int64, preferred bool) error {
 	if n, _ := res.RowsAffected(); n != 1 {
 		return ErrEndpointNotFound
 	}
-	return tx.Commit()
+	if err := recomputeBaseURLConn(ctx, conn, nodeID, now); err != nil {
+		return err
+	}
+	if _, err := conn.ExecContext(ctx, "COMMIT"); err != nil {
+		return err
+	}
+	s.invalidateMultiEndpointCache()
+	return nil
 }
 
 // SetEndpointEnabled 启用/停用 Endpoint，并 bump gen。
 // 停用时清 preferred；启用不改变 preferred。
 func (s *Store) SetEndpointEnabled(id int64, enabled bool) error {
+	ctx := context.Background()
+	conn, err := beginImmediate(ctx, s.db)
+	if err != nil {
+		return err
+	}
+	defer conn.Close()
+	defer conn.ExecContext(ctx, "ROLLBACK")
+	var nodeID int64
+	if err := conn.QueryRowContext(ctx, `SELECT node_id FROM source_endpoints WHERE id=?`, id).Scan(&nodeID); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return ErrEndpointNotFound
+		}
+		return err
+	}
 	var stmt string
 	if enabled {
-		stmt = `UPDATE source_endpoints SET enabled=1, gen=gen+1, updated_at=? WHERE id=?`
+		// 退役行不可被重新启用：否则 tombstone 的 Origin 去 revival 会被绕过。
+		stmt = `UPDATE source_endpoints SET enabled=1, gen=gen+1, updated_at=? WHERE id=? AND instr(origin,'#retired-')=0`
 	} else {
 		stmt = `UPDATE source_endpoints SET enabled=0, preferred=0, gen=gen+1, updated_at=? WHERE id=?`
 	}
-	res, err := s.db.Exec(stmt, time.Now().Unix(), id)
+	res, err := conn.ExecContext(ctx, stmt, time.Now().Unix(), id)
 	if err != nil {
 		return err
 	}
 	if n, _ := res.RowsAffected(); n != 1 {
 		return ErrEndpointNotFound
+	}
+	if err := recomputeBaseURLConn(ctx, conn, nodeID, time.Now().Unix()); err != nil {
+		return err
+	}
+	if _, err := conn.ExecContext(ctx, "COMMIT"); err != nil {
+		return err
 	}
 	s.invalidateMultiEndpointCache()
 	return nil

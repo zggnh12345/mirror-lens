@@ -38,6 +38,36 @@ func (s *Server) sourceEndpoints(w http.ResponseWriter, r *http.Request, rest st
 				return
 			}
 			writeJSON(w, 200, map[string]any{"source_id": id, "endpoints": eps})
+		case http.MethodPut:
+			var in struct {
+				Endpoints        []store.EndpointUpdate `json:"endpoints"`
+				ConfirmRetireAll bool                   `json:"confirm_retire_all"`
+			}
+			raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 65536))
+			if err != nil {
+				writeJSON(w, 400, map[string]string{"error": "请求格式不对"})
+				return
+			}
+			if err := json.Unmarshal(raw, &in); err != nil {
+				writeJSON(w, 400, map[string]string{"error": "请求格式不对"})
+				return
+			}
+			for i := range in.Endpoints {
+				in.Endpoints[i].URL = strings.TrimSpace(in.Endpoints[i].URL)
+				in.Endpoints[i].TLSServerName = strings.TrimSpace(in.Endpoints[i].TLSServerName)
+				if in.Endpoints[i].URL == "" {
+					writeJSON(w, 400, map[string]string{"error": "缺少 url", "field": "endpoints"})
+					return
+				}
+			}
+			eps, err := s.st.BatchUpdateEndpoints(id, in.Endpoints, in.ConfirmRetireAll)
+			if err != nil {
+				writeJSON(w, endpointErrStatus(err), map[string]string{"error": err.Error()})
+				return
+			}
+			s.eng.InvalidateSource(id)
+			s.audit(r, "source_endpoints_batch_update", strconv.FormatInt(id, 10), "", true)
+			writeJSON(w, 200, map[string]any{"ok": true, "endpoints": eps})
 		case http.MethodPost:
 			var in struct {
 				URL           string `json:"url"`
@@ -302,8 +332,10 @@ func endpointErrStatus(err error) int {
 	switch {
 	case errors.Is(err, store.ErrEndpointNotFound):
 		return 404
-	case errors.Is(err, store.ErrEndpointDuplicate), errors.Is(err, store.ErrEndpointQuota), errors.Is(err, store.ErrEndpointInvalid):
+	case errors.Is(err, store.ErrEndpointDuplicate), errors.Is(err, store.ErrEndpointQuota), errors.Is(err, store.ErrEndpointInvalid), errors.Is(err, store.ErrEndpointRetireAllConfirm):
 		return 400
+	case errors.Is(err, store.ErrEndpointIdentityChange):
+		return 409
 	default:
 		return 500
 	}

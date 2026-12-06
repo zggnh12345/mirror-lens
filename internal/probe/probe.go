@@ -251,11 +251,16 @@ func tlsInfo(ctx context.Context, base string) (ok bool, days int, err error) {
 	// 「连不上」，白白冤枉一个源。
 	target := net.JoinHostPort(host, strconv.Itoa(port))
 	if _, err := netip.ParseAddr(host); err != nil {
-		if ips, lerr := net.DefaultResolver.LookupNetIP(ctx, "ip", host); lerr == nil {
-			if ordered := g.OrderIPs(ips); len(ordered) > 0 {
-				target = net.JoinHostPort(ordered[0].String(), strconv.Itoa(port))
-			}
+		ips, lerr := net.DefaultResolver.LookupNetIP(ctx, "ip", host)
+		if lerr != nil {
+			return false, 0, classifyDialError(lerr, "tls_resolve")
 		}
+		ordered := g.OrderIPs(ips)
+		if len(ordered) == 0 {
+			return false, 0, classifyDialError(errors.New("DNS 结果为空或全部被 IP 族策略过滤"), "tls_resolve")
+		}
+		// 只解析一次：拨号字面量，TLS ServerName 仍是原始 host。
+		target = net.JoinHostPort(ordered[0].String(), strconv.Itoa(port))
 	}
 	td := &tls.Dialer{NetDialer: d, Config: &tls.Config{
 		ServerName:         host,

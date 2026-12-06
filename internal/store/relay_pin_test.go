@@ -9,7 +9,7 @@ import (
 func TestSetSourceTrustedRecordsHost(t *testing.T) {
 	st := openTest(t)
 	id, err := st.AddSource(Source{
-		Name: "relay", BaseURL: "https://Relay.Example.COM:8443/base",
+		Name: "relay", BaseURL: "https://Relay.Example.COM:8443",
 		Origin: "manual", Enabled: true, Status: "usable",
 	})
 	if err != nil {

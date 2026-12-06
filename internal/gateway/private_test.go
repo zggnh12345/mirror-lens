@@ -37,6 +37,13 @@ func privGateway(t *testing.T, priv PrivateOptions, trusted ...TrustedRelay) *Ga
 	// 本地 127.0.0.1 中转桩：测试专用注入可回环的回落客户端。
 	// 生产 fallbackClient 仍强制严格 public-only（F2）。
 	g.setFallbackClientForTest(guard.Client())
+	for i := range trusted {
+		// 测试桩直接绕过 Store 的信任状态机；用显式 unresolved 表示
+		// 「尚未钉住、允许过渡回落」，而不是依赖空字符串的旧语义。
+		if trusted[i].PinState == "" {
+			trusted[i].PinState = "unresolved"
+		}
+	}
 	if len(trusted) > 0 {
 		g.SetTrusted(trusted)
 	}

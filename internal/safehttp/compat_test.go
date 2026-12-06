@@ -11,7 +11,7 @@ import (
 func TestCompatAllowPrivateKeepsRFC1918AndULA(t *testing.T) {
 	g := New(Options{AllowPrivate: true})
 
-	for _, s := range []string{"10.0.0.1", "10.255.255.254", "172.16.0.1", "172.31.255.255", "192.168.0.1", "192.168.255.254", "fc00::1", "fd12:3456::1"} {
+	for _, s := range []string{"10.0.0.1", "10.255.255.254", "172.16.0.1", "172.31.255.255", "192.168.0.1", "192.168.255.254", "fc00:4000::1", "fd12:3456::1"} {
 		if err := g.CheckIP(netip.MustParseAddr(s)); err != nil {
 			t.Errorf("AllowPrivate=true 应放行 %s，实际 %v", s, err)
 		}
