@@ -71,7 +71,9 @@ func (p *StorePolicy) Resolve(ctx context.Context, sourceID int64, host string) 
 		FROM source_realm_policy p
 		JOIN source_endpoints e ON e.id=p.endpoint_id
 		WHERE e.node_id=? AND p.host=? AND e.enabled=1 AND instr(e.origin,'#retired-')=0
-		ORDER BY e.preferred DESC, e.id LIMIT 1`, sourceID, logical).
+		  AND e.id=(SELECT id FROM source_endpoints
+		            WHERE node_id=? AND enabled=1 AND instr(origin,'#retired-')=0
+		            ORDER BY preferred DESC, id LIMIT 1)`, sourceID, logical, sourceID).
 		Scan(&primary, &extraJSON, &policyGen, &endpointID, &endpointGen, &allowPlain, &origin, &tlsServerName)
 	if errors.Is(err, sql.ErrNoRows) {
 		return v2auth.PolicySnapshot{}, fmt.Errorf("%w: source_id=%d host=%s", v2auth.ErrPolicyMissing, sourceID, logical)
@@ -223,7 +225,9 @@ func (s *Store) GetRealmPolicy(sourceID int64, rawHost string) (*RealmPolicy, er
 		FROM source_realm_policy p
 		JOIN source_endpoints e ON e.id=p.endpoint_id
 		WHERE e.node_id=? AND p.host=? AND e.enabled=1 AND instr(e.origin,'#retired-')=0
-		ORDER BY e.preferred DESC, e.id LIMIT 1`, sourceID, host).
+		  AND e.id=(SELECT id FROM source_endpoints
+		            WHERE node_id=? AND enabled=1 AND instr(origin,'#retired-')=0
+		            ORDER BY preferred DESC, id LIMIT 1)`, sourceID, host, sourceID).
 		Scan(&primary, &extraJSON, &gen, &updated)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, v2auth.ErrPolicyMissing
@@ -646,13 +650,17 @@ func (s *Store) ListRealmPolicies(rawHost string) ([]PolicyListItem, error) {
 	rows, err := s.db.Query(`SELECT s.id, s.name, s.base_url, c.host, s.enabled, s.status,
 		c.effective_status, c.registry_path_mode,
 		(SELECT p.primary_realm FROM source_realm_policy p JOIN source_endpoints e ON e.id=p.endpoint_id
-		 WHERE e.node_id=s.id AND p.host=c.host AND e.enabled=1 AND instr(e.origin,'#retired-')=0 ORDER BY e.preferred DESC, e.id LIMIT 1),
+		 WHERE e.node_id=s.id AND p.host=c.host AND e.enabled=1 AND instr(e.origin,'#retired-')=0
+		   AND e.id=(SELECT id FROM source_endpoints WHERE node_id=s.id AND enabled=1 AND instr(origin,'#retired-')=0 ORDER BY preferred DESC,id LIMIT 1)),
 		(SELECT p.extra_realms FROM source_realm_policy p JOIN source_endpoints e ON e.id=p.endpoint_id
-		 WHERE e.node_id=s.id AND p.host=c.host AND e.enabled=1 AND instr(e.origin,'#retired-')=0 ORDER BY e.preferred DESC, e.id LIMIT 1),
+		 WHERE e.node_id=s.id AND p.host=c.host AND e.enabled=1 AND instr(e.origin,'#retired-')=0
+		   AND e.id=(SELECT id FROM source_endpoints WHERE node_id=s.id AND enabled=1 AND instr(origin,'#retired-')=0 ORDER BY preferred DESC,id LIMIT 1)),
 		(SELECT p.policy_gen FROM source_realm_policy p JOIN source_endpoints e ON e.id=p.endpoint_id
-		 WHERE e.node_id=s.id AND p.host=c.host AND e.enabled=1 AND instr(e.origin,'#retired-')=0 ORDER BY e.preferred DESC, e.id LIMIT 1),
+		 WHERE e.node_id=s.id AND p.host=c.host AND e.enabled=1 AND instr(e.origin,'#retired-')=0
+		   AND e.id=(SELECT id FROM source_endpoints WHERE node_id=s.id AND enabled=1 AND instr(origin,'#retired-')=0 ORDER BY preferred DESC,id LIMIT 1)),
 		(SELECT p.updated_at FROM source_realm_policy p JOIN source_endpoints e ON e.id=p.endpoint_id
-		 WHERE e.node_id=s.id AND p.host=c.host AND e.enabled=1 AND instr(e.origin,'#retired-')=0 ORDER BY e.preferred DESC, e.id LIMIT 1)
+		 WHERE e.node_id=s.id AND p.host=c.host AND e.enabled=1 AND instr(e.origin,'#retired-')=0
+		   AND e.id=(SELECT id FROM source_endpoints WHERE node_id=s.id AND enabled=1 AND instr(origin,'#retired-')=0 ORDER BY preferred DESC,id LIMIT 1))
 		FROM source_host_caps c
 		JOIN sources s ON s.id=c.source_id
 		WHERE c.host=? AND s.status<>'archived'

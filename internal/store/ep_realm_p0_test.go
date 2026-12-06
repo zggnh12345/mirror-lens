@@ -2,10 +2,12 @@ package store_test
 
 import (
 	"context"
+	"errors"
 	"path/filepath"
 	"testing"
 
 	"github.com/zggnh12345/mirror-lens/internal/store"
+	"github.com/zggnh12345/mirror-lens/internal/v2auth"
 )
 
 func realmP0Fixture(t *testing.T) (*store.Store, int64, []store.Endpoint) {
@@ -101,5 +103,23 @@ func TestREALM_P0_RetiredEndpointRejected(t *testing.T) {
 	}
 	if _, err := st.PutEndpointRealmPolicy(context.Background(), id, eps[0].ID, "quay.io", "https://quay.io", nil, -1, false); err == nil {
 		t.Fatal("退役 Endpoint 应拒绝写入")
+	}
+}
+
+// P1-01：首选 Endpoint 无策略时不得跨行回退到其他 Endpoint 的策略。
+func TestREALM_P1_01_NoFallbackFromPreferred(t *testing.T) {
+	st, id, eps := realmP0Fixture(t)
+	preferred := eps[0]
+	if !preferred.Preferred {
+		t.Fatalf("fixture 第一个 Endpoint 应为 preferred: %+v", preferred)
+	}
+	if _, err := st.DB().Exec(`DELETE FROM source_realm_policy WHERE endpoint_id=? AND host='quay.io'`, preferred.ID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := st.PutEndpointRealmPolicy(context.Background(), id, eps[1].ID, "quay.io", "https://quay.io", nil, -1, false); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := st.GetRealmPolicy(id, "quay.io"); !errors.Is(err, v2auth.ErrPolicyMissing) {
+		t.Fatalf("首选缺策略必须 missing，不得回退其他行，得到 %v", err)
 	}
 }
