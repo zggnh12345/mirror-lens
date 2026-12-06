@@ -657,16 +657,17 @@ func classifyErr(err error) (reason, transport string) {
 	if err == nil {
 		return "", ""
 	}
+	// DNS 超时也实现 net.Error；先判 DNS，避免被归成 TransportTimeout。
+	var dnsErr *net.DNSError
+	if errors.As(err, &dnsErr) {
+		return ReasonTransportError, TransportDNS
+	}
 	if errors.Is(err, context.DeadlineExceeded) {
 		return ReasonTransportError, TransportTimeout
 	}
 	var ne net.Error
 	if errors.As(err, &ne) && ne.Timeout() {
 		return ReasonTransportError, TransportTimeout
-	}
-	var dnsErr *net.DNSError
-	if errors.As(err, &dnsErr) {
-		return ReasonTransportError, TransportDNS
 	}
 	if errors.Is(err, v2auth.ErrRealmDenied) || errors.Is(err, v2auth.ErrNoRealm) ||
 		errors.Is(err, v2auth.ErrTokenMethodUnsupported) || errors.Is(err, v2auth.ErrTokenAuthUnsupported) ||
