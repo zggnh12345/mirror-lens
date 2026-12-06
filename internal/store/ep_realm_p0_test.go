@@ -123,3 +123,18 @@ func TestREALM_P1_01_NoFallbackFromPreferred(t *testing.T) {
 		t.Fatalf("首选缺策略必须 missing，不得回退其他行，得到 %v", err)
 	}
 }
+
+// P1-02：Host 级策略写入不得 fan-out 到退役 Endpoint。
+func TestREALM_P1_02_NoFanoutToRetired(t *testing.T) {
+	st, id, eps := realmP0Fixture(t)
+	retired := eps[1]
+	if err := st.RetireEndpoint(retired.ID); err != nil {
+		t.Fatal(err)
+	}
+	if err := st.AddSourceHost(id, "lscr.io", "https://ghcr.io", nil); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := st.GetEndpointRealmPolicy(id, retired.ID, "lscr.io"); !errors.Is(err, v2auth.ErrPolicyMissing) {
+		t.Fatalf("退役 Endpoint 不得获得策略，得到 %v", err)
+	}
+}
