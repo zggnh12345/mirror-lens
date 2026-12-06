@@ -25,6 +25,7 @@
 - batch 1 `ce21441`：EP-P1-01（Store 准入/FakeIP）、EP-P1-02（tombstone 配额）、EP-P1-05（Endpoint 写事务改用 BEGIN IMMEDIATE）、EP-P1-06（集合变化重算 base_url）、EP-P1-08（批量 PUT）、EP-P1-10（退役不可启用）、RESOLVER-P1-6（Endpoint POST 准入）。
 - batch 1 同批：TP-01/02/04（Trust 只认当前可路由 Endpoint，空 pin/Host 漂移需重确认）、OB-01（Probe 走 Guard）、RESOLVER-P1-1/P1-2/P1-3/P1-5。
 - batch 2 `e8bfdf1`：SN-01/02/03/04（Endpoint SNI 规范化、批量更新、Gateway 与 Probe 消费）、SN-05（批量入口保留 SNI）、R-05（Token 独立 Guard/Transport）、TOKEN-P1 部分（Token 连接池隔离）、GW-04（重定向快照 PolicyGen/AllowPlainHTTP/SourceOrigin 校验）、GW-02 跳数上限 5、G0-CANCEL-02 未完成。
+- batch 3 `71b594a`：G0-CANCEL-02（stale 凭据重解析前后原样返回 context 取消/超时）。
 - P2 部分：RESOLVER-P2-5（DNS 超时归 TransportDNS）已修，`TestClassifyErrDNSBeforeTimeout`。
 - 仍未实施/未闭合：REALM-P1-01/02/05/06/09/10/11，GW-03/05，GW-04 的下一跳快照持久化，R-03/04/06/07/13，TOKEN-P1 代际失效，G0-CANCEL-02，EP-P1-03/04（导出方法仍潜在）、EP-P1-07/09，以及全部 P2 其余项。
 
