@@ -134,7 +134,25 @@ func TestREALM_P1_02_NoFanoutToRetired(t *testing.T) {
 	if err := st.AddSourceHost(id, "lscr.io", "https://ghcr.io", nil); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := st.GetEndpointRealmPolicy(id, retired.ID, "lscr.io"); !errors.Is(err, v2auth.ErrPolicyMissing) {
-		t.Fatalf("退役 Endpoint 不得获得策略，得到 %v", err)
+	if _, err := st.GetEndpointRealmPolicy(id, retired.ID, "lscr.io"); !errors.Is(err, store.ErrRealmEndpointRetired) {
+		t.Fatalf("退役 Endpoint 读取应为 ErrRealmEndpointRetired，得到 %v", err)
+	}
+}
+
+// REALM-GET：跨 Node 读取必须拒绝，不能靠 API 前置校验作为唯一防线。
+func TestREALM_GET_CrossNodeRejected(t *testing.T) {
+	st, id, eps := realmP0Fixture(t)
+	otherID, err := st.AddSource(store.Source{
+		Name: "other", BaseURL: "https://other.example", Status: "usable", Enabled: true,
+		RepoHost: "quay.io",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := st.GetEndpointRealmPolicy(otherID, eps[0].ID, "quay.io"); !errors.Is(err, store.ErrEndpointNotFound) {
+		t.Fatalf("跨 Node GET 应 ErrEndpointNotFound，得到 %v", err)
+	}
+	if _, err := st.GetEndpointRealmPolicy(id+9999, eps[0].ID, "quay.io"); !errors.Is(err, store.ErrSourceNotFound) {
+		t.Fatalf("不存在 Node GET 应 ErrSourceNotFound，得到 %v", err)
 	}
 }

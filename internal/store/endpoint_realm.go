@@ -17,10 +17,19 @@ import (
 // 所有读写都在一个 BEGIN IMMEDIATE 事务内完成，只触碰目标 (endpoint_id,host) 行；
 // 禁止 Node 级 fan-out，禁止借策略编辑复活 disabled Host。
 
+// realmQueryRower 让归属校验同时接受 *sql.Conn 与 *sql.DB；只读路径无需单独占用连接。
+type realmQueryRower interface {
+	QueryRowContext(context.Context, string, ...any) *sql.Row
+}
+
 // GetEndpointRealmPolicy 读取单条 Endpoint 级策略。
 func (s *Store) GetEndpointRealmPolicy(nodeID, endpointID int64, rawHost string) (*RealmPolicy, error) {
 	host, err := normalizePolicyHost(rawHost)
 	if err != nil {
+		return nil, err
+	}
+	// 读路径与写路径共用归属/退役校验，避免跨 Node 读取或读到退役 Endpoint 的历史策略。
+	if _, _, err := endpointRealmTarget(context.Background(), s.db, nodeID, endpointID); err != nil {
 		return nil, err
 	}
 	var primary, extraJSON string
@@ -177,9 +186,9 @@ func (s *Store) DeleteEndpointRealmPolicy(ctx context.Context, nodeID, endpointI
 	return nil
 }
 
-func endpointRealmTarget(ctx context.Context, conn *sql.Conn, nodeID, endpointID int64) (scheme, origin string, err error) {
+func endpointRealmTarget(ctx context.Context, q realmQueryRower, nodeID, endpointID int64) (scheme, origin string, err error) {
 	var retired int
-	if err := conn.QueryRowContext(ctx, `SELECT retired FROM sources WHERE id=?`, nodeID).Scan(&retired); err != nil {
+	if err := q.QueryRowContext(ctx, `SELECT retired FROM sources WHERE id=?`, nodeID).Scan(&retired); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return "", "", ErrSourceNotFound
 		}
@@ -189,7 +198,7 @@ func endpointRealmTarget(ctx context.Context, conn *sql.Conn, nodeID, endpointID
 		return "", "", ErrSourceNotFound
 	}
 	var node int64
-	err = conn.QueryRowContext(ctx, `SELECT node_id, scheme, origin FROM source_endpoints WHERE id=?`, endpointID).
+	err = q.QueryRowContext(ctx, `SELECT node_id, scheme, origin FROM source_endpoints WHERE id=?`, endpointID).
 		Scan(&node, &scheme, &origin)
 	if errors.Is(err, sql.ErrNoRows) {
 		return "", "", ErrEndpointNotFound
