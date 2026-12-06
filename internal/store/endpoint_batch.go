@@ -3,12 +3,17 @@ package store
 import (
 	"context"
 	"database/sql"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/netip"
 	"net/url"
 	"strings"
 	"time"
+
+	"github.com/zggnh12345/mirror-lens/internal/endpoint"
+	"github.com/zggnh12345/mirror-lens/internal/registryhost"
+	"github.com/zggnh12345/mirror-lens/internal/v2auth"
 )
 
 // ErrEndpointRetireAllConfirm 表示提交了空集合但没有显式确认「退役全部」。
@@ -17,6 +22,13 @@ var ErrEndpointRetireAllConfirm = errors.New("endpoint_retire_all_confirmation_r
 // ErrEndpointIdentityChange 表示同一 Endpoint ID 的 Origin 被修改；地址变更
 // 必须新建 Endpoint 并退役旧行。
 var ErrEndpointIdentityChange = errors.New("endpoint_identity_change_requires_new_id")
+
+var (
+	ErrEndpointPreferredRequiresEnabled = errors.New("preferred_endpoint_must_be_enabled")
+	ErrEndpointMultiplePreferred        = errors.New("endpoint_multiple_preferred")
+	ErrRealmPolicyMissing               = errors.New("realm_policy_missing")
+	ErrRealmPreferredConflict           = errors.New("realm_preferred_conflict")
+)
 
 // NormalizeTLSServerName 规范化 SNI：空串表示使用 Origin Host；非空必须是
 // 合法的小写 DNS 名，拒绝 scheme/端口/路径/空白，非法值整笔拒绝。
@@ -49,11 +61,38 @@ func NormalizeTLSServerName(raw string) (string, error) {
 }
 
 // EndpointUpdate 是批量提交中的一个 Endpoint。ID=0 表示新建。
+// Enabled/Preferred 必须显式提交；nil 只在内部兼容调用或错误请求中出现。
 type EndpointUpdate struct {
 	ID            int64  `json:"id"`
 	URL           string `json:"url"`
+	Enabled       *bool  `json:"enabled"`
+	Preferred     *bool  `json:"preferred"`
 	TLSServerName string `json:"tls_server_name"`
 }
+
+// RealmInitHost 记录新 Endpoint 的 Realm 初始化来源，供 API 返回。
+type RealmInitHost struct {
+	Host   string `json:"host"`
+	Source string `json:"source"`
+	Gen    int64  `json:"policy_gen"`
+}
+
+// PolicyInitialization 是批量保存的 Realm 初始化派生结果。
+type PolicyInitialization struct {
+	Status string          `json:"status"`
+	Hosts  []RealmInitHost `json:"hosts,omitempty"`
+}
+
+// EndpointBatchResult 是批量写入后由服务端返回的权威派生状态。
+type EndpointBatchResult struct {
+	Endpoints            []Endpoint           `json:"endpoints"`
+	RetiredEndpointIDs   []int64              `json:"retired_endpoint_ids"`
+	Routable             bool                 `json:"routable"`
+	BaseURLMirror        string               `json:"base_url_mirror"`
+	PolicyInitialization PolicyInitialization `json:"policy_initialization"`
+}
+
+func boolValue(v *bool) bool { return v != nil && *v }
 
 type activeEndpoint struct {
 	id        int64
@@ -66,7 +105,7 @@ type activeEndpoint struct {
 // BatchUpdateEndpoints 是 Endpoint 集合的唯一正式写入口：完整集合语义，
 // 同一 BEGIN IMMEDIATE 事务内先退役未出现的旧行，再插入新行，最后重算
 // base_url。集合中保留的 ID 不得改 Origin。空集合必须显式确认。
-func (s *Store) BatchUpdateEndpoints(nodeID int64, items []EndpointUpdate, confirmRetireAll bool) ([]Endpoint, error) {
+func (s *Store) BatchUpdateEndpoints(nodeID int64, items []EndpointUpdate, confirmRetireAll bool) (*EndpointBatchResult, error) {
 	ctx := context.Background()
 	conn, err := beginImmediate(ctx, s.db)
 	if err != nil {
@@ -87,7 +126,6 @@ func (s *Store) BatchUpdateEndpoints(nodeID int64, items []EndpointUpdate, confi
 		return nil, ErrEndpointRetireAllConfirm
 	}
 
-	// 快照当前活跃集合与策略来源。
 	rows, err := conn.QueryContext(ctx, `SELECT id,origin,enabled,preferred,tls_server_name
 		FROM source_endpoints WHERE node_id=? AND instr(origin,'#retired-')=0 ORDER BY id`, nodeID)
 	if err != nil {
@@ -110,41 +148,20 @@ func (s *Store) BatchUpdateEndpoints(nodeID int64, items []EndpointUpdate, confi
 	}
 	rows.Close()
 
-	type realmSeed struct{ primary, extra string }
-	seeds := map[string]realmSeed{}
-	prows, err := conn.QueryContext(ctx, `SELECT p.host,p.primary_realm,p.extra_realms
-		FROM source_realm_policy p JOIN source_endpoints e ON e.id=p.endpoint_id
-		WHERE e.node_id=? AND e.enabled=1 AND instr(e.origin,'#retired-')=0
-		ORDER BY e.preferred DESC,e.id`, nodeID)
-	if err != nil {
-		return nil, err
-	}
-	for prows.Next() {
-		var h string
-		var sd realmSeed
-		if err := prows.Scan(&h, &sd.primary, &sd.extra); err != nil {
-			prows.Close()
-			return nil, err
-		}
-		if _, ok := seeds[h]; !ok {
-			seeds[h] = sd
-		}
-	}
-	if err := prows.Err(); err != nil {
-		prows.Close()
-		return nil, err
-	}
-	prows.Close()
-
-	keep := map[int64]bool{}
-	origins := map[string]bool{}
-	type plannedNew struct {
+	type planned struct {
 		scheme, kind, host, origin string
 		port                       int
 		sni                        string
+		enabled, preferred         bool
 	}
-	var news []plannedNew
+	keep := map[int64]planned{}
+	origins := map[string]bool{}
+	var news []planned
+	preferredCount := 0
 	for _, it := range items {
+		if it.Enabled == nil || it.Preferred == nil {
+			return nil, fmt.Errorf("endpoint %d must submit explicit enabled and preferred", it.ID)
+		}
 		scheme, kind, host, port, origin, nerr := NormalizeEndpoint(it.URL)
 		if nerr != nil {
 			return nil, nerr
@@ -160,8 +177,16 @@ func (s *Store) BatchUpdateEndpoints(nodeID int64, items []EndpointUpdate, confi
 			return nil, ErrEndpointDuplicate
 		}
 		origins[origin] = true
+		en, pr := boolValue(it.Enabled), boolValue(it.Preferred)
+		if pr {
+			if !en {
+				return nil, ErrEndpointPreferredRequiresEnabled
+			}
+			preferredCount++
+		}
+		pl := planned{scheme, kind, host, origin, port, sni, en, pr}
 		if it.ID == 0 {
-			news = append(news, plannedNew{scheme, kind, host, origin, port, sni})
+			news = append(news, pl)
 			continue
 		}
 		cur, ok := active[it.ID]
@@ -171,38 +196,46 @@ func (s *Store) BatchUpdateEndpoints(nodeID int64, items []EndpointUpdate, confi
 		if !sameOrigin(cur.origin, origin) {
 			return nil, fmt.Errorf("%w: id=%d", ErrEndpointIdentityChange, it.ID)
 		}
-		keep[it.ID] = true
-		// 保留行允许更新 SNI（同一身份），但不改 Origin/enabled/preferred。
-		if sni != cur.sni {
-			if _, err := conn.ExecContext(ctx, `UPDATE source_endpoints SET tls_server_name=?,gen=gen+1,updated_at=? WHERE id=?`,
-				sni, time.Now().Unix(), it.ID); err != nil {
-				return nil, err
-			}
-		}
+		keep[it.ID] = pl
+	}
+	if preferredCount > 1 {
+		return nil, ErrEndpointMultiplePreferred
 	}
 	if len(keep)+len(news) > MaxEndpointsPerNode {
 		return nil, ErrEndpointQuota
 	}
 	now := time.Now().Unix()
+	// 保留行：只有实际状态/SNI 变化才 bump 一次 gen。
+	for id, pl := range keep {
+		cur := active[id]
+		if cur.enabled == pl.enabled && cur.preferred == pl.preferred && cur.sni == pl.sni {
+			continue
+		}
+		if _, err := conn.ExecContext(ctx, `UPDATE source_endpoints
+			SET enabled=?,preferred=?,tls_server_name=?,gen=gen+1,updated_at=? WHERE id=?`,
+			boolToInt(pl.enabled), boolToInt(pl.preferred), pl.sni, now, id); err != nil {
+			return nil, err
+		}
+	}
+	retiredIDs := make([]int64, 0)
 	for id := range active {
-		if keep[id] {
+		if keep[id].origin != "" {
 			continue
 		}
 		if _, err := conn.ExecContext(ctx, `UPDATE source_endpoints SET enabled=0,preferred=0,gen=gen+1,
 			origin=origin||'#retired-'||gen,updated_at=? WHERE id=?`, now, id); err != nil {
 			return nil, err
 		}
+		retiredIDs = append(retiredIDs, id)
 	}
 	inserted := make([]int64, 0, len(news))
-	for i, n := range news {
-		pref := 0
-		if i == 0 && !hasActivePreferred(active, keep) {
-			pref = 1
-		}
+	insertedOrigins := make([]string, 0, len(news))
+	for _, n := range news {
 		res, err := conn.ExecContext(ctx, `INSERT INTO source_endpoints
 			(node_id,scheme,address_kind,canonical_host,effective_port,origin,enabled,preferred,tls_server_name,gen,created_at,updated_at)
-			VALUES (?,?,?,?,?,?,1,?,?,1,?,?)`,
-			nodeID, n.scheme, n.kind, n.host, n.port, n.origin, pref, n.sni, now, now)
+			VALUES (?,?,?,?,?,?,?,?,?,1,?,?)`,
+			nodeID, n.scheme, n.kind, n.host, n.port, n.origin,
+			boolToInt(n.enabled), boolToInt(n.preferred), n.sni, now, now)
 		if err != nil {
 			return nil, err
 		}
@@ -211,16 +244,22 @@ func (s *Store) BatchUpdateEndpoints(nodeID int64, items []EndpointUpdate, confi
 			return nil, err
 		}
 		inserted = append(inserted, id)
-		for h, sd := range seeds {
-			if _, err := conn.ExecContext(ctx, `INSERT INTO source_realm_policy
-				(endpoint_id,host,primary_realm,extra_realms,policy_gen,updated_at)
-				VALUES (?,?,?,?,1,?) ON CONFLICT(endpoint_id,host) DO NOTHING`,
-				id, h, sd.primary, sd.extra, now); err != nil {
-				return nil, err
-			}
-		}
+		insertedOrigins = append(insertedOrigins, n.origin)
+	}
+	init, err := initializeEndpointRealms(ctx, conn, nodeID, inserted, insertedOrigins)
+	if err != nil {
+		return nil, err
 	}
 	if err := recomputeBaseURLConn(ctx, conn, nodeID, now); err != nil {
+		return nil, err
+	}
+	var baseMirror string
+	if err := conn.QueryRowContext(ctx, `SELECT base_url FROM sources WHERE id=?`, nodeID).Scan(&baseMirror); err != nil {
+		return nil, err
+	}
+	var routableCount int
+	if err := conn.QueryRowContext(ctx, `SELECT count(*) FROM source_endpoints
+		WHERE node_id=? AND enabled=1 AND instr(origin,'#retired-')=0`, nodeID).Scan(&routableCount); err != nil {
 		return nil, err
 	}
 	if _, err := conn.ExecContext(ctx, "COMMIT"); err != nil {
@@ -228,7 +267,186 @@ func (s *Store) BatchUpdateEndpoints(nodeID int64, items []EndpointUpdate, confi
 	}
 	conn.Close()
 	s.invalidateMultiEndpointCache()
-	return s.ListEndpoints(nodeID)
+	eps, err := s.ListEndpoints(nodeID)
+	if err != nil {
+		return nil, err
+	}
+	return &EndpointBatchResult{
+		Endpoints:            eps,
+		RetiredEndpointIDs:   retiredIDs,
+		Routable:             routableCount > 0,
+		BaseURLMirror:        baseMirror,
+		PolicyInitialization: init,
+	}, nil
+}
+
+// EndpointBatchState 返回 GET 用的只读派生状态，不写库。
+func (s *Store) EndpointBatchState(nodeID int64) (*EndpointBatchResult, error) {
+	eps, err := s.ListEndpoints(nodeID)
+	if err != nil {
+		return nil, err
+	}
+	var baseMirror string
+	if err := s.db.QueryRow(`SELECT base_url FROM sources WHERE id=?`, nodeID).Scan(&baseMirror); err != nil {
+		return nil, err
+	}
+	_, routable, err := s.SourceRouteOrigin(nodeID)
+	return &EndpointBatchResult{
+		Endpoints:            eps,
+		RetiredEndpointIDs:   []int64{},
+		Routable:             routable,
+		BaseURLMirror:        baseMirror,
+		PolicyInitialization: PolicyInitialization{Status: "not_applicable"},
+	}, err
+}
+
+// initializeEndpointRealms 在同一个 *sql.Conn 上为新 Endpoint 初始化 Realm。
+// Host 集合唯一来源是 source_host_caps（含 disabled）；继承只取当前 preferred，
+// 不回退其它 Endpoint；无继承时用唯一默认策略 provider，缺策略则整笔失败。
+func initializeEndpointRealms(ctx context.Context, conn *sql.Conn, nodeID int64, ids []int64, origins []string) (PolicyInitialization, error) {
+	result := PolicyInitialization{Status: "completed", Hosts: []RealmInitHost{}}
+	if len(ids) == 0 {
+		result.Status = "skipped_no_endpoint"
+		return result, nil
+	}
+	hostRows, err := conn.QueryContext(ctx, `SELECT host FROM source_host_caps WHERE source_id=? ORDER BY host`, nodeID)
+	if err != nil {
+		return result, err
+	}
+	var hosts []string
+	for hostRows.Next() {
+		var h string
+		if err := hostRows.Scan(&h); err != nil {
+			hostRows.Close()
+			return result, err
+		}
+		hosts = append(hosts, h)
+	}
+	if err := hostRows.Err(); err != nil {
+		hostRows.Close()
+		return result, err
+	}
+	hostRows.Close()
+	if len(hosts) == 0 {
+		result.Status = "skipped_no_host_caps"
+		return result, nil
+	}
+	var baseURL string
+	if err := conn.QueryRowContext(ctx, `SELECT base_url FROM sources WHERE id=?`, nodeID).Scan(&baseURL); err != nil {
+		return result, err
+	}
+	var preferredID int64
+	var prefCount int
+	if err := conn.QueryRowContext(ctx, `SELECT count(*) FROM source_endpoints
+		WHERE node_id=? AND enabled=1 AND preferred=1 AND instr(origin,'#retired-')=0`, nodeID).Scan(&prefCount); err != nil {
+		return result, err
+	}
+	if prefCount > 1 {
+		return result, ErrRealmPreferredConflict
+	}
+	if prefCount == 1 {
+		if err := conn.QueryRowContext(ctx, `SELECT id FROM source_endpoints
+			WHERE node_id=? AND enabled=1 AND preferred=1 AND instr(origin,'#retired-')=0 ORDER BY id LIMIT 1`, nodeID).Scan(&preferredID); err != nil {
+			return result, err
+		}
+	}
+	type seed struct {
+		primary, extra string
+		gen            int64
+	}
+	seeds := map[string]seed{}
+	for _, h := range hosts {
+		if preferredID != 0 {
+			var sd seed
+			err := conn.QueryRowContext(ctx, `SELECT primary_realm,extra_realms,policy_gen FROM source_realm_policy
+				WHERE endpoint_id=? AND host=?`, preferredID, h).Scan(&sd.primary, &sd.extra, &sd.gen)
+			if err == nil {
+				primary, extra, verr := validatePolicyRealms(sd.primary, sd.extra)
+				if verr != nil {
+					return result, verr
+				}
+				sd.primary, sd.extra = primary, string(mustJSON(extra))
+				seeds[h] = sd
+				result.Hosts = append(result.Hosts, RealmInitHost{Host: h, Source: "preferred_endpoint", Gen: sd.gen})
+				continue
+			}
+			if !errors.Is(err, sql.ErrNoRows) {
+				return result, err
+			}
+		}
+		primary, extra, ok := defaultRealmSeed(h, baseURL)
+		if !ok {
+			return result, fmt.Errorf("%w: host=%s", ErrRealmPolicyMissing, h)
+		}
+		seeds[h] = seed{primary: primary, extra: string(mustJSON(extra)), gen: 1}
+		result.Hosts = append(result.Hosts, RealmInitHost{Host: h, Source: "default", Gen: 1})
+	}
+	now := time.Now().Unix()
+	for i, id := range ids {
+		ep, err := endpoint.ParseOrigin(origins[i])
+		if err != nil {
+			return result, err
+		}
+		for _, h := range hosts {
+			sd := seeds[h]
+			primary, extra, err := normalizePolicyRealms(sd.primary, mustSlice(sd.extra), false, ep)
+			if err != nil {
+				return result, err
+			}
+			if _, err := conn.ExecContext(ctx, `INSERT INTO source_realm_policy
+				(endpoint_id,host,primary_realm,extra_realms,policy_gen,updated_at)
+				VALUES (?,?,?,?,?,?) ON CONFLICT(endpoint_id,host) DO NOTHING`,
+				id, h, primary, string(mustJSON(extra)), sd.gen, now); err != nil {
+				return result, err
+			}
+		}
+	}
+	return result, nil
+}
+
+// defaultRealmSeed 是 Realm 默认策略的唯一 provider；MCR 无 Challenge 特例集中在此。
+// EP-006：BaseURL Host 与 registry Host 不同时，BaseURL Realm 为 primary，
+// 官方默认 Realm 列入 extra；HTTPS 端口语义按当前冻结裁定保持 CanonicalHost。
+func defaultRealmSeed(host, baseURL string) (string, []string, bool) {
+	if host == "mcr.microsoft.com" {
+		return "https://mcr.microsoft.com", nil, true
+	}
+	realms := v2auth.DefaultRealmsFor(host)
+	if len(realms) == 0 {
+		return "", nil, false
+	}
+	baseHost := hostFromBaseURL(baseURL)
+	baseNormalized, _ := registryhost.Normalize(baseHost)
+	hostNormalized, _ := registryhost.Normalize(host)
+	if baseHost != "" && baseNormalized != "" && baseNormalized != hostNormalized {
+		primary := "https://" + baseHost
+		extra := appendUniqueRealms(nil, realms...)
+		extra = removeRealm(extra, primary)
+		if len(extra) > maxPolicyExtraRealms {
+			extra = extra[:maxPolicyExtraRealms]
+		}
+		return primary, extra, true
+	}
+	return realms[0], realms[1:], true
+}
+
+func mustJSON(v []string) []byte {
+	b, _ := json.Marshal(v)
+	if len(v) == 0 {
+		return []byte("[]")
+	}
+	return b
+}
+
+func mustSlice(raw string) []string {
+	if raw == "" {
+		return nil
+	}
+	var out []string
+	if err := json.Unmarshal([]byte(raw), &out); err != nil {
+		return nil
+	}
+	return out
 }
 
 func hasActivePreferred(active map[int64]activeEndpoint, keep map[int64]bool) bool {

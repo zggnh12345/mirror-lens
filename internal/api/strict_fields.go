@@ -99,3 +99,32 @@ func parseEndpointAddress(scheme, address string) (endpoint.Endpoint, error) {
 	}
 	return ep, nil
 }
+
+// requireExplicitBooleans 要求数组对象中指定字段是显式 JSON boolean。
+func requireExplicitBooleans(raw []byte, key string, fields ...string) (string, int, bool) {
+	var obj map[string]json.RawMessage
+	if json.Unmarshal(raw, &obj) != nil {
+		return "", -1, false
+	}
+	nested, ok := obj[key]
+	if !ok {
+		return "", -1, false
+	}
+	var arr []map[string]json.RawMessage
+	if json.Unmarshal(nested, &arr) != nil {
+		return "", -1, false
+	}
+	for i, item := range arr {
+		for _, f := range fields {
+			v, ok := item[f]
+			if !ok {
+				return f, i, false
+			}
+			s := strings.TrimSpace(string(v))
+			if s != "true" && s != "false" {
+				return f, i, false
+			}
+		}
+	}
+	return "", -1, true
+}

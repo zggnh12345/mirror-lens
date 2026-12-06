@@ -78,15 +78,17 @@ func TestEP_P1_08_BatchSwapRetiresThenInserts(t *testing.T) {
 	if _, err := st.AddEndpoint(id, "https://second.example:443", ""); err != nil {
 		t.Fatal(err)
 	}
+	trueVal := true
+	falseVal := false
 	got, err := st.BatchUpdateEndpoints(id, []store.EndpointUpdate{
-		{URL: "https://second.example:443"},
-		{URL: first},
+		{URL: "https://second.example:443", Enabled: &trueVal, Preferred: &trueVal},
+		{URL: first, Enabled: &trueVal, Preferred: &falseVal},
 	}, false)
 	if err != nil {
 		t.Fatalf("批量互换地址应成功: %v", err)
 	}
 	active := 0
-	for _, e := range got {
+	for _, e := range got.Endpoints {
 		if e.Enabled {
 			active++
 		}
@@ -105,7 +107,7 @@ func TestEP_P1_08_EmptyRequiresConfirm(t *testing.T) {
 	if err != nil {
 		t.Fatalf("确认后应退役全部: %v", err)
 	}
-	for _, e := range got {
+	for _, e := range got.Endpoints {
 		if e.Enabled {
 			t.Fatalf("仍有启用 Endpoint: %+v", e)
 		}
@@ -118,7 +120,9 @@ func TestEP_P1_08_EmptyRequiresConfirm(t *testing.T) {
 func TestEP_P1_08_IdentityChangeRejected(t *testing.T) {
 	st, id := epP1Store(t)
 	eps, _ := st.ListEndpoints(id)
-	if _, err := st.BatchUpdateEndpoints(id, []store.EndpointUpdate{{ID: eps[0].ID, URL: "https://changed.example:443"}}, false); !errors.Is(err, store.ErrEndpointIdentityChange) {
+	trueVal := true
+	falseVal := false
+	if _, err := st.BatchUpdateEndpoints(id, []store.EndpointUpdate{{ID: eps[0].ID, URL: "https://changed.example:443", Enabled: &trueVal, Preferred: &falseVal}}, false); !errors.Is(err, store.ErrEndpointIdentityChange) {
 		t.Fatalf("同 ID 改 Origin 必须拒绝，得到 %v", err)
 	}
 }

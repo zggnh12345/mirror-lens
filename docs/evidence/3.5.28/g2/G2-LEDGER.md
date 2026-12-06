@@ -29,7 +29,8 @@
 - batch 4 `367150a`：G0-REALM-P1-01/P1-09 读取绑定单一 preferred Enabled Endpoint，首选缺策略不再跨行回退；具名测试 `TestREALM_P1_01_NoFallbackFromPreferred`。
 - batch 5 `dfbb4f3`：G0-REALM-P1-02 Host 策略只写 enabled 且未退役 Endpoint；具名测试 `TestREALM_P1_02_NoFanoutToRetired`。
 - batch 6（阶段3）：REALM-GET 读路径归属/退役校验；HTTPS 端口完整 Origin 语义因跨版本裁定冲突 BLOCKED，未自行改码。
-- batch 7（阶段3，待提交）：EP-TX AddSource 改用 BEGIN IMMEDIATE 同 Conn、Endpoint 准入、caps-before-realm、Realm host 从 caps 派生。
+- batch 7（阶段3）：EP-TX AddSource 改用 BEGIN IMMEDIATE 同 Conn、Endpoint 准入、caps-before-realm、Realm host 从 caps 派生。
+- batch 8（阶段3，待提交）：EP-BATCH 显式 boolean、状态幂等 gen、caps 全集 Realm 初始化、派生响应字段。
 - P2 部分：RESOLVER-P2-5（DNS 超时归 TransportDNS）已修，`TestClassifyErrDNSBeforeTimeout`。
 - 仍未实施/未闭合：REALM-P1-05/06/10/11，GW-05，R-03/04/06/07/13，TOKEN-P1 的 Guard/Transport 代际失效，EP-P1-03/04（导出方法仍潜在）、EP-P1-07/09，以及 P2 其余项。
 - 最终门禁（HEAD `c6f1fc1`）：`go vet ./...` OK；`go test ./... -count=1` 全绿；`go test -race ./... -count=1` 全绿。

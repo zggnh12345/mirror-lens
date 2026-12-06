@@ -32,12 +32,14 @@ func (s *Server) sourceEndpoints(w http.ResponseWriter, r *http.Request, rest st
 	if len(parts) == 2 {
 		switch r.Method {
 		case http.MethodGet:
-			eps, err := s.st.ListEndpoints(id)
+			res, err := s.st.EndpointBatchState(id)
 			if err != nil {
 				writeJSON(w, 500, map[string]string{"error": err.Error()})
 				return
 			}
-			writeJSON(w, 200, map[string]any{"source_id": id, "endpoints": eps})
+			writeJSON(w, 200, map[string]any{"source_id": id, "endpoints": res.Endpoints,
+				"routable": res.Routable, "base_url_mirror": res.BaseURLMirror,
+				"policy_initialization": res.PolicyInitialization})
 		case http.MethodPut:
 			var in struct {
 				Endpoints        []store.EndpointUpdate `json:"endpoints"`
@@ -46,6 +48,14 @@ func (s *Server) sourceEndpoints(w http.ResponseWriter, r *http.Request, rest st
 			raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 65536))
 			if err != nil {
 				writeJSON(w, 400, map[string]string{"error": "请求格式不对"})
+				return
+			}
+			if unknown, idx := firstUnknownArrayField(raw, "endpoints", []string{"id", "url", "enabled", "preferred", "tls_server_name"}); unknown != "" {
+				writeJSON(w, 400, map[string]any{"error": "unknown_field", "field": unknown, "index": idx})
+				return
+			}
+			if field, idx, ok := requireExplicitBooleans(raw, "endpoints", "enabled", "preferred"); !ok {
+				writeJSON(w, 400, map[string]any{"error": "missing_boolean", "field": field, "index": idx})
 				return
 			}
 			if err := json.Unmarshal(raw, &in); err != nil {
@@ -60,14 +70,18 @@ func (s *Server) sourceEndpoints(w http.ResponseWriter, r *http.Request, rest st
 					return
 				}
 			}
-			eps, err := s.st.BatchUpdateEndpoints(id, in.Endpoints, in.ConfirmRetireAll)
+			res, err := s.st.BatchUpdateEndpoints(id, in.Endpoints, in.ConfirmRetireAll)
 			if err != nil {
 				writeJSON(w, endpointErrStatus(err), map[string]string{"error": err.Error()})
 				return
 			}
 			s.eng.InvalidateSource(id)
 			s.audit(r, "source_endpoints_batch_update", strconv.FormatInt(id, 10), "", true)
-			writeJSON(w, 200, map[string]any{"ok": true, "endpoints": eps})
+			writeJSON(w, 200, map[string]any{
+				"ok": true, "source_id": id, "endpoints": res.Endpoints,
+				"retired_endpoint_ids": res.RetiredEndpointIDs, "routable": res.Routable,
+				"base_url_mirror": res.BaseURLMirror, "policy_initialization": res.PolicyInitialization,
+			})
 		case http.MethodPost:
 			var in struct {
 				URL           string `json:"url"`
@@ -332,10 +346,12 @@ func endpointErrStatus(err error) int {
 	switch {
 	case errors.Is(err, store.ErrEndpointNotFound):
 		return 404
-	case errors.Is(err, store.ErrEndpointDuplicate), errors.Is(err, store.ErrEndpointQuota), errors.Is(err, store.ErrEndpointInvalid), errors.Is(err, store.ErrEndpointRetireAllConfirm):
+	case errors.Is(err, store.ErrEndpointDuplicate), errors.Is(err, store.ErrEndpointQuota), errors.Is(err, store.ErrEndpointInvalid), errors.Is(err, store.ErrEndpointRetireAllConfirm), errors.Is(err, store.ErrEndpointPreferredRequiresEnabled), errors.Is(err, store.ErrEndpointMultiplePreferred), errors.Is(err, store.ErrRealmPolicyMissing):
 		return 400
 	case errors.Is(err, store.ErrEndpointIdentityChange):
 		return 409
+	case errors.Is(err, store.ErrRealmPreferredConflict):
+		return 500
 	default:
 		return 500
 	}
