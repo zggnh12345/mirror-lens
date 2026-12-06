@@ -768,29 +768,59 @@ func (g *Gateway) withRegistryPolicy(ctx context.Context, plan *adapter.Plan, so
 		}
 		return ctx, nil
 	}
-	p, err := g.policyResolver().Resolve(ctx, sourceID, host)
-	if err != nil {
-		metrics.AuthPolicyMissing()
-		return nil, fmt.Errorf("%w: %v", v2auth.ErrPolicyMissing, err)
+	if err := ctx.Err(); err != nil {
+		return nil, err
 	}
-	p.LogicalHost = host
-	// 请求路径必须按实际回源 Endpoint 重解析：EndpointID/EndpointGen 与
-	// allow_plain_http 都是持久化授权，不能从 target scheme 临时派生。
-	if target != nil {
-		if tr, ok := g.policyResolver().(v2auth.TargetPolicyResolver); ok {
-			tp, terr := tr.ResolveTarget(ctx, sourceID, host, target)
-			if terr != nil {
-				metrics.AuthPolicyMissing()
-				return nil, fmt.Errorf("%w: %v", v2auth.ErrPolicyMissing, terr)
+	var p v2auth.PolicySnapshot
+	var err error
+	if sourceID == 0 {
+		// 官方直连：没有 Endpoint，按 Proxy-Host 解析官方 Realm。
+		p, err = g.policyResolver().Resolve(ctx, sourceID, host)
+		if err != nil {
+			if ctxErr := ctx.Err(); ctxErr != nil {
+				return nil, ctxErr
 			}
-			p = tp
-			p.LogicalHost = host
-		} else if sourceID > 0 {
-			if se, serr := endpoint.FromURL(target); serr == nil && se.Scheme() == endpoint.HTTP {
-				metrics.AuthPolicyMissing()
-				return nil, fmt.Errorf("%w: 解析器不支持 Endpoint 授权，拒绝明文回源", v2auth.ErrPolicyMissing)
+			metrics.AuthPolicyMissing()
+			return nil, fmt.Errorf("%w: %v", v2auth.ErrPolicyMissing, err)
+		}
+		p.LogicalHost = host
+		if target != nil {
+			if tr, ok := g.policyResolver().(v2auth.TargetPolicyResolver); ok {
+				tp, terr := tr.ResolveTarget(ctx, sourceID, host, target)
+				if terr != nil {
+					if ctxErr := ctx.Err(); ctxErr != nil {
+						return nil, ctxErr
+					}
+					metrics.AuthPolicyMissing()
+					return nil, fmt.Errorf("%w: %v", v2auth.ErrPolicyMissing, terr)
+				}
+				p = tp
+				p.LogicalHost = host
 			}
 		}
+	} else {
+		// 候选源：授权只能来自本次实际回源 target（Endpoint 快照）。
+		// target 缺失或解析器无 Endpoint 能力时一律失败关闭，绝不回退
+		// Node 摘要或 sources.base_url。
+		if target == nil {
+			metrics.AuthPolicyMissing()
+			return nil, fmt.Errorf("%w: policy_endpoint_resolution_required: source_id=%d host=%s 缺少回源 target", v2auth.ErrPolicyMissing, sourceID, host)
+		}
+		tr, ok := g.policyResolver().(v2auth.TargetPolicyResolver)
+		if !ok {
+			metrics.AuthPolicyMissing()
+			return nil, fmt.Errorf("%w: policy_endpoint_resolution_required: 解析器不支持 Endpoint 授权", v2auth.ErrPolicyMissing)
+		}
+		tp, terr := tr.ResolveTarget(ctx, sourceID, host, target)
+		if terr != nil {
+			if ctxErr := ctx.Err(); ctxErr != nil {
+				return nil, ctxErr
+			}
+			metrics.AuthPolicyMissing()
+			return nil, fmt.Errorf("%w: %v", v2auth.ErrPolicyMissing, terr)
+		}
+		p = tp
+		p.LogicalHost = host
 	}
 	if p.Scheme == "" {
 		// 逻辑 RegistryEndpoint 默认 HTTPS；不能回填 SourceEndpoint 的 http。

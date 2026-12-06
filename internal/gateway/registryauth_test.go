@@ -382,7 +382,7 @@ func TestWithRegistryPolicyUsesActualTargetOrigin(t *testing.T) {
 func TestWithRegistryPolicyCarriesSourceAndLogicalHost(t *testing.T) {
 	g := &Gateway{policies: testGatewayPolicy}
 	plan := &adapter.Plan{LogicalHost: "docker.io"}
-	ctx, err := g.withRegistryPolicy(context.Background(), plan, 9, "", nil)
+	ctx, err := g.withRegistryPolicy(context.Background(), plan, 9, "", &url.URL{Scheme: "https", Host: "mirror.example"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -390,7 +390,7 @@ func TestWithRegistryPolicyCarriesSourceAndLogicalHost(t *testing.T) {
 	if !ok || p.SourceID != 9 || p.LogicalHost != "docker.io" || p.Official {
 		t.Fatalf("策略身份不对: %+v ok=%v", p, ok)
 	}
-	ctx, err = g.withRegistryPolicy(context.Background(), plan, 9, "ghcr.io", nil)
+	ctx, err = g.withRegistryPolicy(context.Background(), plan, 9, "ghcr.io", &url.URL{Scheme: "https", Host: "mirror.example"})
 	if err != nil {
 		t.Fatal(err)
 	}
