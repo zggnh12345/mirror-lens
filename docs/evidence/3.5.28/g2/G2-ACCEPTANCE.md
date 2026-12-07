@@ -2,10 +2,10 @@
 
 - 分支：`feat/3.5.28-g2`（**已推送至 origin**；不合并 `main`、不打 tag）
 - G2 起点：`7c13c3e158cac0760db201b5e26fff63a2a46482`
-- 测试代码 HEAD：`87b1c64952edebde1a022e86189fe6106557362e`（生产代码 `40b838a` + P1-A/P1-C 具名回归测试；全部门禁在此快照执行）
+- 当前代码/测试 HEAD：`7d42fb4149abf2a1bc0134939d4a30a078995686`（C1/D3；门禁 `logs/c1-d3-gate.log`）；上一可复核快照 `f67fbe6`（U1）
 - 首次报告提交 HEAD：`47384a31790e48f19dc668bdc9791c1bf64f2679`（验收报告首次落盘；本文件为后续现场修正）
-- 推送核验：`47384a3` 已推送到 `origin/feat/3.5.28-g2`，与当时本地 HEAD 一致、工作树干净；现场修正提交另在 `G2-BASELINE-LOCK.md` 登记。
-- 结论：**未通过 G2 全量验收**。已完成 7 个 P0 与部分 P1/P2 的生产修复、具名测试和全仓门禁，但仍有 P1/P2 未实施，且没有任何 finding 经独立复核关闭为 `CLOSED`。
+- 推送核验：`68f327f` 为裁决包归档最后推送 HEAD；C1/D3 代码与本文档提交待推送核验。
+- 结论：**未通过 G2 全量验收**。当前 `CLOSED=4`（仅 `EP-P2-01`～`EP-P2-04`）；`R-07/R-13` 为 `FIXED_PENDING_REVIEW`，`R-03/R-06` 仍 `OPEN_G2`，C2/C3 未启动。
 
 ## 1. 已实施提交
 
@@ -34,8 +34,10 @@
 | `aee15a3` | P1-B 活动集合/退役历史分离，`retired_endpoint_ids` 全量升序 |
 | `40b838a` | P1-B GET/PUT 往返，墓碑二次 DELETE 幂等 |
 | `87b1c64` | P1-A preferred 策略继承、P1-C 无 host caps 回滚具名测试 |
+| `f67fbe6` | U1 EndpointBatchState 单快照、PUT 写事务返回状态、P2 回归 |
+| `7d42fb4` | Redirect C1 身份/初始快照载体 + D3 跨 Origin 拒绝观测 |
 
-## 2. 门禁结果（测试代码 HEAD `87b1c64`，报告提交 HEAD 见本轮文档提交）
+## 2. 门禁结果（C1/D3 代码 HEAD `7d42fb4`，日志 `logs/c1-d3-gate.log`）
 
 - `gofmt -l .`：空
 - `git diff --check`：通过

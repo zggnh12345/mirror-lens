@@ -1,12 +1,12 @@
-# G2 当前状态（U1 复核后）
+# G2 当前状态（C1/D3 后）
 
 - 生成时间：2026-12-07（CST）
 - 仓库：`zggnh12345/mirror-lens`
 - 分支：`feat/3.5.28-g2`
-- U1 复核时本地/远端 HEAD：`e2bb9ed52b491888a836a7c5baba936855c9bdd9`（已推送并复算一致）
-- 工作树：干净
-- 当前代码/测试快照：`f67fbe66153921bf587c5a9b3dc765b854f8af12`（U1；旧快照 `87b1c64`）
-- 文档/证据基线：`e2bb9ed52b491888a836a7c5baba936855c9bdd9` + 本文件 U1 复核归档提交
+- 当前代码/测试快照：`7d42fb4149abf2a1bc0134939d4a30a078995686`（C1/D3；U1 为 `f67fbe6`）
+- C1/D3 门禁日志：`logs/c1-d3-gate.log`，SHA-256 `e7724ae14883c88ff5c1ec059fcceb728960ff82927b758ad19ecc616130f1aa`
+- 实施记录：`C1-D3-IMPLEMENTATION.md`
+- 文档基线：本文件所在提交（裁决回执 + C1/D3 证据）
 
 ## 1. 身份绑定
 
@@ -17,6 +17,7 @@
 | 文档证据 | `1023545fa48ec3078b645987411ca8b45f959b8b` | G3D-C 报告所审文档 HEAD |
 | 文档归档（U0） | `388cd97aee9748ebce43c162fbcc0e7d151850a4` | U0 状态表生成 HEAD |
 | U1 生产/测试 | `f67fbe66153921bf587c5a9b3dc765b854f8af12` | `REVIEW-U1` 复核快照 |
+| C1/D3 生产/测试 | `7d42fb4149abf2a1bc0134939d4a30a078995686` | 待独立复核；门禁 `logs/c1-d3-gate.log` |
 | U1 复核 | `u1-review/REVIEW-U1.md` | 仅 `EP-P2-01`～`04`，`PASS` |
 | G3C-A | `g3c-review/REVIEW-G3C-A.md` | 仅 P1-B / Endpoint 专项，`PASS` |
 | G3C-B | `g3c-review/REVIEW-G3C-B.md` | Gateway/Redirect，`CHANGES_REQUIRED` |
@@ -38,8 +39,8 @@
 
 | 状态 | 数量 |
 |---|---:|
-| OPEN_G2 | 31 |
-| FIXED_PENDING_REVIEW | 36 |
+| OPEN_G2 | 29 |
+| FIXED_PENDING_REVIEW | 34 |
 | PARTIAL_PENDING_REVIEW | 5 |
 | COVERED_BY_P0_POTENTIAL | 9 |
 | CLOSED | 4 |
@@ -52,7 +53,7 @@
 | Endpoint | 2 | 1 | 7 | 3 | 4 |
 | Gateway策略 | 2 | 1 | 2 | 0 | 0 |
 | Realm | 10 | 0 | 5 | 3 | 0 |
-| Redirect/Token | 7 | 3 | 2 | 0 | 0 |
+| Redirect/Token | 5 | 3 | 4 | 0 | 0 |
 | Resolver/IP | 5 | 0 | 7 | 0 | 0 |
 | SNI | 0 | 0 | 4 | 1 | 0 |
 | Trust/Pin | 1 | 0 | 3 | 0 | 0 |
@@ -80,8 +81,8 @@
 | R-04 | Redirect/Token | PARTIAL_PENDING_REVIEW | 6416d27 | TestR01_* |
 | R-05 | Redirect/Token | PARTIAL_PENDING_REVIEW | e8bfdf1 | Token Transport 定向测试 |
 | R-06 | Redirect/Token | OPEN_G2 | — | — |
-| R-07 | Redirect/Token | OPEN_G2 | — | — |
-| R-13 | Redirect/Token | OPEN_G2 | — | — |
+| R-07 | Redirect/Token | FIXED_PENDING_REVIEW | 7d42fb4 | `TestC1*`、`TestCredentialTargetHost*`；待独立复核 |
+| R-13 | Redirect/Token | FIXED_PENDING_REVIEW | 7d42fb4 | `TestC1*`、`TestInitialOfficialSnapshotIsImmutable`；待独立复核 |
 | EP-P2-05 | Endpoint | OPEN_G2 | — | — |
 | G0-REALM-P2-01 | Realm | OPEN_G2 | — | — |
 | G0-REALM-P2-02 | Realm | OPEN_G2 | — | — |
@@ -107,8 +108,8 @@
 
 - P1-B 的 GET/PUT 往返、活动集合与墓碑分离已由 G3C-A `PASS`；该 PASS 不外溢为整个 Endpoint 工作包通过。
 - G3D-C 仅关闭 G3C-C 的两项证据 P1；不得用它关闭 G3C-B 的 Gateway/Redirect P1。
-- G3C-B 仍成立：R-06 运行时 allowlist、R-03 逐跳分类/snapshot 写回、R-07/R-13 身份与恢复语义均未实现或未获独立复核。
-- Redirect D1–D4 仍是阻塞所有者裁决，任何实施不得绕过。
+- G3C-B 仍成立：R-06 运行时 allowlist、R-03 逐跳分类/snapshot 写回未实现；R-07/R-13 身份与初始快照已由 C1 实施，但未获独立复核。
+- Redirect D1–D4 已由所有者正式裁决：`D1=1 / D2=1 / D3=4 / D4=1`；U4-C1 与 D3 观测已实施，C2/C3 继续受门禁。
 - `CLOSED=4`：仅 `EP-P2-01`～`EP-P2-04`，由 `REVIEW-U1` 对 `f67fbe6`/`e2bb9ed` 独立复核通过；其余 Finding 仍未同时满足“生产实现 + 具名测试 + 最终 SHA 独立复核”。
 - 未合并 main、未打 tag、未发布/部署。
 
@@ -123,10 +124,11 @@
 - 关闭范围：仅 `EP-P2-01`～`EP-P2-04` 转为 `CLOSED`；不外溢为整个 Endpoint 工作包或 P1-B 范围之外通过。
 - 复核残留 P2：并发维度无具名测试（由单连接+显式事务结构性保证）；`G2-ACCEPTANCE.md` 旧文案已同步；`hasActivePreferred` 无调用，暂留待后续清理。
 
-## 6. U3 Redirect 裁决包状态
+## 6. Redirect 裁决与 C1/D3 状态
 
-- 裁决包：`decisions/REDIRECT-OWNER-DECISION-PACK.md`，SHA-256 `3a2721851cbf0b9715d532bfe29cff3049286679131a5361063d918513bd4f95`
-- 双顾问报告：`decisions/redirect-pack-20261207/D1-A.md`、`D1-B.md`、`D2-A.md`、`D2-B.md`、`D3-A.md`、`D3-B.md`、`D4-A.md`、`D4-B.md`
-- 状态：`WAITING_OWNER_DECISION`。D1–D4 仍 `BLOCKED`，未启动 U4，未修改 Redirect 生产代码。
-- 顾问共识：D1 空表/未命中 fail-closed + 真实链路精确条目 + 按 Registry 灰度；D2 本轮 ASCII-only、IDNA 留待显式依赖授权；D3 本批维持 GW-02 候选跨 Origin 拒绝；D4 采用 `R-07 → R-13 → R-03` 三批。
-- `R-03/R-06/R-07/R-13` 仍 `OPEN_G2`；不得以裁决包或顾问建议代替所有者批准。
+- 裁决包：`decisions/REDIRECT-OWNER-DECISION-PACK.md`；正式裁决已追加并转为 `DECIDED`。
+- 裁决：`D1=1`（空表 fail-closed、Host 逐项批准）、`D2=1`（ASCII-only、不新增 IDNA）、`D3=4`（维持 GW-02 + 拒绝观测）、`D4=1`（`R-07 → R-13 → R-03` 三批）。
+- C1 + D3 观测：代码 `7d42fb4`，记录 `C1-D3-IMPLEMENTATION.md`，6 项门禁全绿。
+- `R-07`、`R-13`：`FIXED_PENDING_REVIEW`，等待独立 Reviewer 对具名测试与代码 SHA 复核。
+- `R-03`、`R-06`：仍 `OPEN_G2`；C2 逐跳分类/snapshot 写回、C3 allowlist/规范化/拒绝规则均未启动。
+- 未合并 main、未打 tag、未发布/部署。

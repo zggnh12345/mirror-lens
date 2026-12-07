@@ -1,6 +1,6 @@
-# G2 执行队列（U1 后更新）
+# G2 执行队列（C1/D3 后更新）
 
-基线：`e2bb9ed52b491888a836a7c5baba936855c9bdd9`；代码快照 `f67fbe66153921bf587c5a9b3dc765b854f8af12`。
+基线：代码 `7d42fb4149abf2a1bc0134939d4a30a078995686`（C1/D3）；U1 文档基线 `e2bb9ed52b491888a836a7c5baba936855c9bdd9`。
 
 ## U1：Endpoint P2 与回归护栏（已完成，独立复核 PASS）
 
@@ -33,13 +33,19 @@
 
 每项两名独立顾问并行，产出 `REDIRECT-OWNER-DECISION-PACK.md`；所有者未裁决前 U4 不启动。
 
-进度：D1–D4 八份双顾问报告已全部归档；集中裁决包 `decisions/REDIRECT-OWNER-DECISION-PACK.md` 已生成，等待所有者逐项选择。裁决前 U4 保持不启动。
-
-顾问共识：D1 空表/未命中 fail-closed + 真实链路精确条目 + 按 Registry 灰度；D2 本轮 ASCII-only、IDNA 留待显式依赖授权；D3 本批维持候选跨 Origin 拒绝（若关闭 R-03 则“同 Node + 显式 allowlist”）；D4 采用 `R-07 → R-13 → R-03` 三批，不做“最小快照”两批。
+进度：D1–D4 八份双顾问报告与集中裁决包已归档；所有者正式裁决 `D1=1 / D2=1 / D3=4 / D4=1`，U4-C1 已启动并完成实施。
 
 ## U4：Redirect 实施（裁决后）
 
 三个独立子批次：身份与初始快照；逐跳分类与 snapshot 写回；allowlist/规范化/拒绝/审计。每批双顾问评审 + 实施 + 独立复核。
+
+| 子批 | 范围 | 状态 |
+|---|---|---|
+| C1 | `R-07` 身份 / `R-13` 初始官方快照 / 必要载体；D3 拒绝观测 | 代码 `7d42fb4`，6 项门禁全绿，`R-07/R-13=FIXED_PENDING_REVIEW`，待独立复核 |
+| C2 | 逐跳分类与 snapshot 写回（`R-03`） | 未启动；必须等 C1 独立复核 PASS |
+| C3 | allowlist、ASCII-only 规范化与拒绝规则（`R-06`） | 未启动；必须等 C2 验收 |
+
+D3 观测已随 C1 落地：只记录 `source_id`、`source_registry`、`current_origin`、`candidate_origin`、`deny_reason`、`matched_rule`、`request_id`；不记录 Token、凭据或请求头，不放宽 GW-02。
 
 ## U5：最终门禁与 G3
 
