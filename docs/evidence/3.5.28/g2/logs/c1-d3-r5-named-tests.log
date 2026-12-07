@@ -1,0 +1,50 @@
+HEAD=de1ba5922d803aaa09fa381941f567e8d57c929c
+DATE=2026-12-07T17:39:59+08:00
+CMD=go test ./internal/v2auth ./internal/gateway -run '^(TestC1|TestCredentialTargetHost|TestCredentialHostKey|TestInitialOfficialSnapshot|TestPolicyFromContext|TestRedirectHopState|TestRegistryRequestIdentity|TestRegistryCredentialView|TestD3)' -count=1 -v
+=== RUN   TestCredentialTargetHostIsTheOnlyCredentialBinding
+--- PASS: TestCredentialTargetHostIsTheOnlyCredentialBinding (0.00s)
+=== RUN   TestCredentialHostKeyASCIIOnlyAndExactPort
+--- PASS: TestCredentialHostKeyASCIIOnlyAndExactPort (0.00s)
+=== RUN   TestC1IdentityRejectsInvalidHostAndOriginMismatch
+--- PASS: TestC1IdentityRejectsInvalidHostAndOriginMismatch (0.00s)
+=== RUN   TestC1CandidateIdentityUsesPolicyHostNotIdentityHost
+--- PASS: TestC1CandidateIdentityUsesPolicyHostNotIdentityHost (0.00s)
+=== RUN   TestC1AuthorizeCredentialWithPolicyIgnoresContextPolicy
+--- PASS: TestC1AuthorizeCredentialWithPolicyIgnoresContextPolicy (0.00s)
+=== RUN   TestInitialOfficialSnapshotIsImmutable
+--- PASS: TestInitialOfficialSnapshotIsImmutable (0.00s)
+=== RUN   TestPolicyFromContextIsImmutable
+--- PASS: TestPolicyFromContextIsImmutable (0.00s)
+=== RUN   TestRedirectHopStateValidationAndRoundTrip
+--- PASS: TestRedirectHopStateValidationAndRoundTrip (0.00s)
+=== RUN   TestRegistryRequestIdentityAuthorityAndValidity
+--- PASS: TestRegistryRequestIdentityAuthorityAndValidity (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/v2auth	0.002s
+=== RUN   TestC1OfficialCarriers
+--- PASS: TestC1OfficialCarriers (0.00s)
+=== RUN   TestC1CandidateCarriers
+--- PASS: TestC1CandidateCarriers (0.00s)
+=== RUN   TestC1OfficialWithoutOriginFailsClosed
+--- PASS: TestC1OfficialWithoutOriginFailsClosed (0.00s)
+=== RUN   TestC1OfficialUpstreamAloneFailsClosed
+=== RUN   TestC1OfficialUpstreamAloneFailsClosed/only-upstream
+=== RUN   TestC1OfficialUpstreamAloneFailsClosed/no-origin
+--- PASS: TestC1OfficialUpstreamAloneFailsClosed (0.00s)
+    --- PASS: TestC1OfficialUpstreamAloneFailsClosed/only-upstream (0.00s)
+    --- PASS: TestC1OfficialUpstreamAloneFailsClosed/no-origin (0.00s)
+=== RUN   TestC1RegistryPlanRequiresIdentityHost
+--- PASS: TestC1RegistryPlanRequiresIdentityHost (0.00s)
+=== RUN   TestD3CandidateCrossOriginDenialObservation
+--- PASS: TestD3CandidateCrossOriginDenialObservation (0.00s)
+=== RUN   TestD3CrossOriginDenialWithoutAuthorityDoesNotFallback
+--- PASS: TestD3CrossOriginDenialWithoutAuthorityDoesNotFallback (0.00s)
+=== RUN   TestD3CandidateSameOriginNotCrossOriginDenied
+--- PASS: TestD3CandidateSameOriginNotCrossOriginDenied (0.00s)
+=== RUN   TestRegistryCredentialViewUsesActualCredentialTargetHost
+--- PASS: TestRegistryCredentialViewUsesActualCredentialTargetHost (0.00s)
+=== RUN   TestRegistryCredentialViewDoesNotUseLogicalHost
+--- PASS: TestRegistryCredentialViewDoesNotUseLogicalHost (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	0.003s
+EXIT: 0

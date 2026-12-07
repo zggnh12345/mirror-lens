@@ -2,13 +2,14 @@
 
 - 日期：2026-12-07（CST）
 - 分支：`feat/3.5.28-g2`
-- 代码/测试快照：`140f31bd52601b521ef4ceca9619b686b7cd161e`
+- 代码/测试快照：`de1ba5922d803aaa09fa381941f567e8d57c929c`
 - 初版代码：`7d42fb4149abf2a1bc0134939d4a30a078995686`（首轮独立复核 `CHANGES_REQUIRED`）
 - 首轮修复：`00ad5376328a1fb092bb452efb882076b2af8185`（第二轮独立复核 `CHANGES_REQUIRED`）
 - 第二轮修复：`2642dbb4ca851840185bb2c8e6881027d2f9dc1e`、`2b3c70e`（D3 身份来源测试）
 - 契约门禁修复：`cbb0751`（严格 CredentialHostKey + 测试回环缝）、`140f31b`（独立 RegistryRequestIdentity）
-- 门禁日志：`logs/c1-d3-r4-gate.log`（6 项 `EXIT: 0`，SHA-256 `fda6ef599118d3674c1fc120539027ffaa892e531df648edfd90335c84454778`）
-- 具名测试日志：`logs/c1-d3-r4-named-tests.log`（16/16 PASS，SHA-256 `03e9ecaef94d8b38a594a8ef502521b278589f5abf8738d70ba7c833d069a64a`）
+- 第三轮复核修复：`de1ba59`（权威身份绑定、D3 无回退、严格凭据 Host、别名回归测试）
+- 门禁日志：`logs/c1-d3-r5-gate.log`（6 项 `EXIT: 0`，SHA-256 `7790e00a8f9ce116493ff69f247ff357a2b37c7d6a4ff7f2752280528dbfba81`）
+- 具名测试日志：`logs/c1-d3-r5-named-tests.log`（19/19 PASS，SHA-256 `aeaddc685edd15b779893c26f460a5a5f7124c44623d33a3670292fbde082e3c`）
 - 授权依据：所有者正式裁决 `D1=1 / D2=1 / D3=4 / D4=1`，见 `REDIRECT-RULING.md`。
 
 ## 1. 本批范围
@@ -38,7 +39,7 @@
 行为保持：
 
 - 官方身份不再由当前跳 Host 重新构造；候选跨 Origin 仍按 GW-02 拒绝。
-- 凭据 Host 绑定以 `CredentialHostKey` 为唯一比较键：ASCII-only、大小写/尾点归一、Docker Hub 别名归一为 `docker.io`；域名带端口、路径/凭据字符、非 ASCII、空值均报错并 fail closed。唯一例外是 IP[:port] 字面量（本地/内网 Registry），键保持精确 Host[:port]、不做别名合并。
+- 凭据 Host 绑定以 `CredentialHostKey` 为唯一比较键：ASCII-only、大小写/尾点归一、Docker Hub 别名归一为 `docker.io`；域名带端口、路径/凭据字符、非 ASCII、空值均报错并 fail closed。IP 字面量同样拒绝；本地测试使用逻辑域名 + 测试专用回环 transport，不把 IP[:port] 固化为生产凭据键。
 - 不做 IDNA 转换，不新增依赖，不扩大 Schema。
 
 ## 3. 首轮独立复核修复（`00ad537`）
@@ -48,7 +49,7 @@
 - 官方 Origin 只能来自 `plan.LogicalUpstream`；`plan.Upstream`、逐跳 target 均不再回退。新增 `TestC1OfficialUpstreamAloneFailsClosed`。
 - `Identity.Valid()` 与构造器校验 ASCII Host[:port]、Scheme/默认端口、Origin Host 绑定；非法 Host、Origin 不一致、缺 Origin、端口不一致均拒绝。新增 `TestC1IdentityRejectsInvalidHostAndOriginMismatch`。
 - 候选身份改用逐跳 `host`，不再使用权威 `identityHost`。
-- `CredentialHostKey` 拒绝空端口、`0443` 与域名端口；仅 IP[:port] 字面量保留为本地 Registry 例外；新增边界用例。
+- `CredentialHostKey` 拒绝空端口、`0443`、域名端口与 IP 字面量；方案 A 后不再保留 IP[:port] 例外，新增边界用例。
 - `credential()` 在读取 `CredentialView` 前完成 policyHost/identity/target 三方绑定检查，读取后再校验快照 Host。
 - 初始官方快照与 hop 快照读取均返回 clone，避免 `Realms` 底层切片被外部改写。
 - `withRegistryPolicy` 显式写 `WithRegistry`，不再依赖 `WithPolicy` 副作用。
@@ -81,9 +82,20 @@
 仍未关闭：
 
 - `P2-PUSH`：本轮代码/文档提交尚未推送。
-- 第三轮独立复核尚未派发；复核 PASS 前 `R-07/R-13` 仍为 `FIXED_PENDING_REVIEW`。
+- 第三轮独立复核已完成，结论 `CHANGES_REQUIRED`（两路均 P0=0/P1=0/P2=5）。
+- 第四轮独立复核尚未派发；复核 PASS 前 `R-07/R-13` 仍为 `FIXED_PENDING_REVIEW`。
 
-绑定 `140f31b` 的 `logs/c1-d3-r4-gate.log` 已 6 项 `EXIT: 0`、无 `FAIL`；`logs/c1-d3-r4-named-tests.log` 16/16 PASS。门禁与代码 SHA 已一致，可派发第三轮独立复核。
+绑定 `140f31b` 的 `logs/c1-d3-r4-gate.log` 已 6 项 `EXIT: 0`、无 `FAIL`；`logs/c1-d3-r4-named-tests.log` 16/16 PASS。该日志仅证明第三轮复核版，第三轮复核后仍需 `de1ba59` 的新门禁与复核。
+
+### 4.2 第三轮复核 P2 修复（`de1ba59`）
+
+第三轮安全/契约与证据/验收两路均 `CHANGES_REQUIRED`。本版逐项处理：
+
+- 官方身份构造与 `Valid()` 重新绑定 Host 与 Origin Host；IP/端口 Host 直接拒绝，不再因 Origin 匹配而假通过。
+- `RegistryRequestIdentity` 官方分支绑定 `logicalHost` 与 `officialOrigin` Host，`Valid()` 复验；新增 `quay.io + https://evil.example` 与 IP 用例。
+- D3 拒绝日志只读权威身份；权威身份缺失/无效时 `source_registry` 为空且不输出 `source_id`，不再回退逐跳 `p.SourceID`。
+- 凭据 Host 比较移除宽松回退，仅保留 `CredentialHostKey`；新增 `CredentialView` 实际 `CredentialTargetHost`（别名）与“不得使用 LogicalHost”回归测试。
+- 文档同步：删除 IP[:port] 例外表述，状态/队列/验收文档绑定 `de1ba59` 与 r5 日志。
 
 ## 5. 具名测试
 
@@ -102,14 +114,17 @@
 - `TestRedirectHopStateValidationAndRoundTrip`
 - `TestRegistryRequestIdentityAuthorityAndValidity`
 - `TestD3CandidateCrossOriginDenialObservation`
+- `TestD3CrossOriginDenialWithoutAuthorityDoesNotFallback`
 - `TestD3CandidateSameOriginNotCrossOriginDenied`
+- `TestRegistryCredentialViewUsesActualCredentialTargetHost`
+- `TestRegistryCredentialViewDoesNotUseLogicalHost`
 - 既有 `TestIdentityConstructors`、`TestRedirect*`、`TestPrivateAuth*` 回归通过
 
 D3 观测字段：`source_id`、`source_registry`、`current_origin`、`candidate_origin`、`deny_reason`、`matched_rule`、`request_id`；不含 Token、凭据或请求头。测试断言日志不含 `Authorization`/`Cookie` 及其值。
 
 ## 6. 门禁
 
-`logs/c1-d3-r4-gate.log` 绑定 HEAD `140f31b`，6 项全部 `EXIT: 0`，SHA-256 `fda6ef599118d3674c1fc120539027ffaa892e531df648edfd90335c84454778`：
+`logs/c1-d3-r5-gate.log` 绑定 HEAD `de1ba59`，6 项全部 `EXIT: 0`，SHA-256 `7790e00a8f9ce116493ff69f247ff357a2b37c7d6a4ff7f2752280528dbfba81`：
 
 - `gofmt -l .`
 - `git diff --check`
@@ -120,7 +135,7 @@ D3 观测字段：`source_id`、`source_registry`、`current_origin`、`candidat
 
 ## 7. 状态与门禁
 
-- `R-07`、`R-13`：`FIXED_PENDING_REVIEW`；第二轮 P2 + 契约门禁方案 A 已修，绑定 `140f31b` 门禁全绿，仍未独立复核，不得转为 `CLOSED`。
+- `R-07`、`R-13`：`FIXED_PENDING_REVIEW`；第三轮 P2 已修并绑定 `de1ba59` 门禁全绿，第四轮独立复核未 PASS 前不得转为 `CLOSED`。
 - `R-03`、`R-06`：仍 `OPEN_G2`；C1 只补拒绝观测，不构成逐跳分类/allowlist 完成。
 - `CLOSED` 仍为 4。
 - C2 必须在 C1 独立复核通过后启动；C3 在 C2 之后。

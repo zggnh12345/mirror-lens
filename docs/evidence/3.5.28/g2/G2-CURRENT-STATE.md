@@ -3,8 +3,8 @@
 - 生成时间：2026-12-07（CST）
 - 仓库：`zggnh12345/mirror-lens`
 - 分支：`feat/3.5.28-g2`
-- 当前代码/测试快照：`140f31bd52601b521ef4ceca9619b686b7cd161e`（C1/D3 第二轮 P2 + 契约门禁方案 A 已修；`RegistryRequestIdentity` 已独立；待第三轮独立复核；首轮修复 `00ad537`，初版 `7d42fb4`，U1 为 `f67fbe6`）
-- C1/D3 门禁日志：`logs/c1-d3-r2-gate.log`，SHA-256 `7f8195d21239d1d34b1564d3620bcb56dc659bae9f95fdbf29b7165a2f8b28ce`（第二轮修复版）；首轮修复版为 `logs/c1-d3-fix-gate.log`，SHA-256 `d1386404f8a9298782e1ec8e4ae131b81d823f9cb1262f632d4202c89cae8336`
+- 当前代码/测试快照：`de1ba5922d803aaa09fa381941f567e8d57c929c`（C1/D3 第三轮复核 P2 已修：权威身份绑定、D3 无回退、严格凭据 Host；待第四轮独立复核；第三轮复核版 `140f31b`，首轮修复 `00ad537`，初版 `7d42fb4`，U1 为 `f67fbe6`）
+- C1/D3 门禁日志：`logs/c1-d3-r5-gate.log`，SHA-256 `7790e00a8f9ce116493ff69f247ff357a2b37c7d6a4ff7f2752280528dbfba81`（6 项 EXIT 0）；具名测试 `logs/c1-d3-r5-named-tests.log`，SHA-256 `aeaddc685edd15b779893c26f460a5a5f7124c44623d33a3670292fbde082e3c`（19/19 PASS）。历史版本：`logs/c1-d3-r4-gate.log` SHA-256 `fda6ef599118d3674c1fc120539027ffaa892e531df648edfd90335c84454778`
 - 实施记录：`C1-D3-IMPLEMENTATION.md`
 - 文档基线：本文件所在提交（裁决回执 + C1/D3 证据）
 
@@ -17,7 +17,7 @@
 | 文档证据 | `1023545fa48ec3078b645987411ca8b45f959b8b` | G3D-C 报告所审文档 HEAD |
 | 文档归档（U0） | `388cd97aee9748ebce43c162fbcc0e7d151850a4` | U0 状态表生成 HEAD |
 | U1 生产/测试 | `f67fbe66153921bf587c5a9b3dc765b854f8af12` | `REVIEW-U1` 复核快照 |
-| C1/D3 生产/测试 | `140f31bd52601b521ef4ceca9619b686b7cd161e` | 第二轮 P2 + 契约门禁方案 A 已修；独立 `RegistryRequestIdentity` 已加；待第三轮复核 |
+| C1/D3 生产/测试 | `de1ba5922d803aaa09fa381941f567e8d57c929c` | 第三轮复核 P2 已修；待第四轮独立复核 |
 | U1 复核 | `u1-review/REVIEW-U1.md` | 仅 `EP-P2-01`～`04`，`PASS` |
 | G3C-A | `g3c-review/REVIEW-G3C-A.md` | 仅 P1-B / Endpoint 专项，`PASS` |
 | G3C-B | `g3c-review/REVIEW-G3C-B.md` | Gateway/Redirect，`CHANGES_REQUIRED` |

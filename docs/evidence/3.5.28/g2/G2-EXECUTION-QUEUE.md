@@ -1,6 +1,6 @@
 # G2 执行队列（C1/D3 后更新）
 
-基线：代码 `2642dbb4ca851840185bb2c8e6881027d2f9dc1e`（C1/D3 第二轮 P2 修复）；首轮修复 `00ad537`，初版 `7d42fb4`，U1 文档基线 `e2bb9ed52b491888a836a7c5baba936855c9bdd9`。
+基线：代码 `de1ba5922d803aaa09fa381941f567e8d57c929c`（C1/D3 第三轮复核 P2 修复）；第三轮版 `140f31b`，首轮修复 `00ad537`，初版 `7d42fb4`，U1 文档基线 `e2bb9ed52b491888a836a7c5baba936855c9bdd9`。
 
 ## U1：Endpoint P2 与回归护栏（已完成，独立复核 PASS）
 
@@ -41,7 +41,7 @@
 
 | 子批 | 范围 | 状态 |
 |---|---|---|
-| C1 | `R-07` 身份 / `R-13` 初始官方快照 / 必要载体；D3 拒绝观测 | 第二轮 P2 + 契约门禁方案 A 已修（严格 `CredentialHostKey`、独立 `RegistryRequestIdentity`）；待第三轮独立复核；`R-07/R-13=FIXED_PENDING_REVIEW` |
+| C1 | `R-07` 身份 / `R-13` 初始官方快照 / 必要载体；D3 拒绝观测 | 第三轮 P2 已由 `de1ba59` 修复（严格 `CredentialHostKey`、独立 `RegistryRequestIdentity`）；r5 门禁全绿，待第四轮独立复核；`R-07/R-13=FIXED_PENDING_REVIEW` |
 | C2 | 逐跳分类与 snapshot 写回（`R-03`） | 未启动；必须等 C1 独立复核 PASS |
 | C3 | allowlist、ASCII-only 规范化与拒绝规则（`R-06`） | 未启动；必须等 C2 验收 |
 
