@@ -155,14 +155,16 @@ func (c *negCache) clearHost(host string) {
 //  4. 认证后仍 401 ⇒ 失效 Token、重取一次、重试一次，不循环；
 //  5. 认证失败不回退匿名缓存（缓存绕过在 Gateway 层已保证）。
 type registryAuthTransport struct {
-	base     http.RoundTripper
-	tokenRT  http.RoundTripper
-	tokens   *tokenCache
-	priv     PrivateAuthOptions
-	neg      *negCache
-	resolver v2auth.PolicyResolver
-	now      func() time.Time
-	ua       string
+	base         http.RoundTripper
+	tokenRT      http.RoundTripper
+	tokens       *tokenCache
+	priv         PrivateAuthOptions
+	neg          *negCache
+	resolver     v2auth.PolicyResolver
+	now          func() time.Time
+	ua           string
+	guardGen     uint64
+	transportGen uint64
 }
 
 func (t *registryAuthTransport) tokenEndpoint() http.RoundTripper {
@@ -173,16 +175,22 @@ func (t *registryAuthTransport) tokenEndpoint() http.RoundTripper {
 }
 
 func tokenCacheKey(p v2auth.PolicySnapshot, realm, service, scope string) tokenKey {
+	return tokenCacheKeyWithGen(p, realm, service, scope, 0, 0)
+}
+
+func tokenCacheKeyWithGen(p v2auth.PolicySnapshot, realm, service, scope string, guardGen, transportGen uint64) tokenKey {
 	return tokenKey{
-		SourceID:    p.SourceID,
-		EndpointID:  p.EndpointID,
-		EndpointGen: p.EndpointGen,
-		Host:        p.LogicalHost,
-		Realm:       normalizeRealmKey(realm),
-		Service:     service,
-		Scope:       scope,
-		CredGen:     p.CredGen,
-		PolicyGen:   p.PolicyGen,
+		SourceID:     p.SourceID,
+		EndpointID:   p.EndpointID,
+		EndpointGen:  p.EndpointGen,
+		Host:         p.LogicalHost,
+		Realm:        normalizeRealmKey(realm),
+		Service:      service,
+		Scope:        scope,
+		CredGen:      p.CredGen,
+		PolicyGen:    p.PolicyGen,
+		GuardGen:     guardGen,
+		TransportGen: transportGen,
 	}
 }
 
@@ -248,7 +256,7 @@ func (t *registryAuthTransport) RoundTrip(req *http.Request) (*http.Response, er
 		return authErrorResponse(req, authStatusFor(cerr), authCodeFor(cerr)), nil
 	}
 	makeKey := func(p v2auth.PolicySnapshot) tokenKey {
-		return tokenCacheKey(p, ch.Realm, ch.Service, scope)
+		return tokenCacheKeyWithGen(p, ch.Realm, ch.Service, scope, t.guardGen, t.transportGen)
 	}
 	key := makeKey(policy)
 	if !hasCred {

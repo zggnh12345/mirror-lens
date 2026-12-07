@@ -27,15 +27,17 @@ import (
 // Host 是逻辑仓库 Host，不是镜像站 Host；SourceID/CredGen/PolicyGen
 // 让 3.5.15 的用户凭据不会跨源串用。11a 两个 Gen 恒为 0，但结构先立住。
 type tokenKey struct {
-	SourceID    int64
-	EndpointID  int64
-	EndpointGen int64
-	Host        string
-	Realm       string
-	Service     string
-	Scope       string
-	CredGen     int64
-	PolicyGen   int64
+	SourceID     int64
+	EndpointID   int64
+	EndpointGen  int64
+	Host         string
+	Realm        string
+	Service      string
+	Scope        string
+	CredGen      int64
+	PolicyGen    int64
+	GuardGen     uint64
+	TransportGen uint64
 }
 
 type tokenEntry struct {

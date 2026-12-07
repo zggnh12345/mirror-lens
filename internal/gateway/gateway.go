@@ -178,6 +178,10 @@ type RaceOptions struct {
 	After time.Duration
 }
 
+// tokenAssemblyGeneration 标识 Gateway 进程内 Token Guard/Transport 装配代次。
+// 每次 New 单调递增，确保不同装配实例的 Token 缓存 key 不互相命中。
+var tokenAssemblyGeneration atomic.Uint64
+
 type Options struct {
 	Cache    *cache.Store
 	RawBase  string
@@ -265,6 +269,7 @@ func New(st *store.Store, o Options) *Gateway {
 		tokenGuard = guard
 	}
 	tokenRT := tokenGuard.Client().Transport
+	tokenGen := tokenAssemblyGeneration.Add(1)
 	var privNeg *negCache
 	if o.Registry != nil {
 		privNeg = newNegCache()
@@ -282,13 +287,15 @@ func New(st *store.Store, o Options) *Gateway {
 		baseCheck := cli.CheckRedirect
 		cli = &http.Client{
 			Transport: &registryAuthTransport{
-				base:     meter,
-				tokenRT:  tokenRT,
-				tokens:   newTokenCache(o.TokenCacheMax),
-				priv:     o.PrivateAuth,
-				neg:      privNeg,
-				resolver: policies,
-				now:      time.Now,
+				base:         meter,
+				tokenRT:      tokenRT,
+				tokens:       newTokenCache(o.TokenCacheMax),
+				priv:         o.PrivateAuth,
+				neg:          privNeg,
+				resolver:     policies,
+				now:          time.Now,
+				guardGen:     tokenGen,
+				transportGen: tokenGen,
 			},
 			CheckRedirect: func(r *http.Request, via []*http.Request) error {
 				if v2auth.IsRegistryRequest(r.Context()) {
