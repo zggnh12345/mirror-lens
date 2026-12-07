@@ -451,7 +451,7 @@ ON CONFLICT(source_id,host) DO UPDATE SET enabled=1`, sourceID, host, HostVerdic
 	if _, err := conn.ExecContext(ctx, `INSERT INTO source_realm_policy
 (endpoint_id,host,primary_realm,extra_realms,policy_gen,updated_at)
 SELECT id,?,?,?,1,? FROM source_endpoints
-WHERE node_id=? AND enabled=1 AND instr(origin,'#retired-')=0
+WHERE node_id=? AND enabled=1 AND `+endpointActiveSQL+`
 ON CONFLICT(endpoint_id,host) DO UPDATE SET
  primary_realm=excluded.primary_realm, extra_realms=excluded.extra_realms,
  policy_gen=source_realm_policy.policy_gen+1, updated_at=excluded.updated_at`,

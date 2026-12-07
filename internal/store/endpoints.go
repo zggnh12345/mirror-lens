@@ -166,6 +166,13 @@ func (s *Store) GetEndpoint(id int64) (*Endpoint, error) {
 }
 
 // AddEndpoint 在 Node 下新建 Endpoint。node_id 不可变；origin 在 Node 内唯一。
+// endpointActiveSQL 是“未退役 Endpoint”的唯一谓词；enabled 与退役正交，
+// 不得用 enabled=0 代替退役判断（R0.26 §2.5/§3.8）。
+const endpointActiveSQL = "instr(origin,'#retired-')=0"
+
+// endpointActiveAliasSQL 是带 e 别名时的同一谓词，避免各处拼写漂移。
+const endpointActiveAliasSQL = "instr(e.origin,'#retired-')=0"
+
 // CheckEndpointAdmission 是 Endpoint 地址的统一准入：FakeIP4/FakeIP6 字面量
 // 无条件拒绝，与 AllowPrivate/AllowLoopback 无关；域名留给拨号层 Guard。
 func CheckEndpointAdmission(origin string) error {
@@ -189,7 +196,7 @@ func activeEndpointCount(q interface {
 	QueryRow(string, ...any) *sql.Row
 }, nodeID int64) (int, error) {
 	var n int
-	err := q.QueryRow(`SELECT count(*) FROM source_endpoints WHERE node_id=? AND instr(origin,'#retired-')=0`, nodeID).Scan(&n)
+	err := q.QueryRow(`SELECT count(*) FROM source_endpoints WHERE node_id=? AND `+endpointActiveSQL+``, nodeID).Scan(&n)
 	return n, err
 }
 
@@ -256,7 +263,7 @@ func (s *Store) AddEndpoint(nodeID int64, rawURL, tlsServerName string) (int64, 
 		SELECT ?,host,primary_realm,extra_realms,policy_gen,?
 		FROM source_realm_policy
 		WHERE endpoint_id=(SELECT id FROM source_endpoints
-		                   WHERE node_id=? AND id<>? AND enabled=1 AND instr(origin,'#retired-')=0
+		                   WHERE node_id=? AND id<>? AND enabled=1 AND `+endpointActiveSQL+`
 		                   ORDER BY preferred DESC,id LIMIT 1)`,
 		id, now, nodeID, id); err != nil {
 		return 0, err
@@ -269,6 +276,12 @@ func (s *Store) AddEndpoint(nodeID int64, rawURL, tlsServerName string) (int64, 
 	}
 	s.invalidateMultiEndpointCache()
 	return id, nil
+}
+
+func activeEndpointCountConn(ctx context.Context, conn *sql.Conn, nodeID int64) (int, error) {
+	var n int
+	err := conn.QueryRowContext(ctx, `SELECT count(*) FROM source_endpoints WHERE node_id=? AND `+endpointActiveSQL, nodeID).Scan(&n)
+	return n, err
 }
 
 type connQueryRow struct {
@@ -285,7 +298,7 @@ func (c connQueryRow) QueryRow(q string, args ...any) *sql.Row {
 func recomputeBaseURLConn(ctx context.Context, conn *sql.Conn, nodeID int64, now int64) error {
 	_, err := conn.ExecContext(ctx, `UPDATE sources SET base_url=COALESCE((
 		SELECT origin FROM source_endpoints
-		WHERE node_id=? AND enabled=1 AND instr(origin,'#retired-')=0
+		WHERE node_id=? AND enabled=1 AND `+endpointActiveSQL+`
 		ORDER BY preferred DESC,id LIMIT 1), base_url) WHERE id=?`, nodeID, nodeID)
 	return err
 }
@@ -301,7 +314,7 @@ func (s *Store) RetireEndpoint(id int64) error {
 	defer conn.ExecContext(ctx, "ROLLBACK")
 	// 用 origin 后缀标记退役：物理行保留作审计，唯一约束通过改 origin 避开。
 	res, err := conn.ExecContext(ctx, `UPDATE source_endpoints SET enabled=0, preferred=0, gen=gen+1,
-		origin=origin||'#retired-'||gen, updated_at=? WHERE id=? AND instr(origin,'#retired-')=0`, time.Now().Unix(), id)
+		origin=origin||'#retired-'||gen, updated_at=? WHERE id=? AND `+endpointActiveSQL+``, time.Now().Unix(), id)
 	if err != nil {
 		return err
 	}
@@ -341,7 +354,7 @@ func (s *Store) BumpEndpointGen(id int64, expectedGen int64) error {
 // 地址集合的正式写入口是 Endpoint 批量接口，不是 sources.base_url（EP-P0-02）。
 func (s *Store) ActiveEndpointOrigins(nodeID int64) ([]string, error) {
 	rows, err := s.db.Query(`SELECT origin FROM source_endpoints
-		WHERE node_id=? AND instr(origin,'#retired-')=0 ORDER BY id`, nodeID)
+		WHERE node_id=? AND `+endpointActiveSQL+` ORDER BY id`, nodeID)
 	if err != nil {
 		return nil, err
 	}
@@ -507,7 +520,7 @@ func (s *Store) SetEndpointPreferred(id int64, preferred bool) error {
 	var nodeID int64
 	var curEnabled, curPreferred int
 	if err := conn.QueryRowContext(ctx, `SELECT node_id,enabled,preferred FROM source_endpoints
-		WHERE id=? AND instr(origin,'#retired-')=0`, id).Scan(&nodeID, &curEnabled, &curPreferred); err != nil {
+		WHERE id=? AND `+endpointActiveSQL+``, id).Scan(&nodeID, &curEnabled, &curPreferred); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return ErrEndpointNotFound
 		}
@@ -583,7 +596,7 @@ func (s *Store) SetEndpointEnabled(id int64, enabled bool) error {
 	var stmt string
 	if enabled {
 		// 退役行不可被重新启用：否则 tombstone 的 Origin 去 revival 会被绕过。
-		stmt = `UPDATE source_endpoints SET enabled=1, gen=gen+1, updated_at=? WHERE id=? AND instr(origin,'#retired-')=0`
+		stmt = `UPDATE source_endpoints SET enabled=1, gen=gen+1, updated_at=? WHERE id=? AND ` + endpointActiveSQL + ``
 	} else {
 		stmt = `UPDATE source_endpoints SET enabled=0, preferred=0, gen=gen+1, updated_at=? WHERE id=?`
 	}

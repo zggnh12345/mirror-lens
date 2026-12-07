@@ -239,7 +239,7 @@ func (s *Store) ReplaceEndpoint(id int64, rawURL string) (EndpointChangeResult, 
 		preferred int
 	}
 	rows, err := conn.QueryContext(ctx, `SELECT id,origin,enabled,preferred FROM source_endpoints
-		WHERE node_id=? AND instr(origin,'#retired-')=0 ORDER BY id`, id)
+		WHERE node_id=? AND `+endpointActiveSQL+` ORDER BY id`, id)
 	if err != nil {
 		return res, err
 	}
@@ -276,7 +276,7 @@ func (s *Store) ReplaceEndpoint(id int64, rawURL string) (EndpointChangeResult, 
 	// 先退役唯一旧行（保留墓碑、gen+1），再插入新行，避免 UNIQUE(node_id,origin) 冲突。
 	if _, err := conn.ExecContext(ctx, `UPDATE source_endpoints
 		SET enabled=0, preferred=0, gen=gen+1, origin=origin||'#retired-'||gen, updated_at=?
-		WHERE id=? AND instr(origin,'#retired-')=0`, now, old.id); err != nil {
+		WHERE id=? AND `+endpointActiveSQL+``, now, old.id); err != nil {
 		return res, fmt.Errorf("退役旧 Endpoint: %w", err)
 	}
 	allowPlain := 0

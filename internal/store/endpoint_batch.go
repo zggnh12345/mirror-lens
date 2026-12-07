@@ -128,7 +128,7 @@ func (s *Store) BatchUpdateEndpoints(nodeID int64, items []EndpointUpdate, confi
 	}
 
 	rows, err := conn.QueryContext(ctx, `SELECT id,origin,enabled,preferred,tls_server_name
-		FROM source_endpoints WHERE node_id=? AND instr(origin,'#retired-')=0 ORDER BY id`, nodeID)
+		FROM source_endpoints WHERE node_id=? AND `+endpointActiveSQL+` ORDER BY id`, nodeID)
 	if err != nil {
 		return nil, err
 	}
@@ -150,7 +150,7 @@ func (s *Store) BatchUpdateEndpoints(nodeID int64, items []EndpointUpdate, confi
 	rows.Close()
 	var preferredBefore int64
 	_ = conn.QueryRowContext(ctx, `SELECT id FROM source_endpoints
-		WHERE node_id=? AND enabled=1 AND preferred=1 AND instr(origin,'#retired-')=0 ORDER BY id LIMIT 1`, nodeID).Scan(&preferredBefore)
+		WHERE node_id=? AND enabled=1 AND preferred=1 AND `+endpointActiveSQL+` ORDER BY id LIMIT 1`, nodeID).Scan(&preferredBefore)
 
 	type planned struct {
 		scheme, kind, host, origin string
@@ -271,7 +271,7 @@ func (s *Store) BatchUpdateEndpoints(nodeID int64, items []EndpointUpdate, confi
 	}
 	var routableCount int
 	if err := conn.QueryRowContext(ctx, `SELECT count(*) FROM source_endpoints
-		WHERE node_id=? AND enabled=1 AND instr(origin,'#retired-')=0`, nodeID).Scan(&routableCount); err != nil {
+		WHERE node_id=? AND enabled=1 AND `+endpointActiveSQL+``, nodeID).Scan(&routableCount); err != nil {
 		return nil, err
 	}
 	state, err := endpointBatchStateQ(ctx, conn, nodeID)
@@ -413,7 +413,7 @@ func initializeEndpointRealms(ctx context.Context, conn *sql.Conn, nodeID int64,
 	preferredID := preferredBefore
 	if preferredID == 0 {
 		_ = conn.QueryRowContext(ctx, `SELECT id FROM source_endpoints
-			WHERE node_id=? AND enabled=1 AND preferred=1 AND instr(origin,'#retired-')=0 ORDER BY id LIMIT 1`, nodeID).Scan(&preferredID)
+			WHERE node_id=? AND enabled=1 AND preferred=1 AND `+endpointActiveSQL+` ORDER BY id LIMIT 1`, nodeID).Scan(&preferredID)
 	}
 	type seed struct {
 		primary, extra string
@@ -519,7 +519,7 @@ func mustSlice(raw string) []string {
 func ensureSinglePreferred(ctx context.Context, conn *sql.Conn, nodeID int64) error {
 	var n int
 	if err := conn.QueryRowContext(ctx, `SELECT count(*) FROM source_endpoints
-		WHERE node_id=? AND enabled=1 AND preferred=1 AND instr(origin,'#retired-')=0`, nodeID).Scan(&n); err != nil {
+		WHERE node_id=? AND enabled=1 AND preferred=1 AND `+endpointActiveSQL+``, nodeID).Scan(&n); err != nil {
 		return err
 	}
 	if n > 1 {

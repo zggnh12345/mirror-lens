@@ -70,9 +70,9 @@ func (p *StorePolicy) Resolve(ctx context.Context, sourceID int64, host string) 
 			e.id, e.gen, e.allow_plain_http, e.origin, e.tls_server_name
 		FROM source_realm_policy p
 		JOIN source_endpoints e ON e.id=p.endpoint_id
-		WHERE e.node_id=? AND p.host=? AND e.enabled=1 AND instr(e.origin,'#retired-')=0
+		WHERE e.node_id=? AND p.host=? AND e.enabled=1 AND `+endpointActiveAliasSQL+`
 		  AND e.id=(SELECT id FROM source_endpoints
-		            WHERE node_id=? AND enabled=1 AND instr(origin,'#retired-')=0
+		            WHERE node_id=? AND enabled=1 AND `+endpointActiveSQL+`
 		            ORDER BY preferred DESC, id LIMIT 1)`, sourceID, logical, sourceID).
 		Scan(&primary, &extraJSON, &policyGen, &endpointID, &endpointGen, &allowPlain, &origin, &tlsServerName)
 	if errors.Is(err, sql.ErrNoRows) {
@@ -139,7 +139,7 @@ func (p *StorePolicy) ResolveTarget(ctx context.Context, sourceID int64, host st
 			e.id, e.gen, e.allow_plain_http, e.origin, e.tls_server_name
 		FROM source_endpoints e
 		JOIN source_realm_policy p ON p.endpoint_id=e.id AND p.host=?
-		WHERE e.node_id=? AND e.origin=? AND e.enabled=1 AND instr(e.origin,'#retired-')=0`,
+		WHERE e.node_id=? AND e.origin=? AND e.enabled=1 AND `+endpointActiveAliasSQL+``,
 		logical, sourceID, te.Origin()).
 		Scan(&primary, &extraJSON, &policyGen, &endpointID, &endpointGen, &allowPlain, &origin, &tlsServerName)
 	if errors.Is(err, sql.ErrNoRows) {
@@ -325,9 +325,9 @@ func (s *Store) GetRealmPolicy(sourceID int64, rawHost string) (*RealmPolicy, er
 	err = s.db.QueryRow(`SELECT p.primary_realm, p.extra_realms, p.policy_gen, p.updated_at
 		FROM source_realm_policy p
 		JOIN source_endpoints e ON e.id=p.endpoint_id
-		WHERE e.node_id=? AND p.host=? AND e.enabled=1 AND instr(e.origin,'#retired-')=0
+		WHERE e.node_id=? AND p.host=? AND e.enabled=1 AND `+endpointActiveAliasSQL+`
 		  AND e.id=(SELECT id FROM source_endpoints
-		            WHERE node_id=? AND enabled=1 AND instr(origin,'#retired-')=0
+		            WHERE node_id=? AND enabled=1 AND `+endpointActiveSQL+`
 		            ORDER BY preferred DESC, id LIMIT 1)`, sourceID, host, sourceID).
 		Scan(&primary, &extraJSON, &gen, &updated)
 	if errors.Is(err, sql.ErrNoRows) {
@@ -434,7 +434,7 @@ func setRealmPolicyConn(ctx context.Context, conn *sql.Conn, sourceID int64, hos
 // 策略物理归属 Endpoint：对 Node 的每个 Endpoint 各写一行；0 Endpoint
 // 时跳过并依赖调用方记录，绝不伪造 endpoint_id=0。
 func setRealmPolicyOn(ctx context.Context, q sqlWriteQuerier, sourceID int64, host, primary string, extra []string, bump bool) error {
-	rows, err := q.QueryContext(ctx, `SELECT id FROM source_endpoints WHERE node_id=? AND enabled=1 AND instr(origin,'#retired-')=0 ORDER BY id`, sourceID)
+	rows, err := q.QueryContext(ctx, `SELECT id FROM source_endpoints WHERE node_id=? AND enabled=1 AND `+endpointActiveSQL+` ORDER BY id`, sourceID)
 	if err != nil {
 		return err
 	}
@@ -771,17 +771,17 @@ func (s *Store) ListRealmPolicies(rawHost string) ([]PolicyListItem, error) {
 	rows, err := s.db.Query(`SELECT s.id, s.name, s.base_url, c.host, s.enabled, s.status,
 		c.effective_status, c.registry_path_mode,
 		(SELECT p.primary_realm FROM source_realm_policy p JOIN source_endpoints e ON e.id=p.endpoint_id
-		 WHERE e.node_id=s.id AND p.host=c.host AND e.enabled=1 AND instr(e.origin,'#retired-')=0
-		   AND e.id=(SELECT id FROM source_endpoints WHERE node_id=s.id AND enabled=1 AND instr(origin,'#retired-')=0 ORDER BY preferred DESC,id LIMIT 1)),
+		 WHERE e.node_id=s.id AND p.host=c.host AND e.enabled=1 AND `+endpointActiveAliasSQL+`
+		   AND e.id=(SELECT id FROM source_endpoints WHERE node_id=s.id AND enabled=1 AND `+endpointActiveSQL+` ORDER BY preferred DESC,id LIMIT 1)),
 		(SELECT p.extra_realms FROM source_realm_policy p JOIN source_endpoints e ON e.id=p.endpoint_id
-		 WHERE e.node_id=s.id AND p.host=c.host AND e.enabled=1 AND instr(e.origin,'#retired-')=0
-		   AND e.id=(SELECT id FROM source_endpoints WHERE node_id=s.id AND enabled=1 AND instr(origin,'#retired-')=0 ORDER BY preferred DESC,id LIMIT 1)),
+		 WHERE e.node_id=s.id AND p.host=c.host AND e.enabled=1 AND `+endpointActiveAliasSQL+`
+		   AND e.id=(SELECT id FROM source_endpoints WHERE node_id=s.id AND enabled=1 AND `+endpointActiveSQL+` ORDER BY preferred DESC,id LIMIT 1)),
 		(SELECT p.policy_gen FROM source_realm_policy p JOIN source_endpoints e ON e.id=p.endpoint_id
-		 WHERE e.node_id=s.id AND p.host=c.host AND e.enabled=1 AND instr(e.origin,'#retired-')=0
-		   AND e.id=(SELECT id FROM source_endpoints WHERE node_id=s.id AND enabled=1 AND instr(origin,'#retired-')=0 ORDER BY preferred DESC,id LIMIT 1)),
+		 WHERE e.node_id=s.id AND p.host=c.host AND e.enabled=1 AND `+endpointActiveAliasSQL+`
+		   AND e.id=(SELECT id FROM source_endpoints WHERE node_id=s.id AND enabled=1 AND `+endpointActiveSQL+` ORDER BY preferred DESC,id LIMIT 1)),
 		(SELECT p.updated_at FROM source_realm_policy p JOIN source_endpoints e ON e.id=p.endpoint_id
-		 WHERE e.node_id=s.id AND p.host=c.host AND e.enabled=1 AND instr(e.origin,'#retired-')=0
-		   AND e.id=(SELECT id FROM source_endpoints WHERE node_id=s.id AND enabled=1 AND instr(origin,'#retired-')=0 ORDER BY preferred DESC,id LIMIT 1))
+		 WHERE e.node_id=s.id AND p.host=c.host AND e.enabled=1 AND `+endpointActiveAliasSQL+`
+		   AND e.id=(SELECT id FROM source_endpoints WHERE node_id=s.id AND enabled=1 AND `+endpointActiveSQL+` ORDER BY preferred DESC,id LIMIT 1))
 		FROM source_host_caps c
 		JOIN sources s ON s.id=c.source_id
 		WHERE c.host=? AND s.status<>'archived'
@@ -829,7 +829,7 @@ func (s *Store) ListPolicyHosts() ([]PolicyHostSummary, error) {
 		COUNT(*),
 		SUM(CASE WHEN EXISTS (
 			SELECT 1 FROM source_realm_policy p JOIN source_endpoints e ON e.id=p.endpoint_id
-			WHERE e.node_id=c.source_id AND p.host=c.host AND e.enabled=1 AND instr(e.origin,'#retired-')=0) THEN 1 ELSE 0 END)
+			WHERE e.node_id=c.source_id AND p.host=c.host AND e.enabled=1 AND ` + endpointActiveAliasSQL + `) THEN 1 ELSE 0 END)
 		FROM source_host_caps c
 		JOIN sources s ON s.id=c.source_id
 		WHERE s.status<>'archived'

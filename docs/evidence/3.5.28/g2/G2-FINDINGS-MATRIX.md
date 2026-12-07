@@ -85,7 +85,7 @@
 | G0-REALM-P2-02 | Realm | §3.1/§3.3/§3.8 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
 | G0-REALM-P2-03 | Realm | §3.1/§3.3/§3.8 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
 | G0-REALM-P2-04 | Realm | §3.1/§3.3/§3.8 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
-| G0-REALM-P2-05 | Realm | §3.1/§3.3/§3.8 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
+| G0-REALM-P2-05 | Realm | §3.1/§3.3/§3.8 | 新增 `endpointActiveSQL`/`endpointActiveAliasSQL` 与 `activeEndpointCountConn`，替换非测试内联谓词；merge 配额改用活动计数 | 9814c6d | `TestRealmP205*` 三条 | 把 merge 计数改回 `count(*)` 后测试 FAIL；静态守卫禁止内联谓词；待独立复核 | 已修复待复核 | FIXED_PENDING_REVIEW |
 | G0-REALM-P2-06 | Realm | §3.1/§3.3/§3.8 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
 | TP-05 | Trust/SNI/出站 | §5.7/§5 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
 | TP-06 | Trust/SNI/出站 | §5.7/§5 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |

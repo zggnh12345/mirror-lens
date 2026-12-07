@@ -39,8 +39,8 @@
 
 | 状态 | 数量 |
 |---|---:|
-| OPEN_G2 | 15 |
-| FIXED_PENDING_REVIEW | 42 |
+| OPEN_G2 | 14 |
+| FIXED_PENDING_REVIEW | 43 |
 | PARTIAL_PENDING_REVIEW | 2 |
 | COVERED_BY_P0_POTENTIAL | 7 |
 | CLOSED | 15 |
@@ -52,7 +52,7 @@
 |---|---:|---:|---:|---:|---:|
 | Endpoint | 0 | 1 | 10 | 1 | 5 |
 | Gateway策略 | 0 | 0 | 3 | 0 | 2 |
-| Realm | 9 | 0 | 5 | 3 | 1 |
+| Realm | 8 | 0 | 6 | 3 | 1 |
 | Redirect/Token | 1 | 1 | 4 | 0 | 6 |
 | Resolver/IP | 2 | 0 | 10 | 0 | 0 |
 | SNI | 0 | 0 | 4 | 1 | 0 |
@@ -88,7 +88,7 @@
 | G0-REALM-P2-02 | Realm | OPEN_G2 | — | — |
 | G0-REALM-P2-03 | Realm | OPEN_G2 | — | — |
 | G0-REALM-P2-04 | Realm | OPEN_G2 | — | — |
-| G0-REALM-P2-05 | Realm | OPEN_G2 | — | — |
+| G0-REALM-P2-05 | Realm | FIXED_PENDING_REVIEW | 9814c6d | 统一退役谓词与活动计数；变异 FAIL；待复核 |
 | G0-REALM-P2-06 | Realm | OPEN_G2 | — | — |
 | TP-05 | Trust/SNI/出站 | OPEN_G2 | — | — |
 | TP-06 | Trust/SNI/出站 | OPEN_G2 | — | — |

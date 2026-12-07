@@ -617,7 +617,7 @@ ON CONFLICT(source_id, endpoint_id, family, scope) DO UPDATE SET
 				return 0, err
 			}
 			var count int
-			if err := conn.QueryRowContext(ctx, `SELECT count(*) FROM source_endpoints WHERE node_id=? AND instr(origin,'#retired-')=0`, id).Scan(&count); err != nil {
+			if err := conn.QueryRowContext(ctx, `SELECT count(*) FROM source_endpoints WHERE node_id=? AND `+endpointActiveSQL+``, id).Scan(&count); err != nil {
 				return 0, err
 			}
 			if count >= MaxEndpointsPerNode {
@@ -691,7 +691,7 @@ ON CONFLICT(source_id, endpoint_id, family, scope) DO UPDATE SET
 	}
 	capsRows.Close()
 	var endpointCount int
-	if err := conn.QueryRowContext(ctx, `SELECT count(*) FROM source_endpoints WHERE node_id=? AND enabled=1 AND instr(origin,'#retired-')=0`, id).Scan(&endpointCount); err != nil {
+	if err := conn.QueryRowContext(ctx, `SELECT count(*) FROM source_endpoints WHERE node_id=? AND enabled=1 AND `+endpointActiveSQL+``, id).Scan(&endpointCount); err != nil {
 		return 0, err
 	}
 	for _, ph := range policyHosts {

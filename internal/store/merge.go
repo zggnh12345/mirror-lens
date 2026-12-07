@@ -381,9 +381,8 @@ func mergeCopyEndpoints(ctx context.Context, conn *sql.Conn, keepID, mergeID int
 	if err != nil {
 		return err
 	}
-	var keepCount int
-	if err := conn.QueryRowContext(ctx,
-		`SELECT count(*) FROM source_endpoints WHERE node_id=?`, keepID).Scan(&keepCount); err != nil {
+	keepCount, err := activeEndpointCountConn(ctx, conn, keepID)
+	if err != nil {
 		return err
 	}
 	now := time.Now().Unix()
@@ -391,7 +390,7 @@ func mergeCopyEndpoints(ctx context.Context, conn *sql.Conn, keepID, mergeID int
 	for _, e := range eps {
 		var dup int
 		if err := conn.QueryRowContext(ctx,
-			`SELECT count(*) FROM source_endpoints WHERE node_id=? AND origin=?`, keepID, e.origin).Scan(&dup); err != nil {
+			`SELECT count(*) FROM source_endpoints WHERE node_id=? AND `+endpointActiveSQL+` AND origin=?`, keepID, e.origin).Scan(&dup); err != nil {
 			return err
 		}
 		if dup > 0 {
