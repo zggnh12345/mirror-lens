@@ -3,7 +3,7 @@
 - 分支：`feat/3.5.28-g2`
 - 代码提交：`7214b5f`（第 3 轮复核补证后；实现 `86d47fc`，第 1/2 轮修复 `5104a03`/`1748804`）
 - 基线：`96ed549`（U2 首批测试证据 `210b114`）
-- 状态：六项实施完成，均只到 `FIXED_PENDING_REVIEW` / `PARTIAL_PENDING_REVIEW`；**未关闭**，待两路独立复核
+- 状态：七项经两路独立复核在 U2 范围 `CLOSED`；`GW-05` 仍 `PARTIAL_PENDING_REVIEW`；G2/G3 未通过、未推送
 - 未合并 `main`、未打 tag、未发布/部署、未推送
 
 ## 1. 所有者裁决（2026-12-07）
@@ -78,12 +78,12 @@
 
 | Finding | 状态 | 说明 |
 |---|---|---|
-| G0-REALM-P1-11 | FIXED_PENDING_REVIEW | 串行化事务内检测 + 409 + 两项测试 |
-| EP-P1-09 | FIXED_PENDING_REVIEW | POST 废弃、首个 Endpoint 走 batch、零 caps 显式跳过；遗留 `AddEndpoint` 仅测试使用 |
-| TP-03 | FIXED_PENDING_REVIEW | 同 Host 重勾原子清 pin + 幂等测试 |
-| R-05 | FIXED_PENDING_REVIEW | 独立 Clone + 隔离测试 |
+| G0-REALM-P1-11 | CLOSED | 串行化事务内写前检测 + 409；两路复核 PASS（U2 范围） |
+| EP-P1-09 | CLOSED | POST 废弃、首个 Endpoint 走 batch、零 caps 显式跳过；两路复核 PASS（U2 范围） |
+| TP-03 | CLOSED | 同 Host/遗留空 host 重勾事务内清 pin + 三状态测试；两路复核 PASS（U2 范围） |
+| R-05 | CLOSED | TokenGuard nil 独立 Clone + 装配测试；两路复核 PASS（U2 范围） |
 | GW-05 | PARTIAL_PENDING_REVIEW | 旧兼容分支已删；缺失即 fail closed 未做 |
-| GW-03 / GW-04 / R-04 | FIXED_PENDING_REVIEW | `210b114` 具名证据，待复核 |
+| GW-03 / GW-04 / R-04 | CLOSED | `210b114` 具名证据；两路复核 PASS（U2 范围） |
 
 ## 6. 第 1 轮独立复核与修复
 
@@ -117,4 +117,11 @@
 
 - 证据/验收：`PASS`（P0=P1=P2=0），报告 `u2-review/r3-evidence/REVIEW-U2-R3-EVIDENCE.md`（SHA-256 `ff37bc64011608d6c51c2bbd10b40f2fb9b177d4c015b26c5389dca60eb825df`）。
 - 安全/契约：`CHANGES_REQUIRED`（P0=0/P1=0/P2=1），唯一残留为 TP-03 新用例写的是 `needs_reconfirmation` 而非 `pending`；已在 `7214b5f` 改为 `pending`/`stale`/`needs_reconfirmation` 三状态循环，并实测「删 confirmed 判定」会让 `pending` 用例 FAIL。
-- 该残留修复待安全侧确认后再关闭七项；GW-05 维持 `PARTIAL_PENDING_REVIEW`。
+## 9. 关闭结论（U2 范围）
+
+- 安全第 3b 轮定向复核：`PASS`（P0=P1=P2=0），确认 `pending`/`stale` 用例与变异；报告 `u2-review/REVIEW-U2-R3B-SECURITY.md`（SHA-256 `e0081f6b4cdf42f445f1418eae351de378011d301967e9d19053b187337d7a65`）。
+- 证据第 3 轮：`PASS`（P0=P1=P2=0），报告 SHA-256 `ff37bc64011608d6c51c2bbd10b40f2fb9b177d4c015b26c5389dca60eb825df`。
+- 据此在 **U2 范围** 关闭：`G0-REALM-P1-11`、`EP-P1-09`、`TP-03`、`R-05`、`GW-03`、`GW-04`、`R-04`。
+- `GW-05` 维持 `PARTIAL_PENDING_REVIEW`（缺失逐跳状态即 fail closed 未实现）；其余 Realm/Endpoint 项仍按原状态。
+- 计数：`OPEN_G2=22`、`FIXED_PENDING_REVIEW=32`、`PARTIAL_PENDING_REVIEW=3`、`COVERED_BY_P0_POTENTIAL=9`、`CLOSED=15`，合计 81。
+- 关闭范围仅限各 Finding 在 U2 的定义；不代表 G2/G3 通过，未推送、未合并、未部署。
