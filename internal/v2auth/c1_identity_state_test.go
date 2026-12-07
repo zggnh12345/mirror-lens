@@ -186,7 +186,9 @@ func TestRedirectHopStateValidationAndRoundTrip(t *testing.T) {
 	if err := NewRedirectHopState(RedirectStageInitial, 1, RedirectTargetUnknown).Validate(); err == nil {
 		t.Fatal("起点不能带跳数")
 	}
-	next := NewRedirectHopState(RedirectStageRedirect, 1, RedirectTargetOfficial)
+	next := NewRedirectHopState(RedirectStageRedirect, 1, RedirectTargetOfficial).
+		WithPolicy(PolicySnapshot{SourceID: 0, LogicalHost: "docker.io"}).
+		WithSnapshot(PolicySnapshot{SourceID: 0, LogicalHost: "docker.io"})
 	if err := next.Validate(); err != nil {
 		t.Fatalf("合法后续跳被拒: %v", err)
 	}

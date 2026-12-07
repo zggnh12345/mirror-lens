@@ -199,8 +199,19 @@ func (t *registryAuthTransport) RoundTrip(req *http.Request) (*http.Response, er
 		// Git/Private/Raw 走同一个 http.Client，但不属于 Registry 身份链。
 		return t.base.RoundTrip(req)
 	}
-	if v2auth.IsNoReauth(req.Context()) {
-		// 跨 Origin 跳转：禁止重新获取/回放源 Realm 凭据，也不做 401 重试。
+	if st, ok := v2auth.RedirectHopStateFromContext(req.Context()); ok {
+		if err := st.Validate(); err != nil {
+			metrics.AuthIdentityMissing()
+			return authErrorResponse(req, http.StatusServiceUnavailable, "auth_policy_missing"), nil
+		}
+		if st.NoReauth() {
+			// B/C 跳转：没有可继承的认证策略，禁止重新获取/回放源 Realm 凭据。
+			req.Header.Del("Authorization")
+			req.Header.Del("Cookie")
+			return t.base.RoundTrip(req)
+		}
+	} else if v2auth.IsNoReauth(req.Context()) {
+		// 兼容 C1 之前的无逐跳状态调用方。
 		req.Header.Del("Authorization")
 		req.Header.Del("Cookie")
 		return t.base.RoundTrip(req)

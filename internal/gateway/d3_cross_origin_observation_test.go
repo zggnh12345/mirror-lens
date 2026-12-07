@@ -13,6 +13,7 @@ import (
 
 	"github.com/zggnh12345/mirror-lens/internal/endpoint"
 	"github.com/zggnh12345/mirror-lens/internal/metrics"
+	"github.com/zggnh12345/mirror-lens/internal/store"
 	"github.com/zggnh12345/mirror-lens/internal/v2auth"
 )
 
@@ -142,6 +143,10 @@ func (d3SameOriginPolicy) Resolve(context.Context, int64, string) (v2auth.Policy
 	return v2auth.PolicySnapshot{}, v2auth.ErrPolicyMissing
 }
 
+func (d3SameOriginPolicy) ClassifyEndpointOrigin(context.Context, int64, string) (store.EndpointOriginMatch, error) {
+	return store.EndpointOriginMatch{State: store.EndpointOriginActive, EndpointID: 9, EndpointGen: 1}, nil
+}
+
 func (d3SameOriginPolicy) ResolveTarget(_ context.Context, sourceID int64, host string, target *url.URL) (v2auth.PolicySnapshot, error) {
 	ep, err := endpoint.FromURL(target)
 	if err != nil {
@@ -168,6 +173,7 @@ func TestD3CandidateSameOriginNotCrossOriginDenied(t *testing.T) {
 		CredGen: 1, CredGenKnown: true, PolicyGen: 1, SourceOrigin: toEP,
 	}
 	req = req.WithContext(v2auth.WithPolicy(req.Context(), p))
+	req = req.WithContext(withCandidateIdentity(req.Context(), 7, "mirror-a.example"))
 
 	var logs bytes.Buffer
 	old := slog.Default()

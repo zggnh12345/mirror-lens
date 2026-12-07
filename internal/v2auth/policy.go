@@ -208,9 +208,27 @@ func WithPolicy(ctx context.Context, p PolicySnapshot) context.Context {
 	return context.WithValue(WithRegistry(ctx), policyCtxKey{}, clonePolicySnapshot(p))
 }
 
-// PolicyFromContext 读取策略快照；缺失时返回 false。返回 clone，调用方
+// PolicyFromContext 读取逐跳策略快照；缺失时返回 false。返回 clone，调用方
 // 修改 Realms 不得污染 context 内的策略。
+//
+// 重定向链上的最新状态是唯一权威来源：Redirect 阶段无策略（B/C）必须
+// 返回 false，不能回退父 context 的源策略；Initial 阶段优先读初始快照，
+// 兼容只写 WithPolicy 的旧调用方。
 func PolicyFromContext(ctx context.Context) (PolicySnapshot, bool) {
+	if st, ok := RedirectChainStateFromContext(ctx); ok {
+		switch st.Stage() {
+		case RedirectStageRedirect:
+			p, has := st.Policy()
+			if !has {
+				return PolicySnapshot{}, false
+			}
+			return p, true
+		case RedirectStageInitial:
+			if p, has := st.Policy(); has {
+				return p, true
+			}
+		}
+	}
 	p, ok := ctx.Value(policyCtxKey{}).(PolicySnapshot)
 	if !ok {
 		return PolicySnapshot{}, false

@@ -9,18 +9,46 @@ import (
 	"testing"
 
 	"github.com/zggnh12345/mirror-lens/internal/endpoint"
+	"github.com/zggnh12345/mirror-lens/internal/store"
 	"github.com/zggnh12345/mirror-lens/internal/v2auth"
 )
 
 type gwTargetResolver struct {
-	calls int
-	gen   int64
-	err   error
+	calls           int
+	classifyCalls   int
+	gen             int64
+	err             error
+	classifyState   store.EndpointOriginState
+	classifyUnknown bool
+	classifyID      int64
+	classifyGen     int64
+	classifyErr     error
 }
 
 func (r *gwTargetResolver) Resolve(context.Context, int64, string) (v2auth.PolicySnapshot, error) {
 	r.calls++
 	return v2auth.PolicySnapshot{}, errors.New("Node Resolve 不应被调用")
+}
+
+func (r *gwTargetResolver) ClassifyEndpointOrigin(context.Context, int64, string) (store.EndpointOriginMatch, error) {
+	r.classifyCalls++
+	if r.classifyErr != nil {
+		return store.EndpointOriginMatch{}, r.classifyErr
+	}
+	state := r.classifyState
+	if r.classifyUnknown {
+		state = store.EndpointOriginUnknown
+	} else if state == store.EndpointOriginUnknown {
+		state = store.EndpointOriginActive
+	}
+	id, gen := r.classifyID, r.classifyGen
+	if id == 0 {
+		id = 5
+	}
+	if gen == 0 {
+		gen = r.gen
+	}
+	return store.EndpointOriginMatch{State: state, EndpointID: id, EndpointGen: gen}, nil
 }
 
 func (r *gwTargetResolver) ResolveTarget(_ context.Context, sourceID int64, host string, target *url.URL) (v2auth.PolicySnapshot, error) {
@@ -35,13 +63,25 @@ func (r *gwTargetResolver) ResolveTarget(_ context.Context, sourceID int64, host
 	}, nil
 }
 
+func withCandidateIdentity(ctx context.Context, sourceID int64, host string) context.Context {
+	rid, _ := v2auth.NewRegistryRequestIdentity(sourceID, host, "")
+	return v2auth.WithRegistryRequestIdentity(ctx, rid)
+}
+
+func withOfficialIdentity(ctx context.Context, host, origin string) context.Context {
+	rid, _ := v2auth.NewRegistryRequestIdentity(0, host, origin)
+	id, _ := v2auth.NewOfficialIdentity(host, origin)
+	return v2auth.WithRegistryRequestIdentity(v2auth.WithIdentity(ctx, id), rid)
+}
+
 func candidateCtx(endpointGen int64) context.Context {
 	id, _ := v2auth.NewCandidateIdentity(1, "quay.io")
 	ep, _ := endpoint.FromURL(&url.URL{Scheme: "https", Host: "m.example"})
-	return v2auth.WithPolicy(v2auth.WithIdentity(context.Background(), id), v2auth.PolicySnapshot{
+	ctx := v2auth.WithPolicy(v2auth.WithIdentity(context.Background(), id), v2auth.PolicySnapshot{
 		SourceID: 1, LogicalHost: "quay.io", EndpointID: 5, EndpointGen: endpointGen,
 		PolicyGen: 1, CredGen: 1, CredGenKnown: true, Scheme: "https", SourceOrigin: ep,
 	})
+	return withCandidateIdentity(ctx, 1, "quay.io")
 }
 
 func TestGW02_CandidateCrossOriginRedirectRejected(t *testing.T) {
@@ -81,10 +121,14 @@ func TestGW02_CandidateSameOriginBindsTargetSnapshot(t *testing.T) {
 func TestR01_OfficialCrossOriginRedirectStripsAndMarksNoReauth(t *testing.T) {
 	from := httptest.NewRequest(http.MethodGet, "https://registry-1.docker.io/v2/x/blobs/1", nil)
 	to := httptest.NewRequest(http.MethodGet, "https://cdn.example/blob?sig=1", nil)
-	to = to.WithContext(v2auth.WithPolicy(context.Background(), v2auth.PolicySnapshot{
-		SourceID: 0, LogicalHost: "docker.io", Official: true, CredGen: 1, CredGenKnown: true,
+	p := v2auth.PolicySnapshot{
+		SourceID: 0, LogicalHost: "registry-1.docker.io", Official: true, CredGen: 1, CredGenKnown: true,
 		Realms: []string{"https://auth.example"},
-	}))
+	}
+	ctx := withOfficialIdentity(context.Background(), "registry-1.docker.io", "https://registry-1.docker.io")
+	ctx = v2auth.WithPolicy(ctx, p)
+	ctx = v2auth.WithInitialOfficialSnapshot(ctx, p)
+	to = to.WithContext(ctx)
 	to.Header.Set("Authorization", "Bearer secret")
 	to.Header.Set("Cookie", "s=1")
 	if err := applyRedirectPolicy(to, []*http.Request{from}, false, nil); err != nil {
@@ -93,8 +137,12 @@ func TestR01_OfficialCrossOriginRedirectStripsAndMarksNoReauth(t *testing.T) {
 	if to.Header.Get("Authorization") != "" || to.Header.Get("Cookie") != "" {
 		t.Fatalf("必须清认证头/Cookie")
 	}
-	if !v2auth.IsNoReauth(to.Context()) {
-		t.Fatal("跨 Origin 跳转必须标记 no-reauth")
+	st, ok := v2auth.RedirectHopStateFromContext(to.Context())
+	if !ok || st.Class() != v2auth.RedirectTargetCDN || !st.NoReauth() || !st.Cleared() {
+		t.Fatalf("跨 Origin 跳转必须写入 legacy CDN 无认证状态，得到 %+v ok=%v", st, ok)
+	}
+	if st.Basis() != v2auth.RedirectBasisLegacyCDN {
+		t.Fatalf("legacy CDN 必须带明确依据，得到 %q", st.Basis())
 	}
 }
 

@@ -182,6 +182,104 @@ func (p *StorePolicy) ResolveTarget(ctx context.Context, sourceID int64, host st
 	}, nil
 }
 
+// EndpointOriginState 是目标 Origin 在某个 Node 生命周期中的唯一判定。
+type EndpointOriginState uint8
+
+const (
+	EndpointOriginUnknown EndpointOriginState = iota
+	EndpointOriginActive
+	EndpointOriginDisabled
+	EndpointOriginRetired
+)
+
+func (s EndpointOriginState) String() string {
+	switch s {
+	case EndpointOriginActive:
+		return "active"
+	case EndpointOriginDisabled:
+		return "disabled"
+	case EndpointOriginRetired:
+		return "retired"
+	default:
+		return "unknown"
+	}
+}
+
+// EndpointOriginMatch 是 ClassifyEndpointOrigin 的结果；Unknown 时 ID/Gen 为 0。
+type EndpointOriginMatch struct {
+	State        EndpointOriginState
+	EndpointID   int64
+	EndpointGen  int64
+	StoredOrigin string
+}
+
+// ClassifyEndpointOrigin 只读判定目标 Origin 在同一 Node 内的生命周期。
+// 一次查询该 Node 的全部 Endpoint 行（上限 16），在 Go 侧按
+// Active > Disabled > Retired > Unknown 判定；Active 必须优先于同 Origin
+// 的历史 tombstone。sourceID<=0 不属于候选 Endpoint 分类，直接拒绝。
+func (p *StorePolicy) ClassifyEndpointOrigin(ctx context.Context, sourceID int64, origin string) (EndpointOriginMatch, error) {
+	if sourceID <= 0 {
+		return EndpointOriginMatch{}, fmt.Errorf("%w: 候选 Endpoint 分类需要正整数 source_id，实际 %d", v2auth.ErrPolicyMissing, sourceID)
+	}
+	if strings.TrimSpace(origin) == "" {
+		return EndpointOriginMatch{}, fmt.Errorf("%w: 目标 Origin 为空", v2auth.ErrPolicyMissing)
+	}
+	want, err := endpoint.ParseOrigin(origin)
+	if err != nil {
+		return EndpointOriginMatch{}, fmt.Errorf("%w: 目标 Origin 非法: %v", v2auth.ErrPolicyMissing, err)
+	}
+	rows, err := p.s.db.QueryContext(ctx, `SELECT id, gen, enabled, origin FROM source_endpoints WHERE node_id=? ORDER BY id`, sourceID)
+	if err != nil {
+		return EndpointOriginMatch{}, err
+	}
+	defer rows.Close()
+
+	var disabled, retired *EndpointOriginMatch
+	for rows.Next() {
+		var id, gen int64
+		var enabled int
+		var stored string
+		if err := rows.Scan(&id, &gen, &enabled, &stored); err != nil {
+			return EndpointOriginMatch{}, err
+		}
+		base := stored
+		tombstone := false
+		if i := strings.Index(base, "#retired-"); i >= 0 {
+			base = base[:i]
+			tombstone = true
+		}
+		if base != want.Origin() {
+			continue
+		}
+		m := EndpointOriginMatch{EndpointID: id, EndpointGen: gen, StoredOrigin: stored}
+		if !tombstone && enabled != 0 {
+			m.State = EndpointOriginActive
+			return m, nil
+		}
+		if tombstone {
+			if retired == nil {
+				m.State = EndpointOriginRetired
+				retired = &m
+			}
+			continue
+		}
+		if disabled == nil {
+			m.State = EndpointOriginDisabled
+			disabled = &m
+		}
+	}
+	if err := rows.Err(); err != nil {
+		return EndpointOriginMatch{}, err
+	}
+	if disabled != nil {
+		return *disabled, nil
+	}
+	if retired != nil {
+		return *retired, nil
+	}
+	return EndpointOriginMatch{State: EndpointOriginUnknown}, nil
+}
+
 // resolveOfficial 是官方直连策略的唯一生产实现。
 //
 // Host 来自已解析 plan，可能是测试/内网地址；这里只做基本收敛，不做

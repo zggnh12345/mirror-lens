@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"sync"
 )
 
 // initialOfficialSnapshotKey 保存请求起点解析出的官方策略快照。
@@ -76,12 +77,22 @@ func (c RedirectTargetClass) String() string {
 	}
 }
 
+// RedirectTargetBasis 记录 CDN/External 目标的授权依据。
+// C2 只产生 legacy_cdn；allowlist 依据由 C3 引入。
+type RedirectTargetBasis string
+
+const (
+	RedirectBasisNone      RedirectTargetBasis = ""
+	RedirectBasisLegacyCDN RedirectTargetBasis = "legacy_cdn"
+)
+
 // RedirectHopState 是一次请求内逐跳安全状态的不可变载体。
-// C1 只建立类型与传递路径，不改变任何既有裁决；分类和写回在 C2 启用。
+// C1 建立类型与传递路径；C2 启用分类、snapshot 写回与无认证状态。
 type RedirectHopState struct {
 	stage    RedirectStage
 	hop      int
 	class    RedirectTargetClass
+	basis    RedirectTargetBasis
 	noReauth bool
 	cleared  bool
 
@@ -110,9 +121,28 @@ func (s RedirectHopState) WithSnapshot(p PolicySnapshot) RedirectHopState {
 	return s
 }
 
+// WithNoReauth 标记本跳禁止重新获取或回放源 Realm 凭据。
+func (s RedirectHopState) WithNoReauth() RedirectHopState {
+	s.noReauth = true
+	return s
+}
+
+// WithCleared 标记本跳没有可继承的认证策略（B/C）。
+func (s RedirectHopState) WithCleared() RedirectHopState {
+	s.cleared = true
+	return s
+}
+
+// WithBasis 记录 CDN/External 授权依据，用于区分 legacy 与 allowlist。
+func (s RedirectHopState) WithBasis(b RedirectTargetBasis) RedirectHopState {
+	s.basis = b
+	return s
+}
+
 func (s RedirectHopState) Stage() RedirectStage       { return s.stage }
 func (s RedirectHopState) Hop() int                   { return s.hop }
 func (s RedirectHopState) Class() RedirectTargetClass { return s.class }
+func (s RedirectHopState) Basis() RedirectTargetBasis { return s.basis }
 func (s RedirectHopState) NoReauth() bool             { return s.noReauth }
 func (s RedirectHopState) Cleared() bool              { return s.cleared }
 func (s RedirectHopState) Policy() (PolicySnapshot, bool) {
@@ -129,36 +159,108 @@ func (s RedirectHopState) Validate() error {
 		if s.hop != 0 || s.class != RedirectTargetUnknown {
 			return errors.New("起点状态不能带跳数或目标分类")
 		}
+		if s.noReauth || s.cleared {
+			return errors.New("起点状态不能带 no-reauth/cleared")
+		}
+		if s.basis != RedirectBasisNone {
+			return errors.New("起点状态不能带目标授权依据")
+		}
+		if s.hasPolicy != s.hasSnapshot {
+			return errors.New("起点状态策略与快照必须同时存在或同时为空")
+		}
 	case RedirectStageRedirect:
 		if s.hop < 1 {
 			return errors.New("后续跳必须带正整数跳数")
 		}
-		if s.class == RedirectTargetUnknown {
+		switch s.class {
+		case RedirectTargetUnknown:
 			return errors.New("后续跳目标分类未知")
+		case RedirectTargetDisabled, RedirectTargetRetired:
+			return errors.New("disabled/retired 不得写入逐跳状态")
+		case RedirectTargetOfficial, RedirectTargetCandidate:
+			if !s.hasPolicy || !s.hasSnapshot {
+				return errors.New("官方/候选跳必须同时带策略与目标快照")
+			}
+			if s.noReauth || s.cleared {
+				return errors.New("官方/候选跳不得携带 no-reauth/cleared")
+			}
+			if s.basis != RedirectBasisNone {
+				return errors.New("官方/候选跳不得携带目标授权依据")
+			}
+		case RedirectTargetCDN, RedirectTargetExternal:
+			if s.hasPolicy || s.hasSnapshot {
+				return errors.New("CDN/外部跳不得携带认证策略或快照")
+			}
+			if !s.noReauth || !s.cleared {
+				return errors.New("CDN/外部跳必须是 no-reauth 且策略已清除")
+			}
+			if s.basis == RedirectBasisNone {
+				return errors.New("CDN/外部跳必须带授权依据")
+			}
+		default:
+			return errors.New("未知重定向目标分类")
 		}
 	default:
 		return errors.New("未知重定向阶段")
-	}
-	if s.hasSnapshot && s.class == RedirectTargetUnknown {
-		return errors.New("目标快照缺少目标分类")
 	}
 	return nil
 }
 
 type redirectHopStateKey struct{}
 
+// redirectChain 在一整条 HTTP 重定向链上共享最新逐跳状态。
+// Go 标准库构造下一跳请求时使用初始请求的 context，而不是 CheckRedirect
+// 修改后的请求 context；没有这条链，写回只对当前跳有效。
+type redirectChain struct {
+	mu    sync.RWMutex
+	state RedirectHopState
+	set   bool
+}
+
+func (c *redirectChain) setState(s RedirectHopState) {
+	c.mu.Lock()
+	c.state = s
+	c.set = true
+	c.mu.Unlock()
+}
+
+func (c *redirectChain) getState() (RedirectHopState, bool) {
+	c.mu.RLock()
+	defer c.mu.RUnlock()
+	return c.state, c.set
+}
+
+type redirectChainKey struct{}
+
 // WithRedirectHopState 把逐跳状态写入 context；非法状态直接 panic 不写。
+// 若 context 已带同一条重定向链，则同步更新链上的最新状态。
 func WithRedirectHopState(ctx context.Context, s RedirectHopState) context.Context {
 	if err := s.Validate(); err != nil {
 		panic(fmt.Sprintf("非法 RedirectHopState: %v", err))
 	}
-	return context.WithValue(ctx, redirectHopStateKey{}, s)
+	ctx = context.WithValue(ctx, redirectHopStateKey{}, s)
+	if ch, ok := ctx.Value(redirectChainKey{}).(*redirectChain); ok {
+		ch.setState(s)
+		return ctx
+	}
+	ch := &redirectChain{}
+	ch.setState(s)
+	return context.WithValue(ctx, redirectChainKey{}, ch)
 }
 
 // RedirectHopStateFromContext 读取逐跳状态；缺失时返回 false。
 func RedirectHopStateFromContext(ctx context.Context) (RedirectHopState, bool) {
 	s, ok := ctx.Value(redirectHopStateKey{}).(RedirectHopState)
 	return s, ok
+}
+
+// RedirectChainStateFromContext 读取整条重定向链上的最新状态。
+// 仅用于重定向读取方；请求本地状态仍以 RedirectHopStateFromContext 为准。
+func RedirectChainStateFromContext(ctx context.Context) (RedirectHopState, bool) {
+	if ch, ok := ctx.Value(redirectChainKey{}).(*redirectChain); ok {
+		return ch.getState()
+	}
+	return RedirectHopState{}, false
 }
 
 func clonePolicySnapshot(p PolicySnapshot) PolicySnapshot {

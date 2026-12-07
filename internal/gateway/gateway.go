@@ -700,8 +700,15 @@ func applyRedirectPolicy(r *http.Request, via []*http.Request, _ bool, resolver 
 	}
 	p, ok := v2auth.PolicyFromContext(r.Context())
 	if !ok {
-		return v2auth.ErrPolicyMissing
+		// B/C 跳没有可继承的认证策略；后续 CDN 跳仍必须按无认证语义继续，
+		// 否则标准 CDN 多跳会在第二跳被误判为策略缺失。
+		st, has := v2auth.RedirectChainStateFromContext(r.Context())
+		if !has || (st.Class() != v2auth.RedirectTargetCDN && st.Class() != v2auth.RedirectTargetExternal) {
+			return v2auth.ErrPolicyMissing
+		}
+		p = v2auth.PolicySnapshot{}
 	}
+	rid := v2auth.RegistryRequestIdentityFromContext(r.Context())
 	from := via[len(via)-1].URL
 	fromEP, err := endpoint.FromURL(from)
 	if err != nil {
@@ -714,56 +721,83 @@ func applyRedirectPolicy(r *http.Request, via []*http.Request, _ bool, resolver 
 	sameOrigin := fromEP.Equal(toEP)
 
 	if p.SourceID == 0 {
-		// 官方直连：跨 Origin（CDN/官方别名）按 CDN 语义，清认证与 Cookie，
-		// 限 GET/HEAD、HTTPS、跳数；并标记本跳 no-reauth，防止在目标
-		// Host 401 后回源 Realm 取 Token 再发送。
-		kind := v2auth.RedirectRegistry
-		if !sameOrigin {
-			kind = v2auth.RedirectCDN
+		if !rid.Valid() || rid.SourceID() != 0 {
+			return fmt.Errorf("%w: 官方重定向缺少权威身份", v2auth.ErrPolicyMissing)
 		}
-		d, derr := v2auth.RedirectPolicy(kind, r.Method, from, r.URL, len(via))
-		if derr != nil {
-			return derr
+		target, cerr := classifyOfficialRedirect(r.Context(), rid, toEP)
+		if cerr != nil {
+			return cerr
 		}
-		if d.StripAuth {
-			r.Header.Del("Authorization")
-		}
-		if !sameOrigin {
+		switch target.Class {
+		case v2auth.RedirectTargetOfficial:
+			if _, derr := v2auth.RedirectPolicy(v2auth.RedirectRegistry, r.Method, from, r.URL, len(via)); derr != nil {
+				return derr
+			}
+			return bindRedirectTarget(r, len(via), target)
+		case v2auth.RedirectTargetCDN:
+			d, derr := v2auth.RedirectPolicy(v2auth.RedirectCDN, r.Method, from, r.URL, len(via))
+			if derr != nil {
+				return derr
+			}
+			if d.StripAuth {
+				r.Header.Del("Authorization")
+			}
 			r.Header.Del("Cookie")
-			*r = *r.WithContext(v2auth.WithNoReauth(r.Context()))
+			slog.InfoContext(r.Context(), "官方跨 Origin 按 legacy CDN 放行",
+				"request_id", logging.RequestID(r.Context()),
+				"source_registry", rid.LogicalHost(),
+				"source_id", rid.SourceID(),
+				"current_origin", fromEP.Origin(),
+				"candidate_origin", toEP.Origin(),
+				"matched_rule", "legacy.cdn.official",
+				"basis", string(v2auth.RedirectBasisLegacyCDN),
+			)
+			return bindRedirectTarget(r, len(via), target)
+		default:
+			return fmt.Errorf("%w: 官方重定向目标分类非法: %s", v2auth.ErrPolicyMissing, target.Class)
 		}
-		return nil
 	}
 
-	// 候选源：目标必须是当前 Endpoint 的完整同 Origin 跳转。
-	// 不允许借重定向切换到其他 Host/端口，更不允许退回 Node 摘要。
+	// 候选源：跨 Origin 维持 GW-02 拒绝；分类只用于可审计观测。
 	if !sameOrigin {
 		metrics.AuthPolicyMissing()
 		metrics.AuthCrossOriginDenied()
-		// D3：只记录可审计的分类事实，不记录 Token、凭据或请求头。
-		// source_registry 只能读不可变权威身份，禁止回退逐跳 policyHost。
-		rid := v2auth.RegistryRequestIdentityFromContext(r.Context())
-		sourceRegistry := ""
+		targetClass := "unavailable"
+		targetID := int64(0)
+		if classifier, ok := resolver.(endpointOriginClassifier); ok {
+			if m, cerr := classifier.ClassifyEndpointOrigin(r.Context(), rid.SourceID(), toEP.Origin()); cerr == nil {
+				targetClass = m.State.String()
+				targetID = m.EndpointID
+			}
+		}
 		attrs := []any{
 			"request_id", logging.RequestID(r.Context()),
-			"source_registry", sourceRegistry,
+			"source_registry", rid.LogicalHost(),
+			"source_id", rid.SourceID(),
 			"current_origin", fromEP.Origin(),
 			"candidate_origin", toEP.Origin(),
 			"deny_reason", "candidate_cross_origin",
 			"matched_rule", "GW-02.candidate_cross_origin_deny",
+			"target_class", targetClass,
 		}
-		if rid.Valid() {
-			sourceRegistry = rid.LogicalHost()
-			attrs[3] = sourceRegistry
-			attrs = append(attrs, "source_id", rid.SourceID())
+		if targetID > 0 {
+			attrs = append(attrs, "target_endpoint_id", targetID)
 		}
 		slog.WarnContext(r.Context(), "候选源跨 Origin 重定向拒绝", attrs...)
 		return fmt.Errorf("%w: 候选源跨 Origin 重定向未授权: %s -> %s", v2auth.ErrPolicyMissing, fromEP.Origin(), toEP.Origin())
 	}
+
+	target, cerr := classifyCandidateRedirect(r.Context(), rid, p, r.URL, resolver)
+	if cerr != nil {
+		return cerr
+	}
+	if err := sameEndpointPolicy(p, target.Snapshot); err != nil {
+		return err
+	}
 	if _, derr := v2auth.RedirectPolicy(v2auth.RedirectRegistry, r.Method, from, r.URL, len(via)); derr != nil {
 		return derr
 	}
-	return recheckRedirectPolicy(r.Context(), resolver, from, r.URL)
+	return bindRedirectTarget(r, len(via), target)
 }
 
 // recheckRedirectPolicy 在候选源每一跳重新绑定目标 Endpoint 快照。
@@ -960,7 +994,9 @@ func (g *Gateway) withRegistryPolicy(ctx context.Context, plan *adapter.Plan, so
 	if sourceID == 0 {
 		ctx = v2auth.WithInitialOfficialSnapshot(ctx, p)
 	}
-	hop := v2auth.NewRedirectHopState(v2auth.RedirectStageInitial, 0, v2auth.RedirectTargetUnknown)
+	hop := v2auth.NewRedirectHopState(v2auth.RedirectStageInitial, 0, v2auth.RedirectTargetUnknown).
+		WithPolicy(p).
+		WithSnapshot(p)
 	return v2auth.WithRedirectHopState(ctx, hop), nil
 }
 
