@@ -80,7 +80,7 @@
 | EP-P2-02 | Endpoint | §3.1–§3.5 | 已实施并独立复核通过 | f67fbe6 | `go vet/编译；局部 retiredIDs 已删除`：单一数据来源 `endpointBatchStateQ`，无局部 retiredIDs 收集 | `REVIEW-U1` PASS（HEAD `e2bb9ed`，P0=0/P1=0）；报告 `u1-review/REVIEW-U1.md` SHA-256 `56a508371e878de803e601c24b8b0143cb613431bdd7cb393b78937d53bd98c0` | 未关闭 | CLOSED |
 | EP-P2-03 | Endpoint | §3.1–§3.5 | 已实施并独立复核通过 | f67fbe6 | `TestT13_RetiredIDsFullAscending、TestT13_TombstoneSideTablesRetained、TestT13_GetPUTRoundTripDisabledEndpoint(API)`：多墓碑升序、侧表保留、disabled 往返均实跑通过 | `REVIEW-U1` PASS（HEAD `e2bb9ed`，P0=0/P1=0）；报告 `u1-review/REVIEW-U1.md` SHA-256 `56a508371e878de803e601c24b8b0143cb613431bdd7cb393b78937d53bd98c0` | 未关闭 | CLOSED |
 | EP-P2-04 | Endpoint | §3.1–§3.5 | 已实施并独立复核通过 | f67fbe6 | `TestT13_GetAllRetiredPUTRequiresConfirmation`：保留 `confirm_retire_all` 确认门：未确认 400、确认后 200 | `REVIEW-U1` PASS（HEAD `e2bb9ed`，P0=0/P1=0）；报告 `u1-review/REVIEW-U1.md` SHA-256 `56a508371e878de803e601c24b8b0143cb613431bdd7cb393b78937d53bd98c0` | 未关闭 | CLOSED |
-| EP-P2-05 | Endpoint | §3.1–§3.5 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
+| EP-P2-05 | Endpoint | §3.1–§3.5 | G0 误读：比较器实为 preferred-first；仅注释写反 | — | 待补防回归测试 | 审计判定 NOT_A_DEFECT，待独立复核 | 误判待复核 | FIXED_PENDING_REVIEW |
 | G0-REALM-P2-01 | Realm | §3.1/§3.3/§3.8 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
 | G0-REALM-P2-02 | Realm | §3.1/§3.3/§3.8 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
 | G0-REALM-P2-03 | Realm | §3.1/§3.3/§3.8 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
@@ -92,12 +92,12 @@
 | SN-06 | Trust/SNI/出站 | §5.7/§5 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
 | OB-03 | Trust/SNI/出站 | §5.7/§5 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
 | R-08 | Redirect/Token | §5.7/§9.4 | 外层 10 跳保护未实施 | — | — | 无实现证据 | 未关闭 | OPEN_G2 |
-| R-09 | Redirect/Token | §5.7/§9.4 | 目标规范化/匹配流水线未实施 | — | — | 无实现证据 | 未关闭 | OPEN_G2 |
+| R-09 | Redirect/Token | §5.7/§9.4 | B 类 exact/ASCII/443/userinfo/IP 管道已实现；`*.suffix`/`match_type`、IDNA、C/External 受 D1/D2/D3 冻结 | `c516778`/`ca97e60` | redirecttrust 既有测试 | 原“完全未实施”表述过宽；缺口仍在，不得关闭 | 未关闭 | OPEN_G2 |
 | R-10 | Redirect/Token | §5.7/§9.4 | Guard/Transport 装配代际已实现；A2 authSnapshot 与 §5.9 完整配置代际仍缺 | 6e17cb4 | TestTOKEN_GEN_KeyIncludesGuardTransportGen | 仅 key 函数测试；residual 见 TOKEN-GEN-RULING | 未关闭 | PARTIAL_PENDING_REVIEW |
-| R-11 | Redirect/Token | §5.7/§9.4 | VerifyCredential 缺 LogicalUpstream，未实施 | — | — | 无实现证据 | 未关闭 | OPEN_G2 |
-| P2-1 | Resolver/IP | §5 | P2-5 已修 | 0504b4a | TestClassifyErrDNSBeforeTimeout | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
-| P2-2 | Resolver/IP | §5 | P2-5 已修 | 0504b4a | TestClassifyErrDNSBeforeTimeout | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
-| P2-3 | Resolver/IP | §5 | P2-5 已修 | 0504b4a | TestClassifyErrDNSBeforeTimeout | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
-| P2-4 | Resolver/IP | §5 | P2-5 已修 | 0504b4a | TestClassifyErrDNSBeforeTimeout | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
+| R-11 | Redirect/Token | §5.7/§9.4 | `VerifyCredential` 已同时设置 Upstream/LogicalUpstream；缺 S-42 具名测试 | `7d42fb4` | 待补 S-42 具名测试 | 代码缺口不存在，矩阵旧行已纠正 | 待复核 | FIXED_PENDING_REVIEW |
+| P2-1 | Resolver/IP | §5 | `Relay.Resolver` 字段仅出现在注释/示例文案，运行时不存在 | — | 文档审计 + 既有配置测试 | U3 审计确认；原 0504b4a/TestClassifyErrDNSBeforeTimeout 属 P2-5 复制错误，已纠偏 | 文档已对齐，待复核 | FIXED_PENDING_REVIEW |
+| P2-2 | Resolver/IP | §5 | `config.example.yaml` 的 `auto` 文案与双栈竞速实现矛盾 | — | 文档审计 + 既有配置测试 | U3 审计确认；原 0504b4a/TestClassifyErrDNSBeforeTimeout 属 P2-5 复制错误，已纠偏 | 文案已对齐，待复核 | FIXED_PENDING_REVIEW |
+| P2-3 | Resolver/IP | §5 | `pin.go` 注释称走 privClient，实际走 strict fallback | — | `TestFallbackClientIgnoresGuardRelaxationRED` | U3 审计确认；原 0504b4a/TestClassifyErrDNSBeforeTimeout 属 P2-5 复制错误，已纠偏 | 注释已对齐，待复核 | FIXED_PENDING_REVIEW |
+| P2-4 | Resolver/IP | §5 | 按 3.5.28 交付边界不要求 Gateway FakeIP 配置；需所有者确认关账口径 | — | — | 原 0504b4a/TestClassifyErrDNSBeforeTimeout 属 P2-5 复制错误，已纠偏；不得预落空配置键 | 未关闭 | OPEN_G2 |
 | P2-5 | Resolver/IP | §5 | P2-5 已修 | 0504b4a | TestClassifyErrDNSBeforeTimeout | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
-| P2-6 | Resolver/IP | §5 | P2-5 已修 | 0504b4a | TestClassifyErrDNSBeforeTimeout | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
+| P2-6 | Resolver/IP | §5 | §5.9 配置/代际切换为设计残留，无热加载、非现网可利用 | — | — | 原 0504b4a/TestClassifyErrDNSBeforeTimeout 属 P2-5 复制错误，已纠偏；代码需另行裁决 | 未关闭 | OPEN_G2 |

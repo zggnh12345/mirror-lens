@@ -39,8 +39,8 @@
 
 | 状态 | 数量 |
 |---|---:|
-| OPEN_G2 | 22 |
-| FIXED_PENDING_REVIEW | 32 |
+| OPEN_G2 | 17 |
+| FIXED_PENDING_REVIEW | 37 |
 | PARTIAL_PENDING_REVIEW | 3 |
 | COVERED_BY_P0_POTENTIAL | 9 |
 | CLOSED | 15 |
@@ -50,18 +50,18 @@
 
 | 子系统 | OPEN_G2 | PARTIAL | FIXED_PENDING_REVIEW | COVERED_BY_P0 | CLOSED |
 |---|---:|---:|---:|---:|---:|
-| Endpoint | 1 | 1 | 7 | 3 | 5 |
+| Endpoint | 0 | 1 | 8 | 3 | 5 |
 | Gateway策略 | 0 | 1 | 2 | 0 | 2 |
 | Realm | 9 | 0 | 5 | 3 | 1 |
-| Redirect/Token | 3 | 1 | 2 | 0 | 6 |
-| Resolver/IP | 5 | 0 | 7 | 0 | 0 |
+| Redirect/Token | 2 | 1 | 3 | 0 | 6 |
+| Resolver/IP | 2 | 0 | 10 | 0 | 0 |
 | SNI | 0 | 0 | 4 | 1 | 0 |
 | Trust/Pin | 0 | 0 | 3 | 0 | 1 |
 | Trust/SNI/出站 | 4 | 0 | 0 | 0 | 0 |
 | 出站 | 0 | 0 | 1 | 1 | 0 |
 | 取消 | 0 | 0 | 1 | 1 | 0 |
 
-说明：Resolver/IP 的 5 项 OPEN_G2（`P2-1/2/3/4/6`）属于 FakeIP Resolver/Dial 范围，按所有者指令保持关闭，未计入可自动推进队列。
+说明：Resolver/IP 原 5 项冻结中，`P2-1/2/3` 已按文档对齐微批修正（零行为变化）；`P2-4/P2-6` 仍属 FakeIP Resolver/Dial 范围，按所有者指令保持关闭，未计入可自动推进队列。
 
 ## 3. 未关闭/待复核项（矩阵原样）
 
@@ -83,7 +83,7 @@
 | R-06 | Redirect/Token | CLOSED | c516778/ca97e60 | 运行时 `(official,0,logical_host,cdn)` allowlist；空表/未命中/非法目标 fail closed；`logs/c3-gate.log` EXIT 0（SHA-256 `978c166348b38104a1ae5eaaddd517bba09eac75e43963a3a408685f5232893`）、`logs/c3-named-tests.log` 31/31（SHA-256 `1603abbf8d043a82e23bcb4c4fceadc856b7d1f6324d4ef8b2bf81ff08ab0177`）、`logs/c3-static-guard.log`（SHA-256 `967650cf78ba8fbf7a6c8f7189a60a10e4018c81273ba382b19a745ccd6bebbc`）；两路复核 `PASS`（`c3-review/REVIEW-C3-SECURITY.md` SHA-256 `f2b7c07b992443d2f31f8d8b78267362b252025550ad0a9379ef00bf99456bc1`、`REVIEW-C3-EVIDENCE.md` SHA-256 `6dae4c1828e70e7390821d03dee6fac3dbf1f8df868a9ed7f3a3536196fbe74f`），`R-06` 已在 C3 范围 `CLOSED` |
 | R-07 | Redirect/Token | CLOSED | de1ba59 | `CLOSURE-R-07` PASS（P0=P1=P2=0，SHA-256 `2fd1bfd8fc174e327ddd1861d5399be377176e3177287d0a7ea366c5d64944f3`）；r5 具名 19/19 |
 | R-13 | Redirect/Token | CLOSED | de1ba59 | `CLOSURE-R-13` PASS（P0=P1=P2=0，SHA-256 `d57b2bc04038fc111f014abf632bceb23920a2bf9244b87a17373cddc77e5b8c`）；r5 具名 19/19 |
-| EP-P2-05 | Endpoint | OPEN_G2 | — | — |
+| EP-P2-05 | Endpoint | FIXED_PENDING_REVIEW | — | G0 误读；新增 `TestEP_P2_05_*` 两条具名测试与变异证据；待复核 |
 | G0-REALM-P2-01 | Realm | OPEN_G2 | — | — |
 | G0-REALM-P2-02 | Realm | OPEN_G2 | — | — |
 | G0-REALM-P2-03 | Realm | OPEN_G2 | — | — |
@@ -97,12 +97,12 @@
 | R-08 | Redirect/Token | OPEN_G2 | — | — |
 | R-09 | Redirect/Token | OPEN_G2 | — | — |
 | R-10 | Redirect/Token | PARTIAL_PENDING_REVIEW | 6e17cb4 | TestTOKEN_GEN_KeyIncludesGuardTransportGen |
-| R-11 | Redirect/Token | OPEN_G2 | — | — |
-| P2-1 | Resolver/IP | OPEN_G2 | 0504b4a | TestClassifyErrDNSBeforeTimeout |
-| P2-2 | Resolver/IP | OPEN_G2 | 0504b4a | TestClassifyErrDNSBeforeTimeout |
-| P2-3 | Resolver/IP | OPEN_G2 | 0504b4a | TestClassifyErrDNSBeforeTimeout |
-| P2-4 | Resolver/IP | OPEN_G2 | 0504b4a | TestClassifyErrDNSBeforeTimeout |
-| P2-6 | Resolver/IP | OPEN_G2 | 0504b4a | TestClassifyErrDNSBeforeTimeout |
+| R-11 | Redirect/Token | FIXED_PENDING_REVIEW | 7d42fb4 | 代码已设置 LogicalUpstream；新增 `TestR11_VerifyCredentialCarriesLogicalUpstreamSnapshot`，变异后 503；待复核 |
+| P2-1 | Resolver/IP | FIXED_PENDING_REVIEW | — | 删除不存在的 `relay.resolver` 注释/示例；原 0504b4a/TestClassifyErrDNSBeforeTimeout 属 P2-5 复制错误，已纠偏 |
+| P2-2 | Resolver/IP | FIXED_PENDING_REVIEW | — | `config.example.yaml` auto 文案改为双栈竞速；原 0504b4a 复制错误已纠偏 |
+| P2-3 | Resolver/IP | FIXED_PENDING_REVIEW | — | `pin.go` 注释对齐 strict fallback；原 0504b4a 复制错误已纠偏 |
+| P2-4 | Resolver/IP | OPEN_G2 | — | 3.5.28 边界内未授权 Gateway FakeIP 配置；原 0504b4a 复制错误已纠偏 |
+| P2-6 | Resolver/IP | OPEN_G2 | — | §5.9 配置/代际切换为设计残留；原 0504b4a 复制错误已纠偏 |
 
 ## 4. 已确认结论与边界
 

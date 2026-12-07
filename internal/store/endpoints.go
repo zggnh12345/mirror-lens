@@ -421,7 +421,7 @@ func (s *Store) EndpointCurrent(id, gen int64) (bool, error) {
 	return n == 1, nil
 }
 
-// NodeEndpoints 返回 Node 下当前启用的 Endpoint（按 preferred 升序、id 升序）。
+// NodeEndpoints 返回 Node 下当前启用的 Endpoint（preferred 优先 true 在前，其次按 id 升序）。
 func (s *Store) NodeEndpoints(nodeID int64) ([]Endpoint, error) {
 	all, err := s.ListEndpoints(nodeID)
 	if err != nil {

@@ -63,7 +63,7 @@ func effectivePort(u *url.URL) string {
 }
 
 // pinUsable 判断这个中转现在能不能拨，以及要不要退回旧版系统解析。
-// pinned=false 时走 g.privClient（系统解析），这是升级过渡期的唯一让步。
+// pinned=false 时走 fallbackClient()，即 safehttp.Default().StrictClient()（强制 public-only 的系统解析），这是升级过渡期的唯一让步。
 func (g *Gateway) pinUsable(t TrustedRelay) (pinned bool, err error) {
 	switch t.PinState {
 	case "expired", "needs_reconfirmation", "source_not_routable", "":
@@ -100,7 +100,7 @@ func (g *Gateway) setFallbackClientForTest(cli *http.Client) {
 }
 
 // clientFor 返回该中转应当使用的客户端：已钉住就只拨钉住的 IP，
-// 未钉住则走 g.fallbackClient()（继承本机 Guard 的 SafeHTTP），
+// 未钉住则走 g.fallbackClient()（safehttp.Default() 的严格客户端，不继承 Gateway Guard 的放宽开关），
 // 绝不复用完全裸的 privClient。按 ID+地址缓存，地址变了自然换新的。
 func (g *Gateway) clientFor(t TrustedRelay) *http.Client {
 	pinned, _ := g.pinUsable(t)
