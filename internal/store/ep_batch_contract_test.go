@@ -135,3 +135,70 @@ func TestEP_BATCH_GetStateSeparatesRetired(t *testing.T) {
 		t.Fatalf("GET->PUT 无变化不得 bump gen: %d -> %d", before, got.Endpoints[0].Gen)
 	}
 }
+
+func TestEP_BATCH_NewPreferredInheritsPolicy(t *testing.T) {
+	st, _ := newTestStore(t)
+	eps, _ := st.ListEndpoints(1)
+	old := eps[0]
+	if _, err := st.DB().Exec(`UPDATE source_endpoints SET preferred=1,enabled=1 WHERE id=?`, old.ID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := st.DB().Exec(`UPDATE source_realm_policy SET primary_realm='https://auth.example',policy_gen=7 WHERE endpoint_id=?`, old.ID); err != nil {
+		t.Fatal(err)
+	}
+	got, err := st.BatchUpdateEndpoints(1, []EndpointUpdate{
+		{ID: old.ID, URL: old.Origin, Enabled: testBool(true), Preferred: testBool(false)},
+		{URL: "https://new-preferred.example", Enabled: testBool(true), Preferred: testBool(true)},
+	}, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var newID int64
+	for _, e := range got.Endpoints {
+		if e.Preferred {
+			newID = e.ID
+		}
+	}
+	if newID == 0 || newID == old.ID {
+		t.Fatalf("新 preferred 未生效: %+v", got.Endpoints)
+	}
+	rows, err := st.DB().Query(`SELECT host,primary_realm,policy_gen FROM source_realm_policy WHERE endpoint_id=?`, newID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer rows.Close()
+	n := 0
+	for rows.Next() {
+		var h, pr string
+		var gen int64
+		if err := rows.Scan(&h, &pr, &gen); err != nil {
+			t.Fatal(err)
+		}
+		n++
+		if pr != "https://auth.example" || gen != 7 {
+			t.Fatalf("host=%s 未继承旧 preferred 策略: primary=%q gen=%d", h, pr, gen)
+		}
+	}
+	if n == 0 {
+		t.Fatal("新 preferred 未初始化 Realm 策略")
+	}
+}
+
+func TestEP_BATCH_MissingCapsRollsBack(t *testing.T) {
+	st, _ := newTestStore(t)
+	eps, _ := st.ListEndpoints(1)
+	before := len(eps)
+	if _, err := st.DB().Exec(`DELETE FROM source_host_caps WHERE source_id=1`); err != nil {
+		t.Fatal(err)
+	}
+	_, err := st.BatchUpdateEndpoints(1, []EndpointUpdate{
+		{URL: "https://no-caps.example", Enabled: testBool(true), Preferred: testBool(false)},
+	}, false)
+	if !errors.Is(err, ErrRealmPolicyMissing) {
+		t.Fatalf("无 host caps 应返回 ErrRealmPolicyMissing，得到 %v", err)
+	}
+	after, _ := st.ListEndpoints(1)
+	if len(after) != before {
+		t.Fatalf("失败事务必须回滚，Endpoint %d -> %d", before, len(after))
+	}
+}
