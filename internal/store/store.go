@@ -991,17 +991,19 @@ func (s *Store) SetSourcePendingTx(id int64, reason string) (bool, error) {
 // SetStatusWhy 改状态并记时间和原因。状态没变不动 status_at，
 // 否则常年 dead 的源每次探测都把「坏了多久」清零，永远归档不了。
 func (s *Store) SetStatusWhy(id int64, status, reason string) error {
-	tx, err := s.db.Begin()
+	ctx := context.Background()
+	conn, err := beginImmediate(ctx, s.db)
 	if err != nil {
 		return err
 	}
-	defer tx.Rollback()
+	defer conn.Close()
+	defer conn.ExecContext(ctx, "ROLLBACK")
 	var old string
-	if err := tx.QueryRow(`SELECT status FROM sources WHERE id=?`, id).Scan(&old); err != nil {
+	if err := conn.QueryRowContext(ctx, `SELECT status FROM sources WHERE id=?`, id).Scan(&old); err != nil {
 		return err
 	}
 	now := time.Now().Unix()
-	if _, err := tx.Exec(`UPDATE sources SET
+	if _, err := conn.ExecContext(ctx, `UPDATE sources SET
 		status_at = CASE WHEN status<>? THEN ? ELSE status_at END,
 		status_reason = CASE WHEN status<>? THEN ? ELSE status_reason END,
 		status = ?
@@ -1011,9 +1013,9 @@ func (s *Store) SetStatusWhy(id int64, status, reason string) error {
 	// 归档/恢复是管理边界，必须让旧 Token 失效；后台的 dead/usable
 	// 状态变化不在这里递增 generation。
 	if old != status && (status == "archived" || old == "archived") {
-		if _, err := tx.Exec(`UPDATE source_realm_policy
+		if _, err := conn.ExecContext(ctx, `UPDATE source_realm_policy
 SET policy_gen=policy_gen+1, updated_at=?
-WHERE endpoint_id IN (SELECT id FROM source_endpoints WHERE node_id=?)`, now, id); err != nil {
+WHERE endpoint_id IN (SELECT id FROM source_endpoints WHERE node_id=? AND `+endpointActiveSQL+`)`, now, id); err != nil {
 			return err
 		}
 		// 归档期间 MaterializeExpired 会跳过该源，Foreign Host 的
@@ -1022,27 +1024,28 @@ WHERE endpoint_id IN (SELECT id FROM source_endpoints WHERE node_id=?)`, now, id
 		// 结论、scoped 健康、协议健康和 recovery 一起清零，否则归档前
 		// 的 Foreign 证据会直接重新进候选池。
 		if old == "archived" {
-			if _, err := tx.Exec(`UPDATE source_host_caps
+			if _, err := conn.ExecContext(ctx, `UPDATE source_host_caps
 SET effective_status='Unknown', registry_path_mode='' WHERE source_id=?`, id); err != nil {
 				return err
 			}
-			if _, err := tx.Exec(`DELETE FROM source_health_scope WHERE source_id=?`, id); err != nil {
+			if _, err := conn.ExecContext(ctx, `DELETE FROM source_health_scope WHERE source_id=?`, id); err != nil {
 				return err
 			}
-			if _, err := tx.Exec(`DELETE FROM source_health WHERE source_id=?`, id); err != nil {
+			if _, err := conn.ExecContext(ctx, `DELETE FROM source_health WHERE source_id=?`, id); err != nil {
 				return err
 			}
-			if _, err := tx.Exec(`UPDATE registry_host_recovery
+			if _, err := conn.ExecContext(ctx, `UPDATE registry_host_recovery
 SET state='initial', next_probe_at=?, rec_failures=0, retry_failures=0, last_error='', updated_at=?
 WHERE source_id=? AND family='registry'`, now, now, id); err != nil {
 				return err
 			}
 		}
-		if err := recordPolicyChangeTx(tx, id); err != nil {
+		if err := recordPolicyChangeConn(ctx, conn, id); err != nil {
 			return err
 		}
 	}
-	return tx.Commit()
+	_, err = conn.ExecContext(ctx, "COMMIT")
+	return err
 }
 
 // TouchProbe 记一次探测尝试（不论成败）。

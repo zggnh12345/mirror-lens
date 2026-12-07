@@ -67,7 +67,7 @@
 
 | ID | 子系统 | 状态 | 关联提交 | 证据/备注 |
 |---|---|---|---|---|
-| EP-P1-05 | Endpoint | PARTIAL_PENDING_REVIEW | ce21441/367150a/dfbb4f3/7d90eda | 见 G2-LEDGER batch 1/4/5/7 |
+| EP-P1-05 | Endpoint | PARTIAL_PENDING_REVIEW | 67abd88 | `SetStatusWhy` 事务/退役 Realm 修复；AddSource helper 统一仍待裁决 |
 | EP-P1-09 | Endpoint | CLOSED | 86d47fc/5104a03 | POST 废弃；首个 Endpoint 走 batch；零 caps 显式 `skipped_no_caps`；两路 PASS |
 | G0-REALM-P1-05 | Realm | OPEN_G2 | 367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 4/5 |
 | G0-REALM-P1-06 | Realm | OPEN_G2 | 367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 4/5 |
