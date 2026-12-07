@@ -40,7 +40,7 @@ func redirectContext(t *testing.T) context.Context {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return v2auth.WithPolicy(v2auth.WithIdentity(context.Background(), id), v2auth.PolicySnapshot{
+	return withInitialHopStateForTest(v2auth.WithIdentity(context.Background(), id), v2auth.PolicySnapshot{
 		SourceID: 0, LogicalHost: "quay.io", Official: true,
 		CredGen: 1, CredGenKnown: true,
 	})
@@ -130,7 +130,7 @@ func TestApplyRedirectPolicyCDN(t *testing.T) {
 	to.Header.Set("Cookie", "session=1")
 	p := v2auth.PolicySnapshot{SourceID: 0, LogicalHost: "registry.example", Official: true}
 	ctx := withOfficialIdentity(context.Background(), "registry.example", "https://registry.example")
-	ctx = v2auth.WithPolicy(ctx, p)
+	ctx = withInitialHopStateForTest(ctx, p)
 	ctx = v2auth.WithInitialOfficialSnapshot(ctx, p)
 	to = to.WithContext(ctx)
 
@@ -153,7 +153,7 @@ func TestApplyRedirectPolicyCDNRejectsUnsafe(t *testing.T) {
 
 	p := v2auth.PolicySnapshot{SourceID: 0, LogicalHost: "registry.example", Official: true}
 	ctx := withOfficialIdentity(context.Background(), "registry.example", "https://registry.example")
-	ctx = v2auth.WithPolicy(ctx, p)
+	ctx = withInitialHopStateForTest(ctx, p)
 	ctx = v2auth.WithInitialOfficialSnapshot(ctx, p)
 	httpTo := httptest.NewRequest(http.MethodGet, "http://cdn.example/blob", nil).WithContext(ctx)
 	if err := applyRedirectPolicy(httpTo, []*http.Request{from}, false, nil); err == nil {
@@ -173,7 +173,7 @@ func TestApplyRedirectPolicyRegistryCrossHostStripsAuth(t *testing.T) {
 		SourceID: 0, LogicalHost: "registry.example", Official: true, CredGen: 1, CredGenKnown: true,
 	}
 	ctx := withOfficialIdentity(context.Background(), "registry.example", "https://registry.example")
-	ctx = v2auth.WithPolicy(ctx, p)
+	ctx = withInitialHopStateForTest(ctx, p)
 	ctx = v2auth.WithInitialOfficialSnapshot(ctx, p)
 	to = to.WithContext(ctx)
 	to.Header.Set("Authorization", "Basic secret")
@@ -239,7 +239,7 @@ func TestRedirectCDN302FixtureFailsClosed(t *testing.T) {
 	req.Header.Set("Cookie", "session=1")
 	p := v2auth.PolicySnapshot{SourceID: 0, LogicalHost: "registry.example", Official: true}
 	ctx := withOfficialIdentity(req.Context(), "registry.example", "https://registry.example")
-	ctx = v2auth.WithPolicy(ctx, p)
+	ctx = withInitialHopStateForTest(ctx, p)
 	ctx = v2auth.WithInitialOfficialSnapshot(ctx, p)
 	req = req.WithContext(ctx)
 	_, err = client.Do(req)

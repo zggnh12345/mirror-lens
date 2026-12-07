@@ -34,7 +34,7 @@ func gw04Ctx(t *testing.T, p v2auth.PolicySnapshot) (context.Context, *http.Requ
 	if err != nil {
 		t.Fatal(err)
 	}
-	ctx := v2auth.WithPolicy(v2auth.WithIdentity(context.Background(), id), p)
+	ctx := withInitialHopStateForTest(v2auth.WithIdentity(context.Background(), id), p)
 	ctx = v2auth.WithRegistryRequestIdentity(ctx, rid)
 	ctx = withInitialRedirectHop(ctx, p)
 	prev := httptest.NewRequest(http.MethodGet, "https://m.example/v2/x/manifests/1", nil)

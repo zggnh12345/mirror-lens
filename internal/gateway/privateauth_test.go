@@ -471,7 +471,7 @@ func TestPrivateAuthCandidateNeverUsesCredentials(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	ctx := v2auth.WithPolicy(v2auth.WithIdentity(context.Background(), cid), v2auth.PolicySnapshot{
+	ctx := withInitialHopStateForTest(v2auth.WithIdentity(context.Background(), cid), v2auth.PolicySnapshot{
 		SourceID: 9, LogicalHost: "quay.io", Official: false, CredGen: 1, CredGenKnown: true,
 	})
 	req := httptest.NewRequest(http.MethodGet, "https://quay.io/v2/x/manifests/1", nil)
@@ -620,7 +620,7 @@ func TestPrivateAuthNoReauthAfterCrossHostRedirect(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	ctx := v2auth.WithPolicy(v2auth.WithIdentity(context.Background(), id), v2auth.PolicySnapshot{
+	ctx := withInitialHopStateForTest(v2auth.WithIdentity(context.Background(), id), v2auth.PolicySnapshot{
 		SourceID: 0, LogicalHost: "quay.io", CredentialTargetHost: "quay.io", Official: true, Scheme: "https",
 		CredGen: 1, CredGenKnown: true,
 	})
@@ -739,7 +739,7 @@ func TestPrivateAuthStaleReResolvesOnce(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	ctx := v2auth.WithPolicy(v2auth.WithIdentity(context.Background(), id), p0)
+	ctx := withInitialHopStateForTest(v2auth.WithIdentity(context.Background(), id), p0)
 	req := httptest.NewRequest(http.MethodGet, "https://quay.io/v2/x/manifests/1", nil)
 	req = req.WithContext(v2auth.WithRegistry(ctx))
 	resp, err := tr.RoundTrip(req)

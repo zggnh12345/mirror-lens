@@ -104,7 +104,7 @@ func candidateCtx(endpointGen int64) context.Context {
 		SourceID: 1, LogicalHost: "quay.io", EndpointID: 5, EndpointGen: endpointGen,
 		PolicyGen: 1, CredGen: 1, CredGenKnown: true, Scheme: "https", SourceOrigin: ep,
 	}
-	ctx := v2auth.WithPolicy(v2auth.WithIdentity(context.Background(), id), p)
+	ctx := withInitialHopStateForTest(v2auth.WithIdentity(context.Background(), id), p)
 	return withCandidateIdentity(withInitialRedirectHop(ctx, p), 1, "quay.io")
 }
 
@@ -150,7 +150,7 @@ func TestR01_OfficialCrossOriginRedirectDeniedWithoutTrust(t *testing.T) {
 		Realms: []string{"https://auth.example"},
 	}
 	ctx := withOfficialIdentity(context.Background(), "registry-1.docker.io", "https://registry-1.docker.io")
-	ctx = v2auth.WithPolicy(ctx, p)
+	ctx = withInitialHopStateForTest(ctx, p)
 	ctx = v2auth.WithInitialOfficialSnapshot(ctx, p)
 	to = to.WithContext(ctx)
 	err := applyRedirectPolicy(to, []*http.Request{from}, false, nil)
@@ -211,7 +211,7 @@ func TestR02_NoReauthSkipsTokenFetch(t *testing.T) {
 	})
 	tr := &registryAuthTransport{base: base, tokens: newTokenCache(), neg: newNegCache()}
 	req := httptest.NewRequest(http.MethodGet, "https://cdn.example/blob", nil)
-	ctx := v2auth.WithPolicy(context.Background(), v2auth.PolicySnapshot{
+	ctx := withInitialHopStateForTest(context.Background(), v2auth.PolicySnapshot{
 		SourceID: 0, LogicalHost: "docker.io", Official: true, CredGen: 1, CredGenKnown: true,
 		Realms: []string{"https://auth.example"},
 	})

@@ -18,7 +18,7 @@ func officialRedirectFixture(t *testing.T, from, to string) (*http.Request, *htt
 		CredGen: 1, CredGenKnown: true, Realms: []string{"https://auth.example"},
 	}
 	ctx := withOfficialIdentity(context.Background(), "registry-1.docker.io", "https://registry-1.docker.io")
-	ctx = v2auth.WithPolicy(ctx, p)
+	ctx = withInitialHopStateForTest(ctx, p)
 	ctx = v2auth.WithInitialOfficialSnapshot(ctx, p)
 	ctx = withInitialRedirectHop(ctx, p)
 	prev := httptest.NewRequest(http.MethodGet, from, nil)

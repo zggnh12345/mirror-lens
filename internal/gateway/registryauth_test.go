@@ -81,7 +81,7 @@ func TestBearerTransportAllowsGitLabRealm(t *testing.T) {
 	})
 	bt := &bearerTransport{base: base, tokens: newTokenCache()}
 	req := httptest.NewRequest(http.MethodGet, "https://registry.gitlab.com/v2/group/project/manifests/latest", nil)
-	req = req.WithContext(v2auth.WithPolicy(req.Context(), v2auth.PolicySnapshot{LogicalHost: "registry.gitlab.com", AllowSameHost: true, Scheme: "https", Realms: []string{"https://gitlab.com"}}))
+	req = req.WithContext(withInitialHopStateForTest(req.Context(), v2auth.PolicySnapshot{LogicalHost: "registry.gitlab.com", AllowSameHost: true, Scheme: "https", Realms: []string{"https://gitlab.com"}}))
 	resp, err := bt.RoundTrip(req)
 	if err != nil {
 		t.Fatal(err)
@@ -106,7 +106,7 @@ func TestBearerTransportRejectsUntrustedRealm(t *testing.T) {
 	})
 	bt := &bearerTransport{base: base, tokens: newTokenCache()}
 	req := httptest.NewRequest(http.MethodGet, "https://registry.gitlab.com/v2/group/project/manifests/latest", nil)
-	req = req.WithContext(v2auth.WithPolicy(req.Context(), v2auth.PolicySnapshot{LogicalHost: "registry.gitlab.com", AllowSameHost: true, Scheme: "https", Realms: []string{"https://gitlab.com"}}))
+	req = req.WithContext(withInitialHopStateForTest(req.Context(), v2auth.PolicySnapshot{LogicalHost: "registry.gitlab.com", AllowSameHost: true, Scheme: "https", Realms: []string{"https://gitlab.com"}}))
 	resp, err := bt.RoundTrip(req)
 	if err != nil {
 		t.Fatal(err)
@@ -164,7 +164,7 @@ func TestBearerTransportTokenCacheSeparatesSources(t *testing.T) {
 	do := func(sourceID int64) {
 		t.Helper()
 		req := httptest.NewRequest(http.MethodGet, "https://registry.example/v2/g/p/manifests/latest", nil)
-		req = req.WithContext(v2auth.WithPolicy(req.Context(), v2auth.PolicySnapshot{
+		req = req.WithContext(withInitialHopStateForTest(req.Context(), v2auth.PolicySnapshot{
 			SourceID: sourceID, LogicalHost: "registry.example", Scheme: "https",
 			Realms: []string{"https://auth.example"},
 		}))
@@ -211,7 +211,7 @@ func TestBearerTransportTokenCacheSeparatesPolicyGenerations(t *testing.T) {
 	bt := &bearerTransport{base: base, tokens: newTokenCache()}
 	do := func(gen int64) {
 		req := httptest.NewRequest(http.MethodGet, "https://registry.example/v2/g/p/manifests/latest", nil)
-		req = req.WithContext(v2auth.WithPolicy(req.Context(), v2auth.PolicySnapshot{
+		req = req.WithContext(withInitialHopStateForTest(req.Context(), v2auth.PolicySnapshot{
 			SourceID: 1, LogicalHost: "registry.example", Scheme: "https", PolicyGen: gen,
 			Realms: []string{"https://auth.example"},
 		}))
@@ -425,7 +425,7 @@ func TestBearerTransportRejectsMissingRealm(t *testing.T) {
 		return authResponse(http.StatusUnauthorized, "", nil), nil
 	}), tokens: newTokenCache()}
 	req := httptest.NewRequest(http.MethodGet, "https://registry.example/v2/g/p/manifests/latest", nil)
-	req = req.WithContext(v2auth.WithPolicy(req.Context(), v2auth.PolicySnapshot{
+	req = req.WithContext(withInitialHopStateForTest(req.Context(), v2auth.PolicySnapshot{
 		LogicalHost: "registry.example", AllowSameHost: true, Scheme: "https", Realms: []string{"https://auth.example"},
 	}))
 	resp, err := bt.RoundTrip(req)
@@ -449,7 +449,7 @@ func TestBearerTransportRejectsMalformedRealm(t *testing.T) {
 		}), nil
 	}), tokens: newTokenCache()}
 	req := httptest.NewRequest(http.MethodGet, "https://registry.example/v2/g/p/manifests/latest", nil)
-	req = req.WithContext(v2auth.WithPolicy(req.Context(), v2auth.PolicySnapshot{
+	req = req.WithContext(withInitialHopStateForTest(req.Context(), v2auth.PolicySnapshot{
 		LogicalHost: "registry.example", AllowSameHost: true, Scheme: "https", Realms: []string{"https://auth.example"},
 	}))
 	resp, err := bt.RoundTrip(req)
@@ -478,7 +478,7 @@ func TestBearerTransportTokenRefreshErrorKeeps401(t *testing.T) {
 		}
 	}), tokens: newTokenCache()}
 	req := httptest.NewRequest(http.MethodGet, "https://registry.example/v2/g/p/manifests/latest", nil)
-	req = req.WithContext(v2auth.WithPolicy(req.Context(), v2auth.PolicySnapshot{
+	req = req.WithContext(withInitialHopStateForTest(req.Context(), v2auth.PolicySnapshot{
 		LogicalHost: "registry.example", AllowSameHost: true, Scheme: "https", Realms: []string{"https://auth.example"},
 	}))
 	resp, err := bt.RoundTrip(req)

@@ -34,7 +34,7 @@ func TestTokenCacheSeparatesHosts(t *testing.T) {
 	do := func(host string) {
 		t.Helper()
 		req := httptest.NewRequest(http.MethodGet, "https://registry.example/v2/g/p/manifests/latest", nil)
-		req = req.WithContext(v2auth.WithPolicy(req.Context(), v2auth.PolicySnapshot{
+		req = req.WithContext(withInitialHopStateForTest(req.Context(), v2auth.PolicySnapshot{
 			SourceID: 1, LogicalHost: host, Scheme: "https",
 			Realms: []string{"https://auth.example"},
 		}))
@@ -83,7 +83,7 @@ func TestTokenCacheSeparatesCredGenerations(t *testing.T) {
 	do := func(credGen int64) {
 		t.Helper()
 		req := httptest.NewRequest(http.MethodGet, "https://registry.example/v2/g/p/manifests/latest", nil)
-		req = req.WithContext(v2auth.WithPolicy(req.Context(), v2auth.PolicySnapshot{
+		req = req.WithContext(withInitialHopStateForTest(req.Context(), v2auth.PolicySnapshot{
 			SourceID: 1, LogicalHost: "registry.example", Scheme: "https",
 			CredGen: credGen, PolicyGen: 1,
 			Realms: []string{"https://auth.example"},

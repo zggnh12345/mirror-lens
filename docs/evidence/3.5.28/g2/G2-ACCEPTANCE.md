@@ -95,7 +95,7 @@
 ## 3. 未完成项（阻断 G2 PASS）
 
 - REALM-P1-05/06/10；REALM-GET 的 HTTPS 端口语义 BLOCKED
-- GW-05 仍 `PARTIAL_PENDING_REVIEW`
+- GW-05 已在 U3 批 5 修复，待独立复核
 - R-03 已由 C2 实施并经第三轮两路独立复核 `PASS` 转 `CLOSED`（O/A/disabled/retired/Unknown 分类、A 快照写回、O 初始快照恢复、B legacy 无认证；不含 C/External allowlist）；R-04 已在 U2 两路复核后 `CLOSED`；R-06 已由 C3 实施空表 allowlist 并经两路复核 `PASS` 转 `CLOSED`（仅官方 B；C/External 接线属后续批次）；R-07/R-13 已 `CLOSED`
 - TOKEN-GEN 的 A2 authSnapshot 与 §5.9 完整配置代际
 - EP-P1-03/04（导出旧方法潜在缺陷）、EP-P1-07

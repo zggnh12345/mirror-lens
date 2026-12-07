@@ -199,17 +199,32 @@ func (t *registryAuthTransport) RoundTrip(req *http.Request) (*http.Response, er
 		// Git/Private/Raw 走同一个 http.Client，但不属于 Registry 身份链。
 		return t.base.RoundTrip(req)
 	}
-	if st, ok := v2auth.RedirectHopStateFromContext(req.Context()); ok {
-		if err := st.Validate(); err != nil {
+	// GW-05：Registry 认证请求必须有显式逐跳状态；缺失即 fail closed，
+	// 不得回退到只写 WithPolicy 的旧上下文再继续取 Token。
+	st, ok := v2auth.RedirectHopStateFromContext(req.Context())
+	if !ok {
+		metrics.AuthIdentityMissing()
+		return authErrorResponse(req, http.StatusServiceUnavailable, "auth_policy_missing"), nil
+	}
+	if err := st.Validate(); err != nil {
+		metrics.AuthIdentityMissing()
+		return authErrorResponse(req, http.StatusServiceUnavailable, "auth_policy_missing"), nil
+	}
+	if st.Stage() == v2auth.RedirectStageInitial {
+		if _, hasPolicy := st.Policy(); !hasPolicy {
 			metrics.AuthIdentityMissing()
 			return authErrorResponse(req, http.StatusServiceUnavailable, "auth_policy_missing"), nil
 		}
-		if st.NoReauth() {
-			// B/C 跳转：没有可继承的认证策略，禁止重新获取/回放源 Realm 凭据。
-			req.Header.Del("Authorization")
-			req.Header.Del("Cookie")
-			return t.base.RoundTrip(req)
+		if _, hasSnapshot := st.Snapshot(); !hasSnapshot {
+			metrics.AuthIdentityMissing()
+			return authErrorResponse(req, http.StatusServiceUnavailable, "auth_policy_missing"), nil
 		}
+	}
+	if st.NoReauth() {
+		// B/C 跳转：没有可继承的认证策略，禁止重新获取/回放源 Realm 凭据。
+		req.Header.Del("Authorization")
+		req.Header.Del("Cookie")
+		return t.base.RoundTrip(req)
 	}
 	policy, ok := v2auth.PolicyFromContext(req.Context())
 	if !ok {

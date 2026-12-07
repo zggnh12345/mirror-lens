@@ -57,7 +57,7 @@ func TestD3CandidateCrossOriginDenialObservation(t *testing.T) {
 		SourceID: 7, LogicalHost: "policy-fallback.example", EndpointID: 9, EndpointGen: 1,
 		CredGen: 1, CredGenKnown: true, PolicyGen: 1,
 	}
-	req = req.WithContext(v2auth.WithPolicy(req.Context(), p))
+	req = req.WithContext(withInitialHopStateForTest(req.Context(), p))
 	id, err := v2auth.NewCandidateIdentity(7, "mirror-a.example")
 	if err != nil {
 		t.Fatal(err)
@@ -118,7 +118,7 @@ func TestD3CrossOriginDenialWithoutAuthorityDoesNotFallback(t *testing.T) {
 		SourceID: 7, LogicalHost: "policy-fallback.example", EndpointID: 9, EndpointGen: 1,
 		CredGen: 1, CredGenKnown: true, PolicyGen: 1,
 	}
-	req = req.WithContext(v2auth.WithPolicy(req.Context(), p))
+	req = req.WithContext(withInitialHopStateForTest(req.Context(), p))
 	id, err := v2auth.NewCandidateIdentity(7, "mirror-a.example")
 	if err != nil {
 		t.Fatal(err)
@@ -175,7 +175,7 @@ func TestD3CandidateSameOriginNotCrossOriginDenied(t *testing.T) {
 		SourceID: 7, LogicalHost: "mirror-a.example", EndpointID: 9, EndpointGen: 1,
 		CredGen: 1, CredGenKnown: true, PolicyGen: 1, SourceOrigin: toEP,
 	}
-	req = req.WithContext(v2auth.WithPolicy(req.Context(), p))
+	req = req.WithContext(withInitialHopStateForTest(req.Context(), p))
 	req = req.WithContext(withCandidateIdentity(req.Context(), 7, "mirror-a.example"))
 
 	var logs bytes.Buffer
