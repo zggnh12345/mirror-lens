@@ -1,5 +1,7 @@
 # G2 当前状态
 
+> 基线核验限制：所有者可见远端 `feat/3.5.28-g2` HEAD 为 `60e2e5b504a1b37e0a420d1b7d34a7c9afe94b0a`，本地 `ceb30c0` 及后续提交尚未推送；远端不可见 `u3-review/` 与 `U3-BLOCKERS.md`。四路报告 SHA 已与本地文件核对，但不能替代所有者对未推送提交的独立验收。
+
 > 冻结解除留痕：Resolver `P2-1/2/3` 原按所有者指令保持关闭；用户在 2026-12-08 明确“顺序你自己安排全部按批次完成”，助手在批次计划中将三项列为批 1 的零行为变化文档对齐，未见反对且随后要求继续执行；据此解除冻结并纳入 B1 复核（PASS）。`P2-4/P2-6` 不在该授权内，仍为 OPEN。（C3 两路复核通过、R-06 关闭后）
 
 - 生成时间：2026-12-07（CST）
@@ -69,10 +71,10 @@
 
 | ID | 子系统 | 状态 | 关联提交 | 证据/备注 |
 |---|---|---|---|---|
-| EP-P1-05 | Endpoint | PARTIAL_PENDING_REVIEW | 67abd88 | `SetStatusWhy` 事务/退役 Realm 修复；AddSource helper 统一仍待裁决 |
+| EP-P1-05 | FIXED_PENDING_REVIEW | b016ff8b7d43b76cb5bbf3ab55391f366bf2005b | `SetStatusWhy`/`AddSource` 统一 Realm/IMMEDIATE；待复核 |
 | EP-P1-09 | Endpoint | CLOSED | 86d47fc/5104a03 | POST 废弃；首个 Endpoint 走 batch；零 caps 显式 `skipped_no_caps`；两路 PASS |
 | G0-REALM-P1-05 | CLOSED | FIXED_PENDING_REVIEW | U3 独立复核 `u3-review/B6-B9-REVIEW.md` PASS；已关闭 |
-| G0-REALM-P1-06 | Realm | OPEN_G2 | 367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 4/5 |
+| G0-REALM-P1-06 | FIXED_PENDING_REVIEW | b016ff8b7d43b76cb5bbf3ab55391f366bf2005b | `TestRealmP106UnknownHostFailsClosed`；未知 Host fail-closed；待复核 |
 | G0-REALM-P1-10 | Realm | OPEN_G2 | 367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 4/5 |
 | G0-REALM-P1-11 | Realm | CLOSED | 86d47fc/5104a03 | 串行化事务内写前唯一性检测；历史重复 409 不改写；两路 PASS |
 | GW-03 | Gateway策略 | CLOSED | 210b114 | 具名能力 fail-closed 测试；两路 PASS |
@@ -98,7 +100,7 @@
 | OB-03 | Trust/SNI/出站 | OPEN_G2 | — | — |
 | R-08 | CLOSED | 4aa90f9 | 外层 10 跳守卫；B2-B4 复核 PASS；B1 台账 P1 已修正 |
 | R-09 | Redirect/Token | OPEN_G2 | — | — |
-| R-10 | Redirect/Token | PARTIAL_PENDING_REVIEW | 6e17cb4 | TestTOKEN_GEN_KeyIncludesGuardTransportGen |
+| R-10 | PARTIAL_PENDING_REVIEW | b016ff8b7d43b76cb5bbf3ab55391f366bf2005b | 独立 Clone/Transport/generation key 已有测试；A2/§5.9 排除，维持 PARTIAL |
 | R-11 | CLOSED | FIXED_PENDING_REVIEW | `TestR11_VerifyCredentialCarriesLogicalUpstreamSnapshot`；B1 复核 PASS |
 | P2-1 | CLOSED | FIXED_PENDING_REVIEW | U3 独立复核 `u3-review/B1-REVIEW.md` PASS；已关闭 |
 | P2-2 | CLOSED | FIXED_PENDING_REVIEW | U3 独立复核 `u3-review/B1-REVIEW.md` PASS；已关闭 |

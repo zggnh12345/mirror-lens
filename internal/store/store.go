@@ -672,40 +672,37 @@ ON CONFLICT(source_id, endpoint_id, family, scope) DO UPDATE SET
 			return 0, err
 		}
 	}
-	capsRows, err := conn.QueryContext(ctx, `SELECT host FROM source_host_caps WHERE source_id=? ORDER BY host`, id)
+	// P1-06/EP-P1-05：AddSource 与其他写入入口共用唯一的 Realm 初始化
+	// helper；Host 集合唯一来源是 source_host_caps，未知 Host 无默认值时
+	// 返回 realm_policy_missing 并让整笔事务回滚。
+	var epIDs []int64
+	var epOrigins []string
+	epRows, err := conn.QueryContext(ctx, `SELECT id,origin FROM source_endpoints
+		WHERE node_id=? AND enabled=1 AND `+endpointActiveSQL+` ORDER BY id`, id)
 	if err != nil {
 		return 0, err
 	}
-	var policyHosts []string
-	for capsRows.Next() {
-		var h string
-		if err := capsRows.Scan(&h); err != nil {
-			capsRows.Close()
+	for epRows.Next() {
+		var eid int64
+		var origin string
+		if err := epRows.Scan(&eid, &origin); err != nil {
+			epRows.Close()
 			return 0, err
 		}
-		policyHosts = append(policyHosts, h)
+		epIDs = append(epIDs, eid)
+		epOrigins = append(epOrigins, origin)
 	}
-	if err := capsRows.Err(); err != nil {
-		capsRows.Close()
+	if err := epRows.Err(); err != nil {
+		epRows.Close()
 		return 0, err
 	}
-	capsRows.Close()
-	var endpointCount int
-	if err := conn.QueryRowContext(ctx, `SELECT count(*) FROM source_endpoints WHERE node_id=? AND enabled=1 AND `+endpointActiveSQL+``, id).Scan(&endpointCount); err != nil {
+	epRows.Close()
+	init, err := initializeEndpointRealms(ctx, conn, id, epIDs, epOrigins, 0)
+	if err != nil {
 		return 0, err
-	}
-	for _, ph := range policyHosts {
-		if endpointCount == 0 {
-			break
-		}
-		if primary, extra, ok := policySeedForSource(x.BaseURL, ph, true); ok {
-			if err := setRealmPolicyConn(ctx, conn, id, ph, primary, extra, false); err != nil {
-				return 0, err
-			}
-		}
 	}
 	// 零 Endpoint 不写 policy_change 成功事件；兼容路径只建 Node。
-	if endpointCount > 0 {
+	if init.Status != "skipped_no_endpoint" {
 		if err := recordPolicyChangeOn(ctx, conn, id); err != nil {
 			return 0, err
 		}
