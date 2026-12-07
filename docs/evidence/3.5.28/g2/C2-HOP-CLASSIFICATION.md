@@ -1,6 +1,7 @@
 # C2 逐跳分类与 snapshot 写回（3.5.28 G2）
 
-- 代码提交：`fe62e21526eed44cef0243d9535bec9ff17e6ef1`
+- 代码提交：`fe62e21526eed44cef0243d9535bec9ff17e6ef1`（C2 初始实施）
+- 复核修复提交：`91573b7e1844886430e4d659648aae2663412d65`（当前代码/测试基线，关闭首轮两路复核的 P1/P2 证据缺口）
 - 分支：`feat/3.5.28-g2`
 - 范围：`R-03` 的逐跳分类、A 目标快照写回、O 初始官方快照恢复、disabled/retired/Unknown 失败关闭；官方跨 Origin 在 C2 仍按 `provisional legacy CDN (B)` 放行，不实现 allowlist。
 - 明确不做：C3 的 allowlist、ASCII-only 规范化、空表/未命中拒绝、C/External 生产分类；不新增 Schema、配置、依赖，不改凭据/Realm/Token/SNI 语义。
@@ -53,8 +54,9 @@
 - **D2**：未引入 IDNA 或任何隐式 Host 规范化；沿用现有 ASCII 检查与 `endpoint.ParseOrigin` 规范化。
 - **D3**：GW-02 候选跨 Origin 拒绝规则未改。观测新增 `target_class` 与可选 `target_endpoint_id`；不记录 Token、凭据、请求头或签名 query。
 - **D4**：C2 不实现 C3 的 allowlist/规范化/拒绝规则；C 类（真实 CDN 允许）留给 C3。
-- **R-03 口径**：C2 覆盖 O/A/disabled/retired/Unknown 分类、A 快照写回、O 初始快照恢复及 B legacy 无认证状态；R-03 的 C 类 allowlist 语义随 C3。Finding 在独立复核通过前只能记 `FIXED_PENDING_REVIEW`，不得直接关闭。
+- **R-03 口径**：C2 覆盖 O/A/disabled/retired/Unknown 分类、A 快照写回、O 初始快照恢复及 B legacy 无认证状态；C/External allowlist 属 `R-06`/C3，不属于 R-03 关闭范围。R-03 仅在 C2 范围关闭，且必须在独立复核通过并绑定最终 SHA 后。
 - **R-06**：继续 `OPEN_G2`。
+- **关闭范围裁决**：首轮两路复核建议拆分 R-03a/R-03b。按所有者已生效的 D3/D4 裁决，不再新增 Finding ID：R-03 的验收语义已排除“违反 GW-02 的跨 Origin 可达性”，其关闭范围为 C2 的逐跳分类/写回/拒绝路径；C/External allowlist 明确留在 R-06/C3。第二轮独立复核须对这一范围逐项判定，不得把 R-03 整体扩张到 C3。
 
 ## 3. 具名测试
 
@@ -83,8 +85,27 @@ Gateway：
 v2auth：
 
 - `TestRedirectHopStateValidationAndRoundTrip`
+- `TestOfficialBackToOriginStripsHeaders`
+- `TestRegistryAuthTransportHopStateNoReauthSkipsTokenFetch`
+- `TestRedirectHopStateRejectsInvalidNoReauthCombinations`
+- `TestD3CandidateCrossOriginDenialObservation`（复核后纳入具名日志）
 
-具名测试日志：`logs/c2-named-tests.log`，17/17 PASS、0 FAIL，SHA-256 `ebf53df83d80f2599214b6899e23b6d9ee00ee81d6ffa184cfb7df89725caa11`。完整门禁：`logs/c2-gate.log`，6 项 `EXIT: 0`、0 FAIL，SHA-256 `585bbab527737fde27f8c4038db10001f3af353468d3418bba03348772797427`。
+具名测试日志：`logs/c2-r2-named-tests.log`，21/21 PASS、0 FAIL，SHA-256 `27d742f17d66d10db6fb28a66c034f4b57c7cd8ea87cc4050d9cdfdc76a528fe`。完整门禁：`logs/c2-r2-gate.log`（SHA-256 `0ec2dc63d0d1c5d6fe12c2b9afcd0ad57a5e1844c882d656581e770ee3a7b47f`，6 项 EXIT 0、0 FAIL）。首轮日志 `logs/c2-named-tests.log`（17/17）与 `logs/c2-gate.log` 保留为 `fe62e21` 时点原始证据，不覆盖。
+
+## 3.1 首轮独立复核修复（`91573b7`）
+
+首轮两路独立复核 P0=0；安全/契约 P2=4，证据/验收 P1=2/P2=4。报告归档 `c2-review/REVIEW-C2-SECURITY-R1.md`（SHA-256 `ba73fffdc7399c3132dde61ca9ecc62afccd429f34a1e2d5aabbc57564902197`）与 `c2-review/REVIEW-C2-EVIDENCE-R1.md`（SHA-256 `6aa9c40d13b7996ac376aa2c985fd7634686ed7136889dc3846996d504b10e33`）。逐项处置：
+
+- `SEC-C2-01`：O 跳不再丢弃 `RedirectPolicy` 决策；按 `StripAuth`/`!sameOrigin` 清除 `Authorization`/`Cookie`，新增 `TestOfficialBackToOriginStripsHeaders`。
+- `SEC-C2-02` / 证据 P1-02：新增 `TestRegistryAuthTransportHopStateNoReauthSkipsTokenFetch`，直接覆盖 hop-state no-reauth 主路径（一次透传、不取 Token、不写缓存、清认证头/Cookie）；`TestR02_NoReauthSkipsTokenFetch` 保留为旧兼容分支回归。
+- `SEC-C2-03`：D3 跨 Origin 拒绝测试改用带生命周期分类的 resolver，断言 `target_class=active`、`target_endpoint_id=9`，并纳入具名日志。
+- `SEC-C2-04`：为 `recheckRedirectPolicy`/`isBlobPlan` 加明确非生产路径注释，禁止把旧 Node 级 `Resolve` 回退当 C2 生产路径。
+- 证据 P1-01：链载体测试改用首跳前保存的初始 context，真实模拟标准库重定向，不再用上一跳被修改后的本地 context。
+- 证据 P2-01：`TestClassifyRedirectTargetOfficialOriginWins` 让初始快照与当前 ctx policy 的 `CredGen`/`Realms` 明显不同并断言读回初始快照。
+- 证据 P2-02：`G2-FINDINGS-MATRIX.md` 六个 `CLOSED` 行补齐第 9 列状态单元格。
+- 证据 P2-03：验收文档 `R-04` 改为 `PARTIAL_PENDING_REVIEW`、`R-06` 为 `OPEN_G2`。
+- 证据 P2-04：`C2-HOP-CLASSIFICATION.md` 与矩阵明确 C/External allowlist 属 `R-06`/C3，不属于 R-03 关闭范围。
+- 新增 `TestRedirectHopStateRejectsInvalidNoReauthCombinations` 覆盖 B/C 非法组合的 `Validate()` 拒绝。
 
 ## 4. 回滚
 

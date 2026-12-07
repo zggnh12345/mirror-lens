@@ -1,6 +1,6 @@
-# G2 执行队列（C2 实施后更新）
+# G2 执行队列（C2 首轮复核修复后更新）
 
-基线：代码 `fe62e21526eed44cef0243d9535bec9ff17e6ef1`（C2 逐跳分类与 snapshot 写回）；C1/D3 基线 `de1ba5922d803aaa09fa381941f567e8d57c929c`；第三轮版 `140f31b`，首轮修复 `00ad537`，初版 `7d42fb4`，U1 文档基线 `e2bb9ed52b491888a836a7c5baba936855c9bdd9`。
+基线：代码 `91573b7e1844886430e4d659648aae2663412d65`（C2 首轮复核 P1/P2 修复）；C2 初始实施 `fe62e21`；C1/D3 基线 `de1ba5922d803aaa09fa381941f567e8d57c929c`；第三轮版 `140f31b`，首轮修复 `00ad537`，初版 `7d42fb4`，U1 文档基线 `e2bb9ed52b491888a836a7c5baba936855c9bdd9`。
 
 ## U1：Endpoint P2 与回归护栏（已完成，独立复核 PASS）
 
@@ -42,7 +42,7 @@
 | 子批 | 范围 | 状态 |
 |---|---|---|
 | C1 | `R-07` 身份 / `R-13` 初始官方快照 / 必要载体；D3 拒绝观测 | DONE：第五轮补充复核 PASS；`CLOSURE-R-07`/`CLOSURE-R-13` 均 PASS 并转 `CLOSED`；C2 启动 |
-| C2 | 逐跳分类与 snapshot 写回（`R-03`） | 代码 DONE：`fe62e21`；具名 17/17 PASS、门禁 6 项 EXIT 0；`R-03=FIXED_PENDING_REVIEW`；须独立复核、绑定 SHA 后才能进入 C3 |
+| C2 | 逐跳分类与 snapshot 写回（`R-03`） | 代码 DONE：`91573b7`（初始 `fe62e21`）；首轮复核 P1/P2 已修；具名 21/21 PASS、门禁 6 项 EXIT 0；`R-03=FIXED_PENDING_REVIEW`；须第二轮独立复核、绑定 SHA 后才能进入 C3 |
 | C3 | allowlist、ASCII-only 规范化与拒绝规则（`R-06`） | 未启动；必须等 C2 独立复核 PASS |
 
 D3 观测已随 C1/C2 落地：只记录 `source_id`、`source_registry`、`current_origin`、`candidate_origin`、`deny_reason`、`matched_rule`、`request_id`，C2 增加只读 `target_class` 与可选 `target_endpoint_id`；不记录 Token、凭据或请求头，不放宽 GW-02。

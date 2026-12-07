@@ -2,11 +2,11 @@
 
 - 分支：`feat/3.5.28-g2`（本地分支；未合并 `main`、不打 tag）
 - G2 起点：`7c13c3e158cac0760db201b5e26fff63a2a46482`
-- 当前代码/测试 HEAD：`fe62e21526eed44cef0243d9535bec9ff17e6ef1`（C2 逐跳分类与 snapshot 写回；门禁 `logs/c2-gate.log` 6 项 EXIT 0，SHA-256 `585bbab527737fde27f8c4038db10001f3af353468d3418bba03348772797427`；具名测试 17/17 PASS，SHA-256 `ebf53df83d80f2599214b6899e23b6d9ee00ee81d6ffa184cfb7df89725caa11`）
+- 当前代码/测试 HEAD：`91573b7e1844886430e4d659648aae2663412d65`（C2 首轮独立复核 P1/P2 修复；门禁 `logs/c2-r2-gate.log`（SHA-256 `0ec2dc63d0d1c5d6fe12c2b9afcd0ad57a5e1844c882d656581e770ee3a7b47f`，6 项 EXIT 0、0 FAIL）；具名测试 `logs/c2-r2-named-tests.log`，21/21 PASS，SHA-256 `27d742f17d66d10db6fb28a66c034f4b57c7cd8ea87cc4050d9cdfdc76a528fe`）
 - 首次报告提交 HEAD：`47384a31790e48f19dc668bdc9791c1bf64f2679`（验收报告首次落盘；本文件为后续现场修正）
-- 推送核验：`de1ba59`、`63529de`、`fe62e21` 及本轮 C2 文档尚未推送；只有实际 `git push` 后 `git rev-parse HEAD` 与远端一致、且 `git status --short` 为空时才可记为已推送。远端仍为 `60e2e5b504a1b37e0a420d1b7d34a7c9afe94b0a`（历史已核验）。
-- 当前阻断：C2 代码已实施且本地门禁通过；R-03 转 `FIXED_PENDING_REVIEW`，等待独立 Reviewer 对 `fe62e21`、17 项具名测试与门禁日志复核。`R-06` 仍 `OPEN_G2`，C3 未启动。
-- 结论：**未通过 G2 全量验收**。当前 `CLOSED=6`（`EP-P2-01`～`EP-P2-04` + `R-07` + `R-13`）；`R-03=FIXED_PENDING_REVIEW`、`R-06=OPEN_G2`，C2 独立复核与 C3 尚未完成。
+- 推送核验：`de1ba59`、`63529de`、`fe62e21`、`91573b7` 及本轮 C2 文档尚未推送；只有实际 `git push` 后 `git rev-parse HEAD` 与远端一致、且 `git status --short` 为空时才可记为已推送。远端仍为 `60e2e5b504a1b37e0a420d1b7d34a7c9afe94b0a`（历史已核验）。
+- 当前阻断：C2 首轮两路独立复核 P0=0，返回 CHANGES_REQUIRED（安全 P2=4；证据 P1=2/P2=4）；已按 `91573b7` 修复全部 P1/P2 并重跑 21 项具名测试与门禁。等待新一轮独立 Reviewer 对 `91573b7` 复核；`R-06` 仍 `OPEN_G2`，C3 未启动。
+- 结论：**未通过 G2 全量验收**。当前 `CLOSED=6`（`EP-P2-01`～`EP-P2-04` + `R-07` + `R-13`）；`R-03=FIXED_PENDING_REVIEW`、`R-06=OPEN_G2`，C2 第二轮独立复核与 C3 尚未完成。
 
 ## 1. 已实施提交
 
@@ -43,6 +43,7 @@
 | `140f31b` | 独立 `RegistryRequestIdentity`，权威身份与逐跳凭据身份分离（第三轮复核版） |
 | `de1ba59` | 第三轮复核 P2：官方 Host/Origin 重绑定、权威身份校验、D3 无回退、凭据 Host 严格比较与别名回归测试 |
 | `fe62e21` | C2 逐跳分类与 snapshot 写回：O/A/disabled/retired/Unknown、B legacy 无认证、Store 生命周期分类、链共享 state |
+| `91573b7` | C2 首轮独立复核 P1/P2 修复：B→O 清头、hop-state no-reauth 具名测试、初始 context 链测试、D3 target_class 断言、死代码边界说明 |
 
 ## 2. 门禁结果（C1/D3 第三轮 P2 修复代码 HEAD `de1ba59`，日志 `logs/c1-d3-r5-gate.log`）
 
@@ -58,7 +59,7 @@
 - 日志内逐条记录命令与 `EXIT: 0`：gofmt、diff-check、build、vet、普通测试、race 共 6 项；普通/race 各 35 个包 `ok`
 - 稳定性边界：r5 是单次运行结果，不宣称全量测试可稳定复现；`internal/unified` 的 `TestT52ReserveRCommitRace` 为基线既有竞态，登记 `G2-GATE-FLAKE-01`（复现与归属见 `G2-CURRENT-STATE.md` §7），不在 C1 授权范围，G2 最终验收前须单独修复。
 
-### 2.1 C2 门禁（代码 HEAD `fe62e21`）
+### 2.1 C2 门禁（初始代码 HEAD `fe62e21`，日志 `logs/c2-gate.log`）
 
 - `gofmt -l .`：空
 - `git diff --check`：通过
@@ -70,11 +71,18 @@
 - 具名测试：`docs/evidence/3.5.28/g2/logs/c2-named-tests.log`，17/17 PASS、0 FAIL，SHA-256 `ebf53df83d80f2599214b6899e23b6d9ee00ee81d6ffa184cfb7df89725caa11`
 - 稳定性边界同 r5：单次门禁通过不等于全量稳定；`G2-GATE-FLAKE-01` 仍在 C2 之外。
 
+### 2.2 C2 首轮复核修复门禁（最终代码 HEAD `91573b7`）
+
+- `gofmt -l .`：空；`git diff --check`、`go build ./...`、`go vet ./...`、`go test ./... -count=1`、`go test -race ./... -count=1` 均为 `EXIT: 0`
+- 归档日志：`docs/evidence/3.5.28/g2/logs/c2-r2-gate.log`（SHA-256 `0ec2dc63d0d1c5d6fe12c2b9afcd0ad57a5e1844c882d656581e770ee3a7b47f`，6 项 EXIT 0、0 FAIL）
+- 具名测试：`docs/evidence/3.5.28/g2/logs/c2-r2-named-tests.log`，21/21 PASS、0 FAIL，SHA-256 `27d742f17d66d10db6fb28a66c034f4b57c7cd8ea87cc4050d9cdfdc76a528fe`
+- 稳定性边界同 2.1：`G2-GATE-FLAKE-01` 不在 C2 范围。
+
 ## 3. 未完成项（阻断 G2 PASS）
 
 - REALM-P1-05/06/10/11；REALM-GET 的 HTTPS 端口语义 BLOCKED
 - GW-03、GW-04、GW-05、TP-03、R-05
-- R-03 已由 C2 实施并转 `FIXED_PENDING_REVIEW`（O/A/disabled/retired/Unknown 分类、A 快照写回、O 初始快照恢复、B legacy 无认证）；R-04/R-06 仍 OPEN（R-06 含空 allowlist fail-closed；C 类 allowlist 随 C3）；R-07/R-13 已 `CLOSED`
+- R-03 已由 C2 实施并转 `FIXED_PENDING_REVIEW`（O/A/disabled/retired/Unknown 分类、A 快照写回、O 初始快照恢复、B legacy 无认证）；R-04 为 `PARTIAL_PENDING_REVIEW`；R-06 仍 `OPEN_G2`（含空 allowlist fail-closed；C/External allowlist 属 R-06/C3）；R-07/R-13 已 `CLOSED`
 - TOKEN-GEN 的 A2 authSnapshot 与 §5.9 完整配置代际
 - EP-P1-03/04（导出旧方法潜在缺陷）、EP-P1-07/09
 - P1-B 已实现并由 G3C-A 独立复核 `PASS`；G3C-A 遗留 P2-01～P2-04 已由 `f67fbe6` 修复，`REVIEW-U1` 对代码 `f67fbe6`/文档 `e2bb9ed` 独立复核 `PASS`，4 项记为 `CLOSED`
@@ -94,4 +102,4 @@
 - 真实网络重定向链、真实 DNS/TLS 拨号、真实凭据/Token 行为、CDN allowlist 运行时效果
 - 默认 `/opt/data` TMPDIR 下 `TestMigrateModePreserved` 的 700/640 权限差异（本记录使用 `TMPDIR=/tmp`）
 - 全量测试稳定性：`TestT52ReserveRCommitRace` 为基线既有竞态，单次门禁通过不能证明其稳定；已登记 `G2-GATE-FLAKE-01`，未在本轮修复。
-- 远端分支推送状态：历史提交 `47384a3` 的推送已核验；本轮 `de1ba59`、`63529de`、`fe62e21` 及 C2 文档尚未推送。远端 CI/状态检查不作为通过证据：未查到与 `47384a3` 关联的 push workflow run。
+- 远端分支推送状态：历史提交 `47384a3` 的推送已核验；本轮 `de1ba59`、`63529de`、`fe62e21`、`91573b7` 及 C2 文档尚未推送。远端 CI/状态检查不作为通过证据：未查到与 `47384a3` 关联的 push workflow run。
