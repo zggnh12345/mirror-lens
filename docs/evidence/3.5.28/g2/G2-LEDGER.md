@@ -31,7 +31,8 @@
 - batch 6（阶段3）：REALM-GET 读路径归属/退役校验；HTTPS 端口完整 Origin 语义因跨版本裁定冲突 BLOCKED，未自行改码。
 - batch 7（阶段3）：EP-TX AddSource 改用 BEGIN IMMEDIATE 同 Conn、Endpoint 准入、caps-before-realm、Realm host 从 caps 派生。
 - batch 8（阶段3）：EP-BATCH 显式 boolean、状态幂等 gen、caps 全集 Realm 初始化、派生响应字段。
-- batch 9（阶段3，待提交）：EP-GEN 单项 preferred/enabled 幂等代际。
+- batch 9（阶段3）：EP-GEN 单项 preferred/enabled 幂等代际。
+- batch 10（阶段3，BLOCKED）：REDIRECT R-03/R-06/R-07/R-13 因 allowlist 生产条目、IDNA 依赖、candidate A 与 GW-02 冲突、hop state 范围四项未裁决，未改代码。
 - P2 部分：RESOLVER-P2-5（DNS 超时归 TransportDNS）已修，`TestClassifyErrDNSBeforeTimeout`。
 - 仍未实施/未闭合：REALM-P1-05/06/10/11，GW-05，R-03/04/06/07/13，TOKEN-P1 的 Guard/Transport 代际失效，EP-P1-03/04（导出方法仍潜在）、EP-P1-07/09，以及 P2 其余项。
 - 最终门禁（HEAD `c6f1fc1`）：`go vet ./...` OK；`go test ./... -count=1` 全绿；`go test -race ./... -count=1` 全绿。
