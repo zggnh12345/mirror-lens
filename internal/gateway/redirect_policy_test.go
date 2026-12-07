@@ -134,7 +134,7 @@ func TestApplyRedirectPolicyCDN(t *testing.T) {
 	ctx = v2auth.WithInitialOfficialSnapshot(ctx, p)
 	to = to.WithContext(ctx)
 
-	if err := applyRedirectPolicy(to, []*http.Request{from}, false, nil); err != nil {
+	if err := applyRedirectPolicyWithTrust(to, []*http.Request{from}, false, nil, testOfficialTrust(t, "registry.example", "cdn.example")); err != nil {
 		t.Fatalf("CDN 重定向应放行: %v", err)
 	}
 	if got := to.Header.Get("Authorization"); got != "" {
@@ -178,7 +178,7 @@ func TestApplyRedirectPolicyRegistryCrossHostStripsAuth(t *testing.T) {
 	to = to.WithContext(ctx)
 	to.Header.Set("Authorization", "Basic secret")
 	r := &redirectResolver{policy: v2auth.PolicySnapshot{Official: true, CredGen: 1, CredGenKnown: true}}
-	if err := applyRedirectPolicy(to, []*http.Request{from}, false, r); err != nil {
+	if err := applyRedirectPolicyWithTrust(to, []*http.Request{from}, false, r, testOfficialTrust(t, "registry.example", "mirror.example")); err != nil {
 		t.Fatalf("跨 Host Registry 重定向应放行: %v", err)
 	}
 	if got := to.Header.Get("Authorization"); got != "" {
@@ -203,9 +203,9 @@ func TestIsBlobPlan(t *testing.T) {
 	}
 }
 
-// 本地 TLS 302 fixture：Registry blob 跳到 CDN，验证 CDN 收不到认证头/Cookie，
-// 且签名 query 保留。测试 CA 只注入本测试的 RootCAs，不关闭 TLS 校验。
-func TestRedirectCDN302Fixture(t *testing.T) {
+// 本地 TLS 302 fixture：目标 Host 是 IP 字面量，allowlist 永远拒绝，
+// 用于证明真实 http.Client 重定向链也会 fail closed（不是只测策略函数）。
+func TestRedirectCDN302FixtureFailsClosed(t *testing.T) {
 	var registrySawAuth, cdnSawAuth, cdnSawCookie bool
 	var cdnQuery string
 	cdn := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
@@ -242,23 +242,15 @@ func TestRedirectCDN302Fixture(t *testing.T) {
 	ctx = v2auth.WithPolicy(ctx, p)
 	ctx = v2auth.WithInitialOfficialSnapshot(ctx, p)
 	req = req.WithContext(ctx)
-	resp, err := client.Do(req)
-	if err != nil {
-		t.Fatalf("跟随 CDN 302 失败: %v", err)
-	}
-	defer resp.Body.Close()
-	body, _ := io.ReadAll(resp.Body)
-	if resp.StatusCode != http.StatusOK || string(body) != "hello" {
-		t.Fatalf("CDN 响应异常: status=%d body=%q", resp.StatusCode, body)
+	_, err = client.Do(req)
+	if !errors.Is(err, v2auth.ErrPolicyMissing) {
+		t.Fatalf("IP 目标必须失败关闭，得到 %v", err)
 	}
 	if !registrySawAuth {
-		t.Fatal("首跳应带 Authorization，才能证明重定向后是被清掉的")
+		t.Fatal("首跳应带 Authorization")
 	}
-	if cdnSawAuth || cdnSawCookie {
-		t.Fatalf("CDN 不得收到认证头/Cookie: auth=%v cookie=%v", cdnSawAuth, cdnSawCookie)
-	}
-	if cdnQuery != "sig=abc" {
-		t.Fatalf("签名 query 未保留: %q", cdnQuery)
+	if cdnSawAuth || cdnSawCookie || cdnQuery != "" {
+		t.Fatalf("CDN 不得被访问: auth=%v cookie=%v query=%q", cdnSawAuth, cdnSawCookie, cdnQuery)
 	}
 }
 
@@ -276,25 +268,29 @@ func TestOpenUpstreamCDN302(t *testing.T) {
 
 	registry := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		registrySawAuth = r.Header.Get("Authorization") != ""
-		http.Redirect(w, r, cdn.URL+"/blob?sig=abc", http.StatusFound)
+		http.Redirect(w, r, "https://cdn.example/blob?sig=abc", http.StatusFound)
 	}))
 	defer registry.Close()
 
 	pool := x509.NewCertPool()
 	pool.AddCert(registry.Certificate())
 	pool.AddCert(cdn.Certificate())
+	trust := testOfficialTrust(t, "registry.example", "cdn.example")
 	client := &http.Client{
 		Transport: &http.Transport{
 			TLSClientConfig: &tls.Config{RootCAs: pool, MinVersion: tls.VersionTLS12, InsecureSkipVerify: true},
 			DialContext: func(ctx context.Context, network, addr string) (net.Conn, error) {
-				if strings.HasPrefix(addr, "registry.example:") {
+				switch {
+				case strings.HasPrefix(addr, "registry.example:"):
 					addr = registry.Listener.Addr().String()
+				case strings.HasPrefix(addr, "cdn.example:"):
+					addr = cdn.Listener.Addr().String()
 				}
 				return (&net.Dialer{}).DialContext(ctx, network, addr)
 			},
 		},
 		CheckRedirect: func(r *http.Request, via []*http.Request) error {
-			return applyRedirectPolicy(r, via, false, nil)
+			return applyRedirectPolicyWithTrust(r, via, false, nil, trust)
 		},
 	}
 	if _, err := url.Parse(registry.URL); err != nil {

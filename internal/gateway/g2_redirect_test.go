@@ -126,7 +126,7 @@ func TestGW02_CandidateSameOriginBindsTargetSnapshot(t *testing.T) {
 	}
 }
 
-func TestR01_OfficialCrossOriginRedirectStripsAndMarksNoReauth(t *testing.T) {
+func TestR01_OfficialCrossOriginRedirectDeniedWithoutTrust(t *testing.T) {
 	from := httptest.NewRequest(http.MethodGet, "https://registry-1.docker.io/v2/x/blobs/1", nil)
 	to := httptest.NewRequest(http.MethodGet, "https://cdn.example/blob?sig=1", nil)
 	p := v2auth.PolicySnapshot{
@@ -137,20 +137,9 @@ func TestR01_OfficialCrossOriginRedirectStripsAndMarksNoReauth(t *testing.T) {
 	ctx = v2auth.WithPolicy(ctx, p)
 	ctx = v2auth.WithInitialOfficialSnapshot(ctx, p)
 	to = to.WithContext(ctx)
-	to.Header.Set("Authorization", "Bearer secret")
-	to.Header.Set("Cookie", "s=1")
-	if err := applyRedirectPolicy(to, []*http.Request{from}, false, nil); err != nil {
-		t.Fatalf("官方跨 Origin 应放行: %v", err)
-	}
-	if to.Header.Get("Authorization") != "" || to.Header.Get("Cookie") != "" {
-		t.Fatalf("必须清认证头/Cookie")
-	}
-	st, ok := v2auth.RedirectHopStateFromContext(to.Context())
-	if !ok || st.Class() != v2auth.RedirectTargetCDN || !st.NoReauth() || !st.Cleared() {
-		t.Fatalf("跨 Origin 跳转必须写入 legacy CDN 无认证状态，得到 %+v ok=%v", st, ok)
-	}
-	if st.Basis() != v2auth.RedirectBasisLegacyCDN {
-		t.Fatalf("legacy CDN 必须带明确依据，得到 %q", st.Basis())
+	err := applyRedirectPolicy(to, []*http.Request{from}, false, nil)
+	if !errors.Is(err, v2auth.ErrPolicyMissing) || !errors.Is(err, ErrRedirectTargetUntrusted) {
+		t.Fatalf("无 allowlist 条目时官方跨 Origin 必须失败关闭，得到 %v", err)
 	}
 }
 

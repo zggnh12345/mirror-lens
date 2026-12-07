@@ -35,6 +35,7 @@ import (
 	"github.com/zggnh12345/mirror-lens/internal/keymutex"
 	"github.com/zggnh12345/mirror-lens/internal/logging"
 	"github.com/zggnh12345/mirror-lens/internal/metrics"
+	"github.com/zggnh12345/mirror-lens/internal/redirecttrust"
 	"github.com/zggnh12345/mirror-lens/internal/registryhost"
 	"github.com/zggnh12345/mirror-lens/internal/safehttp"
 	"github.com/zggnh12345/mirror-lens/internal/scheduler"
@@ -192,6 +193,10 @@ type Options struct {
 	// Policies 是 3.5.11 的 Realm 策略入口；生产必须注入 StorePolicy。
 	// nil 时只允许官方直连（OfficialPolicy），绝不回退 11a 的按 Host 查表。
 	Policies v2auth.PolicyResolver
+	// RedirectTrust 是 3.5.28 G2-C3 的官方跨 Origin CDN 信任表。
+	// nil 表示使用 redirecttrust.Default()（当前为空表，即全部拒绝）；
+	// 该字段只用于测试注入与未来装配，不提供运行时配置/开关。
+	RedirectTrust *redirecttrust.Table
 	// TokenCacheMax 是 token 缓存条目上限；0 用默认 1024。
 	TokenCacheMax int
 	CacheMaxBytes int64 // 缓存总量上限（字节），0 = 不限
@@ -264,6 +269,10 @@ func New(st *store.Store, o Options) *Gateway {
 	}
 	cli := guard.Client()
 	installSNIDialer(cli)
+	trust := o.RedirectTrust
+	if trust == nil {
+		trust = redirecttrust.Default()
+	}
 	tokenGuard := o.TokenGuard
 	if tokenGuard == nil {
 		tokenGuard = guard
@@ -299,7 +308,7 @@ func New(st *store.Store, o Options) *Gateway {
 			},
 			CheckRedirect: func(r *http.Request, via []*http.Request) error {
 				if v2auth.IsRegistryRequest(r.Context()) {
-					return applyRedirectPolicy(r, via, false, policies)
+					return applyRedirectPolicyWithTrust(r, via, false, policies, trust)
 				}
 				if baseCheck != nil {
 					return baseCheck(r, via)
@@ -692,7 +701,15 @@ func isBlobPlan(plan *adapter.Plan) bool {
 // PolicySnapshot 与目标 Origin 分类。官方直连（sourceID=0）跨 Origin
 // 跳转按 CDN 语义处置并标记 no-reauth；候选源只允许同 Origin 跳转，
 // 目标必须命中当前 Endpoint 快照，跨 Origin 一律失败关闭。
-func applyRedirectPolicy(r *http.Request, via []*http.Request, _ bool, resolver v2auth.PolicyResolver) error {
+// applyRedirectPolicy 是兼容入口：未注入信任表时使用生产默认表（空表 fail closed）。
+func applyRedirectPolicy(r *http.Request, via []*http.Request, b bool, resolver v2auth.PolicyResolver) error {
+	return applyRedirectPolicyWithTrust(r, via, b, resolver, nil)
+}
+
+func applyRedirectPolicyWithTrust(r *http.Request, via []*http.Request, _ bool, resolver v2auth.PolicyResolver, trust *redirecttrust.Table) error {
+	if trust == nil {
+		trust = redirecttrust.Default()
+	}
 	if r == nil || len(via) == 0 {
 		return errors.New("重定向缺少上一跳")
 	}
@@ -725,8 +742,21 @@ func applyRedirectPolicy(r *http.Request, via []*http.Request, _ bool, resolver 
 		if !rid.Valid() || rid.SourceID() != 0 {
 			return fmt.Errorf("%w: 官方重定向缺少权威身份", v2auth.ErrPolicyMissing)
 		}
-		target, cerr := classifyOfficialRedirect(r.Context(), rid, toEP)
+		target, cerr := classifyOfficialRedirect(r.Context(), rid, toEP, trust)
 		if cerr != nil {
+			var deny *redirecttrust.DenyError
+			if errors.As(cerr, &deny) {
+				slog.WarnContext(r.Context(), "官方跨 Origin CDN allowlist 拒绝",
+					"request_id", logging.RequestID(r.Context()),
+					"source_registry", rid.LogicalHost(),
+					"source_id", rid.SourceID(),
+					"current_origin", fromEP.Origin(),
+					"candidate_origin", toEP.Origin(),
+					"deny_reason", string(deny.Reason),
+					"host", deny.TargetHost,
+					"matched_rule", "allowlist.official.cdn",
+				)
+			}
 			return cerr
 		}
 		switch target.Class {
@@ -753,14 +783,15 @@ func applyRedirectPolicy(r *http.Request, via []*http.Request, _ bool, resolver 
 				r.Header.Del("Authorization")
 			}
 			r.Header.Del("Cookie")
-			slog.InfoContext(r.Context(), "官方跨 Origin 按 legacy CDN 放行",
+			slog.InfoContext(r.Context(), "官方跨 Origin 按 CDN allowlist 放行",
 				"request_id", logging.RequestID(r.Context()),
 				"source_registry", rid.LogicalHost(),
 				"source_id", rid.SourceID(),
 				"current_origin", fromEP.Origin(),
 				"candidate_origin", toEP.Origin(),
-				"matched_rule", "legacy.cdn.official",
-				"basis", string(v2auth.RedirectBasisLegacyCDN),
+				"matched_rule", "allowlist.official.cdn",
+				"host_pattern", target.TrustPattern,
+				"basis", string(v2auth.RedirectBasisCDNAllowlist),
 			)
 			return bindRedirectTarget(r, len(via), target)
 		default:

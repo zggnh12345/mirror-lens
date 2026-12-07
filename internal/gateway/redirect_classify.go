@@ -8,6 +8,7 @@ import (
 	"net/url"
 
 	"github.com/zggnh12345/mirror-lens/internal/endpoint"
+	"github.com/zggnh12345/mirror-lens/internal/redirecttrust"
 	"github.com/zggnh12345/mirror-lens/internal/store"
 	"github.com/zggnh12345/mirror-lens/internal/v2auth"
 )
@@ -20,6 +21,8 @@ type RedirectTarget struct {
 	Snapshot    v2auth.PolicySnapshot
 	HasSnapshot bool
 	Basis       v2auth.RedirectTargetBasis
+	// TrustPattern 是命中的 allowlist 条目，只用于审计日志；不得当作身份。
+	TrustPattern string
 }
 
 var (
@@ -37,13 +40,22 @@ func redirectTargetError(marker error, origin string) error {
 }
 
 // classifyOfficialRedirect 只按不可变官方身份与完整 Origin 判定 O。
-// 非 O 的官方目标在 C2 仍是 provisional legacy CDN，不接 allowlist。
-func classifyOfficialRedirect(ctx context.Context, rid v2auth.RegistryRequestIdentity, to endpoint.Endpoint) (RedirectTarget, error) {
+// 非 O 的官方目标必须命中同一 Registry 逻辑 Host 的 CDN allowlist（C3）；
+// 空表、未命中、非法目标一律失败关闭，不再有 legacy CDN 兜底。
+func classifyOfficialRedirect(ctx context.Context, rid v2auth.RegistryRequestIdentity, to endpoint.Endpoint, trust *redirecttrust.Table) (RedirectTarget, error) {
 	if !rid.Valid() || rid.SourceID() != 0 {
 		return RedirectTarget{}, fmt.Errorf("%w: 官方重定向缺少权威身份", v2auth.ErrPolicyMissing)
 	}
 	if to.Origin() != rid.OfficialOrigin() {
-		return RedirectTarget{Class: v2auth.RedirectTargetCDN, Basis: v2auth.RedirectBasisLegacyCDN}, nil
+		m, terr := trust.MatchOfficialCDN(rid.LogicalHost(), to)
+		if terr != nil {
+			return RedirectTarget{}, fmt.Errorf("%w: %w: %w", v2auth.ErrPolicyMissing, ErrRedirectTargetUntrusted, terr)
+		}
+		return RedirectTarget{
+			Class:        v2auth.RedirectTargetCDN,
+			Basis:        v2auth.RedirectBasisCDNAllowlist,
+			TrustPattern: m.Pattern,
+		}, nil
 	}
 	initial, ok := v2auth.InitialOfficialSnapshot(ctx)
 	if !ok || !initial.Official || initial.SourceID != 0 {

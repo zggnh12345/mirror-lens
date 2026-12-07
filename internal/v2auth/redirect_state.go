@@ -78,12 +78,13 @@ func (c RedirectTargetClass) String() string {
 }
 
 // RedirectTargetBasis 记录 CDN/External 目标的授权依据。
-// C2 只产生 legacy_cdn；allowlist 依据由 C3 引入。
+// C2 产生 legacy_cdn；C3 起生产只产生 cdn_allowlist。
 type RedirectTargetBasis string
 
 const (
-	RedirectBasisNone      RedirectTargetBasis = ""
-	RedirectBasisLegacyCDN RedirectTargetBasis = "legacy_cdn"
+	RedirectBasisNone         RedirectTargetBasis = ""
+	RedirectBasisLegacyCDN    RedirectTargetBasis = "legacy_cdn"
+	RedirectBasisCDNAllowlist RedirectTargetBasis = "cdn_allowlist"
 )
 
 // RedirectHopState 是一次请求内逐跳安全状态的不可变载体。

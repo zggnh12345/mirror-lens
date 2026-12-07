@@ -55,19 +55,19 @@ func TestClassifyRedirectTargetOfficialOriginWins(t *testing.T) {
 	}
 }
 
-func TestClassifyRedirectTargetOfficialNonOriginRemainsLegacyCDN(t *testing.T) {
+func TestClassifyRedirectTargetOfficialNonOriginRequiresAllowlist(t *testing.T) {
 	prev, req, resolver := officialRedirectFixture(t,
 		"https://registry-1.docker.io/v2/x/blobs/1",
 		"https://cdn.example/blob?sig=1")
-	if err := applyRedirectPolicy(req, []*http.Request{prev}, false, resolver); err != nil {
-		t.Fatalf("官方跨 Origin 应保持 legacy CDN: %v", err)
+	if err := applyRedirectPolicyWithTrust(req, []*http.Request{prev}, false, resolver, testTrust(t, "cdn.example")); err != nil {
+		t.Fatalf("命中 allowlist 的官方跨 Origin 应放行: %v", err)
 	}
 	st, _ := v2auth.RedirectHopStateFromContext(req.Context())
-	if st.Class() != v2auth.RedirectTargetCDN || st.Basis() != v2auth.RedirectBasisLegacyCDN || !st.NoReauth() || !st.Cleared() {
-		t.Fatalf("非官方 Origin 必须是 legacy CDN 且无认证，得到 %+v", st)
+	if st.Class() != v2auth.RedirectTargetCDN || st.Basis() != v2auth.RedirectBasisCDNAllowlist || !st.NoReauth() || !st.Cleared() {
+		t.Fatalf("非官方 Origin 必须命中 allowlist 且无认证，得到 %+v", st)
 	}
 	if _, has := st.Policy(); has {
-		t.Fatal("legacy CDN 不得携带认证策略")
+		t.Fatal("CDN 不得携带认证策略")
 	}
 }
 
@@ -132,13 +132,14 @@ func TestClassifyRedirectTargetUnknownFailsClosed(t *testing.T) {
 	}
 }
 
-func TestOfficialLegacyCDNChainContinuesWithoutPolicy(t *testing.T) {
+func TestOfficialAllowlistedCDNChainContinuesWithoutPolicy(t *testing.T) {
 	prev, first, _ := officialRedirectFixture(t,
 		"https://registry-1.docker.io/v2/x/blobs/1",
 		"https://cdn1.example/blob")
 	initialCtx := first.Context()
-	if err := applyRedirectPolicy(first, []*http.Request{prev}, false, nil); err != nil {
-		t.Fatalf("首跳 legacy CDN 应放行: %v", err)
+	tb := testTrust(t, "cdn1.example", "cdn2.example")
+	if err := applyRedirectPolicyWithTrust(first, []*http.Request{prev}, false, nil, tb); err != nil {
+		t.Fatalf("首跳命中 allowlist 应放行: %v", err)
 	}
 	// 标准库构造下一跳时用 initialCtx，而不是上一跳被修改后的本地 context；
 	// 这里只取共享链，不携带第一跳的本地 hop state。
@@ -148,7 +149,7 @@ func TestOfficialLegacyCDNChainContinuesWithoutPolicy(t *testing.T) {
 		pre.Class() != v2auth.RedirectTargetCDN || !pre.NoReauth() || !pre.Cleared() {
 		t.Fatalf("第二跳前必须从初始 context 读回首跳共享链，得到 %+v ok=%v", pre, ok)
 	}
-	if err := applyRedirectPolicy(second, []*http.Request{prev, first}, false, nil); err != nil {
+	if err := applyRedirectPolicyWithTrust(second, []*http.Request{prev, first}, false, nil, tb); err != nil {
 		t.Fatalf("B→B 必须保持无认证放行: %v", err)
 	}
 	st, ok := v2auth.RedirectChainStateFromContext(second.Context())
