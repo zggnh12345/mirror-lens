@@ -123,5 +123,6 @@
 - 证据第 3 轮：`PASS`（P0=P1=P2=0），报告 SHA-256 `ff37bc64011608d6c51c2bbd10b40f2fb9b177d4c015b26c5389dca60eb825df`。
 - 据此在 **U2 范围** 关闭：`G0-REALM-P1-11`、`EP-P1-09`、`TP-03`、`R-05`、`GW-03`、`GW-04`、`R-04`。
 - `GW-05` 维持 `PARTIAL_PENDING_REVIEW`（缺失逐跳状态即 fail closed 未实现）；其余 Realm/Endpoint 项仍按原状态。
+- 以下为 U2 关闭时的历史快照计数，非当前值；当前计数见 `G2-CURRENT-STATE.md`。
 - 计数：`OPEN_G2=22`、`FIXED_PENDING_REVIEW=32`、`PARTIAL_PENDING_REVIEW=3`、`COVERED_BY_P0_POTENTIAL=9`、`CLOSED=15`，合计 81。
 - 关闭范围仅限各 Finding 在 U2 的定义；不代表 G2/G3 通过，未推送、未合并、未部署。

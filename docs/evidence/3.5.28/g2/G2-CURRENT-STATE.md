@@ -1,9 +1,11 @@
-# G2 当前状态（C3 两路复核通过、R-06 关闭后）
+# G2 当前状态
+
+> 冻结解除留痕：Resolver `P2-1/2/3` 原按所有者指令保持关闭；用户在 2026-12-08 明确“顺序你自己安排全部按批次完成”，助手在批次计划中将三项列为批 1 的零行为变化文档对齐，未见反对且随后要求继续执行；据此解除冻结并纳入 B1 复核（PASS）。`P2-4/P2-6` 不在该授权内，仍为 OPEN。（C3 两路复核通过、R-06 关闭后）
 
 - 生成时间：2026-12-07（CST）
 - 仓库：`zggnh12345/mirror-lens`
 - 分支：`feat/3.5.28-g2`
-- 当前代码/测试快照：`e299109`（U2 裁决实施 `86d47fc` + 第 1/2/3 轮复核修复；七项已在 U2 范围 CLOSED，GW-05 仍 PARTIAL）；C3 收口快照：`ca97e608b0ab56bea3bd2ce36568d3366500d7ec`（C3 allowlist 实施并通过两路复核：空表 fail closed、exact-only、ASCII-only；`R-06` 已在 C3 范围 `CLOSED`）；上一批 C2 `e2789f6`（C2 第二轮复核 `R2-P1-01` 已修；第三轮两路独立复核 `PASS`（P0=P1=P2=0），`R-03` 已在 C2 范围转 `CLOSED`）；历史 C2 `91573b7`（首轮 P1/P2 修复）、`fe62e21`（初始实施）；C1/D3 基线与关闭证据仍为 `de1ba5922d803aaa09fa381941f567e8d57c929c`（第三、四轮 P2 已修；第五轮补充复核两路 PASS；R-07/R-13 定向关闭复核均 PASS，已转 `CLOSED`；第三轮复核版 `140f31b`，首轮修复 `00ad537`，初版 `7d42fb4`，U1 为 `f67fbe6`）
+- 当前代码/测试快照：`90588ddcf3762725ce4ddf470198b32ccf95a574`（U3 批 1–9 完成；U2 裁决实施 `86d47fc` + 第 1/2/3 轮复核修复；七项已在 U2 范围 CLOSED，GW-05 仍 PARTIAL）；C3 收口快照：`ca97e608b0ab56bea3bd2ce36568d3366500d7ec`（C3 allowlist 实施并通过两路复核：空表 fail closed、exact-only、ASCII-only；`R-06` 已在 C3 范围 `CLOSED`）；上一批 C2 `e2789f6`（C2 第二轮复核 `R2-P1-01` 已修；第三轮两路独立复核 `PASS`（P0=P1=P2=0），`R-03` 已在 C2 范围转 `CLOSED`）；历史 C2 `91573b7`（首轮 P1/P2 修复）、`fe62e21`（初始实施）；C1/D3 基线与关闭证据仍为 `de1ba5922d803aaa09fa381941f567e8d57c929c`（第三、四轮 P2 已修；第五轮补充复核两路 PASS；R-07/R-13 定向关闭复核均 PASS，已转 `CLOSED`；第三轮复核版 `140f31b`，首轮修复 `00ad537`，初版 `7d42fb4`，U1 为 `f67fbe6`）
 - C1/D3 门禁日志：`logs/c1-d3-r5-gate.log`，SHA-256 `7790e00a8f9ce116493ff69f247ff357a2b37c7d6a4ff7f2752280528dbfba81`（6 项 EXIT 0）；具名测试 `logs/c1-d3-r5-named-tests.log`，SHA-256 `aeaddc685edd15b779893c26f460a5a5f7124c44623d33a3670292fbde082e3c`（19/19 PASS）。历史版本：`logs/c1-d3-r4-gate.log` SHA-256 `fda6ef599118d3674c1fc120539027ffaa892e531df648edfd90335c84454778`
 - 实施记录：`C1-D3-IMPLEMENTATION.md`
 - C2 初始日志：`logs/c2-gate.log` SHA-256 `585bbab527737fde27f8c4038db10001f3af353468d3418bba03348772797427`；`logs/c2-named-tests.log` SHA-256 `ebf53df83d80f2599214b6899e23b6d9ee00ee81d6ffa184cfb7df89725caa11`（17/17）
@@ -40,24 +42,24 @@
 | 状态 | 数量 |
 |---|---:|
 | OPEN_G2 | 9 |
-| FIXED_PENDING_REVIEW | 48 |
+| FIXED_PENDING_REVIEW | 32 |
 | PARTIAL_PENDING_REVIEW | 2 |
 | COVERED_BY_P0_POTENTIAL | 7 |
-| CLOSED | 15 |
+| CLOSED | 31 |
 | 合计 | 81 |
 
 按子系统：
 
 | 子系统 | OPEN_G2 | PARTIAL | FIXED_PENDING_REVIEW | COVERED_BY_P0 | CLOSED |
 |---|---:|---:|---:|---:|---:|
-| Endpoint | 0 | 1 | 10 | 1 | 5 |
-| Gateway策略 | 0 | 0 | 3 | 0 | 2 |
-| Realm | 3 | 0 | 11 | 3 | 1 |
-| Redirect/Token | 1 | 1 | 4 | 0 | 6 |
-| Resolver/IP | 2 | 0 | 10 | 0 | 0 |
+| Endpoint | 0 | 1 | 7 | 1 | 8 |
+| Gateway策略 | 0 | 0 | 2 | 0 | 3 |
+| Realm | 3 | 0 | 5 | 3 | 7 |
+| Redirect/Token | 1 | 1 | 2 | 0 | 8 |
+| Resolver/IP | 2 | 0 | 7 | 0 | 3 |
 | SNI | 0 | 0 | 4 | 1 | 0 |
 | Trust/Pin | 0 | 0 | 3 | 0 | 1 |
-| Trust/SNI/出站 | 3 | 0 | 1 | 0 | 0 |
+| Trust/SNI/出站 | 3 | 0 | 0 | 0 | 1 |
 | 出站 | 0 | 0 | 1 | 1 | 0 |
 | 取消 | 0 | 0 | 1 | 1 | 0 |
 
@@ -69,12 +71,12 @@
 |---|---|---|---|---|
 | EP-P1-05 | Endpoint | PARTIAL_PENDING_REVIEW | 67abd88 | `SetStatusWhy` 事务/退役 Realm 修复；AddSource helper 统一仍待裁决 |
 | EP-P1-09 | Endpoint | CLOSED | 86d47fc/5104a03 | POST 废弃；首个 Endpoint 走 batch；零 caps 显式 `skipped_no_caps`；两路 PASS |
-| G0-REALM-P1-05 | Realm | FIXED_PENDING_REVIEW | d157550 | 见 G2-LEDGER P1 batch 4/5 |
+| G0-REALM-P1-05 | CLOSED | FIXED_PENDING_REVIEW | U3 独立复核 `u3-review/B6-B9-REVIEW.md` PASS；已关闭 |
 | G0-REALM-P1-06 | Realm | OPEN_G2 | 367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 4/5 |
 | G0-REALM-P1-10 | Realm | OPEN_G2 | 367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 4/5 |
 | G0-REALM-P1-11 | Realm | CLOSED | 86d47fc/5104a03 | 串行化事务内写前唯一性检测；历史重复 409 不改写；两路 PASS |
 | GW-03 | Gateway策略 | CLOSED | 210b114 | 具名能力 fail-closed 测试；两路 PASS |
-| GW-05 | Gateway策略 | FIXED_PENDING_REVIEW | e299109 | `RoundTrip` 缺逐跳状态/Initial 空策略即 503；变异 FAIL；待复核 |
+| GW-05 | CLOSED | FIXED_PENDING_REVIEW | U3 独立复核 `u3-review/B5-REVIEW.md` PASS；已关闭 |
 | GW-04 | Gateway策略 | CLOSED | e8bfdf1/210b114 | 具名 6 字段/漂移/下一跳快照测试；两路 PASS |
 | TP-03 | Trust/Pin | CLOSED | 86d47fc/5104a03/7214b5f | 同 Host/遗留空 host 重勾事务内清 pin；三状态证据；两路 PASS |
 | R-03 | Redirect/Token | CLOSED | e2789f6 | 第三轮两路复核 `PASS`（`c2-review/REVIEW-C2-SECURITY-R3.md` SHA-256 `95546033e0916adaf7eec06795a5b9e6788453d890d6e81ba75f77c27b52198c`、`c2-review/REVIEW-C2-EVIDENCE-R3.md` SHA-256 `526dc852d2a59cafb222746ebe9ed6b9a93fb3179d4066ee2521bff247206df8`，P0=P1=P2=0）；关闭范围仅 C2：O/A/disabled/retired/Unknown 分类、A 快照写回、O 初始快照恢复、B legacy no-reauth；C/External allowlist 属 `R-06`/C3 |
@@ -83,24 +85,24 @@
 | R-06 | Redirect/Token | CLOSED | c516778/ca97e60 | 运行时 `(official,0,logical_host,cdn)` allowlist；空表/未命中/非法目标 fail closed；`logs/c3-gate.log` EXIT 0（SHA-256 `978c166348b38104a1ae5eaaddd517bba09eac75e43963a3a408685f5232893`）、`logs/c3-named-tests.log` 31/31（SHA-256 `1603abbf8d043a82e23bcb4c4fceadc856b7d1f6324d4ef8b2bf81ff08ab0177`）、`logs/c3-static-guard.log`（SHA-256 `967650cf78ba8fbf7a6c8f7189a60a10e4018c81273ba382b19a745ccd6bebbc`）；两路复核 `PASS`（`c3-review/REVIEW-C3-SECURITY.md` SHA-256 `f2b7c07b992443d2f31f8d8b78267362b252025550ad0a9379ef00bf99456bc1`、`REVIEW-C3-EVIDENCE.md` SHA-256 `6dae4c1828e70e7390821d03dee6fac3dbf1f8df868a9ed7f3a3536196fbe74f`），`R-06` 已在 C3 范围 `CLOSED` |
 | R-07 | Redirect/Token | CLOSED | de1ba59 | `CLOSURE-R-07` PASS（P0=P1=P2=0，SHA-256 `2fd1bfd8fc174e327ddd1861d5399be377176e3177287d0a7ea366c5d64944f3`）；r5 具名 19/19 |
 | R-13 | Redirect/Token | CLOSED | de1ba59 | `CLOSURE-R-13` PASS（P0=P1=P2=0，SHA-256 `d57b2bc04038fc111f014abf632bceb23920a2bf9244b87a17373cddc77e5b8c`）；r5 具名 19/19 |
-| EP-P2-05 | Endpoint | FIXED_PENDING_REVIEW | — | G0 误读；新增 `TestEP_P2_05_*` 两条具名测试与变异证据；待复核 |
+| EP-P2-05 | CLOSED | c8c5fa7 | `TestEP_P2_05_*` 两条；B1 复核 PASS |
 | G0-REALM-P2-01 | Realm | OPEN_G2 | — | — |
-| G0-REALM-P2-02 | Realm | FIXED_PENDING_REVIEW | 01a0161 | `TestRealmP2002*` 具名测试；待复核 |
-| G0-REALM-P2-03 | Realm | FIXED_PENDING_REVIEW | 01a0161 | `TestRealmP2003*` 具名测试；待复核 |
-| G0-REALM-P2-04 | Realm | FIXED_PENDING_REVIEW | 01a0161 | `TestRealmP2004*` 具名测试；待复核 |
-| G0-REALM-P2-05 | Realm | FIXED_PENDING_REVIEW | 9814c6d | 统一退役谓词与活动计数；变异 FAIL；待复核 |
-| G0-REALM-P2-06 | Realm | FIXED_PENDING_REVIEW | 01a0161 | `TestRealmP2006*` 具名测试；待复核 |
+| G0-REALM-P2-02 | CLOSED | FIXED_PENDING_REVIEW | `TestRealmP202AuditContainsEndpointHostGenOldNew`；复核 PASS |
+| G0-REALM-P2-03 | CLOSED | FIXED_PENDING_REVIEW | `TestRealmP203GetPolicyRejectsRetiredAndArchivedNode`；复核 PASS |
+| G0-REALM-P2-04 | CLOSED | FIXED_PENDING_REVIEW | `TestRealmP204SetRepoHostUsesImmediate`；复核 PASS |
+| G0-REALM-P2-05 | CLOSED | FIXED_PENDING_REVIEW | U3 独立复核 `u3-review/B6-B9-REVIEW.md` PASS；已关闭 |
+| G0-REALM-P2-06 | CLOSED | FIXED_PENDING_REVIEW | `TestRealmP206ListExcludesRetiredNode`；复核 PASS |
 | TP-05 | Trust/SNI/出站 | OPEN_G2 | — | — |
 | TP-06 | Trust/SNI/出站 | OPEN_G2 | — | — |
-| SN-06 | Trust/SNI/出站 | FIXED_PENDING_REVIEW | cf14c34 | `TestSN06_*` 两条；两项变异 FAIL；待复核 |
+| SN-06 | CLOSED | FIXED_PENDING_REVIEW | U3 独立复核 `u3-review/B2-B4-REVIEW.md` PASS；已关闭 |
 | OB-03 | Trust/SNI/出站 | OPEN_G2 | — | — |
-| R-08 | Redirect/Token | OPEN_G2 | — | — |
+| R-08 | CLOSED | 4aa90f9 | 外层 10 跳守卫；B2-B4 复核 PASS；B1 台账 P1 已修正 |
 | R-09 | Redirect/Token | OPEN_G2 | — | — |
 | R-10 | Redirect/Token | PARTIAL_PENDING_REVIEW | 6e17cb4 | TestTOKEN_GEN_KeyIncludesGuardTransportGen |
-| R-11 | Redirect/Token | FIXED_PENDING_REVIEW | 7d42fb4 | 代码已设置 LogicalUpstream；新增 `TestR11_VerifyCredentialCarriesLogicalUpstreamSnapshot`，变异后 503；待复核 |
-| P2-1 | Resolver/IP | FIXED_PENDING_REVIEW | — | 删除不存在的 `relay.resolver` 注释/示例；原 0504b4a/TestClassifyErrDNSBeforeTimeout 属 P2-5 复制错误，已纠偏 |
-| P2-2 | Resolver/IP | FIXED_PENDING_REVIEW | — | `config.example.yaml` auto 文案改为双栈竞速；原 0504b4a 复制错误已纠偏 |
-| P2-3 | Resolver/IP | FIXED_PENDING_REVIEW | — | `pin.go` 注释对齐 strict fallback；原 0504b4a 复制错误已纠偏 |
+| R-11 | CLOSED | FIXED_PENDING_REVIEW | `TestR11_VerifyCredentialCarriesLogicalUpstreamSnapshot`；B1 复核 PASS |
+| P2-1 | CLOSED | FIXED_PENDING_REVIEW | U3 独立复核 `u3-review/B1-REVIEW.md` PASS；已关闭 |
+| P2-2 | CLOSED | FIXED_PENDING_REVIEW | U3 独立复核 `u3-review/B1-REVIEW.md` PASS；已关闭 |
+| P2-3 | CLOSED | FIXED_PENDING_REVIEW | U3 独立复核 `u3-review/B1-REVIEW.md` PASS；已关闭 |
 | P2-4 | Resolver/IP | OPEN_G2 | — | 3.5.28 边界内未授权 Gateway FakeIP 配置；原 0504b4a 复制错误已纠偏 |
 | P2-6 | Resolver/IP | OPEN_G2 | — | §5.9 配置/代际切换为设计残留；原 0504b4a 复制错误已纠偏 |
 

@@ -1,0 +1,7 @@
+--- FAIL: TestEP_P2_05_SelectEndpointReturnsPreferredFirst (0.08s)
+    ep_p2_05_test.go:25: NodeEndpoints 首项必须 preferred，得到 id=1 want 2
+--- FAIL: TestEP_P2_05_NoPreferredFallsBackToSmallestID (0.06s)
+    ep_p2_05_test.go:47: 无 preferred 时首项应为最小 ID，得到 2 want 1
+FAIL
+FAIL	github.com/zggnh12345/mirror-lens/internal/store	0.139s
+FAIL

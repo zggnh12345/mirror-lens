@@ -1,0 +1,5 @@
+--- FAIL: TestR11_VerifyCredentialCarriesLogicalUpstreamSnapshot (0.03s)
+    r11_verify_logical_upstream_test.go:45: verify 应成功，得到 status=503 code="auth_policy_missing"
+FAIL
+FAIL	github.com/zggnh12345/mirror-lens/internal/gateway	0.032s
+FAIL
