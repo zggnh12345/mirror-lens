@@ -5,8 +5,8 @@
 - 当前代码/测试 HEAD：`de1ba5922d803aaa09fa381941f567e8d57c929c`（C1/D3 第三轮复核 P2 修复；门禁 `logs/c1-d3-r5-gate.log` 6 项 EXIT 0，SHA-256 `7790e00a8f9ce116493ff69f247ff357a2b37c7d6a4ff7f2752280528dbfba81`；具名测试 19/19 PASS，SHA-256 `aeaddc685edd15b779893c26f460a5a5f7124c44623d33a3670292fbde082e3c`）
 - 首次报告提交 HEAD：`47384a31790e48f19dc668bdc9791c1bf64f2679`（验收报告首次落盘；本文件为后续现场修正）
 - 推送核验：`de1ba59` 及本轮 C1/D3 系列提交尚未推送；只有实际 `git push` 后 `git rev-parse HEAD` 与远端一致、且 `git status --short` 为空时才可记为已推送。远端仍为 `60e2e5b504a1b37e0a420d1b7d34a7c9afe94b0a`（历史已核验）。
-- 当前阻断：C1 契约冲突已按方案 A 修复（严格 `CredentialHostKey` + 独立 `RegistryRequestIdentity`）；第五轮安全/契约与证据/验收补充复核均 `PASS`（P0=P1=P2=0）；C1 可视为验收通过，但 R-07/R-13 仍需各自定向关闭复核后才能 `CLOSED`，C2 在关闭后启动。
-- 结论：**未通过 G2 全量验收**。当前 `CLOSED=4`（仅 `EP-P2-01`～`EP-P2-04`）；`R-07/R-13` 为 `FIXED_PENDING_REVIEW`，`R-03/R-06` 仍 `OPEN_G2`，C2/C3 未启动。
+- 当前阻断：C1 契约冲突已按方案 A 修复；第五轮补充复核均 `PASS`；R-07/R-13 定向关闭复核均 `PASS`（`CLOSURE-R-07`/`CLOSURE-R-13`，P0=P1=P2=0），两项转 `CLOSED`；C2 现可启动。
+- 结论：**未通过 G2 全量验收**。当前 `CLOSED=6`（`EP-P2-01`～`EP-P2-04` + `R-07` + `R-13`）；`R-03/R-06` 仍 `OPEN_G2`，C2/C3 尚未完成。
 
 ## 1. 已实施提交
 
@@ -61,20 +61,20 @@
 
 - REALM-P1-05/06/10/11；REALM-GET 的 HTTPS 端口语义 BLOCKED
 - GW-03、GW-04、GW-05、TP-03、R-05
-- R-03/R-04/R-06（R-07/R-13 已实施，`FIXED_PENDING_REVIEW`，待重新复核；含空 allowlist fail-closed、身份快照、Token Cookie）
+- R-03/R-04/R-06（R-07/R-13 已 `CLOSED`；含空 allowlist fail-closed、身份快照、Token Cookie）
 - TOKEN-GEN 的 A2 authSnapshot 与 §5.9 完整配置代际
 - EP-P1-03/04（导出旧方法潜在缺陷）、EP-P1-07/09
 - P1-B 已实现并由 G3C-A 独立复核 `PASS`；G3C-A 遗留 P2-01～P2-04 已由 `f67fbe6` 修复，`REVIEW-U1` 对代码 `f67fbe6`/文档 `e2bb9ed` 独立复核 `PASS`，4 项记为 `CLOSED`
 - G3B-A P1（GET/PUT DTO 不一致）与 P2（二次退役改写墓碑）已修，G3C-A 确认通过
 - G3B-A P2（EndpointBatchState 多查询非同一快照）已修复：单只读事务快照，PUT 写事务内取状态；`REVIEW-U1` `PASS`
-- G3B-B P1：官方跨 Origin allowlist、逐跳分类/snapshot 写回仍 OPEN；RegistryRequestIdentity/R-07/R-13 已由 C1 实施，第三、四轮 P2 已由 `de1ba59` 与文档提交修复，第五轮补充复核 `PASS`；R-07/R-13 待定向关闭复核
+- G3B-B P1：官方跨 Origin allowlist、逐跳分类/snapshot 写回仍 OPEN；R-07/R-13 已由 C1 实施并转 `CLOSED`（`CLOSURE-R-07`/`CLOSURE-R-13` PASS）
 - `G2-GATE-FLAKE-01`：`internal/unified.TestT52ReserveRCommitRace` 基线竞态（`budget.go:133-146/163-164`），`-count=200` 多轮复测 6～9 次失败，非 `de1ba59` 引入，不在 C1 范围，G2 最终验收前须单独修复
 - G3C-C P1：R-08~R-11 状态拆分、batch 12/15 具名测试已修订
 - G3D-C 已聚焦复核 G3C-C 两项 P1：`PASS`，P1=0，P2=0（报告归档 `g3d-review/`）
-- G3C-A：P1-B `PASS`；G3C-B：`CHANGES_REQUIRED`；C1/D3 首轮至第四轮复核均 `CHANGES_REQUIRED`，P2 已由 `de1ba59` 与文档提交修复，第五轮补充复核 `PASS`；allowlist/R-03/R-06 仍 OPEN
+- G3C-A：P1-B `PASS`；G3C-B：`CHANGES_REQUIRED`；C1/D3 第四轮前复核均 `CHANGES_REQUIRED`，P2 已修；第五轮补充复核 `PASS`；R-07/R-13 定向关闭复核 `PASS` 并转 `CLOSED`；allowlist/R-03/R-06 仍 OPEN
 - G3 三线复核仍待以 `40b838a` 为新基线重跑；旧报告基线 `6e17cb4` 不能证明修复后代码通过
 - P2 其余项（EP-P2-05、Realm/Gateway 等）
-- 全部 finding 的独立复核与 `CLOSED` 状态；当前 `CLOSED=4`（仅 `EP-P2-01`～`EP-P2-04`），其余仍待独立复核
+- 全部 finding 的独立复核与 `CLOSED` 状态；当前 `CLOSED=6`（`EP-P2-01`～`EP-P2-04` + `R-07` + `R-13`），其余仍待独立复核
 
 ## 4. 未验证
 

@@ -3,7 +3,7 @@
 - 生成时间：2026-12-07（CST）
 - 仓库：`zggnh12345/mirror-lens`
 - 分支：`feat/3.5.28-g2`
-- 当前代码/测试快照：`de1ba5922d803aaa09fa381941f567e8d57c929c`（C1/D3 第三轮复核 P2 已修：权威身份绑定、D3 无回退、严格凭据 Host；第四轮文档 P2 已修；第五轮补充复核两路 PASS（P0=P1=P2=0）；R-07/R-13 待定向关闭复核；第三轮复核版 `140f31b`，首轮修复 `00ad537`，初版 `7d42fb4`，U1 为 `f67fbe6`）
+- 当前代码/测试快照：`de1ba5922d803aaa09fa381941f567e8d57c929c`（C1/D3 第三轮复核 P2 已修：权威身份绑定、D3 无回退、严格凭据 Host；第四轮文档 P2 已修；第五轮补充复核两路 PASS；R-07/R-13 定向关闭复核均 PASS，已转 `CLOSED`；第三轮复核版 `140f31b`，首轮修复 `00ad537`，初版 `7d42fb4`，U1 为 `f67fbe6`）
 - C1/D3 门禁日志：`logs/c1-d3-r5-gate.log`，SHA-256 `7790e00a8f9ce116493ff69f247ff357a2b37c7d6a4ff7f2752280528dbfba81`（6 项 EXIT 0）；具名测试 `logs/c1-d3-r5-named-tests.log`，SHA-256 `aeaddc685edd15b779893c26f460a5a5f7124c44623d33a3670292fbde082e3c`（19/19 PASS）。历史版本：`logs/c1-d3-r4-gate.log` SHA-256 `fda6ef599118d3674c1fc120539027ffaa892e531df648edfd90335c84454778`
 - 实施记录：`C1-D3-IMPLEMENTATION.md`
 - 文档基线：本文件所在提交（裁决回执 + C1/D3 证据）
@@ -17,7 +17,7 @@
 | 文档证据 | `1023545fa48ec3078b645987411ca8b45f959b8b` | G3D-C 报告所审文档 HEAD |
 | 文档归档（U0） | `388cd97aee9748ebce43c162fbcc0e7d151850a4` | U0 状态表生成 HEAD |
 | U1 生产/测试 | `f67fbe66153921bf587c5a9b3dc765b854f8af12` | `REVIEW-U1` 复核快照 |
-| C1/D3 生产/测试 | `de1ba5922d803aaa09fa381941f567e8d57c929c` | 第三轮复核 P2 已修；第四轮文档 P2 已修；第五轮补充复核 PASS；R-07/R-13 待定向关闭复核 |
+| C1/D3 生产/测试 | `de1ba5922d803aaa09fa381941f567e8d57c929c` | 第三、四轮 P2 已修；第五轮补充复核 PASS；R-07/R-13 定向关闭复核 PASS，已转 `CLOSED` |
 | U1 复核 | `u1-review/REVIEW-U1.md` | 仅 `EP-P2-01`～`04`，`PASS` |
 | G3C-A | `g3c-review/REVIEW-G3C-A.md` | 仅 P1-B / Endpoint 专项，`PASS` |
 | G3C-B | `g3c-review/REVIEW-G3C-B.md` | Gateway/Redirect，`CHANGES_REQUIRED` |
@@ -35,10 +35,10 @@
 | 状态 | 数量 |
 |---|---:|
 | OPEN_G2 | 29 |
-| FIXED_PENDING_REVIEW | 34 |
+| FIXED_PENDING_REVIEW | 32 |
 | PARTIAL_PENDING_REVIEW | 5 |
 | COVERED_BY_P0_POTENTIAL | 9 |
-| CLOSED | 4 |
+| CLOSED | 6 |
 | 合计 | 81 |
 
 按子系统：
@@ -48,7 +48,7 @@
 | Endpoint | 2 | 1 | 7 | 3 | 4 |
 | Gateway策略 | 2 | 1 | 2 | 0 | 0 |
 | Realm | 10 | 0 | 5 | 3 | 0 |
-| Redirect/Token | 5 | 3 | 4 | 0 | 0 |
+| Redirect/Token | 5 | 3 | 2 | 0 | 2 |
 | Resolver/IP | 5 | 0 | 7 | 0 | 0 |
 | SNI | 0 | 0 | 4 | 1 | 0 |
 | Trust/Pin | 1 | 0 | 3 | 0 | 0 |
@@ -76,8 +76,8 @@
 | R-04 | Redirect/Token | PARTIAL_PENDING_REVIEW | 6416d27 | TestR01_* |
 | R-05 | Redirect/Token | PARTIAL_PENDING_REVIEW | e8bfdf1 | Token Transport 定向测试 |
 | R-06 | Redirect/Token | OPEN_G2 | — | — |
-| R-07 | Redirect/Token | FIXED_PENDING_REVIEW | de1ba59 | `TestC1*`、`TestCredentialTargetHost*`、`TestRegistryCredentialView*`；r5 具名 19/19；第四轮文档 P2 已修；第五轮补充复核 PASS；待 R-07 定向关闭复核 |
-| R-13 | Redirect/Token | FIXED_PENDING_REVIEW | de1ba59 | `TestC1*`、`TestInitialOfficialSnapshotIsImmutable`；r5 具名 19/19；第四轮文档 P2 已修；第五轮补充复核 PASS；待 R-13 定向关闭复核 |
+| R-07 | Redirect/Token | CLOSED | de1ba59 | `CLOSURE-R-07` PASS（P0=P1=P2=0，SHA-256 `2fd1bfd8fc174e327ddd1861d5399be377176e3177287d0a7ea366c5d64944f3`）；r5 具名 19/19 |
+| R-13 | Redirect/Token | CLOSED | de1ba59 | `CLOSURE-R-13` PASS（P0=P1=P2=0，SHA-256 `d57b2bc04038fc111f014abf632bceb23920a2bf9244b87a17373cddc77e5b8c`）；r5 具名 19/19 |
 | EP-P2-05 | Endpoint | OPEN_G2 | — | — |
 | G0-REALM-P2-01 | Realm | OPEN_G2 | — | — |
 | G0-REALM-P2-02 | Realm | OPEN_G2 | — | — |
@@ -103,9 +103,9 @@
 
 - P1-B 的 GET/PUT 往返、活动集合与墓碑分离已由 G3C-A `PASS`；该 PASS 不外溢为整个 Endpoint 工作包通过。
 - G3D-C 仅关闭 G3C-C 的两项证据 P1；不得用它关闭 G3C-B 的 Gateway/Redirect P1。
-- G3C-B 仍成立：R-06 运行时 allowlist、R-03 逐跳分类/snapshot 写回未实现；R-07/R-13 身份与初始快照已由 C1 实施，第三、四轮复核 `CHANGES_REQUIRED` 的代码与文档 P2 均已修复，第五轮补充复核 PASS；待定向关闭复核。
-- Redirect D1–D4 已由所有者正式裁决：`D1=1 / D2=1 / D3=4 / D4=1`；U4-C1 与 D3 观测已实施，C2/C3 继续受门禁。
-- `CLOSED=4`：仅 `EP-P2-01`～`EP-P2-04`，由 `REVIEW-U1` 对 `f67fbe6`/`e2bb9ed` 独立复核通过；其余 Finding 仍未同时满足“生产实现 + 具名测试 + 最终 SHA 独立复核”。
+- G3C-B 仍成立：R-06 运行时 allowlist、R-03 逐跳分类/snapshot 写回未实现；R-07/R-13 已由 C1 实施并经定向关闭复核 PASS 转 `CLOSED`。
+- Redirect D1–D4 已由所有者正式裁决：`D1=1 / D2=1 / D3=4 / D4=1`；C1 与 D3 观测已完成并通过关闭复核，C2 可启动。
+- `CLOSED=6`：`EP-P2-01`～`EP-P2-04`（`REVIEW-U1`）与 `R-07`、`R-13`（`CLOSURE-R-07`/`CLOSURE-R-13`）；其余 Finding 仍未同时满足“生产实现 + 具名测试 + 最终 SHA 独立复核”。
 - 未合并 main、未打 tag、未发布/部署。
 
 ## 5. U1 批次状态（P2 回归）
@@ -123,8 +123,8 @@
 
 - 裁决包：`decisions/REDIRECT-OWNER-DECISION-PACK.md`；正式裁决已追加并转为 `DECIDED`。
 - 裁决：`D1=1`（空表 fail-closed、Host 逐项批准）、`D2=1`（ASCII-only、不新增 IDNA）、`D3=4`（维持 GW-02 + 拒绝观测）、`D4=1`（`R-07 → R-13 → R-03` 三批）。
-- C1 + D3 观测：当前代码 `de1ba59`，r5 门禁 6 项 `EXIT: 0`、具名 19/19 PASS；第三、四轮 P2 已全部修复，第五轮安全/契约与证据/验收补充复核均 PASS（P0=P1=P2=0）；R-07/R-13 待定向关闭复核。
-- `R-07`、`R-13`：`FIXED_PENDING_REVIEW`，第五轮补充复核 PASS；等待对 R-07/R-13 各自的定向关闭复核，之后才可转 `CLOSED`。
+- C1 + D3 观测：当前代码 `de1ba59`，r5 门禁 6 项 `EXIT: 0`、具名 19/19 PASS；第三、四轮 P2 已全部修复，第五轮补充复核 PASS；R-07/R-13 定向关闭复核均 PASS，已转 `CLOSED`。
+- `R-07`、`R-13`：`CLOSED`；`CLOSURE-R-07` 与 `CLOSURE-R-13` 均 P0=P1=P2=0，分别绑定 `de1ba59` 与 r5 日志。
 - `R-03`、`R-06`：仍 `OPEN_G2`；C2 逐跳分类/snapshot 写回、C3 allowlist/规范化/拒绝规则均未启动。
 - 未合并 main、未打 tag、未发布/部署。
 

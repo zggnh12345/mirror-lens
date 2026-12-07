@@ -27,7 +27,7 @@
 
 - `D4` 回执：`若实施中发现与冻结契约冲突、需要新增依赖或数据库迁移，立即停止对应批次并提交新的裁决材料。`
 - 无人值守授权：`已经批准的设计和实现范围可以自动执行；尚未批准的冲突必须自动收集证据、自动形成裁决材料，然后停在正确位置。`
-- 不得因代码已提交或门禁通过直接关闭 Finding；`R-07/R-13` 当前仍 `FIXED_PENDING_REVIEW`。
+- 不得因代码已提交或门禁通过直接关闭 Finding；裁决时点 `R-07/R-13` 仍 `FIXED_PENDING_REVIEW`，后续已由定向关闭复核转 `CLOSED`。
 
 ## 3. 候选路径
 
@@ -59,4 +59,4 @@
 
 - 裁决：采用 A。`CredentialHostKey` 严格拒绝端口/IP；不回退到原始 Host 比较；不放宽 `gateway.go`/`safehttp` 生产语义；测试夹具通过测试专用 `loopbackRoute` 把逻辑域名 `registry.test` 路由到 `httptest` 回环地址。
 - 理由：A 同时满足 R0.28 `:1491`、用户 D2 ASCII-only/fail-closed 与 D3 安全边界，且不新增依赖、不改 Schema、不需要 R0.29；B 需要新的所有者裁决且无生产收益；C 会让 C1 无法独立验收并继续阻塞 C2/C3。
-- 执行状态：代码已按 A 实施，待全量门禁、具名测试日志与第三轮独立复核；复核 PASS 前 `R-07/R-13` 仍为 `FIXED_PENDING_REVIEW`，C2/C3 不启动。
+- 执行状态：代码已按 A 实施；后续 r5 门禁、第五轮复核与 `CLOSURE-R-07`/`CLOSURE-R-13` 均 PASS，两项已转 `CLOSED`；C2 启动。

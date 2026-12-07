@@ -41,8 +41,8 @@
 
 | 子批 | 范围 | 状态 |
 |---|---|---|
-| C1 | `R-07` 身份 / `R-13` 初始官方快照 / 必要载体；D3 拒绝观测 | 第三、四轮 P2 已由 `de1ba59` 与文档提交修复；第五轮补充复核 PASS（P0=P1=P2=0）；R-07/R-13 待定向关闭复核；关闭后启动 C2 |
-| C2 | 逐跳分类与 snapshot 写回（`R-03`） | 未启动；必须等 C1 独立复核 PASS |
+| C1 | `R-07` 身份 / `R-13` 初始官方快照 / 必要载体；D3 拒绝观测 | DONE：第五轮补充复核 PASS；`CLOSURE-R-07`/`CLOSURE-R-13` 均 PASS 并转 `CLOSED`；C2 启动 |
+| C2 | 逐跳分类与 snapshot 写回（`R-03`） | 已启动；须独立测试、复核、绑定 SHA 后才能进入 C3 |
 | C3 | allowlist、ASCII-only 规范化与拒绝规则（`R-06`） | 未启动；必须等 C2 验收 |
 
 D3 观测已随 C1 落地：只记录 `source_id`、`source_registry`、`current_origin`、`candidate_origin`、`deny_reason`、`matched_rule`、`request_id`；不记录 Token、凭据或请求头，不放宽 GW-02。
