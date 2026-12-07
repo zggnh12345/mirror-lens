@@ -1,8 +1,8 @@
-# G2 执行队列（U0 生成）
+# G2 执行队列（U1 后更新）
 
-基线：`388cd97aee9748ebce43c162fbcc0e7d151850a4`；代码快照 `87b1c64952edebde1a022e86189fe6106557362e`。
+基线：`e2bb9ed52b491888a836a7c5baba936855c9bdd9`；代码快照 `f67fbe66153921bf587c5a9b3dc765b854f8af12`。
 
-## U1：Endpoint P2 与回归护栏（可自动推进）
+## U1：Endpoint P2 与回归护栏（已完成，独立复核 PASS）
 
 | 项 | 动作 | 完成条件 |
 |---|---|---|
@@ -10,6 +10,8 @@
 | G3C-A-P2-02 | 删除 `BatchUpdateEndpoints` 局部 `retiredIDs` 死代码 | 单一数据来源，编译/既有测试通过 |
 | G3C-A-P2-03 | 多墓碑升序、Realm/健康/审计保留、disabled 往返测试 | 三个具名测试通过 |
 | G3C-A-P2-04 | 明确全退役空集合确认门契约 | 保留 `confirm_retire_all`，测试断言 400 语义 |
+
+结果：`EP-P2-01`～`04` 由 `REVIEW-U1` 独立复核 `PASS` 并 `CLOSED`；不扩大为 Endpoint 工作包通过。
 
 ## U2：非 Redirect P1（逐项审计后实施）
 
@@ -29,7 +31,9 @@
 - D3 候选跨 Origin 与 GW-02 冲突
 - D4 RedirectHopState / 初始官方快照 / 逐跳写回范围
 
-两项独立顾问并行，产出 `REDIRECT-OWNER-DECISION-PACK.md`；所有者未裁决前 U4 不启动。
+每项两名独立顾问并行，产出 `REDIRECT-OWNER-DECISION-PACK.md`；所有者未裁决前 U4 不启动。
+
+进度：D1/D2 双顾问报告已回（D1 均建议先取证再建精确条目并以空表 fail-closed 为默认；D2 均建议本轮 ASCII-only fail-closed、IDNA 留待显式依赖授权）；D3/D4 双顾问运行中。
 
 ## U4：Redirect 实施（裁决后）
 

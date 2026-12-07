@@ -54,16 +54,16 @@
 - R-03/R-04/R-06/R-07/R-13（含空 allowlist fail-closed、身份快照、Token Cookie）
 - TOKEN-GEN 的 A2 authSnapshot 与 §5.9 完整配置代际
 - EP-P1-03/04（导出旧方法潜在缺陷）、EP-P1-07/09
-- P1-B 已实现并由 G3C-A 独立复核 `PASS`（P2 快照项仍 OPEN）；未由主控改写为 `CLOSED`
+- P1-B 已实现并由 G3C-A 独立复核 `PASS`；G3C-A 遗留 P2-01～P2-04 已由 `f67fbe6` 修复，`REVIEW-U1` 对代码 `f67fbe6`/文档 `e2bb9ed` 独立复核 `PASS`，4 项记为 `CLOSED`
 - G3B-A P1（GET/PUT DTO 不一致）与 P2（二次退役改写墓碑）已修，G3C-A 确认通过
-- G3B-A P2（EndpointBatchState 多查询非同一快照）仍 OPEN
+- G3B-A P2（EndpointBatchState 多查询非同一快照）已修复：单只读事务快照，PUT 写事务内取状态；`REVIEW-U1` `PASS`
 - G3B-B P1：官方跨 Origin allowlist、逐跳分类/snapshot 写回、RegistryRequestIdentity/R-07/R-13 仍 OPEN
 - G3C-C P1：R-08~R-11 状态拆分、batch 12/15 具名测试已修订
 - G3D-C 已聚焦复核 G3C-C 两项 P1：`PASS`，P1=0，P2=0（报告归档 `g3d-review/`）
 - G3C-A：P1-B `PASS`；G3C-B：`CHANGES_REQUIRED`，allowlist/R-03/R-07/R-13 仍 OPEN
 - G3 三线复核仍待以 `40b838a` 为新基线重跑；旧报告基线 `6e17cb4` 不能证明修复后代码通过
-- P2 其余项
-- 全部 finding 的独立复核与 `CLOSED` 状态；当前 `CLOSED=0`
+- P2 其余项（EP-P2-05、Realm/Gateway 等）
+- 全部 finding 的独立复核与 `CLOSED` 状态；当前 `CLOSED=4`（仅 `EP-P2-01`～`EP-P2-04`），其余仍待独立复核
 
 ## 4. 未验证
 

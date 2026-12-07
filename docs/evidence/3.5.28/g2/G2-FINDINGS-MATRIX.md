@@ -1,10 +1,10 @@
 # G2 全量 finding 逐项台账（3.5.28）
 
 - 基线：`988e80b12a952736c5287468e56ba1dfc2b4ec74`（G1 事后审查归档后）
-- 口径：7 P0 / 49 P1 / 25 P2 = 81 项，跨文件未去重；全部尚未 `CLOSED`。
+- 口径：7 P0 / 49 P1 / 25 P2 = 81 项，跨文件未去重；当前 `CLOSED=4`（仅 `EP-P2-01`～`EP-P2-04`），其余尚未关闭。
 - 状态：`FIXED_PENDING_REVIEW`=已提交代码/具名测试但未独立关闭；`PARTIAL_PENDING_REVIEW`=部分实施仍留缺口；`COVERED_BY_P0_POTENTIAL`=生产调用链已由 P0 关闭但导出方法仍在；`OPEN_G2`=未实施或未闭合。
 - 原始日志：门禁原始输出见 `G2-ACCEPTANCE.md` §2 与 `g1-postreview/REVIEW-G1-C.md` §1；逐 finding 原始日志若未归档，按缺口登记，不以本表代替。
-- 独立 Reviewer：G1 事后三线、G3 三线（基线 `6e17cb4`）、G3B 三线（基线 `eff5241`/代码 `40b838a`）、G3C 三线（基线 `7b5f5d0`）均已归档；G3B-C 关于 R-08~R-11 的建议已由 G3C-C 纠正；任何 finding 均未被独立复核关闭，`CLOSED=0`。
+- 独立 Reviewer：G1 事后三线、G3 三线（基线 `6e17cb4`）、G3B 三线（基线 `eff5241`/代码 `40b838a`）、G3C 三线（基线 `7b5f5d0`）均已归档；G3B-C 关于 R-08~R-11 的建议已由 G3C-C 纠正；G3C 三线未关闭任何 finding；U1 独立复核（`REVIEW-U1`，代码 `f67fbe6`，文档 `e2bb9ed`）关闭 4 项 EP-P2，当前 `CLOSED=4`。
 
 ## P0（7）
 
@@ -76,10 +76,10 @@
 
 | ID | 组 | DEC/设计落点 | 当前实现文件 | 修复提交 | 具名测试 | 原始日志 | 独立 Reviewer | 状态 |
 |---|---|---|---|---|---|---|---|---|
-| EP-P2-01 | Endpoint | §3.1–§3.5 | 已实施（单快照 / 死代码清理 / 回归测试 / 确认门契约） | f67fbe6 | TestEP_BATCH_GetStateSeparatesRetired；单只读事务实现 | 待独立复核；P2-04 保留 confirm_retire_all 安全门 | 未关闭 | FIXED_PENDING_REVIEW |
-| EP-P2-02 | Endpoint | §3.1–§3.5 | 已实施（单快照 / 死代码清理 / 回归测试 / 确认门契约） | f67fbe6 | go vet/编译；局部 retiredIDs 已删除 | 待独立复核；P2-04 保留 confirm_retire_all 安全门 | 未关闭 | FIXED_PENDING_REVIEW |
-| EP-P2-03 | Endpoint | §3.1–§3.5 | 已实施（单快照 / 死代码清理 / 回归测试 / 确认门契约） | f67fbe6 | TestT13_RetiredIDsFullAscending、TestT13_TombstoneSideTablesRetained、TestT13_GetPUTRoundTripDisabledEndpoint(API) | 待独立复核；P2-04 保留 confirm_retire_all 安全门 | 未关闭 | FIXED_PENDING_REVIEW |
-| EP-P2-04 | Endpoint | §3.1–§3.5 | 已实施（单快照 / 死代码清理 / 回归测试 / 确认门契约） | f67fbe6 | TestT13_GetAllRetiredPUTRequiresConfirmation | 待独立复核；P2-04 保留 confirm_retire_all 安全门 | 未关闭 | FIXED_PENDING_REVIEW |
+| EP-P2-01 | Endpoint | §3.1–§3.5 | 已实施并独立复核通过 | f67fbe6 | `TestEP_BATCH_GetStateSeparatesRetired`：EndpointBatchState 单只读事务快照；PUT 写事务内返回状态 | `REVIEW-U1` PASS（HEAD `e2bb9ed`，P0=0/P1=0）；报告 `u1-review/REVIEW-U1.md` SHA-256 `56a508371e878de803e601c24b8b0143cb613431bdd7cb393b78937d53bd98c0` | `CLOSED` |
+| EP-P2-02 | Endpoint | §3.1–§3.5 | 已实施并独立复核通过 | f67fbe6 | `go vet/编译；局部 retiredIDs 已删除`：单一数据来源 `endpointBatchStateQ`，无局部 retiredIDs 收集 | `REVIEW-U1` PASS（HEAD `e2bb9ed`，P0=0/P1=0）；报告 `u1-review/REVIEW-U1.md` SHA-256 `56a508371e878de803e601c24b8b0143cb613431bdd7cb393b78937d53bd98c0` | `CLOSED` |
+| EP-P2-03 | Endpoint | §3.1–§3.5 | 已实施并独立复核通过 | f67fbe6 | `TestT13_RetiredIDsFullAscending、TestT13_TombstoneSideTablesRetained、TestT13_GetPUTRoundTripDisabledEndpoint(API)`：多墓碑升序、侧表保留、disabled 往返均实跑通过 | `REVIEW-U1` PASS（HEAD `e2bb9ed`，P0=0/P1=0）；报告 `u1-review/REVIEW-U1.md` SHA-256 `56a508371e878de803e601c24b8b0143cb613431bdd7cb393b78937d53bd98c0` | `CLOSED` |
+| EP-P2-04 | Endpoint | §3.1–§3.5 | 已实施并独立复核通过 | f67fbe6 | `TestT13_GetAllRetiredPUTRequiresConfirmation`：保留 `confirm_retire_all` 确认门：未确认 400、确认后 200 | `REVIEW-U1` PASS（HEAD `e2bb9ed`，P0=0/P1=0）；报告 `u1-review/REVIEW-U1.md` SHA-256 `56a508371e878de803e601c24b8b0143cb613431bdd7cb393b78937d53bd98c0` | `CLOSED` |
 | EP-P2-05 | Endpoint | §3.1–§3.5 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
 | G0-REALM-P2-01 | Realm | §3.1/§3.3/§3.8 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
 | G0-REALM-P2-02 | Realm | §3.1/§3.3/§3.8 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
