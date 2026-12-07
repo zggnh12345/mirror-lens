@@ -45,8 +45,7 @@ func TestPassThroughRecords429AndFailsOver(t *testing.T) {
 
 	id := addSchedSource(t, st, "mirror", msrv.URL, 10, 9000)
 
-	host := strings.TrimPrefix(osrv.URL, "http://")
-	ad := registryadapter.New(host, 4<<30, 5*time.Minute)
+	ad := registryadapter.New("registry.test", 4<<30, 5*time.Minute)
 	ad.Scheme = "http"
 	ad.CacheOrigin = "registry.test"
 
@@ -57,6 +56,7 @@ func TestPassThroughRecords429AndFailsOver(t *testing.T) {
 		Registry: ad,
 		Guard:    safehttp.New(safehttp.Options{AllowLoopback: true}),
 	})
+	installLoopbackRoute(t, g, "registry.test", strings.TrimPrefix(osrv.URL, "http://"))
 	sch := scheduler.New(st, scheduler.Config{Enabled: true, MaxCandidates: 3, FailCooldown: time.Minute})
 	g.SetScheduler(sch)
 
@@ -130,8 +130,7 @@ func TestPassThroughAllSources429KeepsRetryAfter(t *testing.T) {
 
 	addSchedSource(t, st, "mirror", msrv.URL, 10, 9000)
 
-	host := strings.TrimPrefix(osrv.URL, "http://")
-	ad := registryadapter.New(host, 4<<30, 5*time.Minute)
+	ad := registryadapter.New("registry.test", 4<<30, 5*time.Minute)
 	ad.Scheme = "http"
 	ad.CacheOrigin = "registry.test"
 
@@ -142,6 +141,7 @@ func TestPassThroughAllSources429KeepsRetryAfter(t *testing.T) {
 		Registry: ad,
 		Guard:    safehttp.New(safehttp.Options{AllowLoopback: true}),
 	})
+	installLoopbackRoute(t, g, "registry.test", strings.TrimPrefix(osrv.URL, "http://"))
 	g.SetScheduler(scheduler.New(st, scheduler.Config{Enabled: true, MaxCandidates: 3, FailCooldown: time.Minute}))
 
 	r := httptest.NewRequest(http.MethodGet, "http://gw/v2/library/alpine/blobs/sha256:"+strings.Repeat("a", 64), nil)

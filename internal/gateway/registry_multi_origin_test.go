@@ -131,7 +131,7 @@ func newMOFixture(t *testing.T) *moFixture {
 	}))
 	t.Cleanup(official.Close)
 
-	host := strings.TrimPrefix(official.URL, "http://")
+	host := "registry-1.docker.io"
 	f.officialURL = official.URL
 	ad := registryadapter.New(host, 4<<30, 5*time.Minute)
 	ad.Scheme = "http"

@@ -84,13 +84,16 @@ func TestC1IdentityRejectsInvalidHostAndOriginMismatch(t *testing.T) {
 			t.Fatalf("官方身份 Host=%q 应拒绝", host)
 		}
 	}
-	for _, host := range []string{"", "ünicode.example", "quay.io/path", "quay.io@evil.test", "quay.io:"} {
+	for _, host := range []string{"", "ünicode.example", "quay.io/path", "quay.io@evil.test", "quay.io:", "127.0.0.1:5000"} {
 		if _, err := NewCandidateIdentity(7, host); err == nil {
 			t.Fatalf("候选身份 Host=%q 应拒绝", host)
 		}
 	}
 	if _, err := NewOfficialIdentity("registry.k8s.io", "https://mirror.evil.example"); err == nil {
 		t.Fatal("官方身份 Origin 与 Host 不一致应拒绝")
+	}
+	if _, err := NewOfficialIdentity("127.0.0.1", "https://127.0.0.1"); err == nil {
+		t.Fatal("官方身份 IP Host 即使 Origin 匹配也必须拒绝")
 	}
 	if _, err := NewOfficialIdentity("registry.k8s.io", ""); err == nil {
 		t.Fatal("官方身份缺少 Origin 应拒绝")
@@ -209,6 +212,10 @@ func TestRegistryRequestIdentityAuthorityAndValidity(t *testing.T) {
 	if official.LogicalHost() != "docker.io" || official.OfficialOrigin() == "" {
 		t.Fatalf("官方权威身份必须复用别名表并带 Origin: %+v", official)
 	}
+	alias, err := NewRegistryRequestIdentity(0, "registry-1.docker.io", "https://docker.io")
+	if err != nil || !alias.Valid() || alias.LogicalHost() != "docker.io" {
+		t.Fatalf("官方权威身份别名 Origin 应通过: %+v err=%v", alias, err)
+	}
 	candidate, err := NewRegistryRequestIdentity(7, "authoritative.example", "")
 	if err != nil || !candidate.Valid() || candidate.SourceID() != 7 || candidate.OfficialOrigin() != "" {
 		t.Fatalf("候选权威身份构造失败: %+v err=%v", candidate, err)
@@ -226,6 +233,9 @@ func TestRegistryRequestIdentityAuthorityAndValidity(t *testing.T) {
 		{"candidate-origin", 7, "quay.io", "https://quay.io"},
 		{"official-missing-origin", 0, "quay.io", ""},
 		{"official-bad-origin", 0, "quay.io", "ftp://quay.io"},
+		{"official-origin-mismatch", 0, "quay.io", "https://evil.example"},
+		{"official-ip", 0, "127.0.0.1", "https://127.0.0.1"},
+		{"official-ip-port", 0, "[::1]:5000", "https://[::1]:5000"},
 	}
 	for _, tc := range rejects {
 		if _, err := NewRegistryRequestIdentity(tc.sourceID, tc.host, tc.origin); err == nil {

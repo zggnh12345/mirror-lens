@@ -68,7 +68,12 @@ func installLoopbackRoute(t testing.TB, gw *Gateway, logical, dialAddr string) {
 	t.Helper()
 	tr, ok := gw.cli.Transport.(*registryAuthTransport)
 	if !ok {
-		t.Fatalf("私有认证夹具缺少 registryAuthTransport: %T", gw.cli.Transport)
+		next := gw.cli.Transport
+		if next == nil {
+			next = http.DefaultTransport
+		}
+		gw.cli.Transport = loopbackRoute{next: next, logical: logical, dialAddr: dialAddr}
+		return
 	}
 	tr.base = loopbackRoute{next: tr.base, logical: logical, dialAddr: dialAddr}
 	if tr.tokenRT != nil {
@@ -807,6 +812,72 @@ func TestPrivateAuthBlobBypassesCache(t *testing.T) {
 }
 
 // C08：私有 BYPASS 与公共 HIT 并发时不能串缓存。
+// R2-P2-03：CredentialView 必须收到策略里的实际 CredentialTargetHost
+// （这里是别名），而不是 LogicalHost 或规范化后的比较键。
+type targetCreds struct {
+	asked []string
+	view  CredentialView
+}
+
+func (c *targetCreds) CredentialView(host string) (CredentialView, error) {
+	c.asked = append(c.asked, host)
+	v := c.view
+	v.Host = host
+	return v, nil
+}
+
+func TestRegistryCredentialViewUsesActualCredentialTargetHost(t *testing.T) {
+	creds := &targetCreds{view: CredentialView{HasCredential: true, Username: "u", Password: "p", Mode: "basic", Generation: 1}}
+	tr := &registryAuthTransport{priv: PrivateAuthOptions{
+		Enabled: true, RequireToken: true,
+		Hosts: map[string]bool{"registry-1.docker.io": true},
+		Creds: creds,
+	}}
+	id, err := v2auth.NewOfficialIdentity("docker.io", "https://docker.io")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx := v2auth.WithIdentity(context.Background(), id)
+	policy := v2auth.PolicySnapshot{
+		SourceID: 0, LogicalHost: "docker.io", CredentialTargetHost: "registry-1.docker.io",
+		Official: true, Scheme: "https", CredGen: 1, CredGenKnown: true,
+	}
+	if _, has, err := tr.credential(ctx, policy, "registry-1.docker.io"); err != nil || !has {
+		t.Fatalf("凭据读取应成功: has=%v err=%v", has, err)
+	}
+	if len(creds.asked) != 1 || creds.asked[0] != "registry-1.docker.io" {
+		t.Fatalf("CredentialView 必须收到实际 CredentialTargetHost，实际 %v", creds.asked)
+	}
+}
+
+// R2-P2-03 反向：LogicalHost 与目标不同名（即使规范化后相同）不得让
+// 凭据读取退回 LogicalHost。
+func TestRegistryCredentialViewDoesNotUseLogicalHost(t *testing.T) {
+	creds := &targetCreds{view: CredentialView{HasCredential: true, Username: "u", Password: "p", Mode: "basic", Generation: 1}}
+	tr := &registryAuthTransport{priv: PrivateAuthOptions{
+		Enabled: true, RequireToken: true,
+		Hosts: map[string]bool{"registry-1.docker.io": true},
+		Creds: creds,
+	}}
+	id, err := v2auth.NewOfficialIdentity("docker.io", "https://docker.io")
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx := v2auth.WithIdentity(context.Background(), id)
+	policy := v2auth.PolicySnapshot{
+		SourceID: 0, LogicalHost: "docker.io", CredentialTargetHost: "registry-1.docker.io",
+		Official: true, Scheme: "https", CredGen: 1, CredGenKnown: true,
+	}
+	if _, _, err := tr.credential(ctx, policy, "registry-1.docker.io"); err != nil {
+		t.Fatal(err)
+	}
+	for _, host := range creds.asked {
+		if host == "docker.io" {
+			t.Fatalf("CredentialView 不得收到 LogicalHost: %v", creds.asked)
+		}
+	}
+}
+
 func TestPrivateAndPublicConcurrentDoNotShareCache(t *testing.T) {
 	up := &privUpstream{basicUser: "robot", basicPass: "p"}
 	view := CredentialView{Host: "x", Generation: 1, HasCredential: true,
@@ -818,15 +889,16 @@ func TestPrivateAndPublicConcurrentDoNotShareCache(t *testing.T) {
 		io.WriteString(w, `{"schemaVersion":2,"public":true}`)
 	}))
 	defer pubUp.Close()
-	pubHost := strings.TrimPrefix(pubUp.URL, "http://")
+	const pubHost = "public.test"
 	pubAd := registryadapter.New(pubHost, 256<<20, 5*time.Minute)
 	pubAd.Scheme = "http"
-	pubAd.CacheOrigin = "public.test"
+	pubAd.CacheOrigin = pubHost
 	pubGW := New(f.st, Options{
 		Policies: privPolicy{gen: 1}, Cache: f.cs, MaxBytes: 256 << 20,
 		Registry: pubAd, Guard: safehttp.New(safehttp.Options{AllowLoopback: true}),
 		RequireToken: false, PrivateAuth: PrivateAuthOptions{Enabled: false},
 	})
+	installLoopbackRoute(t, pubGW, pubHost, strings.TrimPrefix(pubUp.URL, "http://"))
 
 	// 先预热公共缓存，确认后续公共请求确实走 HIT。
 	pubReq := func() *httptest.ResponseRecorder {

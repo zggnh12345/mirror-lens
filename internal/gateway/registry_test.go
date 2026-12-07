@@ -143,10 +143,10 @@ func newRegFixtureWith(t *testing.T, challenge bool, mutate func(*Options)) *reg
 	srv := httptest.NewServer(up)
 	t.Cleanup(srv.Close)
 
-	host := strings.TrimPrefix(srv.URL, "http://")
+	const host = "registry.test"
 	ad := registryadapter.New(host, 4<<30, 5*time.Minute)
 	ad.Scheme = "http"
-	ad.CacheOrigin = "registry.test"
+	ad.CacheOrigin = host
 
 	opts := Options{
 		Policies: testGatewayPolicy,
@@ -161,6 +161,7 @@ func newRegFixtureWith(t *testing.T, challenge bool, mutate func(*Options)) *reg
 		mutate(&opts)
 	}
 	gw := New(st, opts)
+	installLoopbackRoute(t, gw, host, strings.TrimPrefix(srv.URL, "http://"))
 	plain, _, err := st.CreateToken("docker")
 	if err != nil {
 		t.Fatalf("建 Token: %v", err)

@@ -180,7 +180,7 @@ func TestPassThroughMissFailsOver(t *testing.T) {
 	miss := srv(t, http.StatusNotFound, "")
 	id := addSchedSource(t, st, "miss", miss.URL, 10, 9000)
 
-	ad := registryadapter.New(strings.TrimPrefix(osrv.URL, "http://"), 4<<30, 5*time.Minute)
+	ad := registryadapter.New("registry.test", 4<<30, 5*time.Minute)
 	ad.Scheme = "http"
 	ad.CacheOrigin = "registry.test"
 	g := New(st, Options{
@@ -190,6 +190,7 @@ func TestPassThroughMissFailsOver(t *testing.T) {
 		Registry: ad,
 		Guard:    safehttp.New(safehttp.Options{AllowLoopback: true}),
 	})
+	installLoopbackRoute(t, g, "registry.test", strings.TrimPrefix(osrv.URL, "http://"))
 	sch := scheduler.New(st, scheduler.Config{Enabled: true, MaxCandidates: 3, FailCooldown: time.Minute})
 	g.SetScheduler(sch)
 

@@ -98,6 +98,44 @@ func TestD3CandidateCrossOriginDenialObservation(t *testing.T) {
 	}
 }
 
+// D3：权威身份缺失/无效时，拒绝观测不得回退逐跳策略身份。
+func TestD3CrossOriginDenialWithoutAuthorityDoesNotFallback(t *testing.T) {
+	from := "https://mirror-a.example/v2/library/alpine/manifests/1"
+	to := "https://mirror-b.example/v2/library/alpine/manifests/1"
+
+	var logs bytes.Buffer
+	old := slog.Default()
+	slog.SetDefault(slog.New(slog.NewTextHandler(&logs, &slog.HandlerOptions{Level: slog.LevelDebug})))
+	t.Cleanup(func() { slog.SetDefault(old) })
+
+	req := httptest.NewRequest(http.MethodGet, to, nil)
+	prev := httptest.NewRequest(http.MethodGet, from, nil)
+	p := v2auth.PolicySnapshot{
+		SourceID: 7, LogicalHost: "policy-fallback.example", EndpointID: 9, EndpointGen: 1,
+		CredGen: 1, CredGenKnown: true, PolicyGen: 1,
+	}
+	req = req.WithContext(v2auth.WithPolicy(req.Context(), p))
+	id, err := v2auth.NewCandidateIdentity(7, "mirror-a.example")
+	if err != nil {
+		t.Fatal(err)
+	}
+	req = req.WithContext(v2auth.WithIdentity(req.Context(), id))
+
+	if err := applyRedirectPolicy(req, []*http.Request{prev}, true, nil); err == nil {
+		t.Fatal("候选源跨 Origin 必须拒绝")
+	}
+	out := logs.String()
+	if strings.Contains(out, "source_id=7") {
+		t.Fatalf("无权威身份时不得回退逐跳 SourceID:\n%s", out)
+	}
+	if strings.Contains(out, "policy-fallback.example") {
+		t.Fatalf("无权威身份时不得回退逐跳 LogicalHost:\n%s", out)
+	}
+	if !strings.Contains(out, "source_registry=") {
+		t.Fatalf("拒绝观测应保留空的 source_registry 字段:\n%s", out)
+	}
+}
+
 type d3SameOriginPolicy struct{}
 
 func (d3SameOriginPolicy) Resolve(context.Context, int64, string) (v2auth.PolicySnapshot, error) {

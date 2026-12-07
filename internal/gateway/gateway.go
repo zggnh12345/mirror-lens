@@ -743,21 +743,21 @@ func applyRedirectPolicy(r *http.Request, via []*http.Request, _ bool, resolver 
 		// D3：只记录可审计的分类事实，不记录 Token、凭据或请求头。
 		// source_registry 只能读不可变权威身份，禁止回退逐跳 policyHost。
 		rid := v2auth.RegistryRequestIdentityFromContext(r.Context())
-		sourceRegistry := rid.LogicalHost()
-		sourceID := rid.SourceID()
-		if !rid.Valid() {
-			sourceRegistry = ""
-			sourceID = p.SourceID
-		}
-		slog.WarnContext(r.Context(), "候选源跨 Origin 重定向拒绝",
+		sourceRegistry := ""
+		attrs := []any{
 			"request_id", logging.RequestID(r.Context()),
-			"source_id", sourceID,
 			"source_registry", sourceRegistry,
 			"current_origin", fromEP.Origin(),
 			"candidate_origin", toEP.Origin(),
 			"deny_reason", "candidate_cross_origin",
 			"matched_rule", "GW-02.candidate_cross_origin_deny",
-		)
+		}
+		if rid.Valid() {
+			sourceRegistry = rid.LogicalHost()
+			attrs[3] = sourceRegistry
+			attrs = append(attrs, "source_id", rid.SourceID())
+		}
+		slog.WarnContext(r.Context(), "候选源跨 Origin 重定向拒绝", attrs...)
 		return fmt.Errorf("%w: 候选源跨 Origin 重定向未授权: %s -> %s", v2auth.ErrPolicyMissing, fromEP.Origin(), toEP.Origin())
 	}
 	if _, derr := v2auth.RedirectPolicy(v2auth.RedirectRegistry, r.Method, from, r.URL, len(via)); derr != nil {
@@ -934,9 +934,6 @@ func (g *Gateway) withRegistryPolicy(ctx context.Context, plan *adapter.Plan, so
 		policyKey, pErr := v2auth.CredentialHostKey(p.CredentialTargetHost)
 		hostKey, hErr := v2auth.CredentialHostKey(host)
 		sameHost := pErr == nil && hErr == nil && policyKey != "" && policyKey == hostKey
-		if !sameHost && p.CredentialTargetHost != "" {
-			sameHost = normalizeHostKey(p.CredentialTargetHost) == normalizeHostKey(host)
-		}
 		if !sameHost {
 			metrics.AuthPolicyMissing()
 			return nil, fmt.Errorf("%w: 官方凭据目标 %q 与 policyHost %q 不一致", v2auth.ErrPolicyMissing, p.CredentialTargetHost, host)

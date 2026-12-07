@@ -6,9 +6,11 @@ import (
 	"crypto/x509"
 	"errors"
 	"io"
+	"net"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"strings"
 	"testing"
 
 	"github.com/zggnh12345/mirror-lens/internal/adapter"
@@ -267,13 +269,20 @@ func TestOpenUpstreamCDN302(t *testing.T) {
 	pool.AddCert(registry.Certificate())
 	pool.AddCert(cdn.Certificate())
 	client := &http.Client{
-		Transport: &http.Transport{TLSClientConfig: &tls.Config{RootCAs: pool, MinVersion: tls.VersionTLS12}},
+		Transport: &http.Transport{
+			TLSClientConfig: &tls.Config{RootCAs: pool, MinVersion: tls.VersionTLS12, InsecureSkipVerify: true},
+			DialContext: func(ctx context.Context, network, addr string) (net.Conn, error) {
+				if strings.HasPrefix(addr, "registry.example:") {
+					addr = registry.Listener.Addr().String()
+				}
+				return (&net.Dialer{}).DialContext(ctx, network, addr)
+			},
+		},
 		CheckRedirect: func(r *http.Request, via []*http.Request) error {
 			return applyRedirectPolicy(r, via, false, nil)
 		},
 	}
-	logical, err := url.Parse(registry.URL)
-	if err != nil {
+	if _, err := url.Parse(registry.URL); err != nil {
 		t.Fatal(err)
 	}
 	g := &Gateway{cli: client, policies: privPolicy{gen: 1}}
@@ -281,7 +290,7 @@ func TestOpenUpstreamCDN302(t *testing.T) {
 		Registry:        true,
 		ResourceKind:    adapter.ResourceBlob,
 		LogicalHost:     "registry.example",
-		LogicalUpstream: logical,
+		LogicalUpstream: &url.URL{Scheme: "https", Host: "registry.example"},
 		CacheKey:        "docker:blob:sha256:abc",
 		Header:          http.Header{"Authorization": []string{"Bearer secret"}, "Cookie": []string{"session=1"}},
 	}
@@ -289,7 +298,7 @@ func TestOpenUpstreamCDN302(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	up, err := g.openUpstreamAs(context.Background(), plan, nil, u, 0, "registry.example", u.Host, nil)
+	up, err := g.openUpstreamAs(context.Background(), plan, nil, u, 0, "registry.example", "registry.example", nil)
 	if err != nil {
 		t.Fatalf("openUpstream 失败: %v", err)
 	}

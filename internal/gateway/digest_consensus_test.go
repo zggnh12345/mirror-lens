@@ -74,7 +74,7 @@ func newConsensusFixture(t *testing.T) (*Gateway, *store.Store, *regUpstream, *b
 	srv := httptest.NewServer(up)
 	t.Cleanup(srv.Close)
 
-	ad := registryadapter.New(srv.URL[len("http://"):], 4<<30, 5*time.Minute)
+	ad := registryadapter.New("registry.test", 4<<30, 5*time.Minute)
 	ad.Scheme = "http"
 	ad.CacheOrigin = "registry.test"
 
@@ -85,6 +85,7 @@ func newConsensusFixture(t *testing.T) (*Gateway, *store.Store, *regUpstream, *b
 		Registry: ad,
 		Guard:    safehttp.New(safehttp.Options{AllowLoopback: true}),
 	})
+	installLoopbackRoute(t, g, "registry.test", srv.URL[len("http://"):])
 	sch := scheduler.New(st, scheduler.Config{Enabled: true, MaxCandidates: 3, FailCooldown: time.Minute})
 	g.SetScheduler(sch)
 

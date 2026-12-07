@@ -20,7 +20,7 @@ func TestFallbackToGhcrCarriesCandidateIdentity(t *testing.T) {
 	f.officialStatus = http.StatusNotFound // 迫使主上游失败，进入 ghcr fallback
 	// 夹具默认把上游指向本机；这里恢复成真实 Docker Hub 身份，
 	// fallback 才会按 registry-1.docker.io -> ghcr.io 生成。
-	officialHost := f.ad.Upstream
+	officialHost := strings.TrimPrefix(f.officialURL, "http://")
 	f.ad.Upstream = "registry-1.docker.io"
 	f.ad.Scheme = "http"
 	f.setHost("registry-1.docker.io")

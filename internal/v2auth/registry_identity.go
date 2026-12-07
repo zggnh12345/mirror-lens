@@ -36,6 +36,11 @@ func NewRegistryRequestIdentity(sourceID int64, logicalHost, officialOrigin stri
 		if origin.IsZero() {
 			return RegistryRequestIdentity{}, errors.New("Registry 权威身份缺少 Origin")
 		}
+		originRaw := officialOriginHost(origin)
+		originHost, oerr := normalizeOfficialHost(originRaw)
+		if oerr != nil || originHost == "" || originHost != h {
+			return RegistryRequestIdentity{}, fmt.Errorf("Registry 权威身份 Host %q 与 Origin Host %q 不一致", h, originRaw)
+		}
 		return RegistryRequestIdentity{
 			logicalHost:       h,
 			officialOrigin:    origin,
@@ -67,7 +72,11 @@ func (i RegistryRequestIdentity) Valid() bool {
 		return false
 	}
 	if i.sourceID == 0 {
-		return i.officialOriginSet && !i.officialOrigin.IsZero()
+		if !i.officialOriginSet || i.officialOrigin.IsZero() {
+			return false
+		}
+		originHost, err := normalizeOfficialHost(officialOriginHost(i.officialOrigin))
+		return err == nil && originHost != "" && originHost == i.logicalHost
 	}
 	return !i.officialOriginSet && i.officialOrigin.IsZero()
 }

@@ -57,10 +57,10 @@ func TestScopeCapacityHardLimitWithLimitsDisabled(t *testing.T) {
 	}))
 	t.Cleanup(srv.Close)
 
-	host := strings.TrimPrefix(srv.URL, "http://")
+	const host = "registry.test"
 	ad := registryadapter.New(host, 1<<20, time.Minute)
 	ad.Scheme = "http"
-	ad.CacheOrigin = "registry.test"
+	ad.CacheOrigin = host
 
 	// G=1：容量远小于并发请求数，任何绕过都会立刻体现在 maxInflight 上。
 	gw := New(st, Options{
@@ -72,6 +72,7 @@ func TestScopeCapacityHardLimitWithLimitsDisabled(t *testing.T) {
 		RequireToken: true,
 		Pool:         unified.NewPool(1),
 	})
+	installLoopbackRoute(t, gw, host, strings.TrimPrefix(srv.URL, "http://"))
 	if got := gw.scopePool.Capacity(); got != 1 {
 		t.Fatalf("夹具池容量=%d，want 1", got)
 	}

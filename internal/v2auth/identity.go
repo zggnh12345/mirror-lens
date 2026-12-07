@@ -65,10 +65,7 @@ func NewOfficialIdentity(host, officialOrigin string) (Identity, error) {
 	if origin.IsZero() {
 		return Identity{}, errors.New("官方身份缺少 Origin")
 	}
-	originRaw := origin.Host()
-	if origin.Port() != origin.Scheme().DefaultPort() {
-		originRaw = origin.Authority()
-	}
+	originRaw := officialOriginHost(origin)
 	originHost, oerr := normalizeOfficialHost(originRaw)
 	if oerr != nil || originHost == "" || originHost != h {
 		return Identity{}, fmt.Errorf("官方身份 Host %q 与 Origin Host %q 不一致", h, originRaw)
@@ -92,6 +89,9 @@ func NewCandidateIdentity(sourceID int64, host string) (Identity, error) {
 	h := normalizeIdentityHost(host)
 	if h == "" || !validIdentityHost(h) {
 		return Identity{}, errors.New("候选身份 Host 非法或为空")
+	}
+	if _, err := registryhost.Normalize(h); err != nil {
+		return Identity{}, fmt.Errorf("候选身份 Host 非法: %w", err)
 	}
 	return Identity{kind: IdentityCandidate, host: h, sourceID: sourceID}, nil
 }
@@ -117,14 +117,18 @@ func (i Identity) Valid() bool {
 			return false
 		}
 		h, herr := normalizeOfficialHost(i.host)
-		originRaw := i.officialOrigin.Host()
-		if i.officialOrigin.Port() != i.officialOrigin.Scheme().DefaultPort() {
-			originRaw = i.officialOrigin.Authority()
-		}
+		originRaw := officialOriginHost(i.officialOrigin)
 		oh, oerr := normalizeOfficialHost(originRaw)
 		return herr == nil && oerr == nil && h != "" && h == oh
 	case IdentityCandidate:
-		return i.sourceID > 0 && !i.officialOriginSet && i.officialOrigin.IsZero() && normalizeIdentityHost(i.host) == i.host
+		if i.sourceID <= 0 || i.officialOriginSet || !i.officialOrigin.IsZero() {
+			return false
+		}
+		if normalizeIdentityHost(i.host) != i.host {
+			return false
+		}
+		_, err := registryhost.Normalize(i.host)
+		return err == nil
 	default:
 		return false
 	}
@@ -151,25 +155,22 @@ func normalizeIdentityHost(raw string) string {
 	return h
 }
 
-// normalizeOfficialHost 优先复用 registryhost.Normalize（含 Docker Hub 别名）；
-// 仅对测试/本地回源使用的 IP[:port] 字面量保留原样，域名带端口仍拒绝。
+// normalizeOfficialHost 复用 registryhost.Normalize（含 Docker Hub 别名）；
+// 端口/IP/非法标签一律失败，与凭据比较键保持同一 Host 边界。
 func normalizeOfficialHost(raw string) (string, error) {
 	if key, err := registryhost.Normalize(raw); err == nil && key != "" {
 		return key, nil
 	}
-	h := normalizeIdentityHost(raw)
-	hostPart := h
-	if hp, _, err := net.SplitHostPort(h); err == nil {
-		hostPart = hp
-	} else if strings.HasPrefix(h, "[") {
-		if end := strings.IndexByte(h, ']'); end > 0 {
-			hostPart = h[1:end]
-		}
+	return "", fmt.Errorf("Registry Host 不合法（%s）：只允许域名", raw)
+}
+
+// officialOriginHost 返回 Origin 的 Host（非默认端口时带端口），
+// 供官方身份与权威身份绑定比较；调用方仍须经 normalizeOfficialHost 校验。
+func officialOriginHost(origin endpoint.Endpoint) string {
+	if origin.Port() != origin.Scheme().DefaultPort() {
+		return origin.Authority()
 	}
-	if net.ParseIP(hostPart) == nil || !validIdentityHost(h) {
-		return "", fmt.Errorf("Registry Host 不合法（%s）：只允许域名或 IP[:port] 字面量", raw)
-	}
-	return h, nil
+	return origin.Host()
 }
 
 // validIdentityHost 允许 ASCII Host[:port] 与 IP 字面量，拒绝路径、凭据、
