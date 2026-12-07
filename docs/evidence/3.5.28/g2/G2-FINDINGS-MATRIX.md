@@ -76,10 +76,10 @@
 
 | ID | 组 | DEC/设计落点 | 当前实现文件 | 修复提交 | 具名测试 | 原始日志 | 独立 Reviewer | 状态 |
 |---|---|---|---|---|---|---|---|---|
-| EP-P2-01 | Endpoint | §3.1–§3.5 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
-| EP-P2-02 | Endpoint | §3.1–§3.5 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
-| EP-P2-03 | Endpoint | §3.1–§3.5 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
-| EP-P2-04 | Endpoint | §3.1–§3.5 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
+| EP-P2-01 | Endpoint | §3.1–§3.5 | 已实施（单快照 / 死代码清理 / 回归测试 / 确认门契约） | f67fbe6 | TestEP_BATCH_GetStateSeparatesRetired；单只读事务实现 | 待独立复核；P2-04 保留 confirm_retire_all 安全门 | 未关闭 | FIXED_PENDING_REVIEW |
+| EP-P2-02 | Endpoint | §3.1–§3.5 | 已实施（单快照 / 死代码清理 / 回归测试 / 确认门契约） | f67fbe6 | go vet/编译；局部 retiredIDs 已删除 | 待独立复核；P2-04 保留 confirm_retire_all 安全门 | 未关闭 | FIXED_PENDING_REVIEW |
+| EP-P2-03 | Endpoint | §3.1–§3.5 | 已实施（单快照 / 死代码清理 / 回归测试 / 确认门契约） | f67fbe6 | TestT13_RetiredIDsFullAscending、TestT13_TombstoneSideTablesRetained、TestT13_GetPUTRoundTripDisabledEndpoint(API) | 待独立复核；P2-04 保留 confirm_retire_all 安全门 | 未关闭 | FIXED_PENDING_REVIEW |
+| EP-P2-04 | Endpoint | §3.1–§3.5 | 已实施（单快照 / 死代码清理 / 回归测试 / 确认门契约） | f67fbe6 | TestT13_GetAllRetiredPUTRequiresConfirmation | 待独立复核；P2-04 保留 confirm_retire_all 安全门 | 未关闭 | FIXED_PENDING_REVIEW |
 | EP-P2-05 | Endpoint | §3.1–§3.5 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
 | G0-REALM-P2-01 | Realm | §3.1/§3.3/§3.8 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
 | G0-REALM-P2-02 | Realm | §3.1/§3.3/§3.8 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |

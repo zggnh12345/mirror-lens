@@ -40,8 +40,10 @@
 | 13 | `aee15a3` | `internal/store/endpoint_batch.go`、`internal/api/endpoints.go`、`internal/api/t3527_gap_c_test.go`、`internal/store/ep_batch_contract_test.go` | `TestEP_BATCH_GetStateSeparatesRetired`、`TestT13_RetireLastEndpointStateAPI` | GET/PUT DTO 往返仍未闭合 |
 | 14 | `40b838a` | `internal/api/endpoints.go`、`internal/api/t3527_gap_c_test.go`、`internal/store/endpoints.go` | `TestT13_GetPUTRoundTrip`、`TestT13_RetireLastEndpointStateAPI`（含二次退役） | G3C-A 已判 PASS，P2 快照项仍 OPEN |
 | 15 | `87b1c64` | `internal/store/ep_batch_contract_test.go` | `TestEP_BATCH_NewPreferredInheritsPolicy`、`TestEP_BATCH_MissingCapsRollsBack` | 仅补 P1-A/P1-C 回归测试，不改生产代码 |
+| 16 | `f67fbe6` | `internal/store/endpoint_batch.go`、`internal/store/health_aggregate.go`、`internal/store/ep_batch_contract_test.go`、`internal/api/t3527_gap_c_test.go` | `TestT13_RetiredIDsFullAscending`、`TestT13_TombstoneSideTablesRetained`、`TestT13_GetPUTRoundTripDisabledEndpoint`、`TestT13_GetPUTRoundTripDisabledEndpointAPI`、`TestT13_GetAllRetiredPUTRequiresConfirmation` | G3C-A-P2-01/02/03/04 已实施；待独立复核；P2-04 保留 `confirm_retire_all` 确认门 |
 
 - batch 15 仅补测试；生产代码快照仍为 `40b838a`，最终测试 HEAD 为 `87b1c64`。
+- batch 16 将 `EndpointBatchState` 改为单只读事务快照，PUT 在写事务内生成返回状态；删除局部 `retiredIDs`；补 P2 回归与全退役确认门测试。
 
 ## P2（25）
 
