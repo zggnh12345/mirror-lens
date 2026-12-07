@@ -1,0 +1,127 @@
+HEAD=86d47fc588cd75eb1fa5099d1703409d5a8464c5
+DATE=2026-12-07T23:07:43+08:00
+=== go test ./internal/store -run ^(TestEP_BATCH_MissingCapsSucceedsWithSkippedStatus|TestEP_BATCH_RejectsHistoricalMultiplePreferred|TestEP_SetPreferredRejectsHistoricalDuplicateWithoutRewrite|TestSetSourceTrustedSameHostRecheckClearsPin|TestSetSourceTrustedRecordsHost)$ -count=1 -v
+=== RUN   TestEP_BATCH_MissingCapsSucceedsWithSkippedStatus
+--- PASS: TestEP_BATCH_MissingCapsSucceedsWithSkippedStatus (0.03s)
+=== RUN   TestEP_BATCH_RejectsHistoricalMultiplePreferred
+--- PASS: TestEP_BATCH_RejectsHistoricalMultiplePreferred (0.04s)
+=== RUN   TestEP_SetPreferredRejectsHistoricalDuplicateWithoutRewrite
+--- PASS: TestEP_SetPreferredRejectsHistoricalDuplicateWithoutRewrite (0.05s)
+=== RUN   TestSetSourceTrustedRecordsHost
+--- PASS: TestSetSourceTrustedRecordsHost (0.05s)
+=== RUN   TestSetSourceTrustedSameHostRecheckClearsPin
+--- PASS: TestSetSourceTrustedSameHostRecheckClearsPin (0.05s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/store	0.221s
+EXIT: 0
+=== go test ./internal/safehttp -run ^TestGuardCloneIsolatesClientAndKeepsPolicy$ -count=1 -v
+=== RUN   TestGuardCloneIsolatesClientAndKeepsPolicy
+--- PASS: TestGuardCloneIsolatesClientAndKeepsPolicy (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/safehttp	0.002s
+EXIT: 0
+=== go test ./internal/api -run ^TestEndpointAddPostDeprecated$ -count=1 -v
+=== RUN   TestEndpointAddPostDeprecated
+2026/12/07 23:07:44 INFO 面板请求 request_id=620ef0bda22b1ce4 method=POST path=/api/login status=200 duration_ms=54
+2026/12/07 23:07:44 INFO 面板请求 request_id=5376bf70dfcae647 method=GET path=/api/me status=200 duration_ms=0
+2026/12/07 23:07:44 INFO 面板请求 request_id=371093a2f1b9f1c4 method=POST path=/api/sources status=200 duration_ms=0
+2026/12/07 23:07:44 INFO 面板请求 request_id=4ece0d759d0d1391 method=POST path=/api/sources status=200 duration_ms=0
+2026/12/07 23:07:44 INFO 面板请求 request_id=123f56d11b29d1b1 method=POST path=/api/sources/1/endpoints status=405 duration_ms=1
+2026/12/07 23:07:44 INFO 面板请求 request_id=5a229858e8517730 method=GET path=/api/sources/1/endpoints status=200 duration_ms=0
+2026/12/07 23:07:44 INFO 面板请求 request_id=8dda3a340fb61a86 method=PUT path=/api/sources/1/endpoints status=200 duration_ms=1
+2026/12/07 23:07:44 INFO 面板请求 request_id=16aa0cc3e7c21817 method=GET path=/api/sources/1/endpoints status=200 duration_ms=0
+2026/12/07 23:07:44 runner: add check 2/ghcr: sql: database is closed
+2026/12/07 23:07:44 runner: add check 2/github: sql: database is closed
+2026/12/07 23:07:44 runner: add check 2/docker: sql: database is closed
+2026/12/07 23:07:44 runner: bump source generation 2: sql: database is closed
+2026/12/07 23:07:44 runner: add check 1/github: sql: database is closed
+2026/12/07 23:07:44 runner: add check 1/ghcr: sql: database is closed
+2026/12/07 23:07:44 runner: add check 1/docker: sql: database is closed
+2026/12/07 23:07:44 runner: bump source generation 1: sql: database is closed
+--- PASS: TestEndpointAddPostDeprecated (0.21s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/api	0.208s
+EXIT: 0
+=== go test ./internal/api -run ^TestT102_(EndpointQuotaAPI400|DuplicateOriginAPI400)$ -count=1 -v
+=== RUN   TestT102_EndpointQuotaAPI400
+2026/12/07 23:07:45 INFO 面板请求 request_id=0ab11b429462bf0a method=POST path=/api/login status=200 duration_ms=55
+2026/12/07 23:07:45 INFO 面板请求 request_id=40975994f4373c70 method=GET path=/api/me status=200 duration_ms=0
+2026/12/07 23:07:45 INFO 面板请求 request_id=c467567411ee07c8 method=POST path=/api/sources status=200 duration_ms=0
+2026/12/07 23:07:45 INFO 面板请求 request_id=9195192c1b77b4c2 method=GET path=/api/sources/1/endpoints status=200 duration_ms=1
+2026/12/07 23:07:45 INFO 面板请求 request_id=e32575154c008ff4 method=PUT path=/api/sources/1/endpoints status=200 duration_ms=1
+2026/12/07 23:07:45 INFO 面板请求 request_id=e1a9a21064410286 method=GET path=/api/sources/1/endpoints status=200 duration_ms=0
+2026/12/07 23:07:45 INFO 面板请求 request_id=ae6b5d04dcdd23aa method=PUT path=/api/sources/1/endpoints status=200 duration_ms=1
+2026/12/07 23:07:45 INFO 面板请求 request_id=5ca42f985ced813a method=GET path=/api/sources/1/endpoints status=200 duration_ms=0
+2026/12/07 23:07:45 INFO 面板请求 request_id=1dc3794d2091e71f method=PUT path=/api/sources/1/endpoints status=200 duration_ms=1
+2026/12/07 23:07:45 INFO 面板请求 request_id=b1257613129c3b06 method=GET path=/api/sources/1/endpoints status=200 duration_ms=1
+2026/12/07 23:07:45 INFO 面板请求 request_id=c71b76c99c825125 method=PUT path=/api/sources/1/endpoints status=200 duration_ms=1
+2026/12/07 23:07:45 INFO 面板请求 request_id=75e19a4829da9033 method=GET path=/api/sources/1/endpoints status=200 duration_ms=0
+2026/12/07 23:07:45 INFO 面板请求 request_id=b895335f5ec657b3 method=PUT path=/api/sources/1/endpoints status=200 duration_ms=1
+2026/12/07 23:07:45 INFO 面板请求 request_id=1f3c790a044f70a0 method=GET path=/api/sources/1/endpoints status=200 duration_ms=0
+2026/12/07 23:07:45 INFO 面板请求 request_id=eb6d010cdff00366 method=PUT path=/api/sources/1/endpoints status=200 duration_ms=1
+2026/12/07 23:07:45 INFO 面板请求 request_id=01144cdb4dc2aee7 method=GET path=/api/sources/1/endpoints status=200 duration_ms=0
+2026/12/07 23:07:45 INFO 面板请求 request_id=5460a5f15beaad56 method=PUT path=/api/sources/1/endpoints status=200 duration_ms=1
+2026/12/07 23:07:45 INFO 面板请求 request_id=61121bd962f22943 method=GET path=/api/sources/1/endpoints status=200 duration_ms=0
+2026/12/07 23:07:45 INFO 面板请求 request_id=226a8b21aff939c4 method=PUT path=/api/sources/1/endpoints status=200 duration_ms=1
+2026/12/07 23:07:45 INFO 面板请求 request_id=4db569e1da548616 method=GET path=/api/sources/1/endpoints status=200 duration_ms=0
+2026/12/07 23:07:45 INFO 面板请求 request_id=b42e980abe5fd5d5 method=PUT path=/api/sources/1/endpoints status=200 duration_ms=1
+2026/12/07 23:07:45 INFO 面板请求 request_id=716afb467a380362 method=GET path=/api/sources/1/endpoints status=200 duration_ms=0
+2026/12/07 23:07:45 INFO 面板请求 request_id=b024e76519e2d701 method=PUT path=/api/sources/1/endpoints status=200 duration_ms=1
+2026/12/07 23:07:45 INFO 面板请求 request_id=500f070381176221 method=GET path=/api/sources/1/endpoints status=200 duration_ms=0
+2026/12/07 23:07:45 INFO 面板请求 request_id=fa58a2e1e2f50a2d method=PUT path=/api/sources/1/endpoints status=200 duration_ms=1
+2026/12/07 23:07:45 INFO 面板请求 request_id=c533fc923b391505 method=GET path=/api/sources/1/endpoints status=200 duration_ms=0
+2026/12/07 23:07:45 INFO 面板请求 request_id=a7213da5d86e17e1 method=PUT path=/api/sources/1/endpoints status=200 duration_ms=1
+2026/12/07 23:07:45 INFO 面板请求 request_id=de74e36b1b941fd6 method=GET path=/api/sources/1/endpoints status=200 duration_ms=0
+2026/12/07 23:07:45 INFO 面板请求 request_id=d1a22a3a302c56a4 method=PUT path=/api/sources/1/endpoints status=200 duration_ms=1
+2026/12/07 23:07:45 INFO 面板请求 request_id=6fba47de3bfceeb8 method=GET path=/api/sources/1/endpoints status=200 duration_ms=0
+2026/12/07 23:07:45 INFO 面板请求 request_id=810a33c62ab1ed77 method=PUT path=/api/sources/1/endpoints status=200 duration_ms=1
+2026/12/07 23:07:45 INFO 面板请求 request_id=941fa8a5c0e1cbab method=GET path=/api/sources/1/endpoints status=200 duration_ms=0
+2026/12/07 23:07:45 INFO 面板请求 request_id=59d53a4f04695467 method=PUT path=/api/sources/1/endpoints status=200 duration_ms=1
+2026/12/07 23:07:45 INFO 面板请求 request_id=356a050341f38ea5 method=GET path=/api/sources/1/endpoints status=200 duration_ms=0
+2026/12/07 23:07:45 INFO 面板请求 request_id=6f7c7cb1d0416c1c method=GET path=/api/sources/1/endpoints status=200 duration_ms=0
+2026/12/07 23:07:45 INFO 面板请求 request_id=4b2eee0621434c33 method=PUT path=/api/sources/1/endpoints status=400 duration_ms=0
+2026/12/07 23:07:45 INFO 面板请求 request_id=f306669940278a86 method=GET path=/api/sources/1/endpoints status=200 duration_ms=0
+--- PASS: TestT102_EndpointQuotaAPI400 (0.24s)
+=== RUN   TestT102_DuplicateOriginAPI400
+2026/12/07 23:07:45 INFO 面板请求 request_id=a7db94749fe07264 method=POST path=/api/login status=200 duration_ms=55
+2026/12/07 23:07:45 INFO 面板请求 request_id=6a8d913292fc3d81 method=GET path=/api/me status=200 duration_ms=0
+2026/12/07 23:07:45 INFO 面板请求 request_id=c9d51f720fcac650 method=POST path=/api/sources status=200 duration_ms=0
+2026/12/07 23:07:45 INFO 面板请求 request_id=e288b74e1b9b0a7c method=GET path=/api/sources/1/endpoints status=200 duration_ms=1
+2026/12/07 23:07:45 INFO 面板请求 request_id=84c0e4b184933a9a method=GET path=/api/sources/1/endpoints status=200 duration_ms=0
+2026/12/07 23:07:45 INFO 面板请求 request_id=3854c70c6ebab728 method=PUT path=/api/sources/1/endpoints status=400 duration_ms=0
+2026/12/07 23:07:45 INFO 面板请求 request_id=708cf04e7c3a5bc1 method=GET path=/api/sources/1/endpoints status=200 duration_ms=0
+--- PASS: TestT102_DuplicateOriginAPI400 (0.21s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/api	0.453s
+EXIT: 0
+=== go test ./internal/gateway -run ^(TestR02_NoReauthSkipsTokenFetch|TestRegistryAuthTransportHopStateNoReauthSkipsTokenFetch|TestGW03_CandidateHTTPSResolverCapabilityFailsClosed|TestGW04_RedirectBindsTargetEndpointIdentityAndPlainHTTP|TestR04_OfficialToCDNStripsCookie|TestR04_BackToOfficialStripsCookie|TestR04_TokenCrossOriginRedirectRejected)$ -count=1 -v
+=== RUN   TestRegistryAuthTransportHopStateNoReauthSkipsTokenFetch
+--- PASS: TestRegistryAuthTransportHopStateNoReauthSkipsTokenFetch (0.00s)
+=== RUN   TestR02_NoReauthSkipsTokenFetch
+--- PASS: TestR02_NoReauthSkipsTokenFetch (0.00s)
+=== RUN   TestGW03_CandidateHTTPSResolverCapabilityFailsClosed
+--- PASS: TestGW03_CandidateHTTPSResolverCapabilityFailsClosed (0.00s)
+=== RUN   TestGW04_RedirectBindsTargetEndpointIdentityAndPlainHTTP
+=== RUN   TestGW04_RedirectBindsTargetEndpointIdentityAndPlainHTTP/PolicyGen_drift
+=== RUN   TestGW04_RedirectBindsTargetEndpointIdentityAndPlainHTTP/AllowPlainHTTP_drift
+=== RUN   TestGW04_RedirectBindsTargetEndpointIdentityAndPlainHTTP/SourceOrigin_drift
+=== RUN   TestGW04_RedirectBindsTargetEndpointIdentityAndPlainHTTP/EndpointID_drift
+=== RUN   TestGW04_RedirectBindsTargetEndpointIdentityAndPlainHTTP/NextHopUsesTargetSnapshot
+--- PASS: TestGW04_RedirectBindsTargetEndpointIdentityAndPlainHTTP (0.00s)
+    --- PASS: TestGW04_RedirectBindsTargetEndpointIdentityAndPlainHTTP/PolicyGen_drift (0.00s)
+    --- PASS: TestGW04_RedirectBindsTargetEndpointIdentityAndPlainHTTP/AllowPlainHTTP_drift (0.00s)
+    --- PASS: TestGW04_RedirectBindsTargetEndpointIdentityAndPlainHTTP/SourceOrigin_drift (0.00s)
+    --- PASS: TestGW04_RedirectBindsTargetEndpointIdentityAndPlainHTTP/EndpointID_drift (0.00s)
+    --- PASS: TestGW04_RedirectBindsTargetEndpointIdentityAndPlainHTTP/NextHopUsesTargetSnapshot (0.00s)
+=== RUN   TestR04_OfficialToCDNStripsCookie
+2026/12/07 23:07:45 INFO 官方跨 Origin 按 CDN allowlist 放行 request_id="" source_registry=docker.io source_id=0 current_origin=https://registry-1.docker.io:443 candidate_origin=https://cdn.example:443 matched_rule=allowlist.official.cdn host_pattern=cdn.example basis=cdn_allowlist
+--- PASS: TestR04_OfficialToCDNStripsCookie (0.00s)
+=== RUN   TestR04_BackToOfficialStripsCookie
+--- PASS: TestR04_BackToOfficialStripsCookie (0.00s)
+=== RUN   TestR04_TokenCrossOriginRedirectRejected
+--- PASS: TestR04_TokenCrossOriginRedirectRejected (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	0.003s
+EXIT: 0
+DONE HEAD=86d47fc588cd75eb1fa5099d1703409d5a8464c5
+PASS_COUNT=16

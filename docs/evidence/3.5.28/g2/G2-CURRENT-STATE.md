@@ -39,8 +39,8 @@
 
 | 状态 | 数量 |
 |---|---:|
-| OPEN_G2 | 26 |
-| FIXED_PENDING_REVIEW | 35 |
+| OPEN_G2 | 22 |
+| FIXED_PENDING_REVIEW | 39 |
 | PARTIAL_PENDING_REVIEW | 3 |
 | COVERED_BY_P0_POTENTIAL | 9 |
 | CLOSED | 8 |
@@ -50,13 +50,13 @@
 
 | 子系统 | OPEN_G2 | PARTIAL | FIXED_PENDING_REVIEW | COVERED_BY_P0 | CLOSED |
 |---|---:|---:|---:|---:|---:|
-| Endpoint | 2 | 1 | 7 | 3 | 4 |
-| Gateway策略 | 1 | 0 | 3 | 0 | 0 |
-| Realm | 10 | 0 | 5 | 3 | 0 |
-| Redirect/Token | 3 | 2 | 3 | 0 | 4 |
+| Endpoint | 1 | 1 | 8 | 3 | 4 |
+| Gateway策略 | 0 | 1 | 4 | 0 | 0 |
+| Realm | 9 | 0 | 6 | 3 | 0 |
+| Redirect/Token | 3 | 1 | 4 | 0 | 4 |
 | Resolver/IP | 5 | 0 | 7 | 0 | 0 |
 | SNI | 0 | 0 | 4 | 1 | 0 |
-| Trust/Pin | 1 | 0 | 3 | 0 | 0 |
+| Trust/Pin | 0 | 0 | 4 | 0 | 0 |
 | Trust/SNI/出站 | 4 | 0 | 0 | 0 | 0 |
 | 出站 | 0 | 0 | 1 | 1 | 0 |
 | 取消 | 0 | 0 | 1 | 1 | 0 |
@@ -134,6 +134,7 @@
 - `R-03`：`CLOSED`，关闭范围仅 C2（逐跳分类、A 快照写回、O 初始快照恢复、B legacy no-reauth）；C/External allowlist 归 `R-06`/C3。复核报告：`c2-review/REVIEW-C2-SECURITY-R3.md`（SHA-256 `95546033e0916adaf7eec06795a5b9e6788453d890d6e81ba75f77c27b52198c`）、`c2-review/REVIEW-C2-EVIDENCE-R3.md`（SHA-256 `526dc852d2a59cafb222746ebe9ed6b9a93fb3179d4066ee2521bff247206df8`）。
 - C3：`c516778`（allowlist 包、空生产表）+ `ca97e60`（官方 B 类接线与测试）；空表/未命中/非法目标 fail closed，生产表 0 条；门禁 6 项 EXIT 0、具名 31/31、静态守卫通过；两路复核 `PASS`（P0=P1=P2=0）。详见 `C3-ALLOWLIST.md`。
 - `R-06`：`CLOSED`，范围仅官方 B 类空表 allowlist + 拒绝路径；C/External 接线、非空生产条目不在关闭范围。
+- U2：三路审计已归档；`210b114` 补 GW-03/GW-04/R-04 具名证据；`86d47fc` 按所有者裁决实施 P1-11 preferred 唯一性、零 caps `skipped_no_caps`、TP-03 同 Host 重勾清 pin、POST /endpoints 废弃、GW-05 旧兼容删除、R-05 TokenGuard `Clone()`；六项均待两路独立复核。
 - 未合并 main、未打 tag、未发布/部署。
 
 ## 7. 已知门禁风险（不在 C2 范围）
