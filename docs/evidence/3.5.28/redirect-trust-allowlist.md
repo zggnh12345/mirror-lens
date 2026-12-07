@@ -1,5 +1,7 @@
 # 3.5.28 G0 Redirect Trust / Allowlist 取证
 
+> **C3 运行时状态（2026-12-07）**：已实现 `internal/redirecttrust`，生产表 0 条；官方 `SourceID=0` 的 B 类跨 Origin 空表 fail closed；两路独立复核 `PASS`，`R-06` 已在 C3 范围 `CLOSED`（C/External 未接线）。本文件仍是 G0 取证记录，不是运行时配置源；批准条目只能改 `internal/redirecttrust/table.go` 并附证据。
+
 | 项目 | 值 |
 |---|---|
 | 代码基线 | `a5be2d4fe8858b0dad9ca3f40aaf9508b22327d8` |

@@ -2,9 +2,9 @@
 
 - 分支：`feat/3.5.28-g2`
 - 基线：`7116a47`（C2 关闭 R-03 后）
-- 代码提交：`c516778`（allowlist 包与空生产表）、`ca97e60`（接线与测试）
+- 代码提交：`c516778`（allowlist 包与空生产表）、`ca97e60`（接线与测试）；文档：`aa16135`
 - 最终代码/测试快照：`ca97e608b0ab56bea3bd2ce36568d3366500d7ec`
-- 状态：`R-06=FIXED_PENDING_REVIEW`；未独立复核前不得关闭，未合并 `main`、未发布/部署
+- 状态：`R-06=CLOSED`（仅官方 B 类空表 allowlist + 拒绝路径）；两路独立复核 `PASS`（P0=P1=P2=0）；未合并 `main`、未发布/部署
 - 顾问报告：`c3-design/ADVICE-C3-SEC.md`（SHA-256 `249fddb8…d694b8`）、`c3-design/ADVICE-C3-ENG.md`（SHA-256 `c250e29d…82b7c`）
 
 ## 1. 范围与明确不做
@@ -57,6 +57,8 @@
 | 门禁 `logs/c3-gate.log` | 6 项：gofmt / diff --check / build / vet / 全量测试 / redirecttrust `-race`；EXIT 0；SHA-256 `978c166348b38104a1ae5eaaddd517bba09eac75ce43963a3a408685f5232893` |
 | 具名测试 `logs/c3-named-tests.log` | 31 项 PASS、31 个 EXIT 0；SHA-256 `1603abbf8d043a82e23bcb4c4fceadc856b7d1f6324d4ef8b2bf81ff08ab0177` |
 | 静态守卫 `logs/c3-static-guard.log` | 生产表无测试 Host、无 IDNA/通配符、条目数 0；SHA-256 `967650cf78ba8fbf7a6c8f7189a60a10e4018c81273ba382b19a745ccd6bebbc` |
+| 安全/契约复核 `c3-review/REVIEW-C3-SECURITY.md` | `PASS`，P0=P1=P2=0；SHA-256 `f2b7c07b992443d2f31f8d8b78267362b252025550ad0a9379ef00bf99456bc1` |
+| 证据/验收复核 `c3-review/REVIEW-C3-EVIDENCE.md` | `PASS`，P0=P1=P2=0；独立重跑 31/31、反事实 3 项 FAIL；SHA-256 `6dae4c1828e70e7390821d03dee6fac3dbf1f8df868a9ed7f3a3536196fbe74f` |
 
 具名测试覆盖：
 
@@ -67,8 +69,17 @@
 
 - `TestReplicaRaceSlowCandidatesStillConfirm` 在全量并行跑时以 1.019s 超过 1s 阈值失败一次；单独重跑 3/3 通过（0.66–1.06s），属负载敏感计时抖动，与本批改动无关，未修改阈值。登记为观察项（建议后续按 `G2-GATE-FLAKE-02` 处理）。
 
-## 5. 关闭条件（R-06）
+## 5. 关闭记录（R-06）
 
-1. 两路独立复核（安全/契约、证据/验收）对 `ca97e60` 与上述日志判定 `PASS`，P0=P1=P2=0；
-2. 复核确认：空表 fail closed、无通配符/IDNA/配置键、O/A/GW-02 未变、日志无敏感字段、具名测试非空转；
-3. 复核通过后才把 `R-06` 转 `CLOSED`；C/External 接线仍不在 R-06 关闭范围内，需另立批次与条目。
+1. 安全/契约复核对 `ca97e60` + `aa16135` 判定 `PASS`（P0=P1=P2=0），确认空表 fail closed、无通配符/IDNA/配置键、O/A/GW-02 未变、日志无敏感字段；
+2. 证据/验收复核判定 `PASS`（P0=P1=P2=0），独立重跑 31/31、反事实 3 项 FAIL、日志 SHA/HEAD 一致；
+3. `R-06` 于 2026-12-07 转 `CLOSED`，范围仅官方 B 类；C/External 接线、非空生产条目仍不在关闭范围。
+
+### 5.1 复核观察（不阻断，后续批次处理）
+
+- allowlist 拒绝未递增指标（建议 `auth_redirect_untrusted_total`）；
+- `RedirectHopState.Validate()` 未白名单化 basis 枚举（C2 既有）；
+- `HostPattern` 对十进制/十六进制 IP 形态仅靠 `netip` 拒绝，空表+拨号层兜底，当前不可利用；
+- `gateway.go` CDN 日志 basis 字段硬编码字符串，可改用 `target.Basis`；
+- `TestProductionTableEntriesValid` 在空表下无判别力；`G2-GATE-FLAKE-02` 缺原始失败日志；
+- `redirect-trust-allowlist.md` 需补 C3 运行时指针。
