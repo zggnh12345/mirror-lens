@@ -1,7 +1,7 @@
 # U2 所有者裁决与实施记录（3.5.28 G2）
 
 - 分支：`feat/3.5.28-g2`
-- 代码提交：`1748804`（第 2 轮复核修复后；实现 `86d47fc`，第 1 轮修复 `5104a03`）
+- 代码提交：`7214b5f`（第 3 轮复核补证后；实现 `86d47fc`，第 1/2 轮修复 `5104a03`/`1748804`）
 - 基线：`96ed549`（U2 首批测试证据 `210b114`）
 - 状态：六项实施完成，均只到 `FIXED_PENDING_REVIEW` / `PARTIAL_PENDING_REVIEW`；**未关闭**，待两路独立复核
 - 未合并 `main`、未打 tag、未发布/部署、未推送
@@ -68,8 +68,8 @@
 
 | 项 | 值 |
 |---|---|
-| 门禁 `logs/u2-gate.log` | gofmt / diff --check / build / vet / 全量测试 / store+safehttp+redirecttrust `-race`；6 项 EXIT 0；HEAD=`1748804`；SHA-256 `0f81040378a1cd269bbb5b2082742578e133797d08a310791177a1769db44643` |
-| 具名 `logs/u2-named-tests.log` | 18 项 PASS、全部 EXIT 0；HEAD=`1748804`；SHA-256 `60d40c27721ebe156f6fc110ac9f774fad9606f4a3d7041380fc566bf08072a1` |
+| 门禁 `logs/u2-gate.log` | gofmt / diff --check / build / vet / 全量测试 / store+safehttp+redirecttrust `-race`；6 项 EXIT 0；HEAD=`7214b5f`；SHA-256 `7988a5d1d84a2385bcac64f083f49a1c4313c59affcaccb43422ccac514d78b7` |
+| 具名 `logs/u2-named-tests.log` | 18 项 PASS、全部 EXIT 0；HEAD=`7214b5f`；SHA-256 `5fde1f5c58effb499f99ed6978718df6a0cff033769419dd4221f4834819196a` |
 | 审计 `u2-audit/AUDIT-REALM.md` | SHA-256 `bae70b2cdc6f40c42b4b79351d09723b68eea5561b08fe1c8f8e610facd09498` |
 | 审计 `u2-audit/AUDIT-ENDPOINT.md` | SHA-256 `45bcac7ce8a2a0e611c54fba423592825a6c09057c0558f87e6f01836b0349ac` |
 | 审计 `u2-audit/AUDIT-GATEWAY.md` | SHA-256 `57db7f98a1233d125fc1db8305559a4b19a2cf46ffb4261ddfd42d8b24ff9cdb` |
@@ -113,4 +113,8 @@
 | 证据 P2 | 405 `Allow` 无断言、历史重复 409 无 API 契约测试 | 增加 `Allow` 断言与 `TestEndpointBatchHistoricalPreferredConflict409` |
 | 证据 P2 | UI 无自动化测试未披露 | 本文明确：UI 改动仅经批量接口契约测试覆盖，无浏览器级自动化 |
 
-第 3 轮独立复核通过前仍不得关闭任何一项，也不得宣布 U2/G2 完成。
+## 8. 第 3 轮独立复核
+
+- 证据/验收：`PASS`（P0=P1=P2=0），报告 `u2-review/r3-evidence/REVIEW-U2-R3-EVIDENCE.md`（SHA-256 `ff37bc64011608d6c51c2bbd10b40f2fb9b177d4c015b26c5389dca60eb825df`）。
+- 安全/契约：`CHANGES_REQUIRED`（P0=0/P1=0/P2=1），唯一残留为 TP-03 新用例写的是 `needs_reconfirmation` 而非 `pending`；已在 `7214b5f` 改为 `pending`/`stale`/`needs_reconfirmation` 三状态循环，并实测「删 confirmed 判定」会让 `pending` 用例 FAIL。
+- 该残留修复待安全侧确认后再关闭七项；GW-05 维持 `PARTIAL_PENDING_REVIEW`。
