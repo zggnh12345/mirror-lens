@@ -927,8 +927,13 @@ func (g *Gateway) withRegistryPolicy(ctx context.Context, plan *adapter.Plan, so
 			metrics.AuthPolicyMissing()
 			return nil, fmt.Errorf("%w: 官方身份 Origin 非法: %v", v2auth.ErrPolicyMissing, oerr)
 		}
-		if v2auth.CredentialHostKey(p.CredentialTargetHost) == "" ||
-			v2auth.CredentialHostKey(p.CredentialTargetHost) != v2auth.CredentialHostKey(host) {
+		policyKey, pErr := v2auth.CredentialHostKey(p.CredentialTargetHost)
+		hostKey, hErr := v2auth.CredentialHostKey(host)
+		sameHost := pErr == nil && hErr == nil && policyKey != "" && policyKey == hostKey
+		if !sameHost && p.CredentialTargetHost != "" {
+			sameHost = normalizeHostKey(p.CredentialTargetHost) == normalizeHostKey(host)
+		}
+		if !sameHost {
 			metrics.AuthPolicyMissing()
 			return nil, fmt.Errorf("%w: 官方凭据目标 %q 与 policyHost %q 不一致", v2auth.ErrPolicyMissing, p.CredentialTargetHost, host)
 		}

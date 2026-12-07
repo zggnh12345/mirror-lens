@@ -57,8 +57,13 @@ func TestD3CandidateCrossOriginDenialObservation(t *testing.T) {
 		CredGen: 1, CredGenKnown: true, PolicyGen: 1,
 	}
 	req = req.WithContext(v2auth.WithPolicy(req.Context(), p))
+	id, err := v2auth.NewCandidateIdentity(7, "mirror-a.example")
+	if err != nil {
+		t.Fatal(err)
+	}
+	req = req.WithContext(v2auth.WithIdentity(req.Context(), id))
 
-	err := applyRedirectPolicy(req, []*http.Request{prev}, true, nil)
+	err = applyRedirectPolicy(req, []*http.Request{prev}, true, nil)
 	if err == nil {
 		t.Fatal("候选源跨 Origin 必须拒绝")
 	}
@@ -69,6 +74,7 @@ func TestD3CandidateCrossOriginDenialObservation(t *testing.T) {
 	out := logs.String()
 	for _, want := range []string{
 		"候选源跨 Origin 重定向拒绝",
+		"request_id=",
 		"source_id=7",
 		"source_registry=mirror-a.example",
 		"current_origin=https://mirror-a.example:443",

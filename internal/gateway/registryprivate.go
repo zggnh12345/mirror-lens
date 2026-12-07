@@ -369,7 +369,7 @@ func (t *registryAuthTransport) authSnapshot(ctx context.Context, policy v2auth.
 	if err != nil || !has {
 		return policy, snap, has, err
 	}
-	if err := v2auth.AuthorizeCredential(ctx, snap); err != nil {
+	if err := v2auth.AuthorizeCredentialWithPolicy(ctx, policy, snap); err != nil {
 		if !errors.Is(err, v2auth.ErrCredentialStale) || t.resolver == nil {
 			return policy, snap, has, err
 		}
@@ -386,15 +386,20 @@ func (t *registryAuthTransport) authSnapshot(ctx context.Context, policy v2auth.
 		}
 		p2.LogicalHost = policy.LogicalHost
 		p2.Scheme = policy.Scheme
-		ctx2 := v2auth.WithPolicy(ctx, p2)
-		snap2, has2, cerr2 := t.credential(ctx2, p2, targetHost)
+		// S-43：策略显式传递，不再 ctx2 := WithPolicy(ctx, p2)。
+		// CredentialTargetHost 必须显式与本次目标绑定；解析器未返回时
+		// 直接 fail closed，不得沿用旧值猜。
+		if p2.CredentialTargetHost == "" {
+			return policy, snap, has, v2auth.ErrCredentialHostMismatch
+		}
+		snap2, has2, cerr2 := t.credential(ctx, p2, targetHost)
 		if cerr2 != nil {
 			return policy, snap, has, cerr2
 		}
 		if !has2 {
 			return policy, snap, has, v2auth.ErrCredentialUnavailable
 		}
-		if aerr := v2auth.AuthorizeCredential(ctx2, snap2); aerr != nil {
+		if aerr := v2auth.AuthorizeCredentialWithPolicy(ctx, p2, snap2); aerr != nil {
 			return policy, snap, has, aerr
 		}
 		return p2, snap2, true, nil
@@ -409,24 +414,27 @@ func (t *registryAuthTransport) credential(ctx context.Context, policy v2auth.Po
 		return v2auth.CredentialSnapshot{}, false, nil
 	}
 	// ①-④ 必须在读取凭据前全部通过，任一失败一律匿名，不得读取 CredentialView。
-	policyHostKey := v2auth.CredentialHostKey(policy.LogicalHost)
-	host := v2auth.CredentialHostKey(policy.CredentialTargetHost)
-	idKey := v2auth.CredentialHostKey(id.Host())
+	policyHostKey, policyErr := v2auth.CredentialHostKey(policy.LogicalHost)
+	hostKey, hostErr := v2auth.CredentialHostKey(policy.CredentialTargetHost)
+	idKey, idErr := v2auth.CredentialHostKey(id.Host())
 	// 凭据与目标 Host 绑定：重定向到别的 Host 后（Authorization 已被
 	// CheckRedirect 清掉），这里必须拒绝重新认证，否则官方 Basic 会被
 	// 发到任意 HTTPS Host（S07/S08）。
-	targetKey := v2auth.CredentialHostKey(targetHost)
-	if policyHostKey == "" || host == "" || idKey == "" || targetKey == "" ||
-		policyHostKey != host || host != idKey || host != targetKey {
+	targetKey, targetErr := v2auth.CredentialHostKey(targetHost)
+	if policyErr != nil || hostErr != nil || idErr != nil || targetErr != nil ||
+		policyHostKey == "" || hostKey == "" || idKey == "" || targetKey == "" ||
+		policyHostKey != hostKey || hostKey != idKey || hostKey != targetKey {
 		return v2auth.CredentialSnapshot{}, false, nil
 	}
+	// 凭据存储键使用实际 CredentialTargetHost，不使用比较键。
+	credentialHost := policy.CredentialTargetHost
 	if _, verify := ctx.Value(verifyCtxKey{}).(bool); verify {
 		// 凭据验证入口：只跳过 allowlist 开关，身份/策略/gen 门禁不变。
 		if t.priv.Creds == nil {
 			return v2auth.CredentialSnapshot{}, false, nil
 		}
 	} else {
-		if !t.priv.hostEnabled(host) {
+		if !t.priv.hostEnabled(credentialHost) {
 			return v2auth.CredentialSnapshot{}, false, nil
 		}
 		// 运行时 Access Token 被关闭：私有认证立即失效（D-15-15）。
@@ -434,7 +442,7 @@ func (t *registryAuthTransport) credential(ctx context.Context, policy v2auth.Po
 			return v2auth.CredentialSnapshot{}, false, v2auth.ErrCredentialUnavailable
 		}
 	}
-	raw, err := t.priv.Creds.CredentialView(host)
+	raw, err := t.priv.Creds.CredentialView(credentialHost)
 	if err != nil {
 		// 凭据状态 Pending/Quarantined/未对账：fail closed，不回退匿名。
 		return v2auth.CredentialSnapshot{}, false, err
@@ -443,8 +451,8 @@ func (t *registryAuthTransport) credential(ctx context.Context, policy v2auth.Po
 		return v2auth.CredentialSnapshot{}, false, nil
 	}
 	// 读取后防御性检查：返回快照 Host 必须仍绑定到同一凭据目标。
-	rawKey := v2auth.CredentialHostKey(raw.Host)
-	if rawKey == "" || rawKey != host {
+	rawKey, rawErr := v2auth.CredentialHostKey(raw.Host)
+	if rawErr != nil || rawKey == "" || rawKey != hostKey {
 		return v2auth.CredentialSnapshot{}, false, nil
 	}
 	return v2auth.CredentialSnapshot{

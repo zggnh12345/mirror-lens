@@ -57,13 +57,16 @@ func TestC1CandidateCarriers(t *testing.T) {
 		LogicalHost: "docker.io",
 		Upstream:    &url.URL{Scheme: "https", Host: "docker.io"},
 	}
-	ctx, err := g.withRegistryPolicy(context.Background(), plan, 7, "docker.io", "docker.io", target)
+	ctx, err := g.withRegistryPolicy(context.Background(), plan, 7, "docker.io", "authoritative.example", target)
 	if err != nil {
 		t.Fatalf("候选策略解析失败: %v", err)
 	}
 	id := v2auth.IdentityFromContext(ctx)
 	if !id.Valid() || id.Official() || id.SourceID() != 7 {
 		t.Fatalf("候选身份不正确: %+v", id)
+	}
+	if id.Host() != "docker.io" {
+		t.Fatalf("候选身份必须使用逐跳 policyHost，实际 %q", id.Host())
 	}
 	if _, ok := v2auth.InitialOfficialSnapshot(ctx); ok {
 		t.Fatal("候选起点不得写入官方初始快照")

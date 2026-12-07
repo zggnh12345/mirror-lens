@@ -41,31 +41,48 @@ func TestCredentialTargetHostIsTheOnlyCredentialBinding(t *testing.T) {
 
 func TestCredentialHostKeyASCIIOnlyAndExactPort(t *testing.T) {
 	cases := map[string]string{
-		" QUAY.IO ":         "quay.io",
-		"quay.io:443":       "quay.io:443",
-		"quay.io:0443":      "",
-		"quay.io:":          "",
-		"quay.io.":          "quay.io",
-		"127.0.0.1:5000":    "127.0.0.1:5000",
-		"[::1]:5000":        "[::1]:5000",
-		"":                  "",
-		"quay.io/path":      "",
-		"quay.io:99999":     "",
-		"ünicode.example":   "",
-		"quay.io@evil.test": "",
+		" QUAY.IO ":            "quay.io",
+		"quay.io.":             "quay.io",
+		"registry-1.docker.io": "docker.io",
+		"index.docker.io":      "docker.io",
+		"DOCKER.IO.":           "docker.io",
+		"evil-docker.io":       "evil-docker.io",
+		"docker.io.evil":       "docker.io.evil",
+		"quay.io:443":          "",
+		"quay.io:0443":         "",
+		"quay.io:":             "",
+		"127.0.0.1:5000":       "127.0.0.1:5000",
+		"[::1]:5000":           "[::1]:5000",
+		"":                     "",
+		"quay.io/path":         "",
+		"quay.io:99999":        "",
+		"ünicode.example":      "",
+		"quay.io@evil.test":    "",
 	}
 	for raw, want := range cases {
-		if got := CredentialHostKey(raw); got != want {
-			t.Fatalf("CredentialHostKey(%q)=%q want %q", raw, got, want)
+		got, err := CredentialHostKey(raw)
+		if want == "" {
+			if err == nil || got != "" {
+				t.Fatalf("CredentialHostKey(%q)=(%q,%v)，期望错误", raw, got, err)
+			}
+			continue
 		}
+		if err != nil || got != want {
+			t.Fatalf("CredentialHostKey(%q)=(%q,%v) want %q", raw, got, err, want)
+		}
+	}
+	if a, _ := CredentialHostKey("registry-1.docker.io"); a != "docker.io" {
+		t.Fatalf("docker 别名未归一: %q", a)
 	}
 }
 
 func TestC1IdentityRejectsInvalidHostAndOriginMismatch(t *testing.T) {
-	for _, host := range []string{"", "ünicode.example", "quay.io/path", "quay.io@evil.test", "quay.io:"} {
+	for _, host := range []string{"", "ünicode.example", "quay.io/path", "quay.io@evil.test", "quay.io:", "quay.io:5000", "127.0.0.1:5000"} {
 		if _, err := NewOfficialIdentity(host, "https://quay.io"); err == nil {
 			t.Fatalf("官方身份 Host=%q 应拒绝", host)
 		}
+	}
+	for _, host := range []string{"", "ünicode.example", "quay.io/path", "quay.io@evil.test", "quay.io:"} {
 		if _, err := NewCandidateIdentity(7, host); err == nil {
 			t.Fatalf("候选身份 Host=%q 应拒绝", host)
 		}
@@ -76,15 +93,49 @@ func TestC1IdentityRejectsInvalidHostAndOriginMismatch(t *testing.T) {
 	if _, err := NewOfficialIdentity("registry.k8s.io", ""); err == nil {
 		t.Fatal("官方身份缺少 Origin 应拒绝")
 	}
-	if _, err := NewOfficialIdentity("quay.io:5000", "https://quay.io"); err == nil {
-		t.Fatal("官方身份端口不一致应拒绝")
+	if _, err := NewOfficialIdentity("quay.io", "https://quay.io:5000"); err == nil {
+		t.Fatal("官方身份 Origin 端口不一致应拒绝")
 	}
-	if _, err := NewOfficialIdentity("quay.io:5000", "https://quay.io:5000"); err != nil {
-		t.Fatal("官方身份端口一致应通过")
+	// Docker Hub 三别名按同一别名表视为合法一致。
+	id, err := NewOfficialIdentity("registry-1.docker.io", "https://docker.io")
+	if err != nil || !id.Valid() {
+		t.Fatalf("docker 别名官方身份被拒: id=%+v err=%v", id, err)
 	}
-	id, err := NewOfficialIdentity("registry.k8s.io", "https://registry.k8s.io")
+	id, err = NewOfficialIdentity("registry.k8s.io", "https://registry.k8s.io")
 	if err != nil || !id.Valid() {
 		t.Fatalf("合法官方身份被拒: id=%+v err=%v", id, err)
+	}
+}
+
+func TestC1CandidateIdentityUsesPolicyHostNotIdentityHost(t *testing.T) {
+	id, err := NewCandidateIdentity(7, "Policy.Example")
+	if err != nil || !id.Valid() {
+		t.Fatalf("候选身份构造失败: %v", err)
+	}
+	if id.Host() != "policy.example" || id.SourceID() != 7 || id.Official() {
+		t.Fatalf("候选身份未使用逐跳 policyHost: %+v", id)
+	}
+}
+
+func TestC1AuthorizeCredentialWithPolicyIgnoresContextPolicy(t *testing.T) {
+	cred := Credentials{Username: "u", Password: "p", Mode: "basic"}
+	id, err := NewOfficialIdentity("quay.io", "https://quay.io")
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Context 里放一个旧策略，显式参数必须是唯一来源。
+	ctx := WithPolicy(WithIdentity(context.Background(), id), PolicySnapshot{
+		SourceID: 0, LogicalHost: "quay.io", CredentialTargetHost: "evil.example",
+		Official: true, CredGen: 3, CredGenKnown: true,
+	})
+	good := PolicySnapshot{SourceID: 0, LogicalHost: "quay.io", CredentialTargetHost: "quay.io",
+		Official: true, CredGen: 3, CredGenKnown: true}
+	if err := AuthorizeCredentialWithPolicy(ctx, good, snap("quay.io", 3, cred)); err != nil {
+		t.Fatalf("显式策略应通过而不读 Context: %v", err)
+	}
+	// Context 完全没有策略时也必须只依赖显式参数。
+	if err := AuthorizeCredentialWithPolicy(WithIdentity(context.Background(), id), good, snap("quay.io", 3, cred)); err != nil {
+		t.Fatalf("Context 无策略时显式门禁应通过: %v", err)
 	}
 }
 
@@ -99,6 +150,26 @@ func TestInitialOfficialSnapshotIsImmutable(t *testing.T) {
 	}
 	if len(got.Realms) != 1 || got.Realms[0] != "https://quay.io/token" {
 		t.Fatalf("初始快照被外部切片污染: %#v", got.Realms)
+	}
+	// 读回后修改也不得污染下一层，且同一 context 再次读取仍是原值。
+	got.Realms[0] = "https://evil2.example/token"
+	got2, ok := InitialOfficialSnapshot(ctx)
+	if !ok || len(got2.Realms) != 1 || got2.Realms[0] != "https://quay.io/token" {
+		t.Fatalf("初始快照读回可变: %#v", got2.Realms)
+	}
+}
+
+func TestPolicyFromContextIsImmutable(t *testing.T) {
+	p := PolicySnapshot{SourceID: 0, LogicalHost: "quay.io", Official: true, Realms: []string{"https://quay.io/token"}}
+	ctx := WithPolicy(context.Background(), p)
+	got, ok := PolicyFromContext(ctx)
+	if !ok || len(got.Realms) != 1 {
+		t.Fatalf("策略回读失败: %+v ok=%v", got, ok)
+	}
+	got.Realms[0] = "https://evil.example/token"
+	again, _ := PolicyFromContext(ctx)
+	if again.Realms[0] != "https://quay.io/token" {
+		t.Fatalf("PolicyFromContext 共享底层切片: %#v", again.Realms)
 	}
 }
 

@@ -203,13 +203,17 @@ func IsRegistryRequest(ctx context.Context) bool {
 	return v
 }
 
-// WithPolicy 把策略快照写入请求 context。
+// WithPolicy 把策略快照写入请求 context；写入 clone 防止调用方共享底层切片。
 func WithPolicy(ctx context.Context, p PolicySnapshot) context.Context {
-	return context.WithValue(WithRegistry(ctx), policyCtxKey{}, p)
+	return context.WithValue(WithRegistry(ctx), policyCtxKey{}, clonePolicySnapshot(p))
 }
 
-// PolicyFromContext 读取策略快照；缺失时返回 false。
+// PolicyFromContext 读取策略快照；缺失时返回 false。返回 clone，调用方
+// 修改 Realms 不得污染 context 内的策略。
 func PolicyFromContext(ctx context.Context) (PolicySnapshot, bool) {
 	p, ok := ctx.Value(policyCtxKey{}).(PolicySnapshot)
-	return p, ok
+	if !ok {
+		return PolicySnapshot{}, false
+	}
+	return clonePolicySnapshot(p), true
 }
