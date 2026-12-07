@@ -257,15 +257,9 @@ func (s *Store) AddEndpoint(nodeID int64, rawURL, tlsServerName string) (int64, 
 	if err != nil {
 		return 0, err
 	}
-	// 新 Endpoint 只从 enabled 且未退役的行继承 Realm；disabled/退役行不是来源。
-	if _, err := conn.ExecContext(ctx, `INSERT INTO source_realm_policy
-		(endpoint_id,host,primary_realm,extra_realms,policy_gen,updated_at)
-		SELECT ?,host,primary_realm,extra_realms,policy_gen,?
-		FROM source_realm_policy
-		WHERE endpoint_id=(SELECT id FROM source_endpoints
-		                   WHERE node_id=? AND id<>? AND enabled=1 AND `+endpointActiveSQL+`
-		                   ORDER BY preferred DESC,id LIMIT 1)`,
-		id, now, nodeID, id); err != nil {
+	// EP-002/003/006：与批量 API 共用唯一的 Realm 初始化 helper；
+	// 只继承当前 preferred，不回退其它 Endpoint，缺默认策略整笔回滚。
+	if _, err := initializeEndpointRealms(ctx, conn, nodeID, []int64{id}, []string{origin}, 0); err != nil {
 		return 0, err
 	}
 	if err := recomputeBaseURLConn(ctx, conn, nodeID, now); err != nil {

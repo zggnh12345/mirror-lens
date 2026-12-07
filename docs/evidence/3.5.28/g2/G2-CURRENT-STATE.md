@@ -39,8 +39,8 @@
 
 | 状态 | 数量 |
 |---|---:|
-| OPEN_G2 | 10 |
-| FIXED_PENDING_REVIEW | 47 |
+| OPEN_G2 | 9 |
+| FIXED_PENDING_REVIEW | 48 |
 | PARTIAL_PENDING_REVIEW | 2 |
 | COVERED_BY_P0_POTENTIAL | 7 |
 | CLOSED | 15 |
@@ -52,7 +52,7 @@
 |---|---:|---:|---:|---:|---:|
 | Endpoint | 0 | 1 | 10 | 1 | 5 |
 | Gateway策略 | 0 | 0 | 3 | 0 | 2 |
-| Realm | 4 | 0 | 10 | 3 | 1 |
+| Realm | 3 | 0 | 11 | 3 | 1 |
 | Redirect/Token | 1 | 1 | 4 | 0 | 6 |
 | Resolver/IP | 2 | 0 | 10 | 0 | 0 |
 | SNI | 0 | 0 | 4 | 1 | 0 |
@@ -69,7 +69,7 @@
 |---|---|---|---|---|
 | EP-P1-05 | Endpoint | PARTIAL_PENDING_REVIEW | 67abd88 | `SetStatusWhy` 事务/退役 Realm 修复；AddSource helper 统一仍待裁决 |
 | EP-P1-09 | Endpoint | CLOSED | 86d47fc/5104a03 | POST 废弃；首个 Endpoint 走 batch；零 caps 显式 `skipped_no_caps`；两路 PASS |
-| G0-REALM-P1-05 | Realm | OPEN_G2 | 367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 4/5 |
+| G0-REALM-P1-05 | Realm | FIXED_PENDING_REVIEW | d157550 | 见 G2-LEDGER P1 batch 4/5 |
 | G0-REALM-P1-06 | Realm | OPEN_G2 | 367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 4/5 |
 | G0-REALM-P1-10 | Realm | OPEN_G2 | 367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 4/5 |
 | G0-REALM-P1-11 | Realm | CLOSED | 86d47fc/5104a03 | 串行化事务内写前唯一性检测；历史重复 409 不改写；两路 PASS |
