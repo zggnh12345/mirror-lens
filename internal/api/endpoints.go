@@ -42,16 +42,34 @@ func (s *Server) sourceEndpoints(w http.ResponseWriter, r *http.Request, rest st
 				"routable":             res.Routable, "base_url_mirror": res.BaseURLMirror,
 				"policy_initialization": res.PolicyInitialization})
 		case http.MethodPut:
+			type endpointWire struct {
+				store.EndpointUpdate
+				Origin        string `json:"origin"`
+				NodeID        int64  `json:"node_id"`
+				Scheme        string `json:"scheme"`
+				AddressKind   string `json:"address_kind"`
+				CanonicalHost string `json:"canonical_host"`
+				EffectivePort int    `json:"effective_port"`
+				Gen           int64  `json:"gen"`
+				Health        string `json:"health"`
+				LastProbeAt   int64  `json:"last_probe_at"`
+				Fails         int    `json:"fails"`
+				LatencyMS     int64  `json:"latency_ms"`
+				TLSOK         bool   `json:"tls_ok"`
+				CertDays      int    `json:"cert_days"`
+				HTTPCode      int    `json:"http_code"`
+				ErrorText     string `json:"error"`
+			}
 			var in struct {
-				Endpoints        []store.EndpointUpdate `json:"endpoints"`
-				ConfirmRetireAll bool                   `json:"confirm_retire_all"`
+				Endpoints        []endpointWire `json:"endpoints"`
+				ConfirmRetireAll bool           `json:"confirm_retire_all"`
 			}
 			raw, err := io.ReadAll(http.MaxBytesReader(w, r.Body, 65536))
 			if err != nil {
 				writeJSON(w, 400, map[string]string{"error": "请求格式不对"})
 				return
 			}
-			if unknown, idx := firstUnknownArrayField(raw, "endpoints", []string{"id", "url", "enabled", "preferred", "tls_server_name"}); unknown != "" {
+			if unknown, idx := firstUnknownArrayField(raw, "endpoints", []string{"id", "url", "origin", "enabled", "preferred", "tls_server_name", "node_id", "scheme", "address_kind", "canonical_host", "effective_port", "gen", "health", "last_probe_at", "fails", "latency_ms", "tls_ok", "cert_days", "http_code", "error"}); unknown != "" {
 				writeJSON(w, 400, map[string]any{"error": "unknown_field", "field": unknown, "index": idx})
 				return
 			}
@@ -63,15 +81,21 @@ func (s *Server) sourceEndpoints(w http.ResponseWriter, r *http.Request, rest st
 				writeJSON(w, 400, map[string]string{"error": "请求格式不对"})
 				return
 			}
+			updates := make([]store.EndpointUpdate, 0, len(in.Endpoints))
 			for i := range in.Endpoints {
-				in.Endpoints[i].URL = strings.TrimSpace(in.Endpoints[i].URL)
-				in.Endpoints[i].TLSServerName = strings.TrimSpace(in.Endpoints[i].TLSServerName)
-				if in.Endpoints[i].URL == "" {
+				u := in.Endpoints[i].EndpointUpdate
+				u.URL = strings.TrimSpace(u.URL)
+				if u.URL == "" {
+					u.URL = strings.TrimSpace(in.Endpoints[i].Origin)
+				}
+				u.TLSServerName = strings.TrimSpace(u.TLSServerName)
+				if u.URL == "" {
 					writeJSON(w, 400, map[string]string{"error": "缺少 url", "field": "endpoints"})
 					return
 				}
+				updates = append(updates, u)
 			}
-			res, err := s.st.BatchUpdateEndpoints(id, in.Endpoints, in.ConfirmRetireAll)
+			res, err := s.st.BatchUpdateEndpoints(id, updates, in.ConfirmRetireAll)
 			if err != nil {
 				writeJSON(w, endpointErrStatus(err), map[string]string{"error": err.Error()})
 				return

@@ -170,6 +170,22 @@ func TestT13_RetireLastEndpointStateAPI(t *testing.T) {
 	if enabled != 0 || preferred != 0 || !strings.Contains(origin, "#retired-") {
 		t.Fatalf("墓碑行状态错误: origin=%q enabled=%d preferred=%d", origin, enabled, preferred)
 	}
+	var gen int64
+	if err := st.DB().QueryRow(`SELECT gen FROM source_endpoints WHERE id=?`, ep.ID).Scan(&gen); err != nil {
+		t.Fatal(err)
+	}
+	del2 := apiReq(h, http.MethodDelete, path+"/"+strconv.FormatInt(ep.ID, 10), "", hdr, ck)
+	if del2.Code != http.StatusNotFound {
+		t.Fatalf("再次退役墓碑应 404，得到 %d %s", del2.Code, del2.Body.String())
+	}
+	var origin2 string
+	var gen2 int64
+	if err := st.DB().QueryRow(`SELECT origin,gen FROM source_endpoints WHERE id=?`, ep.ID).Scan(&origin2, &gen2); err != nil {
+		t.Fatal(err)
+	}
+	if origin2 != origin || gen2 != gen {
+		t.Fatalf("墓碑被二次改写: origin %q->%q gen %d->%d", origin, origin2, gen, gen2)
+	}
 
 	// 状态 3：Node 下已无可选 Endpoint（与仅禁用路径等价的最终语义）。
 	if _, err := st.SelectEndpoint(node); !errors.Is(err, store.ErrEndpointNotFound) {
@@ -201,5 +217,37 @@ func TestT13_RetireLastEndpointStateAPI(t *testing.T) {
 	}
 	if !found {
 		t.Fatal("sources 列表未找到刚创建的 Node")
+	}
+}
+
+func TestT13_GetPUTRoundTrip(t *testing.T) {
+	st, h := newAuthServer(t, false)
+	ck, tok := signedIn(t, st, h)
+	hdr := map[string]string{"X-CSRF-Token": tok}
+	node := t3527CreateNode(t, h, ck, tok, "roundtrip-node", "roundtrip.example")
+	path := t3527EndpointsPath(node)
+
+	rec := get(h, path, nil, ck)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("GET 应 200，得到 %d %s", rec.Code, rec.Body.String())
+	}
+	var state struct {
+		Endpoints []json.RawMessage `json:"endpoints"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &state); err != nil {
+		t.Fatal(err)
+	}
+	before := t3527ListEndpoints(t, h, node, ck)
+	if len(before) != 1 || len(state.Endpoints) != 1 {
+		t.Fatalf("夹具应有 1 个活动 Endpoint，state=%d", len(state.Endpoints))
+	}
+	body, _ := json.Marshal(map[string]any{"endpoints": state.Endpoints})
+	rec = put(h, path, string(body), hdr, ck)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("GET 原样 PUT 应 200，得到 %d %s", rec.Code, rec.Body.String())
+	}
+	after := t3527ListEndpoints(t, h, node, ck)
+	if len(after) != 1 || after[0].Gen != before[0].Gen {
+		t.Fatalf("往返不得改变活动集合或 gen: before=%+v after=%+v", before, after)
 	}
 }

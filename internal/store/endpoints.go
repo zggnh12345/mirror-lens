@@ -295,7 +295,7 @@ func (s *Store) RetireEndpoint(id int64) error {
 	defer conn.ExecContext(ctx, "ROLLBACK")
 	// 用 origin 后缀标记退役：物理行保留作审计，唯一约束通过改 origin 避开。
 	res, err := conn.ExecContext(ctx, `UPDATE source_endpoints SET enabled=0, preferred=0, gen=gen+1,
-		origin=origin||'#retired-'||gen, updated_at=? WHERE id=?`, time.Now().Unix(), id)
+		origin=origin||'#retired-'||gen, updated_at=? WHERE id=? AND instr(origin,'#retired-')=0`, time.Now().Unix(), id)
 	if err != nil {
 		return err
 	}
