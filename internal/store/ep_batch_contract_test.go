@@ -87,3 +87,51 @@ func TestEP_BATCH_ResultDerivedFields(t *testing.T) {
 		t.Fatalf("空集合应 skipped_no_endpoint，得到 %s", got2.PolicyInitialization.Status)
 	}
 }
+
+func TestEP_BATCH_GetStateSeparatesRetired(t *testing.T) {
+	st, _ := newTestStore(t)
+	eps, _ := st.ListEndpoints(1)
+	if _, err := st.AddEndpoint(1, "https://second.example:443", ""); err != nil {
+		t.Fatal(err)
+	}
+	all, _ := st.ListEndpoints(1)
+	var retiredID int64
+	for _, e := range all {
+		if e.ID != eps[0].ID {
+			retiredID = e.ID
+			break
+		}
+	}
+	if retiredID == 0 {
+		t.Fatal("missing second endpoint")
+	}
+	if err := st.RetireEndpoint(retiredID); err != nil {
+		t.Fatal(err)
+	}
+	state, err := st.EndpointBatchState(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(state.RetiredEndpointIDs) != 1 || state.RetiredEndpointIDs[0] != retiredID {
+		t.Fatalf("retired ids=%v want [%d]", state.RetiredEndpointIDs, retiredID)
+	}
+	for _, e := range state.Endpoints {
+		if e.ID == retiredID {
+			t.Fatalf("活动集合不得包含退役 Endpoint: %+v", e)
+		}
+	}
+	// GET 的活动集合原样 PUT：无变化，gen 不得递增。
+	items := make([]EndpointUpdate, 0, len(state.Endpoints))
+	for _, e := range state.Endpoints {
+		en, pr := e.Enabled, e.Preferred
+		items = append(items, EndpointUpdate{ID: e.ID, URL: e.Origin, Enabled: &en, Preferred: &pr, TLSServerName: e.TLSServerName})
+	}
+	before := state.Endpoints[0].Gen
+	got, err := st.BatchUpdateEndpoints(1, items, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.Endpoints[0].Gen != before {
+		t.Fatalf("GET->PUT 无变化不得 bump gen: %d -> %d", before, got.Endpoints[0].Gen)
+	}
+}

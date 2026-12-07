@@ -38,7 +38,8 @@ func (s *Server) sourceEndpoints(w http.ResponseWriter, r *http.Request, rest st
 				return
 			}
 			writeJSON(w, 200, map[string]any{"source_id": id, "endpoints": res.Endpoints,
-				"routable": res.Routable, "base_url_mirror": res.BaseURLMirror,
+				"retired_endpoint_ids": res.RetiredEndpointIDs,
+				"routable":             res.Routable, "base_url_mirror": res.BaseURLMirror,
 				"policy_initialization": res.PolicyInitialization})
 		case http.MethodPut:
 			var in struct {

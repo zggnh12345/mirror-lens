@@ -144,20 +144,31 @@ func TestT13_RetireLastEndpointStateAPI(t *testing.T) {
 		t.Fatalf("退役最后一个 Endpoint 后 Node 应仍存在，err=%v", err)
 	}
 
-	// 状态 2：行保留作审计但禁用、取消首选、origin 带退役后缀、健康为 disabled。
+	// 状态 2：活动集合不返回墓碑；墓碑 ID 单独返回；数据库物理行仍保留。
 	after := t3527ListEndpoints(t, h, node, ck)
-	if len(after) != 1 {
-		t.Fatalf("退役应保留物理行，得到 %d 行", len(after))
+	if len(after) != 0 {
+		t.Fatalf("活动集合不应包含退役行，得到 %+v", after)
 	}
-	retired := after[0]
-	if retired.ID != ep.ID || retired.Enabled || retired.Preferred {
-		t.Fatalf("退役后应保留 ID 且禁用/非首选，实际 %+v", retired)
+	rec := get(h, path, nil, ck)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("GET endpoints 应 200，得到 %d %s", rec.Code, rec.Body.String())
 	}
-	if !strings.Contains(retired.Origin, "#retired-") {
-		t.Fatalf("退役 origin 应带 #retired- 后缀，实际 %q", retired.Origin)
+	var state struct {
+		Retired []int64 `json:"retired_endpoint_ids"`
 	}
-	if retired.Health != "disabled" {
-		t.Fatalf("退役 Endpoint 健康应为 disabled，实际 %q", retired.Health)
+	if err := json.Unmarshal(rec.Body.Bytes(), &state); err != nil {
+		t.Fatalf("GET endpoints JSON: %v", err)
+	}
+	if len(state.Retired) != 1 || state.Retired[0] != ep.ID {
+		t.Fatalf("retired_endpoint_ids 应包含 %d，实际 %v", ep.ID, state.Retired)
+	}
+	var origin string
+	var enabled, preferred int
+	if err := st.DB().QueryRow(`SELECT origin,enabled,preferred FROM source_endpoints WHERE id=?`, ep.ID).Scan(&origin, &enabled, &preferred); err != nil {
+		t.Fatalf("墓碑物理行应保留: %v", err)
+	}
+	if enabled != 0 || preferred != 0 || !strings.Contains(origin, "#retired-") {
+		t.Fatalf("墓碑行状态错误: origin=%q enabled=%d preferred=%d", origin, enabled, preferred)
 	}
 
 	// 状态 3：Node 下已无可选 Endpoint（与仅禁用路径等价的最终语义）。

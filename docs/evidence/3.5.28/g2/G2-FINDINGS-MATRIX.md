@@ -93,7 +93,7 @@
 | OB-03 | Trust/SNI/出站 | §5.7/§5 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
 | R-08 | Redirect/Token | §5.7/§9.4 | R-10 部分（tokenKey 现有代际），Guard/Transport 代际未实施 | e8bfdf1 | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
 | R-09 | Redirect/Token | §5.7/§9.4 | R-10 部分（tokenKey 现有代际），Guard/Transport 代际未实施 | e8bfdf1 | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
-| R-10 | Redirect/Token | §5.7/§9.4 | R-10 部分（tokenKey 现有代际），Guard/Transport 代际未实施 | e8bfdf1 | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
+| R-10 | Redirect/Token | §5.7/§9.4 | R-10 部分（tokenKey 现有代际），Guard/Transport 代际未实施 | e8bfdf1 | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | PARTIAL_PENDING_REVIEW |
 | R-11 | Redirect/Token | §5.7/§9.4 | R-10 部分（tokenKey 现有代际），Guard/Transport 代际未实施 | e8bfdf1 | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
 | P2-1 | Resolver/IP | §5 | P2-5 已修 | 0504b4a | TestClassifyErrDNSBeforeTimeout | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
 | P2-2 | Resolver/IP | §5 | P2-5 已修 | 0504b4a | TestClassifyErrDNSBeforeTimeout | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |

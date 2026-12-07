@@ -28,12 +28,14 @@
 - batch 3 `71b594a`：G0-CANCEL-02（stale 凭据重解析前后原样返回 context 取消/超时）。
 - batch 4 `367150a`：G0-REALM-P1-01/P1-09 读取绑定单一 preferred Enabled Endpoint，首选缺策略不再跨行回退；具名测试 `TestREALM_P1_01_NoFallbackFromPreferred`。
 - batch 5 `dfbb4f3`：G0-REALM-P1-02 Host 策略只写 enabled 且未退役 Endpoint；具名测试 `TestREALM_P1_02_NoFanoutToRetired`。
-- batch 6（阶段3）：REALM-GET 读路径归属/退役校验；HTTPS 端口完整 Origin 语义因跨版本裁定冲突 BLOCKED，未自行改码。
-- batch 7（阶段3）：EP-TX AddSource 改用 BEGIN IMMEDIATE 同 Conn、Endpoint 准入、caps-before-realm、Realm host 从 caps 派生。
-- batch 8（阶段3）：EP-BATCH 显式 boolean、状态幂等 gen、caps 全集 Realm 初始化、派生响应字段。
-- batch 9（阶段3）：EP-GEN 单项 preferred/enabled 幂等代际。
-- batch 10（阶段3，BLOCKED）：REDIRECT R-03/R-06/R-07/R-13 因 allowlist 生产条目、IDNA 依赖、candidate A 与 GW-02 冲突、hop state 范围四项未裁决，未改代码。
-- batch 11（阶段3）：TOKEN-GEN tokenKey 绑定 Guard/Transport 装配代际；A2 authSnapshot 与 §5.9 完整切换留 residual。
+- batch 6 `4cc5a79`（阶段3）：REALM-GET 读路径归属/退役校验；HTTPS 端口完整 Origin 语义因跨版本裁定冲突 BLOCKED，未自行改码。
+- batch 7 `7d90eda`（阶段3）：EP-TX AddSource 改用 BEGIN IMMEDIATE 同 Conn、Endpoint 准入、caps-before-realm、Realm host 从 caps 派生。
+- batch 8 `41c4052`（阶段3）：EP-BATCH 显式 boolean、状态幂等 gen、caps 全集 Realm 初始化、派生响应字段。
+- batch 9 `beffcc2`（阶段3）：EP-GEN 单项 preferred/enabled 幂等代际。
+- batch 10 `075bc72`（阶段3，BLOCKED）：REDIRECT R-03/R-06/R-07/R-13 因 allowlist 生产条目、IDNA 依赖、candidate A 与 GW-02 冲突、hop state 范围四项未裁决，未改代码。
+- batch 11 `6e17cb4`（阶段3）：TOKEN-GEN tokenKey 绑定 Guard/Transport 装配代际；A2 authSnapshot 与 §5.9 完整切换留 residual。
+- batch 12 `7b52dab`：G3 P1-A/P1-C/R-02 修复与证据修订。
+- batch 13（本批）：P1-B 活动集合/退役历史分离、GET/PUT 同 DTO、retired_endpoint_ids 全量升序。
 - P2 部分：RESOLVER-P2-5（DNS 超时归 TransportDNS）已修，`TestClassifyErrDNSBeforeTimeout`。
 - 仍未实施/未闭合：REALM-P1-05/06/10/11，GW-05，R-03/04/06/07/13，TOKEN-P1 的 Guard/Transport 代际失效，EP-P1-03/04（导出方法仍潜在）、EP-P1-07/09，以及 P2 其余项。
 - 最终门禁（HEAD `c6f1fc1`）：`go vet ./...` OK；`go test ./... -count=1` 全绿；`go test -race ./... -count=1` 全绿。

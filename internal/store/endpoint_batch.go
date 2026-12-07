@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"net/netip"
 	"net/url"
+	"sort"
 	"strings"
 	"time"
 
@@ -270,26 +271,30 @@ func (s *Store) BatchUpdateEndpoints(nodeID int64, items []EndpointUpdate, confi
 	}
 	conn.Close()
 	s.invalidateMultiEndpointCache()
-	eps, err := s.ListEndpoints(nodeID)
+	state, err := s.EndpointBatchState(nodeID)
 	if err != nil {
 		return nil, err
 	}
-	return &EndpointBatchResult{
-		Endpoints:            eps,
-		RetiredEndpointIDs:   retiredIDs,
-		Routable:             routableCount > 0,
-		BaseURLMirror:        baseMirror,
-		PolicyInitialization: init,
-	}, nil
+	state.PolicyInitialization = init
+	return state, nil
 }
 
 // EndpointBatchState 返回 GET 用的只读派生状态，不写库。
 func (s *Store) EndpointBatchState(nodeID int64) (*EndpointBatchResult, error) {
-	eps, err := s.ListEndpoints(nodeID)
+	all, err := s.ListEndpoints(nodeID)
 	if err != nil {
 		return nil, err
 	}
-	retiredIDs := []int64{}
+	eps := make([]Endpoint, 0, len(all))
+	retiredIDs := make([]int64, 0)
+	for _, e := range all {
+		if strings.Contains(e.Origin, "#retired-") {
+			retiredIDs = append(retiredIDs, e.ID)
+			continue
+		}
+		eps = append(eps, e)
+	}
+	sort.Slice(retiredIDs, func(i, j int) bool { return retiredIDs[i] < retiredIDs[j] })
 	var baseMirror string
 	if err := s.db.QueryRow(`SELECT base_url FROM sources WHERE id=?`, nodeID).Scan(&baseMirror); err != nil {
 		return nil, err
