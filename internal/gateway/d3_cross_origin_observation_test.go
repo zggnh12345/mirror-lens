@@ -62,6 +62,11 @@ func TestD3CandidateCrossOriginDenialObservation(t *testing.T) {
 		t.Fatal(err)
 	}
 	req = req.WithContext(v2auth.WithIdentity(req.Context(), id))
+	rid, err := v2auth.NewRegistryRequestIdentity(7, "mirror-a.example", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	req = req.WithContext(v2auth.WithRegistryRequestIdentity(req.Context(), rid))
 
 	err = applyRedirectPolicy(req, []*http.Request{prev}, true, nil)
 	if err == nil {

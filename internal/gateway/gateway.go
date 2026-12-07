@@ -741,14 +741,17 @@ func applyRedirectPolicy(r *http.Request, via []*http.Request, _ bool, resolver 
 		metrics.AuthPolicyMissing()
 		metrics.AuthCrossOriginDenied()
 		// D3：只记录可审计的分类事实，不记录 Token、凭据或请求头。
-		// source_registry 优先读不可变身份，避免副本路径误用逐跳 policyHost。
-		sourceRegistry := v2auth.IdentityFromContext(r.Context()).Host()
-		if sourceRegistry == "" {
-			sourceRegistry = p.LogicalHost
+		// source_registry 只能读不可变权威身份，禁止回退逐跳 policyHost。
+		rid := v2auth.RegistryRequestIdentityFromContext(r.Context())
+		sourceRegistry := rid.LogicalHost()
+		sourceID := rid.SourceID()
+		if !rid.Valid() {
+			sourceRegistry = ""
+			sourceID = p.SourceID
 		}
 		slog.WarnContext(r.Context(), "候选源跨 Origin 重定向拒绝",
 			"request_id", logging.RequestID(r.Context()),
-			"source_id", p.SourceID,
+			"source_id", sourceID,
 			"source_registry", sourceRegistry,
 			"current_origin", fromEP.Origin(),
 			"candidate_origin", toEP.Origin(),
@@ -915,6 +918,7 @@ func (g *Gateway) withRegistryPolicy(ctx context.Context, plan *adapter.Plan, so
 	// 身份只能在这里构造：sourceID=0 是官方直连，>0 是候选源。
 	// 两者用不同构造函数，普通调用方无法字面量造出 Official。
 	var id v2auth.Identity
+	var officialOrigin string
 	if sourceID == 0 {
 		// 官方 Origin 只能来自 plan.LogicalUpstream；禁止从会被供数镜像
 		// 改写的 plan.Upstream、逐跳 target 或请求头回退。
@@ -938,6 +942,7 @@ func (g *Gateway) withRegistryPolicy(ctx context.Context, plan *adapter.Plan, so
 			return nil, fmt.Errorf("%w: 官方凭据目标 %q 与 policyHost %q 不一致", v2auth.ErrPolicyMissing, p.CredentialTargetHost, host)
 		}
 		id, err = v2auth.NewOfficialIdentity(idHost, ep.Origin())
+		officialOrigin = ep.Origin()
 	} else {
 		// 候选身份只能使用逐跳 policyHost；identityHost 仅用于 Claim/日志。
 		id, err = v2auth.NewCandidateIdentity(sourceID, host)
@@ -946,9 +951,15 @@ func (g *Gateway) withRegistryPolicy(ctx context.Context, plan *adapter.Plan, so
 		metrics.AuthPolicyMissing()
 		return nil, fmt.Errorf("%w: %v", v2auth.ErrPolicyMissing, err)
 	}
+	rid, err := v2auth.NewRegistryRequestIdentity(sourceID, idHost, officialOrigin)
+	if err != nil {
+		metrics.AuthPolicyMissing()
+		return nil, fmt.Errorf("%w: %v", v2auth.ErrPolicyMissing, err)
+	}
 	ctx = v2auth.WithRegistry(ctx)
 	ctx = v2auth.WithPolicy(ctx, p)
 	ctx = v2auth.WithIdentity(ctx, id)
+	ctx = v2auth.WithRegistryRequestIdentity(ctx, rid)
 	if sourceID == 0 {
 		ctx = v2auth.WithInitialOfficialSnapshot(ctx, p)
 	}

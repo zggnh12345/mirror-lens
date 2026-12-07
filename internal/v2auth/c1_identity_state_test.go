@@ -200,3 +200,40 @@ func TestRedirectHopStateValidationAndRoundTrip(t *testing.T) {
 		t.Fatalf("逐跳状态回读不一致: %+v ok=%v", got, ok)
 	}
 }
+
+func TestRegistryRequestIdentityAuthorityAndValidity(t *testing.T) {
+	official, err := NewRegistryRequestIdentity(0, "registry-1.docker.io", "https://registry-1.docker.io")
+	if err != nil || !official.Valid() {
+		t.Fatalf("官方权威身份构造失败: %+v err=%v", official, err)
+	}
+	if official.LogicalHost() != "docker.io" || official.OfficialOrigin() == "" {
+		t.Fatalf("官方权威身份必须复用别名表并带 Origin: %+v", official)
+	}
+	candidate, err := NewRegistryRequestIdentity(7, "authoritative.example", "")
+	if err != nil || !candidate.Valid() || candidate.SourceID() != 7 || candidate.OfficialOrigin() != "" {
+		t.Fatalf("候选权威身份构造失败: %+v err=%v", candidate, err)
+	}
+	rejects := []struct {
+		name     string
+		sourceID int64
+		host     string
+		origin   string
+	}{
+		{"negative-source", -1, "quay.io", ""},
+		{"empty-host", 7, "", ""},
+		{"unicode", 7, "ünicode.example", ""},
+		{"path", 7, "quay.io/path", ""},
+		{"candidate-origin", 7, "quay.io", "https://quay.io"},
+		{"official-missing-origin", 0, "quay.io", ""},
+		{"official-bad-origin", 0, "quay.io", "ftp://quay.io"},
+	}
+	for _, tc := range rejects {
+		if _, err := NewRegistryRequestIdentity(tc.sourceID, tc.host, tc.origin); err == nil {
+			t.Fatalf("%s 应拒绝", tc.name)
+		}
+	}
+	zero := RegistryRequestIdentity{}
+	if zero.Valid() {
+		t.Fatal("零值权威身份必须无效")
+	}
+}

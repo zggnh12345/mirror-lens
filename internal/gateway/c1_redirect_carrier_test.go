@@ -34,6 +34,10 @@ func TestC1OfficialCarriers(t *testing.T) {
 	if !v2auth.IsRegistryRequest(ctx) {
 		t.Fatal("C1 必须显式写入 Registry 标记，不能依赖 WithPolicy 副作用")
 	}
+	rid := v2auth.RegistryRequestIdentityFromContext(ctx)
+	if !rid.Valid() || rid.SourceID() != 0 || rid.LogicalHost() != "registry.k8s.io" || rid.OfficialOrigin() == "" {
+		t.Fatalf("官方权威身份不完整: %+v valid=%v", rid, rid.Valid())
+	}
 	p, ok := v2auth.PolicyFromContext(ctx)
 	if !ok || !p.Official || p.CredentialTargetHost != "registry.k8s.io" {
 		t.Fatalf("策略载体不完整: %+v ok=%v", p, ok)
@@ -67,6 +71,13 @@ func TestC1CandidateCarriers(t *testing.T) {
 	}
 	if id.Host() != "docker.io" {
 		t.Fatalf("候选身份必须使用逐跳 policyHost，实际 %q", id.Host())
+	}
+	rid := v2auth.RegistryRequestIdentityFromContext(ctx)
+	if !rid.Valid() || rid.SourceID() != 7 || rid.LogicalHost() != "authoritative.example" {
+		t.Fatalf("候选权威身份必须来自 identityHost，实际 %+v valid=%v", rid, rid.Valid())
+	}
+	if rid.LogicalHost() == id.Host() {
+		t.Fatal("权威 identityHost 与逐跳 policyHost 必须分离")
 	}
 	if _, ok := v2auth.InitialOfficialSnapshot(ctx); ok {
 		t.Fatal("候选起点不得写入官方初始快照")
