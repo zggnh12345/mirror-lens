@@ -215,7 +215,11 @@ func TestR02_NoReauthSkipsTokenFetch(t *testing.T) {
 		SourceID: 0, LogicalHost: "docker.io", Official: true, CredGen: 1, CredGenKnown: true,
 		Realms: []string{"https://auth.example"},
 	})
-	req = req.WithContext(v2auth.WithNoReauth(v2auth.WithRegistry(ctx)))
+	st := v2auth.NewRedirectHopState(v2auth.RedirectStageRedirect, 1, v2auth.RedirectTargetCDN).
+		WithNoReauth().
+		WithCleared().
+		WithBasis(v2auth.RedirectBasisLegacyCDN)
+	req = req.WithContext(v2auth.WithRedirectHopState(v2auth.WithRegistry(ctx), st))
 	resp, err := tr.RoundTrip(req)
 	if err != nil {
 		t.Fatal(err)

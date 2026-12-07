@@ -210,11 +210,6 @@ func (t *registryAuthTransport) RoundTrip(req *http.Request) (*http.Response, er
 			req.Header.Del("Cookie")
 			return t.base.RoundTrip(req)
 		}
-	} else if v2auth.IsNoReauth(req.Context()) {
-		// 兼容 C1 之前的无逐跳状态调用方。
-		req.Header.Del("Authorization")
-		req.Header.Del("Cookie")
-		return t.base.RoundTrip(req)
 	}
 	policy, ok := v2auth.PolicyFromContext(req.Context())
 	if !ok {

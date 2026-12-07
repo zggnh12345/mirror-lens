@@ -65,6 +65,46 @@ func TestUpdateRelayPinConfirmed(t *testing.T) {
 	}
 }
 
+// 重新勾选同一 Host 必须原子清空旧 IP 并要求重新确认；已信任时的幂等调用不清空。
+func TestSetSourceTrustedSameHostRecheckClearsPin(t *testing.T) {
+	st := openTest(t)
+	id, err := st.AddSource(Source{
+		Name: "relay", BaseURL: "https://relay.example", Origin: "manual",
+		Enabled: true, Status: "usable",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if ok, err := st.SetSourceTrusted(id, true); err != nil || !ok {
+		t.Fatal(err)
+	}
+	if ok, err := st.UpdateRelayPin(id, "1.1.1.1", ""); err != nil || !ok {
+		t.Fatal(err)
+	}
+	if ok, err := st.SetSourceTrusted(id, false); err != nil || !ok {
+		t.Fatal(err)
+	}
+	if ok, err := st.SetSourceTrusted(id, true); err != nil || !ok {
+		t.Fatal(err)
+	}
+	list, err := st.ListTrustedRelays()
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := list[0]
+	if got.PinIPv4 != "" || got.PinIPv6 != "" || got.PinState != "needs_reconfirmation" || got.PinConfirmedAt != 0 {
+		t.Fatalf("同 Host 重勾必须清空旧 IP/重新确认，得到 %+v", got)
+	}
+	// 已处于 trusted 且 Host 未变时，重复调用必须幂等，不得再次清空。
+	if ok, err := st.SetSourceTrusted(id, true); err != nil || !ok {
+		t.Fatal(err)
+	}
+	list, _ = st.ListTrustedRelays()
+	if list[0].PinState != "needs_reconfirmation" {
+		t.Fatalf("幂等调用不应改变状态，得到 %+v", list[0])
+	}
+}
+
 func TestRelayPinIPsDropsGarbage(t *testing.T) {
 	got := RelayPinIPs("1.1.1.1, not-an-ip, ,::1")
 	if len(got) != 2 || got[0] != "1.1.1.1" || got[1] != "::1" {

@@ -108,36 +108,12 @@ func (s *Server) sourceEndpoints(w http.ResponseWriter, r *http.Request, rest st
 				"base_url_mirror": res.BaseURLMirror, "policy_initialization": res.PolicyInitialization,
 			})
 		case http.MethodPost:
-			var in struct {
-				URL           string `json:"url"`
-				TLSServerName string `json:"tls_server_name"`
-			}
-			body := http.MaxBytesReader(w, r.Body, 8192)
-			raw, err := io.ReadAll(body)
-			if err != nil {
-				writeJSON(w, 400, map[string]string{"error": "请求格式不对"})
-				return
-			}
-			if unknown := firstUnknownField(raw, []string{"url", "tls_server_name"}, nil); unknown != "" {
-				writeJSON(w, 400, map[string]string{"error": "unknown_field", "field": unknown})
-				return
-			}
-			if err := json.Unmarshal(raw, &in); err != nil {
-				writeJSON(w, 400, map[string]string{"error": "请求格式不对"})
-				return
-			}
-			if strings.TrimSpace(in.URL) == "" {
-				writeJSON(w, 400, map[string]string{"error": "缺少 url", "field": "url"})
-				return
-			}
-			eid, err := s.st.AddEndpoint(id, in.URL, strings.TrimSpace(in.TLSServerName))
-			if err != nil {
-				writeJSON(w, endpointErrStatus(err), map[string]string{"error": err.Error()})
-				return
-			}
-			s.eng.InvalidateSource(id)
-			s.audit(r, "source_endpoint_add", strconv.FormatInt(id, 10), strconv.FormatInt(eid, 10), true)
-			writeJSON(w, 200, map[string]any{"ok": true, "endpoint_id": eid})
+			// 所有者裁决 5a：首个 Endpoint 也必须走批量写入，POST 单条入口废弃。
+			// 用 405 明确拒绝，不保留隐藏旧路径；UI 已改为 GET + PUT 全量列表。
+			writeJSON(w, 405, map[string]string{
+				"error": "endpoint_add_removed_use_batch",
+				"hint":  "使用 PUT /api/sources/{id}/endpoints 提交完整列表（新条目 id=0）",
+			})
 		default:
 			writeJSON(w, 405, map[string]string{"error": "method"})
 		}
@@ -376,7 +352,7 @@ func endpointErrStatus(err error) int {
 	case errors.Is(err, store.ErrEndpointIdentityChange):
 		return 409
 	case errors.Is(err, store.ErrRealmPreferredConflict):
-		return 500
+		return 409
 	default:
 		return 500
 	}

@@ -275,7 +275,9 @@ func New(st *store.Store, o Options) *Gateway {
 	}
 	tokenGuard := o.TokenGuard
 	if tokenGuard == nil {
-		tokenGuard = guard
+		// R-05：Token 端点必须使用独立 Guard 实例（独立连接池/重定向状态），
+		// 不得与 Gateway 回源 Guard 共享；Clone 保留同一安全配置。
+		tokenGuard = guard.Clone()
 	}
 	tokenRT := tokenGuard.Client().Transport
 	tokenGen := tokenAssemblyGeneration.Add(1)

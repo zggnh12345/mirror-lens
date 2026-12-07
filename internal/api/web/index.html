@@ -1321,7 +1321,12 @@ $('#list').addEventListener('click', async function(ev){
     var u = prompt('Endpoint 地址（例如 https://registry.example:443）');
     if (!u || !u.trim()) return;
     try{
-      await api('/api/sources/' + sid + '/endpoints', {method:'POST', body: JSON.stringify({url: u.trim()})});
+      var cur = await api('/api/sources/' + sid + '/endpoints');
+      var items = (cur.endpoints || []).map(function(e){
+        return {id:e.id, url:e.origin, enabled:!!e.enabled, preferred:!!e.preferred, tls_server_name:e.tls_server_name || ''};
+      });
+      items.push({id:0, url:u.trim(), enabled:true, preferred:false, tls_server_name:''});
+      await api('/api/sources/' + sid + '/endpoints', {method:'PUT', body: JSON.stringify({endpoints: items})});
       toast('Endpoint 已添加'); await loadEndpoints(sid); render();
     }catch(e){ toast(e.message); }
     return;

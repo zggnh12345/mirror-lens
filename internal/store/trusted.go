@@ -146,7 +146,8 @@ func (s *Store) SetSourceTrusted(id int64, on bool) (bool, error) {
 		return false, nil
 	}
 	var cur string
-	err = s.db.QueryRow(`SELECT pin_host FROM sources WHERE id=?`, id).Scan(&cur)
+	var trusted int
+	err = s.db.QueryRow(`SELECT pin_host, trusted FROM sources WHERE id=?`, id).Scan(&cur, &trusted)
 	if errors.Is(err, sql.ErrNoRows) {
 		return false, nil
 	}
@@ -154,12 +155,17 @@ func (s *Store) SetSourceTrusted(id int64, on bool) (bool, error) {
 		return false, err
 	}
 	want := RelayHost(origin)
-	if cur != "" && !strings.EqualFold(cur, want) {
+	// 已信任且 Host 未变：幂等，不清空已确认的 pin。
+	if trusted != 0 && cur != "" && strings.EqualFold(cur, want) {
+		return true, nil
+	}
+	if cur != "" {
+		// 重新勾选（含同 Host）必须原子清空旧 IP 并重新确认，禁止复用旧 pin。
 		_, err = s.db.Exec(`UPDATE sources SET trusted=1, pin_host=?, pin_state='needs_reconfirmation',
 			pin_ipv4='', pin_ipv6='', pin_confirmed_at=0, pin_grace_until=0 WHERE id=?`, want, id)
 		return err == nil, err
 	}
-	_, err = s.db.Exec(`UPDATE sources SET trusted=1,
-		pin_host=CASE WHEN pin_host='' THEN ? ELSE pin_host END WHERE id=?`, want, id)
+	// 首次勾选：只记录 Host，状态由后续探测决定。
+	_, err = s.db.Exec(`UPDATE sources SET trusted=1, pin_host=? WHERE id=?`, want, id)
 	return err == nil, err
 }

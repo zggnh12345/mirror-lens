@@ -225,6 +225,9 @@ func (s *Store) AddEndpoint(nodeID int64, rawURL, tlsServerName string) (int64, 
 	if n >= MaxEndpointsPerNode {
 		return 0, ErrEndpointQuota
 	}
+	if err := ensureSinglePreferred(ctx, conn, nodeID); err != nil {
+		return 0, err
+	}
 	var dup int
 	if err := conn.QueryRowContext(ctx, `SELECT count(*) FROM source_endpoints WHERE node_id=? AND origin=?`, nodeID, origin).Scan(&dup); err != nil {
 		return 0, err
@@ -509,6 +512,9 @@ func (s *Store) SetEndpointPreferred(id int64, preferred bool) error {
 	}
 	if curEnabled == 0 {
 		return ErrEndpointNotFound
+	}
+	if err := ensureSinglePreferred(ctx, conn, nodeID); err != nil {
+		return err
 	}
 	// EP-007：重复设置同一首选值不得空转 bump gen。
 	if curPreferred == bint(preferred) {

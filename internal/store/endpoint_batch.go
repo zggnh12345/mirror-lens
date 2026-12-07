@@ -248,6 +248,9 @@ func (s *Store) BatchUpdateEndpoints(nodeID int64, items []EndpointUpdate, confi
 		inserted = append(inserted, id)
 		insertedOrigins = append(insertedOrigins, n.origin)
 	}
+	if err := ensureSinglePreferred(ctx, conn, nodeID); err != nil {
+		return nil, err
+	}
 	init, err := initializeEndpointRealms(ctx, conn, nodeID, inserted, insertedOrigins, preferredBefore)
 	if err != nil {
 		return nil, err
@@ -391,7 +394,10 @@ func initializeEndpointRealms(ctx context.Context, conn *sql.Conn, nodeID int64,
 	}
 	hostRows.Close()
 	if len(hosts) == 0 {
-		return result, ErrRealmPolicyMissing
+		// 所有者裁决：零 source_host_caps 按 R0.26 成功，但必须是显式、
+		// 可审计的跳过状态；不得解释为“能力已获准”，也不绕过 GW-03。
+		result.Status = "skipped_no_caps"
+		return result, nil
 	}
 	var baseURL string
 	if err := conn.QueryRowContext(ctx, `SELECT base_url FROM sources WHERE id=?`, nodeID).Scan(&baseURL); err != nil {
@@ -499,6 +505,20 @@ func mustSlice(raw string) []string {
 		return nil
 	}
 	return out
+}
+
+// ensureSinglePreferred 必须在写事务内调用：历史重复 preferred 明确报错，
+// 不静默挑选、不自动改写。正常路径由调用方先清理/校验，写入后复检。
+func ensureSinglePreferred(ctx context.Context, conn *sql.Conn, nodeID int64) error {
+	var n int
+	if err := conn.QueryRowContext(ctx, `SELECT count(*) FROM source_endpoints
+		WHERE node_id=? AND enabled=1 AND preferred=1 AND instr(origin,'#retired-')=0`, nodeID).Scan(&n); err != nil {
+		return err
+	}
+	if n > 1 {
+		return ErrRealmPreferredConflict
+	}
+	return nil
 }
 
 func hasActivePreferred(active map[int64]activeEndpoint, keep map[int64]bool) bool {

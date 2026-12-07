@@ -184,22 +184,87 @@ func TestEP_BATCH_NewPreferredInheritsPolicy(t *testing.T) {
 	}
 }
 
-func TestEP_BATCH_MissingCapsRollsBack(t *testing.T) {
+func TestEP_BATCH_MissingCapsSucceedsWithSkippedStatus(t *testing.T) {
 	st, _ := newTestStore(t)
 	eps, _ := st.ListEndpoints(1)
 	before := len(eps)
 	if _, err := st.DB().Exec(`DELETE FROM source_host_caps WHERE source_id=1`); err != nil {
 		t.Fatal(err)
 	}
-	_, err := st.BatchUpdateEndpoints(1, []EndpointUpdate{
+	res, err := st.BatchUpdateEndpoints(1, []EndpointUpdate{
 		{URL: "https://no-caps.example", Enabled: testBool(true), Preferred: testBool(false)},
 	}, false)
-	if !errors.Is(err, ErrRealmPolicyMissing) {
-		t.Fatalf("无 host caps 应返回 ErrRealmPolicyMissing，得到 %v", err)
+	if err != nil {
+		t.Fatalf("零 host caps 必须按 R0.26 成功，得到 %v", err)
+	}
+	if res.PolicyInitialization.Status != "skipped_no_caps" {
+		t.Fatalf("必须返回可审计的 skipped_no_caps，得到 %q", res.PolicyInitialization.Status)
 	}
 	after, _ := st.ListEndpoints(1)
-	if len(after) != before {
-		t.Fatalf("失败事务必须回滚，Endpoint %d -> %d", before, len(after))
+	if len(after) != before+1 {
+		t.Fatalf("Endpoint 必须写入，%d -> %d", before, len(after))
+	}
+	var realmRows int
+	if err := st.DB().QueryRow(`SELECT count(*) FROM source_realm_policy
+		WHERE endpoint_id=(SELECT id FROM source_endpoints WHERE node_id=1 AND origin='https://no-caps.example:443')`).Scan(&realmRows); err != nil {
+		t.Fatal(err)
+	}
+	if realmRows != 0 {
+		t.Fatalf("skipped_no_caps 不得写入 Realm 行，得到 %d", realmRows)
+	}
+}
+
+func TestEP_BATCH_RejectsHistoricalMultiplePreferred(t *testing.T) {
+	st, _ := newTestStore(t)
+	eps, _ := st.ListEndpoints(1)
+	if len(eps) == 0 {
+		t.Fatal("测试夹具缺少 Endpoint")
+	}
+	second, err := st.AddEndpoint(1, "https://second.example:443", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := st.DB().Exec(`UPDATE source_endpoints SET preferred=1 WHERE id IN (?,?)`, eps[0].ID, second); err != nil {
+		t.Fatal(err)
+	}
+	_, err = st.BatchUpdateEndpoints(1, []EndpointUpdate{
+		{ID: eps[0].ID, URL: eps[0].Origin, Enabled: testBool(true), Preferred: testBool(true)},
+		{ID: second, URL: "https://second.example:443", Enabled: testBool(true), Preferred: testBool(true)},
+	}, false)
+	if !errors.Is(err, ErrEndpointMultiplePreferred) {
+		t.Fatalf("历史重复 preferred 必须明确报错，得到 %v", err)
+	}
+	var n int
+	if err := st.DB().QueryRow(`SELECT count(*) FROM source_endpoints WHERE node_id=1 AND preferred=1 AND instr(origin,'#retired-')=0`).Scan(&n); err != nil {
+		t.Fatal(err)
+	}
+	if n != 2 {
+		t.Fatalf("失败事务不得改写历史行，preferred=%d", n)
+	}
+}
+
+func TestEP_SetPreferredRejectsHistoricalDuplicateWithoutRewrite(t *testing.T) {
+	st, _ := newTestStore(t)
+	eps, _ := st.ListEndpoints(1)
+	if len(eps) == 0 {
+		t.Fatal("测试夹具缺少 Endpoint")
+	}
+	second, err := st.AddEndpoint(1, "https://second.example:443", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := st.DB().Exec(`UPDATE source_endpoints SET preferred=1 WHERE id IN (?,?)`, eps[0].ID, second); err != nil {
+		t.Fatal(err)
+	}
+	if err := st.SetEndpointPreferred(eps[0].ID, true); !errors.Is(err, ErrRealmPreferredConflict) {
+		t.Fatalf("历史重复必须报错，得到 %v", err)
+	}
+	var n int
+	if err := st.DB().QueryRow(`SELECT count(*) FROM source_endpoints WHERE node_id=1 AND preferred=1 AND instr(origin,'#retired-')=0`).Scan(&n); err != nil {
+		t.Fatal(err)
+	}
+	if n != 2 {
+		t.Fatalf("不得静默改写历史重复，preferred=%d", n)
 	}
 }
 

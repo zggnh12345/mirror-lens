@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"net/http"
+	"net/http/httptest"
 	"strconv"
 	"strings"
 	"testing"
@@ -47,21 +48,47 @@ func t3527ListEndpoints(t *testing.T, h http.Handler, node int64, ck *http.Cooki
 	return out.Endpoints
 }
 
-// T102：Endpoint 配额错误的 API 契约。POST /api/sources/{id}/endpoints 超过
-// 冻结上限 N(=store.MaxEndpointsPerNode，不在测试里硬编码) 必须 400，错误体
-// 明确为 endpoint quota exceeded，且不得部分写入（Endpoint 数仍为 N）。
+// t3527AddEndpoint 通过批量 PUT 追加一个 Endpoint（POST 已按 5a 废弃）。
+func t3527AddEndpoint(t *testing.T, h http.Handler, path string, ck *http.Cookie, tok, url string) *httptest.ResponseRecorder {
+	t.Helper()
+	eps := t3527ListEndpoints(t, h, nodeIDFromPath(t, path), ck)
+	items := make([]map[string]any, 0, len(eps)+1)
+	for _, e := range eps {
+		items = append(items, map[string]any{
+			"id": e.ID, "url": e.Origin, "enabled": e.Enabled,
+			"preferred": e.Preferred, "tls_server_name": e.TLSServerName,
+		})
+	}
+	items = append(items, map[string]any{
+		"id": 0, "url": url, "enabled": true, "preferred": false, "tls_server_name": "",
+	})
+	body, _ := json.Marshal(map[string]any{"endpoints": items})
+	return put(h, path, string(body), map[string]string{"X-CSRF-Token": tok}, ck)
+}
+
+func nodeIDFromPath(t *testing.T, path string) int64 {
+	t.Helper()
+	parts := strings.Split(strings.Trim(path, "/"), "/")
+	id, err := strconv.ParseInt(parts[len(parts)-2], 10, 64)
+	if err != nil {
+		t.Fatalf("路径中缺少 node id: %s", path)
+	}
+	return id
+}
+
+// T102：Endpoint 配额错误的 API 契约。批量 PUT 超过冻结上限
+// N(=store.MaxEndpointsPerNode，不在测试里硬编码) 必须 400，错误体明确为
+// endpoint quota exceeded，且不得部分写入（Endpoint 数仍为 N）。
 func TestT102_EndpointQuotaAPI400(t *testing.T) {
 	st, h := newAuthServer(t, false)
 	ck, tok := signedIn(t, st, h)
-	hdr := map[string]string{"X-CSRF-Token": tok}
 
 	node := t3527CreateNode(t, h, ck, tok, "quota-node", "quota.example")
 	path := t3527EndpointsPath(node)
 
 	// AddSource 已建立 1 个初始 Endpoint，剩余配额逐个加满，每个都应 200。
 	for i := 0; i < store.MaxEndpointsPerNode-1; i++ {
-		body := `{"url":"https://quota-ep-` + strconv.Itoa(i) + `.example"}`
-		if rec := post(h, path, body, hdr, ck); rec.Code != http.StatusOK {
+		if rec := t3527AddEndpoint(t, h, path, ck, tok, "https://quota-ep-"+strconv.Itoa(i)+".example"); rec.Code != http.StatusOK {
 			t.Fatalf("填充第 %d 个 Endpoint 应 200，得到 %d %s", i, rec.Code, rec.Body.String())
 		}
 	}
@@ -70,7 +97,7 @@ func TestT102_EndpointQuotaAPI400(t *testing.T) {
 	}
 
 	// 已达上限，再来一个必须 400 + endpoint quota exceeded。
-	over := post(h, path, `{"url":"https://quota-overflow.example"}`, hdr, ck)
+	over := t3527AddEndpoint(t, h, path, ck, tok, "https://quota-overflow.example")
 	if over.Code != http.StatusBadRequest {
 		t.Fatalf("超配额应 400，得到 %d %s", over.Code, over.Body.String())
 	}
@@ -90,7 +117,6 @@ func TestT102_EndpointQuotaAPI400(t *testing.T) {
 func TestT102_DuplicateOriginAPI400(t *testing.T) {
 	st, h := newAuthServer(t, false)
 	ck, tok := signedIn(t, st, h)
-	hdr := map[string]string{"X-CSRF-Token": tok}
 
 	node := t3527CreateNode(t, h, ck, tok, "dup-node", "dup.example")
 	path := t3527EndpointsPath(node)
@@ -100,7 +126,7 @@ func TestT102_DuplicateOriginAPI400(t *testing.T) {
 	}
 
 	// 规范化后与初始 origin 相同：HTTPS://DUP.EXAMPLE.:443 → https://dup.example:443。
-	dup := post(h, path, `{"url":"HTTPS://DUP.EXAMPLE.:443"}`, hdr, ck)
+	dup := t3527AddEndpoint(t, h, path, ck, tok, "HTTPS://DUP.EXAMPLE.:443")
 	if dup.Code != http.StatusBadRequest {
 		t.Fatalf("重复 origin 应 400，得到 %d %s", dup.Code, dup.Body.String())
 	}

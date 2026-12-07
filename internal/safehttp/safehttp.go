@@ -282,6 +282,15 @@ func (g *Guard) dialContextFor(ctx context.Context, network, addr string, check 
 
 // Client 返回带防护的客户端：超时留在 Transport 上、整体 Timeout 设 0，
 // 否则大文件会被整体超时切断。
+// Clone 返回配置相同、但 Client/Transport 完全独立的 Guard。
+// 用于需要独立连接池/重定向状态的出口（如 Token 端点），避免共享状态。
+func (g *Guard) Clone() *Guard {
+	if g == nil {
+		return Default()
+	}
+	return New(g.o)
+}
+
 func (g *Guard) Client() *http.Client {
 	return g.clientFor(g.dialContext, g.Check)
 }
