@@ -2,9 +2,10 @@
 
 - 分支：`feat/3.5.28-g2`（本地分支；未合并 `main`、不打 tag）
 - G2 起点：`7c13c3e158cac0760db201b5e26fff63a2a46482`
-- 当前代码/测试 HEAD：`2642dbb4ca851840185bb2c8e6881027d2f9dc1e`（C1/D3 第二轮 P2 修复；门禁 `logs/c1-d3-r2-gate.log`）；上一快照 `00ad537`（首轮复核修复）、`7d42fb4`（C1/D3 初版）
+- 当前代码/测试 HEAD：`2b3c70ea39e8bec1e1a3d864d0ce1cbd927c4da1`（C1/D3 第二轮 P2 部分修复；`R2-P2-01` 契约冲突停批送裁；门禁 `logs/c1-d3-r2-gate.log` 绑定 `2642dbb`，D3 测试细化见 `2b3c70e`）；上一快照 `2642dbb`、`00ad537`、`7d42fb4`
 - 首次报告提交 HEAD：`47384a31790e48f19dc668bdc9791c1bf64f2679`（验收报告首次落盘；本文件为后续现场修正）
-- 推送核验：`2642dbb` 及后续文档提交尚未推送；只有实际 `git push` 后 `git rev-parse HEAD` 与远端一致、且 `git status --short` 为空时才可记为已推送。
+- 推送核验：`2642dbb`/`2b3c70e` 及后续文档提交尚未推送；只有实际 `git push` 后 `git rev-parse HEAD` 与远端一致、且 `git status --short` 为空时才可记为已推送。
+- 当前阻断：`R2-P2-01` 的 IP[:port] 例外与 R0.28 `:1491` 冲突，已停止 C1 并提交裁决材料 `decisions/C1-CREDENTIAL-HOST-CONTRACT-DECISION.md`；裁决前不得宣称 C1 通过或启动 C2/C3。
 - 结论：**未通过 G2 全量验收**。当前 `CLOSED=4`（仅 `EP-P2-01`～`EP-P2-04`）；`R-07/R-13` 为 `FIXED_PENDING_REVIEW`，`R-03/R-06` 仍 `OPEN_G2`，C2/C3 未启动。
 
 ## 1. 已实施提交
@@ -62,10 +63,10 @@
 - P1-B 已实现并由 G3C-A 独立复核 `PASS`；G3C-A 遗留 P2-01～P2-04 已由 `f67fbe6` 修复，`REVIEW-U1` 对代码 `f67fbe6`/文档 `e2bb9ed` 独立复核 `PASS`，4 项记为 `CLOSED`
 - G3B-A P1（GET/PUT DTO 不一致）与 P2（二次退役改写墓碑）已修，G3C-A 确认通过
 - G3B-A P2（EndpointBatchState 多查询非同一快照）已修复：单只读事务快照，PUT 写事务内取状态；`REVIEW-U1` `PASS`
-- G3B-B P1：官方跨 Origin allowlist、逐跳分类/snapshot 写回仍 OPEN；RegistryRequestIdentity/R-07/R-13 已由 C1 实施，两轮独立复核均 `CHANGES_REQUIRED`，第二轮 P2 修复版 `2642dbb` 待第三轮独立复核
+- G3B-B P1：官方跨 Origin allowlist、逐跳分类/snapshot 写回仍 OPEN；RegistryRequestIdentity/R-07/R-13 已由 C1 实施，两轮独立复核均 `CHANGES_REQUIRED`；第二轮 P2 部分修复后因 `R2-P2-01` 冻结契约冲突停批送裁
 - G3C-C P1：R-08~R-11 状态拆分、batch 12/15 具名测试已修订
 - G3D-C 已聚焦复核 G3C-C 两项 P1：`PASS`，P1=0，P2=0（报告归档 `g3d-review/`）
-- G3C-A：P1-B `PASS`；G3C-B：`CHANGES_REQUIRED`；C1/D3 首轮、第二轮独立复核均 `CHANGES_REQUIRED`，第二轮 P2 修复版 `2642dbb` 待第三轮复核；allowlist/R-03/R-06 仍 OPEN
+- G3C-A：P1-B `PASS`；G3C-B：`CHANGES_REQUIRED`；C1/D3 首轮、第二轮独立复核均 `CHANGES_REQUIRED`，第二轮 P2 部分修复后因契约冲突停批送裁；allowlist/R-03/R-06 仍 OPEN
 - G3 三线复核仍待以 `40b838a` 为新基线重跑；旧报告基线 `6e17cb4` 不能证明修复后代码通过
 - P2 其余项（EP-P2-05、Realm/Gateway 等）
 - 全部 finding 的独立复核与 `CLOSED` 状态；当前 `CLOSED=4`（仅 `EP-P2-01`～`EP-P2-04`），其余仍待独立复核

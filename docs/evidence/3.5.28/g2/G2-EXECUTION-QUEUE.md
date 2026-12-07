@@ -41,7 +41,7 @@
 
 | 子批 | 范围 | 状态 |
 |---|---|---|
-| C1 | `R-07` 身份 / `R-13` 初始官方快照 / 必要载体；D3 拒绝观测 | 第二轮 P2 修复版 `2642dbb`，6 项门禁全绿，`R-07/R-13=FIXED_PENDING_REVIEW`；两轮复核均 `CHANGES_REQUIRED`，待第三轮独立复核 |
+| C1 | `R-07` 身份 / `R-13` 初始官方快照 / 必要载体；D3 拒绝观测 | 第二轮 P2 部分修复；`R2-P2-01` 冻结契约冲突已停批送裁（`decisions/C1-CREDENTIAL-HOST-CONTRACT-DECISION.md`）；`R-07/R-13=FIXED_PENDING_REVIEW` |
 | C2 | 逐跳分类与 snapshot 写回（`R-03`） | 未启动；必须等 C1 独立复核 PASS |
 | C3 | allowlist、ASCII-only 规范化与拒绝规则（`R-06`） | 未启动；必须等 C2 验收 |
 

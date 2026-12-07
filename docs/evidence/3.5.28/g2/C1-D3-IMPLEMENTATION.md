@@ -64,6 +64,12 @@
 - 候选身份具名测试断言使用逐跳 `policyHost` 而非权威 `identityHost`；D3 日志断言 `request_id` 与不可变身份的 `source_registry`。
 - 证据侧 `P2-NAMED-LIST`/`P2-NAMED-LOG`：补齐具名测试清单并生成 `logs/c1-d3-r2-named-tests.log`（13/13 PASS）。`P2-PUSH` 只有实际推送后才能关闭。
 
+仍未关闭：
+
+- `R2-P2-01`：IP[:port] 例外与 R0.28 `:1491` 的“端口、IP 必须报错”正面冲突；已停止 C1 并向所有者提交裁决材料 `decisions/C1-CREDENTIAL-HOST-CONTRACT-DECISION.md`，在裁决前不得宣称 C1 通过。
+- `R2-P2-05`：已补 D3 身份来源测试（`LogicalHost` 与身份 Host 不同，断言 `source_registry` 取自身份），但副本路径的“权威 Registry Host 与逐跳 policyHost 分离”仍需第三轮复核确认。
+- `P2-PUSH`：`2642dbb`/`2b3c70e` 及文档提交尚未推送。
+
 ## 5. 具名测试
 
 - `TestC1OfficialCarriers`

@@ -3,7 +3,7 @@
 - 生成时间：2026-12-07（CST）
 - 仓库：`zggnh12345/mirror-lens`
 - 分支：`feat/3.5.28-g2`
-- 当前代码/测试快照：`2642dbb4ca851840185bb2c8e6881027d2f9dc1e`（C1/D3 第二轮 P2 修复；首轮修复 `00ad537`，初版 `7d42fb4`，U1 为 `f67fbe6`）
+- 当前代码/测试快照：`2b3c70ea39e8bec1e1a3d864d0ce1cbd927c4da1`（C1/D3 第二轮 P2 部分修复；`R2-P2-01` 冻结契约冲突待裁决；首轮修复 `00ad537`，初版 `7d42fb4`，U1 为 `f67fbe6`）
 - C1/D3 门禁日志：`logs/c1-d3-r2-gate.log`，SHA-256 `7f8195d21239d1d34b1564d3620bcb56dc659bae9f95fdbf29b7165a2f8b28ce`（第二轮修复版）；首轮修复版为 `logs/c1-d3-fix-gate.log`，SHA-256 `d1386404f8a9298782e1ec8e4ae131b81d823f9cb1262f632d4202c89cae8336`
 - 实施记录：`C1-D3-IMPLEMENTATION.md`
 - 文档基线：本文件所在提交（裁决回执 + C1/D3 证据）
@@ -17,7 +17,7 @@
 | 文档证据 | `1023545fa48ec3078b645987411ca8b45f959b8b` | G3D-C 报告所审文档 HEAD |
 | 文档归档（U0） | `388cd97aee9748ebce43c162fbcc0e7d151850a4` | U0 状态表生成 HEAD |
 | U1 生产/测试 | `f67fbe66153921bf587c5a9b3dc765b854f8af12` | `REVIEW-U1` 复核快照 |
-| C1/D3 生产/测试 | `2642dbb4ca851840185bb2c8e6881027d2f9dc1e` | 第二轮 P2 已修；待第三轮独立复核；门禁 `logs/c1-d3-r2-gate.log` |
+| C1/D3 生产/测试 | `2b3c70ea39e8bec1e1a3d864d0ce1cbd927c4da1` | 第二轮 P2 部分修复；`R2-P2-01` 冻结契约冲突已停批送裁；待裁决/复核 |
 | U1 复核 | `u1-review/REVIEW-U1.md` | 仅 `EP-P2-01`～`04`，`PASS` |
 | G3C-A | `g3c-review/REVIEW-G3C-A.md` | 仅 P1-B / Endpoint 专项，`PASS` |
 | G3C-B | `g3c-review/REVIEW-G3C-B.md` | Gateway/Redirect，`CHANGES_REQUIRED` |
