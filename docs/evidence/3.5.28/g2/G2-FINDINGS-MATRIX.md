@@ -26,23 +26,23 @@
 | EP-P1-02 | Endpoint | EP-002/003/008/009/010；§3.1–§3.5 | 见 G2-LEDGER P1 batch 1/4/5 | ce21441/367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 1/4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
 | EP-P1-03 | Endpoint | EP-002/003/008/009/010；§3.1–§3.5 | 见 G2-LEDGER P1 batch 1/4/5 | ce21441/367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 1/4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | COVERED_BY_P0_POTENTIAL |
 | EP-P1-04 | Endpoint | EP-002/003/008/009/010；§3.1–§3.5 | 见 G2-LEDGER P1 batch 1/4/5 | ce21441/367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 1/4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | COVERED_BY_P0_POTENTIAL |
-| EP-P1-05 | Endpoint | EP-002/003/008/009/010；§3.1–§3.5 | 见 G2-LEDGER P1 batch 1/4/5 | ce21441/367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 1/4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
+| EP-P1-05 | Endpoint | EP-002/003/008/009/010；§3.1–§3.5 | 见 G2-LEDGER P1 batch 1/4/5 | ce21441/367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 1/4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | PARTIAL_PENDING_REVIEW |
 | EP-P1-06 | Endpoint | EP-002/003/008/009/010；§3.1–§3.5 | 见 G2-LEDGER P1 batch 1/4/5 | ce21441/367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 1/4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
 | EP-P1-07 | Endpoint | EP-002/003/008/009/010；§3.1–§3.5 | 见 G2-LEDGER P1 batch 1/4/5 | ce21441/367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 1/4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | COVERED_BY_P0_POTENTIAL |
 | EP-P1-08 | Endpoint | EP-002/003/008/009/010；§3.1–§3.5 | 见 G2-LEDGER P1 batch 1/4/5 | ce21441/367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 1/4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
-| EP-P1-09 | Endpoint | EP-002/003/008/009/010；§3.1–§3.5 | 见 G2-LEDGER P1 batch 1/4/5 | ce21441/367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 1/4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
+| EP-P1-09 | Endpoint | EP-002/003/008/009/010；§3.1–§3.5 | 见 G2-LEDGER P1 batch 1/4/5 | ce21441/367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 1/4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
 | EP-P1-10 | Endpoint | EP-002/003/008/009/010；§3.1–§3.5 | 见 G2-LEDGER P1 batch 1/4/5 | ce21441/367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 1/4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
 | G0-REALM-P1-01 | Realm | EP-002/003/006/007/010；§3.1/§3.3/§3.8 | 见 G2-LEDGER P1 batch 4/5 或 C 线审查 | 367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
 | G0-REALM-P1-02 | Realm | EP-002/003/006/007/010；§3.1/§3.3/§3.8 | 见 G2-LEDGER P1 batch 4/5 或 C 线审查 | 367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
 | G0-REALM-P1-03 | Realm | EP-002/003/006/007/010；§3.1/§3.3/§3.8 | 见 G2-LEDGER P1 batch 4/5 或 C 线审查 | 367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | COVERED_BY_P0_POTENTIAL |
 | G0-REALM-P1-04 | Realm | EP-002/003/006/007/010；§3.1/§3.3/§3.8 | 见 G2-LEDGER P1 batch 4/5 或 C 线审查 | 367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | COVERED_BY_P0_POTENTIAL |
-| G0-REALM-P1-05 | Realm | EP-002/003/006/007/010；§3.1/§3.3/§3.8 | 见 G2-LEDGER P1 batch 4/5 或 C 线审查 | 367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
-| G0-REALM-P1-06 | Realm | EP-002/003/006/007/010；§3.1/§3.3/§3.8 | 见 G2-LEDGER P1 batch 4/5 或 C 线审查 | 367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
+| G0-REALM-P1-05 | Realm | EP-002/003/006/007/010；§3.1/§3.3/§3.8 | 见 G2-LEDGER P1 batch 4/5 或 C 线审查 | 367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
+| G0-REALM-P1-06 | Realm | EP-002/003/006/007/010；§3.1/§3.3/§3.8 | 见 G2-LEDGER P1 batch 4/5 或 C 线审查 | 367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
 | G0-REALM-P1-07 | Realm | EP-002/003/006/007/010；§3.1/§3.3/§3.8 | 见 G2-LEDGER P1 batch 4/5 或 C 线审查 | 367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
 | G0-REALM-P1-08 | Realm | EP-002/003/006/007/010；§3.1/§3.3/§3.8 | 见 G2-LEDGER P1 batch 4/5 或 C 线审查 | 367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | COVERED_BY_P0_POTENTIAL |
 | G0-REALM-P1-09 | Realm | EP-002/003/006/007/010；§3.1/§3.3/§3.8 | 见 G2-LEDGER P1 batch 4/5 或 C 线审查 | 367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
-| G0-REALM-P1-10 | Realm | EP-002/003/006/007/010；§3.1/§3.3/§3.8 | 见 G2-LEDGER P1 batch 4/5 或 C 线审查 | 367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
-| G0-REALM-P1-11 | Realm | EP-002/003/006/007/010；§3.1/§3.3/§3.8 | 见 G2-LEDGER P1 batch 4/5 或 C 线审查 | 367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
+| G0-REALM-P1-10 | Realm | EP-002/003/006/007/010；§3.1/§3.3/§3.8 | 见 G2-LEDGER P1 batch 4/5 或 C 线审查 | 367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
+| G0-REALM-P1-11 | Realm | EP-002/003/006/007/010；§3.1/§3.3/§3.8 | 见 G2-LEDGER P1 batch 4/5 或 C 线审查 | 367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
 | GW-03 | Gateway策略 | FIP-009/010；§5.7 | 未实施/未闭合 | — | — | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
 | GW-05 | Gateway策略 | FIP-009/010；§5.7 | 未实施/未闭合 | — | — | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
 | GW-04 | Gateway策略 | FIP-010；§5.7 | internal/gateway/gateway.go; internal/v2auth/policy.go | e8bfdf1 | TestGW02_*; TestGW04 待补 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | PARTIAL_PENDING_REVIEW |

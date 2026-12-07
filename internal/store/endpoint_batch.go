@@ -147,6 +147,9 @@ func (s *Store) BatchUpdateEndpoints(nodeID int64, items []EndpointUpdate, confi
 		return nil, err
 	}
 	rows.Close()
+	var preferredBefore int64
+	_ = conn.QueryRowContext(ctx, `SELECT id FROM source_endpoints
+		WHERE node_id=? AND enabled=1 AND preferred=1 AND instr(origin,'#retired-')=0 ORDER BY id LIMIT 1`, nodeID).Scan(&preferredBefore)
 
 	type planned struct {
 		scheme, kind, host, origin string
@@ -246,7 +249,7 @@ func (s *Store) BatchUpdateEndpoints(nodeID int64, items []EndpointUpdate, confi
 		inserted = append(inserted, id)
 		insertedOrigins = append(insertedOrigins, n.origin)
 	}
-	init, err := initializeEndpointRealms(ctx, conn, nodeID, inserted, insertedOrigins)
+	init, err := initializeEndpointRealms(ctx, conn, nodeID, inserted, insertedOrigins, preferredBefore)
 	if err != nil {
 		return nil, err
 	}
@@ -286,6 +289,7 @@ func (s *Store) EndpointBatchState(nodeID int64) (*EndpointBatchResult, error) {
 	if err != nil {
 		return nil, err
 	}
+	retiredIDs := []int64{}
 	var baseMirror string
 	if err := s.db.QueryRow(`SELECT base_url FROM sources WHERE id=?`, nodeID).Scan(&baseMirror); err != nil {
 		return nil, err
@@ -293,7 +297,7 @@ func (s *Store) EndpointBatchState(nodeID int64) (*EndpointBatchResult, error) {
 	_, routable, err := s.SourceRouteOrigin(nodeID)
 	return &EndpointBatchResult{
 		Endpoints:            eps,
-		RetiredEndpointIDs:   []int64{},
+		RetiredEndpointIDs:   retiredIDs,
 		Routable:             routable,
 		BaseURLMirror:        baseMirror,
 		PolicyInitialization: PolicyInitialization{Status: "not_applicable"},
@@ -303,7 +307,7 @@ func (s *Store) EndpointBatchState(nodeID int64) (*EndpointBatchResult, error) {
 // initializeEndpointRealms 在同一个 *sql.Conn 上为新 Endpoint 初始化 Realm。
 // Host 集合唯一来源是 source_host_caps（含 disabled）；继承只取当前 preferred，
 // 不回退其它 Endpoint；无继承时用唯一默认策略 provider，缺策略则整笔失败。
-func initializeEndpointRealms(ctx context.Context, conn *sql.Conn, nodeID int64, ids []int64, origins []string) (PolicyInitialization, error) {
+func initializeEndpointRealms(ctx context.Context, conn *sql.Conn, nodeID int64, ids []int64, origins []string, preferredBefore int64) (PolicyInitialization, error) {
 	result := PolicyInitialization{Status: "completed", Hosts: []RealmInitHost{}}
 	if len(ids) == 0 {
 		result.Status = "skipped_no_endpoint"
@@ -328,27 +332,16 @@ func initializeEndpointRealms(ctx context.Context, conn *sql.Conn, nodeID int64,
 	}
 	hostRows.Close()
 	if len(hosts) == 0 {
-		result.Status = "skipped_no_host_caps"
-		return result, nil
+		return result, ErrRealmPolicyMissing
 	}
 	var baseURL string
 	if err := conn.QueryRowContext(ctx, `SELECT base_url FROM sources WHERE id=?`, nodeID).Scan(&baseURL); err != nil {
 		return result, err
 	}
-	var preferredID int64
-	var prefCount int
-	if err := conn.QueryRowContext(ctx, `SELECT count(*) FROM source_endpoints
-		WHERE node_id=? AND enabled=1 AND preferred=1 AND instr(origin,'#retired-')=0`, nodeID).Scan(&prefCount); err != nil {
-		return result, err
-	}
-	if prefCount > 1 {
-		return result, ErrRealmPreferredConflict
-	}
-	if prefCount == 1 {
-		if err := conn.QueryRowContext(ctx, `SELECT id FROM source_endpoints
-			WHERE node_id=? AND enabled=1 AND preferred=1 AND instr(origin,'#retired-')=0 ORDER BY id LIMIT 1`, nodeID).Scan(&preferredID); err != nil {
-			return result, err
-		}
+	preferredID := preferredBefore
+	if preferredID == 0 {
+		_ = conn.QueryRowContext(ctx, `SELECT id FROM source_endpoints
+			WHERE node_id=? AND enabled=1 AND preferred=1 AND instr(origin,'#retired-')=0 ORDER BY id LIMIT 1`, nodeID).Scan(&preferredID)
 	}
 	type seed struct {
 		primary, extra string

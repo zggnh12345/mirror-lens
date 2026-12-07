@@ -13,7 +13,7 @@
 | G0-REALM-P0-01 | 旧 Node 级 Realm 写入 fan-out | 旧 Node 级 PUT/PATCH/DELETE 一律 409 `legacy_policy_endpoint_required`；新增 Endpoint 级 `realm-policy` GET/PUT/PATCH/DELETE（BEGIN IMMEDIATE、CAS、只动目标行、不复活 disabled Host）；UI 改为先选 Endpoint | `internal/api/policy.go`、`internal/api/endpoints.go`、`internal/store/endpoint_realm.go`、`internal/store/policy.go`、`internal/api/web/settings.html`、`internal/api/policy_test.go`、`internal/store/ep_realm_p0_test.go` | `TestPolicyAPISourceLevel`、`TestREALM_P0_NoFanOutAndNoHostRevival`、`TestREALM_P0_DeleteOnlyTargetRow`、`TestREALM_P0_GenConflict`、`TestREALM_P0_RetiredEndpointRejected` | FIXED_PENDING_REVIEW |
 | GW-01 | target 已知仍先 Node Resolve | 候选路径 target-first：只按实际回源 target 调 `ResolveTarget`，删除前置 Node Resolve；target 缺失/解析器无 Endpoint 能力一律 ErrPolicyMissing 失败关闭；ctx 取消/超时原样返回不计数；官方路径保持 Resolve | `internal/gateway/gateway.go`、`internal/gateway/gw01_policy_target_test.go`、`internal/gateway/registryauth_test.go`、`internal/gateway/registry_source_auth_test.go` | `TestGW01_*`（5 项） | FIXED_PENDING_REVIEW |
 | GW-02 | Redirect 复核只用 Host 级 Resolve | 每跳按目标 Origin 分类：候选源只允许同 Origin 且 ResolveTarget 绑定 Endpoint ID/gen；跨 Origin 拒绝；官方跨 Origin 走 CDN 语义并 no-reauth | `internal/gateway/gateway.go`、`internal/gateway/g2_redirect_test.go`、`internal/gateway/redirect_policy_test.go` | `TestGW02_*`（2 项） | FIXED_PENDING_REVIEW |
-| R-01 | Blob 首跳预置 CDN，无逐跳分类 | 删除首跳 `withCDNRedirect` 预置；每跳按 PolicySnapshot+目标 Origin 判定。候选跨 Origin 一律 fail closed；官方跨 Origin 保持 CDN 语义（清认证/Cookie、GET/HEAD、HTTPS、跳数）。残留：B/C allowlist 未落地（R-06/P1），空 allowlist 即全拒绝 | `internal/gateway/gateway.go`、`internal/gateway/g2_redirect_test.go`、`internal/gateway/redirect_policy_test.go` | `TestR01_*` | FIXED_PENDING_REVIEW |
+| R-01 | Blob 首跳预置 CDN，无逐跳分类 | 删除首跳 `withCDNRedirect` 预置；每跳按 PolicySnapshot+目标 Origin 判定。候选跨 Origin 一律 fail closed；官方跨 Origin 保持 CDN 语义（清认证/Cookie、GET/HEAD、HTTPS、跳数）。残留：R-06 运行时 allowlist 未实现；当前官方跨 Origin 仍默认放行，空表 fail-closed 尚未落地 | `internal/gateway/gateway.go`、`internal/gateway/g2_redirect_test.go`、`internal/gateway/redirect_policy_test.go` | `TestR01_*` | FIXED_PENDING_REVIEW |
 | R-02 | 无 RedirectHopState / no-reauth | 新增 `v2auth.WithNoReauth/IsNoReauth`；跨 Origin 跳转标记并清认证头，`registryAuthTransport` 在 no-reauth 下直接透传，不取 Token/不重试；候选跨 Origin 已由 GW-02 拒绝 | `internal/v2auth/hop.go`、`internal/gateway/registryprivate.go`、`internal/gateway/gateway.go`、`internal/gateway/g2_redirect_test.go` | `TestR02_NoReauthSkipsTokenFetch` | FIXED_PENDING_REVIEW |
 
 ## P1（49）
@@ -33,7 +33,7 @@
 - batch 8（阶段3）：EP-BATCH 显式 boolean、状态幂等 gen、caps 全集 Realm 初始化、派生响应字段。
 - batch 9（阶段3）：EP-GEN 单项 preferred/enabled 幂等代际。
 - batch 10（阶段3，BLOCKED）：REDIRECT R-03/R-06/R-07/R-13 因 allowlist 生产条目、IDNA 依赖、candidate A 与 GW-02 冲突、hop state 范围四项未裁决，未改代码。
-- batch 11（阶段3，待提交）：TOKEN-GEN tokenKey 绑定 Guard/Transport 装配代际；A2 authSnapshot 与 §5.9 完整切换留 residual。
+- batch 11（阶段3）：TOKEN-GEN tokenKey 绑定 Guard/Transport 装配代际；A2 authSnapshot 与 §5.9 完整切换留 residual。
 - P2 部分：RESOLVER-P2-5（DNS 超时归 TransportDNS）已修，`TestClassifyErrDNSBeforeTimeout`。
 - 仍未实施/未闭合：REALM-P1-05/06/10/11，GW-05，R-03/04/06/07/13，TOKEN-P1 的 Guard/Transport 代际失效，EP-P1-03/04（导出方法仍潜在）、EP-P1-07/09，以及 P2 其余项。
 - 最终门禁（HEAD `c6f1fc1`）：`go vet ./...` OK；`go test ./... -count=1` 全绿；`go test -race ./... -count=1` 全绿。

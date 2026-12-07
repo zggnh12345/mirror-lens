@@ -35,10 +35,10 @@
 
 ## 3. 未完成项（阻断 G2 PASS）
 
-- REALM-P1-05/06/10/11
-- GW-05
+- REALM-P1-05/06/10/11；REALM-GET 的 HTTPS 端口语义 BLOCKED
+- GW-03、GW-04、GW-05、TP-03、R-05
 - R-03/R-04/R-06/R-07/R-13（含空 allowlist fail-closed、身份快照、Token Cookie）
-- TOKEN-P1 的 Guard/Transport 代际失效
+- TOKEN-GEN 的 A2 authSnapshot 与 §5.9 完整配置代际
 - EP-P1-03/04（导出旧方法潜在缺陷）、EP-P1-07/09
 - P2 其余项
 - 全部 finding 的独立复核与 `CLOSED` 状态

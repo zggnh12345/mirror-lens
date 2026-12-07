@@ -83,6 +83,7 @@ func TestR01_OfficialCrossOriginRedirectStripsAndMarksNoReauth(t *testing.T) {
 	to := httptest.NewRequest(http.MethodGet, "https://cdn.example/blob?sig=1", nil)
 	to = to.WithContext(v2auth.WithPolicy(context.Background(), v2auth.PolicySnapshot{
 		SourceID: 0, LogicalHost: "docker.io", Official: true, CredGen: 1, CredGenKnown: true,
+		Realms: []string{"https://auth.example"},
 	}))
 	to.Header.Set("Authorization", "Bearer secret")
 	to.Header.Set("Cookie", "s=1")
@@ -109,6 +110,7 @@ func TestR02_NoReauthSkipsTokenFetch(t *testing.T) {
 	req := httptest.NewRequest(http.MethodGet, "https://cdn.example/blob", nil)
 	ctx := v2auth.WithPolicy(context.Background(), v2auth.PolicySnapshot{
 		SourceID: 0, LogicalHost: "docker.io", Official: true, CredGen: 1, CredGenKnown: true,
+		Realms: []string{"https://auth.example"},
 	})
 	req = req.WithContext(v2auth.WithNoReauth(v2auth.WithRegistry(ctx)))
 	resp, err := tr.RoundTrip(req)
