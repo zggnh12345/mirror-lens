@@ -28,17 +28,19 @@
 - batch 3 `71b594a`：G0-CANCEL-02（stale 凭据重解析前后原样返回 context 取消/超时）。
 - batch 4 `367150a`：G0-REALM-P1-01/P1-09 读取绑定单一 preferred Enabled Endpoint，首选缺策略不再跨行回退；具名测试 `TestREALM_P1_01_NoFallbackFromPreferred`。
 - batch 5 `dfbb4f3`：G0-REALM-P1-02 Host 策略只写 enabled 且未退役 Endpoint；具名测试 `TestREALM_P1_02_NoFanoutToRetired`。
-- batch 6 `4cc5a79`（阶段3）：REALM-GET 读路径归属/退役校验；HTTPS 端口完整 Origin 语义因跨版本裁定冲突 BLOCKED，未自行改码。
-- batch 7 `7d90eda`（阶段3）：EP-TX AddSource 改用 BEGIN IMMEDIATE 同 Conn、Endpoint 准入、caps-before-realm、Realm host 从 caps 派生。
-- batch 8 `41c4052`（阶段3）：EP-BATCH 显式 boolean、状态幂等 gen、caps 全集 Realm 初始化、派生响应字段。
-- batch 9 `beffcc2`（阶段3）：EP-GEN 单项 preferred/enabled 幂等代际。
-- batch 10 `075bc72`（阶段3，BLOCKED）：REDIRECT R-03/R-06/R-07/R-13 因 allowlist 生产条目、IDNA 依赖、candidate A 与 GW-02 冲突、hop state 范围四项未裁决，未改代码。
-- batch 11 `6e17cb4`（阶段3）：TOKEN-GEN tokenKey 绑定 Guard/Transport 装配代际；A2 authSnapshot 与 §5.9 完整切换留 residual。
-- batch 12 `7b52dab`：G3 P1-A/P1-C/R-02 修复与证据修订。
-- batch 13（本批）：P1-B 活动集合/退役历史分离、GET/PUT 同 DTO、retired_endpoint_ids 全量升序。
-- P2 部分：RESOLVER-P2-5（DNS 超时归 TransportDNS）已修，`TestClassifyErrDNSBeforeTimeout`。
-- 仍未实施/未闭合：REALM-P1-05/06/10/11，GW-05，R-03/04/06/07/13，TOKEN-P1 的 Guard/Transport 代际失效，EP-P1-03/04（导出方法仍潜在）、EP-P1-07/09，以及 P2 其余项。
-- 最终门禁（HEAD `c6f1fc1`）：`go vet ./...` OK；`go test ./... -count=1` 全绿；`go test -race ./... -count=1` 全绿。
+| 批次 | Commit | 生产/测试文件 | 具名测试 | 残留 |
+|---|---|---|---|---|
+| 6 | `4cc5a79` | `internal/store/endpoint_realm.go`、`internal/store/ep_realm_p0_test.go` | `TestREALM_GET_CrossNodeRejected` | HTTPS 完整 Origin/端口语义仍 BLOCKED |
+| 7 | `7d90eda` | `internal/store/store.go`、`internal/store/policy.go`、`internal/store/add_source_endpoints_test.go` | `TestAddSourceRejectsFakeIPLiteral`、`TestAddSourceUsesBeginImmediate`、`TestAddSourceRealmHostsFromCaps` | 无 |
+| 8 | `41c4052` | `internal/store/endpoint_batch.go`、`internal/api/endpoints.go`、`internal/api/strict_fields.go`、`internal/store/ep_batch_contract_test.go`、`internal/store/ep_p1_test.go` | `TestEP_BATCH_ExplicitStateSinglePreferred`、`TestEP_BATCH_StateChangeBumpsGenOnce`、`TestEP_BATCH_ResultDerivedFields` | 无 |
+| 9 | `beffcc2` | `internal/store/endpoints.go`、`internal/store/ep_gen_test.go` | `TestEP_GEN_PreferredIdempotent`、`TestEP_GEN_EnabledIdempotent` | 无 |
+| 10 | `075bc72` | 仅 `docs/evidence/3.5.28/g2/decisions/REDIRECT-*.md` | — | R-03/R-06/R-07/R-13 BLOCKED，未改代码 |
+| 11 | `6e17cb4` | `internal/gateway/gateway.go`、`registryauth.go`、`registryprivate.go`、`internal/gateway/token_gen_test.go` | `TestTOKEN_GEN_KeyIncludesGuardTransportGen` | A2 authSnapshot、§5.9 完整配置代际/旧池关闭/负缓存代际未实施 |
+| 12 | `7b52dab` | `internal/store/endpoint_batch.go`、`internal/gateway/g2_redirect_test.go`、G3 证据 | G3 P1-A/P1-C/R-02 相关测试 | 旧 G3 基线 `6e17cb4`，不能作为最终通过证据 |
+| 13 | `aee15a3` | `internal/store/endpoint_batch.go`、`internal/api/endpoints.go`、`internal/api/t3527_gap_c_test.go`、`internal/store/ep_batch_contract_test.go` | `TestEP_BATCH_GetStateSeparatesRetired`、`TestT13_RetireLastEndpointStateAPI` | GET/PUT DTO 往返仍未闭合 |
+| 14 | `40b838a` | `internal/api/endpoints.go`、`internal/api/t3527_gap_c_test.go`、`internal/store/endpoints.go` | `TestT13_GetPUTRoundTrip`、`TestT13_RetireLastEndpointStateAPI`（含二次退役） | 待独立复核；P1-B 保持 `FIXED_PENDING_REVIEW` |
+
+- batch 15 及之后的文档修订只更新证据，不改变 `40b838a` 的生产代码快照。
 
 ## P2（25）
 

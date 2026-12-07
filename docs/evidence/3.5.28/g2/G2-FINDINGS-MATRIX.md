@@ -4,7 +4,7 @@
 - 口径：7 P0 / 49 P1 / 25 P2 = 81 项，跨文件未去重；全部尚未 `CLOSED`。
 - 状态：`FIXED_PENDING_REVIEW`=已提交代码/具名测试但未独立关闭；`PARTIAL_PENDING_REVIEW`=部分实施仍留缺口；`COVERED_BY_P0_POTENTIAL`=生产调用链已由 P0 关闭但导出方法仍在；`OPEN_G2`=未实施或未闭合。
 - 原始日志：门禁原始输出见 `G2-ACCEPTANCE.md` §2 与 `g1-postreview/REVIEW-G1-C.md` §1；逐 finding 原始日志若未归档，按缺口登记，不以本表代替。
-- 独立 Reviewer：目前仅 G1 事后三线审查；任何 finding 均未被独立复核关闭，`CLOSED=0`。
+- 独立 Reviewer：G1 事后三线与 G3 三线（基线 `6e17cb4`）均已归档；G3 基线早于当前最终代码，不能作为通过证据；任何 finding 均未被独立复核关闭，`CLOSED=0`。
 
 ## P0（7）
 
@@ -26,12 +26,12 @@
 | EP-P1-02 | Endpoint | EP-002/003/008/009/010；§3.1–§3.5 | 见 G2-LEDGER P1 batch 1/4/5 | ce21441/367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 1/4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
 | EP-P1-03 | Endpoint | EP-002/003/008/009/010；§3.1–§3.5 | 见 G2-LEDGER P1 batch 1/4/5 | ce21441/367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 1/4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | COVERED_BY_P0_POTENTIAL |
 | EP-P1-04 | Endpoint | EP-002/003/008/009/010；§3.1–§3.5 | 见 G2-LEDGER P1 batch 1/4/5 | ce21441/367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 1/4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | COVERED_BY_P0_POTENTIAL |
-| EP-P1-05 | Endpoint | EP-002/003/008/009/010；§3.1–§3.5 | 见 G2-LEDGER P1 batch 1/4/5 | ce21441/367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 1/4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | PARTIAL_PENDING_REVIEW |
+| EP-P1-05 | Endpoint | EP-002/003/008/009/010；§3.1–§3.5 | 见 G2-LEDGER batch 1/4/5/7 | ce21441/367150a/dfbb4f3/7d90eda | 见 G2-LEDGER batch 1/4/5/7 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | PARTIAL_PENDING_REVIEW |
 | EP-P1-06 | Endpoint | EP-002/003/008/009/010；§3.1–§3.5 | 见 G2-LEDGER P1 batch 1/4/5 | ce21441/367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 1/4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
 | EP-P1-07 | Endpoint | EP-002/003/008/009/010；§3.1–§3.5 | 见 G2-LEDGER P1 batch 1/4/5 | ce21441/367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 1/4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | COVERED_BY_P0_POTENTIAL |
-| EP-P1-08 | Endpoint | EP-002/003/008/009/010；§3.1–§3.5 | 见 G2-LEDGER P1 batch 1/4/5 | ce21441/367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 1/4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
+| EP-P1-08 | Endpoint | EP-002/003/008/009/010；§3.1–§3.5 | 见 G2-LEDGER batch 1/4/5/8/13/14 | ce21441/367150a/dfbb4f3/41c4052/aee15a3/40b838a | 见 G2-LEDGER batch 1/4/5/8/13/14 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
 | EP-P1-09 | Endpoint | EP-002/003/008/009/010；§3.1–§3.5 | 见 G2-LEDGER P1 batch 1/4/5 | ce21441/367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 1/4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
-| EP-P1-10 | Endpoint | EP-002/003/008/009/010；§3.1–§3.5 | 见 G2-LEDGER P1 batch 1/4/5 | ce21441/367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 1/4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
+| EP-P1-10 | Endpoint | EP-002/003/008/009/010；§3.1–§3.5 | 见 G2-LEDGER batch 1/4/5/8/13/14 | ce21441/367150a/dfbb4f3/41c4052/aee15a3/40b838a | 见 G2-LEDGER batch 1/4/5/8/13/14 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
 | G0-REALM-P1-01 | Realm | EP-002/003/006/007/010；§3.1/§3.3/§3.8 | 见 G2-LEDGER P1 batch 4/5 或 C 线审查 | 367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
 | G0-REALM-P1-02 | Realm | EP-002/003/006/007/010；§3.1/§3.3/§3.8 | 见 G2-LEDGER P1 batch 4/5 或 C 线审查 | 367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
 | G0-REALM-P1-03 | Realm | EP-002/003/006/007/010；§3.1/§3.3/§3.8 | 见 G2-LEDGER P1 batch 4/5 或 C 线审查 | 367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | COVERED_BY_P0_POTENTIAL |
@@ -91,10 +91,10 @@
 | TP-06 | Trust/SNI/出站 | §5.7/§5 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
 | SN-06 | Trust/SNI/出站 | §5.7/§5 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
 | OB-03 | Trust/SNI/出站 | §5.7/§5 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
-| R-08 | Redirect/Token | §5.7/§9.4 | R-10 部分（tokenKey 现有代际），Guard/Transport 代际未实施 | e8bfdf1 | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
-| R-09 | Redirect/Token | §5.7/§9.4 | R-10 部分（tokenKey 现有代际），Guard/Transport 代际未实施 | e8bfdf1 | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
-| R-10 | Redirect/Token | §5.7/§9.4 | R-10 部分（tokenKey 现有代际），Guard/Transport 代际未实施 | e8bfdf1 | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | PARTIAL_PENDING_REVIEW |
-| R-11 | Redirect/Token | §5.7/§9.4 | R-10 部分（tokenKey 现有代际），Guard/Transport 代际未实施 | e8bfdf1 | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
+| R-08 | Redirect/Token | §5.7/§9.4 | Guard/Transport 装配代际已实现；A2 authSnapshot 与 §5.9 完整配置代际仍缺 | 6e17cb4 | TestTOKEN_GEN_KeyIncludesGuardTransportGen | 见具名测试；residual 见 TOKEN-GEN-RULING | 未关闭 | PARTIAL_PENDING_REVIEW |
+| R-09 | Redirect/Token | §5.7/§9.4 | Guard/Transport 装配代际已实现；A2 authSnapshot 与 §5.9 完整配置代际仍缺 | 6e17cb4 | TestTOKEN_GEN_KeyIncludesGuardTransportGen | 见具名测试；residual 见 TOKEN-GEN-RULING | 未关闭 | PARTIAL_PENDING_REVIEW |
+| R-10 | Redirect/Token | §5.7/§9.4 | Guard/Transport 装配代际已实现；A2 authSnapshot 与 §5.9 完整配置代际仍缺 | 6e17cb4 | TestTOKEN_GEN_KeyIncludesGuardTransportGen | 见具名测试；residual 见 TOKEN-GEN-RULING | 未关闭 | PARTIAL_PENDING_REVIEW |
+| R-11 | Redirect/Token | §5.7/§9.4 | Guard/Transport 装配代际已实现；A2 authSnapshot 与 §5.9 完整配置代际仍缺 | 6e17cb4 | TestTOKEN_GEN_KeyIncludesGuardTransportGen | 见具名测试；residual 见 TOKEN-GEN-RULING | 未关闭 | PARTIAL_PENDING_REVIEW |
 | P2-1 | Resolver/IP | §5 | P2-5 已修 | 0504b4a | TestClassifyErrDNSBeforeTimeout | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
 | P2-2 | Resolver/IP | §5 | P2-5 已修 | 0504b4a | TestClassifyErrDNSBeforeTimeout | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
 | P2-3 | Resolver/IP | §5 | P2-5 已修 | 0504b4a | TestClassifyErrDNSBeforeTimeout | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |

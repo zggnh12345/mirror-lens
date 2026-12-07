@@ -2,7 +2,7 @@
 
 - 分支：`feat/3.5.28-g2`（**已推送至 origin**；不合并 `main`、不打 tag）
 - G2 起点：`7c13c3e158cac0760db201b5e26fff63a2a46482`
-- 测试代码 HEAD：`aee15a3dcdf330b13cd7efb58e44b6f8f447f18d`（P1-B 修复；普通测试、race、vet、build 均在此代码快照上执行）
+- 测试代码 HEAD：`40b838a3e6f061971636b0307d7d2f21bab49593`（P1-B 往返与墓碑幂等修复；普通测试、race、vet、build 均在此代码快照上执行）
 - 首次报告提交 HEAD：`47384a31790e48f19dc668bdc9791c1bf64f2679`（验收报告首次落盘；本文件为后续现场修正）
 - 推送核验：`47384a3` 已推送到 `origin/feat/3.5.28-g2`，与当时本地 HEAD 一致、工作树干净；现场修正提交另在 `G2-BASELINE-LOCK.md` 登记。
 - 结论：**未通过 G2 全量验收**。已完成 7 个 P0 与部分 P1/P2 的生产修复、具名测试和全仓门禁，但仍有 P1/P2 未实施，且没有任何 finding 经独立复核关闭为 `CLOSED`。
@@ -25,11 +25,16 @@
 | `367150a` | G0-REALM-P1-01/P1-09 单 Endpoint 策略读取 |
 | `dfbb4f3` | G0-REALM-P1-02 Host 策略不写退役 Endpoint |
 | `c6f1fc1` | F1 竞态测试断言收敛到存活 Endpoint |
+| `4cc5a79` | REALM-GET 读路径归属/退役校验 |
+| `7d90eda` | EP-TX AddSource 同连接 BEGIN IMMEDIATE、准入、caps-before-realm |
 | `41c4052` | EP-BATCH 显式 boolean、Realm 初始化与派生字段 |
+| `beffcc2` | EP-GEN 单项 preferred/enabled 幂等代际 |
+| `6e17cb4` | TOKEN-GEN Guard/Transport 装配代际 |
 | `7b52dab` | G3 P1-A/P1-C/R-02 修复与证据修订 |
-| `aee15a3` | P1-B 活动集合/退役历史分离，GET/PUT 同 DTO |
+| `aee15a3` | P1-B 活动集合/退役历史分离，`retired_endpoint_ids` 全量升序 |
+| `40b838a` | P1-B GET/PUT 往返，墓碑二次 DELETE 幂等 |
 
-## 2. 门禁结果（测试代码 HEAD `aee15a3`，报告提交 HEAD 见本轮文档提交）
+## 2. 门禁结果（测试代码 HEAD `40b838a`，报告提交 HEAD 见本轮文档提交）
 
 - `gofmt -l .`：空
 - `git diff --check`：通过
@@ -38,7 +43,7 @@
 - `go test ./... -count=1`：全部包 `ok`，无 FAIL
 - `go test -race ./... -count=1`：全部包 `ok`，无 FAIL
 - 环境：Go 1.27.3 linux/amd64，`TMPDIR=/tmp`，`GOTOOLCHAIN=local`
-- 日志：普通测试 SHA-256 `f7317d5f91eb617e332258857a3186bc726076d0b2b65029f2bea7e5ab6a8535`；race SHA-256 `8de501cca16261ffaa1aff9f2b10deb9bf382cf2d5a202fb5bb98b6c27988165`；退出码均为 0，35 个包 `ok`
+- 归档日志：`docs/evidence/3.5.28/g2/logs/g2-final-test.log` SHA-256 `8de4a330e44dda0201f9894177317968dbbad84c426a956efe11680aeff96523`；`g2-final-race.log` SHA-256 `116bf41b9beccb3a53472691ab7681ff3296d6527046d92683cf34bc04a7f1a0`；退出码均为 0，35 个包 `ok`
 
 ## 3. 未完成项（阻断 G2 PASS）
 
@@ -47,8 +52,12 @@
 - R-03/R-04/R-06/R-07/R-13（含空 allowlist fail-closed、身份快照、Token Cookie）
 - TOKEN-GEN 的 A2 authSnapshot 与 §5.9 完整配置代际
 - EP-P1-03/04（导出旧方法潜在缺陷）、EP-P1-07/09
-- P1-B 已实现（活动集合不含墓碑、`retired_endpoint_ids` 全量升序、GET/PUT 同 DTO），但保持 `FIXED_PENDING_REVIEW`，不得标 `CLOSED`
-- G3 三线复核仍待以 `aee15a3` 为新基线重跑；旧报告基线 `6e17cb4` 不能证明修复后代码通过
+- P1-B 已实现（活动集合不含墓碑、`retired_endpoint_ids` 全量升序、GET 原样 PUT 成功、无变化不增 gen），保持 `FIXED_PENDING_REVIEW`
+- G3B-A P1（GET/PUT DTO 不一致）与 P2（二次退役改写墓碑）已修，待独立复核
+- G3B-A P2（EndpointBatchState 多查询非同一快照）仍 OPEN
+- G3B-B P1：官方跨 Origin allowlist、逐跳分类/snapshot 写回、RegistryRequestIdentity/R-07/R-13 仍 OPEN
+- G3B-C P1：台账逐批 SHA/文件/测试、TOKEN-GEN 状态、最终门禁 HEAD 已修订，待独立复核
+- G3 三线复核仍待以 `40b838a` 为新基线重跑；旧报告基线 `6e17cb4` 不能证明修复后代码通过
 - P2 其余项
 - 全部 finding 的独立复核与 `CLOSED` 状态；当前 `CLOSED=0`
 
