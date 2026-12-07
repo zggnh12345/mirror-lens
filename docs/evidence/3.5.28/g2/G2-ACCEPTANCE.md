@@ -2,9 +2,9 @@
 
 - 分支：`feat/3.5.28-g2`（**已推送至 origin**；不合并 `main`、不打 tag）
 - G2 起点：`7c13c3e158cac0760db201b5e26fff63a2a46482`
-- 当前代码/测试 HEAD：`7d42fb4149abf2a1bc0134939d4a30a078995686`（C1/D3；门禁 `logs/c1-d3-gate.log`）；上一可复核快照 `f67fbe6`（U1）
+- 当前代码/测试 HEAD：`00ad5376328a1fb092bb452efb882076b2af8185`（C1/D3 复核修复；门禁 `logs/c1-d3-fix-gate.log`）；上一快照 `7d42fb4`（C1/D3 初版）
 - 首次报告提交 HEAD：`47384a31790e48f19dc668bdc9791c1bf64f2679`（验收报告首次落盘；本文件为后续现场修正）
-- 推送核验：`68f327f` 为裁决包归档最后推送 HEAD；C1/D3 代码与本文档提交待推送核验。
+- 推送核验：本文件随 `00ad537` 之后文档提交推送，最终以推送后 `git rev-parse HEAD` 与 `git status --short` 终检为准。
 - 结论：**未通过 G2 全量验收**。当前 `CLOSED=4`（仅 `EP-P2-01`～`EP-P2-04`）；`R-07/R-13` 为 `FIXED_PENDING_REVIEW`，`R-03/R-06` 仍 `OPEN_G2`，C2/C3 未启动。
 
 ## 1. 已实施提交
@@ -35,9 +35,10 @@
 | `40b838a` | P1-B GET/PUT 往返，墓碑二次 DELETE 幂等 |
 | `87b1c64` | P1-A preferred 策略继承、P1-C 无 host caps 回滚具名测试 |
 | `f67fbe6` | U1 EndpointBatchState 单快照、PUT 写事务返回状态、P2 回归 |
-| `7d42fb4` | Redirect C1 身份/初始快照载体 + D3 跨 Origin 拒绝观测 |
+| `7d42fb4` | Redirect C1 身份/初始快照载体 + D3 跨 Origin 拒绝观测（首轮复核 `CHANGES_REQUIRED`） |
+| `00ad537` | C1/D3 复核修复：Origin 唯一来源、身份 Host/Origin 绑定、逐跳候选身份、凭据前置检查、快照 clone、D3 同 Origin 测试 |
 
-## 2. 门禁结果（C1/D3 代码 HEAD `7d42fb4`，日志 `logs/c1-d3-gate.log`）
+## 2. 门禁结果（C1/D3 修复代码 HEAD `00ad537`，日志 `logs/c1-d3-fix-gate.log`）
 
 - `gofmt -l .`：空
 - `git diff --check`：通过
@@ -46,23 +47,23 @@
 - `go test ./... -count=1`：全部包 `ok`，无 FAIL
 - `go test -race ./... -count=1`：全部包 `ok`，无 FAIL
 - 环境：Go 1.27.3 linux/amd64，`TMPDIR=/tmp`，`GOTOOLCHAIN=local`
-- 归档日志：`docs/evidence/3.5.28/g2/logs/g2-final-gate.log` SHA-256 `5f60729699c161330fbb56b2bf47d50666a20e506e2e63936ff8cc43fe91a55d`
+- 归档日志：`docs/evidence/3.5.28/g2/logs/c1-d3-fix-gate.log` SHA-256 `d1386404f8a9298782e1ec8e4ae131b81d823f9cb1262f632d4202c89cae8336`
 - 日志内逐条记录命令与 `EXIT: 0`：gofmt、diff-check、build、vet、普通测试、race 共 6 项；普通/race 各 35 个包 `ok`
 
 ## 3. 未完成项（阻断 G2 PASS）
 
 - REALM-P1-05/06/10/11；REALM-GET 的 HTTPS 端口语义 BLOCKED
 - GW-03、GW-04、GW-05、TP-03、R-05
-- R-03/R-04/R-06/R-07/R-13（含空 allowlist fail-closed、身份快照、Token Cookie）
+- R-03/R-04/R-06（R-07/R-13 已实施，`FIXED_PENDING_REVIEW`，待重新复核；含空 allowlist fail-closed、身份快照、Token Cookie）
 - TOKEN-GEN 的 A2 authSnapshot 与 §5.9 完整配置代际
 - EP-P1-03/04（导出旧方法潜在缺陷）、EP-P1-07/09
 - P1-B 已实现并由 G3C-A 独立复核 `PASS`；G3C-A 遗留 P2-01～P2-04 已由 `f67fbe6` 修复，`REVIEW-U1` 对代码 `f67fbe6`/文档 `e2bb9ed` 独立复核 `PASS`，4 项记为 `CLOSED`
 - G3B-A P1（GET/PUT DTO 不一致）与 P2（二次退役改写墓碑）已修，G3C-A 确认通过
 - G3B-A P2（EndpointBatchState 多查询非同一快照）已修复：单只读事务快照，PUT 写事务内取状态；`REVIEW-U1` `PASS`
-- G3B-B P1：官方跨 Origin allowlist、逐跳分类/snapshot 写回、RegistryRequestIdentity/R-07/R-13 仍 OPEN
+- G3B-B P1：官方跨 Origin allowlist、逐跳分类/snapshot 写回仍 OPEN；RegistryRequestIdentity/R-07/R-13 已由 C1 初版实施，首轮复核 `CHANGES_REQUIRED`，修复版 `00ad537` 待重新复核
 - G3C-C P1：R-08~R-11 状态拆分、batch 12/15 具名测试已修订
 - G3D-C 已聚焦复核 G3C-C 两项 P1：`PASS`，P1=0，P2=0（报告归档 `g3d-review/`）
-- G3C-A：P1-B `PASS`；G3C-B：`CHANGES_REQUIRED`，allowlist/R-03/R-07/R-13 仍 OPEN
+- G3C-A：P1-B `PASS`；G3C-B：`CHANGES_REQUIRED`；C1/D3 初版两份独立复核均 `CHANGES_REQUIRED`，已由 `00ad537` 修复并待重新独立复核；allowlist/R-03/R-06 仍 OPEN
 - G3 三线复核仍待以 `40b838a` 为新基线重跑；旧报告基线 `6e17cb4` 不能证明修复后代码通过
 - P2 其余项（EP-P2-05、Realm/Gateway 等）
 - 全部 finding 的独立复核与 `CLOSED` 状态；当前 `CLOSED=4`（仅 `EP-P2-01`～`EP-P2-04`），其余仍待独立复核
