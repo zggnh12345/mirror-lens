@@ -23,6 +23,11 @@ type gwTargetResolver struct {
 	classifyID      int64
 	classifyGen     int64
 	classifyErr     error
+	policyGen       int64
+	credGen         int64
+	allowPlain      bool
+	sourceOrigin    *endpoint.Endpoint
+	realms          []string
 }
 
 func (r *gwTargetResolver) Resolve(context.Context, int64, string) (v2auth.PolicySnapshot, error) {
@@ -57,9 +62,20 @@ func (r *gwTargetResolver) ResolveTarget(_ context.Context, sourceID int64, host
 		return v2auth.PolicySnapshot{}, r.err
 	}
 	ep, _ := endpoint.FromURL(target)
+	pg, cg := r.policyGen, r.credGen
+	if pg == 0 {
+		pg = 1
+	}
+	if cg == 0 {
+		cg = 1
+	}
+	if r.sourceOrigin != nil {
+		ep = *r.sourceOrigin
+	}
 	return v2auth.PolicySnapshot{
 		SourceID: sourceID, LogicalHost: host, EndpointID: 5, EndpointGen: r.gen,
-		PolicyGen: 1, CredGen: 1, CredGenKnown: true, SourceOrigin: ep,
+		PolicyGen: pg, CredGen: cg, CredGenKnown: true, AllowPlainHTTP: r.allowPlain, SourceOrigin: ep,
+		Realms: r.realms,
 	}, nil
 }
 
