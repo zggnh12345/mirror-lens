@@ -1,6 +1,7 @@
 package store
 
 import (
+	"context"
 	"database/sql"
 	"errors"
 	"net"
@@ -145,12 +146,19 @@ func (s *Store) SetSourceTrusted(id int64, on bool) (bool, error) {
 		// 没有可路由 Endpoint 就不允许开启信任：base_url 不是地址来源。
 		return false, nil
 	}
+	ctx := context.Background()
+	conn, err := beginImmediate(ctx, s.db)
+	if err != nil {
+		return false, err
+	}
+	defer conn.Close()
+	defer conn.ExecContext(ctx, "ROLLBACK")
 	var cur, state string
 	var trusted int
 	var confirmedAt int64
 	var pin4, pin6 string
 	var graceUntil int64
-	err = s.db.QueryRow(`SELECT pin_host, pin_state, pin_confirmed_at, pin_ipv4, pin_ipv6, pin_grace_until, trusted
+	err = conn.QueryRowContext(ctx, `SELECT pin_host, pin_state, pin_confirmed_at, pin_ipv4, pin_ipv6, pin_grace_until, trusted
 		FROM sources WHERE id=?`, id).Scan(&cur, &state, &confirmedAt, &pin4, &pin6, &graceUntil, &trusted)
 	if errors.Is(err, sql.ErrNoRows) {
 		return false, nil
@@ -165,13 +173,23 @@ func (s *Store) SetSourceTrusted(id int64, on bool) (bool, error) {
 		return true, nil
 	}
 	hasPin := cur != "" || state != "" || confirmedAt != 0 || pin4 != "" || pin6 != "" || graceUntil != 0
+	var res sql.Result
 	if hasPin {
 		// 重新勾选（含同 Host、遗留空 pin_host）必须原子清空旧 IP 并重新确认，禁止复用旧 pin。
-		_, err = s.db.Exec(`UPDATE sources SET trusted=1, pin_host=?, pin_state='needs_reconfirmation',
+		res, err = conn.ExecContext(ctx, `UPDATE sources SET trusted=1, pin_host=?, pin_state='needs_reconfirmation',
 			pin_ipv4='', pin_ipv6='', pin_confirmed_at=0, pin_grace_until=0 WHERE id=?`, want, id)
-		return err == nil, err
+	} else {
+		// 首次勾选：只记录 Host，状态由后续探测决定。
+		res, err = conn.ExecContext(ctx, `UPDATE sources SET trusted=1, pin_host=? WHERE id=?`, want, id)
 	}
-	// 首次勾选：只记录 Host，状态由后续探测决定。
-	_, err = s.db.Exec(`UPDATE sources SET trusted=1, pin_host=? WHERE id=?`, want, id)
-	return err == nil, err
+	if err != nil {
+		return false, err
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return false, nil
+	}
+	if _, err := conn.ExecContext(ctx, "COMMIT"); err != nil {
+		return false, err
+	}
+	return true, nil
 }

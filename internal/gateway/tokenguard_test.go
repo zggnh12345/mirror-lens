@@ -25,4 +25,14 @@ func TestTokenGuardNilUsesIndependentClone(t *testing.T) {
 	if got := resolveTokenGuard(g, explicit); got != explicit {
 		t.Fatal("显式 TokenGuard 必须原样使用")
 	}
+
+	// 装配层：New 必须真的使用 resolveTokenGuard 的结果，而不是绕过助手
+	// 直接把回源 Guard 交给 Token 路径。
+	gw := New(openTestStore(t), Options{Guard: g})
+	if gw.tokenGuard == nil || gw.tokenGuard == g {
+		t.Fatal("New 必须装配独立 Token Guard")
+	}
+	if err := gw.tokenGuard.CheckIP(netip.MustParseAddr("10.1.1.3")); err != nil {
+		t.Fatalf("装配后的 Token Guard 必须保留 AllowPrivate: %v", err)
+	}
 }

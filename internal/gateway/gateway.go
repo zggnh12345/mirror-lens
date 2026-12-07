@@ -49,18 +49,19 @@ import (
 const Version = version.Version
 
 type Gateway struct {
-	st       *store.Store
-	cache    *cache.Store
-	cli      *http.Client
-	guard    *safehttp.Guard
-	raw      *raw.Adapter
-	ghAd     *ghadapter.Adapter
-	httpAd   *httpadapter.Adapter
-	gitAd    *gitadapter.Adapter
-	regAd    *registryadapter.Adapter
-	policies v2auth.PolicyResolver
-	ghMeta   *ghapi.Client
-	maxSize  int64
+	st         *store.Store
+	cache      *cache.Store
+	cli        *http.Client
+	guard      *safehttp.Guard
+	tokenGuard *safehttp.Guard
+	raw        *raw.Adapter
+	ghAd       *ghadapter.Adapter
+	httpAd     *httpadapter.Adapter
+	gitAd      *gitadapter.Adapter
+	regAd      *registryadapter.Adapter
+	policies   v2auth.PolicyResolver
+	ghMeta     *ghapi.Client
+	maxSize    int64
 
 	cacheMaxBytes  int64
 	cacheMinFree   int64 // 磁盘剩余低于此值暂停落盘，0 = 不设底线
@@ -349,6 +350,7 @@ func New(st *store.Store, o Options) *Gateway {
 		cache:         o.Cache,
 		cli:           cli,
 		guard:         guard,
+		tokenGuard:    tokenGuard,
 		raw:           raw.New(o.RawBase),
 		ghAd:          ghadapter.New(),
 		httpAd:        httpadapter.New(o.MaxBytes),
