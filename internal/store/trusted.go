@@ -145,9 +145,13 @@ func (s *Store) SetSourceTrusted(id int64, on bool) (bool, error) {
 		// 没有可路由 Endpoint 就不允许开启信任：base_url 不是地址来源。
 		return false, nil
 	}
-	var cur string
+	var cur, state string
 	var trusted int
-	err = s.db.QueryRow(`SELECT pin_host, trusted FROM sources WHERE id=?`, id).Scan(&cur, &trusted)
+	var confirmedAt int64
+	var pin4, pin6 string
+	var graceUntil int64
+	err = s.db.QueryRow(`SELECT pin_host, pin_state, pin_confirmed_at, pin_ipv4, pin_ipv6, pin_grace_until, trusted
+		FROM sources WHERE id=?`, id).Scan(&cur, &state, &confirmedAt, &pin4, &pin6, &graceUntil, &trusted)
 	if errors.Is(err, sql.ErrNoRows) {
 		return false, nil
 	}
@@ -155,12 +159,14 @@ func (s *Store) SetSourceTrusted(id int64, on bool) (bool, error) {
 		return false, err
 	}
 	want := RelayHost(origin)
-	// 已信任且 Host 未变：幂等，不清空已确认的 pin。
-	if trusted != 0 && cur != "" && strings.EqualFold(cur, want) {
+	// 只有「已信任 + Host 未变 + pin 已确认」才是幂等调用，不清空已确认的 pin。
+	// 仅凭 cur != "" 判断会让 pin_host 为空但旧 IP 仍 confirmed 的遗留行复用旧 IP。
+	if trusted != 0 && strings.EqualFold(cur, want) && state == "confirmed" && confirmedAt != 0 {
 		return true, nil
 	}
-	if cur != "" {
-		// 重新勾选（含同 Host）必须原子清空旧 IP 并重新确认，禁止复用旧 pin。
+	hasPin := cur != "" || state != "" || confirmedAt != 0 || pin4 != "" || pin6 != "" || graceUntil != 0
+	if hasPin {
+		// 重新勾选（含同 Host、遗留空 pin_host）必须原子清空旧 IP 并重新确认，禁止复用旧 pin。
 		_, err = s.db.Exec(`UPDATE sources SET trusted=1, pin_host=?, pin_state='needs_reconfirmation',
 			pin_ipv4='', pin_ipv6='', pin_confirmed_at=0, pin_grace_until=0 WHERE id=?`, want, id)
 		return err == nil, err

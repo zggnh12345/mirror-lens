@@ -95,13 +95,27 @@ func TestSetSourceTrustedSameHostRecheckClearsPin(t *testing.T) {
 	if got.PinIPv4 != "" || got.PinIPv6 != "" || got.PinState != "needs_reconfirmation" || got.PinConfirmedAt != 0 {
 		t.Fatalf("同 Host 重勾必须清空旧 IP/重新确认，得到 %+v", got)
 	}
-	// 已处于 trusted 且 Host 未变时，重复调用必须幂等，不得再次清空。
+	// 幂等：已确认且 Host 未变时重复勾选不得清空已确认的 pin。
+	if ok, err := st.UpdateRelayPin(id, "2.2.2.2", ""); err != nil || !ok {
+		t.Fatal(err)
+	}
 	if ok, err := st.SetSourceTrusted(id, true); err != nil || !ok {
 		t.Fatal(err)
 	}
 	list, _ = st.ListTrustedRelays()
-	if list[0].PinState != "needs_reconfirmation" {
-		t.Fatalf("幂等调用不应改变状态，得到 %+v", list[0])
+	if list[0].PinState != "confirmed" || list[0].PinIPv4 != "2.2.2.2" || list[0].PinConfirmedAt == 0 {
+		t.Fatalf("幂等调用不得清空已确认 pin，得到 %+v", list[0])
+	}
+	// 遗留行 pin_host 为空但旧 IP 仍 confirmed：重勾必须清空，禁止复用旧 IP。
+	if _, err := st.DB().Exec(`UPDATE sources SET pin_host='' WHERE id=?`, id); err != nil {
+		t.Fatal(err)
+	}
+	if ok, err := st.SetSourceTrusted(id, true); err != nil || !ok {
+		t.Fatal(err)
+	}
+	list, _ = st.ListTrustedRelays()
+	if list[0].PinIPv4 != "" || list[0].PinState != "needs_reconfirmation" || list[0].PinConfirmedAt != 0 {
+		t.Fatalf("pin_host 为空的遗留行重勾必须清空旧 IP，得到 %+v", list[0])
 	}
 }
 

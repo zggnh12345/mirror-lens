@@ -244,6 +244,15 @@ type Options struct {
 	GHMetadata *ghapi.Client
 }
 
+// resolveTokenGuard 显式 TokenGuard 优先；否则克隆回源 Guard，保证 Token
+// 路径拿到独立实例而不是共享同一 *safehttp.Guard。
+func resolveTokenGuard(guard, explicit *safehttp.Guard) *safehttp.Guard {
+	if explicit != nil {
+		return explicit
+	}
+	return guard.Clone()
+}
+
 func New(st *store.Store, o Options) *Gateway {
 	if o.MaxBytes <= 0 {
 		o.MaxBytes = 256 << 20
@@ -273,12 +282,9 @@ func New(st *store.Store, o Options) *Gateway {
 	if trust == nil {
 		trust = redirecttrust.Default()
 	}
-	tokenGuard := o.TokenGuard
-	if tokenGuard == nil {
-		// R-05：Token 端点必须使用独立 Guard 实例（独立连接池/重定向状态），
-		// 不得与 Gateway 回源 Guard 共享；Clone 保留同一安全配置。
-		tokenGuard = guard.Clone()
-	}
+	// R-05：Token 端点必须使用独立 Guard 实例，不得与 Gateway 回源 Guard
+	// 共享；Clone 保留同一安全配置。
+	tokenGuard := resolveTokenGuard(guard, o.TokenGuard)
 	tokenRT := tokenGuard.Client().Transport
 	tokenGen := tokenAssemblyGeneration.Add(1)
 	var privNeg *negCache

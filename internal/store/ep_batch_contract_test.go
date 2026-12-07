@@ -227,12 +227,14 @@ func TestEP_BATCH_RejectsHistoricalMultiplePreferred(t *testing.T) {
 	if _, err := st.DB().Exec(`UPDATE source_endpoints SET preferred=1 WHERE id IN (?,?)`, eps[0].ID, second); err != nil {
 		t.Fatal(err)
 	}
+	// payload 自身只带 1 个 preferred：错误必须来自库内历史重复，而不是
+	// payload 计数；这样禁用事务内 ensureSinglePreferred 才会让本测试失败。
 	_, err = st.BatchUpdateEndpoints(1, []EndpointUpdate{
-		{ID: eps[0].ID, URL: eps[0].Origin, Enabled: testBool(true), Preferred: testBool(true)},
+		{ID: eps[0].ID, URL: eps[0].Origin, Enabled: testBool(true), Preferred: testBool(false)},
 		{ID: second, URL: "https://second.example:443", Enabled: testBool(true), Preferred: testBool(true)},
 	}, false)
-	if !errors.Is(err, ErrEndpointMultiplePreferred) {
-		t.Fatalf("历史重复 preferred 必须明确报错，得到 %v", err)
+	if !errors.Is(err, ErrRealmPreferredConflict) {
+		t.Fatalf("库内历史重复 preferred 必须明确报错，得到 %v", err)
 	}
 	var n int
 	if err := st.DB().QueryRow(`SELECT count(*) FROM source_endpoints WHERE node_id=1 AND preferred=1 AND instr(origin,'#retired-')=0`).Scan(&n); err != nil {

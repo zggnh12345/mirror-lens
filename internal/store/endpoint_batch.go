@@ -208,6 +208,11 @@ func (s *Store) BatchUpdateEndpoints(nodeID int64, items []EndpointUpdate, confi
 	if len(keep)+len(news) > MaxEndpointsPerNode {
 		return nil, ErrEndpointQuota
 	}
+	// 写前在同一串行化事务内检查存量历史重复：preferred 唯一性不能只在
+	// payload 内计数，否则一份合法 payload 会把历史重复静默归一为 1。
+	if err := ensureSinglePreferred(ctx, conn, nodeID); err != nil {
+		return nil, err
+	}
 	now := time.Now().Unix()
 	// 保留行：只有实际状态/SNI 变化才 bump 一次 gen。
 	for id, pl := range keep {
@@ -247,9 +252,6 @@ func (s *Store) BatchUpdateEndpoints(nodeID int64, items []EndpointUpdate, confi
 		}
 		inserted = append(inserted, id)
 		insertedOrigins = append(insertedOrigins, n.origin)
-	}
-	if err := ensureSinglePreferred(ctx, conn, nodeID); err != nil {
-		return nil, err
 	}
 	init, err := initializeEndpointRealms(ctx, conn, nodeID, inserted, insertedOrigins, preferredBefore)
 	if err != nil {

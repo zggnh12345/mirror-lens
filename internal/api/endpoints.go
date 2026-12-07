@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"log/slog"
 	"net/http"
 	"strconv"
 	"strings"
@@ -101,6 +102,11 @@ func (s *Server) sourceEndpoints(w http.ResponseWriter, r *http.Request, rest st
 				return
 			}
 			s.eng.InvalidateSource(id)
+			if res.PolicyInitialization.Status == "skipped_no_caps" {
+				slog.Info("Endpoint Realm 初始化跳过：源缺少 host caps",
+					"source_id", id, "status", res.PolicyInitialization.Status,
+					"hosts", len(res.PolicyInitialization.Hosts))
+			}
 			s.audit(r, "source_endpoints_batch_update", strconv.FormatInt(id, 10), "", true)
 			writeJSON(w, 200, map[string]any{
 				"ok": true, "source_id": id, "endpoints": res.Endpoints,
@@ -110,6 +116,7 @@ func (s *Server) sourceEndpoints(w http.ResponseWriter, r *http.Request, rest st
 		case http.MethodPost:
 			// 所有者裁决 5a：首个 Endpoint 也必须走批量写入，POST 单条入口废弃。
 			// 用 405 明确拒绝，不保留隐藏旧路径；UI 已改为 GET + PUT 全量列表。
+			w.Header().Set("Allow", "GET, PUT")
 			writeJSON(w, 405, map[string]string{
 				"error": "endpoint_add_removed_use_batch",
 				"hint":  "使用 PUT /api/sources/{id}/endpoints 提交完整列表（新条目 id=0）",
