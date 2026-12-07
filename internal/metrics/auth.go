@@ -29,6 +29,8 @@ var (
 	authNegEntries   atomic.Uint64
 	privBypassReqs   atomic.Uint64
 	privTokenInvalid atomic.Uint64
+	// 3.5.28 D3：候选源跨 Origin 重定向拒绝观测。
+	authCrossOriginDeny atomic.Uint64
 )
 
 func AuthIdentityMissing() { authIdentityMissing.Add(1) }
@@ -44,6 +46,7 @@ func AuthNegativeHit()         { authNegHits.Add(1) }
 func AuthNegativeCache(n int)  { authNegEntries.Store(uint64(n)) }
 func PrivateBypass()           { privBypassReqs.Add(1) }
 func PrivateTokenInvalidated() { privTokenInvalid.Add(1) }
+func AuthCrossOriginDenied()   { authCrossOriginDeny.Add(1) }
 
 func TokenCacheHit()           { tokenCacheHits.Add(1) }
 func TokenCacheMiss()          { tokenCacheMisses.Add(1) }
@@ -94,6 +97,9 @@ func (r *Registry) writeAuth(b *strings.Builder) {
 	b.WriteString("# HELP " + prefix + "private_cred_invalidated_total 401 后失效认证缓存的次数\n")
 	b.WriteString("# TYPE " + prefix + "private_cred_invalidated_total counter\n")
 	fmt.Fprintf(b, "%sprivate_cred_invalidated_total %d\n", prefix, privTokenInvalid.Load())
+	b.WriteString("# HELP " + prefix + "auth_redirect_cross_origin_denied_total 候选源跨 Origin 重定向拒绝次数\n")
+	b.WriteString("# TYPE " + prefix + "auth_redirect_cross_origin_denied_total counter\n")
+	fmt.Fprintf(b, "%sauth_redirect_cross_origin_denied_total %d\n", prefix, authCrossOriginDeny.Load())
 	b.WriteString("# HELP " + prefix + "auth_cache_capacity 认证缓存容量上限\n")
 	b.WriteString("# TYPE " + prefix + "auth_cache_capacity gauge\n")
 	fmt.Fprintf(b, "%sauth_cache_capacity %d\n", prefix, tokenCacheCapacity.Load())

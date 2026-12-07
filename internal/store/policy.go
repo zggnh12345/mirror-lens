@@ -98,19 +98,20 @@ func (p *StorePolicy) Resolve(ctx context.Context, sourceID int64, host string) 
 		}
 	}
 	return v2auth.PolicySnapshot{
-		SourceID:       sourceID,
-		EndpointID:     endpointID,
-		EndpointGen:    endpointGen,
-		LogicalHost:    logical,
-		PolicyGen:      policyGen,
-		CredGen:        credGen,
-		Official:       false,
-		AllowSameHost:  false,
-		Scheme:         "https",
-		Realms:         append([]string{primary}, extras...),
-		AllowPlainHTTP: allowPlain != 0,
-		SourceOrigin:   sourceOrigin,
-		TLSServerName:  tlsServerName,
+		SourceID:             sourceID,
+		EndpointID:           endpointID,
+		EndpointGen:          endpointGen,
+		LogicalHost:          logical,
+		CredentialTargetHost: logical,
+		PolicyGen:            policyGen,
+		CredGen:              credGen,
+		Official:             false,
+		AllowSameHost:        false,
+		Scheme:               "https",
+		Realms:               append([]string{primary}, extras...),
+		AllowPlainHTTP:       allowPlain != 0,
+		SourceOrigin:         sourceOrigin,
+		TLSServerName:        tlsServerName,
 	}, nil
 }
 
@@ -164,19 +165,20 @@ func (p *StorePolicy) ResolveTarget(ctx context.Context, sourceID int64, host st
 		sourceOrigin = ep
 	}
 	return v2auth.PolicySnapshot{
-		SourceID:       sourceID,
-		EndpointID:     endpointID,
-		EndpointGen:    endpointGen,
-		LogicalHost:    logical,
-		PolicyGen:      policyGen,
-		CredGen:        credGen,
-		Official:       false,
-		AllowSameHost:  false,
-		Scheme:         "https",
-		Realms:         append([]string{primary}, extras...),
-		AllowPlainHTTP: allowPlain != 0,
-		SourceOrigin:   sourceOrigin,
-		TLSServerName:  tlsServerName,
+		SourceID:             sourceID,
+		EndpointID:           endpointID,
+		EndpointGen:          endpointGen,
+		LogicalHost:          logical,
+		CredentialTargetHost: logical,
+		PolicyGen:            policyGen,
+		CredGen:              credGen,
+		Official:             false,
+		AllowSameHost:        false,
+		Scheme:               "https",
+		Realms:               append([]string{primary}, extras...),
+		AllowPlainHTTP:       allowPlain != 0,
+		SourceOrigin:         sourceOrigin,
+		TLSServerName:        tlsServerName,
 	}, nil
 }
 
@@ -192,12 +194,13 @@ func (p *StorePolicy) resolveOfficial(ctx context.Context, host string) (v2auth.
 		return v2auth.PolicySnapshot{}, fmt.Errorf("%w: 官方 Host 为空", v2auth.ErrPolicyMissing)
 	}
 	snap := v2auth.PolicySnapshot{
-		SourceID:      0,
-		LogicalHost:   logical,
-		Official:      true,
-		AllowSameHost: true,
-		Scheme:        "https",
-		Realms:        append([]string(nil), v2auth.DefaultRealmsFor(logical)...),
+		SourceID:             0,
+		LogicalHost:          logical,
+		CredentialTargetHost: logical,
+		Official:             true,
+		AllowSameHost:        true,
+		Scheme:               "https",
+		Realms:               append([]string(nil), v2auth.DefaultRealmsFor(logical)...),
 	}
 	var gen int64
 	err := p.s.db.QueryRowContext(ctx, `SELECT gen FROM registry_host_gen WHERE host=?`, logical).Scan(&gen)

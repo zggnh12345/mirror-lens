@@ -4,7 +4,9 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net"
 	"net/url"
+	"strconv"
 	"strings"
 
 	"github.com/zggnh12345/mirror-lens/internal/endpoint"
@@ -40,16 +42,33 @@ type Identity struct {
 	kind     IdentityKind
 	host     string
 	sourceID int64
+	// officialOrigin 是请求起点解析出的官方 Origin，创建后不可变。
+	// 只有官方身份允许携带；候选身份必须为零值。
+	officialOrigin    endpoint.Endpoint
+	officialOriginSet bool
 }
 
 // NewOfficialIdentity 只能由官方直连入口调用：SourceID 恒为 0，
-// Host 来自已解析的 plan。
-func NewOfficialIdentity(host string) (Identity, error) {
+// Host 来自已解析的 plan，officialOrigin 来自同一 plan 的官方上游。
+func NewOfficialIdentity(host, officialOrigin string) (Identity, error) {
 	h := normalizeIdentityHost(host)
 	if h == "" {
 		return Identity{}, errors.New("官方身份缺少 Host")
 	}
-	return Identity{kind: IdentityOfficial, host: h, sourceID: 0}, nil
+	origin, err := endpoint.ParseOrigin(officialOrigin)
+	if err != nil {
+		return Identity{}, fmt.Errorf("官方身份 Origin 非法: %w", err)
+	}
+	if origin.IsZero() {
+		return Identity{}, errors.New("官方身份缺少 Origin")
+	}
+	return Identity{
+		kind:              IdentityOfficial,
+		host:              h,
+		sourceID:          0,
+		officialOrigin:    origin,
+		officialOriginSet: true,
+	}, nil
 }
 
 // NewCandidateIdentity 只能由候选 Source 入口调用；sourceID 必须 > 0。
@@ -68,6 +87,103 @@ func (i Identity) Kind() IdentityKind { return i.kind }
 func (i Identity) Host() string       { return i.host }
 func (i Identity) SourceID() int64    { return i.sourceID }
 func (i Identity) Official() bool     { return i.kind == IdentityOfficial }
+
+// OfficialOrigin 返回请求起点解析出的官方 Origin；候选身份返回零值。
+func (i Identity) OfficialOrigin() endpoint.Endpoint { return i.officialOrigin }
+
+// Valid 校验身份不变量：官方必须有合法 Origin，候选必须没有 Origin。
+func (i Identity) Valid() bool {
+	if i.host == "" {
+		return false
+	}
+	switch i.kind {
+	case IdentityOfficial:
+		return i.sourceID == 0 && i.officialOriginSet && !i.officialOrigin.IsZero()
+	case IdentityCandidate:
+		return i.sourceID > 0 && !i.officialOriginSet && i.officialOrigin.IsZero()
+	default:
+		return false
+	}
+}
+
+// CredentialHostKey 是凭据绑定使用的唯一 Host 规范化入口。
+// C1 保持既有行为：大小写/首尾空白归一，保留显式端口与 IP 字面量；
+// 空串、含路径/凭据/空白、非 ASCII、非法端口或非法域名一律返回空串。
+func CredentialHostKey(raw string) string {
+	h := strings.ToLower(strings.TrimSpace(raw))
+	h = strings.TrimSuffix(h, "/")
+	if h == "" || !isASCII(h) || strings.ContainsAny(h, "/\\@?# 	\r\n") {
+		return ""
+	}
+
+	host, port := h, ""
+	switch {
+	case strings.HasPrefix(h, "["):
+		// [IPv6] 或 [IPv6]:port
+		end := strings.IndexByte(h, ']')
+		if end < 0 {
+			return ""
+		}
+		host = h[1:end]
+		rest := h[end+1:]
+		if rest != "" {
+			if !strings.HasPrefix(rest, ":") {
+				return ""
+			}
+			port = rest[1:]
+		}
+		if net.ParseIP(host) == nil {
+			return ""
+		}
+	case strings.Count(h, ":") == 1:
+		var err error
+		host, port, err = net.SplitHostPort(h)
+		if err != nil {
+			return ""
+		}
+	case strings.Count(h, ":") > 1:
+		// 裸 IPv6 字面量；带端口必须使用方括号形式。
+		if net.ParseIP(h) == nil {
+			return ""
+		}
+		host = h
+	}
+
+	if host == "" {
+		return ""
+	}
+	if port != "" {
+		n, err := strconv.Atoi(port)
+		if err != nil || n < 1 || n > 65535 {
+			return ""
+		}
+	}
+	if net.ParseIP(host) == nil {
+		for _, label := range strings.Split(host, ".") {
+			if label == "" || len(label) > 63 {
+				return ""
+			}
+			if label[0] == '-' || label[len(label)-1] == '-' {
+				return ""
+			}
+			for _, r := range label {
+				if (r < 'a' || r > 'z') && (r < '0' || r > '9') && r != '-' {
+					return ""
+				}
+			}
+		}
+	}
+	return h
+}
+
+func isASCII(s string) bool {
+	for _, r := range s {
+		if r > 0x7f {
+			return false
+		}
+	}
+	return true
+}
 
 func normalizeIdentityHost(raw string) string {
 	return strings.TrimSuffix(strings.ToLower(strings.TrimSpace(raw)), "/")
@@ -112,7 +228,7 @@ func AuthorizeCredential(ctx context.Context, snap CredentialSnapshot) error {
 	if id.kind == IdentityUnknown {
 		return ErrIdentityUnknown
 	}
-	if !id.Official() || id.sourceID != 0 {
+	if !id.Official() || id.sourceID != 0 || !id.Valid() {
 		return ErrIdentityNotOfficial
 	}
 	policy, ok := PolicyFromContext(ctx)
@@ -122,17 +238,20 @@ func AuthorizeCredential(ctx context.Context, snap CredentialSnapshot) error {
 	if !policy.Official || policy.SourceID != 0 {
 		return ErrIdentityNotOfficial
 	}
-	snapHost := normalizeIdentityHost(snap.Host)
-	policyHost := normalizeIdentityHost(policy.LogicalHost)
-	if snapHost == "" || policyHost == "" || snapHost != policyHost || snapHost != id.host {
-		return fmt.Errorf("%w: 凭据 %q / 策略 %q / 身份 %q", ErrCredentialHostMismatch, snap.Host, policy.LogicalHost, id.host)
+	snapKey := CredentialHostKey(snap.Host)
+	policyKey := CredentialHostKey(policy.CredentialTargetHost)
+	idKey := CredentialHostKey(id.host)
+	if snapKey == "" || policyKey == "" || idKey == "" ||
+		snapKey != policyKey || snapKey != idKey {
+		return fmt.Errorf("%w: 凭据 %q / 凭据目标 %q / 身份 %q",
+			ErrCredentialHostMismatch, snap.Host, policy.CredentialTargetHost, id.host)
 	}
 	if !snap.HasCredential {
 		return ErrCredentialUnavailable
 	}
 	if !policy.CredGenKnown {
 		// 读不到 generation 不得默认 0 继续认证。
-		return fmt.Errorf("%w: %s 没有 registry_host_gen 记录", ErrCredentialStale, policyHost)
+		return fmt.Errorf("%w: %s 没有 registry_host_gen 记录", ErrCredentialStale, policyKey)
 	}
 	if snap.Generation != policy.CredGen {
 		return fmt.Errorf("%w: 快照 gen=%d，策略 gen=%d", ErrCredentialStale, snap.Generation, policy.CredGen)

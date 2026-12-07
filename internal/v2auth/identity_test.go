@@ -9,13 +9,13 @@ import (
 
 func officialCtx(t *testing.T, host string, gen int64, known bool) context.Context {
 	t.Helper()
-	id, err := NewOfficialIdentity(host)
+	id, err := NewOfficialIdentity(host, "https://"+host)
 	if err != nil {
 		t.Fatal(err)
 	}
 	ctx := WithIdentity(context.Background(), id)
 	return WithPolicy(ctx, PolicySnapshot{
-		SourceID: 0, LogicalHost: host, Official: true,
+		SourceID: 0, LogicalHost: host, CredentialTargetHost: host, Official: true,
 		CredGen: gen, CredGenKnown: known,
 	})
 }
@@ -79,8 +79,14 @@ func TestIdentityConstructors(t *testing.T) {
 	if zero.Kind() != IdentityUnknown {
 		t.Fatalf("零值必须是 Unknown，实际 %v", zero.Kind())
 	}
-	if _, err := NewOfficialIdentity(""); err == nil {
+	if _, err := NewOfficialIdentity("", "https://quay.io"); err == nil {
 		t.Fatal("空 Host 不能构造官方身份")
+	}
+	if _, err := NewOfficialIdentity("quay.io", ""); err == nil {
+		t.Fatal("官方身份必须有 Origin")
+	}
+	if _, err := NewOfficialIdentity("quay.io", "not-a-url"); err == nil {
+		t.Fatal("非法 Origin 必须拒绝")
 	}
 	if _, err := NewCandidateIdentity(0, "quay.io"); err == nil {
 		t.Fatal("候选身份必须带 source_id>0")
@@ -88,9 +94,12 @@ func TestIdentityConstructors(t *testing.T) {
 	if _, err := NewCandidateIdentity(-1, "quay.io"); err == nil {
 		t.Fatal("负 source_id 必须拒绝")
 	}
-	id, err := NewOfficialIdentity("QUAY.IO")
+	id, err := NewOfficialIdentity("QUAY.IO", "https://quay.io")
 	if err != nil || id.Host() != "quay.io" || id.SourceID() != 0 || !id.Official() {
 		t.Fatalf("官方身份规范化不对: %+v err=%v", id, err)
+	}
+	if got := id.OfficialOrigin().Origin(); got != "https://quay.io:443" {
+		t.Fatalf("官方 Origin 规范化不对: %s", got)
 	}
 }
 

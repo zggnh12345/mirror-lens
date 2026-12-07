@@ -408,11 +408,13 @@ func (t *registryAuthTransport) credential(ctx context.Context, policy v2auth.Po
 	if id.Kind() != v2auth.IdentityOfficial || !policy.Official || policy.SourceID != 0 {
 		return v2auth.CredentialSnapshot{}, false, nil
 	}
-	host := normalizeHostKey(policy.LogicalHost)
+	host := v2auth.CredentialHostKey(policy.CredentialTargetHost)
 	// 凭据与目标 Host 绑定：重定向到别的 Host 后（Authorization 已被
 	// CheckRedirect 清掉），这里必须拒绝重新认证，否则官方 Basic 会被
-	// 发到任意 HTTPS Host（S07/S08）。
-	if normalizeHostKey(targetHost) != host {
+	// 发到任意 HTTPS Host（S07/S08）。CredentialTargetHost 为空或非法时
+	// CredentialHostKey 返回空串，下面必然拒绝。
+	targetKey := v2auth.CredentialHostKey(targetHost)
+	if host == "" || targetKey == "" || targetKey != host {
 		return v2auth.CredentialSnapshot{}, false, nil
 	}
 	if _, verify := ctx.Value(verifyCtxKey{}).(bool); verify {
@@ -592,11 +594,12 @@ func (g *Gateway) VerifyCredential(ctx context.Context, host string) VerifyResul
 		return VerifyResult{Status: http.StatusServiceUnavailable, Code: "verify_requires_token"}
 	}
 	plan := &adapter.Plan{
-		Registry:    true,
-		LogicalHost: host,
-		Upstream:    &url.URL{Scheme: "https", Host: host},
+		Registry:        true,
+		LogicalHost:     host,
+		Upstream:        &url.URL{Scheme: "https", Host: host},
+		LogicalUpstream: &url.URL{Scheme: "https", Host: host},
 	}
-	vctx, err := g.withRegistryPolicy(ctx, plan, 0, host, nil)
+	vctx, err := g.withRegistryPolicy(ctx, plan, 0, host, host, nil)
 	if err != nil {
 		return VerifyResult{Status: http.StatusServiceUnavailable, Code: authCodeFor(err)}
 	}

@@ -153,7 +153,7 @@ func (p privPolicy) Resolve(_ context.Context, sourceID int64, host string) (v2a
 		return testGatewayPolicy.Resolve(context.Background(), sourceID, host)
 	}
 	return v2auth.PolicySnapshot{
-		SourceID: 0, LogicalHost: host, Official: true, AllowSameHost: true,
+		SourceID: 0, LogicalHost: host, CredentialTargetHost: host, Official: true, AllowSameHost: true,
 		Scheme: "https", CredGen: p.gen, CredGenKnown: true,
 		Realms: v2auth.DefaultRealmsFor(host),
 	}, nil
@@ -574,12 +574,12 @@ func TestPrivateAuthNoReauthAfterCrossHostRedirect(t *testing.T) {
 			}},
 		},
 	}
-	id, err := v2auth.NewOfficialIdentity("quay.io")
+	id, err := v2auth.NewOfficialIdentity("quay.io", "https://quay.io")
 	if err != nil {
 		t.Fatal(err)
 	}
 	ctx := v2auth.WithPolicy(v2auth.WithIdentity(context.Background(), id), v2auth.PolicySnapshot{
-		SourceID: 0, LogicalHost: "quay.io", Official: true, Scheme: "https",
+		SourceID: 0, LogicalHost: "quay.io", CredentialTargetHost: "quay.io", Official: true, Scheme: "https",
 		CredGen: 1, CredGenKnown: true,
 	})
 	// 模拟 http.Client 跟随 302 到另一台主机后的请求。
@@ -652,7 +652,7 @@ func (p *seqPolicy) Resolve(_ context.Context, sourceID int64, host string) (v2a
 		gen = p.gens[n-1]
 	}
 	return v2auth.PolicySnapshot{
-		SourceID: sourceID, LogicalHost: host, Official: true, AllowSameHost: true,
+		SourceID: sourceID, LogicalHost: host, CredentialTargetHost: host, Official: true, AllowSameHost: true,
 		Scheme: "https", CredGen: gen, CredGenKnown: true,
 		Realms: v2auth.DefaultRealmsFor(host),
 	}, nil
@@ -689,7 +689,7 @@ func TestPrivateAuthStaleReResolvesOnce(t *testing.T) {
 			}},
 		},
 	}
-	id, err := v2auth.NewOfficialIdentity("quay.io")
+	id, err := v2auth.NewOfficialIdentity("quay.io", "https://quay.io")
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -739,6 +739,17 @@ func applyRedirectPolicy(r *http.Request, via []*http.Request, _ bool, resolver 
 	// 不允许借重定向切换到其他 Host/端口，更不允许退回 Node 摘要。
 	if !sameOrigin {
 		metrics.AuthPolicyMissing()
+		metrics.AuthCrossOriginDenied()
+		// D3：只记录可审计的分类事实，不记录 Token、凭据或请求头。
+		slog.WarnContext(r.Context(), "候选源跨 Origin 重定向拒绝",
+			"request_id", logging.RequestID(r.Context()),
+			"source_id", p.SourceID,
+			"source_registry", p.LogicalHost,
+			"current_origin", fromEP.Origin(),
+			"candidate_origin", toEP.Origin(),
+			"deny_reason", "candidate_cross_origin",
+			"matched_rule", "GW-02.candidate_cross_origin_deny",
+		)
 		return fmt.Errorf("%w: 候选源跨 Origin 重定向未授权: %s -> %s", v2auth.ErrPolicyMissing, fromEP.Origin(), toEP.Origin())
 	}
 	if _, derr := v2auth.RedirectPolicy(v2auth.RedirectRegistry, r.Method, from, r.URL, len(via)); derr != nil {
@@ -807,7 +818,7 @@ func recheckRedirectPolicy(ctx context.Context, resolver v2auth.PolicyResolver, 
 // Registry plan 必须显式带 LogicalHost；缺失时在发请求前失败关闭，
 // 不能靠路由标记兜底成 503。Git/Private/Raw 不写。
 // 解析失败必须 fail closed，不能退回按 Host 查表。
-func (g *Gateway) withRegistryPolicy(ctx context.Context, plan *adapter.Plan, sourceID int64, logicalHost string, target *url.URL) (context.Context, error) {
+func (g *Gateway) withRegistryPolicy(ctx context.Context, plan *adapter.Plan, sourceID int64, logicalHost, identityHost string, target *url.URL) (context.Context, error) {
 	if plan == nil {
 		return ctx, nil
 	}
@@ -821,6 +832,10 @@ func (g *Gateway) withRegistryPolicy(ctx context.Context, plan *adapter.Plan, so
 			return nil, fmt.Errorf("%w: registry plan 缺少 LogicalHost", v2auth.ErrPolicyMissing)
 		}
 		return ctx, nil
+	}
+	idHost := identityHost
+	if idHost == "" {
+		idHost = host
 	}
 	if err := ctx.Err(); err != nil {
 		return nil, err
@@ -895,15 +910,36 @@ func (g *Gateway) withRegistryPolicy(ctx context.Context, plan *adapter.Plan, so
 	// 两者用不同构造函数，普通调用方无法字面量造出 Official。
 	var id v2auth.Identity
 	if sourceID == 0 {
-		id, err = v2auth.NewOfficialIdentity(host)
+		originURL := plan.LogicalUpstream
+		if originURL == nil {
+			originURL = plan.Upstream
+		}
+		if originURL == nil {
+			originURL = target
+		}
+		if originURL == nil {
+			metrics.AuthPolicyMissing()
+			return nil, fmt.Errorf("%w: 官方身份缺少 Origin", v2auth.ErrPolicyMissing)
+		}
+		ep, oerr := endpoint.FromURL(originURL)
+		if oerr != nil {
+			metrics.AuthPolicyMissing()
+			return nil, fmt.Errorf("%w: 官方身份 Origin 非法: %v", v2auth.ErrPolicyMissing, oerr)
+		}
+		id, err = v2auth.NewOfficialIdentity(idHost, ep.Origin())
 	} else {
-		id, err = v2auth.NewCandidateIdentity(sourceID, host)
+		id, err = v2auth.NewCandidateIdentity(sourceID, idHost)
 	}
 	if err != nil {
 		metrics.AuthPolicyMissing()
 		return nil, fmt.Errorf("%w: %v", v2auth.ErrPolicyMissing, err)
 	}
-	return v2auth.WithIdentity(v2auth.WithPolicy(ctx, p), id), nil
+	ctx = v2auth.WithIdentity(v2auth.WithPolicy(ctx, p), id)
+	if sourceID == 0 {
+		ctx = v2auth.WithInitialOfficialSnapshot(ctx, p)
+	}
+	hop := v2auth.NewRedirectHopState(v2auth.RedirectStageInitial, 0, v2auth.RedirectTargetUnknown)
+	return v2auth.WithRedirectHopState(ctx, hop), nil
 }
 
 // targets 决定回源顺序。prev != nil（TTL 到期重验证）只回官方源：
@@ -1698,7 +1734,7 @@ func (g *Gateway) openUpstreamAs(ctx context.Context, plan *adapter.Plan, prev *
 	if sc := unified.FromContext(ctx); sc != nil && sc.Exhausted() {
 		return nil, &unified.ExhaustedError{Kind: "P", Max: unified.PMax}
 	}
-	ctx, err := g.withRegistryPolicy(ctx, plan, sourceID, policyHost, u)
+	ctx, err := g.withRegistryPolicy(ctx, plan, sourceID, policyHost, identityHost, u)
 	if err != nil {
 		return nil, err
 	}

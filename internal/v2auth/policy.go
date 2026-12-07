@@ -25,8 +25,11 @@ type PolicySnapshot struct {
 	EndpointID  int64
 	EndpointGen int64
 	LogicalHost string
-	PolicyGen   int64
-	CredGen     int64
+	// CredentialTargetHost 是官方凭据唯一允许绑定的 Registry Host。
+	// 空值表示没有可用凭据目标，凭据认证必须 fail closed。
+	CredentialTargetHost string
+	PolicyGen            int64
+	CredGen              int64
 	// CredGenKnown 表示 CredGen 来自真实读取的 registry_host_gen。
 	// 缺行为 false：凭据认证必须 fail closed，不能默认 0 继续。
 	CredGenKnown  bool
@@ -78,12 +81,13 @@ func (OfficialPolicy) Resolve(_ context.Context, sourceID int64, host string) (P
 		return PolicySnapshot{}, fmt.Errorf("%w: 官方 Host 为空", ErrPolicyMissing)
 	}
 	return PolicySnapshot{
-		SourceID:      sourceID,
-		LogicalHost:   logical,
-		Official:      true,
-		AllowSameHost: true,
-		Scheme:        "https",
-		Realms:        append([]string(nil), DefaultRealmsFor(logical)...),
+		SourceID:             sourceID,
+		LogicalHost:          logical,
+		CredentialTargetHost: logical,
+		Official:             true,
+		AllowSameHost:        true,
+		Scheme:               "https",
+		Realms:               append([]string(nil), DefaultRealmsFor(logical)...),
 	}, nil
 }
 

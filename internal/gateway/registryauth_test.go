@@ -253,7 +253,7 @@ func TestGatewayStorePolicyMissingFailsClosed(t *testing.T) {
 	g := New(st, Options{Policies: store.NewStorePolicy(st)})
 	_, err := g.withRegistryPolicy(context.Background(), &adapter.Plan{
 		Registry: true, LogicalHost: "quay.io", Upstream: &url.URL{Scheme: "https"},
-	}, 42, "", &url.URL{Scheme: "https", Host: "quay.io"})
+	}, 42, "", "", &url.URL{Scheme: "https", Host: "quay.io"})
 	if !errors.Is(err, v2auth.ErrPolicyMissing) {
 		t.Fatalf("无策略 Source 必须返回 ErrPolicyMissing，实际 %v", err)
 	}
@@ -271,7 +271,7 @@ func TestGatewayStorePolicyResolvesSource(t *testing.T) {
 	g := New(st, Options{Policies: store.NewStorePolicy(st)})
 	ctx, err := g.withRegistryPolicy(context.Background(), &adapter.Plan{
 		Registry: true, LogicalHost: "quay.io", Upstream: &url.URL{Scheme: "https"},
-	}, id, "", &url.URL{Scheme: "https", Host: "quay.example"})
+	}, id, "", "", &url.URL{Scheme: "https", Host: "quay.example"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -301,7 +301,7 @@ func TestScopeFromPathStripsHostPrefix(t *testing.T) {
 }
 
 func TestWithRegistryPolicyRejectsRegistryPlanWithoutLogicalHost(t *testing.T) {
-	_, err := (&Gateway{}).withRegistryPolicy(context.Background(), &adapter.Plan{Registry: true}, 7, "", nil)
+	_, err := (&Gateway{}).withRegistryPolicy(context.Background(), &adapter.Plan{Registry: true}, 7, "", "", nil)
 	if err == nil || !errors.Is(err, v2auth.ErrPolicyMissing) {
 		t.Fatalf("Registry plan 缺少 LogicalHost 应返回 ErrPolicyMissing，实际 %v", err)
 	}
@@ -309,7 +309,7 @@ func TestWithRegistryPolicyRejectsRegistryPlanWithoutLogicalHost(t *testing.T) {
 
 func TestWithRegistryPolicyNilPlan(t *testing.T) {
 	ctx := context.Background()
-	got, err := (&Gateway{}).withRegistryPolicy(ctx, nil, 0, "", nil)
+	got, err := (&Gateway{}).withRegistryPolicy(ctx, nil, 0, "", "", nil)
 	if err != nil || got != ctx {
 		t.Fatalf("nil plan 应原样返回 context: got=%v err=%v", got, err)
 	}
@@ -326,7 +326,7 @@ func (failingPolicy) Resolve(context.Context, int64, string) (v2auth.PolicySnaps
 
 func TestWithRegistryPolicyResolverError(t *testing.T) {
 	g := &Gateway{policies: failingPolicy{}}
-	_, err := g.withRegistryPolicy(context.Background(), &adapter.Plan{Registry: true, LogicalHost: "registry.example"}, 3, "", nil)
+	_, err := g.withRegistryPolicy(context.Background(), &adapter.Plan{Registry: true, LogicalHost: "registry.example"}, 3, "", "", nil)
 	if !errors.Is(err, v2auth.ErrPolicyMissing) {
 		t.Fatalf("resolver 失败必须包装成 ErrPolicyMissing，实际 %v", err)
 	}
@@ -335,7 +335,7 @@ func TestWithRegistryPolicyResolverError(t *testing.T) {
 func TestWithRegistryPolicyUsesLogicalSchemeAndSourceOrigin(t *testing.T) {
 	g := &Gateway{policies: testGatewayPolicy}
 	plan := &adapter.Plan{LogicalHost: "docker.io", Upstream: &url.URL{Scheme: "http", Host: "docker.io"}}
-	ctx, err := g.withRegistryPolicy(context.Background(), plan, 9, "", &url.URL{Scheme: "http", Host: "docker.io"})
+	ctx, err := g.withRegistryPolicy(context.Background(), plan, 9, "", "", &url.URL{Scheme: "http", Host: "docker.io"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -360,7 +360,7 @@ func TestWithRegistryPolicyUsesActualTargetOrigin(t *testing.T) {
 		Upstream:    &url.URL{Scheme: "https", Host: "docker.io"},
 	}
 	target := &url.URL{Scheme: "http", Host: "mirror.internal:5000"}
-	ctx, err := g.withRegistryPolicy(context.Background(), plan, 9, "", target)
+	ctx, err := g.withRegistryPolicy(context.Background(), plan, 9, "", "", target)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -382,7 +382,7 @@ func TestWithRegistryPolicyUsesActualTargetOrigin(t *testing.T) {
 func TestWithRegistryPolicyCarriesSourceAndLogicalHost(t *testing.T) {
 	g := &Gateway{policies: testGatewayPolicy}
 	plan := &adapter.Plan{LogicalHost: "docker.io"}
-	ctx, err := g.withRegistryPolicy(context.Background(), plan, 9, "", &url.URL{Scheme: "https", Host: "mirror.example"})
+	ctx, err := g.withRegistryPolicy(context.Background(), plan, 9, "", "", &url.URL{Scheme: "https", Host: "mirror.example"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -390,7 +390,7 @@ func TestWithRegistryPolicyCarriesSourceAndLogicalHost(t *testing.T) {
 	if !ok || p.SourceID != 9 || p.LogicalHost != "docker.io" || p.Official {
 		t.Fatalf("策略身份不对: %+v ok=%v", p, ok)
 	}
-	ctx, err = g.withRegistryPolicy(context.Background(), plan, 9, "ghcr.io", &url.URL{Scheme: "https", Host: "mirror.example"})
+	ctx, err = g.withRegistryPolicy(context.Background(), plan, 9, "ghcr.io", "ghcr.io", &url.URL{Scheme: "https", Host: "mirror.example"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -593,13 +593,13 @@ func TestHTTPDeniedWithoutEndpointGrant(t *testing.T) {
 
 	denied := &endpointGrantPolicy{snap: base}
 	gw := &Gateway{policies: denied}
-	if _, err := gw.withRegistryPolicy(context.Background(), plan, 7, "docker.io", target); !errors.Is(err, v2auth.ErrPolicyMissing) {
+	if _, err := gw.withRegistryPolicy(context.Background(), plan, 7, "docker.io", "docker.io", target); !errors.Is(err, v2auth.ErrPolicyMissing) {
 		t.Fatalf("allow_plain_http=0 的 HTTP 回源必须拒绝，实际 err=%v", err)
 	}
 
 	allowed := &endpointGrantPolicy{snap: base, grant: true}
 	gw = &Gateway{policies: allowed}
-	ctx, err := gw.withRegistryPolicy(context.Background(), plan, 7, "docker.io", target)
+	ctx, err := gw.withRegistryPolicy(context.Background(), plan, 7, "docker.io", "docker.io", target)
 	if err != nil {
 		t.Fatalf("allow_plain_http=1 应放行: %v", err)
 	}

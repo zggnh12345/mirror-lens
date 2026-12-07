@@ -34,7 +34,7 @@ func (r *redirectResolver) Resolve(_ context.Context, sourceID int64, host strin
 
 func redirectContext(t *testing.T) context.Context {
 	t.Helper()
-	id, err := v2auth.NewOfficialIdentity("quay.io")
+	id, err := v2auth.NewOfficialIdentity("quay.io", "https://quay.io")
 	if err != nil {
 		t.Fatal(err)
 	}

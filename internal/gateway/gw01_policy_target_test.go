@@ -38,13 +38,15 @@ func (p *resolveOnlyPolicy) Resolve(ctx context.Context, sourceID int64, host st
 	return p.base.Resolve(ctx, sourceID, host)
 }
 
-func gwPlan() *adapter.Plan { return &adapter.Plan{Registry: true, LogicalHost: "docker.io"} }
+func gwPlan() *adapter.Plan {
+	return &adapter.Plan{Registry: true, LogicalHost: "docker.io", Upstream: &url.URL{Scheme: "https", Host: "docker.io"}}
+}
 
 func TestGW01_CandidateKnownTargetSkipsNodeResolve(t *testing.T) {
 	pol := &countingTargetPolicy{base: v2authtest.New(nil, true)}
 	g := &Gateway{policies: pol}
 	target := &url.URL{Scheme: "https", Host: "m.example"}
-	ctx, err := g.withRegistryPolicy(context.Background(), gwPlan(), 9, "", target)
+	ctx, err := g.withRegistryPolicy(context.Background(), gwPlan(), 9, "", "", target)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -60,7 +62,7 @@ func TestGW01_CandidateKnownTargetSkipsNodeResolve(t *testing.T) {
 func TestGW01_CandidateMissingTargetFailsClosed(t *testing.T) {
 	pol := &countingTargetPolicy{base: v2authtest.New(nil, true)}
 	g := &Gateway{policies: pol}
-	_, err := g.withRegistryPolicy(context.Background(), gwPlan(), 9, "", nil)
+	_, err := g.withRegistryPolicy(context.Background(), gwPlan(), 9, "", "", nil)
 	if !errors.Is(err, v2auth.ErrPolicyMissing) || !strings.Contains(err.Error(), "policy_endpoint_resolution_required") {
 		t.Fatalf("缺少 target 必须 fail closed，得到 %v", err)
 	}
@@ -71,7 +73,7 @@ func TestGW01_CandidateMissingTargetFailsClosed(t *testing.T) {
 
 func TestGW01_ResolverWithoutTargetCapabilityFailsClosed(t *testing.T) {
 	g := &Gateway{policies: &resolveOnlyPolicy{base: v2authtest.New(nil, true)}}
-	_, err := g.withRegistryPolicy(context.Background(), gwPlan(), 9, "", &url.URL{Scheme: "https", Host: "m.example"})
+	_, err := g.withRegistryPolicy(context.Background(), gwPlan(), 9, "", "", &url.URL{Scheme: "https", Host: "m.example"})
 	if !errors.Is(err, v2auth.ErrPolicyMissing) || !strings.Contains(err.Error(), "policy_endpoint_resolution_required") {
 		t.Fatalf("无 Endpoint 能力必须 fail closed，得到 %v", err)
 	}
@@ -82,7 +84,7 @@ func TestGW01_CanceledContextSkipsResolution(t *testing.T) {
 	g := &Gateway{policies: pol}
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
-	_, err := g.withRegistryPolicy(ctx, gwPlan(), 9, "", &url.URL{Scheme: "https", Host: "m.example"})
+	_, err := g.withRegistryPolicy(ctx, gwPlan(), 9, "", "", &url.URL{Scheme: "https", Host: "m.example"})
 	if !errors.Is(err, context.Canceled) || errors.Is(err, v2auth.ErrPolicyMissing) {
 		t.Fatalf("取消必须原样返回，得到 %v", err)
 	}
@@ -94,7 +96,7 @@ func TestGW01_CanceledContextSkipsResolution(t *testing.T) {
 func TestGW01_OfficialNilTargetStillUsesResolve(t *testing.T) {
 	pol := &countingTargetPolicy{base: v2authtest.New(nil, true)}
 	g := &Gateway{policies: pol}
-	ctx, err := g.withRegistryPolicy(context.Background(), gwPlan(), 0, "", nil)
+	ctx, err := g.withRegistryPolicy(context.Background(), gwPlan(), 0, "", "", nil)
 	if err != nil {
 		t.Fatal(err)
 	}

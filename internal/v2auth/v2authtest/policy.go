@@ -31,11 +31,12 @@ func (p *Policy) Resolve(_ context.Context, sourceID int64, host string) (v2auth
 		allows = v2auth.DefaultRealmsFor(host)
 	}
 	snap := v2auth.PolicySnapshot{
-		SourceID:      sourceID,
-		LogicalHost:   host,
-		Official:      sourceID == 0,
-		AllowSameHost: p.AllowSameHost,
-		Realms:        append([]string(nil), allows...),
+		SourceID:             sourceID,
+		LogicalHost:          host,
+		CredentialTargetHost: host,
+		Official:             sourceID == 0,
+		AllowSameHost:        p.AllowSameHost,
+		Realms:               append([]string(nil), allows...),
 	}
 	// 复刻生产 gateway 的运行时派生：白名单里登记 HTTP Realm 说明被测
 	// Source 回源地址是 HTTP，其 token Realm 位于同源。让注入式测试与
