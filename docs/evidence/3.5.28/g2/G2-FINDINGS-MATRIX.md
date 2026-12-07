@@ -1,7 +1,7 @@
 # G2 全量 finding 逐项台账（3.5.28）
 
 - 基线：`988e80b12a952736c5287468e56ba1dfc2b4ec74`（G1 事后审查归档后）
-- 口径：7 P0 / 49 P1 / 25 P2 = 81 项，跨文件未去重；当前 `CLOSED=31`（U1 四项、R-07/R-13/R-03/R-06、U2 七项、U3 复核关闭 16 项），其余尚未关闭。
+- 口径：7 P0 / 49 P1 / 25 P2 = 81 项，跨文件未去重；当前 `CLOSED=32`（U1 四项、R-07/R-13/R-03/R-06、U2 七项、U3 复核关闭 16 项），其余尚未关闭。
 - 状态：`FIXED_PENDING_REVIEW`=已提交代码/具名测试但未独立关闭；`PARTIAL_PENDING_REVIEW`=部分实施仍留缺口；`COVERED_BY_P0_POTENTIAL`=生产调用链已由 P0 关闭但导出方法仍在；`OPEN_G2`=未实施或未闭合。
 - 原始日志：门禁原始输出见 `G2-ACCEPTANCE.md` §2 与 `g1-postreview/REVIEW-G1-C.md` §1；逐 finding 原始日志若未归档，按缺口登记，不以本表代替。
 - 独立 Reviewer：G1 事后三线、G3 三线（基线 `6e17cb4`）、G3B 三线（基线 `eff5241`/代码 `40b838a`）、G3C 三线（基线 `7b5f5d0`）均已归档；G3B-C 关于 R-08~R-11 的建议已由 G3C-C 纠正；G3C 三线未关闭任何 finding；U1 独立复核（`REVIEW-U1`，代码 `f67fbe6`，文档 `e2bb9ed`）关闭 4 项 EP-P2。C1/D3 首轮（`7d42fb4`）至第四轮独立复核均为 `CHANGES_REQUIRED`；P2 已由 `de1ba59` 与后续文档提交修复；第五轮安全/契约与证据/验收补充复核均 `PASS`（P0=P1=P2=0）。R-07 与 R-13 的定向关闭复核分别由 `CLOSURE-R-07`（PASS，P0=P1=P2=0）与 `CLOSURE-R-13`（PASS，P0=P1=P2=0）完成，两项转 `CLOSED`，当前 `CLOSED=6`。C2 代码 `fe62e21` 已提交并生成本地门禁与 17 项具名测试日志，`R-03` 仅转 `FIXED_PENDING_REVIEW`。首轮独立复核两路均 `CHANGES_REQUIRED`，P0=0；安全/契约 P2=4、证据/验收 P1=2/P2=4，已由 `91573b7` 全部修复并生成 21 项具名日志与重跑门禁。第二轮安全/契约 `PASS`；证据/验收发现 `R2-P1-01`（链共享断言无判别力），已由 `e2789f6` 修复并通过反事实验证；第三轮安全/契约与证据/验收均 `PASS`（P0=P1=P2=0），`R-03` 已在 C2 范围转 `CLOSED`，`CLOSED=7`。C3 已实施 R-06 空表 allowlist 与拒绝路径并经两路复核 `PASS`，`R-06` 转 `CLOSED`，`CLOSED=8`；C/External 接线未做。
@@ -90,7 +90,7 @@
 | TP-05 | Trust/SNI/出站 | §5.7/§5 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
 | TP-06 | Trust/SNI/出站 | §5.7/§5 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
 | SN-06 | Trust/SNI/出站 | §5.7/§5 | health_scope 按 gen 过滤；SNI/状态变化时删除旧 checks 持久化诊断 | cf14c34 | `TestSN06_SNITouchSchedulesImmediateProbe`、`TestSN06_SNITouchInvalidatesOldTLSFailure` | U3 独立复核 `u3-review/B2-B4-REVIEW.md` PASS；反向变异与全量测试通过 | 复核通过 | CLOSED |
-| OB-03 | Trust/SNI/出站 | §5.7/§5 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
+| OB-03 | Trust/SNI/出站 | §5.7/§5；独立安全边界 | 代码无缺口；按固定公网 feed + public-only Guard 文档关闭 | 6a2e2143828db466b6ac8fa118ab068f7dc7681d | OB-03-CLOSURE.md | feed 固定性/Guard/拨号/每跳重检均已核验；无自定义 URL 入口 | 文档确认关闭 | CLOSED |
 | R-08 | Redirect/Token | §5.7/§9.4 | 新增 `safehttp.CheckOuterHopLimit`（10 跳放行/第 11 跳拒绝），4 个自定义 CheckRedirect 首行调用 | 4aa90f9 | `TestR08_OuterTenHopGuard`、`TestR08_PathCapsUnchangedByOuterGuard` | U3 独立复核 `u3-review/B2-B4-REVIEW.md` PASS；反向变异与全量测试通过 | 复核通过 | CLOSED |
 | R-09 | Redirect/Token | §5.7/§9.4 | B 类 exact/ASCII/443/userinfo/IP 管道已实现；`*.suffix`/`match_type`、IDNA、C/External 受 D1/D2/D3 冻结 | `c516778`/`ca97e60` | redirecttrust 既有测试 | 原“完全未实施”表述过宽；缺口仍在，不得关闭 | 未关闭 | OPEN_G2 |
 | R-10 | Redirect/Token | §5.7/§9.4 | Guard/Transport 装配代际已实现；A2 authSnapshot 与 §5.9 完整配置代际仍缺 | 6e17cb4 | TestTOKEN_GEN_KeyIncludesGuardTransportGen | 本地已实现独立 Clone 装配与 Transport 隔离断言；A2/§5.9 仍按 TOKEN-GEN-RULING 排除，维持 PARTIAL | 局部修复待复核 | PARTIAL_PENDING_REVIEW |
@@ -98,6 +98,6 @@
 | P2-1 | Resolver/IP | §5 | `Relay.Resolver` 字段仅出现在注释/示例文案，运行时不存在 | — | 文档审计 + 既有配置测试 | U3 独立复核 `u3-review/B1-REVIEW.md` PASS；反向变异与全量测试通过 | 复核通过 | CLOSED |
 | P2-2 | Resolver/IP | §5 | `config.example.yaml` 的 `auto` 文案与双栈竞速实现矛盾 | — | 文档审计 + 既有配置测试 | U3 独立复核 `u3-review/B1-REVIEW.md` PASS；反向变异与全量测试通过 | 复核通过 | CLOSED |
 | P2-3 | Resolver/IP | §5 | `pin.go` 注释称走 privClient，实际走 strict fallback | — | `TestFallbackClientIgnoresGuardRelaxationRED` | U3 独立复核 `u3-review/B1-REVIEW.md` PASS；反向变异与全量测试通过 | 复核通过 | CLOSED |
-| P2-4 | Resolver/IP | §5 | 按 3.5.28 交付边界不要求 Gateway FakeIP 配置；需所有者确认关账口径 | — | — | 原 0504b4a/TestClassifyErrDNSBeforeTimeout 属 P2-5 复制错误，已纠偏；不得预落空配置键 | 未关闭 | OPEN_G2 |
+| P2-4 | Resolver/IP | §5 | 按 3.5.28 交付边界不要求 Gateway FakeIP 配置；需所有者确认关账口径 | — | — | 所有者裁决：关账延后、范围外；不授权生产实现，不得转 CLOSED | 延期/范围外 | OPEN_G2 |
 | P2-5 | Resolver/IP | §5 | P2-5 已修 | 0504b4a | TestClassifyErrDNSBeforeTimeout | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
-| P2-6 | Resolver/IP | §5 | §5.9 配置/代际切换为设计残留，无热加载、非现网可利用 | — | — | 原 0504b4a/TestClassifyErrDNSBeforeTimeout 属 P2-5 复制错误，已纠偏；代码需另行裁决 | 未关闭 | OPEN_G2 |
+| P2-6 | Resolver/IP | §5 | §5.9 配置/代际切换为设计残留，无热加载、非现网可利用 | — | — | 所有者裁决：关账延后、范围外；不授权生产实现，不得转 CLOSED | 延期/范围外 | OPEN_G2 |

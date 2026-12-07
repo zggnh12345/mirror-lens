@@ -97,7 +97,7 @@
 | TP-05 | Trust/SNI/出站 | OPEN_G2 | — | — |
 | TP-06 | Trust/SNI/出站 | OPEN_G2 | — | — |
 | SN-06 | CLOSED | FIXED_PENDING_REVIEW | U3 独立复核 `u3-review/B2-B4-REVIEW.md` PASS；已关闭 |
-| OB-03 | Trust/SNI/出站 | OPEN_G2 | — | — |
+| OB-03 | CLOSED | 6a2e2143828db466b6ac8fa118ab068f7dc7681d | `OB-03-CLOSURE.md`；固定公网 feed/public-only Guard；文档关闭 |
 | R-08 | CLOSED | 4aa90f9 | 外层 10 跳守卫；B2-B4 复核 PASS；B1 台账 P1 已修正 |
 | R-09 | Redirect/Token | OPEN_G2 | — | — |
 | R-10 | PARTIAL_PENDING_REVIEW | b016ff8b7d43b76cb5bbf3ab55391f366bf2005b | 独立 Clone/Transport/generation key 已有测试；A2/§5.9 排除，维持 PARTIAL |
@@ -105,8 +105,8 @@
 | P2-1 | CLOSED | FIXED_PENDING_REVIEW | U3 独立复核 `u3-review/B1-REVIEW.md` PASS；已关闭 |
 | P2-2 | CLOSED | FIXED_PENDING_REVIEW | U3 独立复核 `u3-review/B1-REVIEW.md` PASS；已关闭 |
 | P2-3 | CLOSED | FIXED_PENDING_REVIEW | U3 独立复核 `u3-review/B1-REVIEW.md` PASS；已关闭 |
-| P2-4 | Resolver/IP | OPEN_G2 | — | 3.5.28 边界内未授权 Gateway FakeIP 配置；原 0504b4a 复制错误已纠偏 |
-| P2-6 | Resolver/IP | OPEN_G2 | — | §5.9 配置/代际切换为设计残留；原 0504b4a 复制错误已纠偏 |
+| P2-4 | Resolver/IP | OPEN_G2 | 延期/范围外：不授权 FakeIP 生产实现，保持 OPEN | 3.5.28 边界内未授权 Gateway FakeIP 配置；原 0504b4a 复制错误已纠偏 |
+| P2-6 | Resolver/IP | OPEN_G2 | 延期/范围外：不授权 FakeIP 生产实现，保持 OPEN | §5.9 配置/代际切换为设计残留；原 0504b4a 复制错误已纠偏 |
 
 ## 4. 已确认结论与边界
 
