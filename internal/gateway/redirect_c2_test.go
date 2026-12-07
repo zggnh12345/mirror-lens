@@ -20,6 +20,7 @@ func officialRedirectFixture(t *testing.T, from, to string) (*http.Request, *htt
 	ctx := withOfficialIdentity(context.Background(), "registry-1.docker.io", "https://registry-1.docker.io")
 	ctx = v2auth.WithPolicy(ctx, p)
 	ctx = v2auth.WithInitialOfficialSnapshot(ctx, p)
+	ctx = withInitialRedirectHop(ctx, p)
 	prev := httptest.NewRequest(http.MethodGet, from, nil)
 	req := httptest.NewRequest(http.MethodGet, to, nil).WithContext(ctx)
 	return prev, req, &gwTargetResolver{}
@@ -110,8 +111,9 @@ func TestClassifyRedirectTargetDisabledAndRetired(t *testing.T) {
 			if r.calls != 0 {
 				t.Fatalf("%s 不得调用 ResolveTarget，calls=%d", tc.name, r.calls)
 			}
-			if _, ok := v2auth.RedirectHopStateFromContext(req.Context()); ok {
-				t.Fatalf("%s 不得写逐跳状态", tc.name)
+			if st, ok := v2auth.RedirectChainStateFromContext(req.Context()); !ok ||
+				st.Stage() != v2auth.RedirectStageInitial || st.Hop() != 0 {
+				t.Fatalf("%s 不得推进逐跳状态，得到 %+v ok=%v", tc.name, st, ok)
 			}
 		})
 	}
@@ -141,6 +143,11 @@ func TestOfficialLegacyCDNChainContinuesWithoutPolicy(t *testing.T) {
 	// 标准库构造下一跳时用 initialCtx，而不是上一跳被修改后的本地 context；
 	// 这里只取共享链，不携带第一跳的本地 hop state。
 	second := httptest.NewRequest(http.MethodGet, "https://cdn2.example/blob", nil).WithContext(initialCtx)
+	pre, ok := v2auth.RedirectChainStateFromContext(second.Context())
+	if !ok || pre.Stage() != v2auth.RedirectStageRedirect || pre.Hop() != 1 ||
+		pre.Class() != v2auth.RedirectTargetCDN || !pre.NoReauth() || !pre.Cleared() {
+		t.Fatalf("第二跳前必须从初始 context 读回首跳共享链，得到 %+v ok=%v", pre, ok)
+	}
 	if err := applyRedirectPolicy(second, []*http.Request{prev, first}, false, nil); err != nil {
 		t.Fatalf("B→B 必须保持无认证放行: %v", err)
 	}
@@ -182,6 +189,11 @@ func TestRedirectChainHolderSurvivesNextHop(t *testing.T) {
 	// 标准库构造下一跳时使用初始请求 context；这里只取共享链，不带当前跳本地状态。
 	chainCtx := initialCtx
 	second := httptest.NewRequest(http.MethodGet, "https://m.example/v2/x/manifests/3", nil).WithContext(chainCtx)
+	pre, ok := v2auth.RedirectChainStateFromContext(second.Context())
+	if !ok || pre.Stage() != v2auth.RedirectStageRedirect || pre.Hop() != 1 ||
+		pre.Class() != v2auth.RedirectTargetCandidate {
+		t.Fatalf("第二跳前必须从初始 context 读回首跳共享链，得到 %+v ok=%v", pre, ok)
+	}
 	p, ok := v2auth.PolicyFromContext(second.Context())
 	if !ok || p.EndpointGen != 2 || p.SourceID != 1 {
 		t.Fatalf("下一跳必须从共享链读回 A 的 snapshot，得到 %+v ok=%v", p, ok)

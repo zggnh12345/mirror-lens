@@ -74,14 +74,22 @@ func withOfficialIdentity(ctx context.Context, host, origin string) context.Cont
 	return v2auth.WithRegistryRequestIdentity(v2auth.WithIdentity(ctx, id), rid)
 }
 
+func withInitialRedirectHop(ctx context.Context, p v2auth.PolicySnapshot) context.Context {
+	st := v2auth.NewRedirectHopState(v2auth.RedirectStageInitial, 0, v2auth.RedirectTargetUnknown).
+		WithPolicy(p).
+		WithSnapshot(p)
+	return v2auth.WithRedirectHopState(ctx, st)
+}
+
 func candidateCtx(endpointGen int64) context.Context {
 	id, _ := v2auth.NewCandidateIdentity(1, "quay.io")
 	ep, _ := endpoint.FromURL(&url.URL{Scheme: "https", Host: "m.example"})
-	ctx := v2auth.WithPolicy(v2auth.WithIdentity(context.Background(), id), v2auth.PolicySnapshot{
+	p := v2auth.PolicySnapshot{
 		SourceID: 1, LogicalHost: "quay.io", EndpointID: 5, EndpointGen: endpointGen,
 		PolicyGen: 1, CredGen: 1, CredGenKnown: true, Scheme: "https", SourceOrigin: ep,
-	})
-	return withCandidateIdentity(ctx, 1, "quay.io")
+	}
+	ctx := v2auth.WithPolicy(v2auth.WithIdentity(context.Background(), id), p)
+	return withCandidateIdentity(withInitialRedirectHop(ctx, p), 1, "quay.io")
 }
 
 func TestGW02_CandidateCrossOriginRedirectRejected(t *testing.T) {
