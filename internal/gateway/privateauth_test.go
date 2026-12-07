@@ -41,6 +41,41 @@ func (f *fakeCreds) CredentialView(host string) (CredentialView, error) {
 	return f.view, nil
 }
 
+// loopbackRoute 是测试专用拨号缝：请求身份仍使用逻辑域名，
+// 只把实际连接地址改写到 httptest 的 127.0.0.1:<port>；Host 头保持
+// 逻辑域名，确保上游 Challenge/Realm 与策略使用同一身份。
+type loopbackRoute struct {
+	next     http.RoundTripper
+	logical  string
+	dialAddr string
+}
+
+func (r loopbackRoute) RoundTrip(req *http.Request) (*http.Response, error) {
+	if !strings.EqualFold(req.URL.Host, r.logical) {
+		return r.next.RoundTrip(req)
+	}
+	c := req.Clone(req.Context())
+	c.Host = req.URL.Host
+	u := *req.URL
+	u.Host = r.dialAddr
+	c.URL = &u
+	return r.next.RoundTrip(c)
+}
+
+// installLoopbackRoute 把逻辑域名映射到本地 httptest 地址；只改测试
+// 装配里的 Transport，不触碰生产代码或 safehttp 拨号安全链。
+func installLoopbackRoute(t testing.TB, gw *Gateway, logical, dialAddr string) {
+	t.Helper()
+	tr, ok := gw.cli.Transport.(*registryAuthTransport)
+	if !ok {
+		t.Fatalf("私有认证夹具缺少 registryAuthTransport: %T", gw.cli.Transport)
+	}
+	tr.base = loopbackRoute{next: tr.base, logical: logical, dialAddr: dialAddr}
+	if tr.tokenRT != nil {
+		tr.tokenRT = loopbackRoute{next: tr.tokenRT, logical: logical, dialAddr: dialAddr}
+	}
+}
+
 // privUpstream 是一个最小 registry：可选 Basic / Bearer 认证，记录每次请求。
 type privUpstream struct {
 	basicUser, basicPass string
@@ -193,10 +228,11 @@ func newPrivFixture(t testing.TB, up *privUpstream, view CredentialView, enabled
 	}
 	srv := httptest.NewServer(up)
 	t.Cleanup(srv.Close)
-	host := strings.TrimPrefix(srv.URL, "http://")
+	addr := strings.TrimPrefix(srv.URL, "http://")
+	const host = "registry.test"
 	ad := registryadapter.New(host, 4<<30, 5*time.Minute)
 	ad.Scheme = "http"
-	ad.CacheOrigin = "registry.test"
+	ad.CacheOrigin = host
 
 	opts := PrivateAuthOptions{Enabled: enabled, Hosts: map[string]bool{host: true}, RequireToken: requireToken}
 	var fc *fakeCreds
@@ -215,6 +251,7 @@ func newPrivFixture(t testing.TB, up *privUpstream, view CredentialView, enabled
 		RequireToken: requireToken,
 		PrivateAuth:  opts,
 	})
+	installLoopbackRoute(t, gw, host, addr)
 	plain, _, err := st.CreateToken("docker")
 	if err != nil {
 		t.Fatal(err)
@@ -784,7 +821,7 @@ func TestPrivateAndPublicConcurrentDoNotShareCache(t *testing.T) {
 	pubHost := strings.TrimPrefix(pubUp.URL, "http://")
 	pubAd := registryadapter.New(pubHost, 256<<20, 5*time.Minute)
 	pubAd.Scheme = "http"
-	pubAd.CacheOrigin = "registry.test"
+	pubAd.CacheOrigin = "public.test"
 	pubGW := New(f.st, Options{
 		Policies: privPolicy{gen: 1}, Cache: f.cs, MaxBytes: 256 << 20,
 		Registry: pubAd, Guard: safehttp.New(safehttp.Options{AllowLoopback: true}),

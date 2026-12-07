@@ -141,20 +141,6 @@ func CredentialHostKey(raw string) (string, error) {
 	if key, err := registryhost.Normalize(h); err == nil && key != "" {
 		return key, nil
 	}
-	// 本地/内网 Registry 常以 IP[:port] 暴露；这是唯一允许保留端口的
-	// 例外，域名带端口仍拒绝。键保持精确 Host[:port]，不做别名合并。
-	literal := normalizeIdentityHost(h)
-	hostPart := literal
-	if hp, _, err := net.SplitHostPort(literal); err == nil {
-		hostPart = hp
-	} else if strings.HasPrefix(literal, "[") {
-		if end := strings.IndexByte(literal, ']'); end > 0 {
-			hostPart = literal[1:end]
-		}
-	}
-	if net.ParseIP(hostPart) != nil && validIdentityHost(literal) {
-		return literal, nil
-	}
 	return "", fmt.Errorf("凭据 Host %q 非法", raw)
 }
 
