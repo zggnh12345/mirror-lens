@@ -15,11 +15,11 @@
 - 复用 `registryhost.Normalize()` 的同一别名表；
 - `CredentialView()` 传实际 `policy.CredentialTargetHost`。
 
-当前 `internal/v2auth/identity.go` 的实现：
+以下为裁决前冲突事实（`2b3c70e` 时点）；其中 IP[:port] 例外已由 §5 方案 A 删除，不再是当前实现：
 
 - 已改为 `(string, error)`，已复用 `registryhost.Normalize` 的 Docker Hub 别名表；
 - 域名端口、unicode、路径、空值报错；
-- 唯独 IP[:port] 字面量保留为精确键，理由是本地/内网 Registry 与 12 个 `TestPrivateAuth*` 夹具使用 `httptest` 的 `127.0.0.1:<port>`；严格拒绝会使这些路径全部 fail-closed。
+- 当时唯独 IP[:port] 字面量保留为精确键，理由是本地/内网 Registry 与 12 个 `TestPrivateAuth*` 夹具使用 `httptest` 的 `127.0.0.1:<port>`；严格拒绝会使这些路径全部 fail-closed。该例外已被所有者否决并删除。
 
 第二轮独立复核 `REVIEW-C1-SECURITY-R2.md:64-75` 将此项列为 `R2-P2-01`，判定正面违反冻结契约，要求在“严格实现”与“所有者在 R0.28 上出具新裁决”之间二选一，不得静默保留。
 
