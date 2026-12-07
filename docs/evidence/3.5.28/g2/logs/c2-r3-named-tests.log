@@ -1,0 +1,140 @@
+HEAD=e2789f655d8ef466ca41d01f8819953bca5075af
+DATE=2026-12-07T21:21:02+08:00
+=== go test ./internal/store -run ^TestClassifyEndpointOriginLifecycleStates$ -count=1 -v
+=== RUN   TestClassifyEndpointOriginLifecycleStates
+--- PASS: TestClassifyEndpointOriginLifecycleStates (0.15s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/store	0.151s
+EXIT: 0
+=== go test ./internal/store -run ^TestClassifyEndpointOriginUnknownAndScope$ -count=1 -v
+=== RUN   TestClassifyEndpointOriginUnknownAndScope
+--- PASS: TestClassifyEndpointOriginUnknownAndScope (0.05s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/store	0.056s
+EXIT: 0
+=== go test ./internal/store -run ^TestClassifyEndpointOriginNodeIsolation$ -count=1 -v
+=== RUN   TestClassifyEndpointOriginNodeIsolation
+--- PASS: TestClassifyEndpointOriginNodeIsolation (0.09s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/store	0.097s
+EXIT: 0
+=== go test ./internal/gateway -run ^TestClassifyRedirectTargetOfficialOriginWins$ -count=1 -v
+=== RUN   TestClassifyRedirectTargetOfficialOriginWins
+--- PASS: TestClassifyRedirectTargetOfficialOriginWins (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	0.002s
+EXIT: 0
+=== go test ./internal/gateway -run ^TestClassifyRedirectTargetOfficialNonOriginRemainsLegacyCDN$ -count=1 -v
+=== RUN   TestClassifyRedirectTargetOfficialNonOriginRemainsLegacyCDN
+2026/12/07 21:21:04 INFO 官方跨 Origin 按 legacy CDN 放行 request_id="" source_registry=docker.io source_id=0 current_origin=https://registry-1.docker.io:443 candidate_origin=https://cdn.example:443 matched_rule=legacy.cdn.official basis=legacy_cdn
+--- PASS: TestClassifyRedirectTargetOfficialNonOriginRemainsLegacyCDN (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	0.002s
+EXIT: 0
+=== go test ./internal/gateway -run ^TestClassifyRedirectTargetCandidateActiveBindsTargetSnapshot$ -count=1 -v
+=== RUN   TestClassifyRedirectTargetCandidateActiveBindsTargetSnapshot
+--- PASS: TestClassifyRedirectTargetCandidateActiveBindsTargetSnapshot (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	0.002s
+EXIT: 0
+=== go test ./internal/gateway -run ^TestClassifyRedirectTargetDisabledAndRetired$ -count=1 -v
+=== RUN   TestClassifyRedirectTargetDisabledAndRetired
+=== RUN   TestClassifyRedirectTargetDisabledAndRetired/disabled
+=== RUN   TestClassifyRedirectTargetDisabledAndRetired/retired
+--- PASS: TestClassifyRedirectTargetDisabledAndRetired (0.00s)
+    --- PASS: TestClassifyRedirectTargetDisabledAndRetired/disabled (0.00s)
+    --- PASS: TestClassifyRedirectTargetDisabledAndRetired/retired (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	0.003s
+EXIT: 0
+=== go test ./internal/gateway -run ^TestClassifyRedirectTargetUnknownFailsClosed$ -count=1 -v
+=== RUN   TestClassifyRedirectTargetUnknownFailsClosed
+--- PASS: TestClassifyRedirectTargetUnknownFailsClosed (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	0.002s
+EXIT: 0
+=== go test ./internal/gateway -run ^TestOfficialLegacyCDNChainContinuesWithoutPolicy$ -count=1 -v
+=== RUN   TestOfficialLegacyCDNChainContinuesWithoutPolicy
+2026/12/07 21:21:06 INFO 官方跨 Origin 按 legacy CDN 放行 request_id="" source_registry=docker.io source_id=0 current_origin=https://registry-1.docker.io:443 candidate_origin=https://cdn1.example:443 matched_rule=legacy.cdn.official basis=legacy_cdn
+2026/12/07 21:21:06 INFO 官方跨 Origin 按 legacy CDN 放行 request_id="" source_registry=docker.io source_id=0 current_origin=https://cdn1.example:443 candidate_origin=https://cdn2.example:443 matched_rule=legacy.cdn.official basis=legacy_cdn
+--- PASS: TestOfficialLegacyCDNChainContinuesWithoutPolicy (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	0.002s
+EXIT: 0
+=== go test ./internal/gateway -run ^TestRedirectChainHolderSurvivesNextHop$ -count=1 -v
+=== RUN   TestRedirectChainHolderSurvivesNextHop
+--- PASS: TestRedirectChainHolderSurvivesNextHop (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	0.005s
+EXIT: 0
+=== go test ./internal/gateway -run ^TestGW02_CandidateCrossOriginRedirectRejected$ -count=1 -v
+=== RUN   TestGW02_CandidateCrossOriginRedirectRejected
+2026/12/07 21:21:07 WARN 候选源跨 Origin 重定向拒绝 request_id="" source_registry=quay.io source_id=1 current_origin=https://m.example:443 candidate_origin=https://cdn.example:443 deny_reason=candidate_cross_origin matched_rule=GW-02.candidate_cross_origin_deny target_class=active target_endpoint_id=5
+--- PASS: TestGW02_CandidateCrossOriginRedirectRejected (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	0.002s
+EXIT: 0
+=== go test ./internal/gateway -run ^TestGW02_CandidateSameOriginBindsTargetSnapshot$ -count=1 -v
+=== RUN   TestGW02_CandidateSameOriginBindsTargetSnapshot
+--- PASS: TestGW02_CandidateSameOriginBindsTargetSnapshot (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	0.002s
+EXIT: 0
+=== go test ./internal/gateway -run ^TestR01_OfficialCrossOriginRedirectStripsAndMarksNoReauth$ -count=1 -v
+=== RUN   TestR01_OfficialCrossOriginRedirectStripsAndMarksNoReauth
+2026/12/07 21:21:08 INFO 官方跨 Origin 按 legacy CDN 放行 request_id="" source_registry=docker.io source_id=0 current_origin=https://registry-1.docker.io:443 candidate_origin=https://cdn.example:443 matched_rule=legacy.cdn.official basis=legacy_cdn
+--- PASS: TestR01_OfficialCrossOriginRedirectStripsAndMarksNoReauth (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	0.002s
+EXIT: 0
+=== go test ./internal/gateway -run ^TestR02_NoReauthSkipsTokenFetch$ -count=1 -v
+=== RUN   TestR02_NoReauthSkipsTokenFetch
+--- PASS: TestR02_NoReauthSkipsTokenFetch (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	0.002s
+EXIT: 0
+=== go test ./internal/gateway -run ^TestD3CandidateSameOriginNotCrossOriginDenied$ -count=1 -v
+=== RUN   TestD3CandidateSameOriginNotCrossOriginDenied
+--- PASS: TestD3CandidateSameOriginNotCrossOriginDenied (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	0.002s
+EXIT: 0
+=== go test ./internal/gateway -run ^TestD3CandidateCrossOriginDenialObservation$ -count=1 -v
+=== RUN   TestD3CandidateCrossOriginDenialObservation
+--- PASS: TestD3CandidateCrossOriginDenialObservation (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	0.002s
+EXIT: 0
+=== go test ./internal/gateway -run ^TestD3CrossOriginDenialWithoutAuthorityDoesNotFallback$ -count=1 -v
+=== RUN   TestD3CrossOriginDenialWithoutAuthorityDoesNotFallback
+--- PASS: TestD3CrossOriginDenialWithoutAuthorityDoesNotFallback (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	0.002s
+EXIT: 0
+=== go test ./internal/gateway -run ^TestOfficialBackToOriginStripsHeaders$ -count=1 -v
+=== RUN   TestOfficialBackToOriginStripsHeaders
+--- PASS: TestOfficialBackToOriginStripsHeaders (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	0.002s
+EXIT: 0
+=== go test ./internal/gateway -run ^TestRegistryAuthTransportHopStateNoReauthSkipsTokenFetch$ -count=1 -v
+=== RUN   TestRegistryAuthTransportHopStateNoReauthSkipsTokenFetch
+--- PASS: TestRegistryAuthTransportHopStateNoReauthSkipsTokenFetch (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	0.003s
+EXIT: 0
+=== go test ./internal/v2auth -run ^TestRedirectHopStateValidationAndRoundTrip$ -count=1 -v
+=== RUN   TestRedirectHopStateValidationAndRoundTrip
+--- PASS: TestRedirectHopStateValidationAndRoundTrip (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/v2auth	0.002s
+EXIT: 0
+=== go test ./internal/v2auth -run ^TestRedirectHopStateRejectsInvalidNoReauthCombinations$ -count=1 -v
+=== RUN   TestRedirectHopStateRejectsInvalidNoReauthCombinations
+--- PASS: TestRedirectHopStateRejectsInvalidNoReauthCombinations (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/v2auth	0.002s
+EXIT: 0
+PASS_COUNT=21
+FAIL_COUNT=0
+DONE HEAD=e2789f655d8ef466ca41d01f8819953bca5075af

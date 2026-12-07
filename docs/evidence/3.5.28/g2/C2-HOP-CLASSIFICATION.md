@@ -107,6 +107,15 @@ v2auth：
 - 证据 P2-04：`C2-HOP-CLASSIFICATION.md` 与矩阵明确 C/External allowlist 属 `R-06`/C3，不属于 R-03 关闭范围。
 - 新增 `TestRedirectHopStateRejectsInvalidNoReauthCombinations` 覆盖 B/C 非法组合的 `Validate()` 拒绝。
 
+## 3.2 第二轮独立复核修复（`e2789f6`）
+
+第二轮安全/契约复核 `PASS`（P0=0/P1=0/P2=0，报告 `c2-review/REVIEW-C2-SECURITY-R2.md`，SHA-256 `adde97dce6749654c010cfe34efbc6afad9f9264d90250163312de131f5e7844`）；证据/验收复核 `CHANGES_REQUIRED`，唯一未闭合项 `R2-P1-01`（报告 `c2-review/REVIEW-C2-EVIDENCE-R2.md`，SHA-256 `5d5e14dd65d21122db3504160436f2fc755cce0f60c5fb40cce2765833bb1438`）。
+
+- **问题**：`91573b7` 虽把链测试改为首跳前保存的 `initialCtx`，但夹具没有按生产形态预置 `Initial` 跳状态，`initialCtx` 内没有共享链；把 `WithRedirectHopState` 退化为“每跳新建链”后，21 项具名测试仍全 PASS，说明断言对链共享没有判别力。
+- **修复**：新增测试辅助 `withInitialRedirectHop`，按 `withRegistryPolicy` 的生产形态写入 `RedirectStageInitial`、hop 0、Policy+Snapshot；`officialRedirectFixture` 与 `candidateCtx` 均改用该辅助。`TestOfficialLegacyCDNChainContinuesWithoutPolicy` 与 `TestRedirectChainHolderSurvivesNextHop` 在第二跳 `applyRedirectPolicy` **之前**断言 `RedirectChainStateFromContext` 已读回首跳状态（`Redirect`/hop 1/CDN 或 Candidate）；disabled/retired 用例改为断言链仍停留在 `Initial`/hop 0。
+- **反事实验证**：只读 overlay 将 `WithRedirectHopState` 改为每跳新建链后，上述两项具名测试均 FAIL（`COUNTERFACTUAL_RESULT=EXPECTED_FAIL`），证明测试已能区分“共享链 holder”与“每跳新建链”。
+- **验证日志**：`logs/c2-r3-named-tests.log`（21/21 PASS，SHA-256 `7edc3b1e97a385c7ff7ceedd0013cd2539dea7f337dd2c1d8d9c21ef79b8a9d7`）与 `logs/c2-r3-gate.log`（6 项 EXIT 0，SHA-256 `a7ea6dfca1df2829b2f05803cce0b4ebc81764f2e5177b6352745bcdb065da57`）；反事实日志 `logs/c2-r3-counterfactual-perhop-chain.log`（SHA-256 `1e9920b4d25d822dd624708ba928fec77a08f7629cdc94621c0d3f36f94e052e`）。`R-03` 仍为 `FIXED_PENDING_REVIEW`，待第三轮独立复核绑定 `e2789f6` 后裁定。
+
 ## 4. 回滚
 
 整块回退 `internal/gateway/redirect_classify.go`、`internal/gateway/redirect_c2_test.go`、`internal/store/classify_origin_test.go`，还原 `gateway.go` 的 `applyRedirectPolicy`/初始 hop 状态、`store/policy.go` 的 `ClassifyEndpointOrigin`、`v2auth/redirect_state.go`/`policy.go` 的 hop 载体与读取逻辑，以及四处 C1 测试夹具修改。不得只回退单个分支，避免 O/A 与 B 状态半迁移。

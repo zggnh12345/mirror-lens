@@ -2,11 +2,12 @@
 
 - 分支：`feat/3.5.28-g2`（本地分支；未合并 `main`、不打 tag）
 - G2 起点：`7c13c3e158cac0760db201b5e26fff63a2a46482`
-- 当前代码/测试 HEAD：`91573b7e1844886430e4d659648aae2663412d65`（C2 首轮独立复核 P1/P2 修复；门禁 `logs/c2-r2-gate.log`（SHA-256 `0ec2dc63d0d1c5d6fe12c2b9afcd0ad57a5e1844c882d656581e770ee3a7b47f`，6 项 EXIT 0、0 FAIL）；具名测试 `logs/c2-r2-named-tests.log`，21/21 PASS，SHA-256 `27d742f17d66d10db6fb28a66c034f4b57c7cd8ea87cc4050d9cdfdc76a528fe`）
+- 当前代码/测试 HEAD：`e2789f655d8ef466ca41d01f8819953bca5075af`（C2 第二轮证据复核 `R2-P1-01` 修复：链测试夹具按生产形态预置初始 hop，反事实每跳新建链会失败；门禁 `logs/c2-r3-gate.log`（SHA-256 `a7ea6dfca1df2829b2f05803cce0b4ebc81764f2e5177b6352745bcdb065da57`，6 项 EXIT 0、0 FAIL）；具名测试 `logs/c2-r3-named-tests.log`，21/21 PASS，SHA-256 `7edc3b1e97a385c7ff7ceedd0013cd2539dea7f337dd2c1d8d9c21ef79b8a9d7`；反事实 `logs/c2-r3-counterfactual-perhop-chain.log`，SHA-256 `1e9920b4d25d822dd624708ba928fec77a08f7629cdc94621c0d3f36f94e052e`）
+- 历史 C2 快照：`91573b7`（首轮 P1/P2 修复）、`fe62e21`（初始实施）
 - 首次报告提交 HEAD：`47384a31790e48f19dc668bdc9791c1bf64f2679`（验收报告首次落盘；本文件为后续现场修正）
-- 推送核验：`de1ba59`、`63529de`、`fe62e21`、`91573b7` 及本轮 C2 文档尚未推送；只有实际 `git push` 后 `git rev-parse HEAD` 与远端一致、且 `git status --short` 为空时才可记为已推送。远端仍为 `60e2e5b504a1b37e0a420d1b7d34a7c9afe94b0a`（历史已核验）。
-- 当前阻断：C2 首轮两路独立复核 P0=0，返回 CHANGES_REQUIRED（安全 P2=4；证据 P1=2/P2=4）；已按 `91573b7` 修复全部 P1/P2 并重跑 21 项具名测试与门禁。等待新一轮独立 Reviewer 对 `91573b7` 复核；`R-06` 仍 `OPEN_G2`，C3 未启动。
-- 结论：**未通过 G2 全量验收**。当前 `CLOSED=6`（`EP-P2-01`～`EP-P2-04` + `R-07` + `R-13`）；`R-03=FIXED_PENDING_REVIEW`、`R-06=OPEN_G2`，C2 第二轮独立复核与 C3 尚未完成。
+- 推送核验：`de1ba59`、`63529de`、`fe62e21`、`91573b7`、`e2789f6` 及本轮 C2 文档尚未推送；只有实际 `git push` 后 `git rev-parse HEAD` 与远端一致、且 `git status --short` 为空时才可记为已推送。远端仍为 `60e2e5b504a1b37e0a420d1b7d34a7c9afe94b0a`（历史已核验）。
+- 当前阻断：C2 第二轮安全/契约复核 `PASS`；证据/验收复核发现 `R2-P1-01`（链共享断言无判别力），已在 `e2789f6` 修复并用反事实验证；等待第三轮独立 Reviewer 对 `e2789f6` 复核；`R-06` 仍 `OPEN_G2`，C3 未启动。
+- 结论：**未通过 G2 全量验收**。当前 `CLOSED=6`（`EP-P2-01`～`EP-P2-04` + `R-07` + `R-13`）；`R-03=FIXED_PENDING_REVIEW`、`R-06=OPEN_G2`，C2 第三轮独立复核与 C3 尚未完成。
 
 ## 1. 已实施提交
 
@@ -44,6 +45,7 @@
 | `de1ba59` | 第三轮复核 P2：官方 Host/Origin 重绑定、权威身份校验、D3 无回退、凭据 Host 严格比较与别名回归测试 |
 | `fe62e21` | C2 逐跳分类与 snapshot 写回：O/A/disabled/retired/Unknown、B legacy 无认证、Store 生命周期分类、链共享 state |
 | `91573b7` | C2 首轮独立复核 P1/P2 修复：B→O 清头、hop-state no-reauth 具名测试、初始 context 链测试、D3 target_class 断言、死代码边界说明 |
+| `e2789f6` | C2 第二轮证据复核 `R2-P1-01` 修复：测试夹具按生产形态预置 Initial hop，第二跳 apply 前断言共享链，反事实每跳新建链必须失败 |
 
 ## 2. 门禁结果（C1/D3 第三轮 P2 修复代码 HEAD `de1ba59`，日志 `logs/c1-d3-r5-gate.log`）
 
@@ -78,6 +80,14 @@
 - 具名测试：`docs/evidence/3.5.28/g2/logs/c2-r2-named-tests.log`，21/21 PASS、0 FAIL，SHA-256 `27d742f17d66d10db6fb28a66c034f4b57c7cd8ea87cc4050d9cdfdc76a528fe`
 - 稳定性边界同 2.1：`G2-GATE-FLAKE-01` 不在 C2 范围。
 
+### 2.3 C2 第二轮复核修复门禁（最终代码 HEAD `e2789f6`）
+
+- `gofmt -l .`：空；`git diff --check`、`go build ./...`、`go vet ./...`、`go test ./... -count=1`、`go test -race ./... -count=1` 均为 `EXIT: 0`
+- 归档日志：`docs/evidence/3.5.28/g2/logs/c2-r3-gate.log`（SHA-256 `a7ea6dfca1df2829b2f05803cce0b4ebc81764f2e5177b6352745bcdb065da57`，6 项 EXIT 0、0 FAIL）
+- 具名测试：`docs/evidence/3.5.28/g2/logs/c2-r3-named-tests.log`，21/21 PASS、0 FAIL，SHA-256 `7edc3b1e97a385c7ff7ceedd0013cd2539dea7f337dd2c1d8d9c21ef79b8a9d7`
+- 反事实自检：`docs/evidence/3.5.28/g2/logs/c2-r3-counterfactual-perhop-chain.log`，`COUNTERFACTUAL_RESULT=EXPECTED_FAIL`，SHA-256 `1e9920b4d25d822dd624708ba928fec77a08f7629cdc94621c0d3f36f94e052e`
+- 稳定性边界同 2.1：`G2-GATE-FLAKE-01` 不在 C2 范围。
+
 ## 3. 未完成项（阻断 G2 PASS）
 
 - REALM-P1-05/06/10/11；REALM-GET 的 HTTPS 端口语义 BLOCKED
@@ -102,4 +112,4 @@
 - 真实网络重定向链、真实 DNS/TLS 拨号、真实凭据/Token 行为、CDN allowlist 运行时效果
 - 默认 `/opt/data` TMPDIR 下 `TestMigrateModePreserved` 的 700/640 权限差异（本记录使用 `TMPDIR=/tmp`）
 - 全量测试稳定性：`TestT52ReserveRCommitRace` 为基线既有竞态，单次门禁通过不能证明其稳定；已登记 `G2-GATE-FLAKE-01`，未在本轮修复。
-- 远端分支推送状态：历史提交 `47384a3` 的推送已核验；本轮 `de1ba59`、`63529de`、`fe62e21`、`91573b7` 及 C2 文档尚未推送。远端 CI/状态检查不作为通过证据：未查到与 `47384a3` 关联的 push workflow run。
+- 远端分支推送状态：历史提交 `47384a3` 的推送已核验；本轮 `de1ba59`、`63529de`、`fe62e21`、`91573b7`、`e2789f6` 及 C2 文档尚未推送。远端 CI/状态检查不作为通过证据：未查到与 `47384a3` 关联的 push workflow run。

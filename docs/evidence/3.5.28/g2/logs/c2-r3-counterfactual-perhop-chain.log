@@ -1,0 +1,18 @@
+HEAD=e2789f655d8ef466ca41d01f8819953bca5075af
+DATE=2026-12-07T21:21:30+08:00
+MUTATION=WithRedirectHopState always creates a new chain (per-hop regression)
+overlay ready
+=== go test -overlay=... ./internal/gateway -run '^(TestOfficialLegacyCDNChainContinuesWithoutPolicy|TestRedirectChainHolderSurvivesNextHop)$' -count=1 -v
+=== RUN   TestOfficialLegacyCDNChainContinuesWithoutPolicy
+2026/12/07 21:21:30 INFO 官方跨 Origin 按 legacy CDN 放行 request_id="" source_registry=docker.io source_id=0 current_origin=https://registry-1.docker.io:443 candidate_origin=https://cdn1.example:443 matched_rule=legacy.cdn.official basis=legacy_cdn
+    redirect_c2_test.go:149: 第二跳前必须从初始 context 读回首跳共享链，得到 {stage:0 hop:0 class:0 basis: noReauth:false cleared:false policy:{SourceID:0 EndpointID:0 EndpointGen:0 LogicalHost:registry-1.docker.io CredentialTargetHost: PolicyGen:0 CredGen:1 CredGenKnown:true Official:true AllowSameHost:false Scheme: Realms:[https://auth.example] AllowPlainHTTP:false SourceOrigin:{scheme: host: port:0} TLSServerName:} hasPolicy:true snapshot:{SourceID:0 EndpointID:0 EndpointGen:0 LogicalHost:registry-1.docker.io CredentialTargetHost: PolicyGen:0 CredGen:1 CredGenKnown:true Official:true AllowSameHost:false Scheme: Realms:[https://auth.example] AllowPlainHTTP:false SourceOrigin:{scheme: host: port:0} TLSServerName:} hasSnapshot:true} ok=true
+--- FAIL: TestOfficialLegacyCDNChainContinuesWithoutPolicy (0.00s)
+=== RUN   TestRedirectChainHolderSurvivesNextHop
+    redirect_c2_test.go:195: 第二跳前必须从初始 context 读回首跳共享链，得到 {stage:0 hop:0 class:0 basis: noReauth:false cleared:false policy:{SourceID:1 EndpointID:5 EndpointGen:2 LogicalHost:quay.io CredentialTargetHost: PolicyGen:1 CredGen:1 CredGenKnown:true Official:false AllowSameHost:false Scheme:https Realms:[] AllowPlainHTTP:false SourceOrigin:{scheme:https host:m.example port:443} TLSServerName:} hasPolicy:true snapshot:{SourceID:1 EndpointID:5 EndpointGen:2 LogicalHost:quay.io CredentialTargetHost: PolicyGen:1 CredGen:1 CredGenKnown:true Official:false AllowSameHost:false Scheme:https Realms:[] AllowPlainHTTP:false SourceOrigin:{scheme:https host:m.example port:443} TLSServerName:} hasSnapshot:true} ok=true
+--- FAIL: TestRedirectChainHolderSurvivesNextHop (0.00s)
+FAIL
+FAIL	github.com/zggnh12345/mirror-lens/internal/gateway	0.003s
+FAIL
+EXIT: 1
+COUNTERFACTUAL_RESULT=EXPECTED_FAIL
+DONE HEAD=e2789f655d8ef466ca41d01f8819953bca5075af
