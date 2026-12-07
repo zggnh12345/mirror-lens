@@ -43,7 +43,7 @@
 |---|---|---|
 | C1 | `R-07` 身份 / `R-13` 初始官方快照 / 必要载体；D3 拒绝观测 | DONE：第五轮补充复核 PASS；`CLOSURE-R-07`/`CLOSURE-R-13` 均 PASS 并转 `CLOSED`；C2 启动 |
 | C2 | 逐跳分类与 snapshot 写回（`R-03`） | DONE：`e2789f6`（历史 `91573b7`、初始 `fe62e21`）；第三轮两路独立复核 `PASS`（P0=P1=P2=0）；具名 21/21、门禁 6 项 EXIT 0、反事实 `EXPECTED_FAIL`；`R-03` 已在 C2 范围 `CLOSED` |
-| C3 | allowlist、ASCII-only 规范化与拒绝规则（`R-06`） | 待启动（C2 已通过第三轮独立复核并关闭 `R-03`） |
+| C3 | allowlist、ASCII-only 规范化与拒绝规则（`R-06`） | 代码 DONE：`c516778`/`ca97e60`；空表 fail closed、exact-only、ASCII-only；门禁 6 项 EXIT 0、具名 31/31、静态守卫通过；`R-06=FIXED_PENDING_REVIEW`，待两路独立复核 |
 
 D3 观测已随 C1/C2 落地：只记录 `source_id`、`source_registry`、`current_origin`、`candidate_origin`、`deny_reason`、`matched_rule`、`request_id`，C2 增加只读 `target_class` 与可选 `target_endpoint_id`；不记录 Token、凭据或请求头，不放宽 GW-02。
 

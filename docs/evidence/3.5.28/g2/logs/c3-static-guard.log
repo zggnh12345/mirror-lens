@@ -1,0 +1,9 @@
+HEAD=ca97e608b0ab56bea3bd2ce36568d3366500d7ec
+DATE=2026-12-07T22:30:58+08:00
+=== 生产表不得出现测试/真实 CDN Host
+NO_MATCH=OK
+=== 生产代码不得新增 IDNA 依赖或通配符匹配
+NO_MATCH=OK
+=== 生产表条目数（必须为 0）
+PRODUCTION_ENTRIES=0
+DONE HEAD=ca97e608b0ab56bea3bd2ce36568d3366500d7ec

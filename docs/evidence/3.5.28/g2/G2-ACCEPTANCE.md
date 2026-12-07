@@ -6,8 +6,8 @@
 - 历史 C2 快照：`91573b7`（首轮 P1/P2 修复）、`fe62e21`（初始实施）
 - 首次报告提交 HEAD：`47384a31790e48f19dc668bdc9791c1bf64f2679`（验收报告首次落盘；本文件为后续现场修正）
 - 推送核验：`de1ba59`、`63529de`、`fe62e21`、`91573b7`、`e2789f6` 及本轮 C2 文档尚未推送；只有实际 `git push` 后 `git rev-parse HEAD` 与远端一致、且 `git status --short` 为空时才可记为已推送。远端仍为 `60e2e5b504a1b37e0a420d1b7d34a7c9afe94b0a`（历史已核验）。
-- 当前阻断：`R-06` 仍 `OPEN_G2`，C3 未启动。C2 第三轮安全/契约与证据/验收复核均 `PASS`（P0=P1=P2=0），`R-03` 已在 C2 范围转 `CLOSED`。
-- 结论：**未通过 G2 全量验收**。当前 `CLOSED=7`（`EP-P2-01`～`EP-P2-04` + `R-07` + `R-13` + `R-03`）；`R-06=OPEN_G2`，C3 尚未完成。
+- 当前阻断：`R-06` 已实施但待两路独立复核（`FIXED_PENDING_REVIEW`）。C2 第三轮安全/契约与证据/验收复核均 `PASS`（P0=P1=P2=0），`R-03` 已在 C2 范围转 `CLOSED`。
+- 结论：**未通过 G2 全量验收**。当前 `CLOSED=7`（`EP-P2-01`～`EP-P2-04` + `R-07` + `R-13` + `R-03`）；`R-06=FIXED_PENDING_REVIEW`，C3 待独立复核。
 
 ## 1. 已实施提交
 
@@ -93,7 +93,7 @@
 
 - REALM-P1-05/06/10/11；REALM-GET 的 HTTPS 端口语义 BLOCKED
 - GW-03、GW-04、GW-05、TP-03、R-05
-- R-03 已由 C2 实施并经第三轮两路独立复核 `PASS` 转 `CLOSED`（O/A/disabled/retired/Unknown 分类、A 快照写回、O 初始快照恢复、B legacy 无认证；不含 C/External allowlist）；R-04 为 `PARTIAL_PENDING_REVIEW`；R-06 仍 `OPEN_G2`（含空 allowlist fail-closed；C/External allowlist 属 R-06/C3）；R-07/R-13 已 `CLOSED`
+- R-03 已由 C2 实施并经第三轮两路独立复核 `PASS` 转 `CLOSED`（O/A/disabled/retired/Unknown 分类、A 快照写回、O 初始快照恢复、B legacy 无认证；不含 C/External allowlist）；R-04 为 `PARTIAL_PENDING_REVIEW`；R-06 已由 C3 实施空表 allowlist（`FIXED_PENDING_REVIEW`，空表 fail-closed；C/External 接线属后续批次）；R-07/R-13 已 `CLOSED`
 - TOKEN-GEN 的 A2 authSnapshot 与 §5.9 完整配置代际
 - EP-P1-03/04（导出旧方法潜在缺陷）、EP-P1-07/09
 - P1-B 已实现并由 G3C-A 独立复核 `PASS`；G3C-A 遗留 P2-01～P2-04 已由 `f67fbe6` 修复，`REVIEW-U1` 对代码 `f67fbe6`/文档 `e2bb9ed` 独立复核 `PASS`，4 项记为 `CLOSED`
@@ -103,7 +103,7 @@
 - `G2-GATE-FLAKE-01`：`internal/unified.TestT52ReserveRCommitRace` 基线竞态（`budget.go:133-146/163-164`），`-count=200` 多轮复测 6～9 次失败，非 `de1ba59` 引入，不在 C1 范围，G2 最终验收前须单独修复
 - G3C-C P1：R-08~R-11 状态拆分、batch 12/15 具名测试已修订
 - G3D-C 已聚焦复核 G3C-C 两项 P1：`PASS`，P1=0，P2=0（报告归档 `g3d-review/`）
-- G3C-A：P1-B `PASS`；G3C-B：`CHANGES_REQUIRED`；C1/D3 第四轮前复核均 `CHANGES_REQUIRED`，P2 已修；第五轮补充复核 `PASS`；R-07/R-13 定向关闭复核 `PASS` 并转 `CLOSED`；C2 已实施，R-03 经第三轮两路复核 `PASS` 转 `CLOSED`；allowlist/R-06 仍 OPEN
+- G3C-A：P1-B `PASS`；G3C-B：`CHANGES_REQUIRED`；C1/D3 第四轮前复核均 `CHANGES_REQUIRED`，P2 已修；第五轮补充复核 `PASS`；R-07/R-13 定向关闭复核 `PASS` 并转 `CLOSED`；C2 已实施，R-03 经第三轮两路复核 `PASS` 转 `CLOSED`；C3 已实施空表 allowlist，R-06 转 `FIXED_PENDING_REVIEW`
 - G3 三线复核仍待以 `40b838a` 为新基线重跑；旧报告基线 `6e17cb4` 不能证明修复后代码通过
 - P2 其余项（EP-P2-05、Realm/Gateway 等）
 - 全部 finding 的独立复核与 `CLOSED` 状态；当前 `CLOSED=7`（`EP-P2-01`～`EP-P2-04` + `R-07` + `R-13` + `R-03`），其余仍待独立复核

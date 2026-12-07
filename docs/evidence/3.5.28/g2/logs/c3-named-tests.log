@@ -1,0 +1,209 @@
+HEAD=ca97e608b0ab56bea3bd2ce36568d3366500d7ec
+DATE=2026-12-07T22:26:05+08:00
+=== go test ./internal/redirecttrust -run ^TestNewRejectsWildcardAndSuffixEntries$ -count=1 -v
+=== RUN   TestNewRejectsWildcardAndSuffixEntries
+--- PASS: TestNewRejectsWildcardAndSuffixEntries (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/redirecttrust	0.002s
+EXIT: 0
+=== go test ./internal/redirecttrust -run ^TestNewRejectsIPAndNonASCIIEntries$ -count=1 -v
+=== RUN   TestNewRejectsIPAndNonASCIIEntries
+--- PASS: TestNewRejectsIPAndNonASCIIEntries (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/redirecttrust	0.003s
+EXIT: 0
+=== go test ./internal/redirecttrust -run ^TestNewNormalizesEntryHostAndLogicalHost$ -count=1 -v
+=== RUN   TestNewNormalizesEntryHostAndLogicalHost
+--- PASS: TestNewNormalizesEntryHostAndLogicalHost (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/redirecttrust	0.002s
+EXIT: 0
+=== go test ./internal/redirecttrust -run ^TestNewRejectsDuplicateAndEmptyEvidence$ -count=1 -v
+=== RUN   TestNewRejectsDuplicateAndEmptyEvidence
+--- PASS: TestNewRejectsDuplicateAndEmptyEvidence (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/redirecttrust	0.001s
+EXIT: 0
+=== go test ./internal/redirecttrust -run ^TestNewRejectsBadScopeAndKind$ -count=1 -v
+=== RUN   TestNewRejectsBadScopeAndKind
+--- PASS: TestNewRejectsBadScopeAndKind (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/redirecttrust	0.001s
+EXIT: 0
+=== go test ./internal/redirecttrust -run ^TestEmptyTableFailsClosed$ -count=1 -v
+=== RUN   TestEmptyTableFailsClosed
+--- PASS: TestEmptyTableFailsClosed (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/redirecttrust	0.001s
+EXIT: 0
+=== go test ./internal/redirecttrust -run ^TestExactMatchOnly$ -count=1 -v
+=== RUN   TestExactMatchOnly
+--- PASS: TestExactMatchOnly (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/redirecttrust	0.004s
+EXIT: 0
+=== go test ./internal/redirecttrust -run ^TestKeyIsolation$ -count=1 -v
+=== RUN   TestKeyIsolation
+--- PASS: TestKeyIsolation (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/redirecttrust	0.001s
+EXIT: 0
+=== go test ./internal/redirecttrust -run ^TestRejectsBadScheme$ -count=1 -v
+=== RUN   TestRejectsBadScheme
+--- PASS: TestRejectsBadScheme (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/redirecttrust	0.001s
+EXIT: 0
+=== go test ./internal/redirecttrust -run ^TestRejectsNon443Port$ -count=1 -v
+=== RUN   TestRejectsNon443Port
+--- PASS: TestRejectsNon443Port (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/redirecttrust	0.002s
+EXIT: 0
+=== go test ./internal/redirecttrust -run ^TestRejectsIPLiteral$ -count=1 -v
+=== RUN   TestRejectsIPLiteral
+--- PASS: TestRejectsIPLiteral (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/redirecttrust	0.002s
+EXIT: 0
+=== go test ./internal/redirecttrust -run ^TestRejectsNonCanonicalLogicalHost$ -count=1 -v
+=== RUN   TestRejectsNonCanonicalLogicalHost
+--- PASS: TestRejectsNonCanonicalLogicalHost (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/redirecttrust	0.002s
+EXIT: 0
+=== go test ./internal/redirecttrust -run ^TestProductionTableEntriesValid$ -count=1 -v
+=== RUN   TestProductionTableEntriesValid
+--- PASS: TestProductionTableEntriesValid (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/redirecttrust	0.002s
+EXIT: 0
+=== go test ./internal/redirecttrust -run ^TestMatchIsConcurrentSafe$ -count=1 -v
+=== RUN   TestMatchIsConcurrentSafe
+--- PASS: TestMatchIsConcurrentSafe (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/redirecttrust	0.002s
+EXIT: 0
+=== go test ./internal/gateway -run ^TestOfficialCrossOriginRedirectRequiresAllowlist$ -count=1 -v
+=== RUN   TestOfficialCrossOriginRedirectRequiresAllowlist
+2026/12/07 22:26:07 WARN 官方跨 Origin CDN allowlist 拒绝 request_id="" source_registry=docker.io source_id=0 current_origin=https://registry-1.docker.io:443 candidate_origin=https://cdn.example:443 deny_reason=empty_table host=cdn.example matched_rule=allowlist.official.cdn
+--- PASS: TestOfficialCrossOriginRedirectRequiresAllowlist (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	0.002s
+EXIT: 0
+=== go test ./internal/gateway -run ^TestOfficialCrossOriginAllowlistHitStripsAndMarksCDN$ -count=1 -v
+=== RUN   TestOfficialCrossOriginAllowlistHitStripsAndMarksCDN
+2026/12/07 22:26:08 INFO 官方跨 Origin 按 CDN allowlist 放行 request_id="" source_registry=docker.io source_id=0 current_origin=https://registry-1.docker.io:443 candidate_origin=https://cdn.example:443 matched_rule=allowlist.official.cdn host_pattern=cdn.example basis=cdn_allowlist
+--- PASS: TestOfficialCrossOriginAllowlistHitStripsAndMarksCDN (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	0.002s
+EXIT: 0
+=== go test ./internal/gateway -run ^TestRedirectTrustEmptyTableFailsClosed$ -count=1 -v
+=== RUN   TestRedirectTrustEmptyTableFailsClosed
+2026/12/07 22:26:08 WARN 官方跨 Origin CDN allowlist 拒绝 request_id="" source_registry=docker.io source_id=0 current_origin=https://registry-1.docker.io:443 candidate_origin=https://cdn.example:443 deny_reason=empty_table host=cdn.example matched_rule=allowlist.official.cdn
+--- PASS: TestRedirectTrustEmptyTableFailsClosed (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	0.002s
+EXIT: 0
+=== go test ./internal/gateway -run ^TestOfficialCrossOriginAllowlistMissDenied$ -count=1 -v
+=== RUN   TestOfficialCrossOriginAllowlistMissDenied
+2026/12/07 22:26:09 WARN 官方跨 Origin CDN allowlist 拒绝 request_id="" source_registry=docker.io source_id=0 current_origin=https://registry-1.docker.io:443 candidate_origin=https://cdn.example.evil:443 deny_reason=no_match host=cdn.example.evil matched_rule=allowlist.official.cdn
+--- PASS: TestOfficialCrossOriginAllowlistMissDenied (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	0.002s
+EXIT: 0
+=== go test ./internal/gateway -run ^TestRedirectTrustKeyIsolation$ -count=1 -v
+=== RUN   TestRedirectTrustKeyIsolation
+2026/12/07 22:26:09 WARN 官方跨 Origin CDN allowlist 拒绝 request_id="" source_registry=docker.io source_id=0 current_origin=https://registry-1.docker.io:443 candidate_origin=https://cdn.example:443 deny_reason=no_match host=cdn.example matched_rule=allowlist.official.cdn
+2026/12/07 22:26:09 WARN 官方跨 Origin CDN allowlist 拒绝 request_id="" source_registry=docker.io source_id=0 current_origin=https://registry-1.docker.io:443 candidate_origin=https://cdn.example:443 deny_reason=no_match host=cdn.example matched_rule=allowlist.official.cdn
+--- PASS: TestRedirectTrustKeyIsolation (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	0.002s
+EXIT: 0
+=== go test ./internal/gateway -run ^TestOfficialSameOriginDoesNotConsultAllowlist$ -count=1 -v
+=== RUN   TestOfficialSameOriginDoesNotConsultAllowlist
+--- PASS: TestOfficialSameOriginDoesNotConsultAllowlist (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	0.002s
+EXIT: 0
+=== go test ./internal/gateway -run ^TestCandidateCrossOriginStillDeniedWithTable$ -count=1 -v
+=== RUN   TestCandidateCrossOriginStillDeniedWithTable
+2026/12/07 22:26:10 WARN 候选源跨 Origin 重定向拒绝 request_id="" source_registry=quay.io source_id=1 current_origin=https://m.example:443 candidate_origin=https://cdn.example:443 deny_reason=candidate_cross_origin matched_rule=GW-02.candidate_cross_origin_deny target_class=active target_endpoint_id=5
+--- PASS: TestCandidateCrossOriginStillDeniedWithTable (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	0.002s
+EXIT: 0
+=== go test ./internal/gateway -run ^TestOfficialCDNMultiHopRequiresEveryHost$ -count=1 -v
+=== RUN   TestOfficialCDNMultiHopRequiresEveryHost
+2026/12/07 22:26:10 INFO 官方跨 Origin 按 CDN allowlist 放行 request_id="" source_registry=docker.io source_id=0 current_origin=https://registry-1.docker.io:443 candidate_origin=https://cdn1.example:443 matched_rule=allowlist.official.cdn host_pattern=cdn1.example basis=cdn_allowlist
+2026/12/07 22:26:10 WARN 官方跨 Origin CDN allowlist 拒绝 request_id="" source_registry=docker.io source_id=0 current_origin=https://cdn1.example:443 candidate_origin=https://cdn2.example:443 deny_reason=no_match host=cdn2.example matched_rule=allowlist.official.cdn
+--- PASS: TestOfficialCDNMultiHopRequiresEveryHost (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	0.002s
+EXIT: 0
+=== go test ./internal/gateway -run ^TestOfficialCrossOriginAllowlistedNonGETDenied$ -count=1 -v
+=== RUN   TestOfficialCrossOriginAllowlistedNonGETDenied
+--- PASS: TestOfficialCrossOriginAllowlistedNonGETDenied (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	0.002s
+EXIT: 0
+=== go test ./internal/gateway -run ^TestRedirectTrustRejectsFakeIPAndNon443$ -count=1 -v
+=== RUN   TestRedirectTrustRejectsFakeIPAndNon443
+2026/12/07 22:26:11 WARN 官方跨 Origin CDN allowlist 拒绝 request_id="" source_registry=docker.io source_id=0 current_origin=https://registry-1.docker.io:443 candidate_origin=https://198.18.0.1:443 deny_reason=ip_literal host=198.18.0.1 matched_rule=allowlist.official.cdn
+2026/12/07 22:26:11 WARN 官方跨 Origin CDN allowlist 拒绝 request_id="" source_registry=docker.io source_id=0 current_origin=https://registry-1.docker.io:443 candidate_origin=https://cdn.example:8443 deny_reason=bad_port host=cdn.example matched_rule=allowlist.official.cdn
+--- PASS: TestRedirectTrustRejectsFakeIPAndNon443 (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	0.002s
+EXIT: 0
+=== go test ./internal/gateway -run ^TestR01_OfficialCrossOriginRedirectDeniedWithoutTrust$ -count=1 -v
+=== RUN   TestR01_OfficialCrossOriginRedirectDeniedWithoutTrust
+2026/12/07 22:26:12 WARN 官方跨 Origin CDN allowlist 拒绝 request_id="" source_registry=docker.io source_id=0 current_origin=https://registry-1.docker.io:443 candidate_origin=https://cdn.example:443 deny_reason=empty_table host=cdn.example matched_rule=allowlist.official.cdn
+--- PASS: TestR01_OfficialCrossOriginRedirectDeniedWithoutTrust (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	0.002s
+EXIT: 0
+=== go test ./internal/gateway -run ^TestClassifyRedirectTargetOfficialNonOriginRequiresAllowlist$ -count=1 -v
+=== RUN   TestClassifyRedirectTargetOfficialNonOriginRequiresAllowlist
+2026/12/07 22:26:12 INFO 官方跨 Origin 按 CDN allowlist 放行 request_id="" source_registry=docker.io source_id=0 current_origin=https://registry-1.docker.io:443 candidate_origin=https://cdn.example:443 matched_rule=allowlist.official.cdn host_pattern=cdn.example basis=cdn_allowlist
+--- PASS: TestClassifyRedirectTargetOfficialNonOriginRequiresAllowlist (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	0.003s
+EXIT: 0
+=== go test ./internal/gateway -run ^TestOfficialAllowlistedCDNChainContinuesWithoutPolicy$ -count=1 -v
+=== RUN   TestOfficialAllowlistedCDNChainContinuesWithoutPolicy
+2026/12/07 22:26:12 INFO 官方跨 Origin 按 CDN allowlist 放行 request_id="" source_registry=docker.io source_id=0 current_origin=https://registry-1.docker.io:443 candidate_origin=https://cdn1.example:443 matched_rule=allowlist.official.cdn host_pattern=cdn1.example basis=cdn_allowlist
+2026/12/07 22:26:12 INFO 官方跨 Origin 按 CDN allowlist 放行 request_id="" source_registry=docker.io source_id=0 current_origin=https://cdn1.example:443 candidate_origin=https://cdn2.example:443 matched_rule=allowlist.official.cdn host_pattern=cdn2.example basis=cdn_allowlist
+--- PASS: TestOfficialAllowlistedCDNChainContinuesWithoutPolicy (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	0.002s
+EXIT: 0
+=== go test ./internal/gateway -run ^TestRedirectCDN302FixtureFailsClosed$ -count=1 -v
+=== RUN   TestRedirectCDN302FixtureFailsClosed
+2026/12/07 22:26:13 WARN 官方跨 Origin CDN allowlist 拒绝 request_id="" source_registry=registry.example source_id=0 current_origin=https://127.0.0.1:40295 candidate_origin=https://127.0.0.1:45381 deny_reason=bad_port host=127.0.0.1 matched_rule=allowlist.official.cdn
+--- PASS: TestRedirectCDN302FixtureFailsClosed (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	0.005s
+EXIT: 0
+=== go test ./internal/gateway -run ^TestOpenUpstreamCDN302$ -count=1 -v
+=== RUN   TestOpenUpstreamCDN302
+2026/12/07 22:26:13 INFO 官方跨 Origin 按 CDN allowlist 放行 request_id="" source_registry=registry.example source_id=0 current_origin=https://127.0.0.1:42785 candidate_origin=https://cdn.example:443 matched_rule=allowlist.official.cdn host_pattern=cdn.example basis=cdn_allowlist
+--- PASS: TestOpenUpstreamCDN302 (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	0.006s
+EXIT: 0
+=== go test ./internal/gateway -run ^TestApplyRedirectPolicyCDN$ -count=1 -v
+=== RUN   TestApplyRedirectPolicyCDN
+2026/12/07 22:26:14 INFO 官方跨 Origin 按 CDN allowlist 放行 request_id="" source_registry=registry.example source_id=0 current_origin=https://registry.example:443 candidate_origin=https://cdn.example:443 matched_rule=allowlist.official.cdn host_pattern=cdn.example basis=cdn_allowlist
+--- PASS: TestApplyRedirectPolicyCDN (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	0.002s
+EXIT: 0
+=== go test ./internal/gateway -run ^TestApplyRedirectPolicyRegistryCrossHostStripsAuth$ -count=1 -v
+=== RUN   TestApplyRedirectPolicyRegistryCrossHostStripsAuth
+2026/12/07 22:26:14 INFO 官方跨 Origin 按 CDN allowlist 放行 request_id="" source_registry=registry.example source_id=0 current_origin=https://registry.example:443 candidate_origin=https://mirror.example:443 matched_rule=allowlist.official.cdn host_pattern=mirror.example basis=cdn_allowlist
+--- PASS: TestApplyRedirectPolicyRegistryCrossHostStripsAuth (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	0.002s
+EXIT: 0
+DONE HEAD=ca97e608b0ab56bea3bd2ce36568d3366500d7ec
+PASS_COUNT=31

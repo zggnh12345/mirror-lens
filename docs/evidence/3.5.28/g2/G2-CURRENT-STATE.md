@@ -1,9 +1,9 @@
-# G2 当前状态（C2 第三轮复核通过、R-03 关闭后）
+# G2 当前状态（C3 allowlist 实施后、待独立复核）
 
 - 生成时间：2026-12-07（CST）
 - 仓库：`zggnh12345/mirror-lens`
 - 分支：`feat/3.5.28-g2`
-- 当前代码/测试快照：`e2789f655d8ef466ca41d01f8819953bca5075af`（C2 第二轮复核 `R2-P1-01` 已修；第三轮两路独立复核 `PASS`（P0=P1=P2=0），`R-03` 已在 C2 范围转 `CLOSED`）；历史 C2 `91573b7`（首轮 P1/P2 修复）、`fe62e21`（初始实施）；C1/D3 基线与关闭证据仍为 `de1ba5922d803aaa09fa381941f567e8d57c929c`（第三、四轮 P2 已修；第五轮补充复核两路 PASS；R-07/R-13 定向关闭复核均 PASS，已转 `CLOSED`；第三轮复核版 `140f31b`，首轮修复 `00ad537`，初版 `7d42fb4`，U1 为 `f67fbe6`）
+- 当前代码/测试快照：`ca97e608b0ab56bea3bd2ce36568d3366500d7ec`（C3 allowlist 实施：空表 fail closed、exact-only、ASCII-only；`R-06=FIXED_PENDING_REVIEW`）；上一批 C2 `e2789f6`（C2 第二轮复核 `R2-P1-01` 已修；第三轮两路独立复核 `PASS`（P0=P1=P2=0），`R-03` 已在 C2 范围转 `CLOSED`）；历史 C2 `91573b7`（首轮 P1/P2 修复）、`fe62e21`（初始实施）；C1/D3 基线与关闭证据仍为 `de1ba5922d803aaa09fa381941f567e8d57c929c`（第三、四轮 P2 已修；第五轮补充复核两路 PASS；R-07/R-13 定向关闭复核均 PASS，已转 `CLOSED`；第三轮复核版 `140f31b`，首轮修复 `00ad537`，初版 `7d42fb4`，U1 为 `f67fbe6`）
 - C1/D3 门禁日志：`logs/c1-d3-r5-gate.log`，SHA-256 `7790e00a8f9ce116493ff69f247ff357a2b37c7d6a4ff7f2752280528dbfba81`（6 项 EXIT 0）；具名测试 `logs/c1-d3-r5-named-tests.log`，SHA-256 `aeaddc685edd15b779893c26f460a5a5f7124c44623d33a3670292fbde082e3c`（19/19 PASS）。历史版本：`logs/c1-d3-r4-gate.log` SHA-256 `fda6ef599118d3674c1fc120539027ffaa892e531df648edfd90335c84454778`
 - 实施记录：`C1-D3-IMPLEMENTATION.md`
 - C2 初始日志：`logs/c2-gate.log` SHA-256 `585bbab527737fde27f8c4038db10001f3af353468d3418bba03348772797427`；`logs/c2-named-tests.log` SHA-256 `ebf53df83d80f2599214b6899e23b6d9ee00ee81d6ffa184cfb7df89725caa11`（17/17）
@@ -39,8 +39,8 @@
 
 | 状态 | 数量 |
 |---|---:|
-| OPEN_G2 | 28 |
-| FIXED_PENDING_REVIEW | 32 |
+| OPEN_G2 | 27 |
+| FIXED_PENDING_REVIEW | 33 |
 | PARTIAL_PENDING_REVIEW | 5 |
 | COVERED_BY_P0_POTENTIAL | 9 |
 | CLOSED | 7 |
@@ -53,7 +53,7 @@
 | Endpoint | 2 | 1 | 7 | 3 | 4 |
 | Gateway策略 | 2 | 1 | 2 | 0 | 0 |
 | Realm | 10 | 0 | 5 | 3 | 0 |
-| Redirect/Token | 4 | 3 | 2 | 0 | 3 |
+| Redirect/Token | 3 | 3 | 3 | 0 | 3 |
 | Resolver/IP | 5 | 0 | 7 | 0 | 0 |
 | SNI | 0 | 0 | 4 | 1 | 0 |
 | Trust/Pin | 1 | 0 | 3 | 0 | 0 |
@@ -80,7 +80,7 @@
 | R-03 | Redirect/Token | CLOSED | e2789f6 | 第三轮两路复核 `PASS`（`c2-review/REVIEW-C2-SECURITY-R3.md` SHA-256 `95546033e0916adaf7eec06795a5b9e6788453d890d6e81ba75f77c27b52198c`、`c2-review/REVIEW-C2-EVIDENCE-R3.md` SHA-256 `526dc852d2a59cafb222746ebe9ed6b9a93fb3179d4066ee2521bff247206df8`，P0=P1=P2=0）；关闭范围仅 C2：O/A/disabled/retired/Unknown 分类、A 快照写回、O 初始快照恢复、B legacy no-reauth；C/External allowlist 属 `R-06`/C3 |
 | R-04 | Redirect/Token | PARTIAL_PENDING_REVIEW | 6416d27 | TestR01_* |
 | R-05 | Redirect/Token | PARTIAL_PENDING_REVIEW | e8bfdf1 | Token Transport 定向测试 |
-| R-06 | Redirect/Token | OPEN_G2 | — | — |
+| R-06 | Redirect/Token | FIXED_PENDING_REVIEW | c516778/ca97e60 | 运行时 `(official,0,logical_host,cdn)` allowlist；空表/未命中/非法目标 fail closed；`logs/c3-gate.log` EXIT 0（SHA-256 `978c166348b38104a1ae5eaaddd517bba09eac75e43963a3a408685f5232893`）、`logs/c3-named-tests.log` 31/31（SHA-256 `1603abbf8d043a82e23bcb4c4fceadc856b7d1f6324d4ef8b2bf81ff08ab0177`）、`logs/c3-static-guard.log`（SHA-256 `967650cf78ba8fbf7a6c8f7189a60a10e4018c81273ba382b19a745ccd6bebbc`）；待两路独立复核 |
 | R-07 | Redirect/Token | CLOSED | de1ba59 | `CLOSURE-R-07` PASS（P0=P1=P2=0，SHA-256 `2fd1bfd8fc174e327ddd1861d5399be377176e3177287d0a7ea366c5d64944f3`）；r5 具名 19/19 |
 | R-13 | Redirect/Token | CLOSED | de1ba59 | `CLOSURE-R-13` PASS（P0=P1=P2=0，SHA-256 `d57b2bc04038fc111f014abf632bceb23920a2bf9244b87a17373cddc77e5b8c`）；r5 具名 19/19 |
 | EP-P2-05 | Endpoint | OPEN_G2 | — | — |
@@ -108,8 +108,8 @@
 
 - P1-B 的 GET/PUT 往返、活动集合与墓碑分离已由 G3C-A `PASS`；该 PASS 不外溢为整个 Endpoint 工作包通过。
 - G3D-C 仅关闭 G3C-C 的两项证据 P1；不得用它关闭 G3C-B 的 Gateway/Redirect P1。
-- G3C-B 仍成立：R-06 运行时 allowlist 未实现；C2 已实现 R-03 的逐跳分类与 snapshot 写回，第三轮两路独立复核 `PASS`，`R-03` 已在 C2 范围转 `CLOSED`；R-07/R-13 已由 C1 实施并经定向关闭复核 PASS 转 `CLOSED`。
-- Redirect D1–D4 已由所有者正式裁决：`D1=1 / D2=1 / D3=4 / D4=1`；C1 与 D3 观测已完成并通过关闭复核，C2 已通过第三轮复核并关闭 R-03；下一步 C3（`R-06`）。
+- G3C-B 的 R-06 运行时 allowlist 已由 C3 实施（空表 fail closed、exact-only、ASCII-only），待两路独立复核；C2 已实现 R-03 的逐跳分类与 snapshot 写回，第三轮两路独立复核 `PASS`，`R-03` 已在 C2 范围转 `CLOSED`；R-07/R-13 已由 C1 实施并经定向关闭复核 PASS 转 `CLOSED`。
+- Redirect D1–D4 已由所有者正式裁决：`D1=1 / D2=1 / D3=4 / D4=1`；C1 与 D3 观测已完成并通过关闭复核，C2 已通过第三轮复核并关闭 R-03，C3（`R-06`）已实施待独立复核。
 - `CLOSED=7`：`EP-P2-01`～`EP-P2-04`（`REVIEW-U1`）、`R-07`、`R-13`（`CLOSURE-R-07`/`CLOSURE-R-13`）与 `R-03`（C2 第三轮两路复核）；其余 Finding 仍未同时满足“生产实现 + 具名测试 + 最终 SHA 独立复核”。
 - 未合并 main、未打 tag、未发布/部署。
 
@@ -132,7 +132,8 @@
 - `R-07`、`R-13`：`CLOSED`；`CLOSURE-R-07` 与 `CLOSURE-R-13` 均 P0=P1=P2=0，分别绑定 `de1ba59` 与 r5 日志。
 - C2：初始 `fe62e21`、首轮修复 `91573b7`、第二轮修复 `e2789f6`；首轮两路 CHANGES_REQUIRED（安全 P2=4，证据 P1=2/P2=4）与第二轮证据 P1-01 均已修复；第三轮两路独立复核均 `PASS`（P0=P1=P2=0），绑定 `e2789f6` 与 21 项具名/门禁/反事实日志。
 - `R-03`：`CLOSED`，关闭范围仅 C2（逐跳分类、A 快照写回、O 初始快照恢复、B legacy no-reauth）；C/External allowlist 归 `R-06`/C3。复核报告：`c2-review/REVIEW-C2-SECURITY-R3.md`（SHA-256 `95546033e0916adaf7eec06795a5b9e6788453d890d6e81ba75f77c27b52198c`）、`c2-review/REVIEW-C2-EVIDENCE-R3.md`（SHA-256 `526dc852d2a59cafb222746ebe9ed6b9a93fb3179d4066ee2521bff247206df8`）。
-- `R-06`：仍 `OPEN_G2`；C3 allowlist/ASCII-only 规范化/空表未命中拒绝为下一批次。
+- C3：`c516778`（allowlist 包、空生产表）+ `ca97e60`（官方 B 类接线与测试）；空表/未命中/非法目标 fail closed，生产表 0 条；门禁 6 项 EXIT 0、具名 31/31、静态守卫通过；`R-06=FIXED_PENDING_REVIEW`，待两路独立复核。详见 `C3-ALLOWLIST.md`。
+- `R-06`：`FIXED_PENDING_REVIEW`；关闭前提是两路独立复核 PASS，且 C/External 接线不在本批范围。
 - 未合并 main、未打 tag、未发布/部署。
 
 ## 7. 已知门禁风险（不在 C2 范围）
@@ -140,4 +141,5 @@
 - `G2-GATE-FLAKE-01`（OPEN）：`internal/unified` 的 `TestT52ReserveRCommitRace` 为基线既有竞态。`budget.go:133-146` 分开读取 `used`/`reserved` 且只 CAS `reserved`，`Commit` 在 `:163-164` 先减 `reserved` 再加 `used`，窗口内允许超额预留。
 - 复现：`go test ./internal/unified -run '^TestT52ReserveRCommitRace$' -count=200` 在 2026-12-07 多轮复测出现 6～9 次 `成功预留 = 17, want 16`（竞态波动，非固定计数）。
 - 归属：`git diff --stat main de1ba59 -- internal/unified` 为空；`git blame` 指向 `cd69a87`（3.5.17），非 `de1ba59` 引入。
+- `G2-GATE-FLAKE-02`（观察）：C3 首次全量 `go test ./...` 时 `internal/gateway.TestReplicaRaceSlowCandidatesStillConfirm` 以 1.019s 超过 1s 阈值失败；单独重跑 3/3 通过（0.66–1.06s），非 C3 改动引入，未改阈值。
 - 处置：本批不改该文件（不在 G2 C1 授权范围）；r5 的 `EXIT: 0` 只代表单次运行，不宣称全量测试可稳定复现。G2 最终验收前必须单独修复并复核该竞态。
