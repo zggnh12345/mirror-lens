@@ -2,7 +2,7 @@
 
 - 分支：`feat/3.5.28-g2`（**已推送至 origin**；不合并 `main`、不打 tag）
 - G2 起点：`7c13c3e158cac0760db201b5e26fff63a2a46482`
-- 测试代码 HEAD：`40b838a3e6f061971636b0307d7d2f21bab49593`（P1-B 往返与墓碑幂等修复；普通测试、race、vet、build 均在此代码快照上执行）
+- 测试代码 HEAD：`87b1c64952edebde1a022e86189fe6106557362e`（生产代码 `40b838a` + P1-A/P1-C 具名回归测试；全部门禁在此快照执行）
 - 首次报告提交 HEAD：`47384a31790e48f19dc668bdc9791c1bf64f2679`（验收报告首次落盘；本文件为后续现场修正）
 - 推送核验：`47384a3` 已推送到 `origin/feat/3.5.28-g2`，与当时本地 HEAD 一致、工作树干净；现场修正提交另在 `G2-BASELINE-LOCK.md` 登记。
 - 结论：**未通过 G2 全量验收**。已完成 7 个 P0 与部分 P1/P2 的生产修复、具名测试和全仓门禁，但仍有 P1/P2 未实施，且没有任何 finding 经独立复核关闭为 `CLOSED`。
@@ -33,8 +33,9 @@
 | `7b52dab` | G3 P1-A/P1-C/R-02 修复与证据修订 |
 | `aee15a3` | P1-B 活动集合/退役历史分离，`retired_endpoint_ids` 全量升序 |
 | `40b838a` | P1-B GET/PUT 往返，墓碑二次 DELETE 幂等 |
+| `87b1c64` | P1-A preferred 策略继承、P1-C 无 host caps 回滚具名测试 |
 
-## 2. 门禁结果（测试代码 HEAD `40b838a`，报告提交 HEAD 见本轮文档提交）
+## 2. 门禁结果（测试代码 HEAD `87b1c64`，报告提交 HEAD 见本轮文档提交）
 
 - `gofmt -l .`：空
 - `git diff --check`：通过
@@ -43,7 +44,8 @@
 - `go test ./... -count=1`：全部包 `ok`，无 FAIL
 - `go test -race ./... -count=1`：全部包 `ok`，无 FAIL
 - 环境：Go 1.27.3 linux/amd64，`TMPDIR=/tmp`，`GOTOOLCHAIN=local`
-- 归档日志：`docs/evidence/3.5.28/g2/logs/g2-final-test.log` SHA-256 `8de4a330e44dda0201f9894177317968dbbad84c426a956efe11680aeff96523`；`g2-final-race.log` SHA-256 `116bf41b9beccb3a53472691ab7681ff3296d6527046d92683cf34bc04a7f1a0`；退出码均为 0，35 个包 `ok`
+- 归档日志：`docs/evidence/3.5.28/g2/logs/g2-final-gate.log` SHA-256 `5f60729699c161330fbb56b2bf47d50666a20e506e2e63936ff8cc43fe91a55d`
+- 日志内逐条记录命令与 `EXIT: 0`：gofmt、diff-check、build、vet、普通测试、race 共 6 项；普通/race 各 35 个包 `ok`
 
 ## 3. 未完成项（阻断 G2 PASS）
 
@@ -52,11 +54,11 @@
 - R-03/R-04/R-06/R-07/R-13（含空 allowlist fail-closed、身份快照、Token Cookie）
 - TOKEN-GEN 的 A2 authSnapshot 与 §5.9 完整配置代际
 - EP-P1-03/04（导出旧方法潜在缺陷）、EP-P1-07/09
-- P1-B 已实现（活动集合不含墓碑、`retired_endpoint_ids` 全量升序、GET 原样 PUT 成功、无变化不增 gen），保持 `FIXED_PENDING_REVIEW`
-- G3B-A P1（GET/PUT DTO 不一致）与 P2（二次退役改写墓碑）已修，待独立复核
+- P1-B 已实现并由 G3C-A 独立复核 `PASS`（P2 快照项仍 OPEN）；未由主控改写为 `CLOSED`
+- G3B-A P1（GET/PUT DTO 不一致）与 P2（二次退役改写墓碑）已修，G3C-A 确认通过
 - G3B-A P2（EndpointBatchState 多查询非同一快照）仍 OPEN
 - G3B-B P1：官方跨 Origin allowlist、逐跳分类/snapshot 写回、RegistryRequestIdentity/R-07/R-13 仍 OPEN
-- G3B-C P1：台账逐批 SHA/文件/测试、TOKEN-GEN 状态、最终门禁 HEAD 已修订，待独立复核
+- G3C-C P1：R-08~R-11 状态拆分、batch 12/15 具名测试已修订；等待 C 线聚焦复核
 - G3 三线复核仍待以 `40b838a` 为新基线重跑；旧报告基线 `6e17cb4` 不能证明修复后代码通过
 - P2 其余项
 - 全部 finding 的独立复核与 `CLOSED` 状态；当前 `CLOSED=0`

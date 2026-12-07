@@ -4,7 +4,7 @@
 - 口径：7 P0 / 49 P1 / 25 P2 = 81 项，跨文件未去重；全部尚未 `CLOSED`。
 - 状态：`FIXED_PENDING_REVIEW`=已提交代码/具名测试但未独立关闭；`PARTIAL_PENDING_REVIEW`=部分实施仍留缺口；`COVERED_BY_P0_POTENTIAL`=生产调用链已由 P0 关闭但导出方法仍在；`OPEN_G2`=未实施或未闭合。
 - 原始日志：门禁原始输出见 `G2-ACCEPTANCE.md` §2 与 `g1-postreview/REVIEW-G1-C.md` §1；逐 finding 原始日志若未归档，按缺口登记，不以本表代替。
-- 独立 Reviewer：G1 事后三线与 G3 三线（基线 `6e17cb4`）均已归档；G3 基线早于当前最终代码，不能作为通过证据；任何 finding 均未被独立复核关闭，`CLOSED=0`。
+- 独立 Reviewer：G1 事后三线、G3 三线（基线 `6e17cb4`）、G3B 三线（基线 `eff5241`/代码 `40b838a`）、G3C 三线（基线 `7b5f5d0`）均已归档；G3B-C 关于 R-08~R-11 的建议已由 G3C-C 纠正；任何 finding 均未被独立复核关闭，`CLOSED=0`。
 
 ## P0（7）
 
@@ -91,10 +91,10 @@
 | TP-06 | Trust/SNI/出站 | §5.7/§5 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
 | SN-06 | Trust/SNI/出站 | §5.7/§5 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
 | OB-03 | Trust/SNI/出站 | §5.7/§5 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
-| R-08 | Redirect/Token | §5.7/§9.4 | Guard/Transport 装配代际已实现；A2 authSnapshot 与 §5.9 完整配置代际仍缺 | 6e17cb4 | TestTOKEN_GEN_KeyIncludesGuardTransportGen | 见具名测试；residual 见 TOKEN-GEN-RULING | 未关闭 | PARTIAL_PENDING_REVIEW |
-| R-09 | Redirect/Token | §5.7/§9.4 | Guard/Transport 装配代际已实现；A2 authSnapshot 与 §5.9 完整配置代际仍缺 | 6e17cb4 | TestTOKEN_GEN_KeyIncludesGuardTransportGen | 见具名测试；residual 见 TOKEN-GEN-RULING | 未关闭 | PARTIAL_PENDING_REVIEW |
-| R-10 | Redirect/Token | §5.7/§9.4 | Guard/Transport 装配代际已实现；A2 authSnapshot 与 §5.9 完整配置代际仍缺 | 6e17cb4 | TestTOKEN_GEN_KeyIncludesGuardTransportGen | 见具名测试；residual 见 TOKEN-GEN-RULING | 未关闭 | PARTIAL_PENDING_REVIEW |
-| R-11 | Redirect/Token | §5.7/§9.4 | Guard/Transport 装配代际已实现；A2 authSnapshot 与 §5.9 完整配置代际仍缺 | 6e17cb4 | TestTOKEN_GEN_KeyIncludesGuardTransportGen | 见具名测试；residual 见 TOKEN-GEN-RULING | 未关闭 | PARTIAL_PENDING_REVIEW |
+| R-08 | Redirect/Token | §5.7/§9.4 | 外层 10 跳保护未实施 | — | — | 无实现证据 | 未关闭 | OPEN_G2 |
+| R-09 | Redirect/Token | §5.7/§9.4 | 目标规范化/匹配流水线未实施 | — | — | 无实现证据 | 未关闭 | OPEN_G2 |
+| R-10 | Redirect/Token | §5.7/§9.4 | Guard/Transport 装配代际已实现；A2 authSnapshot 与 §5.9 完整配置代际仍缺 | 6e17cb4 | TestTOKEN_GEN_KeyIncludesGuardTransportGen | 仅 key 函数测试；residual 见 TOKEN-GEN-RULING | 未关闭 | PARTIAL_PENDING_REVIEW |
+| R-11 | Redirect/Token | §5.7/§9.4 | VerifyCredential 缺 LogicalUpstream，未实施 | — | — | 无实现证据 | 未关闭 | OPEN_G2 |
 | P2-1 | Resolver/IP | §5 | P2-5 已修 | 0504b4a | TestClassifyErrDNSBeforeTimeout | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
 | P2-2 | Resolver/IP | §5 | P2-5 已修 | 0504b4a | TestClassifyErrDNSBeforeTimeout | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
 | P2-3 | Resolver/IP | §5 | P2-5 已修 | 0504b4a | TestClassifyErrDNSBeforeTimeout | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |

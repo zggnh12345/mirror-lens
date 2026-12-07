@@ -36,11 +36,12 @@
 | 9 | `beffcc2` | `internal/store/endpoints.go`、`internal/store/ep_gen_test.go` | `TestEP_GEN_PreferredIdempotent`、`TestEP_GEN_EnabledIdempotent` | 无 |
 | 10 | `075bc72` | 仅 `docs/evidence/3.5.28/g2/decisions/REDIRECT-*.md` | — | R-03/R-06/R-07/R-13 BLOCKED，未改代码 |
 | 11 | `6e17cb4` | `internal/gateway/gateway.go`、`registryauth.go`、`registryprivate.go`、`internal/gateway/token_gen_test.go` | `TestTOKEN_GEN_KeyIncludesGuardTransportGen` | A2 authSnapshot、§5.9 完整配置代际/旧池关闭/负缓存代际未实施 |
-| 12 | `7b52dab` | `internal/store/endpoint_batch.go`、`internal/gateway/g2_redirect_test.go`、G3 证据 | G3 P1-A/P1-C/R-02 相关测试 | 旧 G3 基线 `6e17cb4`，不能作为最终通过证据 |
+| 12 | `7b52dab` | `internal/store/endpoint_batch.go`、`internal/gateway/g2_redirect_test.go`、G3 证据 | `TestR02_NoReauthSkipsTokenFetch` | P1-A/P1-C 无新增测试，由 batch 15 补测；旧 G3 基线 `6e17cb4` |
 | 13 | `aee15a3` | `internal/store/endpoint_batch.go`、`internal/api/endpoints.go`、`internal/api/t3527_gap_c_test.go`、`internal/store/ep_batch_contract_test.go` | `TestEP_BATCH_GetStateSeparatesRetired`、`TestT13_RetireLastEndpointStateAPI` | GET/PUT DTO 往返仍未闭合 |
-| 14 | `40b838a` | `internal/api/endpoints.go`、`internal/api/t3527_gap_c_test.go`、`internal/store/endpoints.go` | `TestT13_GetPUTRoundTrip`、`TestT13_RetireLastEndpointStateAPI`（含二次退役） | 待独立复核；P1-B 保持 `FIXED_PENDING_REVIEW` |
+| 14 | `40b838a` | `internal/api/endpoints.go`、`internal/api/t3527_gap_c_test.go`、`internal/store/endpoints.go` | `TestT13_GetPUTRoundTrip`、`TestT13_RetireLastEndpointStateAPI`（含二次退役） | G3C-A 已判 PASS，P2 快照项仍 OPEN |
+| 15 | `87b1c64` | `internal/store/ep_batch_contract_test.go` | `TestEP_BATCH_NewPreferredInheritsPolicy`、`TestEP_BATCH_MissingCapsRollsBack` | 仅补 P1-A/P1-C 回归测试，不改生产代码 |
 
-- batch 15 及之后的文档修订只更新证据，不改变 `40b838a` 的生产代码快照。
+- batch 15 仅补测试；生产代码快照仍为 `40b838a`，最终测试 HEAD 为 `87b1c64`。
 
 ## P2（25）
 
