@@ -101,8 +101,8 @@ func (s *Server) policyAudit(w http.ResponseWriter, r *http.Request) {
 	writeJSON(w, 200, map[string]any{"events": events})
 }
 
-// policyAuditDetail 只写 Realm 与 Host，不写凭据。
-func policyAuditDetail(host string, old *store.RealmPolicy, primary string, extra []string) string {
+// realmPolicyAuditDetail 写 Endpoint/Host/代次与新旧 Realm，不写凭据明文。
+func realmPolicyAuditDetail(endpointID int64, host string, old *store.RealmPolicy, primary string, extra []string, gen int64) string {
 	oldDesc := "无"
 	if old != nil {
 		oldDesc = old.PrimaryRealm
@@ -117,5 +117,6 @@ func policyAuditDetail(host string, old *store.RealmPolicy, primary string, extr
 	if newDesc == "" {
 		newDesc = "删除"
 	}
-	return "host=" + host + " " + oldDesc + " -> " + newDesc
+	return "endpoint=" + strconv.FormatInt(endpointID, 10) + " host=" + host +
+		" gen=" + strconv.FormatInt(gen, 10) + " old=" + oldDesc + " new=" + newDesc
 }

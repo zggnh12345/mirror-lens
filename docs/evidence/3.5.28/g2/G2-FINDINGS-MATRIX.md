@@ -82,11 +82,11 @@
 | EP-P2-04 | Endpoint | §3.1–§3.5 | 已实施并独立复核通过 | f67fbe6 | `TestT13_GetAllRetiredPUTRequiresConfirmation`：保留 `confirm_retire_all` 确认门：未确认 400、确认后 200 | `REVIEW-U1` PASS（HEAD `e2bb9ed`，P0=0/P1=0）；报告 `u1-review/REVIEW-U1.md` SHA-256 `56a508371e878de803e601c24b8b0143cb613431bdd7cb393b78937d53bd98c0` | 未关闭 | CLOSED |
 | EP-P2-05 | Endpoint | §3.1–§3.5 | G0 误读：比较器实为 preferred-first；仅注释写反 | — | 待补防回归测试 | 审计判定 NOT_A_DEFECT，待独立复核 | 误判待复核 | FIXED_PENDING_REVIEW |
 | G0-REALM-P2-01 | Realm | §3.1/§3.3/§3.8 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
-| G0-REALM-P2-02 | Realm | §3.1/§3.3/§3.8 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
-| G0-REALM-P2-03 | Realm | §3.1/§3.3/§3.8 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
-| G0-REALM-P2-04 | Realm | §3.1/§3.3/§3.8 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
+| G0-REALM-P2-02 | Realm | §3.1/§3.3/§3.8 | API 审计补齐 endpoint/host/gen/old/new，不写凭据 | 01a0161 | `TestRealmP202AuditContainsEndpointHostGenOldNew` | 删 endpoint 字段后测试 FAIL；待独立复核 | 已修复待复核 | FIXED_PENDING_REVIEW |
+| G0-REALM-P2-03 | Realm | §3.1/§3.3/§3.8 | `GetRealmPolicy` 排除 retired/archived Node | 01a0161 | `TestRealmP203GetPolicyRejectsRetiredAndArchivedNode` | 去掉 retired 过滤后测试 FAIL；待独立复核 | 已修复待复核 | FIXED_PENDING_REVIEW |
+| G0-REALM-P2-04 | Realm | §3.1/§3.3/§3.8 | `SetRepoHost` 改走 `BEGIN IMMEDIATE` 共享连接 | 01a0161 | `TestRealmP204SetRepoHostUsesImmediate` | 静态守卫禁止普通 `db.Begin()`；待独立复核 | 已修复待复核 | FIXED_PENDING_REVIEW |
 | G0-REALM-P2-05 | Realm | §3.1/§3.3/§3.8 | 新增 `endpointActiveSQL`/`endpointActiveAliasSQL` 与 `activeEndpointCountConn`，替换非测试内联谓词；merge 配额改用活动计数 | 9814c6d | `TestRealmP205*` 三条 | 把 merge 计数改回 `count(*)` 后测试 FAIL；静态守卫禁止内联谓词；待独立复核 | 已修复待复核 | FIXED_PENDING_REVIEW |
-| G0-REALM-P2-06 | Realm | §3.1/§3.3/§3.8 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
+| G0-REALM-P2-06 | Realm | §3.1/§3.3/§3.8 | `ListRealmPolicies`/`ListPolicyHosts` 排除 retired Node | 01a0161 | `TestRealmP206ListExcludesRetiredNode` | 去掉 retired 过滤后测试 FAIL；待独立复核 | 已修复待复核 | FIXED_PENDING_REVIEW |
 | TP-05 | Trust/SNI/出站 | §5.7/§5 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
 | TP-06 | Trust/SNI/出站 | §5.7/§5 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
 | SN-06 | Trust/SNI/出站 | §5.7/§5 | health_scope 按 gen 过滤；SNI/状态变化时删除旧 checks 持久化诊断 | cf14c34 | `TestSN06_SNITouchSchedulesImmediateProbe`、`TestSN06_SNITouchInvalidatesOldTLSFailure` | 去掉 gen 过滤或删除 checks 后对应测试 FAIL；待独立复核 | 已修复待复核 | FIXED_PENDING_REVIEW |

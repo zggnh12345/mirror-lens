@@ -1,9 +1,12 @@
 package store
 
 import (
+	"errors"
 	"path/filepath"
 	"testing"
 	"time"
+
+	"github.com/zggnh12345/mirror-lens/internal/v2auth"
 )
 
 func openLifecycle(t *testing.T) *Store {
@@ -314,12 +317,18 @@ func TestArchiveStaleSourceTxRechecksInsideTransaction(t *testing.T) {
 	if s.Status != "archived" || s.StatusAt != now || s.StatusReason != "长时间不可用，自动归档" {
 		t.Fatalf("归档结果不符：%+v", s)
 	}
-	pol, err = st.GetRealmPolicy(oldDead, "docker.io")
-	if err != nil {
+	// R0.26 §3.8：归档 Node 的策略读接口必须 404；gen 增长直接查持久行。
+	if _, err := st.GetRealmPolicy(oldDead, "docker.io"); !errors.Is(err, v2auth.ErrPolicyMissing) {
+		t.Fatalf("归档 Node 不得再读策略，得到 %v", err)
+	}
+	var gen1 int64
+	if err := st.db.QueryRow(`SELECT MAX(p.policy_gen) FROM source_realm_policy p
+		JOIN source_endpoints e ON e.id=p.endpoint_id
+		WHERE e.node_id=? AND p.host='docker.io'`, oldDead).Scan(&gen1); err != nil {
 		t.Fatal(err)
 	}
-	if pol.PolicyGen != gen0+1 {
-		t.Fatalf("policy_gen 应 +1：%d -> %d", gen0, pol.PolicyGen)
+	if gen1 != gen0+1 {
+		t.Fatalf("policy_gen 应 +1：%d -> %d", gen0, gen1)
 	}
 	var ev1 int
 	if err := st.db.QueryRow(`SELECT COUNT(*) FROM source_events WHERE source_id=? AND kind=?`,

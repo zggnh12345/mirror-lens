@@ -121,7 +121,14 @@ func hostCapsTx(tx *sql.Tx, sourceID int64, host string) (*SourceHost, error) {
 
 // upsertHostCapsTx 写一行能力记录，默认不改变已有 enabled。
 func upsertHostCapsTx(tx *sql.Tx, sourceID int64, host, last, effective, pathMode string, prefix, enabled int) error {
-	_, err := tx.Exec(`INSERT INTO source_host_caps
+	return upsertHostCapsOn(context.Background(), tx, sourceID, host, last, effective, pathMode, prefix, enabled)
+}
+
+// upsertHostCapsOn 让同一段写入同时接受 *sql.Tx 与 BEGIN IMMEDIATE 的 *sql.Conn。
+func upsertHostCapsOn(ctx context.Context, q interface {
+	ExecContext(context.Context, string, ...any) (sql.Result, error)
+}, sourceID int64, host, last, effective, pathMode string, prefix, enabled int) error {
+	_, err := q.ExecContext(ctx, `INSERT INTO source_host_caps
 (source_id,host,enabled,last_verdict,effective_status,registry_path_mode,registry_prefix)
 VALUES(?,?,?,?,?,?,?)
 ON CONFLICT(source_id,host) DO UPDATE SET

@@ -39,8 +39,8 @@
 
 | 状态 | 数量 |
 |---|---:|
-| OPEN_G2 | 14 |
-| FIXED_PENDING_REVIEW | 43 |
+| OPEN_G2 | 10 |
+| FIXED_PENDING_REVIEW | 47 |
 | PARTIAL_PENDING_REVIEW | 2 |
 | COVERED_BY_P0_POTENTIAL | 7 |
 | CLOSED | 15 |
@@ -52,7 +52,7 @@
 |---|---:|---:|---:|---:|---:|
 | Endpoint | 0 | 1 | 10 | 1 | 5 |
 | Gateway策略 | 0 | 0 | 3 | 0 | 2 |
-| Realm | 8 | 0 | 6 | 3 | 1 |
+| Realm | 4 | 0 | 10 | 3 | 1 |
 | Redirect/Token | 1 | 1 | 4 | 0 | 6 |
 | Resolver/IP | 2 | 0 | 10 | 0 | 0 |
 | SNI | 0 | 0 | 4 | 1 | 0 |
@@ -85,11 +85,11 @@
 | R-13 | Redirect/Token | CLOSED | de1ba59 | `CLOSURE-R-13` PASS（P0=P1=P2=0，SHA-256 `d57b2bc04038fc111f014abf632bceb23920a2bf9244b87a17373cddc77e5b8c`）；r5 具名 19/19 |
 | EP-P2-05 | Endpoint | FIXED_PENDING_REVIEW | — | G0 误读；新增 `TestEP_P2_05_*` 两条具名测试与变异证据；待复核 |
 | G0-REALM-P2-01 | Realm | OPEN_G2 | — | — |
-| G0-REALM-P2-02 | Realm | OPEN_G2 | — | — |
-| G0-REALM-P2-03 | Realm | OPEN_G2 | — | — |
-| G0-REALM-P2-04 | Realm | OPEN_G2 | — | — |
+| G0-REALM-P2-02 | Realm | FIXED_PENDING_REVIEW | 01a0161 | `TestRealmP2002*` 具名测试；待复核 |
+| G0-REALM-P2-03 | Realm | FIXED_PENDING_REVIEW | 01a0161 | `TestRealmP2003*` 具名测试；待复核 |
+| G0-REALM-P2-04 | Realm | FIXED_PENDING_REVIEW | 01a0161 | `TestRealmP2004*` 具名测试；待复核 |
 | G0-REALM-P2-05 | Realm | FIXED_PENDING_REVIEW | 9814c6d | 统一退役谓词与活动计数；变异 FAIL；待复核 |
-| G0-REALM-P2-06 | Realm | OPEN_G2 | — | — |
+| G0-REALM-P2-06 | Realm | FIXED_PENDING_REVIEW | 01a0161 | `TestRealmP2006*` 具名测试；待复核 |
 | TP-05 | Trust/SNI/出站 | OPEN_G2 | — | — |
 | TP-06 | Trust/SNI/出站 | OPEN_G2 | — | — |
 | SN-06 | Trust/SNI/出站 | FIXED_PENDING_REVIEW | cf14c34 | `TestSN06_*` 两条；两项变异 FAIL；待复核 |

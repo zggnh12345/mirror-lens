@@ -256,7 +256,7 @@ func (s *Server) endpointRealmPolicy(w http.ResponseWriter, r *http.Request, nod
 			writeJSON(w, 400, map[string]string{"error": "缺少 host"})
 			return
 		}
-		_, gerr := s.st.GetEndpointRealmPolicy(nodeID, endpointID, in.Host)
+		old, gerr := s.st.GetEndpointRealmPolicy(nodeID, endpointID, in.Host)
 		exists := gerr == nil
 		expected := int64(-1)
 		if in.ExpectedPolicyGen != nil {
@@ -268,7 +268,8 @@ func (s *Server) endpointRealmPolicy(w http.ResponseWriter, r *http.Request, nod
 			return
 		}
 		s.eng.InvalidateSource(nodeID)
-		s.audit(r, "endpoint_policy_update", strconv.FormatInt(nodeID, 10), strconv.FormatInt(endpointID, 10), true)
+		s.audit(r, "endpoint_policy_update", strconv.FormatInt(nodeID, 10),
+			realmPolicyAuditDetail(endpointID, in.Host, old, p.PrimaryRealm, p.ExtraRealms, p.PolicyGen), true)
 		if exists {
 			writeRow(p, 200)
 		} else {
@@ -314,7 +315,8 @@ func (s *Server) endpointRealmPolicy(w http.ResponseWriter, r *http.Request, nod
 			return
 		}
 		s.eng.InvalidateSource(nodeID)
-		s.audit(r, "endpoint_policy_update", strconv.FormatInt(nodeID, 10), strconv.FormatInt(endpointID, 10), true)
+		s.audit(r, "endpoint_policy_update", strconv.FormatInt(nodeID, 10),
+			realmPolicyAuditDetail(endpointID, host, cur, p.PrimaryRealm, p.ExtraRealms, p.PolicyGen), true)
 		writeRow(p, 200)
 	case http.MethodDelete:
 		if host == "" {
@@ -325,12 +327,14 @@ func (s *Server) endpointRealmPolicy(w http.ResponseWriter, r *http.Request, nod
 			writeJSON(w, 400, map[string]string{"error": "删除须带 confirm=true"})
 			return
 		}
+		old, _ := s.st.GetEndpointRealmPolicy(nodeID, endpointID, host)
 		if err := s.st.DeleteEndpointRealmPolicy(r.Context(), nodeID, endpointID, host); err != nil {
 			writeJSON(w, realmPolicyErrStatus(err), map[string]string{"error": err.Error()})
 			return
 		}
 		s.eng.InvalidateSource(nodeID)
-		s.audit(r, "endpoint_policy_delete", strconv.FormatInt(nodeID, 10), strconv.FormatInt(endpointID, 10), true)
+		s.audit(r, "endpoint_policy_delete", strconv.FormatInt(nodeID, 10),
+			realmPolicyAuditDetail(endpointID, host, old, "", nil, 0), true)
 		writeJSON(w, 200, map[string]any{"ok": true})
 	default:
 		writeJSON(w, 405, map[string]string{"error": "method"})

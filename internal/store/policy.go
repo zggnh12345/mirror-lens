@@ -70,6 +70,7 @@ func (p *StorePolicy) Resolve(ctx context.Context, sourceID int64, host string) 
 			e.id, e.gen, e.allow_plain_http, e.origin, e.tls_server_name
 		FROM source_realm_policy p
 		JOIN source_endpoints e ON e.id=p.endpoint_id
+		JOIN sources s ON s.id=e.node_id AND s.retired=0 AND s.status<>'archived'
 		WHERE e.node_id=? AND p.host=? AND e.enabled=1 AND `+endpointActiveAliasSQL+`
 		  AND e.id=(SELECT id FROM source_endpoints
 		            WHERE node_id=? AND enabled=1 AND `+endpointActiveSQL+`
@@ -325,6 +326,7 @@ func (s *Store) GetRealmPolicy(sourceID int64, rawHost string) (*RealmPolicy, er
 	err = s.db.QueryRow(`SELECT p.primary_realm, p.extra_realms, p.policy_gen, p.updated_at
 		FROM source_realm_policy p
 		JOIN source_endpoints e ON e.id=p.endpoint_id
+		JOIN sources s ON s.id=e.node_id AND s.retired=0 AND s.status<>'archived'
 		WHERE e.node_id=? AND p.host=? AND e.enabled=1 AND `+endpointActiveAliasSQL+`
 		  AND e.id=(SELECT id FROM source_endpoints
 		            WHERE node_id=? AND enabled=1 AND `+endpointActiveSQL+`
@@ -784,7 +786,7 @@ func (s *Store) ListRealmPolicies(rawHost string) ([]PolicyListItem, error) {
 		   AND e.id=(SELECT id FROM source_endpoints WHERE node_id=s.id AND enabled=1 AND `+endpointActiveSQL+` ORDER BY preferred DESC,id LIMIT 1))
 		FROM source_host_caps c
 		JOIN sources s ON s.id=c.source_id
-		WHERE c.host=? AND s.status<>'archived'
+		WHERE c.host=? AND s.status<>'archived' AND s.retired=0
 		ORDER BY s.id`, host)
 	if err != nil {
 		return nil, err
@@ -832,7 +834,7 @@ func (s *Store) ListPolicyHosts() ([]PolicyHostSummary, error) {
 			WHERE e.node_id=c.source_id AND p.host=c.host AND e.enabled=1 AND ` + endpointActiveAliasSQL + `) THEN 1 ELSE 0 END)
 		FROM source_host_caps c
 		JOIN sources s ON s.id=c.source_id
-		WHERE s.status<>'archived'
+		WHERE s.status<>'archived' AND s.retired=0
 		GROUP BY c.host ORDER BY c.host`)
 	if err != nil {
 		return nil, err

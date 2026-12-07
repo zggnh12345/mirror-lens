@@ -81,40 +81,40 @@ func (s *Store) SetRepoHost(id int64, rawHost string) error {
 	if err != nil {
 		return err
 	}
-	return s.withSourceLive(id, func(tx *sql.Tx) error {
+	return s.withSourceLive(id, func(ctx context.Context, conn *sql.Conn) error {
 		var baseURL string
-		if err := tx.QueryRow(`SELECT base_url FROM sources WHERE id=?`, id).Scan(&baseURL); err != nil {
+		if err := conn.QueryRowContext(ctx, `SELECT base_url FROM sources WHERE id=?`, id).Scan(&baseURL); err != nil {
 			return err
 		}
 		if host == "" {
-			if _, err := tx.Exec(`DELETE FROM source_host_caps WHERE source_id=? AND host NOT IN ('docker.io','ghcr.io')`, id); err != nil {
+			if _, err := conn.ExecContext(ctx, `DELETE FROM source_host_caps WHERE source_id=? AND host NOT IN ('docker.io','ghcr.io')`, id); err != nil {
 				return err
 			}
-			if _, err := tx.Exec(`DELETE FROM source_realm_policy WHERE host NOT IN ('docker.io','ghcr.io')
+			if _, err := conn.ExecContext(ctx, `DELETE FROM source_realm_policy WHERE host NOT IN ('docker.io','ghcr.io')
 				AND endpoint_id IN (SELECT id FROM source_endpoints WHERE node_id=?)`, id); err != nil {
 				return err
 			}
-			if _, err := tx.Exec(`DELETE FROM source_health_scope WHERE source_id=? AND family='registry' AND scope NOT IN ('docker.io','ghcr.io')`, id); err != nil {
+			if _, err := conn.ExecContext(ctx, `DELETE FROM source_health_scope WHERE source_id=? AND family='registry' AND scope NOT IN ('docker.io','ghcr.io')`, id); err != nil {
 				return err
 			}
-			if _, err := tx.Exec(`DELETE FROM registry_host_recovery WHERE source_id=? AND family='registry' AND scope NOT IN ('docker.io','ghcr.io')`, id); err != nil {
+			if _, err := conn.ExecContext(ctx, `DELETE FROM registry_host_recovery WHERE source_id=? AND family='registry' AND scope NOT IN ('docker.io','ghcr.io')`, id); err != nil {
 				return err
 			}
-			return recordPolicyChangeTx(tx, id)
+			return recordPolicyChangeConn(ctx, conn, id)
 		}
-		if _, err := tx.Exec(`DELETE FROM source_host_caps WHERE source_id=? AND host NOT IN ('docker.io','ghcr.io') AND host<>?`, id, host); err != nil {
+		if _, err := conn.ExecContext(ctx, `DELETE FROM source_host_caps WHERE source_id=? AND host NOT IN ('docker.io','ghcr.io') AND host<>?`, id, host); err != nil {
 			return err
 		}
-		if _, err := tx.Exec(`DELETE FROM source_realm_policy WHERE host NOT IN ('docker.io','ghcr.io') AND host<>?
+		if _, err := conn.ExecContext(ctx, `DELETE FROM source_realm_policy WHERE host NOT IN ('docker.io','ghcr.io') AND host<>?
 			AND endpoint_id IN (SELECT id FROM source_endpoints WHERE node_id=?)`, host, id); err != nil {
 			return err
 		}
 		// 归属切换后，新 Host 也不能继承旧的 scoped 失败/恢复状态；
 		// docker/ghcr 没有 Host 探测，保留它们的行。
-		if _, err := tx.Exec(`DELETE FROM source_health_scope WHERE source_id=? AND family='registry' AND scope NOT IN ('docker.io','ghcr.io')`, id); err != nil {
+		if _, err := conn.ExecContext(ctx, `DELETE FROM source_health_scope WHERE source_id=? AND family='registry' AND scope NOT IN ('docker.io','ghcr.io')`, id); err != nil {
 			return err
 		}
-		if _, err := tx.Exec(`DELETE FROM registry_host_recovery WHERE source_id=? AND family='registry' AND scope NOT IN ('docker.io','ghcr.io')`, id); err != nil {
+		if _, err := conn.ExecContext(ctx, `DELETE FROM registry_host_recovery WHERE source_id=? AND family='registry' AND scope NOT IN ('docker.io','ghcr.io')`, id); err != nil {
 			return err
 		}
 		if host == "docker.io" || host == "ghcr.io" {
@@ -122,25 +122,25 @@ func (s *Store) SetRepoHost(id int64, rawHost string) error {
 			if host == "ghcr.io" {
 				fam = "ghcr"
 			}
-			if _, err := tx.Exec(`DELETE FROM source_health WHERE source_id=? AND family=?`, id, fam); err != nil {
+			if _, err := conn.ExecContext(ctx, `DELETE FROM source_health WHERE source_id=? AND family=?`, id, fam); err != nil {
 				return err
 			}
 			var n int
-			if err := tx.QueryRow(`SELECT COUNT(*) FROM source_host_caps WHERE source_id=? AND host=?`, id, host).Scan(&n); err != nil {
+			if err := conn.QueryRowContext(ctx, `SELECT COUNT(*) FROM source_host_caps WHERE source_id=? AND host=?`, id, host).Scan(&n); err != nil {
 				return err
 			}
 			if n == 0 {
-				if err := upsertHostCapsTx(tx, id, host, HostVerdictInconclusive, HostStatusUnknown, "", 0, 1); err != nil {
+				if err := upsertHostCapsOn(ctx, conn, id, host, HostVerdictInconclusive, HostStatusUnknown, "", 0, 1); err != nil {
 					return err
 				}
 			}
-		} else if err := upsertHostCapsTx(tx, id, host, HostVerdictInconclusive, HostStatusUnknown, "", 0, 1); err != nil {
+		} else if err := upsertHostCapsOn(ctx, conn, id, host, HostVerdictInconclusive, HostStatusUnknown, "", 0, 1); err != nil {
 			return err
 		}
-		if _, err := tx.Exec(`UPDATE source_host_caps SET enabled=1 WHERE source_id=? AND host=?`, id, host); err != nil {
+		if _, err := conn.ExecContext(ctx, `UPDATE source_host_caps SET enabled=1 WHERE source_id=? AND host=?`, id, host); err != nil {
 			return err
 		}
-		res, err := tx.Exec(`UPDATE source_realm_policy
+		res, err := conn.ExecContext(ctx, `UPDATE source_realm_policy
 SET policy_gen=policy_gen+1, updated_at=?
 WHERE host=? AND endpoint_id IN (SELECT id FROM source_endpoints WHERE node_id=?)`,
 			time.Now().Unix(), host, id)
@@ -151,34 +151,34 @@ WHERE host=? AND endpoint_id IN (SELECT id FROM source_endpoints WHERE node_id=?
 			return err
 		} else if n == 0 {
 			if primary, extra, ok := policySeedForSource(baseURL, host, true); ok {
-				if err := setRealmPolicyTx(tx, id, host, primary, extra, true); err != nil {
+				if err := setRealmPolicyConn(ctx, conn, id, host, primary, extra, true); err != nil {
 					return err
 				}
 			}
 		}
 		var policyN int
-		if err := tx.QueryRow(`SELECT COUNT(*) FROM source_realm_policy
+		if err := conn.QueryRowContext(ctx, `SELECT COUNT(*) FROM source_realm_policy
 			WHERE host=? AND endpoint_id IN (SELECT id FROM source_endpoints WHERE node_id=?)`, host, id).Scan(&policyN); err != nil {
 			return err
 		}
 		if policyN == 0 {
 			return errors.New("新 Host 没有可用 Realm 策略，拒绝留下不可调度的半成品")
 		}
-		if err := recordPolicyChangeTx(tx, id); err != nil {
+		if err := recordPolicyChangeConn(ctx, conn, id); err != nil {
 			return err
 		}
 		if host == "docker.io" || host == "ghcr.io" {
 			return nil
 		}
 		var gen int64
-		err = tx.QueryRow(`SELECT gen FROM registry_host_gen WHERE host=?`, host).Scan(&gen)
+		err = conn.QueryRowContext(ctx, `SELECT gen FROM registry_host_gen WHERE host=?`, host).Scan(&gen)
 		if errors.Is(err, sql.ErrNoRows) {
 			gen = 0
 		} else if err != nil {
 			return err
 		}
 		now := time.Now().Unix()
-		_, err = tx.Exec(`INSERT INTO registry_host_recovery
+		_, err = conn.ExecContext(ctx, `INSERT INTO registry_host_recovery
 (source_id, family, scope, state, gen, last_probe_at, last_success_at, next_probe_at, rec_failures, retry_failures, last_error, updated_at)
 VALUES(?, 'registry', ?, 'initial', ?, 0, 0, ?, 0, 0, '', ?)
 ON CONFLICT(source_id, endpoint_id, family, scope) DO UPDATE SET
@@ -399,17 +399,19 @@ func (s *Store) SetBaseURL(id int64, baseURL string) error {
 	return err
 }
 
-// withSourceLive 在事务里确认源存在且未归档，再执行修改。
-// 归档是用户明确决定，任何后台写入都不能覆盖它。
-func (s *Store) withSourceLive(id int64, fn func(*sql.Tx) error) error {
-	tx, err := s.db.Begin()
+// withSourceLive 在 BEGIN IMMEDIATE 串行化事务里确认源存在且未归档，再执行修改。
+// 归档是用户明确决定，任何后台写入都不能覆盖它；辅助函数只接受当前事务连接。
+func (s *Store) withSourceLive(id int64, fn func(context.Context, *sql.Conn) error) error {
+	ctx := context.Background()
+	conn, err := beginImmediate(ctx, s.db)
 	if err != nil {
 		return err
 	}
-	defer tx.Rollback()
+	defer conn.Close()
+	defer conn.ExecContext(ctx, "ROLLBACK")
 
 	var status string
-	err = tx.QueryRow(`SELECT status FROM sources WHERE id=?`, id).Scan(&status)
+	err = conn.QueryRowContext(ctx, `SELECT status FROM sources WHERE id=?`, id).Scan(&status)
 	if errors.Is(err, sql.ErrNoRows) {
 		return ErrSourceNotFound
 	}
@@ -419,10 +421,11 @@ func (s *Store) withSourceLive(id int64, fn func(*sql.Tx) error) error {
 	if status == "archived" {
 		return ErrArchived
 	}
-	if err := fn(tx); err != nil {
+	if err := fn(ctx, conn); err != nil {
 		return err
 	}
-	return tx.Commit()
+	_, err = conn.ExecContext(ctx, "COMMIT")
+	return err
 }
 
 // SetHostCaps 写回一次 Host Probe 的结果。
