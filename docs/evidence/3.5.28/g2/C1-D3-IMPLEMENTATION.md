@@ -83,7 +83,8 @@
 
 - `P2-PUSH`：本轮代码/文档提交尚未推送。
 - 第三轮独立复核已完成，结论 `CHANGES_REQUIRED`（两路均 P0=0/P1=0/P2=5）；P2 已由 `de1ba59` 修复。
-- 第四轮独立复核已完成：安全/契约 `CHANGES_REQUIRED`（P2=1，仅 `G2-CURRENT-STATE` 旧 SHA）；证据/验收 `CHANGES_REQUIRED`（P2=3：旧 SHA、裁决文档时点、基线既有 flaky 测试）。上述文档 P2 已修，flaky 测试登记 `G2-GATE-FLAKE-01`；补充复核 PASS 前 `R-07/R-13` 仍为 `FIXED_PENDING_REVIEW`。
+- 第四轮独立复核已完成：安全/契约 `CHANGES_REQUIRED`（P2=1，仅 `G2-CURRENT-STATE` 旧 SHA）；证据/验收 `CHANGES_REQUIRED`（P2=3：旧 SHA、裁决文档时点、基线既有 flaky 测试）。上述文档 P2 已修，flaky 测试登记 `G2-GATE-FLAKE-01`。
+- 第五轮补充复核两路均 `PASS`（P0=P1=P2=0）；仅确认 C1/D3 与第四轮 P2 闭环，R-07/R-13 仍需定向关闭复核；在各自定向关闭复核前仍为 `FIXED_PENDING_REVIEW`。
 
 绑定 `140f31b` 的 `logs/c1-d3-r4-gate.log` 已 6 项 `EXIT: 0`、无 `FAIL`；`logs/c1-d3-r4-named-tests.log` 16/16 PASS。该日志只证明第三轮复核版；`de1ba59` 已生成 `logs/c1-d3-r5-gate.log` 与 19/19 `logs/c1-d3-r5-named-tests.log`。
 
@@ -103,7 +104,7 @@
 
 - `G2-CURRENT-STATE.md:79/80/126` 旧 `00ad537` 绑定改为 `de1ba59`/r5，并更新“待第四轮”措辞。
 - `C1-CREDENTIAL-HOST-CONTRACT-DECISION.md:18` 明确 IP[:port] 段落是裁决前时点，已由方案 A 删除，不是当前实现。
-- 新增 `G2-GATE-FLAKE-01`：登记基线既有 `TestT52ReserveRCommitRace` 竞态，附 9/200 复现与 `main` 归属，不在 C1 范围；r5 改称“单次门禁通过”，不再宣称全量可稳定复现。
+- 新增 `G2-GATE-FLAKE-01`：登记基线既有 `TestT52ReserveRCommitRace` 竞态，附多轮 6～9/200 复现与 `main` 归属，不在 C1 范围；r5 改称“单次门禁通过”，不再宣称全量可稳定复现。
 
 ## 5. 具名测试
 
@@ -145,7 +146,7 @@ D3 观测字段：`source_id`、`source_registry`、`current_origin`、`candidat
 
 ## 7. 状态与门禁
 
-- `R-07`、`R-13`：`FIXED_PENDING_REVIEW`；第三轮 P2 已修并绑定 `de1ba59`/r5 单次门禁通过，第四轮复核仅剩文档 P2；补充复核 PASS 前不得转为 `CLOSED`。
+- `R-07`、`R-13`：`FIXED_PENDING_REVIEW`；第三、四轮 P2 已修并绑定 `de1ba59`/r5，第五轮补充复核 PASS；待各自定向关闭复核后才能转为 `CLOSED`。
 - `R-03`、`R-06`：仍 `OPEN_G2`；C1 只补拒绝观测，不构成逐跳分类/allowlist 完成。
 - `CLOSED` 仍为 4。
 - C2 必须在 C1 独立复核通过后启动；C3 在 C2 之后。
