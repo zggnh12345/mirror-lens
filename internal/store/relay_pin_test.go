@@ -117,17 +117,20 @@ func TestSetSourceTrustedSameHostRecheckClearsPin(t *testing.T) {
 	if list[0].PinIPv4 != "" || list[0].PinState != "needs_reconfirmation" || list[0].PinConfirmedAt != 0 {
 		t.Fatalf("pin_host 为空的遗留行重勾必须清空旧 IP，得到 %+v", list[0])
 	}
-	// 同一 Host 但状态是 needs_reconfirmation、旧 IP 仍残留（并发/历史中间态）：
-	// 只有 confirmed 才允许幂等；删掉 confirmed 判定会让旧 IP 继续可用。
-	if _, err := st.DB().Exec(`UPDATE sources SET pin_ipv4='3.3.3.3', pin_confirmed_at=0, pin_state='needs_reconfirmation' WHERE id=?`, id); err != nil {
-		t.Fatal(err)
-	}
-	if ok, err := st.SetSourceTrusted(id, true); err != nil || !ok {
-		t.Fatal(err)
-	}
-	list, _ = st.ListTrustedRelays()
-	if list[0].PinIPv4 != "" || list[0].PinState != "needs_reconfirmation" {
-		t.Fatalf("pending 旧 IP 必须被重勾清空，得到 %+v", list[0])
+	// 同一 Host 但状态非 confirmed（pending/stale/needs_reconfirmation）、旧 IP
+	// 仍残留：只有 confirmed 才允许幂等；删掉 confirmed 判定会让旧 IP 继续可用。
+	// pin.go 对 pending/stale 仍返回 pinned=true，因此这三种状态都必须清空。
+	for _, state := range []string{"pending", "stale", "needs_reconfirmation"} {
+		if _, err := st.DB().Exec(`UPDATE sources SET pin_ipv4='3.3.3.3', pin_confirmed_at=0, pin_state=? WHERE id=?`, state, id); err != nil {
+			t.Fatal(err)
+		}
+		if ok, err := st.SetSourceTrusted(id, true); err != nil || !ok {
+			t.Fatal(err)
+		}
+		list, _ = st.ListTrustedRelays()
+		if list[0].PinIPv4 != "" || list[0].PinState != "needs_reconfirmation" {
+			t.Fatalf("%s 旧 IP 必须被重勾清空，得到 %+v", state, list[0])
+		}
 	}
 }
 
