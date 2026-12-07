@@ -221,7 +221,6 @@ func (s *Store) BatchUpdateEndpoints(nodeID int64, items []EndpointUpdate, confi
 			return nil, err
 		}
 	}
-	retiredIDs := make([]int64, 0)
 	for id := range active {
 		if keep[id].origin != "" {
 			continue
@@ -230,7 +229,6 @@ func (s *Store) BatchUpdateEndpoints(nodeID int64, items []EndpointUpdate, confi
 			origin=origin||'#retired-'||gen,updated_at=? WHERE id=?`, now, id); err != nil {
 			return nil, err
 		}
-		retiredIDs = append(retiredIDs, id)
 	}
 	inserted := make([]int64, 0, len(news))
 	insertedOrigins := make([]string, 0, len(news))
@@ -266,25 +264,73 @@ func (s *Store) BatchUpdateEndpoints(nodeID int64, items []EndpointUpdate, confi
 		WHERE node_id=? AND enabled=1 AND instr(origin,'#retired-')=0`, nodeID).Scan(&routableCount); err != nil {
 		return nil, err
 	}
+	state, err := endpointBatchStateQ(ctx, conn, nodeID)
+	if err != nil {
+		return nil, err
+	}
+	state.PolicyInitialization = init
 	if _, err := conn.ExecContext(ctx, "COMMIT"); err != nil {
 		return nil, err
 	}
 	conn.Close()
 	s.invalidateMultiEndpointCache()
-	state, err := s.EndpointBatchState(nodeID)
-	if err != nil {
-		return nil, err
-	}
-	state.PolicyInitialization = init
 	return state, nil
 }
 
-// EndpointBatchState 返回 GET 用的只读派生状态，不写库。
+// EndpointBatchState 返回 GET 用的只读派生状态，不写库。所有字段来自
+// 同一只读事务快照，避免 Endpoint、健康、base_url 与 routable 相互漂移。
 func (s *Store) EndpointBatchState(nodeID int64) (*EndpointBatchResult, error) {
-	all, err := s.ListEndpoints(nodeID)
+	ctx := context.Background()
+	conn, err := s.db.Conn(ctx)
 	if err != nil {
 		return nil, err
 	}
+	defer conn.Close()
+	if _, err := conn.ExecContext(ctx, "BEGIN"); err != nil {
+		return nil, err
+	}
+	defer conn.ExecContext(ctx, "ROLLBACK")
+	state, err := endpointBatchStateQ(ctx, conn, nodeID)
+	if err != nil {
+		return nil, err
+	}
+	if _, err := conn.ExecContext(ctx, "COMMIT"); err != nil {
+		return nil, err
+	}
+	return state, nil
+}
+
+func endpointBatchStateQ(ctx context.Context, q endpointHealthQuerier, nodeID int64) (*EndpointBatchResult, error) {
+	rows, err := q.QueryContext(ctx, `SELECT id,node_id,scheme,address_kind,canonical_host,effective_port,
+		origin,enabled,preferred,tls_server_name,gen FROM source_endpoints
+		WHERE node_id=? ORDER BY id`, nodeID)
+	if err != nil {
+		return nil, err
+	}
+	all := make([]Endpoint, 0)
+	for rows.Next() {
+		var e Endpoint
+		var enabled, preferred int
+		if err := rows.Scan(&e.ID, &e.NodeID, &e.Scheme, &e.AddressKind, &e.CanonicalHost,
+			&e.EffectivePort, &e.Origin, &enabled, &preferred, &e.TLSServerName, &e.Gen); err != nil {
+			rows.Close()
+			return nil, err
+		}
+		e.Enabled = enabled != 0
+		e.Preferred = preferred != 0
+		all = append(all, e)
+	}
+	if err := rows.Err(); err != nil {
+		rows.Close()
+		return nil, err
+	}
+	rows.Close()
+	health, err := loadEndpointHealthQ(ctx, q, nodeID)
+	if err != nil {
+		return nil, err
+	}
+	attachEndpointHealthSnapshots(all, health)
+
 	eps := make([]Endpoint, 0, len(all))
 	retiredIDs := make([]int64, 0)
 	for _, e := range all {
@@ -296,17 +342,25 @@ func (s *Store) EndpointBatchState(nodeID int64) (*EndpointBatchResult, error) {
 	}
 	sort.Slice(retiredIDs, func(i, j int) bool { return retiredIDs[i] < retiredIDs[j] })
 	var baseMirror string
-	if err := s.db.QueryRow(`SELECT base_url FROM sources WHERE id=?`, nodeID).Scan(&baseMirror); err != nil {
+	if err := q.QueryRowContext(ctx, `SELECT base_url FROM sources WHERE id=?`, nodeID).Scan(&baseMirror); err != nil {
 		return nil, err
 	}
-	_, routable, err := s.SourceRouteOrigin(nodeID)
+	var route string
+	routable := true
+	if err := q.QueryRowContext(ctx, `SELECT e.origin FROM source_endpoints e
+		WHERE e.node_id=? AND e.enabled=1 AND `+endpointUsable+`
+		ORDER BY e.preferred DESC, e.id ASC LIMIT 1`, nodeID).Scan(&route); errors.Is(err, sql.ErrNoRows) {
+		routable = false
+	} else if err != nil {
+		return nil, err
+	}
 	return &EndpointBatchResult{
 		Endpoints:            eps,
 		RetiredEndpointIDs:   retiredIDs,
 		Routable:             routable,
 		BaseURLMirror:        baseMirror,
 		PolicyInitialization: PolicyInitialization{Status: "not_applicable"},
-	}, err
+	}, nil
 }
 
 // initializeEndpointRealms 在同一个 *sql.Conn 上为新 Endpoint 初始化 Realm。

@@ -202,3 +202,133 @@ func TestEP_BATCH_MissingCapsRollsBack(t *testing.T) {
 		t.Fatalf("失败事务必须回滚，Endpoint %d -> %d", before, len(after))
 	}
 }
+
+func TestT13_RetiredIDsFullAscending(t *testing.T) {
+	st, _ := newTestStore(t)
+	first, _ := st.ListEndpoints(1)
+	second, err := st.AddEndpoint(1, "https://retire-b.example:443", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	third, err := st.AddEndpoint(1, "https://retire-c.example:443", "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := st.RetireEndpoint(first[0].ID); err != nil {
+		t.Fatal(err)
+	}
+	if err := st.RetireEndpoint(second); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := st.BatchUpdateEndpoints(1, nil, true); err != nil {
+		t.Fatal(err)
+	}
+	state, err := st.EndpointBatchState(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []int64{first[0].ID, second, third}
+	for i := 0; i < len(want); i++ {
+		for j := i + 1; j < len(want); j++ {
+			if want[j] < want[i] {
+				want[i], want[j] = want[j], want[i]
+			}
+		}
+	}
+	if len(state.RetiredEndpointIDs) != 3 {
+		t.Fatalf("墓碑 ID 应为 3 个，得到 %v", state.RetiredEndpointIDs)
+	}
+	for i := range want {
+		if state.RetiredEndpointIDs[i] != want[i] {
+			t.Fatalf("墓碑 ID 未全量升序: got=%v want=%v", state.RetiredEndpointIDs, want)
+		}
+	}
+	if len(state.Endpoints) != 0 {
+		t.Fatalf("全退役后活动集合应为空，得到 %+v", state.Endpoints)
+	}
+}
+
+func TestT13_TombstoneSideTablesRetained(t *testing.T) {
+	st, _ := newTestStore(t)
+	eps, _ := st.ListEndpoints(1)
+	ep := eps[0]
+	count := func(query string, args ...any) int {
+		t.Helper()
+		var n int
+		if err := st.DB().QueryRow(query, args...).Scan(&n); err != nil {
+			t.Fatal(err)
+		}
+		return n
+	}
+	if _, err := st.DB().Exec(`INSERT OR REPLACE INTO source_realm_policy
+		(endpoint_id,host,primary_realm,updated_at) VALUES (?,?,?,?)`, ep.ID, "retain.example", "https://auth.example", 1); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := st.DB().Exec(`INSERT INTO checks (source_id,endpoint_id,kind,ts,tier,ok) VALUES (1,?, 'retain',1,1,1)`, ep.ID); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := st.DB().Exec(`INSERT INTO source_health_scope
+		(source_id,endpoint_id,family,scope,gen,fails,last_at) VALUES (1,?, 'registry','',?,1,1)`, ep.ID, ep.Gen); err != nil {
+		t.Fatal(err)
+	}
+	res, err := st.DB().Exec(`INSERT INTO audit (ts,action,target) VALUES (1,'retain-check',?)`, ep.Origin)
+	if err != nil {
+		t.Fatal(err)
+	}
+	auditID, _ := res.LastInsertId()
+	beforePolicy := count(`SELECT count(*) FROM source_realm_policy WHERE endpoint_id=?`, ep.ID)
+	beforeChecks := count(`SELECT count(*) FROM checks WHERE endpoint_id=?`, ep.ID)
+	beforeHealth := count(`SELECT count(*) FROM source_health_scope WHERE endpoint_id=?`, ep.ID)
+	if err := st.RetireEndpoint(ep.ID); err != nil {
+		t.Fatal(err)
+	}
+	if got := count(`SELECT count(*) FROM source_realm_policy WHERE endpoint_id=?`, ep.ID); got != beforePolicy {
+		t.Fatalf("退役后 Realm 策略被清理: %d -> %d", beforePolicy, got)
+	}
+	if got := count(`SELECT count(*) FROM checks WHERE endpoint_id=?`, ep.ID); got != beforeChecks {
+		t.Fatalf("退役后健康检查被清理: %d -> %d", beforeChecks, got)
+	}
+	if got := count(`SELECT count(*) FROM source_health_scope WHERE endpoint_id=?`, ep.ID); got != beforeHealth {
+		t.Fatalf("退役后健康 scope 被清理: %d -> %d", beforeHealth, got)
+	}
+	if got := count(`SELECT count(*) FROM audit WHERE id=?`, auditID); got != 1 {
+		t.Fatalf("退役后审计记录丢失: id=%d count=%d", auditID, got)
+	}
+}
+
+func TestT13_GetPUTRoundTripDisabledEndpoint(t *testing.T) {
+	st, _ := newTestStore(t)
+	state, err := st.EndpointBatchState(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(state.Endpoints) != 1 {
+		t.Fatalf("夹具应有 1 个 Endpoint，得到 %+v", state.Endpoints)
+	}
+	ep := state.Endpoints[0]
+	got, err := st.BatchUpdateEndpoints(1, []EndpointUpdate{{
+		ID: ep.ID, URL: ep.Origin, Enabled: testBool(false), Preferred: testBool(false),
+	}}, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got.Endpoints) != 1 || got.Endpoints[0].Enabled {
+		t.Fatalf("Endpoint 应处于禁用状态: %+v", got.Endpoints)
+	}
+	beforeGen := got.Endpoints[0].Gen
+	items := make([]EndpointUpdate, 0, len(got.Endpoints))
+	for _, e := range got.Endpoints {
+		en, pr := e.Enabled, e.Preferred
+		items = append(items, EndpointUpdate{ID: e.ID, URL: e.Origin, Enabled: &en, Preferred: &pr, TLSServerName: e.TLSServerName})
+	}
+	again, err := st.BatchUpdateEndpoints(1, items, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(again.Endpoints) != 1 || again.Endpoints[0].Enabled {
+		t.Fatalf("禁用行原样往返后状态改变: %+v", again.Endpoints)
+	}
+	if again.Endpoints[0].Gen != beforeGen {
+		t.Fatalf("禁用行原样往返不得 bump gen: %d -> %d", beforeGen, again.Endpoints[0].Gen)
+	}
+}

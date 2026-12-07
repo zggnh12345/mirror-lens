@@ -251,3 +251,102 @@ func TestT13_GetPUTRoundTrip(t *testing.T) {
 		t.Fatalf("往返不得改变活动集合或 gen: before=%+v after=%+v", before, after)
 	}
 }
+
+func TestT13_GetPUTRoundTripDisabledEndpointAPI(t *testing.T) {
+	st, h := newAuthServer(t, false)
+	ck, tok := signedIn(t, st, h)
+	hdr := map[string]string{"X-CSRF-Token": tok}
+	node := t3527CreateNode(t, h, ck, tok, "disabled-roundtrip-node", "disabled-roundtrip.example")
+	path := t3527EndpointsPath(node)
+
+	rec := get(h, path, nil, ck)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("GET 应 200，得到 %d %s", rec.Code, rec.Body.String())
+	}
+	var state struct {
+		Endpoints []map[string]any `json:"endpoints"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &state); err != nil {
+		t.Fatal(err)
+	}
+	if len(state.Endpoints) != 1 {
+		t.Fatalf("夹具应有 1 个 Endpoint，得到 %d", len(state.Endpoints))
+	}
+	state.Endpoints[0]["enabled"] = false
+	state.Endpoints[0]["preferred"] = false
+	body, _ := json.Marshal(map[string]any{"endpoints": state.Endpoints})
+	rec = put(h, path, string(body), hdr, ck)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("禁用 Endpoint 应 200，得到 %d %s", rec.Code, rec.Body.String())
+	}
+	var after struct {
+		Endpoints []struct {
+			ID      int64 `json:"id"`
+			Enabled bool  `json:"enabled"`
+			Gen     int64 `json:"gen"`
+		} `json:"endpoints"`
+	}
+	rec = get(h, path, nil, ck)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("禁用后 GET 应 200，得到 %d %s", rec.Code, rec.Body.String())
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &after); err != nil {
+		t.Fatal(err)
+	}
+	if len(after.Endpoints) != 1 || after.Endpoints[0].Enabled {
+		t.Fatalf("Endpoint 应处于禁用状态: %+v", after.Endpoints)
+	}
+	gen := after.Endpoints[0].Gen
+	var raw struct {
+		Endpoints []json.RawMessage `json:"endpoints"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &raw); err != nil {
+		t.Fatal(err)
+	}
+	body, _ = json.Marshal(map[string]any{"endpoints": raw.Endpoints})
+	rec = put(h, path, string(body), hdr, ck)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("禁用 Endpoint 原样 PUT 应 200，得到 %d %s", rec.Code, rec.Body.String())
+	}
+	again := t3527ListEndpoints(t, h, node, ck)
+	if len(again) != 1 || again[0].Gen != gen || again[0].Enabled {
+		t.Fatalf("禁用行往返不得改变状态/gen: gen %d -> %+v", gen, again)
+	}
+}
+
+func TestT13_GetAllRetiredPUTRequiresConfirmation(t *testing.T) {
+	st, h := newAuthServer(t, false)
+	ck, tok := signedIn(t, st, h)
+	hdr := map[string]string{"X-CSRF-Token": tok}
+	node := t3527CreateNode(t, h, ck, tok, "retire-all-gate-node", "retire-all-gate.example")
+	path := t3527EndpointsPath(node)
+	eps := t3527ListEndpoints(t, h, node, ck)
+	if len(eps) != 1 {
+		t.Fatalf("夹具应有 1 个 Endpoint，得到 %d", len(eps))
+	}
+	del := apiReq(h, http.MethodDelete, path+"/"+strconv.FormatInt(eps[0].ID, 10), "", hdr, ck)
+	if del.Code != http.StatusOK {
+		t.Fatalf("退役应 200，得到 %d %s", del.Code, del.Body.String())
+	}
+	rec := get(h, path, nil, ck)
+	var state struct {
+		Endpoints []json.RawMessage `json:"endpoints"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &state); err != nil {
+		t.Fatal(err)
+	}
+	body, _ := json.Marshal(map[string]any{"endpoints": state.Endpoints})
+	rec = put(h, path, string(body), hdr, ck)
+	if rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), store.ErrEndpointRetireAllConfirm.Error()) {
+		t.Fatalf("全退役空集合未确认应 400 %s，得到 %d %s", store.ErrEndpointRetireAllConfirm, rec.Code, rec.Body.String())
+	}
+	body, _ = json.Marshal(map[string]any{"endpoints": []any{}, "confirm_retire_all": true})
+	rec = put(h, path, string(body), hdr, ck)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("显式确认空集合应 200，得到 %d %s", rec.Code, rec.Body.String())
+	}
+	retired := t3527ListEndpoints(t, h, node, ck)
+	if len(retired) != 0 {
+		t.Fatalf("全退役后活动集合应为空，得到 %+v", retired)
+	}
+}

@@ -1,8 +1,14 @@
 package store
 
 import (
+	"context"
 	"database/sql"
 )
+
+type endpointHealthQuerier interface {
+	QueryContext(ctx context.Context, query string, args ...any) (*sql.Rows, error)
+	QueryRowContext(ctx context.Context, query string, args ...any) *sql.Row
+}
 
 // endpointHealthSnapshot 是一个 Endpoint 当前代次的最新运行期事实。
 type endpointHealthSnapshot struct {
@@ -47,7 +53,11 @@ func classifyEndpointHealth(x endpointHealthSnapshot) string {
 }
 
 func (s *Store) loadEndpointHealth(nodeID int64) (map[int64]endpointHealthSnapshot, error) {
-	rows, err := s.db.Query(`
+	return loadEndpointHealthQ(context.Background(), s.db, nodeID)
+}
+
+func loadEndpointHealthQ(ctx context.Context, q endpointHealthQuerier, nodeID int64) (map[int64]endpointHealthSnapshot, error) {
+	rows, err := q.QueryContext(ctx, `
 SELECT e.id, e.enabled,
        COALESCE((SELECT h.fails FROM source_health_scope h
                  WHERE h.source_id=e.node_id AND h.endpoint_id=e.id
@@ -100,6 +110,11 @@ func (s *Store) attachEndpointHealth(nodeID int64, eps []Endpoint) error {
 	if err != nil {
 		return err
 	}
+	attachEndpointHealthSnapshots(eps, health)
+	return nil
+}
+
+func attachEndpointHealthSnapshots(eps []Endpoint, health map[int64]endpointHealthSnapshot) {
 	for i := range eps {
 		h, ok := health[eps[i].ID]
 		if !ok {
@@ -133,7 +148,6 @@ func (s *Store) attachEndpointHealth(nodeID int64, eps []Endpoint) error {
 			}
 		}
 	}
-	return nil
 }
 
 // endpointAggregateFromSnapshots 实现 Node 五态真值表（T87/T112）：
