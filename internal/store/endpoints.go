@@ -499,11 +499,23 @@ func (s *Store) SetEndpointPreferred(id int64, preferred bool) error {
 	defer conn.ExecContext(ctx, "ROLLBACK")
 	now := time.Now().Unix()
 	var nodeID int64
-	if err := conn.QueryRowContext(ctx, `SELECT node_id FROM source_endpoints WHERE id=? AND instr(origin,'#retired-')=0`, id).Scan(&nodeID); err != nil {
+	var curEnabled, curPreferred int
+	if err := conn.QueryRowContext(ctx, `SELECT node_id,enabled,preferred FROM source_endpoints
+		WHERE id=? AND instr(origin,'#retired-')=0`, id).Scan(&nodeID, &curEnabled, &curPreferred); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return ErrEndpointNotFound
 		}
 		return err
+	}
+	if curEnabled == 0 {
+		return ErrEndpointNotFound
+	}
+	// EP-007：重复设置同一首选值不得空转 bump gen。
+	if curPreferred == bint(preferred) {
+		if _, err := conn.ExecContext(ctx, "COMMIT"); err != nil {
+			return err
+		}
+		return nil
 	}
 	if preferred {
 		if _, err := conn.ExecContext(ctx, `UPDATE source_endpoints SET preferred=0, gen=gen+1, updated_at=?
@@ -540,11 +552,24 @@ func (s *Store) SetEndpointEnabled(id int64, enabled bool) error {
 	defer conn.Close()
 	defer conn.ExecContext(ctx, "ROLLBACK")
 	var nodeID int64
-	if err := conn.QueryRowContext(ctx, `SELECT node_id FROM source_endpoints WHERE id=?`, id).Scan(&nodeID); err != nil {
+	var curEnabled, curPreferred int
+	var origin string
+	if err := conn.QueryRowContext(ctx, `SELECT node_id,enabled,preferred,origin FROM source_endpoints WHERE id=?`, id).
+		Scan(&nodeID, &curEnabled, &curPreferred, &origin); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return ErrEndpointNotFound
 		}
 		return err
+	}
+	if enabled && strings.Contains(origin, "#retired-") {
+		return ErrEndpointNotFound
+	}
+	// EP-007：已处于目标状态且没有需要清 preferred 的无效组合时不写、不 bump。
+	if curEnabled == bint(enabled) && (enabled || curPreferred == 0) {
+		if _, err := conn.ExecContext(ctx, "COMMIT"); err != nil {
+			return err
+		}
+		return nil
 	}
 	var stmt string
 	if enabled {
