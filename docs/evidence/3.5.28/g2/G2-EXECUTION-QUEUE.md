@@ -33,7 +33,9 @@
 
 每项两名独立顾问并行，产出 `REDIRECT-OWNER-DECISION-PACK.md`；所有者未裁决前 U4 不启动。
 
-进度：D1/D2 双顾问报告已回（D1 均建议先取证再建精确条目并以空表 fail-closed 为默认；D2 均建议本轮 ASCII-only fail-closed、IDNA 留待显式依赖授权）；D3/D4 双顾问运行中。
+进度：D1–D4 八份双顾问报告已全部归档；集中裁决包 `decisions/REDIRECT-OWNER-DECISION-PACK.md` 已生成，等待所有者逐项选择。裁决前 U4 保持不启动。
+
+顾问共识：D1 空表/未命中 fail-closed + 真实链路精确条目 + 按 Registry 灰度；D2 本轮 ASCII-only、IDNA 留待显式依赖授权；D3 本批维持候选跨 Origin 拒绝（若关闭 R-03 则“同 Node + 显式 allowlist”）；D4 采用 `R-07 → R-13 → R-03` 三批，不做“最小快照”两批。
 
 ## U4：Redirect 实施（裁决后）
 

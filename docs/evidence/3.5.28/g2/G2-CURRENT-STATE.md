@@ -122,3 +122,11 @@
 - 独立复核：`REVIEW-U1`（`u1-review/REVIEW-U1.md`，SHA-256 `56a508371e878de803e601c24b8b0143cb613431bdd7cb393b78937d53bd98c0`）结论 `PASS`，P0=0/P1=0。
 - 关闭范围：仅 `EP-P2-01`～`EP-P2-04` 转为 `CLOSED`；不外溢为整个 Endpoint 工作包或 P1-B 范围之外通过。
 - 复核残留 P2：并发维度无具名测试（由单连接+显式事务结构性保证）；`G2-ACCEPTANCE.md` 旧文案已同步；`hasActivePreferred` 无调用，暂留待后续清理。
+
+## 6. U3 Redirect 裁决包状态
+
+- 裁决包：`decisions/REDIRECT-OWNER-DECISION-PACK.md`，SHA-256 `3a2721851cbf0b9715d532bfe29cff3049286679131a5361063d918513bd4f95`
+- 双顾问报告：`decisions/redirect-pack-20261207/D1-A.md`、`D1-B.md`、`D2-A.md`、`D2-B.md`、`D3-A.md`、`D3-B.md`、`D4-A.md`、`D4-B.md`
+- 状态：`WAITING_OWNER_DECISION`。D1–D4 仍 `BLOCKED`，未启动 U4，未修改 Redirect 生产代码。
+- 顾问共识：D1 空表/未命中 fail-closed + 真实链路精确条目 + 按 Registry 灰度；D2 本轮 ASCII-only、IDNA 留待显式依赖授权；D3 本批维持 GW-02 候选跨 Origin 拒绝；D4 采用 `R-07 → R-13 → R-03` 三批。
+- `R-03/R-06/R-07/R-13` 仍 `OPEN_G2`；不得以裁决包或顾问建议代替所有者批准。

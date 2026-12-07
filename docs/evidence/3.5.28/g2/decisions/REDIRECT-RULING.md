@@ -18,3 +18,11 @@
 - 本批没有修改生产代码、Schema、配置或测试；不关闭任何 finding。
 - R-03/R-06/R-07/R-13 仍 `OPEN_G2`。
 - 两份顾问报告已归档；不把顾问建议写成已实施。
+
+## 2026-12-07 更新：裁决包已生成，仍 BLOCKED
+
+- 已按 D1–D4 各派两名独立只读顾问，八份报告归档 `decisions/redirect-pack-20261207/`。
+- 集中裁决包：`REDIRECT-OWNER-DECISION-PACK.md`，SHA-256 `3a2721851cbf0b9715d532bfe29cff3049286679131a5361063d918513bd4f95`。
+- 顾问共识：D1 采用“空表/未命中 fail-closed + 真实链路精确条目 + 按 Registry 灰度”；D2 本轮 ASCII-only fail-closed，不新增 IDNA 依赖；D3 本批维持 GW-02 候选跨 Origin 拒绝，若关闭 R-03 则选“同 Node + 显式 allowlist”；D4 不采用“最小快照”两批，建议 `R-07 → R-13 → R-03` 三批。
+- 以上仍只是顾问建议，不是所有者裁决。D1–D4 保持 `BLOCKED`；未启动 G2-U4，未修改 Redirect 生产代码。
+- 等待所有者按裁决包第 10 节回执逐项选择后，才更新本文件裁定状态。
