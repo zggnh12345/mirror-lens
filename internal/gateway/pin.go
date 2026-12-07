@@ -236,6 +236,9 @@ func pinnedClient(t TrustedRelay) *http.Client {
 	cli := &http.Client{
 		Transport: tr,
 		CheckRedirect: func(req *http.Request, via []*http.Request) error {
+			if err := safehttp.CheckOuterHopLimit(via); err != nil {
+				return err
+			}
 			if len(via) >= 5 {
 				return fmt.Errorf("重定向超过 5 次")
 			}

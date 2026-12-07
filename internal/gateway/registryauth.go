@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/zggnh12345/mirror-lens/internal/metrics"
+	"github.com/zggnh12345/mirror-lens/internal/safehttp"
 	"github.com/zggnh12345/mirror-lens/internal/v2auth"
 )
 
@@ -240,6 +241,9 @@ func fetchToken(ctx context.Context, rt http.RoundTripper, ch v2auth.Challenge, 
 	cli := &http.Client{
 		Transport: rt,
 		CheckRedirect: func(r *http.Request, via []*http.Request) error {
+			if err := safehttp.CheckOuterHopLimit(via); err != nil {
+				return err
+			}
 			from := via[len(via)-1].URL
 			if _, err := v2auth.RedirectPolicy(v2auth.RedirectToken, http.MethodGet, from, r.URL, len(via)); err != nil {
 				return err

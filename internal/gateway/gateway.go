@@ -717,6 +717,9 @@ func applyRedirectPolicy(r *http.Request, via []*http.Request, b bool, resolver 
 }
 
 func applyRedirectPolicyWithTrust(r *http.Request, via []*http.Request, _ bool, resolver v2auth.PolicyResolver, trust *redirecttrust.Table) error {
+	if err := safehttp.CheckOuterHopLimit(via); err != nil {
+		return err
+	}
 	if trust == nil {
 		trust = redirecttrust.Default()
 	}

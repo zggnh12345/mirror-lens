@@ -91,7 +91,7 @@
 | TP-06 | Trust/SNI/出站 | §5.7/§5 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
 | SN-06 | Trust/SNI/出站 | §5.7/§5 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
 | OB-03 | Trust/SNI/出站 | §5.7/§5 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
-| R-08 | Redirect/Token | §5.7/§9.4 | 外层 10 跳保护未实施 | — | — | 无实现证据 | 未关闭 | OPEN_G2 |
+| R-08 | Redirect/Token | §5.7/§9.4 | 新增 `safehttp.CheckOuterHopLimit`（10 跳放行/第 11 跳拒绝），4 个自定义 CheckRedirect 首行调用 | 4aa90f9 | `TestR08_OuterTenHopGuard`、`TestR08_PathCapsUnchangedByOuterGuard` | 守卫改为 11 跳后测试 FAIL；不改变各路径更严上限；待独立复核 | 已修复待复核 | FIXED_PENDING_REVIEW |
 | R-09 | Redirect/Token | §5.7/§9.4 | B 类 exact/ASCII/443/userinfo/IP 管道已实现；`*.suffix`/`match_type`、IDNA、C/External 受 D1/D2/D3 冻结 | `c516778`/`ca97e60` | redirecttrust 既有测试 | 原“完全未实施”表述过宽；缺口仍在，不得关闭 | 未关闭 | OPEN_G2 |
 | R-10 | Redirect/Token | §5.7/§9.4 | Guard/Transport 装配代际已实现；A2 authSnapshot 与 §5.9 完整配置代际仍缺 | 6e17cb4 | TestTOKEN_GEN_KeyIncludesGuardTransportGen | 仅 key 函数测试；residual 见 TOKEN-GEN-RULING | 未关闭 | PARTIAL_PENDING_REVIEW |
 | R-11 | Redirect/Token | §5.7/§9.4 | `VerifyCredential` 已同时设置 Upstream/LogicalUpstream；缺 S-42 具名测试 | `7d42fb4` | 待补 S-42 具名测试 | 代码缺口不存在，矩阵旧行已纠正 | 待复核 | FIXED_PENDING_REVIEW |

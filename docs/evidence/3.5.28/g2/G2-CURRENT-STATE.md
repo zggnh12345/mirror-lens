@@ -39,8 +39,8 @@
 
 | 状态 | 数量 |
 |---|---:|
-| OPEN_G2 | 17 |
-| FIXED_PENDING_REVIEW | 39 |
+| OPEN_G2 | 16 |
+| FIXED_PENDING_REVIEW | 40 |
 | PARTIAL_PENDING_REVIEW | 3 |
 | COVERED_BY_P0_POTENTIAL | 7 |
 | CLOSED | 15 |
@@ -53,7 +53,7 @@
 | Endpoint | 0 | 1 | 10 | 1 | 5 |
 | Gateway策略 | 0 | 1 | 2 | 0 | 2 |
 | Realm | 9 | 0 | 5 | 3 | 1 |
-| Redirect/Token | 2 | 1 | 3 | 0 | 6 |
+| Redirect/Token | 1 | 1 | 4 | 0 | 6 |
 | Resolver/IP | 2 | 0 | 10 | 0 | 0 |
 | SNI | 0 | 0 | 4 | 1 | 0 |
 | Trust/Pin | 0 | 0 | 3 | 0 | 1 |

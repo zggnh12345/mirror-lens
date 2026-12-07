@@ -313,6 +313,9 @@ func (g *Guard) clientFor(dial func(context.Context, string, string) (net.Conn, 
 	return &http.Client{
 		Transport: tr,
 		CheckRedirect: func(req *http.Request, via []*http.Request) error {
+			if err := CheckOuterHopLimit(via); err != nil {
+				return err
+			}
 			if len(via) >= g.o.MaxRedirects {
 				return fmt.Errorf("重定向超过 %d 次", g.o.MaxRedirects)
 			}
