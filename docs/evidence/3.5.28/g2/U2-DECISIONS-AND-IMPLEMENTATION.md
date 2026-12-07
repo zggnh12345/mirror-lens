@@ -1,7 +1,7 @@
 # U2 所有者裁决与实施记录（3.5.28 G2）
 
 - 分支：`feat/3.5.28-g2`
-- 代码提交：`86d47fc`（本批实现）
+- 代码提交：`5104a03`（复核修复后；实现 `86d47fc`）
 - 基线：`96ed549`（U2 首批测试证据 `210b114`）
 - 状态：六项实施完成，均只到 `FIXED_PENDING_REVIEW` / `PARTIAL_PENDING_REVIEW`；**未关闭**，待两路独立复核
 - 未合并 `main`、未打 tag、未发布/部署、未推送
@@ -22,20 +22,20 @@
 
 ### 2.1 P1-11 preferred 唯一性
 
-- `internal/store/endpoint_batch.go`：新增 `ensureSinglePreferred`，在写事务内统计 `enabled=1 AND preferred=1 AND 未退役`；>1 返回 `ErrRealmPreferredConflict`。批量写入后复检，冲突整笔回滚。
+- `internal/store/endpoint_batch.go`：`ensureSinglePreferred` 在写事务内、**任何写入之前**统计 `enabled=1 AND preferred=1 AND 未退役`；>1 返回 `ErrRealmPreferredConflict`。payload 自身 >1 仍返回 `ErrEndpointMultiplePreferred`（400）；库内历史重复返回 409。
 - `internal/store/endpoints.go`：`AddEndpoint` 与 `SetEndpointPreferred` 在同一 `BEGIN IMMEDIATE` 事务内先检测；历史重复明确报错，不静默选择、不自动改写。
 - `internal/api/endpoints.go`：`ErrRealmPreferredConflict` 映射 409（原 500）。
-- 测试：`TestEP_BATCH_RejectsHistoricalMultiplePreferred`、`TestEP_SetPreferredRejectsHistoricalDuplicateWithoutRewrite`。
+- 测试：`TestEP_BATCH_RejectsHistoricalMultiplePreferred`（payload 只带 1 个 preferred，错误必须来自库内历史重复；禁用写前检测即 FAIL）、`TestEP_SetPreferredRejectsHistoricalDuplicateWithoutRewrite`。
 
 ### 2.2 零 caps 显式跳过
 
 - `initializeEndpointRealms`：`source_host_caps` 为 0 时返回 `PolicyInitialization{Status:"skipped_no_caps"}`，不写任何 Realm 行；不再返回 `ErrRealmPolicyMissing`。
-- 该状态经批量响应 `policy_initialization.status` 暴露，可审计；未改变 GW-03 的 target-first fail-closed 规则。
+- 该状态经批量响应 `policy_initialization.status` 暴露，并由 API 写 `slog.Info("Endpoint Realm 初始化跳过：源缺少 host caps", source_id, status, hosts)`，可审计；`GET` 不回放该一次性事件（仍为 `not_applicable`）。未改变 GW-03 的 target-first fail-closed 规则。
 - 测试：`TestEP_BATCH_MissingCapsSucceedsWithSkippedStatus`（原 `MissingCapsRollsBack` 按裁决改写）。
 
 ### 2.3 TP-03 同 Host 重勾原子清 pin
 
-- `SetSourceTrusted`：已信任且 Host 未变→幂等；其余重新勾选（含同 Host）→单条 UPDATE 同时写 `pin_host`、`pin_state='needs_reconfirmation'`，清空 `pin_ipv4/pin_ipv6/pin_confirmed_at/pin_grace_until`；首次勾选只记录 Host。
+- `internal/store/trusted.go`：幂等条件为「已信任 + Host 未变 + `pin_state='confirmed'` + `pin_confirmed_at!=0`」；其余（含同 Host、`pin_host` 为空但旧 IP 仍 confirmed 的遗留行）→单条 UPDATE 同时写 `pin_host`、`pin_state='needs_reconfirmation'`，清空 `pin_ipv4/pin_ipv6/pin_confirmed_at/pin_grace_until`；无任何 pin 数据的首次勾选只记录 Host。
 - 测试：`TestSetSourceTrustedSameHostRecheckClearsPin`（含幂等调用不清空）。
 
 ### 2.4 POST /endpoints 废弃（5a）
@@ -52,9 +52,9 @@
 
 ### 2.6 R-05 TokenGuard 独立 Clone（5c）
 
-- `internal/safehttp`：新增 `Guard.Clone()`，以同一 `Options` 构造新实例（独立 Client/Transport/连接池），保留 AllowPrivate/FakeIP 等策略。
-- `gateway.New`：`TokenGuard==nil` 时使用 `guard.Clone()`，不再共享 Gateway Guard。
-- 测试：`TestGuardCloneIsolatesClientAndKeepsPolicy`（实例/Transport 不同、AllowPrivate 保留、FakeIP 仍拒绝）。
+- `internal/safehttp`：`Guard.Clone()` 以同一 `Options` 构造新实例（值拷贝，Options 不共享），保留 AllowPrivate/FakeIP 等策略。
+- `internal/gateway/gateway.go`：新增 `resolveTokenGuard(guard, explicit)`；`TokenGuard==nil` 返回 `guard.Clone()`，显式 TokenGuard 原样使用。
+- 测试：`TestGuardCloneCopiesOptionsAndIsolatesState`（实例独立、选项复制、FakeIP 拒绝、nil 回 Default）、`TestTokenGuardNilUsesIndependentClone`（装配层：Clone 非回源 Guard、策略保留；改成直接返回 guard 即 FAIL）。
 
 ## 3. 未实施（超出本次裁决或仍阻塞）
 
@@ -68,8 +68,8 @@
 
 | 项 | 值 |
 |---|---|
-| 门禁 `logs/u2-gate.log` | gofmt / diff --check / build / vet / 全量测试 / store+safehttp+redirecttrust `-race`；6 项 EXIT 0；HEAD=`86d47fc`；SHA-256 `94fe7dc5735babaf003bf52487356b97f3ad911bd3e1c7f2b633371b219a3f04` |
-| 具名 `logs/u2-named-tests.log` | 16 项 PASS、全部 EXIT 0；HEAD=`86d47fc`；SHA-256 `5e0967dae388b5153ca6825371e6428d75e87f09ec42eadaab371ddf4d4367b2` |
+| 门禁 `logs/u2-gate.log` | gofmt / diff --check / build / vet / 全量测试 / store+safehttp+redirecttrust `-race`；6 项 EXIT 0；HEAD=`5104a03`；SHA-256 `3862e0e8127ba570580e761a519d32104240d9c99d94f7811e699279f5566616` |
+| 具名 `logs/u2-named-tests.log` | 17 项 PASS、全部 EXIT 0；HEAD=`5104a03`；SHA-256 `cdec3542cd2c009e1ce41b65877d6dafde7a803b07fa4212321316065916d324` |
 | 审计 `u2-audit/AUDIT-REALM.md` | SHA-256 `bae70b2cdc6f40c42b4b79351d09723b68eea5561b08fe1c8f8e610facd09498` |
 | 审计 `u2-audit/AUDIT-ENDPOINT.md` | SHA-256 `45bcac7ce8a2a0e611c54fba423592825a6c09057c0558f87e6f01836b0349ac` |
 | 审计 `u2-audit/AUDIT-GATEWAY.md` | SHA-256 `57db7f98a1233d125fc1db8305559a4b19a2cf46ffb4261ddfd42d8b24ff9cdb` |
@@ -85,4 +85,18 @@
 | GW-05 | PARTIAL_PENDING_REVIEW | 旧兼容分支已删；缺失即 fail closed 未做 |
 | GW-03 / GW-04 / R-04 | FIXED_PENDING_REVIEW | `210b114` 具名证据，待复核 |
 
-两路独立复核通过前不得关闭任何一项，也不得宣布 U2/G2 完成。
+## 6. 第 1 轮独立复核与修复
+
+两路复核均为 `CHANGES_REQUIRED`（P0=0），已按 P1/P2 修复于 `5104a03`：
+
+| 复核项 | 问题 | 修复 |
+|---|---|---|
+| 安全 P1-01 | `pin_host=''` 但旧 IP 仍 confirmed 的遗留行重勾后旧 IP 复用 | 幂等条件改为 confirmed 状态；`hasPin` 覆盖空 host 遗留行；新增遗留行测试 |
+| 安全/证据 P1-02 | 批量路径 payload 检查先返回，新增写入后复检不可达，历史重复测试假阳性 | 检测移到任何写入之前；测试改为 payload 仅 1 个 preferred；删除不可达复检 |
+| 安全 P2-01 | 合法 payload 可把历史重复静默归一 | 写前 `ensureSinglePreferred` 直接返回 `ErrRealmPreferredConflict` |
+| 安全/证据 P2-02 | TP-03 幂等断言空转 | 改为“确认后再勾选仍 confirmed 且 IP 保留”，删除幂等早返回即 FAIL |
+| 证据 P2-03 | Clone 隔离断言恒真、装配无测试 | 改为选项复制/状态隔离测试 + `resolveTokenGuard` 装配测试 |
+| 安全 P2-04 | `skipped_no_caps` 仅一次性响应 | 增加结构化 `slog.Info`；`GET` 不回放已知限制 |
+| 证据 P2 | 405 缺 `Allow`、状态快照过期、400/409 文档不一致 | 补 `Allow: GET, PUT`；快照更新到 `5104a03`；文档明确 payload>1=400、历史重复=409 |
+
+第 2 轮独立复核通过前仍不得关闭任何一项，也不得宣布 U2/G2 完成。
