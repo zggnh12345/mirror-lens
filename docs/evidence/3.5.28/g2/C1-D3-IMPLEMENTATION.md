@@ -20,7 +20,7 @@
 - C1（`R-13`）：官方请求起点写入不可变 `initialOfficialSnapshot` 与初始逐跳状态载体。
 - D3：维持 GW-02 候选跨 Origin 拒绝语义，只增加可审计拒绝观测；不改变放行边界。
 
-未实施：逐跳分类与 snapshot 写回（C2）；运行时 allowlist/规范化/拒绝规则（C3）；`R-06`。未启动 C2/C3，未关闭任何 R finding。
+未实施：逐跳分类与 snapshot 写回（C2）；运行时 allowlist/规范化/拒绝规则（C3）；`R-06`。（该段为 C1 时点；后续 C2 已由 `fe62e21` 实施，见 `C2-HOP-CLASSIFICATION.md`。）
 
 ## 2. 代码变更
 
