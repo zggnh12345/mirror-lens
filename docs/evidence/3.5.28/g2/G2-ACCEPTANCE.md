@@ -94,11 +94,11 @@
 
 ## 3. 未完成项（阻断 G2 PASS）
 
-- REALM-P1-05/06/10/11；REALM-GET 的 HTTPS 端口语义 BLOCKED
-- GW-03、GW-04、GW-05、TP-03、R-05
-- R-03 已由 C2 实施并经第三轮两路独立复核 `PASS` 转 `CLOSED`（O/A/disabled/retired/Unknown 分类、A 快照写回、O 初始快照恢复、B legacy 无认证；不含 C/External allowlist）；R-04 为 `PARTIAL_PENDING_REVIEW`；R-06 已由 C3 实施空表 allowlist 并经两路复核 `PASS` 转 `CLOSED`（仅官方 B；C/External 接线属后续批次）；R-07/R-13 已 `CLOSED`
+- REALM-P1-05/06/10；REALM-GET 的 HTTPS 端口语义 BLOCKED；P1-11 已 `FIXED_PENDING_REVIEW`
+- GW-05 仍 `PARTIAL_PENDING_REVIEW`；GW-03、GW-04、TP-03、R-05 已 `FIXED_PENDING_REVIEW`
+- R-03 已由 C2 实施并经第三轮两路独立复核 `PASS` 转 `CLOSED`（O/A/disabled/retired/Unknown 分类、A 快照写回、O 初始快照恢复、B legacy 无认证；不含 C/External allowlist）；R-04 为 `FIXED_PENDING_REVIEW`；R-06 已由 C3 实施空表 allowlist 并经两路复核 `PASS` 转 `CLOSED`（仅官方 B；C/External 接线属后续批次）；R-07/R-13 已 `CLOSED`
 - TOKEN-GEN 的 A2 authSnapshot 与 §5.9 完整配置代际
-- EP-P1-03/04（导出旧方法潜在缺陷）、EP-P1-07/09
+- EP-P1-03/04（导出旧方法潜在缺陷）、EP-P1-07；EP-P1-09 已 `FIXED_PENDING_REVIEW`
 - P1-B 已实现并由 G3C-A 独立复核 `PASS`；G3C-A 遗留 P2-01～P2-04 已由 `f67fbe6` 修复，`REVIEW-U1` 对代码 `f67fbe6`/文档 `e2bb9ed` 独立复核 `PASS`，4 项记为 `CLOSED`
 - G3B-A P1（GET/PUT DTO 不一致）与 P2（二次退役改写墓碑）已修，G3C-A 确认通过
 - G3B-A P2（EndpointBatchState 多查询非同一快照）已修复：单只读事务快照，PUT 写事务内取状态；`REVIEW-U1` `PASS`

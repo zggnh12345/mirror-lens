@@ -1,7 +1,7 @@
 # U2 所有者裁决与实施记录（3.5.28 G2）
 
 - 分支：`feat/3.5.28-g2`
-- 代码提交：`5104a03`（复核修复后；实现 `86d47fc`）
+- 代码提交：`1748804`（第 2 轮复核修复后；实现 `86d47fc`，第 1 轮修复 `5104a03`）
 - 基线：`96ed549`（U2 首批测试证据 `210b114`）
 - 状态：六项实施完成，均只到 `FIXED_PENDING_REVIEW` / `PARTIAL_PENDING_REVIEW`；**未关闭**，待两路独立复核
 - 未合并 `main`、未打 tag、未发布/部署、未推送
@@ -68,8 +68,8 @@
 
 | 项 | 值 |
 |---|---|
-| 门禁 `logs/u2-gate.log` | gofmt / diff --check / build / vet / 全量测试 / store+safehttp+redirecttrust `-race`；6 项 EXIT 0；HEAD=`5104a03`；SHA-256 `3862e0e8127ba570580e761a519d32104240d9c99d94f7811e699279f5566616` |
-| 具名 `logs/u2-named-tests.log` | 17 项 PASS、全部 EXIT 0；HEAD=`5104a03`；SHA-256 `cdec3542cd2c009e1ce41b65877d6dafde7a803b07fa4212321316065916d324` |
+| 门禁 `logs/u2-gate.log` | gofmt / diff --check / build / vet / 全量测试 / store+safehttp+redirecttrust `-race`；6 项 EXIT 0；HEAD=`1748804`；SHA-256 `0f81040378a1cd269bbb5b2082742578e133797d08a310791177a1769db44643` |
+| 具名 `logs/u2-named-tests.log` | 18 项 PASS、全部 EXIT 0；HEAD=`1748804`；SHA-256 `60d40c27721ebe156f6fc110ac9f774fad9606f4a3d7041380fc566bf08072a1` |
 | 审计 `u2-audit/AUDIT-REALM.md` | SHA-256 `bae70b2cdc6f40c42b4b79351d09723b68eea5561b08fe1c8f8e610facd09498` |
 | 审计 `u2-audit/AUDIT-ENDPOINT.md` | SHA-256 `45bcac7ce8a2a0e611c54fba423592825a6c09057c0558f87e6f01836b0349ac` |
 | 审计 `u2-audit/AUDIT-GATEWAY.md` | SHA-256 `57db7f98a1233d125fc1db8305559a4b19a2cf46ffb4261ddfd42d8b24ff9cdb` |
@@ -99,4 +99,18 @@
 | 安全 P2-04 | `skipped_no_caps` 仅一次性响应 | 增加结构化 `slog.Info`；`GET` 不回放已知限制 |
 | 证据 P2 | 405 缺 `Allow`、状态快照过期、400/409 文档不一致 | 补 `Allow: GET, PUT`；快照更新到 `5104a03`；文档明确 payload>1=400、历史重复=409 |
 
-第 2 轮独立复核通过前仍不得关闭任何一项，也不得宣布 U2/G2 完成。
+## 7. 第 2 轮独立复核与修复
+
+第 2 轮安全/契约 `CHANGES_REQUIRED`（P0=0/P1=0/P2=3），证据/验收 `CHANGES_REQUIRED`（P0=0/P1=1/P2=3，阻断仅在文档台账）。修复于 `1748804`：
+
+| 复核项 | 问题 | 修复 |
+|---|---|---|
+| 安全 P2 | 删除 TP-03 confirmed 判定后测试仍 PASS | 增加「同 Host、needs_reconfirmation、旧 IP 残留」用例，必须清空 |
+| 安全 P2 | `SetSourceTrusted` 的 SELECT+UPDATE 不在同一事务 | 改为 `BEGIN IMMEDIATE` 内 SELECT/UPDATE/COMMIT，消除并发判断窗口 |
+| 安全 P2 | `New` 绕过 `resolveTokenGuard` 后测试仍 PASS | `Gateway` 保存 `tokenGuard` 字段，`TestTokenGuardNilUsesIndependentClone` 直接断言装配结果 |
+| 证据 P1 | `G2-CURRENT-STATE.md` §3 与 `G2-ACCEPTANCE.md` 仍是旧状态 | 八行状态与验收未完成项同步到矩阵 |
+| 证据 P2 | 矩阵 R-05 引用已删测试名/旧“Transport 隔离”措辞 | 改为选项复制 + 装配测试 |
+| 证据 P2 | 405 `Allow` 无断言、历史重复 409 无 API 契约测试 | 增加 `Allow` 断言与 `TestEndpointBatchHistoricalPreferredConflict409` |
+| 证据 P2 | UI 无自动化测试未披露 | 本文明确：UI 改动仅经批量接口契约测试覆盖，无浏览器级自动化 |
+
+第 3 轮独立复核通过前仍不得关闭任何一项，也不得宣布 U2/G2 完成。

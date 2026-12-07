@@ -3,7 +3,7 @@
 - 生成时间：2026-12-07（CST）
 - 仓库：`zggnh12345/mirror-lens`
 - 分支：`feat/3.5.28-g2`
-- 当前代码/测试快照：`5104a03`（U2 裁决实施 `86d47fc` + 第 1 轮复核 P1/P2 修复；六项仍待第 2 轮复核）；C3 收口快照：`ca97e608b0ab56bea3bd2ce36568d3366500d7ec`（C3 allowlist 实施并通过两路复核：空表 fail closed、exact-only、ASCII-only；`R-06` 已在 C3 范围 `CLOSED`）；上一批 C2 `e2789f6`（C2 第二轮复核 `R2-P1-01` 已修；第三轮两路独立复核 `PASS`（P0=P1=P2=0），`R-03` 已在 C2 范围转 `CLOSED`）；历史 C2 `91573b7`（首轮 P1/P2 修复）、`fe62e21`（初始实施）；C1/D3 基线与关闭证据仍为 `de1ba5922d803aaa09fa381941f567e8d57c929c`（第三、四轮 P2 已修；第五轮补充复核两路 PASS；R-07/R-13 定向关闭复核均 PASS，已转 `CLOSED`；第三轮复核版 `140f31b`，首轮修复 `00ad537`，初版 `7d42fb4`，U1 为 `f67fbe6`）
+- 当前代码/测试快照：`1748804`（U2 裁决实施 `86d47fc` + 第 1/2 轮复核修复；七项待关闭复核，GW-05 仍 PARTIAL）；C3 收口快照：`ca97e608b0ab56bea3bd2ce36568d3366500d7ec`（C3 allowlist 实施并通过两路复核：空表 fail closed、exact-only、ASCII-only；`R-06` 已在 C3 范围 `CLOSED`）；上一批 C2 `e2789f6`（C2 第二轮复核 `R2-P1-01` 已修；第三轮两路独立复核 `PASS`（P0=P1=P2=0），`R-03` 已在 C2 范围转 `CLOSED`）；历史 C2 `91573b7`（首轮 P1/P2 修复）、`fe62e21`（初始实施）；C1/D3 基线与关闭证据仍为 `de1ba5922d803aaa09fa381941f567e8d57c929c`（第三、四轮 P2 已修；第五轮补充复核两路 PASS；R-07/R-13 定向关闭复核均 PASS，已转 `CLOSED`；第三轮复核版 `140f31b`，首轮修复 `00ad537`，初版 `7d42fb4`，U1 为 `f67fbe6`）
 - C1/D3 门禁日志：`logs/c1-d3-r5-gate.log`，SHA-256 `7790e00a8f9ce116493ff69f247ff357a2b37c7d6a4ff7f2752280528dbfba81`（6 项 EXIT 0）；具名测试 `logs/c1-d3-r5-named-tests.log`，SHA-256 `aeaddc685edd15b779893c26f460a5a5f7124c44623d33a3670292fbde082e3c`（19/19 PASS）。历史版本：`logs/c1-d3-r4-gate.log` SHA-256 `fda6ef599118d3674c1fc120539027ffaa892e531df648edfd90335c84454778`
 - 实施记录：`C1-D3-IMPLEMENTATION.md`
 - C2 初始日志：`logs/c2-gate.log` SHA-256 `585bbab527737fde27f8c4038db10001f3af353468d3418bba03348772797427`；`logs/c2-named-tests.log` SHA-256 `ebf53df83d80f2599214b6899e23b6d9ee00ee81d6ffa184cfb7df89725caa11`（17/17）
@@ -68,18 +68,18 @@
 | ID | 子系统 | 状态 | 关联提交 | 证据/备注 |
 |---|---|---|---|---|
 | EP-P1-05 | Endpoint | PARTIAL_PENDING_REVIEW | ce21441/367150a/dfbb4f3/7d90eda | 见 G2-LEDGER batch 1/4/5/7 |
-| EP-P1-09 | Endpoint | OPEN_G2 | ce21441/367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 1/4/5 |
+| EP-P1-09 | Endpoint | FIXED_PENDING_REVIEW | 86d47fc/5104a03 | POST 废弃；首个 Endpoint 走 batch；零 caps 显式 `skipped_no_caps` |
 | G0-REALM-P1-05 | Realm | OPEN_G2 | 367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 4/5 |
 | G0-REALM-P1-06 | Realm | OPEN_G2 | 367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 4/5 |
 | G0-REALM-P1-10 | Realm | OPEN_G2 | 367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 4/5 |
-| G0-REALM-P1-11 | Realm | OPEN_G2 | 367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 4/5 |
-| GW-03 | Gateway策略 | OPEN_G2 | — | — |
-| GW-05 | Gateway策略 | OPEN_G2 | — | — |
-| GW-04 | Gateway策略 | PARTIAL_PENDING_REVIEW | e8bfdf1 | TestGW02_*; TestGW04 待补 |
-| TP-03 | Trust/Pin | OPEN_G2 | — | — |
+| G0-REALM-P1-11 | Realm | FIXED_PENDING_REVIEW | 86d47fc/5104a03 | 串行化事务内写前唯一性检测；历史重复 409 不改写 |
+| GW-03 | Gateway策略 | FIXED_PENDING_REVIEW | 210b114 | 具名能力 fail-closed 测试 |
+| GW-05 | Gateway策略 | PARTIAL_PENDING_REVIEW | 86d47fc | IsNoReauth 旧兼容已删；缺失即 fail-closed 未做 |
+| GW-04 | Gateway策略 | FIXED_PENDING_REVIEW | e8bfdf1/210b114 | 具名 6 字段/漂移/下一跳快照测试 |
+| TP-03 | Trust/Pin | FIXED_PENDING_REVIEW | 86d47fc/5104a03 | 同 Host/遗留空 host 重勾事务内清 pin 并置 needs_reconfirmation |
 | R-03 | Redirect/Token | CLOSED | e2789f6 | 第三轮两路复核 `PASS`（`c2-review/REVIEW-C2-SECURITY-R3.md` SHA-256 `95546033e0916adaf7eec06795a5b9e6788453d890d6e81ba75f77c27b52198c`、`c2-review/REVIEW-C2-EVIDENCE-R3.md` SHA-256 `526dc852d2a59cafb222746ebe9ed6b9a93fb3179d4066ee2521bff247206df8`，P0=P1=P2=0）；关闭范围仅 C2：O/A/disabled/retired/Unknown 分类、A 快照写回、O 初始快照恢复、B legacy no-reauth；C/External allowlist 属 `R-06`/C3 |
-| R-04 | Redirect/Token | PARTIAL_PENDING_REVIEW | 6416d27 | TestR01_* |
-| R-05 | Redirect/Token | PARTIAL_PENDING_REVIEW | e8bfdf1 | Token Transport 定向测试 |
+| R-04 | Redirect/Token | FIXED_PENDING_REVIEW | 6416d27/210b114 | 三条跨 Origin 清 Cookie 具名测试 |
+| R-05 | Redirect/Token | FIXED_PENDING_REVIEW | 86d47fc/5104a03 | TokenGuard nil 独立 Clone；装配与选项复制测试 |
 | R-06 | Redirect/Token | CLOSED | c516778/ca97e60 | 运行时 `(official,0,logical_host,cdn)` allowlist；空表/未命中/非法目标 fail closed；`logs/c3-gate.log` EXIT 0（SHA-256 `978c166348b38104a1ae5eaaddd517bba09eac75e43963a3a408685f5232893`）、`logs/c3-named-tests.log` 31/31（SHA-256 `1603abbf8d043a82e23bcb4c4fceadc856b7d1f6324d4ef8b2bf81ff08ab0177`）、`logs/c3-static-guard.log`（SHA-256 `967650cf78ba8fbf7a6c8f7189a60a10e4018c81273ba382b19a745ccd6bebbc`）；两路复核 `PASS`（`c3-review/REVIEW-C3-SECURITY.md` SHA-256 `f2b7c07b992443d2f31f8d8b78267362b252025550ad0a9379ef00bf99456bc1`、`REVIEW-C3-EVIDENCE.md` SHA-256 `6dae4c1828e70e7390821d03dee6fac3dbf1f8df868a9ed7f3a3536196fbe74f`），`R-06` 已在 C3 范围 `CLOSED` |
 | R-07 | Redirect/Token | CLOSED | de1ba59 | `CLOSURE-R-07` PASS（P0=P1=P2=0，SHA-256 `2fd1bfd8fc174e327ddd1861d5399be377176e3177287d0a7ea366c5d64944f3`）；r5 具名 19/19 |
 | R-13 | Redirect/Token | CLOSED | de1ba59 | `CLOSURE-R-13` PASS（P0=P1=P2=0，SHA-256 `d57b2bc04038fc111f014abf632bceb23920a2bf9244b87a17373cddc77e5b8c`）；r5 具名 19/19 |
@@ -134,7 +134,7 @@
 - `R-03`：`CLOSED`，关闭范围仅 C2（逐跳分类、A 快照写回、O 初始快照恢复、B legacy no-reauth）；C/External allowlist 归 `R-06`/C3。复核报告：`c2-review/REVIEW-C2-SECURITY-R3.md`（SHA-256 `95546033e0916adaf7eec06795a5b9e6788453d890d6e81ba75f77c27b52198c`）、`c2-review/REVIEW-C2-EVIDENCE-R3.md`（SHA-256 `526dc852d2a59cafb222746ebe9ed6b9a93fb3179d4066ee2521bff247206df8`）。
 - C3：`c516778`（allowlist 包、空生产表）+ `ca97e60`（官方 B 类接线与测试）；空表/未命中/非法目标 fail closed，生产表 0 条；门禁 6 项 EXIT 0、具名 31/31、静态守卫通过；两路复核 `PASS`（P0=P1=P2=0）。详见 `C3-ALLOWLIST.md`。
 - `R-06`：`CLOSED`，范围仅官方 B 类空表 allowlist + 拒绝路径；C/External 接线、非空生产条目不在关闭范围。
-- U2：三路审计已归档；`210b114` 补 GW-03/GW-04/R-04 具名证据；`86d47fc` 按所有者裁决实施，`5104a03` 修复第 1 轮复核 P1（preferred 写前检测、TP-03 遗留空 pin_host、Guard Clone 装配测试）；六项均待第 2 轮独立复核。
+- U2：三路审计已归档；`210b114` 补 GW-03/GW-04/R-04 具名证据；`86d47fc` 按所有者裁决实施，`5104a03`/`1748804` 修复两轮复核 P1/P2（preferred 写前检测、TP-03 事务化、Guard 装配测试、API 409/Allow）；七项待关闭复核，GW-05 仍 PARTIAL。
 - 未合并 main、未打 tag、未发布/部署。
 
 ## 7. 已知门禁风险（不在 C2 范围）
