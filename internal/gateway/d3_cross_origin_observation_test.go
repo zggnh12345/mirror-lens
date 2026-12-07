@@ -53,7 +53,7 @@ func TestD3CandidateCrossOriginDenialObservation(t *testing.T) {
 	req.Header.Set("Cookie", "session=SECRET-COOKIE")
 	prev := httptest.NewRequest(http.MethodGet, from, nil)
 	p := v2auth.PolicySnapshot{
-		SourceID: 7, LogicalHost: "mirror-a.example", EndpointID: 9, EndpointGen: 1,
+		SourceID: 7, LogicalHost: "policy-fallback.example", EndpointID: 9, EndpointGen: 1,
 		CredGen: 1, CredGenKnown: true, PolicyGen: 1,
 	}
 	req = req.WithContext(v2auth.WithPolicy(req.Context(), p))
