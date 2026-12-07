@@ -2,10 +2,13 @@
 
 - 日期：2026-12-07（CST）
 - 分支：`feat/3.5.28-g2`
-- 代码/测试快照：`2642dbb4ca851840185bb2c8e6881027d2f9dc1e`
+- 代码/测试快照：`140f31bd52601b521ef4ceca9619b686b7cd161e`
 - 初版代码：`7d42fb4149abf2a1bc0134939d4a30a078995686`（首轮独立复核 `CHANGES_REQUIRED`）
 - 首轮修复：`00ad5376328a1fb092bb452efb882076b2af8185`（第二轮独立复核 `CHANGES_REQUIRED`）
-- 门禁日志：`logs/c1-d3-r2-gate.log`（第二轮 P2 修复版）
+- 第二轮修复：`2642dbb4ca851840185bb2c8e6881027d2f9dc1e`、`2b3c70e`（D3 身份来源测试）
+- 契约门禁修复：`cbb0751`（严格 CredentialHostKey + 测试回环缝）、`140f31b`（独立 RegistryRequestIdentity）
+- 门禁日志：`logs/c1-d3-r4-gate.log`（6 项 `EXIT: 0`，SHA-256 `fda6ef599118d3674c1fc120539027ffaa892e531df648edfd90335c84454778`）
+- 具名测试日志：`logs/c1-d3-r4-named-tests.log`（16/16 PASS，SHA-256 `03e9ecaef94d8b38a594a8ef502521b278589f5abf8738d70ba7c833d069a64a`）
 - 授权依据：所有者正式裁决 `D1=1 / D2=1 / D3=4 / D4=1`，见 `REDIRECT-RULING.md`。
 
 ## 1. 本批范围
@@ -56,7 +59,7 @@
 
 第二轮安全面 `CHANGES_REQUIRED`（P0=0/P1=0/P2=6），证据面列出 `P2-NAMED-LIST`、`P2-NAMED-LOG`、`P2-PUSH`、`P2-POLICY-ALIAS`。本版处理：
 
-- `CredentialHostKey` 改为 `(string, error)`，复用 `registryhost.Normalize` 别名表；域名端口、unicode、路径、空值报错；IP[:port] 作为本地 Registry 唯一例外保留精确键。`internal/v2auth/identity.go`
+- `CredentialHostKey` 改为 `(string, error)`，复用 `registryhost.Normalize` 别名表；域名端口、unicode、路径、空值报错。
 - 官方身份 Host 经 `normalizeOfficialHost` 归一（Docker Hub 三别名一致），Origin 与 Host 用完整 authority 比较；Origin 不得来自 `plan.Upstream` 或当前跳 target。
 - `CredentialView()` 使用实际 `policy.CredentialTargetHost`，不再传比较键；读取前后均按 `CredentialHostKey` 校验。
 - 新增 `AuthorizeCredentialWithPolicy(ctx, policy, snap)`；`authSnapshot()` stale 重解析后显式传 `p2`，不再通过 `WithPolicy` 透传，`p2.CredentialTargetHost` 为空即 fail closed。
@@ -64,11 +67,23 @@
 - 候选身份具名测试断言使用逐跳 `policyHost` 而非权威 `identityHost`；D3 日志断言 `request_id` 与不可变身份的 `source_registry`。
 - 证据侧 `P2-NAMED-LIST`/`P2-NAMED-LOG`：补齐具名测试清单并生成 `logs/c1-d3-r2-named-tests.log`（13/13 PASS）。`P2-PUSH` 只有实际推送后才能关闭。
 
+### 4.1 冻结契约门禁与裁决 A
+
+第二轮复核 `R2-P2-01` 指出 IP[:port] 例外违反 R0.28 `:1491`。按所有者“发现冻结契约冲突立即停批送裁”的约束，C1 曾停止并形成 `decisions/C1-CREDENTIAL-HOST-CONTRACT-DECISION.md`；两名独立顾问均推荐严格实现（A），所有者裁定采用 A：
+
+- 删除 `CredentialHostKey` 的 IP[:port] 例外，端口/IP 一律报错；生产凭据存储本就不支持 IP/端口，无生产功能回退。
+- 私有认证夹具改用逻辑域名 `registry.test`，通过测试专用 `loopbackRoute` 把实际连接改写到 `httptest` 回环地址；Host 头保持逻辑域名。不修改 `gateway.go`、`safehttp` 或生产拨号链。
+- 公共/私有并发夹具的公共 `CacheOrigin` 改为 `public.test`，避免同一逻辑域名碰撞。
+- 新增独立 `v2auth.RegistryRequestIdentity`（私有字段 + 受控构造 + `Valid()`）：官方保存规范 `identityHost` 与官方 Origin，候选只保存权威 Host、不携带 Origin；`withRegistryPolicy` 同时写入 `Identity`（逐跳 `policyHost`，用于凭据）与 `RegistryRequestIdentity`（权威 `identityHost`，用于 allowlist/审计/Claim）。
+- D3 拒绝日志只从 `RegistryRequestIdentity` 读取 `source_registry`/`source_id`，不再从逐跳策略或候选身份回退。
+- 顾问报告已归档：安全面 SHA-256 `6947ee3967290a0dc61c1eb313b8e2335418cf8b4a11257011d08f28b3ebab7f`；工程面 SHA-256 `5e98e5457b141c06fe87012b812e35e6ac50d834a181730d4070e6e1b7155ebf`。
+
 仍未关闭：
 
-- `R2-P2-01`：IP[:port] 例外与 R0.28 `:1491` 的“端口、IP 必须报错”正面冲突；已停止 C1 并向所有者提交裁决材料 `decisions/C1-CREDENTIAL-HOST-CONTRACT-DECISION.md`，在裁决前不得宣称 C1 通过。
-- `R2-P2-05`：已补 D3 身份来源测试（`LogicalHost` 与身份 Host 不同，断言 `source_registry` 取自身份），但副本路径的“权威 Registry Host 与逐跳 policyHost 分离”仍需第三轮复核确认。
-- `P2-PUSH`：`2642dbb`/`2b3c70e` 及文档提交尚未推送。
+- `P2-PUSH`：本轮代码/文档提交尚未推送。
+- 第三轮独立复核尚未派发；复核 PASS 前 `R-07/R-13` 仍为 `FIXED_PENDING_REVIEW`。
+
+绑定 `140f31b` 的 `logs/c1-d3-r4-gate.log` 已 6 项 `EXIT: 0`、无 `FAIL`；`logs/c1-d3-r4-named-tests.log` 16/16 PASS。门禁与代码 SHA 已一致，可派发第三轮独立复核。
 
 ## 5. 具名测试
 
@@ -85,6 +100,7 @@
 - `TestInitialOfficialSnapshotIsImmutable`
 - `TestPolicyFromContextIsImmutable`
 - `TestRedirectHopStateValidationAndRoundTrip`
+- `TestRegistryRequestIdentityAuthorityAndValidity`
 - `TestD3CandidateCrossOriginDenialObservation`
 - `TestD3CandidateSameOriginNotCrossOriginDenied`
 - 既有 `TestIdentityConstructors`、`TestRedirect*`、`TestPrivateAuth*` 回归通过
@@ -93,7 +109,7 @@ D3 观测字段：`source_id`、`source_registry`、`current_origin`、`candidat
 
 ## 6. 门禁
 
-`logs/c1-d3-r2-gate.log` 绑定 HEAD `2642dbb`，6 项全部 `EXIT: 0`，SHA-256 `7f8195d21239d1d34b1564d3620bcb56dc659bae9f95fdbf29b7165a2f8b28ce`：
+`logs/c1-d3-r4-gate.log` 绑定 HEAD `140f31b`，6 项全部 `EXIT: 0`，SHA-256 `fda6ef599118d3674c1fc120539027ffaa892e531df648edfd90335c84454778`：
 
 - `gofmt -l .`
 - `git diff --check`
@@ -104,7 +120,7 @@ D3 观测字段：`source_id`、`source_registry`、`current_origin`、`candidat
 
 ## 7. 状态与门禁
 
-- `R-07`、`R-13`：`FIXED_PENDING_REVIEW`；第二轮 P2 修复版仍未独立复核，不得转为 `CLOSED`。
+- `R-07`、`R-13`：`FIXED_PENDING_REVIEW`；第二轮 P2 + 契约门禁方案 A 已修，绑定 `140f31b` 门禁全绿，仍未独立复核，不得转为 `CLOSED`。
 - `R-03`、`R-06`：仍 `OPEN_G2`；C1 只补拒绝观测，不构成逐跳分类/allowlist 完成。
 - `CLOSED` 仍为 4。
 - C2 必须在 C1 独立复核通过后启动；C3 在 C2 之后。

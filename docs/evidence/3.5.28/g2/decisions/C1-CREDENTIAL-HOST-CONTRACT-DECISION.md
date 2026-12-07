@@ -4,7 +4,7 @@
 - 仓库：`zggnh12345/mirror-lens`
 - 分支：`feat/3.5.28-g2`
 - 代码快照：`2b3c70ea39e8bec1e1a3d864d0ce1cbd927c4da1`
-- 状态：`WAITING_ADVISOR_INPUT`（两名独立顾问评审中；未关闭任何 Finding，未启动 C2/C3）
+- 状态：`RULED`（2026-12-07 裁定方案 A；两名顾问一致推荐 A；C1 恢复实施）
 
 ## 1. 冲突事实
 
@@ -52,9 +52,11 @@
 
 ## 4. 顾问意见
 
-- 安全/契约顾问：待归档
-- 工程可行性顾问：待归档
+- 安全/契约顾问：`/opt/data/cache/scratch/c1-contract-review/security/ADVICE-C1-CONTRACT-SEC.md`，SHA-256 `6947ee3967290a0dc61c1eb313b8e2335418cf8b4a11257011d08f28b3ebab7f`。结论：推荐 A；IP[:port] 凭据在生产不可达（`registryhost.checkHost`、`secret` allowlist、`creds.go` 均拒绝 IP/端口），该例外实际只服务测试夹具；B 会把测试便利固化为生产凭据键，C 不构成裁决。
+- 工程可行性顾问：`/opt/data/cache/scratch/c1-contract-review/engineering/ADVICE-C1-CONTRACT-ENG.md`，SHA-256 `5e98e5457b141c06fe87012b812e35e6ac50d834a181730d4070e6e1b7155ebf`。结论：推荐 A；实测严格键导致 12 个私有认证测试失败，加“逻辑域名 + 测试专用回环 transport 重写”后 19 个夹具调用全过；最小 diff 3 文件 +44/-19，生产仅删 `identity.go` 14 行；另需把公共夹具 `CacheOrigin` 改为 `public.test` 避免与 `registry.test` 碰撞。
 
-## 5. 裁决
+## 5. 裁决与执行
 
-待两名顾问报告归档后填写；在此之前 C1 保持阻断，不推进 C2/C3。
+- 裁决：采用 A。`CredentialHostKey` 严格拒绝端口/IP；不回退到原始 Host 比较；不放宽 `gateway.go`/`safehttp` 生产语义；测试夹具通过测试专用 `loopbackRoute` 把逻辑域名 `registry.test` 路由到 `httptest` 回环地址。
+- 理由：A 同时满足 R0.28 `:1491`、用户 D2 ASCII-only/fail-closed 与 D3 安全边界，且不新增依赖、不改 Schema、不需要 R0.29；B 需要新的所有者裁决且无生产收益；C 会让 C1 无法独立验收并继续阻塞 C2/C3。
+- 执行状态：代码已按 A 实施，待全量门禁、具名测试日志与第三轮独立复核；复核 PASS 前 `R-07/R-13` 仍为 `FIXED_PENDING_REVIEW`，C2/C3 不启动。
