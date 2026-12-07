@@ -24,6 +24,8 @@
 
 每项先做调用链与旧接口旁路审计；有批准设计才实施；遇到 DEC/Schema/身份冲突立即停止并出阻断报告。
 
+进度：三路只读审计已归档（`u2-audit/{realm,endpoint,gateway}/`）。可立即做：GW-03/GW-04/R-04 已补具名证据（`210b114`）；待裁决：EP 零 caps 口径（B1）、HTTPS Realm 端口（B2）、TP-03 同 Host 重勾、Realm P1-11 方案、POST /endpoints 弃用、GW-05 旧兼容、R-05 nil 回退。
+
 ## U3：Redirect D1–D4 裁决包（只读）
 
 - D1 空 allowlist 策略与真实 CDN 条目证据
