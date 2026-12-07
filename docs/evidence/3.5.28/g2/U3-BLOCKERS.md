@@ -1,7 +1,9 @@
-# U3 剩余项阻断清单（固定快照 2da4398）
+# U3 剩余项阻断清单（快照 1d63ad0）
 
-## 已完成（待独立复核）
-批 1–9：`c8c5fa7`→`2da4398`，覆盖 Resolver 文档对齐、EP-P2-05、R-11、EP-P1-03/04、R-08、SN-06、GW-05、Realm P2-05/P2-02/03/04/06、EP-P1-05 部分、G0-REALM-P1-05。全量 `go test ./...` RC=0；各批均做反向变异。
+## 已收口
+U3 批 1–9 中 16 项已按 B1/B2-B4/B5/B6-B9 独立复核 PASS 关闭；`EP-P1-05` 仅 `SetStatusWhy` 子修复通过复核，整体仍 `PARTIAL`。复核报告归档于 `docs/evidence/3.5.28/g2/u3-review/`。
+
+当前计数：`OPEN_G2=9 / PARTIAL=2 / FIXED_PENDING_REVIEW=32 / COVERED_BY_P0_POTENTIAL=7 / CLOSED=31 = 81`。
 
 ## 剩余 9 OPEN + 2 PARTIAL
 
