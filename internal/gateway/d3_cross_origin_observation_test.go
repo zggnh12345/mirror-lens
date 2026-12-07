@@ -69,7 +69,8 @@ func TestD3CandidateCrossOriginDenialObservation(t *testing.T) {
 	}
 	req = req.WithContext(v2auth.WithRegistryRequestIdentity(req.Context(), rid))
 
-	err = applyRedirectPolicy(req, []*http.Request{prev}, true, nil)
+	// 使用带生命周期分类的 resolver，验证只读 target_class/target_endpoint_id 观测。
+	err = applyRedirectPolicy(req, []*http.Request{prev}, true, d3SameOriginPolicy{})
 	if err == nil {
 		t.Fatal("候选源跨 Origin 必须拒绝")
 	}
@@ -87,6 +88,8 @@ func TestD3CandidateCrossOriginDenialObservation(t *testing.T) {
 		"candidate_origin=https://mirror-b.example:443",
 		"deny_reason=candidate_cross_origin",
 		"matched_rule=GW-02.candidate_cross_origin_deny",
+		"target_class=active",
+		"target_endpoint_id=9",
 	} {
 		if !strings.Contains(out, want) {
 			t.Fatalf("拒绝观测缺少 %q:\n%s", want, out)

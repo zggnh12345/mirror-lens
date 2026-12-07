@@ -680,7 +680,8 @@ func (g *Gateway) policyResolver() v2auth.PolicyResolver {
 }
 
 // isBlobPlan 只把 Registry blob 请求标记为 CDN 可重定向；Manifest 仍走
-// Registry 规则，不能被 CDN 的跨 Host 规则放宽。
+// Registry。C2 起 applyRedirectPolicy 不再消费该布尔参数；本函数仅由
+// 旧测试夹具引用，不是生产重定向分类入口。
 func isBlobPlan(plan *adapter.Plan) bool {
 	return plan != nil && plan.Registry && plan.ResourceKind == adapter.ResourceBlob
 }
@@ -730,8 +731,17 @@ func applyRedirectPolicy(r *http.Request, via []*http.Request, _ bool, resolver 
 		}
 		switch target.Class {
 		case v2auth.RedirectTargetOfficial:
-			if _, derr := v2auth.RedirectPolicy(v2auth.RedirectRegistry, r.Method, from, r.URL, len(via)); derr != nil {
+			d, derr := v2auth.RedirectPolicy(v2auth.RedirectRegistry, r.Method, from, r.URL, len(via))
+			if derr != nil {
 				return derr
+			}
+			// B→O 等跨 Origin 回到官方 Origin 时，同样按 RedirectPolicy 的
+			// 决策清除敏感头，避免沿重定向链把最初的请求头重新带回目标。
+			if d.StripAuth {
+				r.Header.Del("Authorization")
+			}
+			if !sameOrigin {
+				r.Header.Del("Cookie")
 			}
 			return bindRedirectTarget(r, len(via), target)
 		case v2auth.RedirectTargetCDN:
@@ -800,9 +810,10 @@ func applyRedirectPolicy(r *http.Request, via []*http.Request, _ bool, resolver 
 	return bindRedirectTarget(r, len(via), target)
 }
 
-// recheckRedirectPolicy 在候选源每一跳重新绑定目标 Endpoint 快照。
-// 官方路径保持 Host 级重解析；候选路径必须 ResolveTarget 且 Endpoint
-// ID/gen 与当前快照一致，跨 Origin 已在上层拒绝。
+// recheckRedirectPolicy 是 C1 之前的旧测试夹具读取路径，生产 applyRedirectPolicy
+// 已改为按跳分类并写回 RedirectHopState，不会再调用本函数。保留仅为兼容旧测试；
+// 其中 p.SourceID==0 的 Node 级 Resolve 分支不是 C2 生产回退路径，禁止在
+// 新代码中复用。
 func recheckRedirectPolicy(ctx context.Context, resolver v2auth.PolicyResolver, from, to *url.URL) error {
 	if from == nil || to == nil {
 		return v2auth.ErrPolicyMissing

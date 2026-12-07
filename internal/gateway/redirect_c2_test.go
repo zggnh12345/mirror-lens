@@ -29,6 +29,12 @@ func TestClassifyRedirectTargetOfficialOriginWins(t *testing.T) {
 	prev, req, resolver := officialRedirectFixture(t,
 		"https://registry-1.docker.io/v2/x/blobs/1",
 		"https://registry-1.docker.io/v2/x/blobs/2")
+	// 让初始官方快照与当前 ctx policy 明显不同，证明 O 读的是初始快照。
+	initial := v2auth.PolicySnapshot{
+		SourceID: 0, LogicalHost: "registry-1.docker.io", Official: true,
+		CredGen: 9, CredGenKnown: true, Realms: []string{"https://initial.example/token"},
+	}
+	req = req.WithContext(v2auth.WithInitialOfficialSnapshot(req.Context(), initial))
 	if err := applyRedirectPolicy(req, []*http.Request{prev}, false, resolver); err != nil {
 		t.Fatalf("官方同 Origin 跳转应放行: %v", err)
 	}
@@ -39,6 +45,9 @@ func TestClassifyRedirectTargetOfficialOriginWins(t *testing.T) {
 	snap, has := st.Snapshot()
 	if !has || !snap.Official || snap.SourceID != 0 {
 		t.Fatalf("O 必须恢复初始官方快照，得到 %+v has=%v", snap, has)
+	}
+	if snap.CredGen != 9 || len(snap.Realms) != 1 || snap.Realms[0] != "https://initial.example/token" {
+		t.Fatalf("O 不得读取当前 ctx policy，得到 %+v", snap)
 	}
 	if resolver.classifyCalls != 0 || resolver.calls != 0 {
 		t.Fatalf("O 不得调用分类器或目标解析: classify=%d resolve=%d", resolver.classifyCalls, resolver.calls)
@@ -125,10 +134,13 @@ func TestOfficialLegacyCDNChainContinuesWithoutPolicy(t *testing.T) {
 	prev, first, _ := officialRedirectFixture(t,
 		"https://registry-1.docker.io/v2/x/blobs/1",
 		"https://cdn1.example/blob")
+	initialCtx := first.Context()
 	if err := applyRedirectPolicy(first, []*http.Request{prev}, false, nil); err != nil {
 		t.Fatalf("首跳 legacy CDN 应放行: %v", err)
 	}
-	second := httptest.NewRequest(http.MethodGet, "https://cdn2.example/blob", nil).WithContext(first.Context())
+	// 标准库构造下一跳时用 initialCtx，而不是上一跳被修改后的本地 context；
+	// 这里只取共享链，不携带第一跳的本地 hop state。
+	second := httptest.NewRequest(http.MethodGet, "https://cdn2.example/blob", nil).WithContext(initialCtx)
 	if err := applyRedirectPolicy(second, []*http.Request{prev, first}, false, nil); err != nil {
 		t.Fatalf("B→B 必须保持无认证放行: %v", err)
 	}
@@ -138,15 +150,37 @@ func TestOfficialLegacyCDNChainContinuesWithoutPolicy(t *testing.T) {
 	}
 }
 
+func TestOfficialBackToOriginStripsHeaders(t *testing.T) {
+	prev, req, resolver := officialRedirectFixture(t,
+		"https://cdn1.example/blob",
+		"https://registry-1.docker.io/v2/x/blobs/2")
+	req.Header.Set("Authorization", "Bearer SECRET-TOKEN")
+	req.Header.Set("Cookie", "session=SECRET-COOKIE")
+	if err := applyRedirectPolicy(req, []*http.Request{prev}, false, resolver); err != nil {
+		t.Fatalf("B→O 应放行: %v", err)
+	}
+	st, ok := v2auth.RedirectHopStateFromContext(req.Context())
+	if !ok || st.Class() != v2auth.RedirectTargetOfficial {
+		t.Fatalf("B→O 必须恢复 official 状态，得到 %+v ok=%v", st, ok)
+	}
+	if got := req.Header.Get("Authorization"); got != "" {
+		t.Fatalf("B→O 必须清除 Authorization，得到 %q", got)
+	}
+	if got := req.Header.Get("Cookie"); got != "" {
+		t.Fatalf("B→O 必须清除 Cookie，得到 %q", got)
+	}
+}
+
 func TestRedirectChainHolderSurvivesNextHop(t *testing.T) {
 	prev := httptest.NewRequest(http.MethodGet, "https://m.example/v2/x/manifests/1", nil)
 	first := httptest.NewRequest(http.MethodGet, "https://m.example/v2/x/manifests/2", nil).WithContext(candidateCtx(2))
+	initialCtx := first.Context()
 	r := &gwTargetResolver{gen: 2}
 	if err := applyRedirectPolicy(first, []*http.Request{prev}, false, r); err != nil {
 		t.Fatalf("首跳 A 应放行: %v", err)
 	}
 	// 标准库构造下一跳时使用初始请求 context；这里只取共享链，不带当前跳本地状态。
-	chainCtx := first.Context()
+	chainCtx := initialCtx
 	second := httptest.NewRequest(http.MethodGet, "https://m.example/v2/x/manifests/3", nil).WithContext(chainCtx)
 	p, ok := v2auth.PolicyFromContext(second.Context())
 	if !ok || p.EndpointGen != 2 || p.SourceID != 1 {

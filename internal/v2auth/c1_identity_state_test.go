@@ -206,6 +206,25 @@ func TestRedirectHopStateValidationAndRoundTrip(t *testing.T) {
 	}
 }
 
+func TestRedirectHopStateRejectsInvalidNoReauthCombinations(t *testing.T) {
+	good := NewRedirectHopState(RedirectStageRedirect, 1, RedirectTargetCDN).
+		WithNoReauth().WithCleared().WithBasis(RedirectBasisLegacyCDN)
+	if err := good.Validate(); err != nil {
+		t.Fatalf("合法 B 状态被拒: %v", err)
+	}
+	cases := []RedirectHopState{
+		NewRedirectHopState(RedirectStageRedirect, 1, RedirectTargetCDN).WithCleared().WithBasis(RedirectBasisLegacyCDN),
+		NewRedirectHopState(RedirectStageRedirect, 1, RedirectTargetCDN).WithNoReauth().WithBasis(RedirectBasisLegacyCDN),
+		NewRedirectHopState(RedirectStageRedirect, 1, RedirectTargetCDN).WithNoReauth().WithCleared(),
+		NewRedirectHopState(RedirectStageRedirect, 1, RedirectTargetCDN).WithNoReauth().WithCleared().WithBasis(RedirectBasisLegacyCDN).WithPolicy(PolicySnapshot{}),
+	}
+	for i, st := range cases {
+		if err := st.Validate(); err == nil {
+			t.Fatalf("非法 B/C 状态 %d 未被拒绝: %+v", i, st)
+		}
+	}
+}
+
 func TestRegistryRequestIdentityAuthorityAndValidity(t *testing.T) {
 	official, err := NewRegistryRequestIdentity(0, "registry-1.docker.io", "https://registry-1.docker.io")
 	if err != nil || !official.Valid() {

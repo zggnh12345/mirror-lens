@@ -146,6 +146,48 @@ func TestR01_OfficialCrossOriginRedirectStripsAndMarksNoReauth(t *testing.T) {
 	}
 }
 
+func TestRegistryAuthTransportHopStateNoReauthSkipsTokenFetch(t *testing.T) {
+	var baseCalls int
+	base := roundTripFunc(func(req *http.Request) (*http.Response, error) {
+		baseCalls++
+		if got := req.Header.Get("Authorization"); got != "" {
+			t.Fatalf("hop-state no-reauth 必须清除 Authorization，得到 %q", got)
+		}
+		if got := req.Header.Get("Cookie"); got != "" {
+			t.Fatalf("hop-state no-reauth 必须清除 Cookie，得到 %q", got)
+		}
+		return authResponse(http.StatusUnauthorized, "", map[string]string{
+			"WWW-Authenticate": `Bearer realm="https://auth.example/token",service="registry"`,
+		}), nil
+	})
+	tr := &registryAuthTransport{base: base, tokens: newTokenCache(), neg: newNegCache()}
+	req := httptest.NewRequest(http.MethodGet, "https://cdn.example/blob", nil)
+	req.Header.Set("Authorization", "Bearer SECRET-TOKEN")
+	req.Header.Set("Cookie", "session=SECRET-COOKIE")
+	st := v2auth.NewRedirectHopState(v2auth.RedirectStageRedirect, 1, v2auth.RedirectTargetCDN).
+		WithNoReauth().WithCleared().WithBasis(v2auth.RedirectBasisLegacyCDN)
+	ctx := v2auth.WithRedirectHopState(v2auth.WithRegistry(context.Background()), st)
+	req = req.WithContext(ctx)
+
+	resp, err := tr.RoundTrip(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusUnauthorized {
+		t.Fatalf("no-reauth 应直接透传 401，得到 %d", resp.StatusCode)
+	}
+	if baseCalls != 1 {
+		t.Fatalf("hop-state no-reauth 不得重试或取 Token，baseCalls=%d", baseCalls)
+	}
+	tr.tokens.mu.Lock()
+	tokenEntries := len(tr.tokens.m)
+	tr.tokens.mu.Unlock()
+	if tokenEntries != 0 {
+		t.Fatalf("no-reauth 不得写入 Token 缓存，entries=%d", tokenEntries)
+	}
+}
+
 func TestR02_NoReauthSkipsTokenFetch(t *testing.T) {
 	var baseCalls int
 	base := roundTripFunc(func(req *http.Request) (*http.Response, error) {
