@@ -24,8 +24,8 @@
 |---|---|---|---|---|---|---|---|---|
 | EP-P1-01 | Endpoint | EP-002/003/008/009/010；§3.1–§3.5 | 见 G2-LEDGER P1 batch 1/4/5 | ce21441/367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 1/4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
 | EP-P1-02 | Endpoint | EP-002/003/008/009/010；§3.1–§3.5 | 见 G2-LEDGER P1 batch 1/4/5 | ce21441/367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 1/4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
-| EP-P1-03 | Endpoint | EP-002/003/008/009/010；§3.1–§3.5 | 见 G2-LEDGER P1 batch 1/4/5 | ce21441/367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 1/4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | COVERED_BY_P0_POTENTIAL |
-| EP-P1-04 | Endpoint | EP-002/003/008/009/010；§3.1–§3.5 | 见 G2-LEDGER P1 batch 1/4/5 | ce21441/367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 1/4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | COVERED_BY_P0_POTENTIAL |
+| EP-P1-03 | Endpoint | EP-002/003/008/009/010；§3.1–§3.5 | `ReplaceEndpoint` 写前拒绝多活跃、FakeIP 门禁、同址幂等、先退役后插入 | 91f8c56 | `TestEP_P1_03_*` 三条具名测试 | 删除多活跃拒绝后测试 FAIL；单一 `BEGIN IMMEDIATE`；待独立复核 | 已修复待复核 | FIXED_PENDING_REVIEW |
+| EP-P1-04 | Endpoint | §3.1–§3.5 | Realm 只从唯一 preferred 来源复制，防御性 `ON CONFLICT DO NOTHING` | 91f8c56 | `TestEP_P1_04_*` 两条具名测试 | 关闭 preferred 来源复制后测试 FAIL；待独立复核 | 已修复待复核 | FIXED_PENDING_REVIEW |
 | EP-P1-05 | Endpoint | EP-002/003/008/009/010；§3.1–§3.5 | 见 G2-LEDGER batch 1/4/5/7 | ce21441/367150a/dfbb4f3/7d90eda | 见 G2-LEDGER batch 1/4/5/7 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | PARTIAL_PENDING_REVIEW |
 | EP-P1-06 | Endpoint | EP-002/003/008/009/010；§3.1–§3.5 | 见 G2-LEDGER P1 batch 1/4/5 | ce21441/367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 1/4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
 | EP-P1-07 | Endpoint | EP-002/003/008/009/010；§3.1–§3.5 | 见 G2-LEDGER P1 batch 1/4/5 | ce21441/367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 1/4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | COVERED_BY_P0_POTENTIAL |

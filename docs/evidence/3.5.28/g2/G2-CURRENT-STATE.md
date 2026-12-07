@@ -40,9 +40,9 @@
 | 状态 | 数量 |
 |---|---:|
 | OPEN_G2 | 17 |
-| FIXED_PENDING_REVIEW | 37 |
+| FIXED_PENDING_REVIEW | 39 |
 | PARTIAL_PENDING_REVIEW | 3 |
-| COVERED_BY_P0_POTENTIAL | 9 |
+| COVERED_BY_P0_POTENTIAL | 7 |
 | CLOSED | 15 |
 | 合计 | 81 |
 
@@ -50,7 +50,7 @@
 
 | 子系统 | OPEN_G2 | PARTIAL | FIXED_PENDING_REVIEW | COVERED_BY_P0 | CLOSED |
 |---|---:|---:|---:|---:|---:|
-| Endpoint | 0 | 1 | 8 | 3 | 5 |
+| Endpoint | 0 | 1 | 10 | 1 | 5 |
 | Gateway策略 | 0 | 1 | 2 | 0 | 2 |
 | Realm | 9 | 0 | 5 | 3 | 1 |
 | Redirect/Token | 2 | 1 | 3 | 0 | 6 |

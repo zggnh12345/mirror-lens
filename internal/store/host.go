@@ -208,6 +208,10 @@ func (s *Store) ReplaceEndpoint(id int64, rawURL string) (EndpointChangeResult, 
 	if nerr != nil {
 		return res, fmt.Errorf("%w: %v", ErrEndpointInvalid, nerr)
 	}
+	// FakeIP 字面量无条件拒绝，必须发生在任何事务写入之前。
+	if err := CheckEndpointAdmission(origin); err != nil {
+		return res, err
+	}
 	ctx := context.Background()
 	conn, err := beginImmediate(ctx, s.db)
 	if err != nil {
@@ -216,8 +220,8 @@ func (s *Store) ReplaceEndpoint(id int64, rawURL string) (EndpointChangeResult, 
 	defer conn.Close()
 	defer rollbackConn(ctx, conn)
 
-	var status, curBase string
-	if e := conn.QueryRowContext(ctx, `SELECT status, base_url FROM sources WHERE id=?`, id).Scan(&status, &curBase); e != nil {
+	var status string
+	if e := conn.QueryRowContext(ctx, `SELECT status FROM sources WHERE id=?`, id).Scan(&status); e != nil {
 		if errors.Is(e, sql.ErrNoRows) {
 			return res, ErrSourceNotFound
 		}
@@ -226,32 +230,59 @@ func (s *Store) ReplaceEndpoint(id int64, rawURL string) (EndpointChangeResult, 
 	if status == "archived" {
 		return res, ErrArchived
 	}
-	if origin == curBase {
-		return res, nil
+
+	// §2.4：先固定未退役 Endpoint 集合；多于一条直接拒绝，任何写入都不发生。
+	type replaceOld struct {
+		id        int64
+		origin    string
+		enabled   int
+		preferred int
 	}
-	var oldIDs []int64
-	rows, err := conn.QueryContext(ctx, `SELECT id FROM source_endpoints WHERE node_id=? AND enabled=1 ORDER BY id`, id)
+	rows, err := conn.QueryContext(ctx, `SELECT id,origin,enabled,preferred FROM source_endpoints
+		WHERE node_id=? AND instr(origin,'#retired-')=0 ORDER BY id`, id)
 	if err != nil {
 		return res, err
 	}
+	var olds []replaceOld
 	for rows.Next() {
-		var oid int64
-		if err := rows.Scan(&oid); err != nil {
+		var o replaceOld
+		if err := rows.Scan(&o.id, &o.origin, &o.enabled, &o.preferred); err != nil {
 			rows.Close()
 			return res, err
 		}
-		oldIDs = append(oldIDs, oid)
+		olds = append(olds, o)
 	}
 	rows.Close()
 	if err := rows.Err(); err != nil {
 		return res, err
 	}
+	if len(olds) == 0 {
+		return res, ErrEndpointNotFound
+	}
+	if len(olds) > 1 {
+		return res, ErrEndpointReplaceMultiActive
+	}
+	old := olds[0]
 
+	// 同址重放必须幂等：比较规范 origin，而不是 sources.base_url 原始字符串。
+	if old.origin == origin {
+		if _, err := conn.ExecContext(ctx, "COMMIT"); err != nil {
+			return EndpointChangeResult{}, err
+		}
+		return res, nil
+	}
+
+	now := time.Now().Unix()
+	// 先退役唯一旧行（保留墓碑、gen+1），再插入新行，避免 UNIQUE(node_id,origin) 冲突。
+	if _, err := conn.ExecContext(ctx, `UPDATE source_endpoints
+		SET enabled=0, preferred=0, gen=gen+1, origin=origin||'#retired-'||gen, updated_at=?
+		WHERE id=? AND instr(origin,'#retired-')=0`, now, old.id); err != nil {
+		return res, fmt.Errorf("退役旧 Endpoint: %w", err)
+	}
 	allowPlain := 0
 	if scheme == "http" {
 		allowPlain = 1
 	}
-	now := time.Now().Unix()
 	r, err := conn.ExecContext(ctx, `INSERT INTO source_endpoints
 (node_id,scheme,address_kind,canonical_host,effective_port,origin,enabled,preferred,tls_server_name,allow_plain_http,gen,created_at,updated_at)
 VALUES(?,?,?,?,?,?,1,1,'',?,1,?,?)`,
@@ -263,16 +294,14 @@ VALUES(?,?,?,?,?,?,1,1,'',?,1,?,?)`,
 	if err != nil {
 		return res, err
 	}
-	for _, oid := range oldIDs {
+	// Realm 初始来源只能是 enabled 且 preferred 的唯一旧行；不猜测、不跨行复制。
+	if old.enabled == 1 && old.preferred == 1 {
 		if _, err := conn.ExecContext(ctx, `INSERT INTO source_realm_policy
 (endpoint_id,host,primary_realm,extra_realms,policy_gen,updated_at)
-SELECT ?,host,primary_realm,extra_realms,policy_gen,? FROM source_realm_policy WHERE endpoint_id=?`,
-			newID, now, oid); err != nil {
+SELECT ?,host,primary_realm,extra_realms,policy_gen,? FROM source_realm_policy WHERE endpoint_id=?
+ON CONFLICT(endpoint_id,host) DO NOTHING`,
+			newID, now, old.id); err != nil {
 			return res, fmt.Errorf("复制 Realm 策略: %w", err)
-		}
-		if _, err := conn.ExecContext(ctx, `UPDATE source_endpoints
-SET enabled=0, preferred=0, gen=gen+1, origin=origin||'#retired-'||gen, updated_at=? WHERE id=?`, now, oid); err != nil {
-			return res, fmt.Errorf("退役旧 Endpoint: %w", err)
 		}
 	}
 
@@ -289,7 +318,7 @@ SET enabled=0, preferred=0, gen=gen+1, origin=origin||'#retired-'||gen, updated_
 	if err := recordPolicyChangeConn(ctx, conn, id); err != nil {
 		return EndpointChangeResult{}, err
 	}
-	if _, err := conn.ExecContext(ctx, `COMMIT`); err != nil {
+	if _, err := conn.ExecContext(ctx, "COMMIT"); err != nil {
 		return EndpointChangeResult{}, err
 	}
 	res.Changed = true

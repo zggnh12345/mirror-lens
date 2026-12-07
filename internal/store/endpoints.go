@@ -49,6 +49,9 @@ var (
 	ErrEndpointDuplicate = errors.New("duplicate endpoint origin")
 	ErrEndpointQuota     = errors.New("endpoint quota exceeded")
 	ErrEndpointInvalid   = errors.New("invalid endpoint")
+	// ErrEndpointReplaceMultiActive 是 deprecated ReplaceEndpoint 的硬拒绝：
+	// 不得把多 Endpoint 集合静默压缩成一条（R0.26 §2.4/§3.6.3）。
+	ErrEndpointReplaceMultiActive = errors.New("endpoint replace requires a single active endpoint")
 )
 
 // NormalizeEndpoint 把用户输入规范化为 Endpoint 身份字段。
