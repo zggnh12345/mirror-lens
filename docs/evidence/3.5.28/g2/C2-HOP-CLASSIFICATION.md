@@ -1,7 +1,8 @@
 # C2 逐跳分类与 snapshot 写回（3.5.28 G2）
 
 - 代码提交：`fe62e21526eed44cef0243d9535bec9ff17e6ef1`（C2 初始实施）
-- 复核修复提交：`91573b7e1844886430e4d659648aae2663412d65`（当前代码/测试基线，关闭首轮两路复核的 P1/P2 证据缺口）
+- 最终代码/测试：`e2789f655d8ef466ca41d01f8819953bca5075af`（第二轮 `R2-P1-01` 修复；第三轮两路独立复核 `PASS`，`R-03` 在 C2 范围转 `CLOSED`）
+- 复核修复提交：`91573b7e1844886430e4d659648aae2663412d65`（首轮修复基线，关闭首轮两路复核的 P1/P2 证据缺口）
 - 分支：`feat/3.5.28-g2`
 - 范围：`R-03` 的逐跳分类、A 目标快照写回、O 初始官方快照恢复、disabled/retired/Unknown 失败关闭；官方跨 Origin 在 C2 仍按 `provisional legacy CDN (B)` 放行，不实现 allowlist。
 - 明确不做：C3 的 allowlist、ASCII-only 规范化、空表/未命中拒绝、C/External 生产分类；不新增 Schema、配置、依赖，不改凭据/Realm/Token/SNI 语义。
@@ -114,7 +115,7 @@ v2auth：
 - **问题**：`91573b7` 虽把链测试改为首跳前保存的 `initialCtx`，但夹具没有按生产形态预置 `Initial` 跳状态，`initialCtx` 内没有共享链；把 `WithRedirectHopState` 退化为“每跳新建链”后，21 项具名测试仍全 PASS，说明断言对链共享没有判别力。
 - **修复**：新增测试辅助 `withInitialRedirectHop`，按 `withRegistryPolicy` 的生产形态写入 `RedirectStageInitial`、hop 0、Policy+Snapshot；`officialRedirectFixture` 与 `candidateCtx` 均改用该辅助。`TestOfficialLegacyCDNChainContinuesWithoutPolicy` 与 `TestRedirectChainHolderSurvivesNextHop` 在第二跳 `applyRedirectPolicy` **之前**断言 `RedirectChainStateFromContext` 已读回首跳状态（`Redirect`/hop 1/CDN 或 Candidate）；disabled/retired 用例改为断言链仍停留在 `Initial`/hop 0。
 - **反事实验证**：只读 overlay 将 `WithRedirectHopState` 改为每跳新建链后，上述两项具名测试均 FAIL（`COUNTERFACTUAL_RESULT=EXPECTED_FAIL`），证明测试已能区分“共享链 holder”与“每跳新建链”。
-- **验证日志**：`logs/c2-r3-named-tests.log`（21/21 PASS，SHA-256 `7edc3b1e97a385c7ff7ceedd0013cd2539dea7f337dd2c1d8d9c21ef79b8a9d7`）与 `logs/c2-r3-gate.log`（6 项 EXIT 0，SHA-256 `a7ea6dfca1df2829b2f05803cce0b4ebc81764f2e5177b6352745bcdb065da57`）；反事实日志 `logs/c2-r3-counterfactual-perhop-chain.log`（SHA-256 `1e9920b4d25d822dd624708ba928fec77a08f7629cdc94621c0d3f36f94e052e`）。`R-03` 仍为 `FIXED_PENDING_REVIEW`，待第三轮独立复核绑定 `e2789f6` 后裁定。
+- **验证日志**：`logs/c2-r3-named-tests.log`（21/21 PASS，SHA-256 `7edc3b1e97a385c7ff7ceedd0013cd2539dea7f337dd2c1d8d9c21ef79b8a9d7`）与 `logs/c2-r3-gate.log`（6 项 EXIT 0，SHA-256 `a7ea6dfca1df2829b2f05803cce0b4ebc81764f2e5177b6352745bcdb065da57`）；反事实日志 `logs/c2-r3-counterfactual-perhop-chain.log`（SHA-256 `1e9920b4d25d822dd624708ba928fec77a08f7629cdc94621c0d3f36f94e052e`）。`R-03` 已经第三轮两路独立复核（`c2-review/REVIEW-C2-SECURITY-R3.md` SHA-256 `95546033e0916adaf7eec06795a5b9e6788453d890d6e81ba75f77c27b52198c`、`c2-review/REVIEW-C2-EVIDENCE-R3.md` SHA-256 `526dc852d2a59cafb222746ebe9ed6b9a93fb3179d4066ee2521bff247206df8`，P0=P1=P2=0）在 C2 范围转 `CLOSED`。
 
 ## 4. 回滚
 

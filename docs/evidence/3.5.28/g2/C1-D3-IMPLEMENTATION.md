@@ -160,8 +160,8 @@ D3 观测字段：`source_id`、`source_registry`、`current_origin`、`candidat
 ## 7. 状态与门禁
 
 - `R-07`、`R-13`：`CLOSED`；`CLOSURE-R-07` 与 `CLOSURE-R-13` 定向复核均 P0=P1=P2=0，报告归档 `c1-closure/`。
-- `R-03`：`FIXED_PENDING_REVIEW`；C2 初始 `fe62e21`、首轮修复 `91573b7`、第二轮修复 `e2789f6` 已实现 O/A/disabled/retired/Unknown 分类、A 快照写回、O 初始快照恢复与 B legacy 无认证；C/External allowlist 属 `R-06`/C3。
+- `R-03`：`CLOSED`（C2 范围）；C2 初始 `fe62e21`、首轮修复 `91573b7`、第二轮修复 `e2789f6` 已实现 O/A/disabled/retired/Unknown 分类、A 快照写回、O 初始快照恢复与 B legacy 无认证，第三轮两路独立复核 `PASS`；C/External allowlist 属 `R-06`/C3。
 - `R-06`：仍 `OPEN_G2`；C1/C2 均未实现 allowlist。
-- `CLOSED` 由 4 增至 6。
-- C2 已实施并生成本地门禁/21 项具名测试；两轮复核缺陷已修并通过反事实验证，待第三轮独立复核并绑定 SHA 后才能进入 C3。
+- `CLOSED` 由 4 增至 7。
+- C2 已实施并生成本地门禁/21 项具名测试；三轮复核完成，第三轮两路 `PASS`，`R-03` 在 C2 范围 `CLOSED`；下一步 C3（`R-06`）。
 - 未合并 `main`、未打 tag、未发布、未部署；本轮提交仅在本地 `feat/3.5.28-g2`，推送状态以实际 `git push` 结果为准。
