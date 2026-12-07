@@ -76,7 +76,7 @@ FROM source_endpoints e
 JOIN sources s ON s.id=e.node_id
 WHERE s.status<>'archived' AND s.enabled=1 AND e.enabled=1
   AND NOT EXISTS (SELECT 1 FROM source_health_scope h
-                  WHERE h.source_id=e.node_id AND h.endpoint_id=e.id
+                  WHERE h.source_id=e.node_id AND h.endpoint_id=e.id AND h.gen=e.gen
                     AND h.fails=0 AND h.ok_at>0 AND h.last_at >= ? - 86400)
 ORDER BY e.node_id, e.id`, now)
 	if err != nil {

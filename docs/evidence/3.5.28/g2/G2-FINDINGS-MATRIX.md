@@ -89,7 +89,7 @@
 | G0-REALM-P2-06 | Realm | §3.1/§3.3/§3.8 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
 | TP-05 | Trust/SNI/出站 | §5.7/§5 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
 | TP-06 | Trust/SNI/出站 | §5.7/§5 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
-| SN-06 | Trust/SNI/出站 | §5.7/§5 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
+| SN-06 | Trust/SNI/出站 | §5.7/§5 | health_scope 按 gen 过滤；SNI/状态变化时删除旧 checks 持久化诊断 | cf14c34 | `TestSN06_SNITouchSchedulesImmediateProbe`、`TestSN06_SNITouchInvalidatesOldTLSFailure` | 去掉 gen 过滤或删除 checks 后对应测试 FAIL；待独立复核 | 已修复待复核 | FIXED_PENDING_REVIEW |
 | OB-03 | Trust/SNI/出站 | §5.7/§5 | 未逐项实施 | — | — | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | OPEN_G2 |
 | R-08 | Redirect/Token | §5.7/§9.4 | 新增 `safehttp.CheckOuterHopLimit`（10 跳放行/第 11 跳拒绝），4 个自定义 CheckRedirect 首行调用 | 4aa90f9 | `TestR08_OuterTenHopGuard`、`TestR08_PathCapsUnchangedByOuterGuard` | 守卫改为 11 跳后测试 FAIL；不改变各路径更严上限；待独立复核 | 已修复待复核 | FIXED_PENDING_REVIEW |
 | R-09 | Redirect/Token | §5.7/§9.4 | B 类 exact/ASCII/443/userinfo/IP 管道已实现；`*.suffix`/`match_type`、IDNA、C/External 受 D1/D2/D3 冻结 | `c516778`/`ca97e60` | redirecttrust 既有测试 | 原“完全未实施”表述过宽；缺口仍在，不得关闭 | 未关闭 | OPEN_G2 |

@@ -225,6 +225,11 @@ func (s *Store) BatchUpdateEndpoints(nodeID int64, items []EndpointUpdate, confi
 			boolToInt(pl.enabled), boolToInt(pl.preferred), pl.sni, now, id); err != nil {
 			return nil, err
 		}
+		// SN-06：配置变化后立即失效旧代次的持久化探测结论；
+		// health_scope 已按 gen 过滤，checks 无 gen 列，故直接删除。
+		if _, err := conn.ExecContext(ctx, `DELETE FROM checks WHERE source_id=? AND endpoint_id=?`, nodeID, id); err != nil {
+			return nil, err
+		}
 	}
 	for id := range active {
 		if keep[id].origin != "" {

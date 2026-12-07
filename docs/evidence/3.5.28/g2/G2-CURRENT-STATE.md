@@ -39,8 +39,8 @@
 
 | 状态 | 数量 |
 |---|---:|
-| OPEN_G2 | 16 |
-| FIXED_PENDING_REVIEW | 40 |
+| OPEN_G2 | 15 |
+| FIXED_PENDING_REVIEW | 41 |
 | PARTIAL_PENDING_REVIEW | 3 |
 | COVERED_BY_P0_POTENTIAL | 7 |
 | CLOSED | 15 |
@@ -57,7 +57,7 @@
 | Resolver/IP | 2 | 0 | 10 | 0 | 0 |
 | SNI | 0 | 0 | 4 | 1 | 0 |
 | Trust/Pin | 0 | 0 | 3 | 0 | 1 |
-| Trust/SNI/出站 | 4 | 0 | 0 | 0 | 0 |
+| Trust/SNI/出站 | 3 | 0 | 1 | 0 | 0 |
 | 出站 | 0 | 0 | 1 | 1 | 0 |
 | 取消 | 0 | 0 | 1 | 1 | 0 |
 
@@ -92,7 +92,7 @@
 | G0-REALM-P2-06 | Realm | OPEN_G2 | — | — |
 | TP-05 | Trust/SNI/出站 | OPEN_G2 | — | — |
 | TP-06 | Trust/SNI/出站 | OPEN_G2 | — | — |
-| SN-06 | Trust/SNI/出站 | OPEN_G2 | — | — |
+| SN-06 | Trust/SNI/出站 | FIXED_PENDING_REVIEW | cf14c34 | `TestSN06_*` 两条；两项变异 FAIL；待复核 |
 | OB-03 | Trust/SNI/出站 | OPEN_G2 | — | — |
 | R-08 | Redirect/Token | OPEN_G2 | — | — |
 | R-09 | Redirect/Token | OPEN_G2 | — | — |
