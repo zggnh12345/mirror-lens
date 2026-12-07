@@ -181,10 +181,10 @@ D4 粒度
 
 ## 9. 当前未关闭项（不因本包改变）
 
-- `R-03`、`R-06`：`OPEN_G2`；`R-07`、`R-13` 已由 `CLOSURE-R-07`/`CLOSURE-R-13` 转 `CLOSED`。
+- `R-03`：`FIXED_PENDING_REVIEW`（C2 `fe62e21` 已实施，待独立复核）；`R-06`：`OPEN_G2`；`R-07`、`R-13` 已由 `CLOSURE-R-07`/`CLOSURE-R-13` 转 `CLOSED`。
 - `G3C-B`：`CHANGES_REQUIRED`，三项 P1 仍成立。
 - `CLOSED=6`（`EP-P2-01`～`EP-P2-04` + `R-07` + `R-13`）；`R-07/R-13` 已由 `CLOSURE-R-07`/`CLOSURE-R-13` 定向复核关闭，不代表 G2 整体通过。
-- `D1–D4`：已由所有者逐项裁决为 `D1=1 / D2=1 / D3=4 / D4=1`，C1 已完成并关闭 R-07/R-13；C2 启动。
+- `D1–D4`：已由所有者逐项裁决为 `D1=1 / D2=1 / D3=4 / D4=1`，C1 已完成并关闭 R-07/R-13；C2 已实施并待独立复核。
 - 未合并 `main`、未打 tag、未发布/部署。
 
 ## 10. 所有者选择回执格式
@@ -205,5 +205,5 @@ D4: 1 / 2 / 3 / 4
 
 - `D1: 1`、`D2: 1`、`D3: 4`、`D4: 1`。
 - 正式裁定与边界已写入 `REDIRECT-RULING.md` 的“2026-12-07 所有者裁决（正式）”。
-- 本包状态从 `WAITING_OWNER_DECISION` 更新为 `DECIDED`；C1 已关闭 `R-07/R-13`，`R-03/R-06` 仍 `OPEN_G2`。
-- C1 已完成并关闭 R-07/R-13；当前启动 C2（逐跳分类与 snapshot 写回），C3 继续受 C2 门禁约束。
+- 本包状态从 `WAITING_OWNER_DECISION` 更新为 `DECIDED`；C1 已关闭 `R-07/R-13`，C2 已实施 `R-03` 并转 `FIXED_PENDING_REVIEW`，`R-06` 仍 `OPEN_G2`。
+- C1 已完成并关闭 R-07/R-13；C2 已完成本地实施（`fe62e21`），待独立复核；C3 继续受 C2 门禁约束。

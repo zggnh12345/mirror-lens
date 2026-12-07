@@ -111,7 +111,13 @@
 - 第五轮安全/契约与证据/验收均 `PASS`（P0=P1=P2=0）。
 - `CLOSURE-R-07`：仅裁决 R-07，PASS，15 项 R-07 具名测试 + 2 项边界测试实跑通过；报告 SHA-256 `2fd1bfd8fc174e327ddd1861d5399be377176e3177287d0a7ea366c5d64944f3`。
 - `CLOSURE-R-13`：仅裁决 R-13，PASS，4 项具名测试与 6 个突变探针通过；报告 SHA-256 `d57b2bc04038fc111f014abf632bceb23920a2bf9244b87a17373cddc77e5b8c`。
-- 两项转 `CLOSED`，`CLOSED=6`；R-03/R-06 仍 `OPEN_G2`，C2 启动。
+- 两项转 `CLOSED`，`CLOSED=6`；当时 R-03/R-06 仍 `OPEN_G2`，C2 随后启动。
+
+### 4.5 C2 逐跳分类与 snapshot 写回（代码 `fe62e21`）
+
+- 详见 `C2-HOP-CLASSIFICATION.md`。
+- `R-03` 由 `OPEN_G2` 转 `FIXED_PENDING_REVIEW`；不得在独立复核前关闭。
+- `R-06` 仍 `OPEN_G2`；C3 未启动。
 
 ## 5. 具名测试
 
@@ -154,7 +160,8 @@ D3 观测字段：`source_id`、`source_registry`、`current_origin`、`candidat
 ## 7. 状态与门禁
 
 - `R-07`、`R-13`：`CLOSED`；`CLOSURE-R-07` 与 `CLOSURE-R-13` 定向复核均 P0=P1=P2=0，报告归档 `c1-closure/`。
-- `R-03`、`R-06`：仍 `OPEN_G2`；C1 只补拒绝观测，不构成逐跳分类/allowlist 完成。
+- `R-03`：`FIXED_PENDING_REVIEW`；C2 `fe62e21` 已实现 O/A/disabled/retired/Unknown 分类、A 快照写回、O 初始快照恢复与 B legacy 无认证；C 类 allowlist 随 C3。
+- `R-06`：仍 `OPEN_G2`；C1/C2 均未实现 allowlist。
 - `CLOSED` 由 4 增至 6。
-- C2 已启动；必须独立测试、独立复核并绑定 SHA 后才能进入 C3。
+- C2 已实施并生成本地门禁/17 项具名测试；必须独立复核并绑定 SHA 后才能进入 C3。
 - 未合并 `main`、未打 tag、未发布、未部署；本轮提交仅在本地 `feat/3.5.28-g2`，推送状态以实际 `git push` 结果为准。

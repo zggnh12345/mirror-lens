@@ -1,9 +1,9 @@
-# G2 当前状态（C1/D3 后）
+# G2 当前状态（C2 实施后）
 
 - 生成时间：2026-12-07（CST）
 - 仓库：`zggnh12345/mirror-lens`
 - 分支：`feat/3.5.28-g2`
-- 当前代码/测试快照：`de1ba5922d803aaa09fa381941f567e8d57c929c`（C1/D3 第三轮复核 P2 已修：权威身份绑定、D3 无回退、严格凭据 Host；第四轮文档 P2 已修；第五轮补充复核两路 PASS；R-07/R-13 定向关闭复核均 PASS，已转 `CLOSED`；第三轮复核版 `140f31b`，首轮修复 `00ad537`，初版 `7d42fb4`，U1 为 `f67fbe6`）
+- 当前代码/测试快照：`fe62e21526eed44cef0243d9535bec9ff17e6ef1`（C2 逐跳分类与 snapshot 写回已实施，本地全量 `go test ./... -count=1` 通过；尚未独立复核）；C1/D3 基线与关闭证据仍为 `de1ba5922d803aaa09fa381941f567e8d57c929c`（第三、四轮 P2 已修；第五轮补充复核两路 PASS；R-07/R-13 定向关闭复核均 PASS，已转 `CLOSED`；第三轮复核版 `140f31b`，首轮修复 `00ad537`，初版 `7d42fb4`，U1 为 `f67fbe6`）
 - C1/D3 门禁日志：`logs/c1-d3-r5-gate.log`，SHA-256 `7790e00a8f9ce116493ff69f247ff357a2b37c7d6a4ff7f2752280528dbfba81`（6 项 EXIT 0）；具名测试 `logs/c1-d3-r5-named-tests.log`，SHA-256 `aeaddc685edd15b779893c26f460a5a5f7124c44623d33a3670292fbde082e3c`（19/19 PASS）。历史版本：`logs/c1-d3-r4-gate.log` SHA-256 `fda6ef599118d3674c1fc120539027ffaa892e531df648edfd90335c84454778`
 - 实施记录：`C1-D3-IMPLEMENTATION.md`
 - 文档基线：本文件所在提交（裁决回执 + C1/D3 证据）
@@ -34,8 +34,8 @@
 
 | 状态 | 数量 |
 |---|---:|
-| OPEN_G2 | 29 |
-| FIXED_PENDING_REVIEW | 32 |
+| OPEN_G2 | 28 |
+| FIXED_PENDING_REVIEW | 33 |
 | PARTIAL_PENDING_REVIEW | 5 |
 | COVERED_BY_P0_POTENTIAL | 9 |
 | CLOSED | 6 |
@@ -48,7 +48,7 @@
 | Endpoint | 2 | 1 | 7 | 3 | 4 |
 | Gateway策略 | 2 | 1 | 2 | 0 | 0 |
 | Realm | 10 | 0 | 5 | 3 | 0 |
-| Redirect/Token | 5 | 3 | 2 | 0 | 2 |
+| Redirect/Token | 4 | 3 | 3 | 0 | 2 |
 | Resolver/IP | 5 | 0 | 7 | 0 | 0 |
 | SNI | 0 | 0 | 4 | 1 | 0 |
 | Trust/Pin | 1 | 0 | 3 | 0 | 0 |
@@ -72,7 +72,7 @@
 | GW-05 | Gateway策略 | OPEN_G2 | — | — |
 | GW-04 | Gateway策略 | PARTIAL_PENDING_REVIEW | e8bfdf1 | TestGW02_*; TestGW04 待补 |
 | TP-03 | Trust/Pin | OPEN_G2 | — | — |
-| R-03 | Redirect/Token | OPEN_G2 | — | — |
+| R-03 | Redirect/Token | FIXED_PENDING_REVIEW | fe62e21 | C2 实现 O/A/disabled/retired/Unknown 分类、A 快照写回、O 初始快照恢复与 B legacy 无认证；具名 `logs/c2-named-tests.log` 17/17，门禁 `logs/c2-gate.log`；未独立复核 |
 | R-04 | Redirect/Token | PARTIAL_PENDING_REVIEW | 6416d27 | TestR01_* |
 | R-05 | Redirect/Token | PARTIAL_PENDING_REVIEW | e8bfdf1 | Token Transport 定向测试 |
 | R-06 | Redirect/Token | OPEN_G2 | — | — |
@@ -103,8 +103,8 @@
 
 - P1-B 的 GET/PUT 往返、活动集合与墓碑分离已由 G3C-A `PASS`；该 PASS 不外溢为整个 Endpoint 工作包通过。
 - G3D-C 仅关闭 G3C-C 的两项证据 P1；不得用它关闭 G3C-B 的 Gateway/Redirect P1。
-- G3C-B 仍成立：R-06 运行时 allowlist、R-03 逐跳分类/snapshot 写回未实现；R-07/R-13 已由 C1 实施并经定向关闭复核 PASS 转 `CLOSED`。
-- Redirect D1–D4 已由所有者正式裁决：`D1=1 / D2=1 / D3=4 / D4=1`；C1 与 D3 观测已完成并通过关闭复核，C2 可启动。
+- G3C-B 仍成立：R-06 运行时 allowlist 未实现；C2 已实现 R-03 的逐跳分类与 snapshot 写回，但须独立复核后才能关闭；R-07/R-13 已由 C1 实施并经定向关闭复核 PASS 转 `CLOSED`。
+- Redirect D1–D4 已由所有者正式裁决：`D1=1 / D2=1 / D3=4 / D4=1`；C1 与 D3 观测已完成并通过关闭复核，C2 已实施、待独立复核。
 - `CLOSED=6`：`EP-P2-01`～`EP-P2-04`（`REVIEW-U1`）与 `R-07`、`R-13`（`CLOSURE-R-07`/`CLOSURE-R-13`）；其余 Finding 仍未同时满足“生产实现 + 具名测试 + 最终 SHA 独立复核”。
 - 未合并 main、未打 tag、未发布/部署。
 
@@ -125,10 +125,12 @@
 - 裁决：`D1=1`（空表 fail-closed、Host 逐项批准）、`D2=1`（ASCII-only、不新增 IDNA）、`D3=4`（维持 GW-02 + 拒绝观测）、`D4=1`（`R-07 → R-13 → R-03` 三批）。
 - C1 + D3 观测：当前代码 `de1ba59`，r5 门禁 6 项 `EXIT: 0`、具名 19/19 PASS；第三、四轮 P2 已全部修复，第五轮补充复核 PASS；R-07/R-13 定向关闭复核均 PASS，已转 `CLOSED`。
 - `R-07`、`R-13`：`CLOSED`；`CLOSURE-R-07` 与 `CLOSURE-R-13` 均 P0=P1=P2=0，分别绑定 `de1ba59` 与 r5 日志。
-- `R-03`、`R-06`：仍 `OPEN_G2`；C2 逐跳分类/snapshot 写回、C3 allowlist/规范化/拒绝规则均未启动。
+- C2：代码 `fe62e21`，实现 R-03 的 O/A/disabled/retired/Unknown 逐跳分类、A 目标快照写回、O 初始官方快照恢复与 B legacy 无认证状态；具名 `logs/c2-named-tests.log` 17/17 PASS；门禁 `logs/c2-gate.log` 待独立复核。官方跨 Origin 在 C2 仅为 `provisional legacy CDN (B)`，不是 allowlist 命中。
+- `R-03`：`FIXED_PENDING_REVIEW`，不得在独立 Reviewer 对 C2 具名测试与最终 SHA 复核前转 `CLOSED`；C 类 allowlist 语义随 C3。
+- `R-06`：仍 `OPEN_G2`；C3 allowlist/ASCII-only 规范化/空表未命中拒绝尚未启动。
 - 未合并 main、未打 tag、未发布/部署。
 
-## 7. 已知门禁风险（不在 C1 范围）
+## 7. 已知门禁风险（不在 C2 范围）
 
 - `G2-GATE-FLAKE-01`（OPEN）：`internal/unified` 的 `TestT52ReserveRCommitRace` 为基线既有竞态。`budget.go:133-146` 分开读取 `used`/`reserved` 且只 CAS `reserved`，`Commit` 在 `:163-164` 先减 `reserved` 再加 `used`，窗口内允许超额预留。
 - 复现：`go test ./internal/unified -run '^TestT52ReserveRCommitRace$' -count=200` 在 2026-12-07 多轮复测出现 6～9 次 `成功预留 = 17, want 16`（竞态波动，非固定计数）。
