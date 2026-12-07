@@ -741,10 +741,15 @@ func applyRedirectPolicy(r *http.Request, via []*http.Request, _ bool, resolver 
 		metrics.AuthPolicyMissing()
 		metrics.AuthCrossOriginDenied()
 		// D3：只记录可审计的分类事实，不记录 Token、凭据或请求头。
+		// source_registry 优先读不可变身份，避免副本路径误用逐跳 policyHost。
+		sourceRegistry := v2auth.IdentityFromContext(r.Context()).Host()
+		if sourceRegistry == "" {
+			sourceRegistry = p.LogicalHost
+		}
 		slog.WarnContext(r.Context(), "候选源跨 Origin 重定向拒绝",
 			"request_id", logging.RequestID(r.Context()),
 			"source_id", p.SourceID,
-			"source_registry", p.LogicalHost,
+			"source_registry", sourceRegistry,
 			"current_origin", fromEP.Origin(),
 			"candidate_origin", toEP.Origin(),
 			"deny_reason", "candidate_cross_origin",
@@ -824,14 +829,15 @@ func (g *Gateway) withRegistryPolicy(ctx context.Context, plan *adapter.Plan, so
 	}
 	host := logicalHost
 	if host == "" {
-		host = plan.LogicalHost
-	}
-	if host == "" {
 		if plan.Registry {
 			metrics.AuthPolicyMissing()
-			return nil, fmt.Errorf("%w: registry plan 缺少 LogicalHost", v2auth.ErrPolicyMissing)
+			return nil, fmt.Errorf("%w: registry plan 缺少显式 policyHost", v2auth.ErrPolicyMissing)
 		}
 		return ctx, nil
+	}
+	if plan.Registry && identityHost == "" {
+		metrics.AuthPolicyMissing()
+		return nil, fmt.Errorf("%w: registry plan 缺少显式 identityHost", v2auth.ErrPolicyMissing)
 	}
 	idHost := identityHost
 	if idHost == "" {
@@ -910,31 +916,34 @@ func (g *Gateway) withRegistryPolicy(ctx context.Context, plan *adapter.Plan, so
 	// 两者用不同构造函数，普通调用方无法字面量造出 Official。
 	var id v2auth.Identity
 	if sourceID == 0 {
-		originURL := plan.LogicalUpstream
-		if originURL == nil {
-			originURL = plan.Upstream
-		}
-		if originURL == nil {
-			originURL = target
-		}
-		if originURL == nil {
+		// 官方 Origin 只能来自 plan.LogicalUpstream；禁止从会被供数镜像
+		// 改写的 plan.Upstream、逐跳 target 或请求头回退。
+		if plan.LogicalUpstream == nil {
 			metrics.AuthPolicyMissing()
-			return nil, fmt.Errorf("%w: 官方身份缺少 Origin", v2auth.ErrPolicyMissing)
+			return nil, fmt.Errorf("%w: 官方身份缺少 Origin: plan.LogicalUpstream 为空", v2auth.ErrPolicyMissing)
 		}
-		ep, oerr := endpoint.FromURL(originURL)
+		ep, oerr := endpoint.FromURL(plan.LogicalUpstream)
 		if oerr != nil {
 			metrics.AuthPolicyMissing()
 			return nil, fmt.Errorf("%w: 官方身份 Origin 非法: %v", v2auth.ErrPolicyMissing, oerr)
 		}
+		if v2auth.CredentialHostKey(p.CredentialTargetHost) == "" ||
+			v2auth.CredentialHostKey(p.CredentialTargetHost) != v2auth.CredentialHostKey(host) {
+			metrics.AuthPolicyMissing()
+			return nil, fmt.Errorf("%w: 官方凭据目标 %q 与 policyHost %q 不一致", v2auth.ErrPolicyMissing, p.CredentialTargetHost, host)
+		}
 		id, err = v2auth.NewOfficialIdentity(idHost, ep.Origin())
 	} else {
-		id, err = v2auth.NewCandidateIdentity(sourceID, idHost)
+		// 候选身份只能使用逐跳 policyHost；identityHost 仅用于 Claim/日志。
+		id, err = v2auth.NewCandidateIdentity(sourceID, host)
 	}
 	if err != nil {
 		metrics.AuthPolicyMissing()
 		return nil, fmt.Errorf("%w: %v", v2auth.ErrPolicyMissing, err)
 	}
-	ctx = v2auth.WithIdentity(v2auth.WithPolicy(ctx, p), id)
+	ctx = v2auth.WithRegistry(ctx)
+	ctx = v2auth.WithPolicy(ctx, p)
+	ctx = v2auth.WithIdentity(ctx, id)
 	if sourceID == 0 {
 		ctx = v2auth.WithInitialOfficialSnapshot(ctx, p)
 	}

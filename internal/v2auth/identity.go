@@ -50,10 +50,12 @@ type Identity struct {
 
 // NewOfficialIdentity 只能由官方直连入口调用：SourceID 恒为 0，
 // Host 来自已解析的 plan，officialOrigin 来自同一 plan 的官方上游。
+// Host 必须是 ASCII Host[:port] 字面量；Origin Host 若也是合法字面量，
+// 必须与身份 Host 一致，否则身份会被跨 Origin 污染。
 func NewOfficialIdentity(host, officialOrigin string) (Identity, error) {
-	h := normalizeIdentityHost(host)
+	h := CredentialHostKey(host)
 	if h == "" {
-		return Identity{}, errors.New("官方身份缺少 Host")
+		return Identity{}, errors.New("官方身份 Host 非法或为空")
 	}
 	origin, err := endpoint.ParseOrigin(officialOrigin)
 	if err != nil {
@@ -61,6 +63,9 @@ func NewOfficialIdentity(host, officialOrigin string) (Identity, error) {
 	}
 	if origin.IsZero() {
 		return Identity{}, errors.New("官方身份缺少 Origin")
+	}
+	if originHost := canonicalAuthority(origin.Authority(), string(origin.Scheme())); originHost == "" || originHost != canonicalAuthority(h, string(origin.Scheme())) {
+		return Identity{}, fmt.Errorf("官方身份 Host %q 与 Origin Host %q 不一致", h, origin.Host())
 	}
 	return Identity{
 		kind:              IdentityOfficial,
@@ -76,9 +81,9 @@ func NewCandidateIdentity(sourceID int64, host string) (Identity, error) {
 	if sourceID <= 0 {
 		return Identity{}, fmt.Errorf("候选身份必须带 source_id>0，实际 %d", sourceID)
 	}
-	h := normalizeIdentityHost(host)
+	h := CredentialHostKey(host)
 	if h == "" {
-		return Identity{}, errors.New("候选身份缺少 Host")
+		return Identity{}, errors.New("候选身份 Host 非法或为空")
 	}
 	return Identity{kind: IdentityCandidate, host: h, sourceID: sourceID}, nil
 }
@@ -92,13 +97,19 @@ func (i Identity) Official() bool     { return i.kind == IdentityOfficial }
 func (i Identity) OfficialOrigin() endpoint.Endpoint { return i.officialOrigin }
 
 // Valid 校验身份不变量：官方必须有合法 Origin，候选必须没有 Origin。
+// Host 必须是 CredentialHostKey 认可的 ASCII Host[:port] 字面量；官方
+// Origin Host 若可规范化，必须与身份 Host 一致。
 func (i Identity) Valid() bool {
-	if i.host == "" {
+	if i.host == "" || CredentialHostKey(i.host) != i.host {
 		return false
 	}
 	switch i.kind {
 	case IdentityOfficial:
-		return i.sourceID == 0 && i.officialOriginSet && !i.officialOrigin.IsZero()
+		if i.sourceID != 0 || !i.officialOriginSet || i.officialOrigin.IsZero() {
+			return false
+		}
+		originHost := canonicalAuthority(i.officialOrigin.Authority(), string(i.officialOrigin.Scheme()))
+		return originHost != "" && originHost == canonicalAuthority(i.host, string(i.officialOrigin.Scheme()))
 	case IdentityCandidate:
 		return i.sourceID > 0 && !i.officialOriginSet && i.officialOrigin.IsZero()
 	default:
@@ -112,7 +123,8 @@ func (i Identity) Valid() bool {
 func CredentialHostKey(raw string) string {
 	h := strings.ToLower(strings.TrimSpace(raw))
 	h = strings.TrimSuffix(h, "/")
-	if h == "" || !isASCII(h) || strings.ContainsAny(h, "/\\@?# 	\r\n") {
+	h = strings.TrimSuffix(h, ".")
+	if h == "" || !isASCII(h) || strings.ContainsAny(h, "/\\@?# 	\r\n") || strings.HasSuffix(h, ":") {
 		return ""
 	}
 
@@ -154,7 +166,7 @@ func CredentialHostKey(raw string) string {
 	}
 	if port != "" {
 		n, err := strconv.Atoi(port)
-		if err != nil || n < 1 || n > 65535 {
+		if err != nil || n < 1 || n > 65535 || strconv.Itoa(n) != port {
 			return ""
 		}
 	}
@@ -176,6 +188,32 @@ func CredentialHostKey(raw string) string {
 	return h
 }
 
+func canonicalAuthority(raw, scheme string) string {
+	key := CredentialHostKey(raw)
+	if key == "" {
+		return ""
+	}
+	host, port := key, ""
+	if h, p, err := net.SplitHostPort(key); err == nil {
+		host, port = h, p
+	}
+	if host == "" {
+		return ""
+	}
+	if port == "" {
+		if strings.EqualFold(scheme, "http") {
+			port = "80"
+		} else {
+			port = "443"
+		}
+	}
+	ch, err := endpoint.CanonicalHost(host)
+	if err != nil {
+		return ""
+	}
+	return net.JoinHostPort(ch, port)
+}
+
 func isASCII(s string) bool {
 	for _, r := range s {
 		if r > 0x7f {
@@ -183,10 +221,6 @@ func isASCII(s string) bool {
 		}
 	}
 	return true
-}
-
-func normalizeIdentityHost(raw string) string {
-	return strings.TrimSuffix(strings.ToLower(strings.TrimSpace(raw)), "/")
 }
 
 type identityCtxKey struct{}

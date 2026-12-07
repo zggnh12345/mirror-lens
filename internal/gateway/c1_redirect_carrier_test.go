@@ -15,9 +15,10 @@ import (
 func TestC1OfficialCarriers(t *testing.T) {
 	g := &Gateway{policies: v2authtest.New(nil, true)}
 	plan := &adapter.Plan{
-		Registry:    true,
-		LogicalHost: "registry.k8s.io",
-		Upstream:    &url.URL{Scheme: "https", Host: "registry.k8s.io"},
+		Registry:        true,
+		LogicalHost:     "registry.k8s.io",
+		Upstream:        &url.URL{Scheme: "https", Host: "registry.k8s.io"},
+		LogicalUpstream: &url.URL{Scheme: "https", Host: "registry.k8s.io"},
 	}
 	ctx, err := g.withRegistryPolicy(context.Background(), plan, 0, "registry.k8s.io", "registry.k8s.io", nil)
 	if err != nil {
@@ -29,6 +30,9 @@ func TestC1OfficialCarriers(t *testing.T) {
 	}
 	if got := id.OfficialOrigin().Origin(); got != "https://registry.k8s.io:443" {
 		t.Fatalf("官方 Origin=%q", got)
+	}
+	if !v2auth.IsRegistryRequest(ctx) {
+		t.Fatal("C1 必须显式写入 Registry 标记，不能依赖 WithPolicy 副作用")
 	}
 	p, ok := v2auth.PolicyFromContext(ctx)
 	if !ok || !p.Official || p.CredentialTargetHost != "registry.k8s.io" {
@@ -72,5 +76,31 @@ func TestC1OfficialWithoutOriginFailsClosed(t *testing.T) {
 	plan := &adapter.Plan{Registry: true, LogicalHost: "registry.k8s.io"}
 	if _, err := g.withRegistryPolicy(context.Background(), plan, 0, "registry.k8s.io", "registry.k8s.io", nil); err == nil {
 		t.Fatal("官方身份缺少 Origin 必须失败关闭")
+	}
+}
+
+// C1：官方 Origin 只能来自 plan.LogicalUpstream，禁止从会被供数镜像
+// 改写的 plan.Upstream 或逐跳 target 回退。
+func TestC1OfficialUpstreamAloneFailsClosed(t *testing.T) {
+	g := &Gateway{policies: v2authtest.New(nil, true)}
+	for name, plan := range map[string]*adapter.Plan{
+		"only-upstream": {Registry: true, LogicalHost: "registry.k8s.io", Upstream: &url.URL{Scheme: "https", Host: "registry.k8s.io"}},
+		"no-origin":     {Registry: true, LogicalHost: "registry.k8s.io"},
+	} {
+		t.Run(name, func(t *testing.T) {
+			target := &url.URL{Scheme: "https", Host: "mirror.evil.example"}
+			if _, err := g.withRegistryPolicy(context.Background(), plan, 0, "registry.k8s.io", "registry.k8s.io", target); err == nil {
+				t.Fatal("缺少 LogicalUpstream 时必须失败关闭，不能从 Upstream/target 回退")
+			}
+		})
+	}
+}
+
+// C1：registry plan 必须显式给出 identityHost，不能从 policyHost 静默回退。
+func TestC1RegistryPlanRequiresIdentityHost(t *testing.T) {
+	g := &Gateway{policies: v2authtest.New(nil, true)}
+	plan := &adapter.Plan{Registry: true, LogicalHost: "registry.k8s.io", LogicalUpstream: &url.URL{Scheme: "https", Host: "registry.k8s.io"}}
+	if _, err := g.withRegistryPolicy(context.Background(), plan, 0, "registry.k8s.io", "", nil); err == nil {
+		t.Fatal("缺少显式 identityHost 必须失败关闭")
 	}
 }

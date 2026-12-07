@@ -272,19 +272,24 @@ func TestOpenUpstreamCDN302(t *testing.T) {
 			return applyRedirectPolicy(r, via, false, nil)
 		},
 	}
+	logical, err := url.Parse(registry.URL)
+	if err != nil {
+		t.Fatal(err)
+	}
 	g := &Gateway{cli: client, policies: privPolicy{gen: 1}}
 	plan := &adapter.Plan{
-		Registry:     true,
-		ResourceKind: adapter.ResourceBlob,
-		LogicalHost:  "registry.example",
-		CacheKey:     "docker:blob:sha256:abc",
-		Header:       http.Header{"Authorization": []string{"Bearer secret"}, "Cookie": []string{"session=1"}},
+		Registry:        true,
+		ResourceKind:    adapter.ResourceBlob,
+		LogicalHost:     "registry.example",
+		LogicalUpstream: logical,
+		CacheKey:        "docker:blob:sha256:abc",
+		Header:          http.Header{"Authorization": []string{"Bearer secret"}, "Cookie": []string{"session=1"}},
 	}
 	u, err := url.Parse(registry.URL + "/v2/library/alpine/blobs/sha256:abc")
 	if err != nil {
 		t.Fatal(err)
 	}
-	up, err := g.openUpstream(context.Background(), plan, nil, u, 0, "registry.example")
+	up, err := g.openUpstreamAs(context.Background(), plan, nil, u, 0, "registry.example", u.Host, nil)
 	if err != nil {
 		t.Fatalf("openUpstream 失败: %v", err)
 	}

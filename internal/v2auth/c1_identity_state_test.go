@@ -43,6 +43,9 @@ func TestCredentialHostKeyASCIIOnlyAndExactPort(t *testing.T) {
 	cases := map[string]string{
 		" QUAY.IO ":         "quay.io",
 		"quay.io:443":       "quay.io:443",
+		"quay.io:0443":      "",
+		"quay.io:":          "",
+		"quay.io.":          "quay.io",
 		"127.0.0.1:5000":    "127.0.0.1:5000",
 		"[::1]:5000":        "[::1]:5000",
 		"":                  "",
@@ -55,6 +58,33 @@ func TestCredentialHostKeyASCIIOnlyAndExactPort(t *testing.T) {
 		if got := CredentialHostKey(raw); got != want {
 			t.Fatalf("CredentialHostKey(%q)=%q want %q", raw, got, want)
 		}
+	}
+}
+
+func TestC1IdentityRejectsInvalidHostAndOriginMismatch(t *testing.T) {
+	for _, host := range []string{"", "ünicode.example", "quay.io/path", "quay.io@evil.test", "quay.io:"} {
+		if _, err := NewOfficialIdentity(host, "https://quay.io"); err == nil {
+			t.Fatalf("官方身份 Host=%q 应拒绝", host)
+		}
+		if _, err := NewCandidateIdentity(7, host); err == nil {
+			t.Fatalf("候选身份 Host=%q 应拒绝", host)
+		}
+	}
+	if _, err := NewOfficialIdentity("registry.k8s.io", "https://mirror.evil.example"); err == nil {
+		t.Fatal("官方身份 Origin 与 Host 不一致应拒绝")
+	}
+	if _, err := NewOfficialIdentity("registry.k8s.io", ""); err == nil {
+		t.Fatal("官方身份缺少 Origin 应拒绝")
+	}
+	if _, err := NewOfficialIdentity("quay.io:5000", "https://quay.io"); err == nil {
+		t.Fatal("官方身份端口不一致应拒绝")
+	}
+	if _, err := NewOfficialIdentity("quay.io:5000", "https://quay.io:5000"); err != nil {
+		t.Fatal("官方身份端口一致应通过")
+	}
+	id, err := NewOfficialIdentity("registry.k8s.io", "https://registry.k8s.io")
+	if err != nil || !id.Valid() {
+		t.Fatalf("合法官方身份被拒: id=%+v err=%v", id, err)
 	}
 }
 

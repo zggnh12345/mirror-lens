@@ -19,7 +19,10 @@ func WithInitialOfficialSnapshot(ctx context.Context, p PolicySnapshot) context.
 // InitialOfficialSnapshot 读取官方起点快照；缺失时返回 false。
 func InitialOfficialSnapshot(ctx context.Context) (PolicySnapshot, bool) {
 	p, ok := ctx.Value(initialOfficialSnapshotKey{}).(PolicySnapshot)
-	return p, ok
+	if !ok {
+		return PolicySnapshot{}, false
+	}
+	return clonePolicySnapshot(p), true
 }
 
 // RedirectStage 区分请求起点与后续重定向跳。
@@ -107,13 +110,17 @@ func (s RedirectHopState) WithSnapshot(p PolicySnapshot) RedirectHopState {
 	return s
 }
 
-func (s RedirectHopState) Stage() RedirectStage             { return s.stage }
-func (s RedirectHopState) Hop() int                         { return s.hop }
-func (s RedirectHopState) Class() RedirectTargetClass       { return s.class }
-func (s RedirectHopState) NoReauth() bool                   { return s.noReauth }
-func (s RedirectHopState) Cleared() bool                    { return s.cleared }
-func (s RedirectHopState) Policy() (PolicySnapshot, bool)   { return s.policy, s.hasPolicy }
-func (s RedirectHopState) Snapshot() (PolicySnapshot, bool) { return s.snapshot, s.hasSnapshot }
+func (s RedirectHopState) Stage() RedirectStage       { return s.stage }
+func (s RedirectHopState) Hop() int                   { return s.hop }
+func (s RedirectHopState) Class() RedirectTargetClass { return s.class }
+func (s RedirectHopState) NoReauth() bool             { return s.noReauth }
+func (s RedirectHopState) Cleared() bool              { return s.cleared }
+func (s RedirectHopState) Policy() (PolicySnapshot, bool) {
+	return clonePolicySnapshot(s.policy), s.hasPolicy
+}
+func (s RedirectHopState) Snapshot() (PolicySnapshot, bool) {
+	return clonePolicySnapshot(s.snapshot), s.hasSnapshot
+}
 
 // Validate 检查状态自身不变量；调用方在写 context 或发请求前必须校验。
 func (s RedirectHopState) Validate() error {

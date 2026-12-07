@@ -23,6 +23,7 @@ func TestFallbackToGhcrCarriesCandidateIdentity(t *testing.T) {
 	officialHost := f.ad.Upstream
 	f.ad.Upstream = "registry-1.docker.io"
 	f.ad.Scheme = "http"
+	f.setHost("registry-1.docker.io")
 
 	var tokenHits atomic.Int32
 	var mirrorHits atomic.Int32

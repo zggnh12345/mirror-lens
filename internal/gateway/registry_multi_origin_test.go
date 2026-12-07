@@ -150,7 +150,7 @@ func newMOFixture(t *testing.T) *moFixture {
 	// 否则会打真实外网，回一个 401 挑战。
 	off := official.URL
 	f.gw.cli = &http.Client{Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
-		if strings.EqualFold(r.URL.Host, f.host) {
+		if strings.EqualFold(r.URL.Host, f.host) || strings.EqualFold(r.URL.Host, "registry-1.docker.io") || strings.EqualFold(r.URL.Host, "docker.io") {
 			f.officialMu.Lock()
 			f.officialTargets = append(f.officialTargets, r.URL.Host)
 			f.officialMu.Unlock()

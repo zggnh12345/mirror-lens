@@ -167,11 +167,12 @@ func newReplicaFixture(t *testing.T, officialBody, replicaBody []byte) *replicaF
 		Registry:     true,
 		Upstream: &url.URL{Scheme: "https", Host: "registry.k8s.io",
 			Path: "/v2/kube-apiserver/manifests/v1.30.0"},
-		Method:    http.MethodGet,
-		Header:    http.Header{"Accept": {manifestsAccept}},
-		CacheKey:  "registry|manifest|registry.k8s.io/kube-apiserver:v1.30.0|accept=x",
-		Cacheable: true,
-		TTL:       time.Minute,
+		LogicalUpstream: &url.URL{Scheme: "https", Host: "registry.k8s.io"},
+		Method:          http.MethodGet,
+		Header:          http.Header{"Accept": {manifestsAccept}},
+		CacheKey:        "registry|manifest|registry.k8s.io/kube-apiserver:v1.30.0|accept=x",
+		Cacheable:       true,
+		TTL:             time.Minute,
 	}
 	f.gw, f.st, f.plan, f.sc, f.srcID = gw, st, plan, sc, id
 	return f

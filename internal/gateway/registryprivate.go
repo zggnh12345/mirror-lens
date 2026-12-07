@@ -405,16 +405,19 @@ func (t *registryAuthTransport) authSnapshot(ctx context.Context, policy v2auth.
 // credential 读取并校验凭据快照。返回 hasCred=false 表示按匿名流程走。
 func (t *registryAuthTransport) credential(ctx context.Context, policy v2auth.PolicySnapshot, targetHost string) (v2auth.CredentialSnapshot, bool, error) {
 	id := v2auth.IdentityFromContext(ctx)
-	if id.Kind() != v2auth.IdentityOfficial || !policy.Official || policy.SourceID != 0 {
+	if id.Kind() != v2auth.IdentityOfficial || !id.Valid() || !policy.Official || policy.SourceID != 0 {
 		return v2auth.CredentialSnapshot{}, false, nil
 	}
+	// ①-④ 必须在读取凭据前全部通过，任一失败一律匿名，不得读取 CredentialView。
+	policyHostKey := v2auth.CredentialHostKey(policy.LogicalHost)
 	host := v2auth.CredentialHostKey(policy.CredentialTargetHost)
+	idKey := v2auth.CredentialHostKey(id.Host())
 	// 凭据与目标 Host 绑定：重定向到别的 Host 后（Authorization 已被
 	// CheckRedirect 清掉），这里必须拒绝重新认证，否则官方 Basic 会被
-	// 发到任意 HTTPS Host（S07/S08）。CredentialTargetHost 为空或非法时
-	// CredentialHostKey 返回空串，下面必然拒绝。
+	// 发到任意 HTTPS Host（S07/S08）。
 	targetKey := v2auth.CredentialHostKey(targetHost)
-	if host == "" || targetKey == "" || targetKey != host {
+	if policyHostKey == "" || host == "" || idKey == "" || targetKey == "" ||
+		policyHostKey != host || host != idKey || host != targetKey {
 		return v2auth.CredentialSnapshot{}, false, nil
 	}
 	if _, verify := ctx.Value(verifyCtxKey{}).(bool); verify {
@@ -437,6 +440,11 @@ func (t *registryAuthTransport) credential(ctx context.Context, policy v2auth.Po
 		return v2auth.CredentialSnapshot{}, false, err
 	}
 	if !raw.HasCredential {
+		return v2auth.CredentialSnapshot{}, false, nil
+	}
+	// 读取后防御性检查：返回快照 Host 必须仍绑定到同一凭据目标。
+	rawKey := v2auth.CredentialHostKey(raw.Host)
+	if rawKey == "" || rawKey != host {
 		return v2auth.CredentialSnapshot{}, false, nil
 	}
 	return v2auth.CredentialSnapshot{

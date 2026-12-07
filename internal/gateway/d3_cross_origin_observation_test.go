@@ -2,13 +2,16 @@ package gateway
 
 import (
 	"bytes"
+	"context"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"strconv"
 	"strings"
 	"testing"
 
+	"github.com/zggnh12345/mirror-lens/internal/endpoint"
 	"github.com/zggnh12345/mirror-lens/internal/metrics"
 	"github.com/zggnh12345/mirror-lens/internal/v2auth"
 )
@@ -66,6 +69,7 @@ func TestD3CandidateCrossOriginDenialObservation(t *testing.T) {
 	out := logs.String()
 	for _, want := range []string{
 		"候选源跨 Origin 重定向拒绝",
+		"source_id=7",
 		"source_registry=mirror-a.example",
 		"current_origin=https://mirror-a.example:443",
 		"candidate_origin=https://mirror-b.example:443",
@@ -83,19 +87,53 @@ func TestD3CandidateCrossOriginDenialObservation(t *testing.T) {
 	}
 }
 
+type d3SameOriginPolicy struct{}
+
+func (d3SameOriginPolicy) Resolve(context.Context, int64, string) (v2auth.PolicySnapshot, error) {
+	return v2auth.PolicySnapshot{}, v2auth.ErrPolicyMissing
+}
+
+func (d3SameOriginPolicy) ResolveTarget(_ context.Context, sourceID int64, host string, target *url.URL) (v2auth.PolicySnapshot, error) {
+	ep, err := endpoint.FromURL(target)
+	if err != nil {
+		return v2auth.PolicySnapshot{}, err
+	}
+	return v2auth.PolicySnapshot{
+		SourceID: sourceID, LogicalHost: host, EndpointID: 9, EndpointGen: 1,
+		CredGen: 1, CredGenKnown: true, PolicyGen: 1, SourceOrigin: ep,
+	}, nil
+}
+
 // D3：同 Origin 跳转不受跨 Origin 观测/拒绝影响。
 func TestD3CandidateSameOriginNotCrossOriginDenied(t *testing.T) {
 	from := "https://mirror-a.example/v2/library/alpine/manifests/1"
 	to := "https://mirror-a.example/v2/library/alpine/blobs/sha256:1"
+	toEP, err := endpoint.FromURL(mustURL(t, to))
+	if err != nil {
+		t.Fatal(err)
+	}
 	req := httptest.NewRequest(http.MethodGet, to, nil)
 	prev := httptest.NewRequest(http.MethodGet, from, nil)
 	p := v2auth.PolicySnapshot{
 		SourceID: 7, LogicalHost: "mirror-a.example", EndpointID: 9, EndpointGen: 1,
-		CredGen: 1, CredGenKnown: true, PolicyGen: 1,
+		CredGen: 1, CredGenKnown: true, PolicyGen: 1, SourceOrigin: toEP,
 	}
 	req = req.WithContext(v2auth.WithPolicy(req.Context(), p))
-	err := applyRedirectPolicy(req, []*http.Request{prev}, true, nil)
-	if err != nil && strings.Contains(err.Error(), "跨 Origin") {
-		t.Fatalf("同 Origin 跳转不应被跨 Origin 规则拒绝: %v", err)
+
+	var logs bytes.Buffer
+	old := slog.Default()
+	slog.SetDefault(slog.New(slog.NewTextHandler(&logs, &slog.HandlerOptions{Level: slog.LevelDebug})))
+	t.Cleanup(func() { slog.SetDefault(old) })
+	metrics.Enable()
+	before := metricCounter(t, "auth_redirect_cross_origin_denied_total")
+
+	if err := applyRedirectPolicy(req, []*http.Request{prev}, true, d3SameOriginPolicy{}); err != nil {
+		t.Fatalf("同 Origin 跳转应通过: %v", err)
+	}
+	if got := metricCounter(t, "auth_redirect_cross_origin_denied_total"); got != before {
+		t.Fatalf("同 Origin 不应增加跨 Origin 拒绝计数: before=%d after=%d", before, got)
+	}
+	if strings.Contains(logs.String(), "候选源跨 Origin 重定向拒绝") {
+		t.Fatalf("同 Origin 不应产生跨 Origin 拒绝日志:\n%s", logs.String())
 	}
 }
