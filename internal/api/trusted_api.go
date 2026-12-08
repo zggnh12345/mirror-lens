@@ -147,6 +147,9 @@ func (s *Server) trustedItem(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, 409, map[string]string{"error": "确认对象已变化、无可路由来源或未勾选信任；请重新核对"})
 			return
 		}
+		// 确认已落库后立刻撤下旧 pin；即使重新解析失败，旧 IP 也不能继续
+		// 被网关使用。成功后再由 syncTrusted 装回新 pin。
+		s.gw.RemoveTrusted(id)
 		if err := s.repinConfirmedHost(id); err != nil {
 			writeJSON(w, 500, map[string]string{"error": err.Error()})
 			return

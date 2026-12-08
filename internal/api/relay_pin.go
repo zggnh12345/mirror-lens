@@ -66,6 +66,11 @@ func (s *Server) repinConfirmedHost(id int64) error {
 	if relay == nil {
 		return fmt.Errorf("源不存在或未勾选信任")
 	}
+	// 同一 Host 已 confirmed 且 IP 未清空时，确认接口是幂等的；此处直接
+	// 保留现有 pin，不能误判成“状态已变化”而返回 500。
+	if relay.PinState == "confirmed" {
+		return nil
+	}
 	if relay.PinState != "" {
 		return fmt.Errorf("显式确认状态已变化，请重新核对")
 	}

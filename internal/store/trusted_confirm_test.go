@@ -55,7 +55,21 @@ func TestConfirmTrustedHostBindsEndpointAndClearsPin(t *testing.T) {
 	if ok, err := st.ConfirmTrustedHost(id, eid, egen+1, want, "admin", ""); err != nil || ok {
 		t.Fatalf("过期确认必须被拒绝: ok=%v err=%v", ok, err)
 	}
+	// endpoint_id 也必须参与绑定，不能只靠 gen/host 放行。
+	if ok, err := st.ConfirmTrustedHost(id, eid+1, egen, want, "admin", ""); err != nil || ok {
+		t.Fatalf("错误 Endpoint ID 必须被拒绝: ok=%v err=%v", ok, err)
+	}
 	if n2, _ := st.CountAuditByAction("trust_host_reconfirm"); n2 != n {
 		t.Fatalf("被拒绝的确认不得写审计: %d→%d", n, n2)
+	}
+	// 未勾选信任的源不得通过 confirm_host 建立/恢复信任。
+	if ok, err := st.SetSourceTrusted(id, false); err != nil || !ok {
+		t.Fatalf("SetSourceTrusted(false): %v %v", ok, err)
+	}
+	if ok, err := st.ConfirmTrustedHost(id, eid, egen, want, "admin", ""); err != nil || ok {
+		t.Fatalf("未 trusted 的确认必须被拒绝: ok=%v err=%v", ok, err)
+	}
+	if n3, _ := st.CountAuditByAction("trust_host_reconfirm"); n3 != n {
+		t.Fatalf("未 trusted 的确认不得写审计: %d→%d", n, n3)
 	}
 }

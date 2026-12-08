@@ -55,6 +55,24 @@ func (g *Gateway) trustedList() []TrustedRelay {
 	return nil
 }
 
+// TrustedList 返回当前热更新白名单的只读快照（测试与诊断用）。
+func (g *Gateway) TrustedList() []TrustedRelay {
+	return g.trustedList()
+}
+
+// RemoveTrusted 在显式确认的新 Host 尚未重新解析成功前，先把旧地址从
+// 热更新白名单移除，避免旧 IP 在失败路径上继续被拨号。
+func (g *Gateway) RemoveTrusted(id int64) {
+	list := g.trustedList()
+	out := make([]TrustedRelay, 0, len(list))
+	for _, t := range list {
+		if t.ID != id {
+			out = append(out, t)
+		}
+	}
+	g.SetTrusted(out)
+}
+
 func (g *Gateway) privBreakAfter() int {
 	if g.priv.BreakAfter > 0 {
 		return g.priv.BreakAfter

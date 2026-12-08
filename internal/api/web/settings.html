@@ -1150,8 +1150,8 @@ async function loadTrusted(){
       }catch(e){ say($('#trMsg'), e.message, 'bad'); }
     });
 
-    if (x.pin_state === 'needs_reconfirmation' || x.pin_state === 'source_not_routable' ||
-        (x.pin_state === '' && !x.pin_ipv4 && !x.pin_ipv6)){
+    if (x.enabled && (x.pin_state === 'needs_reconfirmation' || x.pin_state === 'source_not_routable' ||
+        (x.pin_state === '' && !x.pin_ipv4 && !x.pin_ipv6))){
       var confirmBtn = document.createElement('button');
       confirmBtn.className = 'btn';
       confirmBtn.textContent = '确认新 Host';

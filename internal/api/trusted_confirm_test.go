@@ -5,6 +5,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/zggnh12345/mirror-lens/internal/gateway"
 	"github.com/zggnh12345/mirror-lens/internal/store"
 )
 
@@ -24,28 +25,131 @@ func TestConfirmHostAPIBoundConfirmation(t *testing.T) {
 	if r := patchJSON(h, "/api/trusted/"+itoa(id), `{"trusted":true}`, ck); r.Code != http.StatusOK {
 		t.Fatalf("trusted=true: %d %s", r.Code, r.Body.String())
 	}
-	// 既不可只给 confirm_host，也不可与普通信任/手工 IP 混用。
-	if r := patchJSON(h, "/api/trusted/"+itoa(id), `{"confirm_host":true}`, ck); r.Code != http.StatusBadRequest {
-		t.Fatalf("缺绑定字段必须 400: %d %s", r.Code, r.Body.String())
-	}
-	if r := patchJSON(h, "/api/trusted/"+itoa(id), `{"confirm_host":true,"trusted":true}`, ck); r.Code != http.StatusBadRequest {
-		t.Fatalf("confirm_host 混用 trusted 必须 400: %d %s", r.Code, r.Body.String())
-	}
-
 	eid, egen, origin, ok, err := st.SourceRouteEndpointInfo(id)
 	if err != nil || !ok {
 		t.Fatalf("route info: %v %v", ok, err)
 	}
 	want := store.RelayHost(origin)
 	body := `{"confirm_host":true,"endpoint_id":` + itoa(eid) + `,"endpoint_gen":` + itoa(egen) + `,"host":` + quoteJSON(want) + `}`
+	// 既不可只给 confirm_host，也不可与普通信任/手工 IP 混用；混用测试
+	// 必须带完整绑定字段，否则只是被绑定校验拒绝，测不到混用分支。
+	if r := patchJSON(h, "/api/trusted/"+itoa(id), `{"confirm_host":true}`, ck); r.Code != http.StatusBadRequest {
+		t.Fatalf("缺绑定字段必须 400: %d %s", r.Code, r.Body.String())
+	}
+	mixed := strings.Replace(body, `}`, `,"trusted":true}`, 1)
+	if r := patchJSON(h, "/api/trusted/"+itoa(id), mixed, ck); r.Code != http.StatusBadRequest {
+		t.Fatalf("带完整绑定的 confirm_host 混用 trusted 必须 400: %d %s", r.Code, r.Body.String())
+	}
+
 	// 请求 host 必须与当前路由一致；先验证旧 Host 被拒绝。
 	if r := patchJSON(h, "/api/trusted/"+itoa(id), strings.Replace(body, quoteJSON(want), quoteJSON("old.example"), 1), ck); r.Code != http.StatusConflict {
 		t.Fatalf("不一致 Host 必须 409: %d %s", r.Code, r.Body.String())
+	}
+	// endpoint_id 也必须绑定；只改 id 的错误请求不能被放行。
+	wrongID := strings.Replace(body, `"endpoint_id":`+itoa(eid), `"endpoint_id":`+itoa(eid+1), 1)
+	if r := patchJSON(h, "/api/trusted/"+itoa(id), wrongID, ck); r.Code != http.StatusConflict {
+		t.Fatalf("不一致 Endpoint ID 必须 409: %d %s", r.Code, r.Body.String())
 	}
 
 	stubLookup(t, []string{"1.1.1.1"}, nil)
 	if r := patchJSON(h, "/api/trusted/"+itoa(id), body, ck); r.Code != http.StatusOK {
 		t.Fatalf("合法 confirm_host 必须 200: %d %s", r.Code, r.Body.String())
+	}
+}
+
+func TestConfirmHostAPIConfirmedIsIdempotent(t *testing.T) {
+	st, h := newTestServer(t)
+	ck := setupPanel(t, h)
+	id, err := st.AddSource(store.Source{
+		Name:                  "relay",
+		BaseURL:               "https://relay.example",
+		Status:                "usable",
+		Enabled:               true,
+		CreateInitialEndpoint: true,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r := patchJSON(h, "/api/trusted/"+itoa(id), `{"trusted":true}`, ck); r.Code != http.StatusOK {
+		t.Fatalf("trusted=true: %d %s", r.Code, r.Body.String())
+	}
+	eid, egen, origin, ok, err := st.SourceRouteEndpointInfo(id)
+	if err != nil || !ok {
+		t.Fatalf("route info: %v %v", ok, err)
+	}
+	want := store.RelayHost(origin)
+	if ok, err := st.UpdateRelayPin(id, "3.3.3.3", ""); err != nil || !ok {
+		t.Fatalf("UpdateRelayPin: %v %v", ok, err)
+	}
+	body := `{"confirm_host":true,"endpoint_id":` + itoa(eid) + `,"endpoint_gen":` + itoa(egen) + `,"host":` + quoteJSON(want) + `}`
+	if r := patchJSON(h, "/api/trusted/"+itoa(id), body, ck); r.Code != http.StatusOK {
+		t.Fatalf("同一 Host 已 confirmed 的再次确认应幂等 200: %d %s", r.Code, r.Body.String())
+	}
+}
+
+func TestConfirmHostAPIClearsGatewayPinOnRepinFailure(t *testing.T) {
+	st, h := newTestServer(t)
+	ck := setupPanel(t, h)
+	id, err := st.AddSource(store.Source{
+		Name:                  "relay",
+		BaseURL:               "https://old.example",
+		Status:                "usable",
+		Enabled:               true,
+		CreateInitialEndpoint: true,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r := patchJSON(h, "/api/trusted/"+itoa(id), `{"trusted":true}`, ck); r.Code != http.StatusOK {
+		t.Fatalf("trusted=true: %d %s", r.Code, r.Body.String())
+	}
+	_, _, oldOrigin, ok, err := st.SourceRouteEndpointInfo(id)
+	if err != nil || !ok {
+		t.Fatalf("old route info: %v %v", ok, err)
+	}
+	if ok, err := st.UpdateRelayPin(id, "3.3.3.3", ""); err != nil || !ok {
+		t.Fatalf("UpdateRelayPin: %v %v", ok, err)
+	}
+	newID, err := st.AddEndpoint(id, "https://relay.example", "")
+	if err != nil {
+		t.Fatalf("add endpoint: %v", err)
+	}
+	if err := st.SetEndpointPreferred(newID, true); err != nil {
+		t.Fatalf("prefer new endpoint: %v", err)
+	}
+	eid, egen, origin, ok, err := st.SourceRouteEndpointInfo(id)
+	if err != nil || !ok {
+		t.Fatalf("route info: %v %v", ok, err)
+	}
+	if eid != newID {
+		t.Fatalf("确认对象应为新 Endpoint %d，实际 %d", newID, eid)
+	}
+	want := store.RelayHost(origin)
+	oldHost := store.RelayHost(oldOrigin)
+	srv := h.(*Server)
+	srv.gw.SetTrusted([]gateway.TrustedRelay{{
+		ID: id, Name: "relay", URL: oldOrigin, PinHost: oldHost,
+		PinIPv4: "3.3.3.3", PinState: "confirmed",
+	}})
+	stubLookup(t, []string{"10.0.0.5"}, nil)
+	body := `{"confirm_host":true,"endpoint_id":` + itoa(eid) + `,"endpoint_gen":` + itoa(egen) + `,"host":` + quoteJSON(want) + `}`
+	if r := patchJSON(h, "/api/trusted/"+itoa(id), body, ck); r.Code != http.StatusInternalServerError {
+		t.Fatalf("重新解析落到内网必须 500: %d %s", r.Code, r.Body.String())
+	}
+	for _, tr := range srv.gw.TrustedList() {
+		if tr.ID == id {
+			t.Fatalf("重新解析失败后网关仍保留旧 pin: %+v", tr)
+		}
+	}
+}
+
+func TestTrustedUIHidesConfirmForDisabledSource(t *testing.T) {
+	b, err := webFS.ReadFile("web/settings.html")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(b), "if (x.enabled && (x.pin_state === 'needs_reconfirmation'") {
+		t.Fatal("停用的源不得显示“确认新 Host”按钮")
 	}
 }
 
