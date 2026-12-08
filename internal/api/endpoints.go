@@ -6,6 +6,7 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"net/url"
 	"strconv"
 	"strings"
 
@@ -234,7 +235,12 @@ func (s *Server) sourceEndpoints(w http.ResponseWriter, r *http.Request, rest st
 
 // endpointRealmPolicy 是 Endpoint 级 Realm 的唯一生产写入口（G0-REALM-P0-01）。
 func (s *Server) endpointRealmPolicy(w http.ResponseWriter, r *http.Request, nodeID, endpointID int64) {
-	host := strings.TrimSpace(r.URL.Query().Get("host"))
+	query, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil {
+		writeJSON(w, 400, map[string]string{"error": "查询参数格式不对"})
+		return
+	}
+	host := strings.TrimSpace(query.Get("host"))
 	writeRow := func(p *store.RealmPolicy, status int) {
 		writeJSON(w, status, map[string]any{
 			"source_id": nodeID, "endpoint_id": endpointID, "host": p.Host,
@@ -343,8 +349,21 @@ func (s *Server) endpointRealmPolicy(w http.ResponseWriter, r *http.Request, nod
 			writeJSON(w, 400, map[string]string{"error": "删除须带 confirm=true"})
 			return
 		}
+		expected := int64(-1)
+		if values, supplied := query["expected_policy_gen"]; supplied {
+			if len(values) != 1 {
+				writeJSON(w, 400, map[string]string{"error": "expected_policy_gen 必须是单个非负整数"})
+				return
+			}
+			var err error
+			expected, err = strconv.ParseInt(values[0], 10, 64)
+			if err != nil || expected < 0 {
+				writeJSON(w, 400, map[string]string{"error": "expected_policy_gen 必须是单个非负整数"})
+				return
+			}
+		}
 		old, _ := s.st.GetEndpointRealmPolicy(nodeID, endpointID, host)
-		if err := s.st.DeleteEndpointRealmPolicy(r.Context(), nodeID, endpointID, host); err != nil {
+		if err := s.st.DeleteEndpointRealmPolicyAtGen(r.Context(), nodeID, endpointID, host, expected); err != nil {
 			writeJSON(w, realmPolicyErrStatus(err), map[string]string{"error": err.Error()})
 			return
 		}

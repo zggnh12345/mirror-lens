@@ -28,13 +28,22 @@ func (s *Store) GetEndpointRealmPolicy(nodeID, endpointID int64, rawHost string)
 	if err != nil {
 		return nil, err
 	}
-	// 读路径与写路径共用归属/退役校验，避免跨 Node 读取或读到退役 Endpoint 的历史策略。
-	if _, _, err := endpointRealmTarget(context.Background(), s.db, nodeID, endpointID); err != nil {
+	ctx := context.Background()
+	tx, err := s.db.BeginTx(ctx, &sql.TxOptions{ReadOnly: true})
+	if err != nil {
+		return nil, err
+	}
+	defer tx.Rollback()
+	// 归属、Host 能力和策略来自同一只读事务快照。
+	if _, _, err := endpointRealmTarget(ctx, tx, nodeID, endpointID); err != nil {
+		return nil, err
+	}
+	if err := endpointRealmHostCaps(ctx, tx, nodeID, host); err != nil {
 		return nil, err
 	}
 	var primary, extraJSON string
 	var gen, updated int64
-	err = s.db.QueryRow(`SELECT primary_realm, extra_realms, policy_gen, updated_at
+	err = tx.QueryRowContext(ctx, `SELECT primary_realm, extra_realms, policy_gen, updated_at
 		FROM source_realm_policy WHERE endpoint_id=? AND host=?`, endpointID, host).
 		Scan(&primary, &extraJSON, &gen, &updated)
 	if errors.Is(err, sql.ErrNoRows) {
@@ -83,11 +92,7 @@ func (s *Store) PutEndpointRealmPolicy(ctx context.Context, nodeID, endpointID i
 	if err := conn.QueryRowContext(ctx, `SELECT allow_plain_http FROM source_endpoints WHERE id=?`, endpointID).Scan(&allowPlain); err != nil {
 		return nil, err
 	}
-	var one int
-	if err := conn.QueryRowContext(ctx, `SELECT 1 FROM source_host_caps WHERE source_id=? AND host=?`, nodeID, host).Scan(&one); err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
-			return nil, ErrHostCapsNotFound
-		}
+	if err := endpointRealmHostCaps(ctx, conn, nodeID, host); err != nil {
 		return nil, err
 	}
 	epOrigin, perr := endpoint.ParseOrigin(origin)
@@ -150,6 +155,11 @@ ON CONFLICT(endpoint_id, host) DO UPDATE SET
 
 // DeleteEndpointRealmPolicy 只删除目标 Endpoint 的 (host) 策略行。
 func (s *Store) DeleteEndpointRealmPolicy(ctx context.Context, nodeID, endpointID int64, rawHost string) error {
+	return s.DeleteEndpointRealmPolicyAtGen(ctx, nodeID, endpointID, rawHost, -1)
+}
+
+// DeleteEndpointRealmPolicyAtGen 在同一写事务内校验可选代次；负值表示未提供。
+func (s *Store) DeleteEndpointRealmPolicyAtGen(ctx context.Context, nodeID, endpointID int64, rawHost string, expectedGen int64) error {
 	host, err := normalizePolicyHost(rawHost)
 	if err != nil {
 		return err
@@ -171,6 +181,19 @@ func (s *Store) DeleteEndpointRealmPolicy(ctx context.Context, nodeID, endpointI
 	if _, _, err := endpointRealmTarget(ctx, conn, nodeID, endpointID); err != nil {
 		return err
 	}
+	if err := endpointRealmHostCaps(ctx, conn, nodeID, host); err != nil {
+		return err
+	}
+	var currentGen int64
+	if err := conn.QueryRowContext(ctx, `SELECT policy_gen FROM source_realm_policy WHERE endpoint_id=? AND host=?`, endpointID, host).Scan(&currentGen); err != nil {
+		if errors.Is(err, sql.ErrNoRows) {
+			return v2authErrPolicyMissing()
+		}
+		return err
+	}
+	if expectedGen >= 0 && currentGen != expectedGen {
+		return ErrRealmPolicyGenConflict
+	}
 	res, err := conn.ExecContext(ctx, `DELETE FROM source_realm_policy WHERE endpoint_id=? AND host=?`, endpointID, host)
 	if err != nil {
 		return err
@@ -189,6 +212,15 @@ func (s *Store) DeleteEndpointRealmPolicy(ctx context.Context, nodeID, endpointI
 	}
 	committed = true
 	return nil
+}
+
+func endpointRealmHostCaps(ctx context.Context, q realmQueryRower, nodeID int64, host string) error {
+	var one int
+	err := q.QueryRowContext(ctx, `SELECT 1 FROM source_host_caps WHERE source_id=? AND host=?`, nodeID, host).Scan(&one)
+	if errors.Is(err, sql.ErrNoRows) {
+		return ErrHostCapsNotFound
+	}
+	return err
 }
 
 func endpointRealmTarget(ctx context.Context, q realmQueryRower, nodeID, endpointID int64) (scheme, origin string, err error) {
