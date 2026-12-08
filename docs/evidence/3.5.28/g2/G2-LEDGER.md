@@ -4,6 +4,13 @@
 - 口径：G0 底层 7 P0 / 49 P1 / 25 P2（跨文件未去重），本台账按 finding 关闭；仅代码改动或单测断言不足以关闭，须具名测试或运行期证据。
 - 状态：`OPEN` / `FIXED_PENDING_REVIEW` / `CLOSED`（CLOSED 仅由独立复核确认）。
 
+## U4 剩余 16 项关闭（2026-12-08）
+
+- 代码/测试：`86312bc`（15 项）+ `efeae44`（P1-5 补证）；分支 `feat/3.5.28-g2`，未推送、未合并、未部署。
+- 独立复核：三路只读复核 15 项 `PASS`；P1-5 首轮 `CHANGES_REQUIRED`（缺判别测试），补 `tlsDialTarget` 与 `TestP15*` 后单路复审 `PASS`。报告：`u4-review/REVIEW-U4-REMAINING.md`（SHA-256 `cbcaa9ba090c761bab472be1dbe3162b32cf5b8caf31c056d47c1ea027986c0a`）。
+- 关闭项：`EP-P1-01`、`EP-P1-06`、`G0-REALM-P1-02`、`G0-REALM-P1-09`、`TP-01`、`TP-02`、`SN-02`、`SN-03`、`SN-04`、`OB-01`、`G0-CANCEL-02`、`P1-1`～`P1-5`，共 16 项。
+- 计数：`CLOSED=71 / FIXED_PENDING_REVIEW=0 / PARTIAL=1 / COVERED=7 / OPEN_G2=2 = 81`；全量 `go test ./... -count=1`（`TMPDIR=/tmp`）RC=0。
+
 ## P0
 
 | ID | 缺口 | 实施决策 | 改动文件 | 关闭证据 | 状态 |
