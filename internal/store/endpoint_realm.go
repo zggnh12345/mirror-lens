@@ -74,8 +74,13 @@ func (s *Store) PutEndpointRealmPolicy(ctx context.Context, nodeID, endpointID i
 		}
 	}()
 
-	scheme, origin, err := endpointRealmTarget(ctx, conn, nodeID, endpointID)
+	_, origin, err := endpointRealmTarget(ctx, conn, nodeID, endpointID)
 	if err != nil {
+		return nil, err
+	}
+	// 明文授权只来自目标 Endpoint 的持久化位，在同一事务内读取。
+	var allowPlain int
+	if err := conn.QueryRowContext(ctx, `SELECT allow_plain_http FROM source_endpoints WHERE id=?`, endpointID).Scan(&allowPlain); err != nil {
 		return nil, err
 	}
 	var one int
@@ -89,7 +94,7 @@ func (s *Store) PutEndpointRealmPolicy(ctx context.Context, nodeID, endpointID i
 	if perr != nil {
 		return nil, perr
 	}
-	primary, extra, err = normalizePolicyRealms(primary, extra, scheme == "http", epOrigin)
+	primary, extra, err = normalizePolicyRealms(primary, extra, epOrigin.Scheme() == endpoint.HTTP && allowPlain == 1, epOrigin)
 	if err != nil {
 		return nil, err
 	}
