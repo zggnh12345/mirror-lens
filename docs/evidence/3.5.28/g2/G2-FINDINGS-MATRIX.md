@@ -98,6 +98,6 @@
 | P2-1 | Resolver/IP | §5 | `Relay.Resolver` 字段仅出现在注释/示例文案，运行时不存在 | — | 文档审计 + 既有配置测试 | U3 独立复核 `u3-review/B1-REVIEW.md` PASS；反向变异与全量测试通过 | 复核通过 | CLOSED |
 | P2-2 | Resolver/IP | §5 | `config.example.yaml` 的 `auto` 文案与双栈竞速实现矛盾 | — | 文档审计 + 既有配置测试 | U3 独立复核 `u3-review/B1-REVIEW.md` PASS；反向变异与全量测试通过 | 复核通过 | CLOSED |
 | P2-3 | Resolver/IP | §5 | `pin.go` 注释称走 privClient，实际走 strict fallback | — | `TestFallbackClientIgnoresGuardRelaxationRED` | U3 独立复核 `u3-review/B1-REVIEW.md` PASS；反向变异与全量测试通过 | 复核通过 | CLOSED |
-| P2-4 | Resolver/IP | §5 | 按 3.5.28 交付边界不要求 Gateway FakeIP 配置；需所有者确认关账口径 | — | — | 所有者裁决：关账延后、范围外；不授权生产实现，不得转 CLOSED | 延期/范围外 | OPEN_G2 |
+| P2-4 | Resolver/IP | §5 | 按 3.5.28 交付边界不要求 Gateway FakeIP 配置；所有者已裁决关账延后/范围外 | — | — | 所有者裁决：关账延后、范围外；不授权生产实现，不得转 CLOSED | 延期/范围外 | OPEN_G2 |
 | P2-5 | Resolver/IP | §5 | P2-5 已修 | 0504b4a | TestClassifyErrDNSBeforeTimeout | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
 | P2-6 | Resolver/IP | §5 | §5.9 配置/代际切换为设计残留，无热加载、非现网可利用 | — | — | 所有者裁决：关账延后、范围外；不授权生产实现，不得转 CLOSED | 延期/范围外 | OPEN_G2 |
