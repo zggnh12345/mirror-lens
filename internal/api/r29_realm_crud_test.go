@@ -164,6 +164,59 @@ func TestREALM_P1_08_GetDeleteRequireHostCaps(t *testing.T) {
 	}
 }
 
+func TestREALM_P1_08_PutRejectsConflictingHosts(t *testing.T) {
+	st, h, ck, id, ep, path := r29RealmFixture(t)
+	if err := st.AddSourceHost(id, "ghcr.io", "https://ghcr.io", nil); err != nil {
+		t.Fatal(err)
+	}
+	before := r29RealmSnapshot(t, st, id, ep)
+	rec := policyReq(h, http.MethodPut, path, `{"host":"ghcr.io","primary_realm":"https://ghcr.io","extra_realms":[]}`, ck, true)
+	if rec.Code != http.StatusBadRequest {
+		t.Errorf("host conflict must be rejected: %d %s", rec.Code, rec.Body.String())
+	}
+	if !strings.Contains(rec.Body.String(), "host") {
+		t.Errorf("expected Host validation error, got %s", rec.Body.String())
+	}
+	if after := r29RealmSnapshot(t, st, id, ep); !reflect.DeepEqual(before, after) {
+		t.Fatal("host conflict changed state")
+	}
+}
+
+func TestREALM_P1_08_PutPatchRejectNegativeGeneration(t *testing.T) {
+	for _, method := range []string{http.MethodPut, http.MethodPatch} {
+		t.Run(method, func(t *testing.T) {
+			st, h, ck, id, ep, path := r29RealmFixture(t)
+			before := r29RealmSnapshot(t, st, id, ep)
+			rec := policyReq(h, method, path, `{"primary_realm":"https://quay.io","expected_policy_gen":-1}`, ck, true)
+			if rec.Code != http.StatusBadRequest {
+				t.Errorf("negative explicit generation must reject: %d %s", rec.Code, rec.Body.String())
+			}
+			if after := r29RealmSnapshot(t, st, id, ep); !reflect.DeepEqual(before, after) {
+				t.Fatal("negative generation changed state")
+			}
+		})
+	}
+}
+
+func TestREALM_P1_08_RetiredNodeNotFound(t *testing.T) {
+	for _, method := range []string{http.MethodGet, http.MethodPut, http.MethodPatch, http.MethodDelete} {
+		t.Run(method, func(t *testing.T) {
+			st, h, ck, id, ep, path := r29RealmFixture(t)
+			if _, err := st.DB().Exec(`UPDATE sources SET retired=1 WHERE id=?`, id); err != nil {
+				t.Fatal(err)
+			}
+			before := r29RealmSnapshot(t, st, id, ep)
+			rec := policyReq(h, method, path+"&confirm=true", `{"primary_realm":"https://quay.io"}`, ck, true)
+			if rec.Code != http.StatusNotFound {
+				t.Errorf("retired Node must be 404: %d %s", rec.Code, rec.Body.String())
+			}
+			if after := r29RealmSnapshot(t, st, id, ep); !reflect.DeepEqual(before, after) {
+				t.Fatal("retired Node request changed state")
+			}
+		})
+	}
+}
+
 func TestREALM_P1_04_DeleteExpectedGeneration(t *testing.T) {
 	st, h, ck, id, ep, path := r29RealmFixture(t)
 	before, err := st.GetEndpointRealmPolicy(id, ep, "quay.io")

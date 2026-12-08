@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/zggnh12345/mirror-lens/internal/registryhost"
 	"github.com/zggnh12345/mirror-lens/internal/store"
 	"github.com/zggnh12345/mirror-lens/internal/v2auth"
 )
@@ -271,6 +272,14 @@ func (s *Server) endpointRealmPolicy(w http.ResponseWriter, r *http.Request, nod
 			writeJSON(w, 400, map[string]string{"error": "请求格式不对"})
 			return
 		}
+		if host != "" && strings.TrimSpace(in.Host) != "" {
+			queryHost, queryErr := registryhost.Normalize(host)
+			bodyHost, bodyErr := registryhost.Normalize(in.Host)
+			if queryErr != nil || bodyErr != nil || queryHost != bodyHost {
+				writeJSON(w, 400, map[string]string{"error": "查询与请求体 host 不一致或无效"})
+				return
+			}
+		}
 		if in.Host == "" {
 			in.Host = host
 		}
@@ -282,6 +291,10 @@ func (s *Server) endpointRealmPolicy(w http.ResponseWriter, r *http.Request, nod
 		exists := gerr == nil
 		expected := int64(-1)
 		if in.ExpectedPolicyGen != nil {
+			if *in.ExpectedPolicyGen < 0 {
+				writeJSON(w, 400, map[string]string{"error": "expected_policy_gen 必须为非负整数"})
+				return
+			}
 			expected = *in.ExpectedPolicyGen
 		}
 		p, err := s.st.PutEndpointRealmPolicy(r.Context(), nodeID, endpointID, in.Host, in.PrimaryRealm, in.ExtraRealms, expected, false)
@@ -329,6 +342,10 @@ func (s *Server) endpointRealmPolicy(w http.ResponseWriter, r *http.Request, nod
 		}
 		expected := cur.PolicyGen
 		if in.ExpectedGen != nil {
+			if *in.ExpectedGen < 0 {
+				writeJSON(w, 400, map[string]string{"error": "expected_policy_gen 必须为非负整数"})
+				return
+			}
 			expected = *in.ExpectedGen
 		}
 		p, err := s.st.PutEndpointRealmPolicy(r.Context(), nodeID, endpointID, host, primary, extra, expected, false)
@@ -378,11 +395,11 @@ func (s *Server) endpointRealmPolicy(w http.ResponseWriter, r *http.Request, nod
 
 func realmPolicyErrStatus(err error) int {
 	switch {
-	case errors.Is(err, v2auth.ErrPolicyMissing), errors.Is(err, store.ErrEndpointNotFound):
+	case errors.Is(err, v2auth.ErrPolicyMissing), errors.Is(err, store.ErrEndpointNotFound), errors.Is(err, store.ErrSourceNotFound):
 		return 404
 	case errors.Is(err, store.ErrRealmPolicyExists), errors.Is(err, store.ErrRealmPolicyGenConflict), errors.Is(err, store.ErrRealmEndpointRetired):
 		return 409
-	case errors.Is(err, store.ErrSourceNotFound), errors.Is(err, store.ErrHostCapsNotFound):
+	case errors.Is(err, store.ErrHostCapsNotFound):
 		return 400
 	default:
 		return 400
