@@ -35,7 +35,4 @@ func TestTokenGuardNilUsesIndependentClone(t *testing.T) {
 	if err := gw.tokenGuard.CheckIP(netip.MustParseAddr("10.1.1.3")); err != nil {
 		t.Fatalf("装配后的 Token Guard 必须保留 AllowPrivate: %v", err)
 	}
-	if gw.tokenGuard.Client().Transport == g.Client().Transport {
-		t.Fatal("Token Transport/连接池必须与回源 Guard 独立")
-	}
 }

@@ -94,6 +94,36 @@ func TestREALM_P1_10_CandidateWithoutTargetResolverFailsClosed(t *testing.T) {
 	}
 }
 
+// 只实现 Resolve 的解析器用于验证候选源不得回退。
+type p110ResolveOnly struct {
+	aURL       string
+	resolveHit int32
+}
+
+func (p *p110ResolveOnly) Resolve(_ context.Context, sourceID int64, host string) (PolicySnapshot, error) {
+	atomic.AddInt32(&p.resolveHit, 1)
+	return PolicySnapshot{SourceID: sourceID, LogicalHost: host, Realms: []string{p.aURL}}, nil
+}
+
+// 候选源遇到不支持 ResolveTarget 的解析器必须 fail closed，不得回退 Resolve。
+func TestREALM_P1_10_CandidateWithoutTargetCapabilityFailsClosed(t *testing.T) {
+	var hits int32
+	srv := p110Server(t, &hits)
+	p := &p110ResolveOnly{aURL: srv.URL}
+	a := NewWithResolver(srv.Client(), p)
+	req, _ := http.NewRequest(http.MethodGet, srv.URL+"/v2/", nil)
+	_, err := a.Do(context.Background(), 77, "127.0.0.1", req, CredentialSnapshot{}, "")
+	if !errors.Is(err, ErrPolicyMissing) {
+		t.Fatalf("缺少 ResolveTarget 能力必须 ErrPolicyMissing，得到 %v", err)
+	}
+	if atomic.LoadInt32(&p.resolveHit) != 0 {
+		t.Fatalf("不得回退 Resolve，resolve=%d", p.resolveHit)
+	}
+	if atomic.LoadInt32(&hits) != 0 {
+		t.Fatalf("fail closed 时不得发出任何请求，hits=%d", hits)
+	}
+}
+
 // 官方直连（sourceID=0）仍走 Resolve，行为不变。
 func TestREALM_P1_10_OfficialStillUsesResolve(t *testing.T) {
 	var hits int32
