@@ -258,6 +258,14 @@ func (s *Store) MergeHostPlan(keepID, mergeID int64) (MergeHostPlanResult, error
 	if keepID <= 0 || mergeID <= 0 || keepID == mergeID {
 		return result, fmt.Errorf("%w", ErrMergeInvalidTarget)
 	}
+	for _, id := range []int64{keepID, mergeID} {
+		var retired int
+		if err := s.db.QueryRow(`SELECT retired FROM sources WHERE id=?`, id).Scan(&retired); errors.Is(err, sql.ErrNoRows) || retired != 0 {
+			return result, fmt.Errorf("%w", ErrMergeInvalidTarget)
+		} else if err != nil {
+			return result, err
+		}
+	}
 	kv, err := readHostVerdicts(context.Background(), s.db, keepID)
 	if err != nil {
 		return result, err

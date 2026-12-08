@@ -2172,8 +2172,10 @@ function mergeRealmText(realms){
 }
 function mergeSideText(side){
   side = side || {};
-  var caps = side.cap_enabled ? (side.cap_status || 'Supported') + (side.cap_path_mode ? ' · ' + side.cap_path_mode : '') + (side.cap_prefix ? ' · prefix' : '') : 'off';
-  var trust = side.trust_present && side.trust_enabled ? 'on · priority ' + (side.trust_priority || 0) : 'off';
+  var caps = (side.cap_enabled ? 'on' : 'off') + ' · status ' + (side.cap_status || '—') +
+    ' · mode ' + (side.cap_path_mode || '—') + ' · prefix ' + (side.cap_prefix || 0);
+  var trust = (side.trust_present ? 'present' : 'absent') + ' · ' + (side.trust_enabled ? 'enabled' : 'disabled') +
+    ' · priority ' + (side.trust_priority || 0) + ' · ' + (side.trust_from || 0) + '→' + (side.trust_until || 0);
   return '<div><b>Realm</b><br>' + mergeRealmText(side.realms) + '</div>' +
     '<div><b>Caps</b><br>' + esc(caps) + '</div>' +
     '<div><b>Trust</b><br>' + esc(trust) + '</div>';

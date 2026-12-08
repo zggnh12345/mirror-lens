@@ -27,4 +27,7 @@ func TestMergePlanAPIRoute(t *testing.T) {
 	} else if !strings.Contains(r.Body.String(), `"hosts"`) || !strings.Contains(r.Body.String(), `"conflict"`) {
 		t.Fatalf("plan 响应字段不完整: %s", r.Body.String())
 	}
+	if r := get(h, "/api/merge/plan?keep_id="+itoa(a)+"&merge_id=9999999", nil, ck); r.Code != http.StatusNotFound {
+		t.Fatalf("不存在 Node 应 404: %d %s", r.Code, r.Body.String())
+	}
 }
