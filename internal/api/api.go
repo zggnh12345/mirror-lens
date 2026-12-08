@@ -231,6 +231,7 @@ func New(st *store.Store, eng *runner.Engine, gw *gateway.Gateway, j *janitor.Ja
 	mux.HandleFunc("/api/alerts", guard(s.alertsList))
 	mux.HandleFunc("/api/alerts/seen", guard(csrf(s.alertsSeen)))
 	mux.HandleFunc("/api/alerts/clear", guard(csrf(s.alertsClear)))
+	mux.HandleFunc("/api/merge/plan", guard(csrf(s.mergePlan)))
 	mux.HandleFunc("/api/sources", guard(csrf(s.sources)))
 	mux.HandleFunc("/api/sources/", guard(csrf(s.sourceItem)))
 	// 3.5.27 §7：Node 资源面别名（/api/nodes 与 /api/sources 同语义）。

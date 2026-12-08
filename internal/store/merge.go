@@ -54,8 +54,7 @@ var mergeCopyHook func(copied int) error
 // 只纳入配置权威字段；last_verdict / diagnostics 是探测证据，刻意不纳入，
 // 否则任何一次探测差异都会误判成「未确认冲突」。
 type hostVerdict struct {
-	realmPrimary  string
-	realmExtra    string
+	realms        map[string]bool
 	capEnabled    int
 	capStatus     string
 	capPathMode   string
@@ -82,6 +81,9 @@ func readHostVerdicts(ctx context.Context, q queryer, nodeID int64) (map[string]
 		if !ok {
 			v = hostVerdict{}
 		}
+		if v.realms == nil {
+			v.realms = map[string]bool{}
+		}
 		return v
 	}
 	rows, err := q.QueryContext(ctx, `SELECT p.host, p.primary_realm, p.extra_realms
@@ -97,7 +99,7 @@ func readHostVerdicts(ctx context.Context, q queryer, nodeID int64) (map[string]
 			return nil, err
 		}
 		v := ensure(h)
-		v.realmPrimary, v.realmExtra = p, e
+		v.realms[p+"\x1f"+e] = true
 		out[h] = v
 	}
 	if err := rows.Err(); err != nil {
@@ -153,12 +155,13 @@ func readHostVerdicts(ctx context.Context, q queryer, nodeID int64) (map[string]
 	return out, nil
 }
 
-// hostVerdictsConflict 逐 Host 比较：只要任一 Host 的安全判定不一致（包括
-// 一侧有、另一侧没有），就返回冲突。绝不自动取并集（T108 / DEC-006）。
+// hostVerdictsConflict 逐 Host 比较：任一 Host 判定不一致（包括
+// 一侧有、另一侧没有）即冲突；Realm 按 Endpoint 集合对比，不取并集，
+// 单侧/双侧 Realm 多于一种同样要求逐 Host 确认或拒绝。
 func hostVerdictsConflict(a, b map[string]hostVerdict) bool {
 	for h, va := range a {
 		vb, ok := b[h]
-		if !ok || va != vb {
+		if !ok || verdictConflict(va, vb) {
 			return true
 		}
 	}
@@ -168,6 +171,132 @@ func hostVerdictsConflict(a, b map[string]hostVerdict) bool {
 		}
 	}
 	return false
+}
+
+func verdictConflict(a, b hostVerdict) bool {
+	if !realmSetEqual(a.realms, b.realms) {
+		return true
+	}
+	return a.capEnabled != b.capEnabled || a.capStatus != b.capStatus ||
+		a.capPathMode != b.capPathMode || a.capPrefix != b.capPrefix ||
+		a.trustEnabled != b.trustEnabled || a.trustPriority != b.trustPriority ||
+		a.trustFrom != b.trustFrom || a.trustUntil != b.trustUntil || a.trustPresent != b.trustPresent
+}
+
+func realmSetEqual(a, b map[string]bool) bool {
+	if len(a) != len(b) || len(a) != 1 {
+		return false
+	}
+	for k := range a {
+		if !b[k] {
+			return false
+		}
+	}
+	for k := range b {
+		if !a[k] {
+			return false
+		}
+	}
+	return true
+}
+
+type MergeRealmValue struct {
+	Primary string   `json:"primary"`
+	Extra   []string `json:"extra"`
+}
+
+type MergeHostSide struct {
+	Realms        []MergeRealmValue `json:"realms"`
+	CapEnabled    int               `json:"cap_enabled"`
+	CapStatus     string            `json:"cap_status"`
+	CapPathMode   string            `json:"cap_path_mode"`
+	CapPrefix     int               `json:"cap_prefix"`
+	TrustEnabled  int               `json:"trust_enabled"`
+	TrustPriority int               `json:"trust_priority"`
+	TrustFrom     int64             `json:"trust_from"`
+	TrustUntil    int64             `json:"trust_until"`
+	TrustPresent  bool              `json:"trust_present"`
+}
+
+type MergeHostPlanEntry struct {
+	Host     string        `json:"host"`
+	Keep     MergeHostSide `json:"keep"`
+	Merge    MergeHostSide `json:"merge"`
+	Conflict bool          `json:"conflict"`
+}
+
+type MergeHostPlanResult struct {
+	KeepID   int64                `json:"keep_id"`
+	MergeID  int64                `json:"merge_id"`
+	Conflict bool                 `json:"conflict"`
+	Hosts    []MergeHostPlanEntry `json:"hosts"`
+}
+
+func mergeHostSide(v hostVerdict) MergeHostSide {
+	realms := make([]MergeRealmValue, 0, len(v.realms))
+	for k := range v.realms {
+		parts := strings.SplitN(k, "\x1f", 2)
+		if len(parts) != 2 {
+			continue
+		}
+		realms = append(realms, MergeRealmValue{Primary: parts[0], Extra: mustSlice(parts[1])})
+	}
+	for i := 0; i < len(realms); i++ {
+		for j := i + 1; j < len(realms); j++ {
+			if realms[j].Primary < realms[i].Primary {
+				realms[i], realms[j] = realms[j], realms[i]
+			}
+		}
+	}
+	return MergeHostSide{Realms: realms, CapEnabled: v.capEnabled, CapStatus: v.capStatus,
+		CapPathMode: v.capPathMode, CapPrefix: v.capPrefix, TrustEnabled: v.trustEnabled,
+		TrustPriority: v.trustPriority, TrustFrom: v.trustFrom, TrustUntil: v.trustUntil, TrustPresent: v.trustPresent}
+}
+
+func (s *Store) MergeHostPlan(keepID, mergeID int64) (MergeHostPlanResult, error) {
+	result := MergeHostPlanResult{KeepID: keepID, MergeID: mergeID, Hosts: []MergeHostPlanEntry{}}
+	if keepID <= 0 || mergeID <= 0 || keepID == mergeID {
+		return result, fmt.Errorf("%w", ErrMergeInvalidTarget)
+	}
+	kv, err := readHostVerdicts(context.Background(), s.db, keepID)
+	if err != nil {
+		return result, err
+	}
+	mv, err := readHostVerdicts(context.Background(), s.db, mergeID)
+	if err != nil {
+		return result, err
+	}
+	seen := map[string]bool{}
+	for h := range kv {
+		seen[h] = true
+	}
+	for h := range mv {
+		seen[h] = true
+	}
+	keys := make([]string, 0, len(seen))
+	for h := range seen {
+		keys = append(keys, h)
+	}
+	for i := 0; i < len(keys); i++ {
+		for j := i + 1; j < len(keys); j++ {
+			if keys[j] < keys[i] {
+				keys[i], keys[j] = keys[j], keys[i]
+			}
+		}
+	}
+	for _, h := range keys {
+		a, aok := kv[h]
+		b, bok := mv[h]
+		conflict := !aok || !bok
+		if !conflict {
+			conflict = verdictConflict(a, b)
+		}
+		result.Hosts = append(result.Hosts, MergeHostPlanEntry{Host: h, Keep: mergeHostSide(a), Merge: mergeHostSide(b), Conflict: conflict})
+		if conflict {
+			result.Conflict = true
+		}
+	}
+	return result, nil
 }
 
 // MergeNodes 把 mergeID 合并进 keepID（keepID 保留、mergeID 退役）。
@@ -435,7 +564,6 @@ func mergeBuildSig(v map[string]hostVerdict) string {
 	for h := range v {
 		keys = append(keys, h)
 	}
-	// 避免引入 sort 依赖：用插入顺序无关的简单拼接（键序在 Go 中无序，故排序）。
 	for i := 0; i < len(keys); i++ {
 		for j := i + 1; j < len(keys); j++ {
 			if keys[j] < keys[i] {
@@ -446,8 +574,20 @@ func mergeBuildSig(v map[string]hostVerdict) string {
 	var b strings.Builder
 	for _, h := range keys {
 		x := v[h]
-		fmt.Fprintf(&b, "%s\x1f%s\x1f%s\x1f%d\x1f%s\x1f%s\x1f%d\x1f%d\x1f%d\x1f%d\x1f%d\x1f%t\x1e",
-			h, x.realmPrimary, x.realmExtra, x.capEnabled, x.capStatus, x.capPathMode, x.capPrefix,
+		realms := make([]string, 0, len(x.realms))
+		for k := range x.realms {
+			realms = append(realms, k)
+		}
+		for i := 0; i < len(realms); i++ {
+			for j := i + 1; j < len(realms); j++ {
+				if realms[j] < realms[i] {
+					realms[i], realms[j] = realms[j], realms[i]
+				}
+			}
+		}
+		realmSig := strings.Join(realms, "\x1e")
+		fmt.Fprintf(&b, "%s\x1f%s\x1f%d\x1f%s\x1f%s\x1f%d\x1f%d\x1f%d\x1f%d\x1f%d\x1f%t\x1e",
+			h, realmSig, x.capEnabled, x.capStatus, x.capPathMode, x.capPrefix,
 			x.trustEnabled, x.trustPriority, x.trustFrom, x.trustUntil, x.trustPresent)
 	}
 	return b.String()

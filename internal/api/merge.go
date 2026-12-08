@@ -10,6 +10,30 @@ import (
 	"github.com/zggnh12345/mirror-lens/internal/store"
 )
 
+func (s *Server) mergePlan(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		writeJSON(w, 405, map[string]string{"error": "method"})
+		return
+	}
+	q := r.URL.Query()
+	keepID, kerr := strconv.ParseInt(q.Get("keep_id"), 10, 64)
+	mergeID, merr := strconv.ParseInt(q.Get("merge_id"), 10, 64)
+	if kerr != nil || merr != nil || keepID <= 0 || mergeID <= 0 || keepID == mergeID {
+		writeJSON(w, 400, map[string]string{"error": "keep_id/merge_id 非法或相同"})
+		return
+	}
+	plan, err := s.st.MergeHostPlan(keepID, mergeID)
+	if err != nil {
+		if errors.Is(err, store.ErrMergeInvalidTarget) {
+			writeJSON(w, 404, map[string]string{"error": "Node 非法"})
+			return
+		}
+		writeJSON(w, 500, map[string]string{"error": err.Error()})
+		return
+	}
+	writeJSON(w, 200, plan)
+}
+
 // sourceMerge 是 Node 合并的 API 入口（T106–T111 / §31 / X06 的 HTTP 面）。
 //
 // 路由：POST /api/sources/{keep_id}/merge

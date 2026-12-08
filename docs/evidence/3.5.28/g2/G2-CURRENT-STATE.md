@@ -88,7 +88,7 @@
 | R-07 | Redirect/Token | CLOSED | de1ba59 | `CLOSURE-R-07` PASS（P0=P1=P2=0，SHA-256 `2fd1bfd8fc174e327ddd1861d5399be377176e3177287d0a7ea366c5d64944f3`）；r5 具名 19/19 |
 | R-13 | Redirect/Token | CLOSED | de1ba59 | `CLOSURE-R-13` PASS（P0=P1=P2=0，SHA-256 `d57b2bc04038fc111f014abf632bceb23920a2bf9244b87a17373cddc77e5b8c`）；r5 具名 19/19 |
 | EP-P2-05 | CLOSED | c8c5fa7 | `TestEP_P2_05_*` 两条；B1 复核 PASS |
-| G0-REALM-P2-01 | Realm | OPEN_G2 | — | — |
+| G0-REALM-P2-01 | FIXED_PENDING_REVIEW | 892f39be8b06dcc4fbadccfc1180186d1164d763 | `MergeHostPlan` + `/api/merge/plan` + UI；Realm 集合化；冲突拒绝；待复核 |
 | G0-REALM-P2-02 | CLOSED | FIXED_PENDING_REVIEW | `TestRealmP202AuditContainsEndpointHostGenOldNew`；复核 PASS |
 | G0-REALM-P2-03 | CLOSED | FIXED_PENDING_REVIEW | `TestRealmP203GetPolicyRejectsRetiredAndArchivedNode`；复核 PASS |
 | G0-REALM-P2-04 | CLOSED | FIXED_PENDING_REVIEW | `TestRealmP204SetRepoHostUsesImmediate`；复核 PASS |
