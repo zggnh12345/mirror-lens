@@ -7,7 +7,7 @@
 - 生成时间：2026-12-08（CST）
 - 仓库：`zggnh12345/mirror-lens`
 - 分支：`feat/3.5.28-g2`
-- 当前代码/测试快照：`9dde45209fad27de2afdab48017664dd4c0e38eb`（U4 批 1–6 完成；P2-01 复核 P1/P2 已修；U3 16 项已关闭；U2 七项已关闭；R-10 维持 PARTIAL）；C3 收口快照：`ca97e608b0ab56bea3bd2ce36568d3366500d7ec`（C3 allowlist 实施并通过两路复核：空表 fail closed、exact-only、ASCII-only；`R-06` 已在 C3 范围 `CLOSED`）；上一批 C2 `e2789f6`（C2 第二轮复核 `R2-P1-01` 已修；第三轮两路独立复核 `PASS`（P0=P1=P2=0），`R-03` 已在 C2 范围转 `CLOSED`）；历史 C2 `91573b7`（首轮 P1/P2 修复）、`fe62e21`（初始实施）；C1/D3 基线与关闭证据仍为 `de1ba5922d803aaa09fa381941f567e8d57c929c`（第三、四轮 P2 已修；第五轮补充复核两路 PASS；R-07/R-13 定向关闭复核均 PASS，已转 `CLOSED`；第三轮复核版 `140f31b`，首轮修复 `00ad537`，初版 `7d42fb4`，U1 为 `f67fbe6`）
+- 当前代码/测试快照：`f5afd1674586c1582c3caa08b681ae3991bbd4df`（U4 批 1–6 完成；B4/B5 复核 P1/P2 已修；U3 16 项已关闭；U2 七项已关闭；R-10 维持 PARTIAL）；C3 收口快照：`ca97e608b0ab56bea3bd2ce36568d3366500d7ec`（C3 allowlist 实施并通过两路复核：空表 fail closed、exact-only、ASCII-only；`R-06` 已在 C3 范围 `CLOSED`）；上一批 C2 `e2789f6`（C2 第二轮复核 `R2-P1-01` 已修；第三轮两路独立复核 `PASS`（P0=P1=P2=0），`R-03` 已在 C2 范围转 `CLOSED`）；历史 C2 `91573b7`（首轮 P1/P2 修复）、`fe62e21`（初始实施）；C1/D3 基线与关闭证据仍为 `de1ba5922d803aaa09fa381941f567e8d57c929c`（第三、四轮 P2 已修；第五轮补充复核两路 PASS；R-07/R-13 定向关闭复核均 PASS，已转 `CLOSED`；第三轮复核版 `140f31b`，首轮修复 `00ad537`，初版 `7d42fb4`，U1 为 `f67fbe6`）
 - C1/D3 门禁日志：`logs/c1-d3-r5-gate.log`，SHA-256 `7790e00a8f9ce116493ff69f247ff357a2b37c7d6a4ff7f2752280528dbfba81`（6 项 EXIT 0）；具名测试 `logs/c1-d3-r5-named-tests.log`，SHA-256 `aeaddc685edd15b779893c26f460a5a5f7124c44623d33a3670292fbde082e3c`（19/19 PASS）。历史版本：`logs/c1-d3-r4-gate.log` SHA-256 `fda6ef599118d3674c1fc120539027ffaa892e531df648edfd90335c84454778`
 - 实施记录：`C1-D3-IMPLEMENTATION.md`
 - C2 初始日志：`logs/c2-gate.log` SHA-256 `585bbab527737fde27f8c4038db10001f3af353468d3418bba03348772797427`；`logs/c2-named-tests.log` SHA-256 `ebf53df83d80f2599214b6899e23b6d9ee00ee81d6ffa184cfb7df89725caa11`（17/17）
@@ -138,8 +138,8 @@
 | G0-REALM-P2-04 | Realm | CLOSED | 01a0161 | `TestRealmP204SetRepoHostUsesImmediate`；U3 独立复核 `u3-review/B6-B9-REVIEW.md` PASS；反向变异与全量测试通过；复核通过 |
 | G0-REALM-P2-05 | Realm | CLOSED | 9814c6d | `TestRealmP205*` 三条；U3 独立复核 `u3-review/B6-B9-REVIEW.md` PASS；反向变异与全量测试通过；复核通过 |
 | G0-REALM-P2-06 | Realm | CLOSED | 01a0161 | `TestRealmP206ListExcludesRetiredNode`；U3 独立复核 `u3-review/B6-B9-REVIEW.md` PASS；反向变异与全量测试通过；复核通过 |
-| TP-05 | Trust/SNI/出站 | FIXED_PENDING_REVIEW | 6dc25b7b406d019c04cfd5e595487f0e8e2c6e72 | `TestConfirmTrustedHostBindsEndpointAndClearsPin`、`TestConfirmHostAPIBoundConfirmation`、UI 显式按钮；具名测试 + 全量 RC=0；待独立复核；已修复待复核 |
-| TP-06 | Trust/SNI/出站 | FIXED_PENDING_REVIEW | 6dc25b7b406d019c04cfd5e595487f0e8e2c6e72 | `TestEnsurePinsSkipsUnconfirmedStates`、`TestRepinConfirmedHostPrivateResultRejected`、`TestConfirmHostAPIBoundConfirmation`；具名测试 + 全量 RC=0；待独立复核；已修复待复核 |
+| TP-05 | Trust/SNI/出站 | FIXED_PENDING_REVIEW | f5afd1674586c1582c3caa08b681ae3991bbd4df | `TestConfirmTrustedHostBindsEndpointAndClearsPin`、`TestConfirmHostAPIBoundConfirmation`、`TestConfirmHostAPIConfirmedIsIdempotent`、`TestTrustedUIHidesConfirmForDisabledSource`、UI 显式按钮；具名测试 + 全量 RC=0；去 Endpoint ID 绑定、去混用拦截、去掉停用源隐藏按钮等反向变异均 CAUGHT；待独立复核；已修复待复核 |
+| TP-06 | Trust/SNI/出站 | FIXED_PENDING_REVIEW | f5afd1674586c1582c3caa08b681ae3991bbd4df | `TestEnsurePinsSkipsUnconfirmedStates`、`TestRepinConfirmedHostPrivateResultRejected`、`TestConfirmHostAPIClearsGatewayPinOnRepinFailure`、`TestConfirmHostAPIConfirmedIsIdempotent`；具名测试 + 全量 RC=0；去 `RemoveTrusted`、去 confirmed 幂等分支等反向变异均 CAUGHT；待独立复核；已修复待复核 |
 | SN-06 | Trust/SNI/出站 | CLOSED | cf14c34 | `TestSN06_SNITouchSchedulesImmediateProbe`、`TestSN06_SNITouchInvalidatesOldTLSFailure`；U3 独立复核 `u3-review/B2-B4-REVIEW.md` PASS；反向变异与全量测试通过；复核通过 |
 | OB-03 | Trust/SNI/出站 | CLOSED | d093c5ad642393a328db73ca8512e30dde8e4824 | OB-03-CLOSURE.md；feed 固定性/Guard/拨号/每跳重检均已核验；无自定义 URL 入口；文档确认关闭 |
 | R-08 | Redirect/Token | CLOSED | 4aa90f9 | `TestR08_OuterTenHopGuard`、`TestR08_PathCapsUnchangedByOuterGuard`；U3 独立复核 `u3-review/B2-B4-REVIEW.md` PASS；反向变异与全量测试通过；复核通过 |
