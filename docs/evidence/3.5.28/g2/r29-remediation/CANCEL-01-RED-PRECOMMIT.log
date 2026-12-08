@@ -1,0 +1,48 @@
+=== RUN   TestGW01_OfficialResolveCancellationPreserved
+=== RUN   TestGW01_OfficialResolveCancellationPreserved/Canceled
+    r29_cancel_test.go:107: 必须原样返回注入错误，得到 认证策略不存在: context canceled
+=== RUN   TestGW01_OfficialResolveCancellationPreserved/DeadlineExceeded
+    r29_cancel_test.go:107: 必须原样返回注入错误，得到 认证策略不存在: context deadline exceeded
+=== RUN   TestGW01_OfficialResolveCancellationPreserved/WrappedCanceled
+    r29_cancel_test.go:107: 必须原样返回注入错误，得到 认证策略不存在: resolver: context canceled
+=== RUN   TestGW01_OfficialResolveCancellationPreserved/WrappedDeadlineExceeded
+    r29_cancel_test.go:107: 必须原样返回注入错误，得到 认证策略不存在: resolver: context deadline exceeded
+--- FAIL: TestGW01_OfficialResolveCancellationPreserved (0.00s)
+    --- FAIL: TestGW01_OfficialResolveCancellationPreserved/Canceled (0.00s)
+    --- FAIL: TestGW01_OfficialResolveCancellationPreserved/DeadlineExceeded (0.00s)
+    --- FAIL: TestGW01_OfficialResolveCancellationPreserved/WrappedCanceled (0.00s)
+    --- FAIL: TestGW01_OfficialResolveCancellationPreserved/WrappedDeadlineExceeded (0.00s)
+=== RUN   TestGW01_OfficialTargetCancellationPreserved
+=== RUN   TestGW01_OfficialTargetCancellationPreserved/Canceled
+    r29_cancel_test.go:126: 必须原样返回注入错误，得到 认证策略不存在: context canceled
+=== RUN   TestGW01_OfficialTargetCancellationPreserved/DeadlineExceeded
+    r29_cancel_test.go:126: 必须原样返回注入错误，得到 认证策略不存在: context deadline exceeded
+=== RUN   TestGW01_OfficialTargetCancellationPreserved/WrappedCanceled
+    r29_cancel_test.go:126: 必须原样返回注入错误，得到 认证策略不存在: resolver: context canceled
+=== RUN   TestGW01_OfficialTargetCancellationPreserved/WrappedDeadlineExceeded
+    r29_cancel_test.go:126: 必须原样返回注入错误，得到 认证策略不存在: resolver: context deadline exceeded
+--- FAIL: TestGW01_OfficialTargetCancellationPreserved (0.00s)
+    --- FAIL: TestGW01_OfficialTargetCancellationPreserved/Canceled (0.00s)
+    --- FAIL: TestGW01_OfficialTargetCancellationPreserved/DeadlineExceeded (0.00s)
+    --- FAIL: TestGW01_OfficialTargetCancellationPreserved/WrappedCanceled (0.00s)
+    --- FAIL: TestGW01_OfficialTargetCancellationPreserved/WrappedDeadlineExceeded (0.00s)
+=== RUN   TestGW01_CandidateTargetCancellationPreserved
+=== RUN   TestGW01_CandidateTargetCancellationPreserved/Canceled
+    r29_cancel_test.go:145: 必须原样返回注入错误，得到 认证策略不存在: context canceled
+=== RUN   TestGW01_CandidateTargetCancellationPreserved/DeadlineExceeded
+    r29_cancel_test.go:145: 必须原样返回注入错误，得到 认证策略不存在: context deadline exceeded
+=== RUN   TestGW01_CandidateTargetCancellationPreserved/WrappedCanceled
+    r29_cancel_test.go:145: 必须原样返回注入错误，得到 认证策略不存在: resolver: context canceled
+=== RUN   TestGW01_CandidateTargetCancellationPreserved/WrappedDeadlineExceeded
+    r29_cancel_test.go:145: 必须原样返回注入错误，得到 认证策略不存在: resolver: context deadline exceeded
+--- FAIL: TestGW01_CandidateTargetCancellationPreserved (0.00s)
+    --- FAIL: TestGW01_CandidateTargetCancellationPreserved/Canceled (0.00s)
+    --- FAIL: TestGW01_CandidateTargetCancellationPreserved/DeadlineExceeded (0.00s)
+    --- FAIL: TestGW01_CandidateTargetCancellationPreserved/WrappedCanceled (0.00s)
+    --- FAIL: TestGW01_CandidateTargetCancellationPreserved/WrappedDeadlineExceeded (0.00s)
+=== RUN   TestGW01_OfficialCanceledAfterResolveSkipsTarget
+    r29_cancel_test.go:165: 两阶段之间取消必须原样返回，得到 ctx=context.Background.WithCancel.WithValue(v2auth.registryCtxKey, bool).WithValue(v2auth.registryCtxKey, bool).WithValue(v2auth.policyCtxKey, v2auth.PolicySnapshot).WithValue(v2auth.identityCtxKey, v2auth.Identity).WithValue(v2auth.registryRequestIdentityKey, v2auth.RegistryRequestIdentity).WithValue(v2auth.initialOfficialSnapshotKey, v2auth.PolicySnapshot).WithValue(v2auth.redirectHopStateKey, v2auth.RedirectHopState).WithValue(v2auth.redirectChainKey, *v2auth.redirectChain) err=<nil>
+--- FAIL: TestGW01_OfficialCanceledAfterResolveSkipsTarget (0.00s)
+FAIL
+FAIL	github.com/zggnh12345/mirror-lens/internal/gateway	0.003s
+FAIL
