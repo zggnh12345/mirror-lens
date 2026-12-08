@@ -207,3 +207,10 @@ func TestRedirectTrustRejectsFakeIPAndNon443(t *testing.T) {
 		t.Fatalf("非 443 必须按 bad_port 拒绝，得到 %v", err)
 	}
 }
+
+func TestOfficialCrossOriginRejectsUserinfoTarget(t *testing.T) {
+	prev, req := officialBlobCtx(t, "https://registry-1.docker.io/v2/x/blobs/1", "https://user@cdn.example/blob")
+	if err := applyRedirectPolicyWithTrust(req, []*http.Request{prev}, false, nil, testTrust(t, "cdn.example")); err == nil {
+		t.Fatal("带 userinfo 的跨 Origin 目标必须拒绝，不得放行")
+	}
+}

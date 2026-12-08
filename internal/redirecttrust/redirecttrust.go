@@ -39,6 +39,13 @@ type Key struct {
 	Kind        Kind
 }
 
+type MatchType string
+
+const (
+	MatchTypeExact  MatchType = "exact"
+	MatchTypeSuffix MatchType = "suffix"
+)
+
 // Entry 是一条已取证、已批准的信任条目。
 type Entry struct {
 	Scope       Scope
@@ -46,6 +53,7 @@ type Entry struct {
 	LogicalHost string // registryhost.Normalize() 后的 Registry 逻辑 Host
 	Kind        Kind
 	HostPattern string // 精确目标 Host；C3 不允许通配符/后缀
+	MatchType   MatchType
 	Evidence    string // 证据文件/条目/日期；不得为空
 }
 
@@ -158,6 +166,12 @@ func normalizeEntry(e Entry) (Entry, error) {
 	}
 	if strings.TrimSpace(e.Evidence) == "" {
 		return Entry{}, fmt.Errorf("host_pattern %q 缺少证据", raw)
+	}
+	if e.MatchType == "" {
+		e.MatchType = MatchTypeExact
+	}
+	if e.MatchType != MatchTypeExact {
+		return Entry{}, fmt.Errorf("match_type 只允许 exact，得到 %q", e.MatchType)
 	}
 	e.LogicalHost = lh
 	e.HostPattern = host

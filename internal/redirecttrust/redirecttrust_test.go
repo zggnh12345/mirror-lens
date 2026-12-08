@@ -208,3 +208,21 @@ func TestMatchIsConcurrentSafe(t *testing.T) {
 	}
 	wg.Wait()
 }
+
+func TestMatchTypeOnlyExact(t *testing.T) {
+	e := testEntry("cdn.example")
+	if _, err := New([]Entry{e}); err != nil {
+		t.Fatalf("空 match_type 必须归一为 exact: %v", err)
+	}
+	e.MatchType = MatchTypeExact
+	if _, err := New([]Entry{e}); err != nil {
+		t.Fatalf("match_type=exact 必须接受: %v", err)
+	}
+	for _, mt := range []MatchType{MatchTypeSuffix, "wildcard", "Exact", " exact"} {
+		bad := testEntry("cdn.example")
+		bad.MatchType = mt
+		if _, err := New([]Entry{bad}); err == nil {
+			t.Fatalf("match_type=%q 必须拒绝，不得放宽", mt)
+		}
+	}
+}

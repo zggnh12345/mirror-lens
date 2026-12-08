@@ -99,7 +99,7 @@
 | SN-06 | CLOSED | FIXED_PENDING_REVIEW | U3 独立复核 `u3-review/B2-B4-REVIEW.md` PASS；已关闭 |
 | OB-03 | CLOSED | 6a2e2143828db466b6ac8fa118ab068f7dc7681d | `OB-03-CLOSURE.md`；固定公网 feed/public-only Guard；文档关闭 |
 | R-08 | CLOSED | 4aa90f9 | 外层 10 跳守卫；B2-B4 复核 PASS；B1 台账 P1 已修正 |
-| R-09 | Redirect/Token | OPEN_G2 | — | — |
+| R-09 | FIXED_PENDING_REVIEW | fa7c57218641b11fe135a803d046e1a9808e802d | exact/ASCII/443/userinfo/IP + match_type=exact；*.suffix/IDNA/C/External 冻结排除；待复核 |
 | R-10 | PARTIAL_PENDING_REVIEW | b016ff8b7d43b76cb5bbf3ab55391f366bf2005b | 独立 Clone/Transport/generation key 已有测试；A2/§5.9 排除，维持 PARTIAL |
 | R-11 | CLOSED | FIXED_PENDING_REVIEW | `TestR11_VerifyCredentialCarriesLogicalUpstreamSnapshot`；B1 复核 PASS |
 | P2-1 | CLOSED | FIXED_PENDING_REVIEW | U3 独立复核 `u3-review/B1-REVIEW.md` PASS；已关闭 |
