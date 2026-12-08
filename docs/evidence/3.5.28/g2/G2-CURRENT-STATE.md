@@ -44,10 +44,10 @@
 | 状态 | 数量 |
 |---|---:|
 | OPEN_G2 | 2 |
-| FIXED_PENDING_REVIEW | 34 |
+| FIXED_PENDING_REVIEW | 33 |
 | PARTIAL_PENDING_REVIEW | 1 |
 | COVERED_BY_P0_POTENTIAL | 7 |
-| CLOSED | 37 |
+| CLOSED | 38 |
 | 合计 | 81 |
 
 按子系统：
@@ -56,7 +56,7 @@
 |---|---:|---:|---:|---:|---:|
 | Endpoint | 0 | 0 | 6 | 1 | 10 |
 | Gateway策略 | 0 | 0 | 2 | 0 | 3 |
-| Realm | 0 | 0 | 6 | 3 | 9 |
+| Realm | 0 | 0 | 5 | 3 | 10 |
 | Redirect/Token | 0 | 1 | 2 | 0 | 9 |
 | Resolver/IP | 2 | 0 | 7 | 0 | 3 |
 | SNI | 0 | 0 | 4 | 1 | 0 |
@@ -132,7 +132,7 @@
 | EP-P2-03 | Endpoint | CLOSED | f67fbe6 | `TestT13_RetiredIDsFullAscending、TestT13_TombstoneSideTablesRetained、TestT13_GetPUTRoundTripDisabledEndpoint(API)`：多墓碑升序、侧表保留、disabled 往返均实跑通过；`REVIEW-U1` PASS（HEAD `e2bb9ed`，P0=0/P1=0）；报告 `u1-review/REVIEW-U1.md` SHA-256 `56a508371e878de803e601c24b8b0143cb613431bdd7cb393b78937d53bd98c0`；未关闭 |
 | EP-P2-04 | Endpoint | CLOSED | f67fbe6 | `TestT13_GetAllRetiredPUTRequiresConfirmation`：保留 `confirm_retire_all` 确认门：未确认 400、确认后 200；`REVIEW-U1` PASS（HEAD `e2bb9ed`，P0=0/P1=0）；报告 `u1-review/REVIEW-U1.md` SHA-256 `56a508371e878de803e601c24b8b0143cb613431bdd7cb393b78937d53bd98c0`；未关闭 |
 | EP-P2-05 | Endpoint | CLOSED | `TestEP_P2_05_SelectEndpointReturnsPreferredFirst`、`TestEP_P2_05_NoPreferredFallsBackToSmallestID` | 待补防回归测试；U3 独立复核 `u3-review/B1-REVIEW.md` PASS；反向变异与全量测试通过；复核通过 |
-| G0-REALM-P2-01 | Realm | FIXED_PENDING_REVIEW | 9dde452 | `TestMergeP201_InternalDivergenceRejected`、`TestMergeP201_PreferredRealmDoesNotOverrideConflict`、`TestMergeP201_PlanRejectsMissingOrRetired`、`TestMergeP201_PlanReadOnly`、`TestRealmP201MergeSameHostDifferingRealmNotHidden`、`TestMerge_ConflictRejectsNoUnion`、`TestMergePlanAPIRoute`、`TestMergeP201FrontendPlanContract`；去 `len!=1` 与 preferred 遮蔽两条变异均 FAIL；全量 RC=0；待独立复核；已修复待复核 |
+| G0-REALM-P2-01 | Realm | CLOSED | 9dde452 | `TestMergeP201_InternalDivergenceRejected`、`TestMergeP201_PreferredRealmDoesNotOverrideConflict`、`TestMergeP201_PlanRejectsMissingOrRetired`、`TestMergeP201_PlanReadOnly`、`TestRealmP201MergeSameHostDifferingRealmNotHidden`、`TestMerge_ConflictRejectsNoUnion`、`TestMergePlanAPIRoute`、`TestMergeP201FrontendPlanContract`；去 `len!=1` 与 preferred 遮蔽两条变异均 FAIL；全量 RC=0；U4-B5-R2 PASS（P0=P1=P2=0）；独立复核闭合 |
 | G0-REALM-P2-02 | Realm | CLOSED | 01a0161 | `TestRealmP202AuditContainsEndpointHostGenOldNew`；U3 独立复核 `u3-review/B6-B9-REVIEW.md` PASS；反向变异与全量测试通过；复核通过 |
 | G0-REALM-P2-03 | Realm | CLOSED | 01a0161 | `TestRealmP203GetPolicyRejectsRetiredAndArchivedNode`；U3 独立复核 `u3-review/B6-B9-REVIEW.md` PASS；反向变异与全量测试通过；复核通过 |
 | G0-REALM-P2-04 | Realm | CLOSED | 01a0161 | `TestRealmP204SetRepoHostUsesImmediate`；U3 独立复核 `u3-review/B6-B9-REVIEW.md` PASS；反向变异与全量测试通过；复核通过 |

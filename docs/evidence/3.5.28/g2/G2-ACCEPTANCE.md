@@ -6,8 +6,8 @@
 - 历史 C2 快照：`91573b7`（首轮 P1/P2 修复）、`fe62e21`（初始实施）
 - 首次报告提交 HEAD：`47384a31790e48f19dc668bdc9791c1bf64f2679`（验收报告首次落盘；本文件为后续现场修正）
 - 推送核验：`de1ba59`、`63529de`、`fe62e21`、`91573b7`、`e2789f6` 及本轮 C2 文档尚未推送；只有实际 `git push` 后 `git rev-parse HEAD` 与远端一致、且 `git status --short` 为空时才可记为已推送。远端仍为 `60e2e5b504a1b37e0a420d1b7d34a7c9afe94b0a`（历史已核验）。
-- 当前阻断：Redirect 三批已全部收口（C1/C2/C3 均两路 `PASS`）；G2 其余 44 项 Finding（Realm/Gateway/Endpoint/Resolver 等）仍未关闭，G2 未全量验收。
-- 结论：**未通过 G2 全量验收**。当前 `CLOSED=37`（U1 四项、`R-07`/`R-13`/`R-03`/`R-06`、U2 七项、U3 复核关闭 16 项、U4 复核关闭 5 项、OB-03）；其余 44 项仍未关闭。
+- 当前阻断：Redirect 三批已全部收口（C1/C2/C3 均两路 `PASS`）；G2 其余 43 项 Finding（Realm/Gateway/Endpoint/Resolver 等）仍未关闭，G2 未全量验收。
+- 结论：**未通过 G2 全量验收**。当前 `CLOSED=38`（U1 四项、`R-07`/`R-13`/`R-03`/`R-06`、U2 七项、U3 复核关闭 16 项、U4 复核关闭 6 项、OB-03）；其余 43 项仍未关闭。
 
 ## 1. 已实施提交
 
@@ -109,7 +109,7 @@
 - G3C-A：P1-B `PASS`；G3C-B：`CHANGES_REQUIRED`；C1/D3 第四轮前复核均 `CHANGES_REQUIRED`，P2 已修；第五轮补充复核 `PASS`；R-07/R-13 定向关闭复核 `PASS` 并转 `CLOSED`；C2 已实施，R-03 经第三轮两路复核 `PASS` 转 `CLOSED`；C3 已实施空表 allowlist，R-06 经两路复核 `PASS` 转 `CLOSED`
 - G3 三线复核仍待以 `40b838a` 为新基线重跑；旧报告基线 `6e17cb4` 不能证明修复后代码通过
 - P2 其余项（EP-P2-05、Realm/Gateway 等）
-- 全部 finding 的独立复核与 `CLOSED` 状态；当前 `CLOSED=37`（U1 四项、`R-07`/`R-13`/`R-03`/`R-06`、U2 七项、U3 复核关闭 16 项、U4 复核关闭 5 项、OB-03），其余仍待独立复核
+- 全部 finding 的独立复核与 `CLOSED` 状态；当前 `CLOSED=38`（U1 四项、`R-07`/`R-13`/`R-03`/`R-06`、U2 七项、U3 复核关闭 16 项、U4 复核关闭 6 项、OB-03），其余仍待独立复核
 
 ## 4. 未验证
 
