@@ -71,6 +71,20 @@ func TestEP_P1_10_EnableRetiredRejected(t *testing.T) {
 	}
 }
 
+func TestEP_P1_10_BatchUpdateCannotReviveRetired(t *testing.T) {
+	st, id := epP1Store(t)
+	eps, _ := st.ListEndpoints(id)
+	origin := eps[0].Origin
+	if err := st.RetireEndpoint(eps[0].ID); err != nil {
+		t.Fatal(err)
+	}
+	trueVal := true
+	_, err := st.BatchUpdateEndpoints(id, []store.EndpointUpdate{{ID: eps[0].ID, URL: origin, Enabled: &trueVal, Preferred: &trueVal}}, false)
+	if !errors.Is(err, store.ErrEndpointNotFound) {
+		t.Fatalf("批量更新不得复活 tombstone，得到 %v", err)
+	}
+}
+
 func TestEP_P1_08_BatchSwapRetiresThenInserts(t *testing.T) {
 	st, id := epP1Store(t)
 	eps, _ := st.ListEndpoints(id)

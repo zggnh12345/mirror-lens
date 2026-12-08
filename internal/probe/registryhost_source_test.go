@@ -2,6 +2,8 @@ package probe
 
 import (
 	"context"
+	"fmt"
+	"net/url"
 	"sync"
 	"testing"
 	"time"
@@ -21,6 +23,17 @@ func (p *probeRecordingPolicy) Resolve(ctx context.Context, sourceID int64, host
 	p.ids = append(p.ids, sourceID)
 	p.mu.Unlock()
 	return p.base.Resolve(ctx, sourceID, host)
+}
+
+func (p *probeRecordingPolicy) ResolveTarget(ctx context.Context, sourceID int64, host string, target *url.URL) (v2auth.PolicySnapshot, error) {
+	p.mu.Lock()
+	p.ids = append(p.ids, sourceID)
+	p.mu.Unlock()
+	tr, ok := p.base.(v2auth.TargetPolicyResolver)
+	if !ok {
+		return v2auth.PolicySnapshot{}, fmt.Errorf("%w: fixture 缺少 ResolveTarget", v2auth.ErrPolicyMissing)
+	}
+	return tr.ResolveTarget(ctx, sourceID, host, target)
 }
 
 func (p *probeRecordingPolicy) sources() []int64 {

@@ -191,7 +191,22 @@ func (a *Authenticator) RealmAllowed(host string, realm *url.URL) error {
 // scope 用于 Challenge 没带 scope 的情况（例如 /v2/ 探测）。
 // 返回的 Response 由调用方负责关闭。
 func (a *Authenticator) Do(ctx context.Context, sourceID int64, host string, req *http.Request, snap CredentialSnapshot, scope string) (*http.Response, error) {
-	policy, err := a.resolver.Resolve(ctx, sourceID, host)
+	var policy PolicySnapshot
+	var err error
+	if sourceID > 0 {
+		// G0-REALM-P1-10：候选源必须按实际拨号目标解析策略，禁止用
+		// Node 级摘要代替；解析器不支持 ResolveTarget 时直接 fail closed。
+		tr, ok := a.resolver.(TargetPolicyResolver)
+		if !ok {
+			return nil, fmt.Errorf("%w: 候选源需要 ResolveTarget", ErrPolicyMissing)
+		}
+		if req == nil || req.URL == nil {
+			return nil, fmt.Errorf("%w: 候选源缺少请求目标", ErrPolicyMissing)
+		}
+		policy, err = tr.ResolveTarget(ctx, sourceID, host, req.URL)
+	} else {
+		policy, err = a.resolver.Resolve(ctx, sourceID, host)
+	}
 	if err != nil {
 		return nil, err
 	}

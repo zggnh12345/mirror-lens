@@ -39,6 +39,9 @@ func TestA3RealChainEndToEnd(t *testing.T) {
 		if _, err := rawExec(t, f, `UPDATE sources SET base_url=? WHERE id=?`, srv.URL, f.srcID); err != nil {
 			t.Fatal(err)
 		}
+		if _, err := rawExec(t, f, `UPDATE source_endpoints SET origin=? WHERE node_id=?`, srv.URL, f.srcID); err != nil {
+			t.Fatal(err)
+		}
 
 		r := NewHostProbeRunner(HostProbeOptions{
 			Store: f.st, Creds: f.creds,
@@ -92,7 +95,13 @@ func TestA3RealChainEndToEnd(t *testing.T) {
 		if _, err := rawExec(t, f, `UPDATE sources SET base_url=? WHERE id=?`, okSrv.URL, f.srcID); err != nil {
 			t.Fatal(err)
 		}
+		if _, err := rawExec(t, f, `UPDATE source_endpoints SET origin=? WHERE node_id=?`, okSrv.URL, f.srcID); err != nil {
+			t.Fatal(err)
+		}
 		if _, err := rawExec(t, f, `UPDATE sources SET base_url=? WHERE id=?`, badSrv.URL, idK); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := rawExec(t, f, `UPDATE source_endpoints SET origin=? WHERE node_id=?`, badSrv.URL, idK); err != nil {
 			t.Fatal(err)
 		}
 		r := NewHostProbeRunner(HostProbeOptions{
@@ -160,6 +169,9 @@ func TestA3RealChainEndToEnd(t *testing.T) {
 		if _, err := rawExec(t, f, `UPDATE sources SET base_url=? WHERE id=?`, srv.URL, f.srcID); err != nil {
 			t.Fatal(err)
 		}
+		if _, err := rawExec(t, f, `UPDATE source_endpoints SET origin=? WHERE node_id=?`, srv.URL, f.srcID); err != nil {
+			t.Fatal(err)
+		}
 		r := NewHostProbeRunner(HostProbeOptions{
 			Store: f.st, Creds: f.creds, Concurrency: 1,
 			Now:   func() time.Time { return f.now },
@@ -211,6 +223,9 @@ func TestA3RealChainEndToEnd(t *testing.T) {
 		}
 		srv := fakeRegistry(t, 0)
 		if _, err := rawExec(t, f, `UPDATE sources SET base_url=? WHERE id=?`, srv.URL, f.srcID); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := rawExec(t, f, `UPDATE source_endpoints SET origin=? WHERE node_id=?`, srv.URL, f.srcID); err != nil {
 			t.Fatal(err)
 		}
 		guard := store.NewRecoveryGuard()
@@ -265,6 +280,9 @@ func TestA3RealChainEndToEnd(t *testing.T) {
 		}
 		srv, tokenHits, authHits := bearerRegistry(t, true)
 		if _, err := rawExec(t, f, `UPDATE sources SET base_url=? WHERE id=?`, srv.URL, f.srcID); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := rawExec(t, f, `UPDATE source_endpoints SET origin=? WHERE node_id=?`, srv.URL, f.srcID); err != nil {
 			t.Fatal(err)
 		}
 		r := NewHostProbeRunner(HostProbeOptions{
@@ -322,6 +340,9 @@ func TestA3RealChainEndToEnd(t *testing.T) {
 		}
 		srv, tokenHits, _ := bearerRegistry(t, false)
 		if _, err := rawExec(t, f, `UPDATE sources SET base_url=? WHERE id=?`, srv.URL, f.srcID); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := rawExec(t, f, `UPDATE source_endpoints SET origin=? WHERE node_id=?`, srv.URL, f.srcID); err != nil {
 			t.Fatal(err)
 		}
 		raw, err := sql.Open("sqlite", filepath.Join(f.dir, "hp.db"))
@@ -402,6 +423,9 @@ func TestA3RealChainEndToEnd(t *testing.T) {
 		}
 		srv := fakeRegistry(t, 0)
 		if _, err := rawExec(t, f, `UPDATE sources SET base_url=? WHERE id=?`, srv.URL, f.srcID); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := rawExec(t, f, `UPDATE source_endpoints SET origin=? WHERE node_id=?`, srv.URL, f.srcID); err != nil {
 			t.Fatal(err)
 		}
 		calls := 0

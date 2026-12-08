@@ -75,7 +75,7 @@
 | EP-P1-09 | Endpoint | CLOSED | 86d47fc/5104a03 | POST 废弃；首个 Endpoint 走 batch；零 caps 显式 `skipped_no_caps`；两路 PASS |
 | G0-REALM-P1-05 | CLOSED | FIXED_PENDING_REVIEW | U3 独立复核 `u3-review/B6-B9-REVIEW.md` PASS；已关闭 |
 | G0-REALM-P1-06 | FIXED_PENDING_REVIEW | b016ff8b7d43b76cb5bbf3ab55391f366bf2005b | `TestRealmP106UnknownHostFailsClosed`；未知 Host fail-closed；待复核 |
-| G0-REALM-P1-10 | Realm | OPEN_G2 | 367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 4/5 |
+| G0-REALM-P1-10 | FIXED_PENDING_REVIEW | 996d8c7ff52f7e24608b7f3cecfa6c467e1d8e12 | `TestREALM_P1_10_*`；候选源 target-first；变异 FAIL；待复核 |
 | G0-REALM-P1-11 | Realm | CLOSED | 86d47fc/5104a03 | 串行化事务内写前唯一性检测；历史重复 409 不改写；两路 PASS |
 | GW-03 | Gateway策略 | CLOSED | 210b114 | 具名能力 fail-closed 测试；两路 PASS |
 | GW-05 | CLOSED | FIXED_PENDING_REVIEW | U3 独立复核 `u3-review/B5-REVIEW.md` PASS；已关闭 |
