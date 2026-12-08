@@ -54,6 +54,7 @@
 
 | 44 | 代码 + 测试 | `internal/store/endpoints.go`、`internal/store/realm_p1_05_test.go` | U3-B9 | G0-REALM-P1-05：`AddEndpoint` 复用统一 Realm 初始化 helper；变异 FAIL；全量 RC=0；待独立复核 |
 | 53 | 代码 + 测试 | `internal/store/merge.go`、`internal/store/merge_p201_review_test.go`、`internal/api/merge_plan_test.go`、`internal/api/merge_p201_frontend_test.go`、`internal/api/web/index.html` | U4-B5-R2 | 复核 P1/P2 修复：补集合内多值拒绝与 preferred 遮蔽用例；plan 对非法/退役 Node 返回 404；UI 冲突行显示 Caps/Trust 原始字段；补 plan 只读与前端静态断言；M2/M4 变异均 FAIL |
+| 58 | 文档 + 状态 | 仅 `docs/evidence/3.5.28/g2/` | U4-B4-R2 | TP-05/06 定向复审 PASS（P0=P1=P2=0）：删 RemoveTrusted、endpointID 绑定、confirmed 幂等、混用拦截、UI enabled 五个变异均 CAUGHT；P2-4 由 store/API/双守卫三重验证；具名 10/10、全量 36 包 RC=0；转 CLOSED |
 | 57 | 文档 + 状态 | 仅 `docs/evidence/3.5.28/g2/` | U4-B5-R2 | G0-REALM-P2-01 定向复审 PASS（P0=P1=P2=0）：M2/M4 均在合并判定处 FAIL；store 14/14、api 4/4、全量 36 包 RC=0；plan 404、UI 原始字段、只读契约均落实；转 CLOSED |
 | 56 | 文档 + 状态 | 仅 `docs/evidence/3.5.28/g2/` | U4-B6-R09 | R-09 冻结范围内复核 PASS：exact/ASCII/443/userinfo/IP/空表 fail-closed；`*.suffix`/IDNA/C/External 不重开、不整体关闭；实施 SHA 由悬空 `fa7c572` 改可达 `9c5795d`；R-09 冻结范围转 CLOSED |
 | 55 | 文档 + 状态 | 仅 `docs/evidence/3.5.28/g2/` | U4-B1–B3-R2 | 定向复审 PASS：P1-1 与 P2-1…6 全修且有判别力；关闭 EP-P1-05、G0-REALM-P1-06、EP-P1-10、G0-REALM-P1-10；OB-03 维持 CLOSED；R-10 维持 PARTIAL；P2-4/P2-6 维持 OPEN_G2；“四条测试 FAIL”改“相关用例 FAIL” |

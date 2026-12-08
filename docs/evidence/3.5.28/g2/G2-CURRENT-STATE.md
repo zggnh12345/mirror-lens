@@ -44,10 +44,10 @@
 | 状态 | 数量 |
 |---|---:|
 | OPEN_G2 | 2 |
-| FIXED_PENDING_REVIEW | 33 |
+| FIXED_PENDING_REVIEW | 31 |
 | PARTIAL_PENDING_REVIEW | 1 |
 | COVERED_BY_P0_POTENTIAL | 7 |
-| CLOSED | 38 |
+| CLOSED | 40 |
 | 合计 | 81 |
 
 按子系统：
@@ -61,7 +61,7 @@
 | Resolver/IP | 2 | 0 | 7 | 0 | 3 |
 | SNI | 0 | 0 | 4 | 1 | 0 |
 | Trust/Pin | 0 | 0 | 3 | 0 | 1 |
-| Trust/SNI/出站 | 0 | 0 | 2 | 0 | 2 |
+| Trust/SNI/出站 | 0 | 0 | 0 | 0 | 4 |
 | 出站 | 0 | 0 | 1 | 1 | 0 |
 | 取消 | 0 | 0 | 1 | 1 | 0 |
 
@@ -138,8 +138,8 @@
 | G0-REALM-P2-04 | Realm | CLOSED | 01a0161 | `TestRealmP204SetRepoHostUsesImmediate`；U3 独立复核 `u3-review/B6-B9-REVIEW.md` PASS；反向变异与全量测试通过；复核通过 |
 | G0-REALM-P2-05 | Realm | CLOSED | 9814c6d | `TestRealmP205*` 三条；U3 独立复核 `u3-review/B6-B9-REVIEW.md` PASS；反向变异与全量测试通过；复核通过 |
 | G0-REALM-P2-06 | Realm | CLOSED | 01a0161 | `TestRealmP206ListExcludesRetiredNode`；U3 独立复核 `u3-review/B6-B9-REVIEW.md` PASS；反向变异与全量测试通过；复核通过 |
-| TP-05 | Trust/SNI/出站 | FIXED_PENDING_REVIEW | f5afd1674586c1582c3caa08b681ae3991bbd4df | `TestConfirmTrustedHostBindsEndpointAndClearsPin`、`TestConfirmHostAPIBoundConfirmation`、`TestConfirmHostAPIConfirmedIsIdempotent`、`TestTrustedUIHidesConfirmForDisabledSource`、UI 显式按钮；具名测试 + 全量 RC=0；去 Endpoint ID 绑定、去混用拦截、去掉停用源隐藏按钮等反向变异均 CAUGHT；待独立复核；已修复待复核 |
-| TP-06 | Trust/SNI/出站 | FIXED_PENDING_REVIEW | f5afd1674586c1582c3caa08b681ae3991bbd4df | `TestEnsurePinsSkipsUnconfirmedStates`、`TestRepinConfirmedHostPrivateResultRejected`、`TestConfirmHostAPIClearsGatewayPinOnRepinFailure`、`TestConfirmHostAPIConfirmedIsIdempotent`；具名测试 + 全量 RC=0；去 `RemoveTrusted`、去 confirmed 幂等分支等反向变异均 CAUGHT；待独立复核；已修复待复核 |
+| TP-05 | Trust/SNI/出站 | CLOSED | f5afd1674586c1582c3caa08b681ae3991bbd4df | `TestConfirmTrustedHostBindsEndpointAndClearsPin`、`TestConfirmHostAPIBoundConfirmation`、`TestConfirmHostAPIConfirmedIsIdempotent`、`TestTrustedUIHidesConfirmForDisabledSource`、UI 显式按钮；具名测试 + 全量 RC=0；去 Endpoint ID 绑定、去混用拦截、去掉停用源隐藏按钮等反向变异均 CAUGHT；U4-B4-R2 PASS（P0=P1=P2=0）；独立复核闭合 |
+| TP-06 | Trust/SNI/出站 | CLOSED | f5afd1674586c1582c3caa08b681ae3991bbd4df | `TestEnsurePinsSkipsUnconfirmedStates`、`TestRepinConfirmedHostPrivateResultRejected`、`TestConfirmHostAPIClearsGatewayPinOnRepinFailure`、`TestConfirmHostAPIConfirmedIsIdempotent`；具名测试 + 全量 RC=0；去 `RemoveTrusted`、去 confirmed 幂等分支等反向变异均 CAUGHT；U4-B4-R2 PASS（P0=P1=P2=0）；独立复核闭合 |
 | SN-06 | Trust/SNI/出站 | CLOSED | cf14c34 | `TestSN06_SNITouchSchedulesImmediateProbe`、`TestSN06_SNITouchInvalidatesOldTLSFailure`；U3 独立复核 `u3-review/B2-B4-REVIEW.md` PASS；反向变异与全量测试通过；复核通过 |
 | OB-03 | Trust/SNI/出站 | CLOSED | d093c5ad642393a328db73ca8512e30dde8e4824 | OB-03-CLOSURE.md；feed 固定性/Guard/拨号/每跳重检均已核验；无自定义 URL 入口；文档确认关闭 |
 | R-08 | Redirect/Token | CLOSED | 4aa90f9 | `TestR08_OuterTenHopGuard`、`TestR08_PathCapsUnchangedByOuterGuard`；U3 独立复核 `u3-review/B2-B4-REVIEW.md` PASS；反向变异与全量测试通过；复核通过 |
