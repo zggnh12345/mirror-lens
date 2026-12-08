@@ -227,6 +227,26 @@ func verifyChain(cs tls.ConnectionState, host string) error {
 	return err
 }
 
+var lookupNetIP = net.DefaultResolver.LookupNetIP
+
+// tlsDialTarget 只解析一次并返回要拨号的字面量；解析失败或族过滤为空时
+// 直接报错，绝不回退成“把域名交给系统再解析一次”（P1-5）。
+func tlsDialTarget(ctx context.Context, host string, port int, g *safehttp.Guard) (string, error) {
+	target := net.JoinHostPort(host, strconv.Itoa(port))
+	if _, err := netip.ParseAddr(host); err == nil {
+		return target, nil
+	}
+	ips, lerr := lookupNetIP(ctx, "ip", host)
+	if lerr != nil {
+		return "", classifyDialError(lerr, "tls_resolve")
+	}
+	ordered := g.OrderIPs(ips)
+	if len(ordered) == 0 {
+		return "", classifyDialError(errors.New("DNS 结果为空或全部被 IP 族策略过滤"), "tls_resolve")
+	}
+	return net.JoinHostPort(ordered[0].String(), strconv.Itoa(port)), nil
+}
+
 // tlsInfo dials the host and reads its leaf certificate without
 // aborting on verification errors: an expired or self-signed cert
 // is reported as untrusted, not silently "unreachable".
@@ -249,18 +269,9 @@ func tlsInfo(ctx context.Context, base string) (ok bool, days int, err error) {
 	d.Timeout = 8 * time.Second
 	// 和回源用同一套 IP 族偏好：只按域名交给系统解析，v6 半通的源会被测成
 	// 「连不上」，白白冤枉一个源。
-	target := net.JoinHostPort(host, strconv.Itoa(port))
-	if _, err := netip.ParseAddr(host); err != nil {
-		ips, lerr := net.DefaultResolver.LookupNetIP(ctx, "ip", host)
-		if lerr != nil {
-			return false, 0, classifyDialError(lerr, "tls_resolve")
-		}
-		ordered := g.OrderIPs(ips)
-		if len(ordered) == 0 {
-			return false, 0, classifyDialError(errors.New("DNS 结果为空或全部被 IP 族策略过滤"), "tls_resolve")
-		}
-		// 只解析一次：拨号字面量，TLS ServerName 仍是原始 host。
-		target = net.JoinHostPort(ordered[0].String(), strconv.Itoa(port))
+	target, terr := tlsDialTarget(ctx, host, port, g)
+	if terr != nil {
+		return false, 0, terr
 	}
 	td := &tls.Dialer{NetDialer: d, Config: &tls.Config{
 		ServerName:         host,
