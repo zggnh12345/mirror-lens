@@ -944,6 +944,9 @@ func (g *Gateway) withRegistryPolicy(ctx context.Context, plan *adapter.Plan, so
 		// 官方直连：没有 Endpoint，按 Proxy-Host 解析官方 Realm。
 		p, err = g.policyResolver().Resolve(ctx, sourceID, host)
 		if err != nil {
+			if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
+				return nil, err
+			}
 			if ctxErr := ctx.Err(); ctxErr != nil {
 				return nil, ctxErr
 			}
@@ -953,8 +956,14 @@ func (g *Gateway) withRegistryPolicy(ctx context.Context, plan *adapter.Plan, so
 		p.LogicalHost = host
 		if target != nil {
 			if tr, ok := g.policyResolver().(v2auth.TargetPolicyResolver); ok {
+				if ctxErr := ctx.Err(); ctxErr != nil {
+					return nil, ctxErr
+				}
 				tp, terr := tr.ResolveTarget(ctx, sourceID, host, target)
 				if terr != nil {
+					if errors.Is(terr, context.Canceled) || errors.Is(terr, context.DeadlineExceeded) {
+						return nil, terr
+					}
 					if ctxErr := ctx.Err(); ctxErr != nil {
 						return nil, ctxErr
 					}
@@ -978,8 +987,14 @@ func (g *Gateway) withRegistryPolicy(ctx context.Context, plan *adapter.Plan, so
 			metrics.AuthPolicyMissing()
 			return nil, fmt.Errorf("%w: policy_endpoint_resolution_required: 解析器不支持 Endpoint 授权", v2auth.ErrPolicyMissing)
 		}
+		if ctxErr := ctx.Err(); ctxErr != nil {
+			return nil, ctxErr
+		}
 		tp, terr := tr.ResolveTarget(ctx, sourceID, host, target)
 		if terr != nil {
+			if errors.Is(terr, context.Canceled) || errors.Is(terr, context.DeadlineExceeded) {
+				return nil, terr
+			}
 			if ctxErr := ctx.Err(); ctxErr != nil {
 				return nil, ctxErr
 			}

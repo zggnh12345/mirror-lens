@@ -84,9 +84,13 @@ func TestGW01_CanceledContextSkipsResolution(t *testing.T) {
 	g := &Gateway{policies: pol}
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
+	before := policyMissingTotal(t)
 	_, err := g.withRegistryPolicy(ctx, gwPlan(), 9, "docker.io", "docker.io", &url.URL{Scheme: "https", Host: "m.example"})
 	if !errors.Is(err, context.Canceled) || errors.Is(err, v2auth.ErrPolicyMissing) {
 		t.Fatalf("取消必须原样返回，得到 %v", err)
+	}
+	if got := policyMissingTotal(t) - before; got != 0 {
+		t.Fatalf("预取消不得增加策略缺失计数，增量 %d", got)
 	}
 	if pol.resolves != 0 || pol.targets != 0 {
 		t.Fatalf("取消后不应解析: %d/%d", pol.resolves, pol.targets)
