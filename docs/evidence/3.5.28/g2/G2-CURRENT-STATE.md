@@ -44,20 +44,20 @@
 | 状态 | 数量 |
 |---|---:|
 | OPEN_G2 | 2 |
-| FIXED_PENDING_REVIEW | 39 |
+| FIXED_PENDING_REVIEW | 34 |
 | PARTIAL_PENDING_REVIEW | 1 |
 | COVERED_BY_P0_POTENTIAL | 7 |
-| CLOSED | 32 |
+| CLOSED | 37 |
 | 合计 | 81 |
 
 按子系统：
 
 | 子系统 | OPEN_G2 | PARTIAL | FIXED_PENDING_REVIEW | COVERED_BY_P0 | CLOSED |
 |---|---:|---:|---:|---:|---:|
-| Endpoint | 0 | 0 | 8 | 1 | 8 |
+| Endpoint | 0 | 0 | 6 | 1 | 10 |
 | Gateway策略 | 0 | 0 | 2 | 0 | 3 |
-| Realm | 0 | 0 | 8 | 3 | 7 |
-| Redirect/Token | 0 | 1 | 3 | 0 | 8 |
+| Realm | 0 | 0 | 6 | 3 | 9 |
+| Redirect/Token | 0 | 1 | 2 | 0 | 9 |
 | Resolver/IP | 2 | 0 | 7 | 0 | 3 |
 | SNI | 0 | 0 | 4 | 1 | 0 |
 | Trust/Pin | 0 | 0 | 3 | 0 | 1 |
@@ -82,22 +82,22 @@
 | EP-P1-02 | Endpoint | FIXED_PENDING_REVIEW | ce21441/367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 1/4/5；见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C；未关闭 |
 | EP-P1-03 | Endpoint | CLOSED | 91f8c56 | `TestEP_P1_03_*` 三条具名测试；U3 独立复核 `u3-review/B2-B4-REVIEW.md` PASS；反向变异与全量测试通过；复核通过 |
 | EP-P1-04 | Endpoint | CLOSED | 91f8c56 | `TestEP_P1_04_*` 两条具名测试；U3 独立复核 `u3-review/B2-B4-REVIEW.md` PASS；反向变异与全量测试通过；复核通过 |
-| EP-P1-05 | Endpoint | FIXED_PENDING_REVIEW | bdfeeb46a95367d4a565509463b3c01c950a3b8e | `TestEP_P1_05_SetStatusWhyUsesImmediateAndSkipsRetiredRealm`、`TestRealmP106UnknownHostFailsClosed`；退役过滤/未知 Host 兜底变异均 FAIL；待独立复核；已修复待复核 |
+| EP-P1-05 | Endpoint | CLOSED | bdfeeb46a95367d4a565509463b3c01c950a3b8e | `TestEP_P1_05_SetStatusWhyUsesImmediateAndSkipsRetiredRealm`、`TestRealmP106UnknownHostFailsClosed`；退役过滤/未知 Host 兜底变异均 FAIL；U4-B1–B3-R2 PASS（P0=P1=P2=0）；独立复核闭合 |
 | EP-P1-06 | Endpoint | FIXED_PENDING_REVIEW | ce21441/367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 1/4/5；见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C；未关闭 |
 | EP-P1-07 | Endpoint | COVERED_BY_P0_POTENTIAL | ce21441/367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 1/4/5；见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C；未关闭 |
 | EP-P1-08 | Endpoint | FIXED_PENDING_REVIEW | ce21441/367150a/dfbb4f3/41c4052/aee15a3/40b838a | 见 G2-LEDGER batch 1/4/5/8/13/14；见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C；未关闭 |
 | EP-P1-09 | Endpoint | CLOSED | 86d47fc | TestEP_BATCH_MissingCapsSucceedsWithSkippedStatus、TestEndpointAddPostDeprecated；POST 已废弃，首个 Endpoint 走 batch；零 caps 显式 skipped_no_caps；遗留 AddEndpoint 仅测试用；两路独立复核 `PASS`（证据 `ff37bc64011608d6c51c2bbd10b40f2fb9b177d4c015b26c5389dca60eb825df`、安全 `e0081f6b4cdf42f445f1418eae351de378011d301967e9d19053b187337d7a65`）； |
-| EP-P1-10 | Endpoint | FIXED_PENDING_REVIEW | ce21441/367150a/dfbb4f3/41c4052/aee15a3/40b838a | 见 G2-LEDGER batch 1/4/5/8/13/14；`SetEndpointEnabled`/批量更新 tombstone 复活负向测试齐备；待独立复核；未关闭 |
+| EP-P1-10 | Endpoint | CLOSED | ce21441/367150a/dfbb4f3/41c4052/aee15a3/40b838a | 见 G2-LEDGER batch 1/4/5/8/13/14；`SetEndpointEnabled`/批量更新 tombstone 复活负向测试齐备；U4-B1–B3-R2 无回退，PASS（P0=P1=P2=0）；独立复核闭合 |
 | G0-REALM-P1-01 | Realm | FIXED_PENDING_REVIEW | 367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 4/5；见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C；未关闭 |
 | G0-REALM-P1-02 | Realm | FIXED_PENDING_REVIEW | 367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 4/5；见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C；未关闭 |
 | G0-REALM-P1-03 | Realm | COVERED_BY_P0_POTENTIAL | 367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 4/5；见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C；未关闭 |
 | G0-REALM-P1-04 | Realm | COVERED_BY_P0_POTENTIAL | 367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 4/5；见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C；未关闭 |
 | G0-REALM-P1-05 | Realm | CLOSED | d157550 | `TestRealmP105AddEndpointUsesSharedRealmInit`；U3 独立复核 `u3-review/B6-B9-REVIEW.md` PASS；反向变异与全量测试通过；复核通过 |
-| G0-REALM-P1-06 | Realm | FIXED_PENDING_REVIEW | bdfeeb46a95367d4a565509463b3c01c950a3b8e | `TestRealmP106UnknownHostFailsClosed`；未知 Host 任意兜底变异后测试 FAIL；全量 RC=0；待独立复核；已修复待复核 |
+| G0-REALM-P1-06 | Realm | CLOSED | bdfeeb46a95367d4a565509463b3c01c950a3b8e | `TestRealmP106UnknownHostFailsClosed`；未知 Host 任意兜底变异后测试 FAIL；全量 RC=0；U4-B1–B3-R2 PASS（P0=P1=P2=0）；独立复核闭合 |
 | G0-REALM-P1-07 | Realm | FIXED_PENDING_REVIEW | 367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 4/5；见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C；未关闭 |
 | G0-REALM-P1-08 | Realm | COVERED_BY_P0_POTENTIAL | 367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 4/5；见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C；未关闭 |
 | G0-REALM-P1-09 | Realm | FIXED_PENDING_REVIEW | 367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 4/5；见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C；未关闭 |
-| G0-REALM-P1-10 | Realm | FIXED_PENDING_REVIEW | 9a2a31f2d1bed93b51bd333f2bbc6d25b6955eb4 | `TestREALM_P1_10_*` 四条 + `TestProbePolicyReceivesSourceID` 夹具；回退 Node 摘要/去掉能力断言后四条测试 FAIL；全量 RC=0；待独立复核；已修复待复核 |
+| G0-REALM-P1-10 | Realm | CLOSED | 9a2a31f2d1bed93b51bd333f2bbc6d25b6955eb4 | `TestREALM_P1_10_*` 四条 + `TestProbePolicyReceivesSourceID` 夹具；回退 Node 摘要/去能力断言后相关用例 FAIL（M1 仅 1/4、M5 3/4；官方路径用例 PASS）；全量 RC=0；U4-B1–B3-R2 PASS（P0=P1=P2=0）；独立复核闭合 |
 | G0-REALM-P1-11 | Realm | CLOSED | 86d47fc | TestEP_BATCH_RejectsHistoricalMultiplePreferred、TestEP_SetPreferredRejectsHistoricalDuplicateWithoutRewrite；串行化写事务内唯一性检测；历史重复报错不改写；API 409；两路独立复核 `PASS`（证据 `ff37bc64011608d6c51c2bbd10b40f2fb9b177d4c015b26c5389dca60eb825df`、安全 `e0081f6b4cdf42f445f1418eae351de378011d301967e9d19053b187337d7a65`）； |
 | GW-03 | Gateway策略 | CLOSED | 6416d27/210b114 | TestGW03_CandidateHTTPSResolverCapabilityFailsClosed、TestGW01_ResolverWithoutTargetCapabilityFailsClosed；审计 `u2-audit/gateway/AUDIT-GATEWAY.md`：实现已存在；210b114 补具名证据；两路独立复核 `PASS`（证据 `ff37bc64011608d6c51c2bbd10b40f2fb9b177d4c015b26c5389dca60eb825df`、安全 `e0081f6b4cdf42f445f1418eae351de378011d301967e9d19053b187337d7a65`）； |
 | GW-05 | Gateway策略 | CLOSED | e299109 | `TestGW05_MissingHopStateFailsClosed`、`TestGW05_InitialWithoutPolicyFailsClosed`、`TestR02_NoReauthSkipsTokenFetch`；U3 独立复核 `u3-review/B5-REVIEW.md` PASS；反向变异与全量测试通过；复核通过 |
@@ -143,7 +143,7 @@
 | SN-06 | Trust/SNI/出站 | CLOSED | cf14c34 | `TestSN06_SNITouchSchedulesImmediateProbe`、`TestSN06_SNITouchInvalidatesOldTLSFailure`；U3 独立复核 `u3-review/B2-B4-REVIEW.md` PASS；反向变异与全量测试通过；复核通过 |
 | OB-03 | Trust/SNI/出站 | CLOSED | d093c5ad642393a328db73ca8512e30dde8e4824 | OB-03-CLOSURE.md；feed 固定性/Guard/拨号/每跳重检均已核验；无自定义 URL 入口；文档确认关闭 |
 | R-08 | Redirect/Token | CLOSED | 4aa90f9 | `TestR08_OuterTenHopGuard`、`TestR08_PathCapsUnchangedByOuterGuard`；U3 独立复核 `u3-review/B2-B4-REVIEW.md` PASS；反向变异与全量测试通过；复核通过 |
-| R-09 | Redirect/Token | FIXED_PENDING_REVIEW | fa7c57218641b11fe135a803d046e1a9808e802d | `TestMatchTypeOnlyExact`、`TestOfficialCrossOriginRejectsUserinfoTarget`、`TestNewRejectsWildcardAndSuffixEntries` + redirecttrust 既有测试；`match_type` 放开变异后 `TestMatchTypeOnlyExact` FAIL；全量 RC=0；待独立复核；不得提前勾选冻结子项；冻结范围内已修复待复核 |
+| R-09 | Redirect/Token | CLOSED | 9c5795d0464af402849b93a4e1deeffeed121834 | `TestMatchTypeOnlyExact`、`TestOfficialCrossOriginRejectsUserinfoTarget`、`TestNewRejectsWildcardAndSuffixEntries` + redirecttrust 既有测试；`match_type` 放开变异后 `TestMatchTypeOnlyExact` FAIL；全量 RC=0；U4-B6-R09 PASS：冻结范围内 exact/ASCII/443/userinfo/IP/空表 fail-closed 均成立；`*.suffix`/IDNA/C/External 不重开、R-09 不整体关闭 |
 | R-10 | Redirect/Token | PARTIAL_PENDING_REVIEW | 6e17cb4 | TestTOKEN_GEN_KeyIncludesGuardTransportGen；本地已实现独立 Clone 装配与对象级状态隔离断言；A2/§5.9 仍按 TOKEN-GEN-RULING 排除，维持 PARTIAL；局部修复待复核 |
 | R-11 | Redirect/Token | CLOSED | `TestR11_VerifyCredentialCarriesLogicalUpstreamSnapshot` | 待补 S-42 具名测试；U3 独立复核 `u3-review/B1-REVIEW.md` PASS；反向变异与全量测试通过；复核通过 |
 | P2-1 | Resolver/IP | CLOSED | — | 文档审计 + 既有配置测试；U3 独立复核 `u3-review/B1-REVIEW.md` PASS；反向变异与全量测试通过；复核通过 |
