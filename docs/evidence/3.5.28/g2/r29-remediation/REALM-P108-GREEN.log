@@ -1,0 +1,22 @@
+=== RUN   TestREALM_P0_NoFanOutAndNoHostRevival
+--- PASS: TestREALM_P0_NoFanOutAndNoHostRevival (0.02s)
+=== RUN   TestREALM_P0_DeleteOnlyTargetRow
+--- PASS: TestREALM_P0_DeleteOnlyTargetRow (0.02s)
+=== RUN   TestREALM_P0_GenConflict
+--- PASS: TestREALM_P0_GenConflict (0.02s)
+=== RUN   TestREALM_P0_RetiredEndpointRejected
+--- PASS: TestREALM_P0_RetiredEndpointRejected (0.02s)
+=== RUN   TestREALM_P1_01_NoFallbackFromPreferred
+--- PASS: TestREALM_P1_01_NoFallbackFromPreferred (0.03s)
+=== RUN   TestREALM_P1_02_NoFanoutToRetired
+--- PASS: TestREALM_P1_02_NoFanoutToRetired (0.03s)
+=== RUN   TestREALM_GET_CrossNodeRejected
+--- PASS: TestREALM_GET_CrossNodeRejected (0.03s)
+=== RUN   TestREALM_P1_08_HTTPRequiresPersistedPermission
+=== RUN   TestREALM_P1_08_HTTPRequiresPersistedPermission/Primary
+=== RUN   TestREALM_P1_08_HTTPRequiresPersistedPermission/Extra
+--- PASS: TestREALM_P1_08_HTTPRequiresPersistedPermission (0.08s)
+    --- PASS: TestREALM_P1_08_HTTPRequiresPersistedPermission/Primary (0.05s)
+    --- PASS: TestREALM_P1_08_HTTPRequiresPersistedPermission/Extra (0.04s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/store	0.262s

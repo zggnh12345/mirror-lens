@@ -1,0 +1,45 @@
+PRE_GATE_DIAGNOSTIC / NOT_G4_ACCEPTANCE
+HEAD=a23f28e76e0aaf9207fdc70e877df7d7866b4ca1
+START=2026-12-08T14:38:26.022270+08:00
+COMMAND=['go', 'test', './internal/api', '-run', '^TestEP_P1_07_|^TestEP_P0_02_', '-count=1', '-v']
+=== RUN   TestEP_P0_02_PatchRejectsAddressChangeMultiEndpoint
+2026/12/08 14:38:26 INFO 面板请求 request_id=5051bdf32d4738f2 method=POST path=/api/login status=200 duration_ms=57
+2026/12/08 14:38:26 初始账号已设置: user=a***(4)
+2026/12/08 14:38:26 INFO 面板请求 request_id=19d6855855ae9429 method=POST path=/api/setup status=200 duration_ms=55
+2026/12/08 14:38:26 INFO 面板请求 request_id=01c0ce7ef89c51f4 method=GET path=/api/me status=200 duration_ms=0
+2026/12/08 14:38:26 INFO 面板请求 request_id=045866125083387c method=PATCH path=/api/sources/1 status=400 duration_ms=0
+--- PASS: TestEP_P0_02_PatchRejectsAddressChangeMultiEndpoint (0.21s)
+=== RUN   TestEP_P0_02_PatchIdempotentForDisabledActive
+2026/12/08 14:38:26 INFO 面板请求 request_id=7ecba9810f4f6c4e method=POST path=/api/login status=200 duration_ms=54
+2026/12/08 14:38:26 初始账号已设置: user=a***(4)
+2026/12/08 14:38:26 INFO 面板请求 request_id=fef8d5e090cb4280 method=POST path=/api/setup status=200 duration_ms=54
+2026/12/08 14:38:26 INFO 面板请求 request_id=496578363f7e8ec6 method=GET path=/api/me status=200 duration_ms=0
+2026/12/08 14:38:26 INFO 面板请求 request_id=28d1657704ebad9a method=PATCH path=/api/sources/1 status=200 duration_ms=0
+--- PASS: TestEP_P0_02_PatchIdempotentForDisabledActive (0.20s)
+=== RUN   TestEP_P0_02_PatchCannotReviveRetired
+2026/12/08 14:38:26 INFO 面板请求 request_id=7cbc7e5f6622e489 method=POST path=/api/login status=200 duration_ms=54
+2026/12/08 14:38:26 初始账号已设置: user=a***(4)
+2026/12/08 14:38:26 INFO 面板请求 request_id=f9900bc71d403beb method=POST path=/api/setup status=200 duration_ms=54
+2026/12/08 14:38:26 INFO 面板请求 request_id=37a80e0934d21ad7 method=GET path=/api/me status=200 duration_ms=0
+2026/12/08 14:38:26 INFO 面板请求 request_id=6732985e0907e2e7 method=PATCH path=/api/sources/1 status=400 duration_ms=0
+--- PASS: TestEP_P0_02_PatchCannotReviveRetired (0.20s)
+=== RUN   TestEP_P0_02_MetadataOnlyAndNodeAlias
+2026/12/08 14:38:27 INFO 面板请求 request_id=eba84b2cc1426b57 method=POST path=/api/login status=200 duration_ms=54
+2026/12/08 14:38:27 初始账号已设置: user=a***(4)
+2026/12/08 14:38:27 INFO 面板请求 request_id=6d7f28f101145532 method=POST path=/api/setup status=200 duration_ms=55
+2026/12/08 14:38:27 INFO 面板请求 request_id=a97bc39f708fbf77 method=GET path=/api/me status=200 duration_ms=0
+2026/12/08 14:38:27 INFO 面板请求 request_id=0e60b5cdd630b99f method=PATCH path=/api/sources/1 status=200 duration_ms=0
+2026/12/08 14:38:27 INFO 面板请求 request_id=181fac83b72914f6 method=PATCH path=/api/nodes/1 status=400 duration_ms=0
+--- PASS: TestEP_P0_02_MetadataOnlyAndNodeAlias (0.20s)
+=== RUN   TestEP_P1_07_PatchComparesWholeOriginSet
+2026/12/08 14:38:27 INFO 面板请求 request_id=35aff8cc58c5ea7a method=POST path=/api/login status=200 duration_ms=54
+2026/12/08 14:38:27 初始账号已设置: user=a***(4)
+2026/12/08 14:38:27 INFO 面板请求 request_id=f35afe1806b0386c method=POST path=/api/setup status=200 duration_ms=53
+2026/12/08 14:38:27 INFO 面板请求 request_id=cce4e5efb6e21d5b method=GET path=/api/me status=200 duration_ms=0
+2026/12/08 14:38:27 INFO 面板请求 request_id=d7168707bef67834 method=PATCH path=/api/sources/1 status=200 duration_ms=0
+--- PASS: TestEP_P1_07_PatchComparesWholeOriginSet (0.20s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/api	1.007s
+
+END=2026-12-08T14:38:27.402737+08:00
+EXIT=0

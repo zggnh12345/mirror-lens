@@ -1,0 +1,8 @@
+PRE_GATE_DIAGNOSTIC / NOT_G4_ACCEPTANCE
+HEAD=a23f28e76e0aaf9207fdc70e877df7d7866b4ca1
+START=2026-12-08T14:38:27.402868+08:00
+COMMAND=['go', 'test', '-race', './internal/store', '-count=1', '-timeout=10m']
+ok  	github.com/zggnh12345/mirror-lens/internal/store	113.054s
+
+END=2026-12-08T14:40:20.927993+08:00
+EXIT=0

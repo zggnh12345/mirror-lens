@@ -1,0 +1,23 @@
+PRE_GATE_DIAGNOSTIC / NOT_G4_ACCEPTANCE
+HEAD=a23f28e76e0aaf9207fdc70e877df7d7866b4ca1
+START=2026-12-08T14:38:25.512307+08:00
+COMMAND=['go', 'test', './internal/store', '-run', '^TestREALM_P1_08_', '-count=1', '-v']
+=== RUN   TestREALM_P1_08_HTTPRequiresPersistedPermission
+=== RUN   TestREALM_P1_08_HTTPRequiresPersistedPermission/Primary
+=== RUN   TestREALM_P1_08_HTTPRequiresPersistedPermission/Extra
+--- PASS: TestREALM_P1_08_HTTPRequiresPersistedPermission (0.07s)
+    --- PASS: TestREALM_P1_08_HTTPRequiresPersistedPermission/Primary (0.04s)
+    --- PASS: TestREALM_P1_08_HTTPRequiresPersistedPermission/Extra (0.04s)
+=== RUN   TestREALM_P1_08_HTTPWithPersistedPermissionAccepted
+--- PASS: TestREALM_P1_08_HTTPWithPersistedPermissionAccepted (0.03s)
+=== RUN   TestREALM_P1_08_HTTPDifferentPortRejected
+--- PASS: TestREALM_P1_08_HTTPDifferentPortRejected (0.03s)
+=== RUN   TestREALM_P1_08_HTTPSWithPermissionBitRejectsHTTPRealm
+--- PASS: TestREALM_P1_08_HTTPSWithPermissionBitRejectsHTTPRealm (0.04s)
+=== RUN   TestREALM_P1_08_NeighborPermissionNotBorrowed
+--- PASS: TestREALM_P1_08_NeighborPermissionNotBorrowed (0.03s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/store	0.198s
+
+END=2026-12-08T14:38:26.022123+08:00
+EXIT=0

@@ -1,0 +1,13 @@
+=== RUN   TestREALM_P1_08_HTTPRequiresPersistedPermission
+=== RUN   TestREALM_P1_08_HTTPRequiresPersistedPermission/Primary
+    r29_realm_http_test.go:41: HTTP Realm without persisted permission must be rejected
+    r29_realm_http_test.go:48: rejected write changed policy: before=&{SourceID:1 EndpointID:0 Host:quay.io PrimaryRealm:https://mirror.example ExtraRealms:[https://quay.io] PolicyGen:1 UpdatedAt:1796709668 Reason:} after=&{SourceID:1 EndpointID:0 Host:quay.io PrimaryRealm:http://plain.example:8080 ExtraRealms:[] PolicyGen:2 UpdatedAt:1796709668 Reason:}
+=== RUN   TestREALM_P1_08_HTTPRequiresPersistedPermission/Extra
+    r29_realm_http_test.go:41: HTTP Realm without persisted permission must be rejected
+    r29_realm_http_test.go:48: rejected write changed policy: before=&{SourceID:1 EndpointID:0 Host:quay.io PrimaryRealm:https://mirror.example ExtraRealms:[https://quay.io] PolicyGen:1 UpdatedAt:1796709668 Reason:} after=&{SourceID:1 EndpointID:0 Host:quay.io PrimaryRealm:https://quay.io ExtraRealms:[http://plain.example:8080] PolicyGen:2 UpdatedAt:1796709668 Reason:}
+--- FAIL: TestREALM_P1_08_HTTPRequiresPersistedPermission (0.09s)
+    --- FAIL: TestREALM_P1_08_HTTPRequiresPersistedPermission/Primary (0.04s)
+    --- FAIL: TestREALM_P1_08_HTTPRequiresPersistedPermission/Extra (0.05s)
+FAIL
+FAIL	github.com/zggnh12345/mirror-lens/internal/store	0.090s
+FAIL
