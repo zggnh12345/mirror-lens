@@ -1,7 +1,7 @@
 # G2 全量 finding 逐项台账（3.5.28）
 
 - 基线：`988e80b12a952736c5287468e56ba1dfc2b4ec74`（G1 事后审查归档后）
-- 口径：7 P0 / 49 P1 / 25 P2 = 81 项，跨文件未去重；当前 `CLOSED=40`（U1 四项、R-07/R-13/R-03/R-06、U2 七项、U3 复核关闭 16 项、U4 复核关闭 8 项：EP-P1-05/10、G0-REALM-P1-06/10、G0-REALM-P2-01、TP-05/06、R-09 冻结范围），其余尚未关闭。
+- 口径：7 P0 / 49 P1 / 25 P2 = 81 项，跨文件未去重；当前 `CLOSED=55`（U1 四项、R-07/R-13/R-03/R-06、U2 七项、U3 复核关闭 16 项、U4 复核关闭 23 项），其余尚未关闭。
 - 状态：`FIXED_PENDING_REVIEW`=已提交代码/具名测试但未独立关闭；`PARTIAL_PENDING_REVIEW`=部分实施仍留缺口；`COVERED_BY_P0_POTENTIAL`=生产调用链已由 P0 关闭但导出方法仍在；`OPEN_G2`=未实施或未闭合。
 - 原始日志：门禁原始输出见 `G2-ACCEPTANCE.md` §2 与 `g1-postreview/REVIEW-G1-C.md` §1；逐 finding 原始日志若未归档，按缺口登记，不以本表代替。
 - 独立 Reviewer：G1 事后三线、G3 三线（基线 `6e17cb4`）、G3B 三线（基线 `eff5241`/代码 `40b838a`）、G3C 三线（基线 `7b5f5d0`）均已归档；G3B-C 关于 R-08~R-11 的建议已由 G3C-C 纠正；G3C 三线未关闭任何 finding；U1 独立复核（`REVIEW-U1`，代码 `f67fbe6`，文档 `e2bb9ed`）关闭 4 项 EP-P2。C1/D3 首轮（`7d42fb4`）至第四轮独立复核均为 `CHANGES_REQUIRED`；P2 已由 `de1ba59` 与后续文档提交修复；第五轮安全/契约与证据/验收补充复核均 `PASS`（P0=P1=P2=0）。R-07 与 R-13 的定向关闭复核分别由 `CLOSURE-R-07`（PASS，P0=P1=P2=0）与 `CLOSURE-R-13`（PASS，P0=P1=P2=0）完成，两项转 `CLOSED`，当前 `CLOSED=6`。C2 代码 `fe62e21` 已提交并生成本地门禁与 17 项具名测试日志，`R-03` 仅转 `FIXED_PENDING_REVIEW`。首轮独立复核两路均 `CHANGES_REQUIRED`，P0=0；安全/契约 P2=4、证据/验收 P1=2/P2=4，已由 `91573b7` 全部修复并生成 21 项具名日志与重跑门禁。第二轮安全/契约 `PASS`；证据/验收发现 `R2-P1-01`（链共享断言无判别力），已由 `e2789f6` 修复并通过反事实验证；第三轮安全/契约与证据/验收均 `PASS`（P0=P1=P2=0），`R-03` 已在 C2 范围转 `CLOSED`，`CLOSED=7`。C3 已实施 R-06 空表 allowlist 与拒绝路径并经两路复核 `PASS`，`R-06` 转 `CLOSED`，`CLOSED=8`；C/External 接线未做。
@@ -9,36 +9,36 @@
 ## P0（7）
 
 | ID | 组 | DEC/设计落点 | 当前实现文件 | 修复提交 | 具名测试 | 原始日志 | 独立 Reviewer | 状态 |
-|---|---|---|---|---|---|---|---|---|
-| EP-P0-01 | Endpoint | EP-009；R0.26 §3.5/§3.9 | internal/store/sources.go; internal/store/endpoints.go; internal/runner/p0_1_pipeline.go | 054c61f | TestEP_P0_01_*; TestCandidateBaseURLComesFromEnabledEndpointOnly | G2-ACCEPTANCE §2 / REVIEW-G1-C §1 | 未关闭 | FIXED_PENDING_REVIEW |
-| EP-P0-02 | Endpoint | EP-009/EP-010；R0.26 §3.8 | internal/api/api.go; internal/store/endpoints.go | 3282506 | TestEP_P0_02_* | G2-ACCEPTANCE §2 / REVIEW-G1-C §1 | 未关闭 | FIXED_PENDING_REVIEW |
-| G0-REALM-P0-01 | Realm | EP-010；R0.26 §3.8 | internal/api/policy.go; internal/api/endpoints.go; internal/store/endpoint_realm.go | aa9a0fd | TestPolicyAPISourceLevel; TestREALM_P0_* | G2-ACCEPTANCE §2 / REVIEW-G1-C §1 | 未关闭 | FIXED_PENDING_REVIEW |
-| GW-01 | Gateway策略 | FIP-010；R0.26 §5.7 | internal/gateway/gateway.go | 28a34b4 | TestGW01_* | G2-ACCEPTANCE §2 / REVIEW-G1-C §1 | 未关闭 | FIXED_PENDING_REVIEW |
-| GW-02 | Gateway策略 | FIP-010；R0.26 §5.7 | internal/gateway/gateway.go | 6416d27 | TestGW02_* | G2-ACCEPTANCE §2 / REVIEW-G1-C §1 | 未关闭 | FIXED_PENDING_REVIEW |
-| R-01 | Redirect/Token | FIP-010；R0.26 §5.7/§9.4 | internal/gateway/gateway.go | 6416d27 | TestR01_* | G2-ACCEPTANCE §2 / REVIEW-G1-C §1 | 未关闭 | FIXED_PENDING_REVIEW |
-| R-02 | Redirect/Token | FIP-010；R0.26 §5.7 | internal/v2auth/hop.go; internal/gateway/registryprivate.go | 6416d27 | TestR02_NoReauthSkipsTokenFetch | G2-ACCEPTANCE §2 / REVIEW-G1-C §1 | 未关闭 | FIXED_PENDING_REVIEW |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| EP-P0-01 | Endpoint | EP-009；R0.26 §3.5/§3.9 | internal/store/sources.go; internal/store/endpoints.go; internal/runner/p0_1_pipeline.go | 054c61f | TestEP_P0_01_*; TestCandidateBaseURLComesFromEnabledEndpointOnly | U4-P0-REVIEW PASS（24/24 具名；全量 36 包 RC=0；M1–M7 5/6 CAUGHT；P2-01/P2-02 非阻断） | U4-P0-REVIEW PASS（24/24 具名；P2-01/P2-02 非阻断） | CLOSED |
+| EP-P0-02 | Endpoint | EP-009/EP-010；R0.26 §3.8 | internal/api/api.go; internal/store/endpoints.go | 3282506 | TestEP_P0_02_* | U4-P0-REVIEW PASS（24/24 具名；全量 36 包 RC=0；M1–M7 5/6 CAUGHT；P2-01/P2-02 非阻断） | U4-P0-REVIEW PASS（24/24 具名；P2-01/P2-02 非阻断） | CLOSED |
+| G0-REALM-P0-01 | Realm | EP-010；R0.26 §3.8 | internal/api/policy.go; internal/api/endpoints.go; internal/store/endpoint_realm.go | aa9a0fd | TestPolicyAPISourceLevel; TestREALM_P0_* | U4-P0-REVIEW PASS（24/24 具名；全量 36 包 RC=0；M1–M7 5/6 CAUGHT；P2-01/P2-02 非阻断） | U4-P0-REVIEW PASS（24/24 具名；P2-01/P2-02 非阻断） | CLOSED |
+| GW-01 | Gateway策略 | FIP-010；R0.26 §5.7 | internal/gateway/gateway.go | 28a34b4 | TestGW01_* | U4-P0-REVIEW PASS（24/24 具名；全量 36 包 RC=0；M1–M7 5/6 CAUGHT；P2-01/P2-02 非阻断） | U4-P0-REVIEW PASS（24/24 具名；P2-01/P2-02 非阻断） | CLOSED |
+| GW-02 | Gateway策略 | FIP-010；R0.26 §5.7 | internal/gateway/gateway.go | 6416d27 | TestGW02_* | U4-P0-REVIEW PASS（24/24 具名；全量 36 包 RC=0；M1–M7 5/6 CAUGHT；P2-01/P2-02 非阻断） | U4-P0-REVIEW PASS（24/24 具名；P2-01/P2-02 非阻断） | CLOSED |
+| R-01 | Redirect/Token | FIP-010；R0.26 §5.7/§9.4 | internal/gateway/gateway.go | 6416d27 | TestR01_* | U4-P0-REVIEW PASS（24/24 具名；全量 36 包 RC=0；M1–M7 5/6 CAUGHT；P2-01/P2-02 非阻断） | U4-P0-REVIEW PASS（24/24 具名；P2-01/P2-02 非阻断） | CLOSED |
+| R-02 | Redirect/Token | FIP-010；R0.26 §5.7 | internal/v2auth/hop.go; internal/gateway/registryprivate.go | 6416d27 | TestR02_NoReauthSkipsTokenFetch | U4-P0-REVIEW PASS（24/24 具名；全量 36 包 RC=0；M1–M7 5/6 CAUGHT；P2-01/P2-02 非阻断） | U4-P0-REVIEW PASS（24/24 具名；P2-01/P2-02 非阻断） | CLOSED |
 
 ## P1（49）
 
 | ID | 组 | DEC/设计落点 | 当前实现文件 | 修复提交 | 具名测试 | 原始日志 | 独立 Reviewer | 状态 |
-|---|---|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | EP-P1-01 | Endpoint | EP-002/003/008/009/010；§3.1–§3.5 | 见 G2-LEDGER P1 batch 1/4/5 | ce21441/367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 1/4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
-| EP-P1-02 | Endpoint | EP-002/003/008/009/010；§3.1–§3.5 | 见 G2-LEDGER P1 batch 1/4/5 | ce21441/367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 1/4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
+| EP-P1-02 | Endpoint | EP-002/003/008/009/010；§3.1–§3.5 | 见 G2-LEDGER P1 batch 1/4/5 | ce21441/367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 1/4/5 | TestEP_P1_02_QuotaExcludesTombstone、TestRealmP205MergeQuotaIgnoresTombstone；U4-EP-REALM-P1-REVIEW PASS（M6 CAUGHT） | U4-EP-REALM-P1-REVIEW PASS（M6 CAUGHT） | CLOSED |
 | EP-P1-03 | Endpoint | EP-002/003/008/009/010；§3.1–§3.5 | `ReplaceEndpoint` 写前拒绝多活跃、FakeIP 门禁、同址幂等、先退役后插入 | 91f8c56 | `TestEP_P1_03_*` 三条具名测试 | U3 独立复核 `u3-review/B2-B4-REVIEW.md` PASS；反向变异与全量测试通过 | 复核通过 | CLOSED |
 | EP-P1-04 | Endpoint | §3.1–§3.5 | Realm 只从唯一 preferred 来源复制，防御性 `ON CONFLICT DO NOTHING` | 91f8c56 | `TestEP_P1_04_*` 两条具名测试 | U3 独立复核 `u3-review/B2-B4-REVIEW.md` PASS；反向变异与全量测试通过 | 复核通过 | CLOSED |
 | EP-P1-05 | Endpoint | EP-002/003/008/009/010；§3.1–§3.5 | `SetStatusWhy` 与 `AddSource` 均接入统一 Realm 初始化/IMMEDIATE 事务，无独立 `policySeedForSource` 分支 | bdfeeb46a95367d4a565509463b3c01c950a3b8e | `TestEP_P1_05_SetStatusWhyUsesImmediateAndSkipsRetiredRealm`、`TestRealmP106UnknownHostFailsClosed` | 退役过滤/未知 Host 兜底变异均 FAIL；U4-B1–B3-R2 PASS（P0=P1=P2=0） | 独立复核闭合 | CLOSED |
 | EP-P1-06 | Endpoint | EP-002/003/008/009/010；§3.1–§3.5 | 见 G2-LEDGER P1 batch 1/4/5 | ce21441/367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 1/4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
 | EP-P1-07 | Endpoint | EP-002/003/008/009/010；§3.1–§3.5 | 见 G2-LEDGER P1 batch 1/4/5 | ce21441/367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 1/4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | COVERED_BY_P0_POTENTIAL |
-| EP-P1-08 | Endpoint | EP-002/003/008/009/010；§3.1–§3.5 | 见 G2-LEDGER batch 1/4/5/8/13/14 | ce21441/367150a/dfbb4f3/41c4052/aee15a3/40b838a | 见 G2-LEDGER batch 1/4/5/8/13/14 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
+| EP-P1-08 | Endpoint | EP-002/003/008/009/010；§3.1–§3.5 | 见 G2-LEDGER batch 1/4/5/8/13/14 | ce21441/367150a/dfbb4f3/41c4052/aee15a3/40b838a | 见 G2-LEDGER batch 1/4/5/8/13/14 | TestEP_P1_08_BatchSwapRetiresThenInserts、TestEP_P1_08_EmptyRequiresConfirm、TestEP_P1_08_IdentityChangeRejected、TestT13_GetPUTRoundTrip、TestEndpointAddPostDeprecated；U4-EP-REALM-P1-REVIEW PASS（M7 CAUGHT） | U4-EP-REALM-P1-REVIEW PASS（M7 CAUGHT） | CLOSED |
 | EP-P1-09 | Endpoint | EP-002/003/008/009/010；§3.1–§3.5 | internal/store/endpoints.go; internal/store/endpoint_batch.go; internal/api/endpoints.go | 86d47fc | TestEP_BATCH_MissingCapsSucceedsWithSkippedStatus、TestEndpointAddPostDeprecated | POST 已废弃，首个 Endpoint 走 batch；零 caps 显式 skipped_no_caps；遗留 AddEndpoint 仅测试用 | 两路独立复核 `PASS`（证据 `ff37bc64011608d6c51c2bbd10b40f2fb9b177d4c015b26c5389dca60eb825df`、安全 `e0081f6b4cdf42f445f1418eae351de378011d301967e9d19053b187337d7a65`）； | CLOSED |
 | EP-P1-10 | Endpoint | EP-002/003/008/009/010；§3.1–§3.5 | 见 G2-LEDGER batch 1/4/5/8/13/14 | ce21441/367150a/dfbb4f3/41c4052/aee15a3/40b838a | 见 G2-LEDGER batch 1/4/5/8/13/14 | `SetEndpointEnabled`/批量更新 tombstone 复活负向测试齐备；U4-B1–B3-R2 无回退，PASS（P0=P1=P2=0） | 独立复核闭合 | CLOSED |
-| G0-REALM-P1-01 | Realm | EP-002/003/006/007/010；§3.1/§3.3/§3.8 | 见 G2-LEDGER P1 batch 4/5 或 C 线审查 | 367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
+| G0-REALM-P1-01 | Realm | EP-002/003/006/007/010；§3.1/§3.3/§3.8 | 见 G2-LEDGER P1 batch 4/5 或 C 线审查 | 367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 4/5 | TestREALM_P1_01_NoFallbackFromPreferred、TestRealmP203GetPolicyRejectsRetiredAndArchivedNode；U4-EP-REALM-P1-REVIEW PASS（M3 CAUGHT；reason/endpoint_id 子项归 G0-REALM-P1-09） | U4-EP-REALM-P1-REVIEW PASS（M3 CAUGHT；reason/endpoint_id 子项归 G0-REALM-P1-09） | CLOSED |
 | G0-REALM-P1-02 | Realm | EP-002/003/006/007/010；§3.1/§3.3/§3.8 | 见 G2-LEDGER P1 batch 4/5 或 C 线审查 | 367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
 | G0-REALM-P1-03 | Realm | EP-002/003/006/007/010；§3.1/§3.3/§3.8 | 见 G2-LEDGER P1 batch 4/5 或 C 线审查 | 367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | COVERED_BY_P0_POTENTIAL |
 | G0-REALM-P1-04 | Realm | EP-002/003/006/007/010；§3.1/§3.3/§3.8 | 见 G2-LEDGER P1 batch 4/5 或 C 线审查 | 367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | COVERED_BY_P0_POTENTIAL |
 | G0-REALM-P1-05 | Realm | EP-002/003/006/007/010；§3.1/§3.3/§3.8 | `AddEndpoint` 接入 `initializeEndpointRealms`，只继承 preferred，缺默认整笔回滚 | d157550 | `TestRealmP105AddEndpointUsesSharedRealmInit` | U3 独立复核 `u3-review/B6-B9-REVIEW.md` PASS；反向变异与全量测试通过 | 复核通过 | CLOSED |
 | G0-REALM-P1-06 | Realm | P1-06/EP-P1-05；EP-002/003/006/007/010；§3.1/§3.3/§3.8 | `AddSource` 改用统一 `initializeEndpointRealms` 与 `BEGIN IMMEDIATE`；零 caps `skipped_no_caps`；未知 Host `realm_policy_missing` 整笔回滚 | bdfeeb46a95367d4a565509463b3c01c950a3b8e | `TestRealmP106UnknownHostFailsClosed` | 未知 Host 任意兜底变异后测试 FAIL；全量 RC=0；U4-B1–B3-R2 PASS（P0=P1=P2=0） | 独立复核闭合 | CLOSED |
-| G0-REALM-P1-07 | Realm | EP-002/003/006/007/010；§3.1/§3.3/§3.8 | 见 G2-LEDGER P1 batch 4/5 或 C 线审查 | 367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
+| G0-REALM-P1-07 | Realm | EP-002/003/006/007/010；§3.1/§3.3/§3.8 | 见 G2-LEDGER P1 batch 4/5 或 C 线审查 | 4b0789e/3282506 | 见 G2-LEDGER P1 batch 4/5 | TestEP_P1_03_ReplaceRejectsMultipleActiveBeforeAnyWrite、TestEP_P1_04_ReplaceCopiesRealmFromSinglePreferredSource、TestEP_P1_03_ReplaceSameRawAddressIdempotent；U4-EP-REALM-P1-REVIEW PASS（M5 CAUGHT；证据改指 4b0789e/3282506） | U4-EP-REALM-P1-REVIEW PASS（M5 CAUGHT；证据改指 4b0789e/3282506） | CLOSED |
 | G0-REALM-P1-08 | Realm | EP-002/003/006/007/010；§3.1/§3.3/§3.8 | 见 G2-LEDGER P1 batch 4/5 或 C 线审查 | 367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | COVERED_BY_P0_POTENTIAL |
 | G0-REALM-P1-09 | Realm | EP-002/003/006/007/010；§3.1/§3.3/§3.8 | 见 G2-LEDGER P1 batch 4/5 或 C 线审查 | 367150a/dfbb4f3 | 见 G2-LEDGER P1 batch 4/5 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
 | G0-REALM-P1-10 | Realm | EP-002/006/010；§3.8/§5.7.1（完整 ID，独立于 EP-P1-10） | `Authenticator.Do` 候选源改走 `ResolveTarget(req.URL)`；缺能力 fail-closed；官方仍走 Resolve | 9a2a31f2d1bed93b51bd333f2bbc6d25b6955eb4 | `TestREALM_P1_10_*` 四条 + `TestProbePolicyReceivesSourceID` 夹具 | 回退 Node 摘要/去能力断言后相关用例 FAIL（M1 仅 1/4、M5 3/4；官方路径用例 PASS）；全量 RC=0；U4-B1–B3-R2 PASS（P0=P1=P2=0） | 独立复核闭合 | CLOSED |
@@ -48,9 +48,9 @@
 | GW-04 | Gateway策略 | FIP-010；§5.7 | internal/gateway/redirect_classify.go; internal/gateway/gateway.go | e8bfdf1/210b114 | TestGW04_RedirectBindsTargetEndpointIdentityAndPlainHTTP（5 子项）、TestGW02_* | 审计：实现已存在；210b114 补六字段/漂移/下一跳快照证据 | 两路独立复核 `PASS`（证据 `ff37bc64011608d6c51c2bbd10b40f2fb9b177d4c015b26c5389dca60eb825df`、安全 `e0081f6b4cdf42f445f1418eae351de378011d301967e9d19053b187337d7a65`）； | CLOSED |
 | TP-01 | Trust/Pin | FIP-009/010；§5.7 | internal/store/trusted.go | ce21441 | Pin/Trust/Relay 定向测试 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
 | TP-02 | Trust/Pin | FIP-009/010；§5.7 | internal/store/trusted.go | ce21441 | Pin/Trust/Relay 定向测试 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
-| TP-04 | Trust/Pin | FIP-009/010；§5.7 | internal/store/trusted.go | ce21441 | Pin/Trust/Relay 定向测试 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
+| TP-04 | Trust/Pin | FIP-009/010；§5.7 | internal/store/trusted.go | ce21441 | Pin/Trust/Relay 定向测试 | TestSetSourceTrustedRecordsHost；U4-TP-SN-REVIEW PASS（M4 CAUGHT） | U4-TP-SN-REVIEW PASS（M4 CAUGHT） | CLOSED |
 | TP-03 | Trust/Pin | FIP-009/010；§5.7 | internal/store/trusted.go | 86d47fc | TestSetSourceTrustedSameHostRecheckClearsPin、TestSetSourceTrustedRecordsHost | 同 Host 重勾单条 UPDATE 清 IP+needs_reconfirmation；已信任幂等 | 两路独立复核 `PASS`（证据 `ff37bc64011608d6c51c2bbd10b40f2fb9b177d4c015b26c5389dca60eb825df`、安全 `e0081f6b4cdf42f445f1418eae351de378011d301967e9d19053b187337d7a65`）； | CLOSED |
-| SN-01 | SNI | FIP-010；§5.7 | internal/api/endpoints.go; internal/gateway/sni.go; internal/probe/registryhost.go | ce21441/e8bfdf1 | EP_P1/SN 相关具名测试 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
+| SN-01 | SNI | FIP-010；§5.7 | internal/api/endpoints.go; internal/gateway/sni.go; internal/probe/registryhost.go | ce21441/e8bfdf1 | EP_P1/SN 相关具名测试 | TestSN06_SNITouchSchedulesImmediateProbe、TestSN06_SNITouchInvalidatesOldTLSFailure；U4-TP-SN-REVIEW PASS（M6 CAUGHT） | U4-TP-SN-REVIEW PASS（M6 CAUGHT） | CLOSED |
 | SN-02 | SNI | FIP-010；§5.7 | internal/api/endpoints.go; internal/gateway/sni.go; internal/probe/registryhost.go | ce21441/e8bfdf1 | EP_P1/SN 相关具名测试 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
 | SN-03 | SNI | FIP-010；§5.7 | internal/api/endpoints.go; internal/gateway/sni.go; internal/probe/registryhost.go | ce21441/e8bfdf1 | EP_P1/SN 相关具名测试 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
 | SN-04 | SNI | FIP-010；§5.7 | internal/api/endpoints.go; internal/gateway/sni.go; internal/probe/registryhost.go | ce21441/e8bfdf1 | EP_P1/SN 相关具名测试 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
@@ -70,12 +70,12 @@
 | P1-3 | Resolver/IP | FIP-001/002/003/005/006；§5 | internal/probe/*; internal/safehttp/*; internal/api/endpoints.go | ce21441 | RESOLVER-P1 相关具名测试 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
 | P1-4 | Resolver/IP | FIP-001/002/003/005/006；§5 | internal/probe/*; internal/safehttp/*; internal/api/endpoints.go | ce21441 | RESOLVER-P1 相关具名测试 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
 | P1-5 | Resolver/IP | FIP-001/002/003/005/006；§5 | internal/probe/*; internal/safehttp/*; internal/api/endpoints.go | ce21441 | RESOLVER-P1 相关具名测试 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
-| P1-6 | Resolver/IP | FIP-001/002/003/005/006；§5 | internal/probe/*; internal/safehttp/*; internal/api/endpoints.go | ce21441 | RESOLVER-P1 相关具名测试 | 见具名测试/G2-ACCEPTANCE；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
+| P1-6 | Resolver/IP | FIP-001/002/003/005/006；§5 | internal/probe/*; internal/safehttp/*; internal/api/endpoints.go | ce21441 | RESOLVER-P1 相关具名测试 | TestEP_P1_01_EndpointRejectsFakeIPLiteral、TestAddSourceRejectsFakeIPLiteral、TestEndpointAddPostDeprecated；U4-RESOLVER-REVIEW PASS（M5 CAUGHT；行为与 EP-P1-01 共用测试，ID 不同） | U4-RESOLVER-REVIEW PASS（M5 CAUGHT；行为与 EP-P1-01 共用测试，ID 不同） | CLOSED |
 
 ## P2（25）
 
 | ID | 组 | DEC/设计落点 | 当前实现文件 | 修复提交 | 具名测试 | 原始日志 | 独立 Reviewer | 状态 |
-|---|---|---|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | EP-P2-01 | Endpoint | §3.1–§3.5 | 已实施并独立复核通过 | f67fbe6 | `TestEP_BATCH_GetStateSeparatesRetired`：EndpointBatchState 单只读事务快照；PUT 写事务内返回状态 | `REVIEW-U1` PASS（HEAD `e2bb9ed`，P0=0/P1=0）；报告 `u1-review/REVIEW-U1.md` SHA-256 `56a508371e878de803e601c24b8b0143cb613431bdd7cb393b78937d53bd98c0` | 未关闭 | CLOSED |
 | EP-P2-02 | Endpoint | §3.1–§3.5 | 已实施并独立复核通过 | f67fbe6 | `go vet/编译；局部 retiredIDs 已删除`：单一数据来源 `endpointBatchStateQ`，无局部 retiredIDs 收集 | `REVIEW-U1` PASS（HEAD `e2bb9ed`，P0=0/P1=0）；报告 `u1-review/REVIEW-U1.md` SHA-256 `56a508371e878de803e601c24b8b0143cb613431bdd7cb393b78937d53bd98c0` | 未关闭 | CLOSED |
 | EP-P2-03 | Endpoint | §3.1–§3.5 | 已实施并独立复核通过 | f67fbe6 | `TestT13_RetiredIDsFullAscending、TestT13_TombstoneSideTablesRetained、TestT13_GetPUTRoundTripDisabledEndpoint(API)`：多墓碑升序、侧表保留、disabled 往返均实跑通过 | `REVIEW-U1` PASS（HEAD `e2bb9ed`，P0=0/P1=0）；报告 `u1-review/REVIEW-U1.md` SHA-256 `56a508371e878de803e601c24b8b0143cb613431bdd7cb393b78937d53bd98c0` | 未关闭 | CLOSED |
@@ -99,5 +99,5 @@
 | P2-2 | Resolver/IP | §5 | `config.example.yaml` 的 `auto` 文案与双栈竞速实现矛盾 | — | 文档审计 + 既有配置测试 | U3 独立复核 `u3-review/B1-REVIEW.md` PASS；反向变异与全量测试通过 | 复核通过 | CLOSED |
 | P2-3 | Resolver/IP | §5 | `pin.go` 注释称走 privClient，实际走 strict fallback | — | `TestFallbackClientIgnoresGuardRelaxationRED` | U3 独立复核 `u3-review/B1-REVIEW.md` PASS；反向变异与全量测试通过 | 复核通过 | CLOSED |
 | P2-4 | Resolver/IP | §5 | 按 3.5.28 交付边界不要求 Gateway FakeIP 配置；所有者已裁决关账延后/范围外 | — | — | 所有者裁决：关账延后、范围外；不授权生产实现，不得转 CLOSED | 延期/范围外 | OPEN_G2 |
-| P2-5 | Resolver/IP | §5 | P2-5 已修 | 0504b4a | TestClassifyErrDNSBeforeTimeout | 见具名测试；缺口见 REVIEW-G1-C | 未关闭 | FIXED_PENDING_REVIEW |
+| P2-5 | Resolver/IP | §5 | P2-5 已修 | 0504b4a | TestClassifyErrDNSBeforeTimeout | TestClassifyErrDNSBeforeTimeout；U4-RESOLVER-REVIEW PASS（M4 CAUGHT） | U4-RESOLVER-REVIEW PASS（M4 CAUGHT） | CLOSED |
 | P2-6 | Resolver/IP | §5 | §5.9 配置/代际切换为设计残留，无热加载、非现网可利用 | — | — | 所有者裁决：关账延后、范围外；不授权生产实现，不得转 CLOSED | 延期/范围外 | OPEN_G2 |

@@ -36,6 +36,16 @@ func (s *Server) syncTrusted() error {
 	return nil
 }
 
+// syncTrustedOrFailClosed 在 Endpoint/合并等路由变更后刷新网关信任快照。
+// 刷新失败时清空白名单（fail closed），不能让网关继续使用旧 Host/pin。
+func (s *Server) syncTrustedOrFailClosed() error {
+	if err := s.syncTrusted(); err != nil {
+		s.gw.SetTrusted(nil)
+		return err
+	}
+	return nil
+}
+
 // trusted 列出所有已有源及各自的信任标记——面板直接勾选，不用手输地址。
 func (s *Server) trusted(w http.ResponseWriter, r *http.Request) {
 	if r.Method != http.MethodGet {

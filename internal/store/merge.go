@@ -424,6 +424,11 @@ func (s *Store) MergeNodes(keepID, mergeID int64) error {
 		mergeID, SourceEventNodeMerge, now, keepID); err != nil {
 		return err
 	}
+	// EP-P1-06：合并复制 Endpoint 后在同一事务内重算 base_url 镜像。
+	// 放在 mergeID 退役之后，避开 sources.base_url 的 active 唯一索引。
+	if err := recomputeBaseURLConn(ctx, conn, keepID, now); err != nil {
+		return err
+	}
 
 	// ---- 6. 提交 ----
 	if _, err := conn.ExecContext(ctx, "COMMIT"); err != nil {
@@ -525,6 +530,12 @@ func mergeCopyEndpoints(ctx context.Context, conn *sql.Conn, keepID, mergeID int
 	now := time.Now().Unix()
 	copied := 0
 	for _, e := range eps {
+		// EP-P1-01：Merge 是生产可达的 Endpoint 复制入口，必须与
+		// AddEndpoint/ReplaceEndpoint 共用同一 FakeIP 准入；任一行非法
+		// 整笔回滚，不得把 FakeIP 带进保留 Node。
+		if err := CheckEndpointAdmission(e.origin); err != nil {
+			return fmt.Errorf("merge: 被合并 node %d 的 Endpoint %s 未通过准入: %w", mergeID, e.origin, err)
+		}
 		var dup int
 		if err := conn.QueryRowContext(ctx,
 			`SELECT count(*) FROM source_endpoints WHERE node_id=? AND `+endpointActiveSQL+` AND origin=?`, keepID, e.origin).Scan(&dup); err != nil {
@@ -563,6 +574,8 @@ func mergeCopyEndpoints(ctx context.Context, conn *sql.Conn, keepID, mergeID int
 			}
 		}
 	}
+	// EP-P1-06：Endpoint 迁移后在事务内重算 base_url 镜像。必须放在
+	// mergeID 退役之后，否则 base_url 唯一索引（retired=0）会与旧源冲突。
 	return nil
 }
 

@@ -1068,6 +1068,14 @@ func (s *Server) sourceItem(w http.ResponseWriter, r *http.Request) {
 				}
 			}
 		}
+		// TP-02：源启停/归档会改变可路由集合，必须刷新网关信任快照，
+		// 否则旧 confirmed pin 仍可被使用。
+		if in.Enabled != nil || in.Status != nil {
+			if err := s.syncTrustedOrFailClosed(); err != nil {
+				writeJSON(w, 500, map[string]string{"error": err.Error()})
+				return
+			}
+		}
 		if in.GroupID != nil {
 			if err := s.st.SetSourceGroup(id, *in.GroupID); err != nil {
 				if errors.Is(err, store.ErrGroupConflict) {

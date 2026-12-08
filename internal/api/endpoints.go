@@ -102,6 +102,10 @@ func (s *Server) sourceEndpoints(w http.ResponseWriter, r *http.Request, rest st
 				return
 			}
 			s.eng.InvalidateSource(id)
+			if err := s.syncTrustedOrFailClosed(); err != nil {
+				writeJSON(w, 500, map[string]string{"error": err.Error()})
+				return
+			}
 			if res.PolicyInitialization.Status == "skipped_no_caps" {
 				slog.Info("Endpoint Realm 初始化跳过：源缺少 host caps",
 					"source_id", id, "status", res.PolicyInitialization.Status,
@@ -147,6 +151,10 @@ func (s *Server) sourceEndpoints(w http.ResponseWriter, r *http.Request, rest st
 			return
 		}
 		s.eng.InvalidateSource(id)
+		if err := s.syncTrustedOrFailClosed(); err != nil {
+			writeJSON(w, 500, map[string]string{"error": err.Error()})
+			return
+		}
 		s.audit(r, "source_endpoint_retire", strconv.FormatInt(id, 10), strconv.FormatInt(eid, 10), true)
 		writeJSON(w, 200, map[string]any{"ok": true})
 		return
@@ -184,6 +192,10 @@ func (s *Server) sourceEndpoints(w http.ResponseWriter, r *http.Request, rest st
 			return
 		}
 		s.eng.InvalidateSource(id)
+		if err := s.syncTrustedOrFailClosed(); err != nil {
+			writeJSON(w, 500, map[string]string{"error": err.Error()})
+			return
+		}
 		action := "source_endpoint_disable"
 		if in.Enabled {
 			action = "source_endpoint_enable"
@@ -207,6 +219,10 @@ func (s *Server) sourceEndpoints(w http.ResponseWriter, r *http.Request, rest st
 			return
 		}
 		s.eng.InvalidateSource(id)
+		if err := s.syncTrustedOrFailClosed(); err != nil {
+			writeJSON(w, 500, map[string]string{"error": err.Error()})
+			return
+		}
 		s.audit(r, "source_endpoint_prefer", strconv.FormatInt(id, 10), strconv.FormatInt(eid, 10), true)
 		writeJSON(w, 200, map[string]any{"ok": true})
 	case "realm-policy":

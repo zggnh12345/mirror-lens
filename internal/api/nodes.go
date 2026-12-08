@@ -71,6 +71,10 @@ func (s *Server) nodesMerge(w http.ResponseWriter, r *http.Request) {
 	// 合并是管理变更：使保留方与被合并方的在途任务/active Round 全部失效。
 	s.eng.InvalidateSource(in.KeepID)
 	s.eng.InvalidateSource(in.MergeID)
+	if err := s.syncTrustedOrFailClosed(); err != nil {
+		writeJSON(w, 500, map[string]string{"error": err.Error()})
+		return
+	}
 	writeJSON(w, 200, map[string]any{
 		"ok":          true,
 		"keep_id":     in.KeepID,

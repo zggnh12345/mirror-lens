@@ -68,8 +68,16 @@ func (s *Server) policyItem(w http.ResponseWriter, r *http.Request) {
 	switch r.Method {
 	case http.MethodGet:
 		p, err := s.st.GetRealmPolicy(id, host)
+		if errors.Is(err, store.ErrNoActiveEndpoint) {
+			writeJSON(w, 404, map[string]any{"error": "no_preferred_enabled_endpoint", "reason": "no_preferred_enabled_endpoint"})
+			return
+		}
+		if errors.Is(err, store.ErrRealmPreferredConflict) {
+			writeJSON(w, 409, map[string]any{"error": "realm_preferred_conflict", "reason": "realm_preferred_conflict"})
+			return
+		}
 		if errors.Is(err, v2auth.ErrPolicyMissing) {
-			writeJSON(w, 404, map[string]string{"error": "策略不存在"})
+			writeJSON(w, 404, map[string]any{"error": "realm_policy_missing", "reason": "realm_policy_missing"})
 			return
 		}
 		if err != nil {

@@ -52,6 +52,9 @@ var (
 	// ErrEndpointReplaceMultiActive 是 deprecated ReplaceEndpoint 的硬拒绝：
 	// 不得把多 Endpoint 集合静默压缩成一条（R0.26 §2.4/§3.6.3）。
 	ErrEndpointReplaceMultiActive = errors.New("endpoint replace requires a single active endpoint")
+	// ErrNoActiveEndpoint：Host 级策略 fan-out 没有任何活动 Endpoint 可落点。
+	// 这是可观测的拒绝，不是静默成功（G0-REALM-P1-02）。
+	ErrNoActiveEndpoint = errors.New("no_active_endpoint")
 )
 
 // NormalizeEndpoint 把用户输入规范化为 Endpoint 身份字段。

@@ -32,11 +32,14 @@ var (
 
 type RealmPolicy struct {
 	SourceID     int64    `json:"source_id"`
+	EndpointID   int64    `json:"endpoint_id"`
 	Host         string   `json:"host"`
 	PrimaryRealm string   `json:"primary_realm"`
 	ExtraRealms  []string `json:"extra_realms"`
 	PolicyGen    int64    `json:"policy_gen"`
 	UpdatedAt    int64    `json:"updated_at"`
+	// Reason 仅用于“策略缺失/无法唯一选择”的只读摘要；正常策略为空。
+	Reason string `json:"reason,omitempty"`
 }
 
 // StorePolicy 是运行时唯一允许的 sourceID>0 策略来源。
@@ -62,7 +65,19 @@ func (p *StorePolicy) Resolve(ctx context.Context, sourceID int64, host string) 
 	if err != nil {
 		return v2auth.PolicySnapshot{}, fmt.Errorf("%w: %v", v2auth.ErrPolicyMissing, err)
 	}
-
+	// G0-REALM-P1-09：运行时解析也必须拒绝多 preferred，不能静默选第一行。
+	var activeCount, preferredCount int
+	if err := p.s.db.QueryRowContext(ctx, `SELECT count(*), COALESCE(SUM(preferred),0)
+		FROM source_endpoints WHERE node_id=? AND enabled=1 AND `+endpointActiveSQL+``, sourceID).
+		Scan(&activeCount, &preferredCount); err != nil {
+		return v2auth.PolicySnapshot{}, err
+	}
+	if activeCount == 0 {
+		return v2auth.PolicySnapshot{}, fmt.Errorf("%w: no_preferred_enabled_endpoint", v2auth.ErrPolicyMissing)
+	}
+	if preferredCount > 1 {
+		return v2auth.PolicySnapshot{}, ErrRealmPreferredConflict
+	}
 	var primary, extraJSON, origin, tlsServerName string
 	var policyGen, endpointID, endpointGen int64
 	var allowPlain int
@@ -321,9 +336,23 @@ func (s *Store) GetRealmPolicy(sourceID int64, rawHost string) (*RealmPolicy, er
 	if err != nil {
 		return nil, err
 	}
+	// G0-REALM-P1-09：读取路径先确认“唯一可路由 Endpoint”，多 preferred
+	// 必须显式报冲突，不能静默 LIMIT 1。
+	var activeCount, preferredCount int
+	if err := s.db.QueryRow(`SELECT count(*), COALESCE(SUM(preferred),0)
+		FROM source_endpoints WHERE node_id=? AND enabled=1 AND `+endpointActiveSQL+``, sourceID).
+		Scan(&activeCount, &preferredCount); err != nil {
+		return nil, err
+	}
+	if activeCount == 0 {
+		return nil, ErrNoActiveEndpoint
+	}
+	if preferredCount > 1 {
+		return nil, ErrRealmPreferredConflict
+	}
 	var primary, extraJSON string
-	var gen, updated int64
-	err = s.db.QueryRow(`SELECT p.primary_realm, p.extra_realms, p.policy_gen, p.updated_at
+	var gen, updated, endpointID int64
+	err = s.db.QueryRow(`SELECT p.primary_realm, p.extra_realms, p.policy_gen, p.updated_at, e.id
 		FROM source_realm_policy p
 		JOIN source_endpoints e ON e.id=p.endpoint_id
 		JOIN sources s ON s.id=e.node_id AND s.retired=0 AND s.status<>'archived'
@@ -331,9 +360,9 @@ func (s *Store) GetRealmPolicy(sourceID int64, rawHost string) (*RealmPolicy, er
 		  AND e.id=(SELECT id FROM source_endpoints
 		            WHERE node_id=? AND enabled=1 AND `+endpointActiveSQL+`
 		            ORDER BY preferred DESC, id LIMIT 1)`, sourceID, host, sourceID).
-		Scan(&primary, &extraJSON, &gen, &updated)
+		Scan(&primary, &extraJSON, &gen, &updated, &endpointID)
 	if errors.Is(err, sql.ErrNoRows) {
-		return nil, v2auth.ErrPolicyMissing
+		return nil, fmt.Errorf("%w: realm_policy_missing", v2auth.ErrPolicyMissing)
 	}
 	if err != nil {
 		return nil, err
@@ -342,7 +371,7 @@ func (s *Store) GetRealmPolicy(sourceID int64, rawHost string) (*RealmPolicy, er
 	if err != nil {
 		return nil, err
 	}
-	return &RealmPolicy{SourceID: sourceID, Host: host, PrimaryRealm: primary, ExtraRealms: extras, PolicyGen: gen, UpdatedAt: updated}, nil
+	return &RealmPolicy{SourceID: sourceID, EndpointID: endpointID, Host: host, PrimaryRealm: primary, ExtraRealms: extras, PolicyGen: gen, UpdatedAt: updated}, nil
 }
 
 // SetRealmPolicy 显式替换一个 (source_id, host) 的策略并把 policy_gen 加一。
@@ -758,6 +787,7 @@ type PolicyListItem struct {
 	RegistryCap  int          `json:"registry_cap"`
 	RegistryPath string       `json:"registry_path_mode"`
 	Policy       *RealmPolicy `json:"policy"`
+	Reason       string       `json:"reason,omitempty"`
 }
 
 // ListRealmPolicies 返回某个 Host 下所有未归档 Source 及策略。
@@ -783,7 +813,18 @@ func (s *Store) ListRealmPolicies(rawHost string) ([]PolicyListItem, error) {
 		   AND e.id=(SELECT id FROM source_endpoints WHERE node_id=s.id AND enabled=1 AND `+endpointActiveSQL+` ORDER BY preferred DESC,id LIMIT 1)),
 		(SELECT p.updated_at FROM source_realm_policy p JOIN source_endpoints e ON e.id=p.endpoint_id
 		 WHERE e.node_id=s.id AND p.host=c.host AND e.enabled=1 AND `+endpointActiveAliasSQL+`
-		   AND e.id=(SELECT id FROM source_endpoints WHERE node_id=s.id AND enabled=1 AND `+endpointActiveSQL+` ORDER BY preferred DESC,id LIMIT 1))
+		   AND e.id=(SELECT id FROM source_endpoints WHERE node_id=s.id AND enabled=1 AND `+endpointActiveSQL+` ORDER BY preferred DESC,id LIMIT 1)),
+		(SELECT e.id FROM source_endpoints e
+		 WHERE e.node_id=s.id AND e.enabled=1 AND `+endpointActiveAliasSQL+`
+		 ORDER BY e.preferred DESC,e.id LIMIT 1),
+		CASE
+		 WHEN NOT EXISTS (SELECT 1 FROM source_endpoints e WHERE e.node_id=s.id AND e.enabled=1 AND `+endpointActiveAliasSQL+`) THEN 'no_preferred_enabled_endpoint'
+		 WHEN (SELECT count(*) FROM source_endpoints e WHERE e.node_id=s.id AND e.enabled=1 AND e.preferred=1 AND `+endpointActiveAliasSQL+`) > 1 THEN 'realm_preferred_conflict'
+		 WHEN NOT EXISTS (SELECT 1 FROM source_realm_policy p JOIN source_endpoints e ON e.id=p.endpoint_id
+		   WHERE e.node_id=s.id AND p.host=c.host AND e.enabled=1 AND `+endpointActiveAliasSQL+`
+		     AND e.id=(SELECT id FROM source_endpoints WHERE node_id=s.id AND enabled=1 AND `+endpointActiveSQL+` ORDER BY preferred DESC,id LIMIT 1)) THEN 'realm_policy_missing'
+		 ELSE ''
+		END
 		FROM source_host_caps c
 		JOIN sources s ON s.id=c.source_id
 		WHERE c.host=? AND s.status<>'archived' AND s.retired=0
@@ -796,20 +837,22 @@ func (s *Store) ListRealmPolicies(rawHost string) ([]PolicyListItem, error) {
 	for rows.Next() {
 		var it PolicyListItem
 		var primary, extra sql.NullString
-		var gen, updated sql.NullInt64
+		var gen, updated, endpointID sql.NullInt64
+		var reason string
 		var status string
 		if err := rows.Scan(&it.SourceID, &it.Name, &it.BaseURL, &it.RepoHost, &it.Enabled, &it.Status,
-			&status, &it.RegistryPath, &primary, &extra, &gen, &updated); err != nil {
+			&status, &it.RegistryPath, &primary, &extra, &gen, &updated, &endpointID, &reason); err != nil {
 			return nil, err
 		}
 		it.RegistryCap = capForStatus(status)
+		it.Reason = reason
 		if primary.Valid {
 			extras, err := parseExtraRealms(extra.String)
 			if err != nil {
 				return nil, err
 			}
 			it.Policy = &RealmPolicy{
-				SourceID: it.SourceID, Host: it.RepoHost, PrimaryRealm: primary.String,
+				SourceID: it.SourceID, EndpointID: endpointID.Int64, Host: it.RepoHost, PrimaryRealm: primary.String,
 				ExtraRealms: extras, PolicyGen: gen.Int64, UpdatedAt: updated.Int64,
 			}
 		}

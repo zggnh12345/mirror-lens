@@ -143,6 +143,110 @@ func TestConfirmHostAPIClearsGatewayPinOnRepinFailure(t *testing.T) {
 	}
 }
 
+func TestConfirmHostAPIRejectionIsAudited(t *testing.T) {
+	st, h := newTestServer(t)
+	ck := setupPanel(t, h)
+	id, err := st.AddSource(store.Source{
+		Name: "relay", BaseURL: "https://relay.example", Status: "usable",
+		Enabled: true, CreateInitialEndpoint: true,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r := patchJSON(h, "/api/trusted/"+itoa(id), `{"trusted":true}`, ck); r.Code != http.StatusOK {
+		t.Fatalf("trusted=true: %d %s", r.Code, r.Body.String())
+	}
+	eid, egen, _, ok, err := st.SourceRouteEndpointInfo(id)
+	if err != nil || !ok {
+		t.Fatalf("route info: %v %v", ok, err)
+	}
+	body := `{"confirm_host":true,"endpoint_id":` + itoa(eid) + `,"endpoint_gen":` + itoa(egen) + `,"host":"old.example"}`
+	if r := patchJSON(h, "/api/trusted/"+itoa(id), body, ck); r.Code != http.StatusConflict {
+		t.Fatalf("错误 Host 必须 409: %d %s", r.Code, r.Body.String())
+	}
+	var action, detail string
+	if err := st.DB().QueryRow(`SELECT action,detail FROM audit WHERE target=? ORDER BY id DESC LIMIT 1`, itoa(id)).Scan(&action, &detail); err != nil {
+		t.Fatal(err)
+	}
+	if action != "trust_host_reconfirm_denied" || !strings.Contains(detail, "endpoint_or_host_mismatch") || !strings.Contains(detail, "endpoint_id=") {
+		t.Fatalf("拒绝确认必须独立审计且含原因/endpoint: action=%q detail=%q", action, detail)
+	}
+}
+
+func TestEndpointRouteChangeRefreshesTrustedSnapshot(t *testing.T) {
+	st, h := newTestServer(t)
+	ck := setupPanel(t, h)
+	id, err := st.AddSource(store.Source{
+		Name: "relay", BaseURL: "https://old.example", Status: "usable",
+		Enabled: true, CreateInitialEndpoint: true,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r := patchJSON(h, "/api/trusted/"+itoa(id), `{"trusted":true}`, ck); r.Code != http.StatusOK {
+		t.Fatalf("trusted=true: %d %s", r.Code, r.Body.String())
+	}
+	oldID, _, _, ok, err := st.SourceRouteEndpointInfo(id)
+	if err != nil || !ok {
+		t.Fatalf("route info: %v %v", ok, err)
+	}
+	if ok, err := st.UpdateRelayPin(id, "3.3.3.3", ""); err != nil || !ok {
+		t.Fatalf("UpdateRelayPin: %v %v", ok, err)
+	}
+	srv := h.(*Server)
+	if err := srv.syncTrusted(); err != nil {
+		t.Fatal(err)
+	}
+	stubLookup(t, []string{"1.1.1.1"}, nil)
+	body := `{"confirm_retire_all":false,"endpoints":[` +
+		`{"id":` + itoa(oldID) + `,"url":"https://old.example","enabled":true,"preferred":false},` +
+		`{"id":0,"url":"https://new.example","enabled":true,"preferred":true}]}`
+	r := putJSON(h, "/api/sources/"+itoa(id)+"/endpoints", body, ck)
+	if r.Code != http.StatusOK {
+		t.Fatalf("batch add/prefer: %d %s", r.Code, r.Body.String())
+	}
+	for _, tr := range srv.gw.TrustedList() {
+		if tr.ID != id {
+			continue
+		}
+		if !strings.Contains(tr.URL, "new.example") || strings.Contains(tr.URL, "old.example") {
+			t.Fatalf("Endpoint 路由变更后网关仍是旧 URL: %q", tr.URL)
+		}
+		if tr.PinState == "confirmed" || tr.PinIPv4 == "3.3.3.3" {
+			t.Fatalf("路由变更后旧确认 pin 未失效: state=%q v4=%q", tr.PinState, tr.PinIPv4)
+		}
+		return
+	}
+	t.Fatal("Endpoint 路由变更后网关信任快照里找不到该源")
+}
+
+func TestSourceDisableRefreshesTrustedSnapshot(t *testing.T) {
+	st, h := newTestServer(t)
+	ck := setupPanel(t, h)
+	id, err := st.AddSource(store.Source{
+		Name: "relay", BaseURL: "https://relay.example", Status: "usable",
+		Enabled: true, CreateInitialEndpoint: true,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r := patchJSON(h, "/api/trusted/"+itoa(id), `{"trusted":true}`, ck); r.Code != http.StatusOK {
+		t.Fatalf("trusted=true: %d %s", r.Code, r.Body.String())
+	}
+	srv := h.(*Server)
+	if err := srv.syncTrusted(); err != nil {
+		t.Fatal(err)
+	}
+	if r := patchJSON(h, "/api/sources/"+itoa(id), `{"enabled":false}`, ck); r.Code != http.StatusOK {
+		t.Fatalf("disable source: %d %s", r.Code, r.Body.String())
+	}
+	for _, tr := range srv.gw.TrustedList() {
+		if tr.ID == id {
+			t.Fatalf("源停用后网关仍保留信任快照: %+v", tr)
+		}
+	}
+}
+
 func TestTrustedUIHidesConfirmForDisabledSource(t *testing.T) {
 	b, err := webFS.ReadFile("web/settings.html")
 	if err != nil {

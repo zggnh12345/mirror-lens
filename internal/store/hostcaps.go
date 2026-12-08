@@ -465,6 +465,17 @@ ON CONFLICT(endpoint_id,host) DO UPDATE SET
 		host, primary, jsonString(extra), time.Now().Unix(), sourceID); err != nil {
 		return err
 	}
+	// G0-REALM-P1-02：零活动 Endpoint 时 INSERT...SELECT 影响 0 行，
+	// 不能静默成功；否则 Host 关系存在但没有任何策略落点。
+	var policyRows int
+	if err := conn.QueryRowContext(ctx, `SELECT count(*) FROM source_realm_policy
+		WHERE host=? AND endpoint_id IN (SELECT id FROM source_endpoints
+		WHERE node_id=? AND enabled=1 AND `+endpointActiveSQL+`)`, host, sourceID).Scan(&policyRows); err != nil {
+		return err
+	}
+	if policyRows == 0 {
+		return ErrNoActiveEndpoint
+	}
 	// 策略变更/首次建立都意味着该 Host 需要重新验证；已有旧结论不能继续用。
 	now := time.Now().Unix()
 	if _, err := conn.ExecContext(ctx, `UPDATE source_host_caps

@@ -170,6 +170,13 @@ func (s *Store) ConfirmTrustedHost(id, expectEndpointID, expectEndpointGen int64
 		ORDER BY e.preferred DESC,e.id ASC LIMIT 1`, id).
 		Scan(&endpointID, &endpointGen, &origin, &curPin, &pinState, &pin4, &pin6, &confirmedAt, &pinGraceUntil)
 	if err == sql.ErrNoRows {
+		detail := fmt.Sprintf("reason=not_routable_or_untrusted want_endpoint_id=%d want_host=%s", expectEndpointID, strings.TrimSpace(expectHost))
+		if err := auditTxConn(ctx, conn, ip, actor, "trust_host_reconfirm_denied", fmt.Sprintf("%d", id), detail); err != nil {
+			return false, err
+		}
+		if _, err := conn.ExecContext(ctx, "COMMIT"); err != nil {
+			return false, err
+		}
 		return false, nil
 	}
 	if err != nil {
@@ -177,6 +184,15 @@ func (s *Store) ConfirmTrustedHost(id, expectEndpointID, expectEndpointGen int64
 	}
 	want := RelayHost(origin)
 	if endpointID != expectEndpointID || endpointGen != expectEndpointGen || !strings.EqualFold(strings.TrimSpace(expectHost), want) {
+		// TP-01：拒绝也必须留独立审计，包含原因和实际/期望的 Endpoint 绑定。
+		detail := fmt.Sprintf("reason=endpoint_or_host_mismatch got_endpoint_id=%d got_endpoint_gen=%d got_host=%s want_endpoint_id=%d want_endpoint_gen=%d want_host=%s",
+			endpointID, endpointGen, want, expectEndpointID, expectEndpointGen, strings.TrimSpace(expectHost))
+		if err := auditTxConn(ctx, conn, ip, actor, "trust_host_reconfirm_denied", fmt.Sprintf("%d", id), detail); err != nil {
+			return false, err
+		}
+		if _, err := conn.ExecContext(ctx, "COMMIT"); err != nil {
+			return false, err
+		}
 		return false, nil
 	}
 	// 幂等：当前 Host 已确认且确实有 pin，不写库也不重复产生审计。
