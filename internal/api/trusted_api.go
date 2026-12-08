@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/zggnh12345/mirror-lens/internal/auth"
 	"github.com/zggnh12345/mirror-lens/internal/gateway"
 	"github.com/zggnh12345/mirror-lens/internal/store"
 )
@@ -63,26 +64,36 @@ func (s *Server) trusted(w http.ResponseWriter, r *http.Request) {
 	out := make([]map[string]any, 0, len(list))
 	for _, x := range list {
 		pin := byID[x.ID]
+		confirm := map[string]any{}
+		if eid, egen, origin, ok, err := s.st.SourceRouteEndpointInfo(x.ID); err != nil {
+			writeJSON(w, 500, map[string]string{"error": err.Error()})
+			return
+		} else if ok {
+			confirm["endpoint_id"] = eid
+			confirm["endpoint_gen"] = egen
+			confirm["host"] = store.RelayHost(origin)
+		}
 		// 窗口到期但还没重启/改配置时，面板按实际生效状态显示：
 		// 网关已经在拒绝拨号，这里不能还写着「过渡中」。
 		if pin.PinState == "unresolved" && pin.PinGraceUntil > 0 && time.Now().Unix() >= pin.PinGraceUntil {
 			pin.PinState = "expired"
 		}
 		out = append(out, map[string]any{
-			"id":               x.ID,
-			"name":             x.Name,
-			"base_url":         x.BaseURL,
-			"status":           x.Status,
-			"enabled":          x.Enabled,
-			"trusted":          x.Trusted,
-			"group_id":         x.GroupID,
-			"pin_host":         pin.PinHost,
-			"pin_ipv4":         pin.PinIPv4,
-			"pin_ipv6":         pin.PinIPv6,
-			"pin_state":        pin.PinState,
-			"pin_at":           pin.PinAt,
-			"pin_confirmed_at": pin.PinConfirmedAt,
-			"pin_grace_until":  pin.PinGraceUntil,
+			"id":                   x.ID,
+			"name":                 x.Name,
+			"base_url":             x.BaseURL,
+			"status":               x.Status,
+			"enabled":              x.Enabled,
+			"trusted":              x.Trusted,
+			"group_id":             x.GroupID,
+			"pin_host":             pin.PinHost,
+			"pin_ipv4":             pin.PinIPv4,
+			"pin_ipv6":             pin.PinIPv6,
+			"pin_state":            pin.PinState,
+			"pin_at":               pin.PinAt,
+			"pin_confirmed_at":     pin.PinConfirmedAt,
+			"pin_grace_until":      pin.PinGraceUntil,
+			"confirm_host_request": confirm,
 		})
 	}
 	writeJSON(w, 200, map[string]any{"sources": out, "groups": gs})
@@ -100,12 +111,51 @@ func (s *Server) trustedItem(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var in struct {
-		Trusted *bool   `json:"trusted"`
-		PinIPv4 *string `json:"pin_ipv4"`
-		PinIPv6 *string `json:"pin_ipv6"`
+		Trusted     *bool   `json:"trusted"`
+		PinIPv4     *string `json:"pin_ipv4"`
+		PinIPv6     *string `json:"pin_ipv6"`
+		ConfirmHost *bool   `json:"confirm_host"`
+		EndpointID  *int64  `json:"endpoint_id"`
+		EndpointGen *int64  `json:"endpoint_gen"`
+		Host        *string `json:"host"`
 	}
-	if err := json.NewDecoder(r.Body).Decode(&in); err != nil || (in.Trusted == nil && in.PinIPv4 == nil && in.PinIPv6 == nil) {
-		writeJSON(w, 400, map[string]string{"error": "需要 trusted 或 pin_ipv4/pin_ipv6 字段"})
+	if err := json.NewDecoder(r.Body).Decode(&in); err != nil || (in.Trusted == nil && in.PinIPv4 == nil && in.PinIPv6 == nil && in.ConfirmHost == nil) {
+		writeJSON(w, 400, map[string]string{"error": "需要 trusted、pin_ipv4/pin_ipv6 或 confirm_host 字段"})
+		return
+	}
+
+	// TP-05/06：显式确认当前路由 Host；不可与普通信任/手工 IP 混用。
+	if in.ConfirmHost != nil {
+		if !*in.ConfirmHost {
+			writeJSON(w, 400, map[string]string{"error": "confirm_host 必须为 true"})
+			return
+		}
+		if in.Trusted != nil || in.PinIPv4 != nil || in.PinIPv6 != nil {
+			writeJSON(w, 400, map[string]string{"error": "confirm_host 不得与 trusted/pin_ipv4/pin_ipv6 混用"})
+			return
+		}
+		if in.EndpointID == nil || in.EndpointGen == nil || in.Host == nil || *in.EndpointID <= 0 || *in.EndpointGen < 0 || strings.TrimSpace(*in.Host) == "" {
+			writeJSON(w, 400, map[string]string{"error": "confirm_host 需要有效 endpoint_id、endpoint_gen 与 host"})
+			return
+		}
+		ok, err := s.st.ConfirmTrustedHost(id, *in.EndpointID, *in.EndpointGen, *in.Host, s.actor(r), auth.ClientIP(r))
+		if err != nil {
+			writeJSON(w, 500, map[string]string{"error": err.Error()})
+			return
+		}
+		if !ok {
+			writeJSON(w, 409, map[string]string{"error": "确认对象已变化、无可路由来源或未勾选信任；请重新核对"})
+			return
+		}
+		if err := s.repinConfirmedHost(id); err != nil {
+			writeJSON(w, 500, map[string]string{"error": err.Error()})
+			return
+		}
+		if err := s.syncTrusted(); err != nil {
+			writeJSON(w, 500, map[string]string{"error": err.Error()})
+			return
+		}
+		writeJSON(w, 200, map[string]any{"ok": true, "note": "已确认新 Host；旧 IP 已清空并重新解析"})
 		return
 	}
 

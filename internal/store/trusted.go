@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"errors"
+	"fmt"
 	"net"
 	"net/url"
 	"strings"
@@ -129,6 +130,77 @@ func RelayPinIPs(list string) []string {
 		out = append(out, p)
 	}
 	return out
+}
+
+func (s *Store) SourceRouteEndpointInfo(id int64) (endpointID, endpointGen int64, origin string, ok bool, err error) {
+	err = s.db.QueryRow(`SELECT e.id,e.gen,e.origin FROM source_endpoints e
+		WHERE e.node_id=? AND e.enabled=1 AND `+endpointUsable+`
+		ORDER BY e.preferred DESC,e.id ASC LIMIT 1`, id).Scan(&endpointID, &endpointGen, &origin)
+	if err == sql.ErrNoRows {
+		return 0, 0, "", false, nil
+	}
+	if err != nil {
+		return 0, 0, "", false, err
+	}
+	return endpointID, endpointGen, origin, true, nil
+}
+
+// ConfirmTrustedHost TP-05/06：显式确认当前路由来源 Host。
+// 确认对象绑定 sourceID + EndpointID + EndpointGen + newHost；服务端在同一
+// BEGIN IMMEDIATE 事务内重读当前路由来源，任何变化都 fail closed。旧 IP/
+// pin_confirmed_at/pin_grace_until 与 pin_state 被原子清空，独立审计与更新
+// 同事务落盘。不引入 Schema。
+func (s *Store) ConfirmTrustedHost(id, expectEndpointID, expectEndpointGen int64, expectHost, actor, ip string) (bool, error) {
+	ctx := context.Background()
+	conn, err := beginImmediate(ctx, s.db)
+	if err != nil {
+		return false, err
+	}
+	defer conn.Close()
+	defer conn.ExecContext(ctx, "ROLLBACK")
+
+	var endpointID, endpointGen int64
+	var origin, curPin, pinState, pin4, pin6 string
+	var confirmedAt int64
+	var pinGraceUntil int64
+	err = conn.QueryRowContext(ctx, `SELECT e.id,e.gen,e.origin,s.pin_host,s.pin_state,
+			s.pin_ipv4,s.pin_ipv6,s.pin_confirmed_at,s.pin_grace_until
+		FROM source_endpoints e JOIN sources s ON s.id=e.node_id
+		WHERE e.node_id=? AND s.trusted=1 AND s.enabled=1 AND e.enabled=1 AND `+endpointUsable+`
+		ORDER BY e.preferred DESC,e.id ASC LIMIT 1`, id).
+		Scan(&endpointID, &endpointGen, &origin, &curPin, &pinState, &pin4, &pin6, &confirmedAt, &pinGraceUntil)
+	if err == sql.ErrNoRows {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	want := RelayHost(origin)
+	if endpointID != expectEndpointID || endpointGen != expectEndpointGen || !strings.EqualFold(strings.TrimSpace(expectHost), want) {
+		return false, nil
+	}
+	// 幂等：当前 Host 已确认且确实有 pin，不写库也不重复产生审计。
+	if strings.EqualFold(curPin, want) && pinState == "confirmed" && confirmedAt != 0 && (pin4 != "" || pin6 != "") {
+		return true, nil
+	}
+	res, err := conn.ExecContext(ctx, `UPDATE sources SET
+		pin_host=?, pin_state='', pin_ipv4='', pin_ipv6='',
+		pin_confirmed_at=0, pin_grace_until=0
+		WHERE id=? AND trusted=1`, want, id)
+	if err != nil {
+		return false, err
+	}
+	if n, _ := res.RowsAffected(); n == 0 {
+		return false, nil
+	}
+	detail := fmt.Sprintf("endpoint_id=%d endpoint_gen=%d from=%s to=%s", endpointID, endpointGen, curPin, want)
+	if err := auditTxConn(ctx, conn, ip, actor, "trust_host_reconfirm", fmt.Sprintf("%d", id), detail); err != nil {
+		return false, err
+	}
+	if _, err := conn.ExecContext(ctx, "COMMIT"); err != nil {
+		return false, err
+	}
+	return true, nil
 }
 
 // SetSourceTrusted 勾选或取消某个源的信任标记。

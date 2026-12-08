@@ -1,6 +1,8 @@
 package store
 
 import (
+	"context"
+	"database/sql"
 	"log"
 	"time"
 )
@@ -150,6 +152,20 @@ func (s *Store) ListAudit(limit int) ([]AuditEvent, error) {
 		out = append(out, e)
 	}
 	return out, rows.Err()
+}
+
+func auditTxConn(ctx context.Context, conn *sql.Conn, ip, user, action, target, detail string) error {
+	ts := time.Now().Unix()
+	if ip == "" {
+		ip = "-"
+	}
+	if user == "" {
+		user = "admin"
+	}
+	_, err := conn.ExecContext(ctx,
+		`INSERT INTO audit(ts,ip,user,action,target,detail,ok) VALUES(?,?,?,?,?,?,1)`,
+		ts, ip, user, action, target, detail)
+	return err
 }
 
 // CountAuditByAction 统计某 action 的审计行数（验收断言用，读耐久表）。

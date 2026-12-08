@@ -61,8 +61,8 @@ func pinsOf(t *testing.T, st *store.Store) store.TrustedRelay {
 	return list[0]
 }
 
-// 空状态 = 从未解析：解析成功进 pending，并钉住双栈地址。
-func TestEnsurePinsEmptyStateToPending(t *testing.T) {
+// TP-06：空状态不再被 ensurePins 自动重钉；必须经显式确认入口。
+func TestEnsurePinsEmptyStateRequiresConfirmation(t *testing.T) {
 	st, _ := newTestServer(t)
 	stubLookup(t, []string{"1.1.1.1", "8.8.8.8", "2606:4700::1111"}, nil)
 	s, _ := newPinServer(t, st)
@@ -72,36 +72,30 @@ func TestEnsurePinsEmptyStateToPending(t *testing.T) {
 		t.Fatal(err)
 	}
 	p := pinsOf(t, st)
-	if p.PinState != "pending" {
-		t.Fatalf("状态应 pending，实际 %q", p.PinState)
+	if p.PinState != "" {
+		t.Fatalf("空状态不得被自动重钉，实际 %q", p.PinState)
 	}
-	if p.PinIPv4 != "1.1.1.1,8.8.8.8" || p.PinIPv6 != "2606:4700::1111" {
-		t.Fatalf("钉住地址不对：%q / %q", p.PinIPv4, p.PinIPv6)
+	if p.PinIPv4 != "" || p.PinIPv6 != "" {
+		t.Fatalf("未经确认不得写入地址：%q / %q", p.PinIPv4, p.PinIPv6)
 	}
-	if p.PinAt == 0 {
-		t.Fatal("pin_at 应记录首次钉住时间")
+	if p.PinAt != 0 {
+		t.Fatal("未经确认不得记录 pin_at")
 	}
 }
 
-// 解析落到内网 → 拒绝，进 unresolved 且带 24h 窗口。
-func TestEnsurePinsPrivateResultRejected(t *testing.T) {
+// TP-06：显式确认后的重新解析落到内网 → 拒绝；不回退系统 DNS，不写 pin。
+func TestRepinConfirmedHostPrivateResultRejected(t *testing.T) {
 	st, _ := newTestServer(t)
 	stubLookup(t, []string{"10.0.0.5"}, nil)
 	s, _ := newPinServer(t, st)
-	addRelay(t, st, "https://relay.example")
+	id := addRelay(t, st, "https://relay.example")
 
-	if err := s.syncTrusted(); err != nil {
-		t.Fatal(err)
+	if err := s.repinConfirmedHost(id); err == nil {
+		t.Fatal("内网结果必须被拒绝")
 	}
 	p := pinsOf(t, st)
-	if p.PinState != "unresolved" {
-		t.Fatalf("应 unresolved，实际 %q", p.PinState)
-	}
-	if p.PinIPv4 != "" {
-		t.Fatalf("内网地址不该被钉住：%q", p.PinIPv4)
-	}
-	if d := time.Until(time.Unix(p.PinGraceUntil, 0)); d < 23*time.Hour || d > 25*time.Hour {
-		t.Fatalf("窗口应约 24h，实际 %s", d)
+	if p.PinState != "" || p.PinIPv4 != "" || p.PinIPv6 != "" {
+		t.Fatalf("内网结果不得留下 pin：state=%q v4=%q v6=%q", p.PinState, p.PinIPv4, p.PinIPv6)
 	}
 }
 

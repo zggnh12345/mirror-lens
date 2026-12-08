@@ -1085,7 +1085,10 @@ var PIN_LABEL = {
   confirmed: '已确认',
   stale: '沿用上次地址',
   unresolved: '未钉住·过渡中',
-  expired: '已过期·停止拨号'
+  expired: '已过期·停止拨号',
+  needs_reconfirmation: '镜像 Host 已变化，需重新确认',
+  source_not_routable: '无可路由 Endpoint，需重新确认',
+  '': '待重新确认'
 };
 
 function fmtLeft(ts){
@@ -1146,6 +1149,27 @@ async function loadTrusted(){
         loadTrusted();
       }catch(e){ say($('#trMsg'), e.message, 'bad'); }
     });
+
+    if (x.pin_state === 'needs_reconfirmation' || x.pin_state === 'source_not_routable' ||
+        (x.pin_state === '' && !x.pin_ipv4 && !x.pin_ipv6)){
+      var confirmBtn = document.createElement('button');
+      confirmBtn.className = 'btn';
+      confirmBtn.textContent = '确认新 Host';
+      confirmBtn.addEventListener('click', async function(){
+        var req = x.confirm_host_request || {};
+        if (!req.endpoint_id || !req.host){
+          say($('#trMsg'), '当前无可路由 Endpoint，请重新核对', 'bad'); return;
+        }
+        try{
+          await api('/api/trusted/' + x.id, {method:'PATCH',
+            body: JSON.stringify({confirm_host:true, endpoint_id:req.endpoint_id,
+              endpoint_gen:req.endpoint_gen || 0, host:req.host})});
+          toast('已确认新 Host，旧 IP 已清空，待重新解析');
+          loadTrusted();
+        }catch(e){ say($('#trMsg'), e.message, 'bad'); }
+      });
+      acts.appendChild(confirmBtn);
+    }
 
     acts.appendChild(edit); acts.appendChild(del);
     row.appendChild(info); row.appendChild(acts);

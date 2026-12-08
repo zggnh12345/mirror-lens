@@ -41,6 +41,44 @@ func bogusPinAddr(a netip.Addr) string {
 //	expired       → 不动（禁止拨号）
 //
 // 失败不阻断信任源加载：窗口内仍按旧版系统解析走，只是单独计数并告警。
+
+// repinConfirmedHost 仅用于显式确认新 Host 之后：清空旧 IP 后重新解析并
+// 钉住新 pin。它不参与 ensurePins 对“未确认状态”的自动扫描；任何解析或
+// 公网校验失败都不会回退系统 DNS。
+func (s *Server) repinConfirmedHost(id int64) error {
+	timeout := 5 * time.Second
+	if cfg := s.cfg.Load(); cfg != nil {
+		if d := cfg.Relay.ResolverTimeout.Duration; d > 0 {
+			timeout = d
+		}
+	}
+	list, err := s.st.ListTrustedRelays()
+	if err != nil {
+		return err
+	}
+	var relay *store.TrustedRelay
+	for i := range list {
+		if list[i].ID == id {
+			relay = &list[i]
+			break
+		}
+	}
+	if relay == nil {
+		return fmt.Errorf("源不存在或未勾选信任")
+	}
+	if relay.PinState != "" {
+		return fmt.Errorf("显式确认状态已变化，请重新核对")
+	}
+	v4, v6, err := resolveRelayHost(relay.PinHost, timeout)
+	if err != nil {
+		return fmt.Errorf("重新确认 Host 后解析/校验失败: %w", err)
+	}
+	if err := s.st.SetRelayPin(relay.ID, "pending", strings.Join(v4, ","), strings.Join(v6, ","), 0); err != nil {
+		return err
+	}
+	return nil
+}
+
 func (s *Server) ensurePins(list []store.TrustedRelay) {
 	if len(list) == 0 {
 		return
@@ -59,7 +97,7 @@ func (s *Server) ensurePins(list []store.TrustedRelay) {
 	var wg sync.WaitGroup
 	for _, r := range list {
 		switch r.PinState {
-		case "pending", "confirmed", "stale", "expired":
+		case "pending", "confirmed", "stale", "expired", "needs_reconfirmation", "source_not_routable", "":
 			continue
 		case "unresolved":
 			if r.PinGraceUntil > 0 && !now.Before(time.Unix(r.PinGraceUntil, 0)) {

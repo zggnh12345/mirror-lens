@@ -94,8 +94,8 @@
 | G0-REALM-P2-04 | CLOSED | FIXED_PENDING_REVIEW | `TestRealmP204SetRepoHostUsesImmediate`；复核 PASS |
 | G0-REALM-P2-05 | CLOSED | FIXED_PENDING_REVIEW | U3 独立复核 `u3-review/B6-B9-REVIEW.md` PASS；已关闭 |
 | G0-REALM-P2-06 | CLOSED | FIXED_PENDING_REVIEW | `TestRealmP206ListExcludesRetiredNode`；复核 PASS |
-| TP-05 | Trust/SNI/出站 | OPEN_G2 | — | — |
-| TP-06 | Trust/SNI/出站 | OPEN_G2 | — | — |
+| TP-05 | FIXED_PENDING_REVIEW | 6dc25b7b406d019c04cfd5e595487f0e8e2c6e72 | TP-05/06 ConfirmTrustedHost API/UI、事务内重验、清 pin、独立审计、ensurePins fail-closed；待复核 |
+| TP-06 | FIXED_PENDING_REVIEW | 6dc25b7b406d019c04cfd5e595487f0e8e2c6e72 | TP-05/06 ConfirmTrustedHost API/UI、事务内重验、清 pin、独立审计、ensurePins fail-closed；待复核 |
 | SN-06 | CLOSED | FIXED_PENDING_REVIEW | U3 独立复核 `u3-review/B2-B4-REVIEW.md` PASS；已关闭 |
 | OB-03 | CLOSED | 6a2e2143828db466b6ac8fa118ab068f7dc7681d | `OB-03-CLOSURE.md`；固定公网 feed/public-only Guard；文档关闭 |
 | R-08 | CLOSED | 4aa90f9 | 外层 10 跳守卫；B2-B4 复核 PASS；B1 台账 P1 已修正 |
