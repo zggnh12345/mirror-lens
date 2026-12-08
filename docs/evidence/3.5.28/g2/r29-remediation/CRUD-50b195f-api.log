@@ -1,0 +1,8 @@
+PRE_GATE_DIAGNOSTIC / NOT_G4_ACCEPTANCE
+HEAD=50b195f8d68310dac44e557bd18e49c940ff0e88
+START=2026-12-08T07:02:16.154691+00:00
+COMMAND=['go', 'test', './internal/api', '-count=1', '-timeout=10m']
+ok  	github.com/zggnh12345/mirror-lens/internal/api	21.342s
+
+END=2026-12-08T07:02:37.896585+00:00
+EXIT=0

@@ -1,0 +1,10 @@
+=== RUN   TestREALM_P1_04_DeleteExpectedGeneration
+2026/12/08 14:47:04 INFO 面板请求 request_id=161a946845d4870d method=POST path=/api/login status=200 duration_ms=54
+2026/12/08 14:47:04 初始账号已设置: user=a***(4)
+2026/12/08 14:47:04 INFO 面板请求 request_id=29532e3b912ccd58 method=POST path=/api/setup status=200 duration_ms=55
+2026/12/08 14:47:04 INFO 面板请求 request_id=e1777fe9f93957ad method=GET path=/api/me status=200 duration_ms=0
+2026/12/08 14:47:04 INFO 面板请求 request_id=b81e405dbe21dd09 method=DELETE path=/api/sources/1/endpoints/1/realm-policy status=409 duration_ms=0
+2026/12/08 14:47:04 INFO 面板请求 request_id=fb845cd7510b6664 method=DELETE path=/api/sources/1/endpoints/1/realm-policy status=200 duration_ms=0
+--- PASS: TestREALM_P1_04_DeleteExpectedGeneration (0.21s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/api	0.213s

@@ -1,0 +1,12 @@
+=== RUN   TestREALM_P1_04_DeleteExpectedGeneration
+2026/12/08 14:45:58 INFO 面板请求 request_id=80482570ec88d60b method=POST path=/api/login status=200 duration_ms=54
+2026/12/08 14:45:58 初始账号已设置: user=a***(4)
+2026/12/08 14:45:58 INFO 面板请求 request_id=1fabe6e30b0ed206 method=POST path=/api/setup status=200 duration_ms=55
+2026/12/08 14:45:58 INFO 面板请求 request_id=c2d7412d0bfc76f3 method=GET path=/api/me status=200 duration_ms=0
+2026/12/08 14:45:58 INFO 面板请求 request_id=3595b134a7d54055 method=DELETE path=/api/sources/1/endpoints/1/realm-policy status=200 duration_ms=0
+    r29_realm_crud_test.go:36: stale delete must conflict, got 200 {"ok":true}
+    r29_realm_crud_test.go:40: conflict changed policy: before=&{SourceID:1 EndpointID:0 Host:quay.io PrimaryRealm:https://mirror.example ExtraRealms:[https://quay.io] PolicyGen:1 UpdatedAt:1796712358 Reason:} after=<nil> err=认证策略不存在
+--- FAIL: TestREALM_P1_04_DeleteExpectedGeneration (0.20s)
+FAIL
+FAIL	github.com/zggnh12345/mirror-lens/internal/api	0.207s
+FAIL
