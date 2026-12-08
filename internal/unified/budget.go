@@ -108,9 +108,10 @@ func (r *PReservation) Committed() bool {
 // 只有越过发送提交边界（Dispatched）的 Attempt 才提交 R；Prepared 阶段取消
 // 只归还预留，不形成消耗。RangeWork 走 P 与 RangeWorkCap，不经过这里。
 type RBudget struct {
-	max      int64
-	reserved atomic.Int64
-	used     atomic.Int64
+	max         int64
+	outstanding atomic.Int64 // 已用 + 未返还预留；准入唯一权威，提交不释放容量。
+	reserved    atomic.Int64
+	used        atomic.Int64
 }
 
 func newRBudget(max int64) *RBudget {
@@ -135,12 +136,12 @@ func (b *RBudget) ReserveR(parent ctxChecker) (*RReservation, error) {
 		return nil, parent.Err()
 	}
 	for {
-		used := b.used.Load()
-		res := b.reserved.Load()
-		if used+res >= b.max {
+		cur := b.outstanding.Load()
+		if cur >= b.max {
 			return nil, &ExhaustedError{Kind: "R", Max: b.max}
 		}
-		if b.reserved.CompareAndSwap(res, res+1) {
+		if b.outstanding.CompareAndSwap(cur, cur+1) {
+			b.reserved.Add(1)
 			return &RReservation{b: b}, nil
 		}
 	}
@@ -174,6 +175,7 @@ func (r *RReservation) Release() bool {
 		return false
 	}
 	r.b.reserved.Add(-1)
+	r.b.outstanding.Add(-1)
 	return true
 }
 
