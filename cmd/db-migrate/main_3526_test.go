@@ -120,10 +120,14 @@ func TestMigrate3526To3527EndToEnd(t *testing.T) {
 	if err := dst.QueryRow(`SELECT count(*) FROM sources WHERE generation<>1 OR retired<>0 OR merged_into<>0`).Scan(&n); err != nil || n != 0 {
 		t.Fatalf("sources 派生列异常: n=%d err=%v", n, err)
 	}
-	// base_url 字节不变（Stage E2 等价性：单 Endpoint 不改 sources.base_url）。
+	// §3.9 镜像不变式：迁移后 sources.base_url 与 Endpoint origin 逐行同形。
+	// 旧库的 https://registry-1.docker.io 必须升级为 https://registry-1.docker.io:443。
 	var u string
-	if err := dst.QueryRow(`SELECT base_url FROM sources WHERE id=2`).Scan(&u); err != nil || u != "https://ghcr.io:8443" {
-		t.Fatalf("base_url 应保持字节: %q err=%v", u, err)
+	if err := dst.QueryRow(`SELECT base_url FROM sources WHERE id=1`).Scan(&u); err != nil || u != "https://registry-1.docker.io:443" {
+		t.Fatalf("base_url 未规范化: %q err=%v", u, err)
+	}
+	if err := dst.QueryRow(`SELECT count(*) FROM sources s JOIN source_endpoints e ON e.node_id=s.id WHERE s.base_url<>e.origin`).Scan(&n); err != nil || n != 0 {
+		t.Fatalf("base_url 与 Endpoint origin 仍分叉: n=%d err=%v", n, err)
 	}
 	// checks / scope 行数保真，endpoint_id 回填为对应 Node 的 Endpoint。
 	if err := dst.QueryRow(`SELECT count(*) FROM checks`).Scan(&n); err != nil || n != 8 {

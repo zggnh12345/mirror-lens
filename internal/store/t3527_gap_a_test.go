@@ -420,8 +420,8 @@ func TestT3527_T01_MigratedSourceIDBecomesNodeID(t *testing.T) {
 	}
 	db := t3527OpenDB(t, path)
 	var base string
-	if err := db.QueryRow(`SELECT base_url FROM sources WHERE id=7`).Scan(&base); err != nil || base != "https://old-node.example" {
-		t.Fatalf("old source id 7 must remain the Node id: base=%q err=%v", base, err)
+	if err := db.QueryRow(`SELECT base_url FROM sources WHERE id=7`).Scan(&base); err != nil || base != "https://old-node.example:443" {
+		t.Fatalf("old source id 7 must keep Node id and normalized base: base=%q err=%v", base, err)
 	}
 	var ep7, ep9 int64
 	var origin7, origin9 string

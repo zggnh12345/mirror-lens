@@ -428,7 +428,8 @@ func TestMigrate355Fidelity(t *testing.T) {
 			var common []string
 			for _, c := range sc {
 				switch c {
-				case "repo_host", "docker_cap", "ghcr_cap", "ghcr_prefix",
+				case "base_url", // §3.9：迁移会把 base_url 规范成 Endpoint origin
+					"repo_host", "docker_cap", "ghcr_cap", "ghcr_prefix",
 					"registry_cap", "registry_path_mode", "registry_probe_at", "registry_probe_error":
 					continue
 				}
@@ -440,6 +441,13 @@ func TestMigrate355Fidelity(t *testing.T) {
 			nDst, hDst := selectedFingerprint(t, dst, tbl, common)
 			if nSrc != nDst || hSrc != hDst {
 				t.Fatalf("表 %s 共有列内容不一致：源 %d/%s 目标 %d/%s", tbl, nSrc, hSrc, nDst, hDst)
+			}
+			var divergence int
+			if err := dst.QueryRow(`SELECT count(*) FROM sources s JOIN source_endpoints e ON e.node_id=s.id WHERE s.base_url<>e.origin`).Scan(&divergence); err != nil {
+				t.Fatalf("§3.9 校验: %v", err)
+			}
+			if divergence != 0 {
+				t.Fatalf("§3.9：%d 个源的 base_url 与 Endpoint origin 仍分叉", divergence)
 			}
 			continue
 		}

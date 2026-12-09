@@ -86,17 +86,24 @@ func TestEP_P2_03_BackfillCallSiteRejectsAndCanonicalizes(t *testing.T) {
 				t.Fatal(err)
 			}
 			err = backfillEndpointsTx(tx)
-			var origin string
+			var origin, baseURL string
 			if err == nil {
 				if qerr := tx.QueryRow(`SELECT origin FROM source_endpoints WHERE node_id=?`, id).Scan(&origin); qerr != nil {
 					_ = tx.Rollback()
 					t.Fatalf("读取回填 origin: %v", qerr)
 				}
 			}
+			if qerr := tx.QueryRow(`SELECT base_url FROM sources WHERE id=?`, id).Scan(&baseURL); qerr != nil {
+				_ = tx.Rollback()
+				t.Fatalf("读取 sources.base_url: %v", qerr)
+			}
 			_ = tx.Rollback()
 			if tc.wantErr {
 				if err == nil {
 					t.Fatalf("调用点必须拒绝 %q", tc.raw)
+				}
+				if baseURL != tc.raw {
+					t.Fatalf("拒绝时不得改写 base_url: got %q want %q", baseURL, tc.raw)
 				}
 				return
 			}
@@ -105,6 +112,9 @@ func TestEP_P2_03_BackfillCallSiteRejectsAndCanonicalizes(t *testing.T) {
 			}
 			if origin != "https://example.com:443" {
 				t.Fatalf("回填 origin 未规范化: %q", origin)
+			}
+			if baseURL != origin {
+				t.Fatalf("§3.9：sources.base_url 必须与 origin 同形: base_url=%q origin=%q", baseURL, origin)
 			}
 		})
 	}

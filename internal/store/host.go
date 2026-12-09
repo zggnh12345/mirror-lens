@@ -237,8 +237,9 @@ func (s *Store) ReplaceEndpoint(id int64, rawURL string) (EndpointChangeResult, 
 		origin    string
 		enabled   int
 		preferred int
+		sni       string
 	}
-	rows, err := conn.QueryContext(ctx, `SELECT id,origin,enabled,preferred FROM source_endpoints
+	rows, err := conn.QueryContext(ctx, `SELECT id,origin,enabled,preferred,tls_server_name FROM source_endpoints
 		WHERE node_id=? AND `+endpointActiveSQL+` ORDER BY id`, id)
 	if err != nil {
 		return res, err
@@ -246,7 +247,7 @@ func (s *Store) ReplaceEndpoint(id int64, rawURL string) (EndpointChangeResult, 
 	var olds []replaceOld
 	for rows.Next() {
 		var o replaceOld
-		if err := rows.Scan(&o.id, &o.origin, &o.enabled, &o.preferred); err != nil {
+		if err := rows.Scan(&o.id, &o.origin, &o.enabled, &o.preferred, &o.sni); err != nil {
 			rows.Close()
 			return res, err
 		}
@@ -285,8 +286,8 @@ func (s *Store) ReplaceEndpoint(id int64, rawURL string) (EndpointChangeResult, 
 	}
 	r, err := conn.ExecContext(ctx, `INSERT INTO source_endpoints
 (node_id,scheme,address_kind,canonical_host,effective_port,origin,enabled,preferred,tls_server_name,allow_plain_http,gen,created_at,updated_at)
-VALUES(?,?,?,?,?,?,1,1,'',?,1,?,?)`,
-		id, scheme, kind, host, port, origin, allowPlain, now, now)
+VALUES(?,?,?,?,?,?,1,1,?,?,1,?,?)`,
+		id, scheme, kind, host, port, origin, old.sni, allowPlain, now, now)
 	if err != nil {
 		return res, fmt.Errorf("新建 Endpoint: %w", err)
 	}

@@ -332,6 +332,13 @@ func migrateInTx(tx *sql.Tx, baseline, expectedBaseline string, hostMap map[stri
 	if err := backfillEndpointsTx(tx); err != nil {
 		return nil, err
 	}
+	// §3.9 镜像不变式：迁移把 sources.base_url 一并改写成与 Endpoint 相同的
+	// 规范 origin（旧库可能是 https://host 无端口或大写 Host）。这是本事务内
+	// 唯一一处有意的 sources 内容变更，故必须在回填后刷新其内容 hash，
+	// 让提交前校验仍然有效，而不是把整张表标成 Mutated 逃过校验。
+	if err := refreshTableContentHashTx(tx, plan, "sources"); err != nil {
+		return nil, err
+	}
 	fmt.Fprintln(os.Stderr, "step: host-caps")
 	if baseline != "3.5.14" && baseline != "3.5.26" {
 		if err := backfillHostCapsTx(tx, baseline); err != nil {
@@ -813,6 +820,9 @@ VALUES (?, ?, ?, ?, ?, ?, 1, 1, '', ?, 1, ?, ?)`,
 		if err != nil {
 			return err
 		}
+		if _, err := tx.Exec(`UPDATE sources SET base_url=? WHERE id=?`, origin, r.id); err != nil {
+			return fmt.Errorf("source %d 规范化 base_url: %w", r.id, err)
+		}
 		for _, t := range history {
 			if _, err := tx.Exec(`UPDATE `+qcol(t)+` SET endpoint_id=? WHERE source_id=?`, eid, r.id); err != nil {
 				return fmt.Errorf("回填 %s.endpoint_id: %w", t, err)
@@ -1208,6 +1218,22 @@ func rebuildSequencesTx(tx *sql.Tx, p *migrationPlan) error {
 		if _, err := tx.Exec(`INSERT INTO sqlite_sequence(name,seq) VALUES(?,?)`, n, seq); err != nil {
 			return fmt.Errorf("重建 %s 的 sqlite_sequence: %w", n, err)
 		}
+	}
+	return nil
+}
+
+// refreshTableContentHashTx 在有意改写某张表后重算其内容 hash，保持提交前
+// 校验仍然有效（对比：直接把表标 Mutated 会让该表完全跳过校验）。
+func refreshTableContentHashTx(tx *sql.Tx, p *migrationPlan, name string) error {
+	for _, t := range p.Tables {
+		if t.Name != name || len(t.EquivCols) == 0 {
+			continue
+		}
+		h, err := hashRows(tx, "main", t.Name, strings.Join(t.EquivCols, ","), len(t.EquivCols), t.KeyCols)
+		if err != nil {
+			return fmt.Errorf("重算 %s 内容 hash: %w", name, err)
+		}
+		t.ContentHash = h
 	}
 	return nil
 }

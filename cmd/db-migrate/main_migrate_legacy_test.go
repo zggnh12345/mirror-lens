@@ -394,7 +394,8 @@ func checkLegacySources(t *testing.T, baseline string, src, dst *sql.DB) {
 	filtered := common[:0]
 	for _, c := range common {
 		switch c {
-		case "registry_identity_state", "repo_host", "docker_cap", "ghcr_cap", "ghcr_prefix",
+		case "base_url", // §3.9：迁移会把 base_url 规范成 Endpoint origin
+			"registry_identity_state", "repo_host", "docker_cap", "ghcr_cap", "ghcr_prefix",
 			"registry_cap", "registry_path_mode", "registry_probe_at", "registry_probe_error":
 			continue
 		}
@@ -437,9 +438,9 @@ func checkLegacySources(t *testing.T, baseline string, src, dst *sql.DB) {
 		t.Fatal(err)
 	}
 	want := []row{
-		{1, "https://docker.example/", "docker", 101, -1},
-		{2, "https://ghcr.example/", "ghcr", 102, -1},
-		{3, "https://github.example/", "github", 103, 1},
+		{1, "https://docker.example:443", "docker", 101, -1},
+		{2, "https://ghcr.example:443", "ghcr", 102, -1},
+		{3, "https://github.example:443", "github", 103, 1},
 	}
 	if len(got) != len(want) {
 		t.Fatalf("sources 行数=%d，期望=%d", len(got), len(want))

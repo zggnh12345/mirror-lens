@@ -381,22 +381,28 @@ func (s *Store) SetRealmPolicy(sourceID int64, rawHost, primary string, extra []
 	if err != nil {
 		return err
 	}
-	tx, err := s.db.Begin()
+	ctx := context.Background()
+	conn, err := beginImmediate(ctx, s.db)
 	if err != nil {
 		return err
 	}
-	defer tx.Rollback()
+	defer conn.Close()
+	defer rollbackConn(ctx, conn)
+
 	var one int
-	var status, baseURL string
-	if err := tx.QueryRow(`SELECT 1, status, base_url FROM sources WHERE id=?`, sourceID).Scan(&one, &status, &baseURL); err != nil {
+	var status string
+	if err := conn.QueryRowContext(ctx, `SELECT 1, status FROM sources WHERE id=?`, sourceID).Scan(&one, &status); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return ErrSourceNotFound
 		}
 		return err
 	}
-	// HTTP Realm 窄例外：只有该 Source 的 sources.base_url 明确是 HTTP，
-	// 且 Realm 与它完整 Origin 全等时才允许持久化。
-	allowPlain, origin := sourcePlainOrigin(baseURL)
+	// HTTP Realm 窄例外只认该 Source 当前活跃 Endpoint 的完整 Origin；
+	// sources.base_url 只是兼容镜像，多 Endpoint 下不作为授权来源。
+	allowPlain, origin, err := endpointPlainOrigin(ctx, conn, sourceID)
+	if err != nil {
+		return err
+	}
 	primary, extra, err = normalizePolicyRealms(primary, extra, allowPlain, origin)
 	if err != nil {
 		return err
@@ -404,23 +410,60 @@ func (s *Store) SetRealmPolicy(sourceID int64, rawHost, primary string, extra []
 	if status == "archived" {
 		return ErrArchived
 	}
-	if err := tx.QueryRow(`SELECT 1 FROM source_host_caps WHERE source_id=? AND host=?`, sourceID, host).Scan(&one); err != nil {
+	if err := conn.QueryRowContext(ctx, `SELECT 1 FROM source_host_caps WHERE source_id=? AND host=?`, sourceID, host).Scan(&one); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
 			return ErrHostCapsNotFound
 		}
 		return err
 	}
-	if err := setRealmPolicyTx(tx, sourceID, host, primary, extra, true); err != nil {
+	if err := setRealmPolicyConn(ctx, conn, sourceID, host, primary, extra, true); err != nil {
 		return err
 	}
-	// 认证 Realm 变了，旧能力结论不再可信：清结论、清当前代 scoped 失败，
-	// 让下一轮探测重新验证；诊断保留为历史事实。
+	if err := invalidateRealmVerdictsConn(ctx, conn, sourceID, host); err != nil {
+		return err
+	}
+	if err := recordPolicyChangeConn(ctx, conn, sourceID); err != nil {
+		return err
+	}
+	_, err = conn.ExecContext(ctx, "COMMIT")
+	return err
+}
+
+// endpointPlainOrigin 返回该 Source 唯一活跃 Endpoint 的 HTTP 窄例外上下文。
+// 多 Endpoint 或任一 Endpoint 非 HTTP 时 fail closed：不授权任何 HTTP Realm。
+func endpointPlainOrigin(ctx context.Context, q sqlWriteQuerier, sourceID int64) (bool, endpoint.Endpoint, error) {
+	rows, err := q.QueryContext(ctx, `SELECT origin FROM source_endpoints
+		WHERE node_id=? AND enabled=1 AND `+endpointActiveSQL+` ORDER BY id`, sourceID)
+	if err != nil {
+		return false, endpoint.Endpoint{}, err
+	}
+	defer rows.Close()
+	var origins []string
+	for rows.Next() {
+		var o string
+		if err := rows.Scan(&o); err != nil {
+			return false, endpoint.Endpoint{}, err
+		}
+		origins = append(origins, o)
+	}
+	if err := rows.Err(); err != nil {
+		return false, endpoint.Endpoint{}, err
+	}
+	if len(origins) != 1 {
+		return false, endpoint.Endpoint{}, nil
+	}
+	allow, ep := sourcePlainOrigin(origins[0])
+	return allow, ep, nil
+}
+
+// invalidateRealmVerdictsConn 让认证 Realm 变更后的健康/能力/恢复结论失效。
+func invalidateRealmVerdictsConn(ctx context.Context, q sqlWriteQuerier, sourceID int64, host string) error {
 	now := time.Now().Unix()
-	if _, err := tx.Exec(`UPDATE source_host_caps SET enabled=1, effective_status=?, registry_path_mode=''
+	if _, err := q.ExecContext(ctx, `UPDATE source_host_caps SET enabled=1, effective_status=?, registry_path_mode=''
 		WHERE source_id=? AND host=?`, HostStatusUnknown, sourceID, host); err != nil {
 		return err
 	}
-	if _, err := tx.Exec(`DELETE FROM source_health_scope
+	if _, err := q.ExecContext(ctx, `DELETE FROM source_health_scope
 		WHERE source_id=? AND family='registry' AND scope=?`, sourceID, host); err != nil {
 		return err
 	}
@@ -429,19 +472,14 @@ func (s *Store) SetRealmPolicy(sourceID int64, rawHost, primary string, extra []
 		if host == "ghcr.io" {
 			fam = "ghcr"
 		}
-		if _, err := tx.Exec(`DELETE FROM source_health WHERE source_id=? AND family=?`, sourceID, fam); err != nil {
+		if _, err := q.ExecContext(ctx, `DELETE FROM source_health WHERE source_id=? AND family=?`, sourceID, fam); err != nil {
 			return err
 		}
 	}
-	if _, err := tx.Exec(`UPDATE registry_host_recovery
+	_, err := q.ExecContext(ctx, `UPDATE registry_host_recovery
 		SET state='initial', next_probe_at=?, rec_failures=0, retry_failures=0, last_error='', updated_at=?
-		WHERE source_id=? AND family='registry' AND scope=?`, now, now, sourceID, host); err != nil {
-		return err
-	}
-	if err := recordPolicyChangeTx(tx, sourceID); err != nil {
-		return err
-	}
-	return tx.Commit()
+		WHERE source_id=? AND family='registry' AND scope=?`, now, now, sourceID, host)
+	return err
 }
 
 // sqlWriteQuerier 让同一段写逻辑同时接受 *sql.Tx 与 BEGIN IMMEDIATE 的 *sql.Conn。
@@ -900,12 +938,14 @@ func (s *Store) DeleteRealmPolicy(sourceID int64, rawHost string) error {
 	if err != nil {
 		return err
 	}
-	tx, err := s.db.Begin()
+	ctx := context.Background()
+	conn, err := beginImmediate(ctx, s.db)
 	if err != nil {
 		return err
 	}
-	defer tx.Rollback()
-	res, err := tx.Exec(`DELETE FROM source_realm_policy
+	defer conn.Close()
+	defer rollbackConn(ctx, conn)
+	res, err := conn.ExecContext(ctx, `DELETE FROM source_realm_policy
 		WHERE host=? AND endpoint_id IN (SELECT id FROM source_endpoints WHERE node_id=?)`, host, sourceID)
 	if err != nil {
 		return err
@@ -917,10 +957,14 @@ func (s *Store) DeleteRealmPolicy(sourceID int64, rawHost string) error {
 	if n == 0 {
 		return v2auth.ErrPolicyMissing
 	}
-	if err := recordPolicyChangeTx(tx, sourceID); err != nil {
+	if err := invalidateRealmVerdictsConn(ctx, conn, sourceID, host); err != nil {
 		return err
 	}
-	return tx.Commit()
+	if err := recordPolicyChangeConn(ctx, conn, sourceID); err != nil {
+		return err
+	}
+	_, err = conn.ExecContext(ctx, "COMMIT")
+	return err
 }
 
 // PolicyEvent 是策略变更事件（source_events 的 policy_change 行）。
