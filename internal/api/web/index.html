@@ -1722,6 +1722,17 @@ $('#btnEditGo').addEventListener('click', async function(){
   if (scheme === 'http' && !confirm('已选择 HTTP：认证信息与传输内容将以明文传输，可能被窃取或篡改。确认继续？')) return;
   btn.disabled = true; msg.className = 'hint'; msg.textContent = '正在保存…';
   try{
+    // 与后端 NormalizeEndpoint 同口径：默认端口必须显式补齐，避免同址保存
+    // 因浏览器把 :443/:80 归一为空而误判为换址，退役旧 Endpoint 并新建同 Origin。
+    function canonicalURL(scheme, host){
+      try{
+        var u = new URL(scheme + '://' + host);
+        var hn = u.hostname.toLowerCase().replace(/^\[|\]$/g, '');
+        if (hn.charAt(hn.length - 1) === '.') hn = hn.slice(0, -1);
+        var port = u.port || (u.protocol === 'http:' ? '80' : '443');
+        return u.protocol + '//' + (hn.indexOf(':') >= 0 ? '[' + hn + ']' : hn) + ':' + port;
+      }catch(e){ return scheme + '://' + host; }
+    }
     var sx = DATA.find(function(v){return String(v.id) === String(EDIT_ID);});
     var cur = await api('/api/sources/'+EDIT_ID+'/endpoints');
     var list = (cur && cur.endpoints) || [];
@@ -1733,9 +1744,9 @@ $('#btnEditGo').addEventListener('click', async function(){
       target = list.filter(function(e){return e.enabled && e.preferred;})[0] ||
                list.filter(function(e){return e.enabled;})[0] || null;
     }
-    var nextURL = scheme + '://' + host;
+    var nextURL = canonicalURL(scheme, host);
     if (target && target.origin === nextURL){
-      closeSheets(); toast('地址未变化'); EDIT_ID = null; return;
+      closeSheets(); toast('地址未变化'); EDIT_ID = null; btn.disabled = false; return;
     }
     var items = list.filter(function(e){return !(target && e.id === target.id);}).map(function(e){
       return {id: e.id, url: e.origin, enabled: !!e.enabled, preferred: !!e.preferred, tls_server_name: e.tls_server_name || ''};

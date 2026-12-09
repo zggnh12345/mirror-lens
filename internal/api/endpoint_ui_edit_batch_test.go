@@ -26,6 +26,9 @@ func TestEndpointUIEditAddressUsesBatchAPI(t *testing.T) {
 		"api('/api/sources/'+EDIT_ID+'/endpoints', {method:'PUT'",
 		"retired_endpoint_ids",
 		"旧 Endpoint 已退役",
+		"function canonicalURL(scheme, host)",
+		"var nextURL = canonicalURL(scheme, host)",
+		"toast('地址未变化'); EDIT_ID = null; btn.disabled = false; return;",
 	}
 	for _, m := range must {
 		if !strings.Contains(html, m) {
@@ -51,8 +54,15 @@ func TestMobileTouchTargetsAtLeast44(t *testing.T) {
 		"@media (max-width: 860px)",
 		"min-height:44px",
 		".iconbtn{width:44px;height:44px}",
-		".sw::before,.pref::before",
-		"inset:-10px -3px",
+		".seg button{min-height:44px}",
+		".ren{width:44px;height:44px;min-width:44px;min-height:44px}",
+		".search,.gs{min-height:44px}",
+		".ovc .ovclr{width:44px;height:44px}",
+		".gchip{min-height:44px;min-width:44px}",
+		".sw::before",
+		".pref::before",
+		"inset:-11px -3px",
+		"inset:-13px -12px",
 	}
 	for _, m := range must {
 		if !strings.Contains(block, m) {

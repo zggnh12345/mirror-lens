@@ -1766,7 +1766,7 @@ label { font-size: 11.5px; font-weight: 650; }
 .eprow.off{opacity:.55}
 .eprow .epu{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:ui-monospace,monospace;font-size:12px}
 
-/* 移动端触控：主要交互目标不小于 44px（WCAG 2.5.5 / 移动 HIG）；开关只扩命中区不改外观 */
+/* 移动端触控：可见交互目标不小于 44px（WCAG 2.5.5 / 移动 HIG）；开关与收藏保留视觉尺寸但命中区 ≥44 */
 @media (max-width: 860px){
   .mobile-nav a{display:inline-flex;align-items:center;min-height:44px;padding:10px 14px}
   .settings-shell .tabs button,.tabs button,.filters button{min-height:44px}
@@ -1775,8 +1775,12 @@ label { font-size: 11.5px; font-weight: 650; }
   .iconbtn{width:44px;height:44px}
   .mobile-nav a{min-width:46px}
   .filters button,.tabs button{min-width:46px}
-  .seg button{min-height:40px}
-  .sw::before,.pref::before{content:"";position:absolute;inset:-10px -3px;z-index:3}
+  .seg button{min-height:44px}
+  .sw::before{content:"";position:absolute;inset:-11px -3px;z-index:3}
+  .pref::before{content:"";position:absolute;inset:-13px -12px;z-index:3}
   .pref{position:relative}
-  .ren,.star{width:24px;height:24px;min-width:24px;min-height:24px}
+  .ren{width:44px;height:44px;min-width:44px;min-height:44px}
+  .search,.gs{min-height:44px}
+  .ovc .ovclr{width:44px;height:44px}
+  .gchip{min-height:44px;min-width:44px}
 }
