@@ -183,4 +183,3 @@ log_sha256_before_self_hash=9be15bcbe33616c07729dbf31a2ac21e586e6e5e1a07c97cf6dd
 ## errata_20261210
 
 独立终审 `FINAL-GAPCLOSE-REVIEW.md` 发现 `c495533..HEAD` 的扩展范围 `git diff --check` 为 rc=2：本记录归档的 `gapclose-scripts/g5c-attempt.txt` 末尾多一空行。已删除该空行，文件 SHA-256 由上表原登记 `9b834a63c3e8a1fd21a8ae753a1753e38f736e817463947e5700df6bd9a5686d` 更正为 `b11113c07dae1c1e3fbcd53aea30b99fddf815ae303033b3467e6de855c63e4c`（上表已更新）。正文 G5-C 报告中引用的原始尝试文本保留原样，属引用快照，不作为该文件字节身份。更正后 `git diff --check c4955334cac0bfce49cd7df3326007815028a7d1..HEAD` rc=0。本更正仅删空行，不改变任何证据语义或产品代码。
-
