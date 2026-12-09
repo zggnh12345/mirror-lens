@@ -124,6 +124,32 @@ func TestC1OfficialOriginUsesOnlyLogicalUpstream(t *testing.T) {
 	}
 }
 
+// TestC1OfficialOriginFollowsLogicalUpstreamScheme pins the remaining
+// source-discrimination dimension. NewOfficialIdentity requires the official
+// Origin host to equal the identity host, so under C2 the host cannot
+// distinguish "origin from LogicalUpstream" from "origin from identityHost";
+// scheme and effective port are the only observable provenance left. An
+// idHost-derived https fallback would yield https://registry.k8s.io:443 and
+// must fail against this http fixture. This pins Origin provenance only; the
+// candidate plaintext gate (sourceID>0) is unchanged.
+func TestC1OfficialOriginFollowsLogicalUpstreamScheme(t *testing.T) {
+	g := &Gateway{policies: v2authtest.New(nil, true)}
+	plan := &adapter.Plan{Registry: true, LogicalHost: "registry.k8s.io",
+		LogicalUpstream: &url.URL{Scheme: "http", Host: "registry.k8s.io"},
+		Upstream:        &url.URL{Scheme: "https", Host: "upstream.example:7443"},
+	}
+	target := &url.URL{Scheme: "https", Host: "target.example:8443"}
+	ctx, err := g.withRegistryPolicy(context.Background(), plan, 0, "registry.k8s.io", "registry.k8s.io", target)
+	if err != nil {
+		t.Fatal(err)
+	}
+	id := v2auth.IdentityFromContext(ctx)
+	const want = "http://registry.k8s.io:80"
+	if !id.Valid() || !id.Official() || id.OfficialOrigin().Origin() != want {
+		t.Fatalf("official origin must follow LogicalUpstream scheme: id=%+v want=%s", id, want)
+	}
+}
+
 // TestC1OfficialOriginRejectsNonDefaultPort records the C1->C2 cross-version
 // incompatibility: C1 allowed an official origin carrying a non-default port,
 // while the C2 identity contract rejects any port-bearing official host
@@ -136,7 +162,7 @@ func TestC1OfficialOriginRejectsNonDefaultPort(t *testing.T) {
 	}
 	target := &url.URL{Scheme: "https", Host: "registry.k8s.io:5443"}
 	ctx, err := g.withRegistryPolicy(context.Background(), plan, 0, "registry.k8s.io", "registry.k8s.io", target)
-	if err == nil || ctx != nil {
-		t.Fatalf("non-default-port official origin must fail closed: ctx=%v err=%v", ctx, err)
+	if err == nil || ctx != nil || !errors.Is(err, v2auth.ErrPolicyMissing) {
+		t.Fatalf("non-default-port official origin must fail closed as policy-missing: ctx=%v err=%v", ctx, err)
 	}
 }
