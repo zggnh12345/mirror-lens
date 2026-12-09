@@ -1,0 +1,77 @@
+{
+  "total": 8,
+  "pass": 6,
+  "fail": 2,
+  "results": [
+    {
+      "step": "B2 address change = new id + retire old",
+      "ok": false,
+      "detail": {
+        "status": 400,
+        "n": 15,
+        "new_present": 1,
+        "old_id_gone": false,
+        "resp": "{\"error\":\"duplicate endpoint origin\"}\n"
+      }
+    },
+    {
+      "step": "B2 swap two = new ids + retire old",
+      "ok": false,
+      "detail": {
+        "status": 200,
+        "n": 15,
+        "swapped": false,
+        "resp": "{\"base_url_mirror\":\"https://dockerpull.org:33006\",\"endpoints\":[{\"id\":237,\"node_id\":172,\"scheme\":\"https\",\"address_kind\":\"domain\",\"canonical_host\":\"dock"
+      }
+    },
+    {
+      "step": "B3 realm delete confirm",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "after": 404,
+        "resp": "{\"ok\":true}\n"
+      }
+    },
+    {
+      "step": "B3 hosts verdict readable after delete",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "body": "{\"hosts\":[{\"source_id\":172,\"host\":\"docker.io\",\"enabled\":true,\"last_verdict\":\"Inconclusive\",\"effective_status\":\"Unknown\",\"registry_path_mode\":\"\",\"registry_prefix\":false,\"policy_gen\":3},{\"source_id\":172,\"host\":\"ghcr.io\",\"enabled\":true,\"last_verdict\":\"Inconclusive\",\"effective_status\":\"Unknown\",\"registr"
+      }
+    },
+    {
+      "step": "B4 merge plan aligned (no conflict)",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "conflict": false
+      }
+    },
+    {
+      "step": "B4 merge succeeds",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "resp": "{\"keep_id\":175,\"merge_id\":176,\"merged_into\":175,\"ok\":true}\n"
+      }
+    },
+    {
+      "step": "B4 merged node retired from list",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "in_list": false
+      }
+    },
+    {
+      "step": "B4 delete keep node",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "resp": "{\"ok\":true,\"retired\":true}\n"
+      }
+    }
+  ]
+}

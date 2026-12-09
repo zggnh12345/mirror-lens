@@ -1,0 +1,92 @@
+{
+  "duration_s": 35.18,
+  "threads": 8,
+  "max_creates": 80,
+  "creates_done": 80,
+  "total_requests": 4018,
+  "requests_per_op": {
+    "endpoint_batch": 703,
+    "endpoint_list": 703,
+    "realm_get": 703,
+    "realm_put": 703,
+    "realm_shared": 351,
+    "source_create": 80,
+    "source_delete": 72,
+    "source_patch": 703
+  },
+  "status_totals": {
+    "200": 3843,
+    "400": 175
+  },
+  "op_status": {
+    "endpoint_batch": {
+      "200": 528,
+      "400": 175
+    },
+    "endpoint_list": {
+      "200": 703
+    },
+    "realm_get": {
+      "200": 703
+    },
+    "realm_put": {
+      "200": 703
+    },
+    "realm_shared": {
+      "200": 351
+    },
+    "source_create": {
+      "200": 80
+    },
+    "source_delete": {
+      "200": 72
+    },
+    "source_patch": {
+      "200": 703
+    }
+  },
+  "latency_ms": {
+    "endpoint_batch": {
+      "min": 10,
+      "max": 250,
+      "avg": 71.1
+    },
+    "endpoint_list": {
+      "min": 8,
+      "max": 141,
+      "avg": 48.0
+    },
+    "realm_get": {
+      "min": 8,
+      "max": 265,
+      "avg": 55.8
+    },
+    "realm_put": {
+      "min": 10,
+      "max": 303,
+      "avg": 77.0
+    },
+    "realm_shared": {
+      "min": 22,
+      "max": 278,
+      "avg": 75.1
+    },
+    "source_create": {
+      "min": 2,
+      "max": 107,
+      "avg": 33.6
+    },
+    "source_delete": {
+      "min": 19,
+      "max": 113,
+      "avg": 51.5
+    },
+    "source_patch": {
+      "min": 26,
+      "max": 315,
+      "avg": 98.1
+    }
+  },
+  "problem_count": 0,
+  "problems": []
+}

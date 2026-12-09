@@ -1,0 +1,44 @@
+=== docker.nju.edu.cn manifest try 1 ===
+HTTP/1.1 400 Bad Request
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+X-Request-Id: 295a73cd36864de9
+Date: Wed, 09 Dec 2026 11:31:23 GMT
+Content-Length: 68
+
+STATUS=400 TIME=0.000305s SIZE=68
+400 路径不合法: 未支持的 Registry Host "docker.nju.edu.cn"
+
+=== docker.nju.edu.cn manifest try 2 ===
+HTTP/1.1 400 Bad Request
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+X-Request-Id: 63e78ffc891219cd
+Date: Wed, 09 Dec 2026 11:31:23 GMT
+Content-Length: 68
+
+STATUS=400 TIME=0.000293s SIZE=68
+400 路径不合法: 未支持的 Registry Host "docker.nju.edu.cn"
+
+=== docker.m.daocloud.io manifest try 1 ===
+HTTP/1.1 400 Bad Request
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+X-Request-Id: bc4475d190b44062
+Date: Wed, 09 Dec 2026 11:31:23 GMT
+Content-Length: 71
+
+STATUS=400 TIME=0.000277s SIZE=71
+400 路径不合法: 未支持的 Registry Host "docker.m.daocloud.io"
+
+=== docker.m.daocloud.io manifest try 2 ===
+HTTP/1.1 400 Bad Request
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+X-Request-Id: d952877595d2a417
+Date: Wed, 09 Dec 2026 11:31:23 GMT
+Content-Length: 71
+
+STATUS=400 TIME=0.000276s SIZE=71
+400 路径不合法: 未支持的 Registry Host "docker.m.daocloud.io"
+

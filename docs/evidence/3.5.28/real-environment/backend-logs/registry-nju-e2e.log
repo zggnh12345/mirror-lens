@@ -1,0 +1,28 @@
+=== manifest try 1 ===
+STATUS=503 TIME=0.089912s SIZE=135
+HTTP/1.1 503 Service Unavailable
+Cache-Control: no-store
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+X-Ml-Error: auth_policy_missing
+X-Request-Id: 1b580c44f54d8c14
+Date: Wed, 09 Dec 2026 11:34:30 GMT
+Content-Length: 135
+
+BODY:
+503 回源失败: 认证策略不存在: 认证策略不存在: source_id=2 host=docker.nju.edu.cn endpoint=https://docker.1ms.run:443
+
+=== manifest try 2 ===
+STATUS=503 TIME=0.026802s SIZE=135
+HTTP/1.1 503 Service Unavailable
+Cache-Control: no-store
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+X-Ml-Error: auth_policy_missing
+X-Request-Id: 024c08ff3748bb3c
+Date: Wed, 09 Dec 2026 11:34:30 GMT
+Content-Length: 135
+
+BODY:
+503 回源失败: 认证策略不存在: 认证策略不存在: source_id=2 host=docker.nju.edu.cn endpoint=https://docker.1ms.run:443
+

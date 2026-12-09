@@ -1,0 +1,9 @@
+{
+  "ok": true,
+  "status": 200,
+  "n_before": 15,
+  "n_after": 15,
+  "multiset_equal": true,
+  "old_ids_gone": true,
+  "resp": "{\"base_url_mirror\":\"https://registry.dockermirror.com:33008\",\"endpoints\":[{\"id\":239,\"node_id\":172,\"scheme\":\"https\",\"address_kind\":\"domain\",\"canonical_host\":\"registry.dockermirror.com\",\"effective_port\""
+}

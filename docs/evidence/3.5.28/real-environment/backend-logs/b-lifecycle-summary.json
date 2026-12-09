@@ -1,0 +1,152 @@
+{
+  "total": 16,
+  "pass": 11,
+  "fail": 5,
+  "results": [
+    {
+      "step": "B1 create dual node",
+      "ok": true,
+      "detail": {
+        "id": 172,
+        "n": 1
+      }
+    },
+    {
+      "step": "B1 second address",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "n": 2,
+        "hosts": [
+          "docker.m.daocloud.io",
+          "docker.nju.edu.cn"
+        ]
+      }
+    },
+    {
+      "step": "B1 hosts/caps readable",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "body": "{\"hosts\":[{\"source_id\":172,\"host\":\"docker.io\",\"enabled\":true,\"last_verdict\":\"Inconclusive\",\"effective_status\":\"Unknown\",\"registry_path_mode\":\"\",\"registry_prefix\":false,\"policy_gen\":1},{\"source_id\":172,\"host\":\"ghcr.io\",\"enabled\":true,\"last_verdict\":\"Inconclusive\",\"effective_status\":\"Unknown\",\"registry_path_mode\":\"\",\"registry_prefix\":false,\"policy_gen\":1}],\"source_id\":172}\n"
+      }
+    },
+    {
+      "step": "B2 grow to 3",
+      "ok": true,
+      "detail": {
+        "n": 3
+      }
+    },
+    {
+      "step": "B2 grow 3->16 stepwise",
+      "ok": true,
+      "detail": {
+        "n": 16
+      }
+    },
+    {
+      "step": "B2 retire one (16->15)",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "n": 15
+      }
+    },
+    {
+      "step": "B2 swap two addresses",
+      "ok": false,
+      "detail": {
+        "status": 409,
+        "n": 15
+      }
+    },
+    {
+      "step": "B2 change one address",
+      "ok": false,
+      "detail": {
+        "status": 409,
+        "new": "https://docker.shufanai.com:35999"
+      }
+    },
+    {
+      "step": "B3 realm create",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "resp": "{\"endpoint_id\":232,\"extra_realms\":[\"https://auth2.docker.io\"],\"host\":\"docker.io\",\"policy_gen\":2,\"primary_realm\":\"https://auth.docker.io\",\"source_id\":172}\n"
+      }
+    },
+    {
+      "step": "B3 realm readback",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "body": {
+          "endpoint_id": 232,
+          "extra_realms": [
+            "https://auth2.docker.io"
+          ],
+          "host": "docker.io",
+          "policy_gen": 2,
+          "primary_realm": "https://auth.docker.io",
+          "source_id": 172
+        }
+      }
+    },
+    {
+      "step": "B3 realm update",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "body": {
+          "endpoint_id": 232,
+          "extra_realms": [],
+          "host": "docker.io",
+          "policy_gen": 3,
+          "primary_realm": "https://auth3.docker.io",
+          "source_id": 172
+        }
+      }
+    },
+    {
+      "step": "B3 realm delete",
+      "ok": false,
+      "detail": {
+        "status": 400,
+        "resp": "{\"error\":\"realm_invalid\",\"message\":\"删除须带 confirm=true\"}\n"
+      }
+    },
+    {
+      "step": "B4 merge plan",
+      "ok": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "step": "B4 merge",
+      "ok": false,
+      "detail": {
+        "status": 409,
+        "resp": "{\"error\":\"逐 Host Trust/Realm/Caps 判定不一致，需确认后合并（不自动取并集）\"}\n"
+      }
+    },
+    {
+      "step": "B4 merged node 410",
+      "ok": false,
+      "detail": {
+        "status": 405,
+        "resp": "{\"error\":\"method\"}\n"
+      }
+    },
+    {
+      "step": "B4 delete node",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "resp": "{\"ok\":true,\"retired\":true}\n"
+      }
+    }
+  ]
+}

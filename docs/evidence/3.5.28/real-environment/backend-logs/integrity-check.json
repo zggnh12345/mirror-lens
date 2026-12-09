@@ -1,0 +1,41 @@
+{
+  "integrity_check": [
+    [
+      "ok"
+    ]
+  ],
+  "foreign_key_check": [],
+  "journal_mode": [
+    "wal"
+  ],
+  "user_version": [
+    0
+  ],
+  "schema_meta": [
+    [
+      1,
+      "3.5.27",
+      "75687cb9ab847d2303df59e373a5c6bdd3a27cf726ea71b5b7936b6494a47814",
+      "fresh",
+      1796814183
+    ]
+  ],
+  "orphan_endpoints": [
+    0
+  ],
+  "base_url_mirror_mismatch": [
+    33
+  ],
+  "dup_origins": [
+    0
+  ],
+  "vacuum_into": 2117632,
+  "backup_integrity_check": [
+    [
+      "ok"
+    ]
+  ],
+  "backup_table_count": [
+    35
+  ]
+}

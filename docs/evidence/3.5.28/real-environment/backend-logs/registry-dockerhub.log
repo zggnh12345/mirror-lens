@@ -1,0 +1,24 @@
+=== manifest try 1 ===
+HTTP/1.1 403 Forbidden
+Cache-Control: no-store
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+X-Request-Id: 5c06cdb848a30108
+Date: Wed, 09 Dec 2026 11:30:42 GMT
+Content-Length: 189
+
+STATUS=403 TIME=0.004075s SIZE=189
+403 回源失败: Get "https://registry-1.docker.io/v2/library/alpine/manifests/latest": dial tcp 198.18.0.30:443: 目标地址不允许访问: 198.18.0.30 属于保留网段 198.18.0.0/15
+
+=== manifest try 2 ===
+HTTP/1.1 403 Forbidden
+Cache-Control: no-store
+Content-Type: text/plain; charset=utf-8
+X-Content-Type-Options: nosniff
+X-Request-Id: f0e1f2b5cc1974ca
+Date: Wed, 09 Dec 2026 11:30:42 GMT
+Content-Length: 189
+
+STATUS=403 TIME=0.003091s SIZE=189
+403 回源失败: Get "https://registry-1.docker.io/v2/library/alpine/manifests/latest": dial tcp 198.18.0.30:443: 目标地址不允许访问: 198.18.0.30 属于保留网段 198.18.0.0/15
+
