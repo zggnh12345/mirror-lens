@@ -5,9 +5,9 @@ binary=/opt/data/cache/scratch/ml3528-g3-delivery-20261209/bin/mirror-lens-3.5.2
 goverm=go version go1.27.3 linux/amd64
 cmd=python3 /opt/data/cache/scratch/ml3528-release-smoke.py /opt/data/cache/scratch/ml3528-g3-delivery-20261209/bin/mirror-lens-3.5.28-final 18748
 ---
-PASS  healthz 上线  
+PASS  healthz 上线
 PASS  POST /api/setup -> 200  got 200 {"ok": true}
-PASS  setup 建号  
+PASS  setup 建号
 PASS  GET /api/me -> 200  got 200 {"csrf": "081329cdc24189b4ad413fb77b6ff4d6caae73c1402de3e3b193e658fd48781e", "must_change": false, "user": "smokeadmin", "version": "3.5.28"}
 PASS  GET /api/me 拿到 csrf  len=64
 PASS  缺 csrf 的写被拒  got 403
