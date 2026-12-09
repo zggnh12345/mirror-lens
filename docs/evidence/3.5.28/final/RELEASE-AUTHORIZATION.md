@@ -69,7 +69,8 @@ SHA 绑定通过；发布执行（push/tag/release/deploy、生产资源）仍�
 - 发布二进制：`/opt/data/cache/scratch/ml3528-g3-delivery-20261209/bin/mirror-lens-3.5.28-final`
   SHA-256 `14894910805e76661108496a65f0eb338806715df1c280006a2a88f5eadafac7`
   —— 由 FINAL_CODE_SHA 干净树 `CGO_ENABLED=0 go build -trimpath` 生成，
-  `go version -m` 实测 `vcs.revision=c4955334…`、`vcs.modified=false`，同源两次构建逐字节一致；
+  `go version -m` 实测 `vcs.revision=c4955334…`、`vcs.modified=false`，同源两次构建逐字节一致
+  （复现日志 `final/release-binary-reproducibility.log`）；
   no-op/换址冒烟 22/22 PASS（`final/release-binary-smoke.log`，实施者运行，非独立验收）
 - 取证构建（独立 Reviewer 当场实测，历史记录不改写）：`f552a852f4bb33bde4276c2ea2233c57166f5bc59dc3468b0eb471dfe94933fc`；
   冻结构建 `318309157df951aa9c989db3dc99c5b8b2364972537215afa3281df49887b0a3`。

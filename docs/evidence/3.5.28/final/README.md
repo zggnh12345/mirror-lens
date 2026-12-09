@@ -9,8 +9,8 @@
 | 项 | 值 |
 |---|---|
 | `FINAL_CODE_SHA` | `c4955334cac0bfce49cd7df3326007815028a7d1` |
-| 文档 HEAD | `de0b2aad98ce8bd243c627503500fdc55c93dd82`（其后仅 docs/证据提交，非 docs 差异 0） |
-| 发布二进制 | `../…/bin/mirror-lens-3.5.28-final` → SHA-256 `14894910805e76661108496a65f0eb338806715df1c280006a2a88f5eadafac7` |
+| 文档 HEAD（登记时点） | `de0b2aad98ce8bd243c627503500fdc55c93dd82`（其后仅 docs/证据提交，非 docs 差异 0；打包时的最终 HEAD 见包内 `HEAD.txt`） |
+| 发布二进制 | `/opt/data/cache/scratch/ml3528-g3-delivery-20261209/bin/mirror-lens-3.5.28-final` → SHA-256 `14894910805e76661108496a65f0eb338806715df1c280006a2a88f5eadafac7` |
 | 独立终审 | `ACCEPTED` / `G4_PASS`（`independent-reviews/FINAL-G3G4-REVIEW.md`） |
 | `G1_POSTREVIEW` | `ACCEPTED` |
 | 81 项终态 | `78 CLOSED + 3 DEFERRED_BY_OWNER_SCOPE`（R-10、P2-4、P2-6，均 P2） |
@@ -21,6 +21,7 @@
 - `RELEASE-AUTHORIZATION.md` —— 发布授权申请；**§8 为当前有效绑定**，第 1 节为被覆盖的旧时点记录。
 - `RELEASE-REBIND.md` —— §26.7 最终 SHA 重绑登记。
 - `release-binary-smoke.log` —— 发布二进制 no-op/换址冒烟 22/22 PASS（实施者运行的发布件自检，**不替代**独立 Reviewer 验收）。
+- `release-binary-reproducibility.log` —— 从 `FINAL_CODE_SHA` 干净树两次新构建，均与注册二进制 `cmp` 相同。
 
 ## 历史状态说明
 

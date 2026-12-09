@@ -1,0 +1,18 @@
+# 3.5.28 发布二进制可复现性取证（实施者运行）
+date_start=2026-12-10T01:13:21+08:00
+worktree=/opt/data/cache/scratch/ml3528-verify-c495
+head=c4955334cac0bfce49cd7df3326007815028a7d1
+porcelain_lines=0
+goverm=go version go1.27.3 linux/amd64
+env=CGO_ENABLED=0 GOTOOLCHAIN=local go build -trimpath -o <out> .
+expected_sha256=14894910805e76661108496a65f0eb338806715df1c280006a2a88f5eadafac7
+---
+14894910805e76661108496a65f0eb338806715df1c280006a2a88f5eadafac7  /tmp/rp-a
+14894910805e76661108496a65f0eb338806715df1c280006a2a88f5eadafac7  /tmp/rp-b
+cmp_a_b=IDENTICAL
+cmp_vs_registered=IDENTICAL
+	build	vcs.revision=c4955334cac0bfce49cd7df3326007815028a7d1
+	build	vcs.modified=false
+---
+exit_code=0
+date_end=2026-12-10T01:13:37+08:00
