@@ -1,0 +1,5 @@
+TestClassifyRedirectTargetOfficialNonOriginRequiresAllowlist
+TestOfficialAllowlistedCDNChainContinuesWithoutPolicy
+TestRedirectCDN302FixtureFailsClosed
+TestOpenUpstreamCDN302
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	0.002s

@@ -44,7 +44,7 @@ export GOTOOLCHAIN=local GOPATH=/opt/data/cache/scratch/g0-gopath
 export GOCACHE=/opt/data/cache/scratch/g0-gocache TMPDIR=/tmp
 # build/vet/test 用 CGO_ENABLED=0；-race 需要 cgo，race 那一行单独 CGO_ENABLED=1
 CGO_ENABLED=0; export CGO_ENABLED
-git rev-parse HEAD   # 必须等于 22c22050be17b6ac9b8fcdb5080cc039d7592e93
+git rev-parse HEAD   # HEAD 为 docs-only 提交链；硬条件：git diff --name-only 22c2205..HEAD -- . ':(exclude)docs' 输出 0 行（代码 SHA=22c22050be17b6ac9b8fcdb5080cc039d7592e93）
 $GOROOT/bin/gofmt -l .
 $GOROOT/bin/go vet ./...
 $GOROOT/bin/go build ./...

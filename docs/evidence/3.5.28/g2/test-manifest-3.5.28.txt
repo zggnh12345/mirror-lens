@@ -1,5 +1,5 @@
 # 3.5.28 最终门禁具名测试清单
-# 条目数：203
+# 条目数：202
 # 代码基线：22c22050be17b6ac9b8fcdb5080cc039d7592e93
 # 生成：由 ml3528-acc-plan.json（179 项）+ 本轮新增缺陷/补测 + R-11 合并去重
 cmd/db-migrate	TestEP_P2_03_BackfillCallSiteRejectsAndCanonicalizes
@@ -203,5 +203,4 @@ internal/store	TestREALM_P1_03_HTTPRealmUsesEndpointOrigin
 internal/store	TestREALM_P1_04_DeleteInvalidatesVerdicts
 internal/gateway	TestOpenUpstreamCDN302
 internal/gateway	TestRedirectCDN302FixtureFailsClosed
-internal/gateway	TestClassifyRedirectTargetOfficialNonOriginRequiresAllowlist
 internal/gateway	TestOfficialAllowlistedCDNChainContinuesWithoutPolicy

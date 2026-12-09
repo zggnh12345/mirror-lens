@@ -1,0 +1,8 @@
+g4-final-01-gofmt	start=2026-12-09T18:12:37+08:00	end=2026-12-09T18:12:37+08:00	dur=0s	rc=0
+g4-final-02-govet	start=2026-12-09T18:12:37+08:00	end=2026-12-09T18:12:37+08:00	dur=0s	rc=0
+g4-final-03-gobuild	start=2026-12-09T18:12:37+08:00	end=2026-12-09T18:12:38+08:00	dur=1s	rc=0
+g4-final-04-named-store	start=2026-12-09T18:12:38+08:00	end=2026-12-09T18:12:38+08:00	dur=0s	rc=0
+g4-final-05-named-api	start=2026-12-09T18:12:38+08:00	end=2026-12-09T18:12:41+08:00	dur=3s	rc=0
+g4-final-06-named-gateway	start=2026-12-09T18:12:41+08:00	end=2026-12-09T18:12:41+08:00	dur=0s	rc=0
+g4-final-07-named-dbmigrate	start=2026-12-09T18:12:41+08:00	end=2026-12-09T18:12:55+08:00	dur=14s	rc=0
+g4-final-08-gateway-list	start=2026-12-09T18:12:55+08:00	end=2026-12-09T18:12:56+08:00	dur=1s	rc=0

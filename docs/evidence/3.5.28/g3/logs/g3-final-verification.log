@@ -1,0 +1,33 @@
+=== identity ===
+HEAD=06336f2cbd7a623924951d01232209a931e11f02
+CODE_SHA=22c22050be17b6ac9b8fcdb5080cc039d7592e93
+NON_DOC_DIFF_LINES=0
+=== packet fixes ===
+26:| OB-02 Blob 预判 CDN | `gateway.applyRedirectPolicyWithTrust` 已忽略 `isBlobPlan` 布尔（签名 `_ bool`），逐跳按目标 Origin + trust 表分类；`isBlobPlan` 仅旧夹具引用 | `internal/gateway TestOpenUpstreamCDN302`、`TestRedirectCDN302FixtureFailsClosed`（未 allowlist 的官方身份目标 IP → fail-closed）、`TestClassifyRedirectTargetOfficialNonOriginRequiresAllowlist`、`TestOfficialAllowlistedCDNChainContinuesWithoutPolicy` | 目标不在 allowlist → ErrPolicyMissing；CDN 规则仅在目标命中 trust 时生效 |
+34:- R-10（Token cache key 缺 Guard/Transport generation）：终态 `DEFERRED_BY_OWNER_SCOPE`（P2）。
+45:# build/vet/test 用 CGO_ENABLED=0；-race 需要 cgo，race 那一行单独 CGO_ENABLED=1
+47:git rev-parse HEAD   # 必须等于 22c22050be17b6ac9b8fcdb5080cc039d7592e93
+54:CGO_ENABLED=1 $GOROOT/bin/go test -race -p 1 ./internal/store ./internal/api ./internal/gateway ./internal/discover -count=1 -timeout=60m
+=== 3.9 tests ===
+26:| `TestMigrate355Fidelity` | 共有列指纹排除 `base_url` 后仍一致；无分叉 |
+27:| `TestMigrate346EndToEnd` / `TestMigrate354EndToEnd` | legacy 期望为 `https://docker.example:443` 等规范值 |
+28:| `TestMigrate3526To3527EndToEnd`（main_3526_test.go） | 3.5.26 升级后 `sources.base_url = source_endpoints.origin`，分叉计数 0 |
+29:| `TestEP_P2_03_*`（ep_p2_03_test.go） | 拒绝用例不改写 `base_url`；合法用例 `base_url == origin` |
+=== ledger counts ===
+rows=82
+accepted=63
+closed=9
+pending=6
+deferred=3
+=== matrix R-10 ===
+4:- 口径：7 P0 / 49 P1 / 25 P2 = 81 项，跨文件未去重；当前 `CLOSED=71`（U1 四项、R-07/R-13/R-03/R-06、U2 七项、U3 复核关闭 16 项、U4 复核关闭 39 项），其余 10 项（PARTIAL 1 / COVERED 7 / OPEN_G2 2）仍未关闭。G3 起 R-10 改记 `DEFERRED_BY_OWNER_SCOPE`，6 项 COVERED P1 经 G3 关闭包升级，终态分布见 `g3/G3-CLOSURE-PACKET.md` 与 `81-FINAL-LEDGER`。
+96:| R-10 | Redirect/Token | §5.7/§9.4 | Guard/Transport 装配代际已实现；A2 authSnapshot 与 §5.9 完整配置代际仍缺 | 6e17cb4 | TestTOKEN_GEN_KeyIncludesGuardTransportGen | 本地已实现独立 Clone 装配与对象级状态隔离断言；A2/§5.9 仍按 TOKEN-GEN-RULING 排除，维持 PARTIAL | 局部修复已复核；G3 起按 `g3/G3-CLOSURE-PACKET.md` §3 改记 `DEFERRED_BY_OWNER_SCOPE`（P2，A2/§5.9 范围外） | DEFERRED_BY_OWNER_SCOPE |
+=== manifest ===
+lines=207
+comments=4
+classify_count=2
+49:internal/gateway	TestClassifyRedirectTargetOfficialNonOriginRequiresAllowlist
+204:internal/gateway	TestOpenUpstreamCDN302
+205:internal/gateway	TestRedirectCDN302FixtureFailsClosed
+206:internal/gateway	TestClassifyRedirectTargetOfficialNonOriginRequiresAllowlist
+207:internal/gateway	TestOfficialAllowlistedCDNChainContinuesWithoutPolicy

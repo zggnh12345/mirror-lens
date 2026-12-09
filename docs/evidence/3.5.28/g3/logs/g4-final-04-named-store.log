@@ -1,0 +1,8 @@
+=== RUN   TestSN05_AddressChangePreservesSNI
+--- PASS: TestSN05_AddressChangePreservesSNI (0.04s)
+=== RUN   TestREALM_P1_03_HTTPRealmUsesEndpointOrigin
+--- PASS: TestREALM_P1_03_HTTPRealmUsesEndpointOrigin (0.05s)
+=== RUN   TestREALM_P1_04_DeleteInvalidatesVerdicts
+--- PASS: TestREALM_P1_04_DeleteInvalidatesVerdicts (0.05s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/store	0.152s

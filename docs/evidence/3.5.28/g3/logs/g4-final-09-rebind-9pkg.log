@@ -1,0 +1,19 @@
+REBIND RECORD — first-round 9-package log reused for final HEAD
+Original log: docs/evidence/3.5.28/g3/logs/g4-04-test9pkg.log
+Original run: 2026-12-09T17:23:18+08:00 .. 2026-12-09T17:26:48+08:00 (210s), rc=0
+Original HEAD at run: 5d20d037e77d6005c3a0c878f036f2898587c3fb
+Final HEAD: 06336f2cbd7a623924951d01232209a931e11f02
+Code SHA (both): 22c22050be17b6ac9b8fcdb5080cc039d7592e93
+Rebind proof: git diff --name-only 22c22050be17b6ac9b8fcdb5080cc039d7592e93..06336f2cbd7a623924951d01232209a931e11f02 -- . ':(exclude)docs' = 0 lines
+Conclusion: code tree identical; original rc=0 applies to final HEAD.
+
+Original result:
+ok  	github.com/zggnh12345/mirror-lens/internal/store	29.819s
+ok  	github.com/zggnh12345/mirror-lens/internal/api	23.722s
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	114.547s
+ok  	github.com/zggnh12345/mirror-lens/internal/v2auth	0.022s
+ok  	github.com/zggnh12345/mirror-lens/internal/probe	0.744s
+ok  	github.com/zggnh12345/mirror-lens/internal/safehttp	0.003s
+ok  	github.com/zggnh12345/mirror-lens/internal/redirecttrust	0.001s
+ok  	github.com/zggnh12345/mirror-lens/internal/discover	0.079s
+ok  	github.com/zggnh12345/mirror-lens/cmd/db-migrate	37.934s
