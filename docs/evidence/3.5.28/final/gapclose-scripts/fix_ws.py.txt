@@ -1,0 +1,20 @@
+import sys, hashlib
+sys.path.insert(0, '/opt/data/cache/scratch/ml3528-gapclose-20261210')
+from ev import REPO, run, sha256_file
+
+p = REPO + '/docs/evidence/3.5.28/final/release-binary-smoke.log'
+old_sha = sha256_file(p)
+raw = open(p, 'r', encoding='utf-8').read()
+lines = raw.split('\n')
+fixed = '\n'.join(line.rstrip(' \t') for line in lines)
+open(p, 'w', encoding='utf-8').write(fixed)
+new_sha = sha256_file(p)
+print('OLD', old_sha)
+print('NEW', new_sha)
+
+for label, cmd in [
+    ('working_tree', ['git', 'diff', '--check']),
+    ('final_sha_to_head', ['git', 'diff', '--check', 'c4955334cac0bfce49cd7df3326007815028a7d1', 'HEAD']),
+]:
+    r = run(cmd, cwd=REPO)
+    print(label, r['rc'], repr(r['out'][:300]))

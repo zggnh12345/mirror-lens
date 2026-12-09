@@ -1,0 +1,70 @@
+"""Evidence helpers for the 3.5.28 gap-closing pass.
+
+All logs are written under REPO/docs/evidence/3.5.28/... so they become part of
+the archived evidence set. Every log carries command, rc, timestamp, executor
+and its own SHA-256 line appended after the body.
+"""
+import hashlib
+import os
+import subprocess
+import datetime
+
+REPO = "/opt/data/cache/scratch/ml3528-delivery-candidate-r2"
+FINAL_CODE_SHA = "c4955334cac0bfce49cd7df3326007815028a7d1"
+DOC_HEAD_AT_START = "edbd05b64bab0cf8652497507af833fa66f9223f"
+EXECUTOR = "implementation agent (gap-closing pass, 2026-12-10)"
+GO = "/opt/data/cache/scratch/ml3528-followup-20261209/toolchain/go/bin/go"
+TASKBOOK = "docs/drafts/3.5.28-r29/3.5.28-版本总任务书-R0.29.md"
+IDENTITY = "docs/drafts/3.5.28-r29/3.5.28-R0.29-身份清单.txt"
+
+
+def now():
+    return datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))).isoformat(timespec="seconds")
+
+
+def sha256_file(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def run(argv, cwd=None, env=None):
+    p = subprocess.run(argv, cwd=cwd or REPO, env=env, stdout=subprocess.PIPE,
+                       stderr=subprocess.STDOUT, text=True)
+    return {"rc": p.returncode, "out": p.stdout, "err": ""}
+
+
+def write_log(path, title, sections, conclusion=None):
+    """sections: list of (label, text). Appends self SHA-256."""
+    full = os.path.join(REPO, path)
+    os.makedirs(os.path.dirname(full), exist_ok=True)
+    lines = [
+        "# " + title,
+        "",
+        f"generated_at={now()}",
+        f"executor={EXECUTOR}",
+        f"code_sha={FINAL_CODE_SHA}",
+        f"document_head_at_start={DOC_HEAD_AT_START}",
+        "",
+    ]
+    for label, text in sections:
+        lines.append(f"## {label}")
+        lines.append("")
+        lines.append(text.rstrip())
+        lines.append("")
+    if conclusion:
+        lines.append("## conclusion")
+        lines.append("")
+        lines.append(conclusion)
+        lines.append("")
+    lines.append("## evidence_identity")
+    lines.append("")
+    lines.append(f"log_path={path}")
+    body = "\n".join(lines) + "\n"
+    digest = hashlib.sha256(body.encode()).hexdigest()
+    body += f"log_sha256_before_self_hash={digest}\n"
+    with open(full, "w", encoding="utf-8") as f:
+        f.write(body)
+    return {"path": path, "sha256": sha256_file(full), "body_sha256": digest}

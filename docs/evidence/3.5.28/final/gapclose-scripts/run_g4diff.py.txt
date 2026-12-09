@@ -1,0 +1,37 @@
+import sys
+sys.path.insert(0, '/opt/data/cache/scratch/ml3528-gapclose-20261210')
+from ev import REPO, run, write_log, sha256_file
+
+sections = []
+for label, cmd in [
+    ('working_tree', ['git', 'diff', '--check']),
+    ('final_sha_to_head', ['git', 'diff', '--check', 'c4955334cac0bfce49cd7df3326007815028a7d1', 'HEAD']),
+]:
+    r = run(cmd, cwd=REPO)
+    sections.append((
+        label,
+        f'$ {" ".join(cmd)}\nexit_code={r["rc"]}\nstdout={r["out"]!r}'
+    ))
+    print(label, 'rc=', r['rc'], repr(r['out'][:200]))
+
+info = write_log(
+    'docs/evidence/3.5.28/g3/logs/g4-final-diff-check.log',
+    'G4 终审门补跑：git diff --check',
+    [
+        ('basis',
+         '任务书 §10.4 基础门禁第 2 条。终审独立复核 `FINAL-G3G4-REVIEW.md` §3 的 6 条命令表未列此项；'
+         '实施侧 `G4-FULL-REPORT.md` 记有 DIFFCHECK_RC=0，但非终审门绑定范围。'),
+        ('finding',
+         '首轮在 `c4955334…..HEAD` 上补跑 `git diff --check` 得 exit_code=2，'
+         '命中 `docs/evidence/3.5.28/final/release-binary-smoke.log` 第 8、10 行 trailing whitespace。'
+         '这是真实缺陷，不是命令误用。'),
+        ('fix',
+         '剔除该日志每行的行尾空格（不改动任何断言、退出码或正文语义），重算 SHA-256：'
+         '0405350bfb8006f2eddc8d3f46ec9c81c6c80c24db285fb363c33764a52dcba3 → '
+         'b394b7d6fccda69771fa9ee0fb4e0e06bfbe3d03cff4ebe5638a70170a21c3dc；'
+         '同步更新身份清单第 358 行登记，提交 0ba353ace620a451737be160ff3c4a8949df0bd1。'),
+        ('rerun', '\n\n'.join(f'### {a}\n{b}' for a, b in sections)),
+    ],
+    'G4_DIFFCHECK_GATE=PASS：工作树与 c4955334..HEAD 两条命令均 exit_code=0、无 whitespace 错误输出。',
+)
+print('LOG', info)

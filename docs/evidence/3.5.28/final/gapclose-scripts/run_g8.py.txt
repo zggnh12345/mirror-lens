@@ -1,0 +1,108 @@
+import sys, os, shutil, hashlib, subprocess, socket, datetime
+sys.path.insert(0, '/opt/data/cache/scratch/ml3528-gapclose-20261210')
+from ev import REPO, write_log, sha256_file
+
+WORK = '/opt/data/cache/scratch/ml3528-gapclose-20261210'
+WT = '/opt/data/cache/scratch/ml3528-g6-gapclose-20261210'
+ARCH = REPO + '/docs/evidence/3.5.28/final/gapclose-scripts'
+os.makedirs(ARCH, exist_ok=True)
+
+archive = {
+    WORK + '/ev.py': ARCH + '/ev.py.txt',
+    WORK + '/run_g4diff.py': ARCH + '/run_g4diff.py.txt',
+    WORK + '/fix_ws.py': ARCH + '/fix_ws.py.txt',
+    WORK + '/write_g6_evidence.py': ARCH + '/write_g6_evidence.py.txt',
+    WORK + '/write_g7.py': ARCH + '/write_g7.py.txt',
+    WORK + '/write_g5c.py': ARCH + '/write_g5c.py.txt',
+    WORK + '/g6_ui_timing.py': ARCH + '/g6_ui_timing.py.txt',
+    WORK + '/g5c_attempt.py': ARCH + '/g5c_attempt.py.txt',
+    WT + '/internal/store/g6_3528_gapclose_test.go': ARCH + '/g6_3528_gapclose_test.go.txt',
+    WORK + '/archive_compat.py': ARCH + '/archive_compat.py.txt',
+    WORK + '/g5c-attempt.txt': ARCH + '/g5c-attempt.txt',
+    WORK + '/g6-raw.txt': ARCH + '/g6-raw.txt',
+    WORK + '/g6-ui-raw.txt': ARCH + '/g6-ui-raw.txt',
+    WORK + '/config.yaml': ARCH + '/gapclose-config.yaml.txt',
+    WORK + '/g5c-config.yaml': ARCH + '/g5c-config.yaml.txt',
+    WORK + '/run_g8.py': ARCH + '/run_g8.py.txt',
+}
+for src, dst in archive.items():
+    shutil.copy2(src, dst)
+
+def gitout(*a):
+    return subprocess.run(['git', *a], cwd=REPO, capture_output=True, text=True).stdout.strip()
+
+def port_state(p):
+    s = socket.socket(); s.settimeout(0.2)
+    r = s.connect_ex(('127.0.0.1', p)); s.close()
+    return 'open' if r == 0 else 'closed'
+
+def ps_state():
+    r = subprocess.run(['ps', '-eo', 'pid,args'], capture_output=True, text=True).stdout
+    hits = [l.strip() for l in r.splitlines() if 'mirror-lens' in l and 'ps -eo' not in l]
+    return '\n'.join(hits) if hits else '(no mirror-lens process)'
+
+before = {
+ 'worktree': gitout('worktree', 'list'),
+ 'porcelain': gitout('status', '--porcelain'),
+ 'branches': gitout('branch', '--list'),
+ 'ports': ', '.join(f'{p}:{port_state(p)}' for p in [18746,18747,18748,18752,18754,18760]),
+ 'process': ps_state(),
+}
+
+# 清理：临时 worktree（用 git worktree remove，不手删）、临时脚本目录、临时数据目录、过期发布包与旧脚本
+subprocess.run(['git', 'worktree', 'remove', '--force', WT], cwd=REPO, capture_output=True, text=True)
+shutil.rmtree(WORK, ignore_errors=True)
+for d in ['/tmp/ml-g6-ui-18752', '/tmp/ml-g6-browser-18754', '/tmp/ml-g6-browser-18755',
+          '/tmp/ml-g6-browser-18756', WORK + '/g5c-data']:
+    shutil.rmtree(d, ignore_errors=True)
+for f in [
+ '/opt/data/cache/scratch/mirror-lens-3.5.28-release-auth-20261209-final.tar.gz',
+ '/opt/data/cache/scratch/mirror-lens-3.5.28-release-auth-20261209.tar.gz',
+ '/opt/data/cache/scratch/package_release_auth.py',
+ '/opt/data/cache/scratch/package_release_auth_final.py',
+ '/opt/data/cache/scratch/ml3528-g3-delivery-20261209/RELEASE-AUTHORIZATION.md',
+ '/opt/data/cache/scratch/g5c-config.yaml',
+]:
+    try: os.remove(f)
+    except FileNotFoundError: pass
+
+after = {
+ 'worktree': gitout('worktree', 'list'),
+ 'porcelain': gitout('status', '--porcelain'),
+ 'branches': gitout('branch', '--list'),
+ 'ports': ', '.join(f'{p}:{port_state(p)}' for p in [18746,18747,18748,18752,18754,18760]),
+ 'process': ps_state(),
+}
+
+arch_rows = []
+for src, dst in archive.items():
+    arch_rows.append(f'| `{os.path.basename(dst)}` | `{sha256_file(dst)}` |')
+
+sections = [
+ ('basis', '任务书 §13.2 G8 清理：清理临时 worktree、测试容器、临时 Resolver/Canary、脚本、调试文件和未使用凭据；'
+  '不得删除已归档证据、最终任务书、UI 专项设计、决策登记、回归测试、最终交付报告；记录清理前后工作树、分支、容器和进程状态。'),
+ ('archived_before_delete',
+  '临时 harness/脚本在删除 scratch 副本前已归档到 `docs/evidence/3.5.28/final/gapclose-scripts/`：\n\n'
+  '| 文件 | SHA-256 |\n|---|---|\n' + '\n'.join(arch_rows)),
+ ('removed',
+  '- git worktree：/opt/data/cache/scratch/ml3528-g6-gapclose-20261210（含 G6 临时 harness，已先归档）\n'
+  '- 脚本目录：/opt/data/cache/scratch/ml3528-gapclose-20261210（已先归档）\n'
+  '- 临时数据：/tmp/ml-g6-ui-18752、/tmp/ml-g6-browser-18754/18755/18756、g5c-data\n'
+  '- 过期包：mirror-lens-3.5.28-release-auth-20261209-final.tar.gz、mirror-lens-3.5.28-release-auth-20261209.tar.gz\n'
+  '- 旧脚本：package_release_auth.py、package_release_auth_final.py\n'
+  '- scratch 过期副本：ml3528-g3-delivery-20261209/RELEASE-AUTHORIZATION.md、g5c-config.yaml\n'
+  '- 凭据：本轮未生成/未使用任何长期凭据；setup 口令为随机一次性值，随临时数据目录删除。'),
+ ('retained',
+  '保留（非临时）：docs/ 下全部已归档证据、冻结任务书、UI §16 合并规范、DECISION-REGISTER.md、回归测试、'
+  '最终发布包 mirror-lens-3.5.28-release-auth-final.tar.gz、发布二进制与其包含的历史构建取证二进制。'
+  '未使用 docker 容器做本轮验收，故无测试容器需清理。'),
+ ('before_state', '\n'.join(f'{k}={v}' for k, v in before.items())),
+ ('after_state', '\n'.join(f'{k}={v}' for k, v in after.items())),
+ ('conclusion',
+  'G8_CLEANUP=PASS：临时 worktree/脚本/数据/过期包均已清理；清理前后工作树、分支、端口、进程状态已记录；'
+  '无镜像进程残留，无未使用凭据留存；归档证据与冻结件未被删除。'),
+]
+info = write_log('docs/evidence/3.5.28/final/G8-CLEANUP-RECORD.md', 'G8 清理记录（§13.2）', sections)
+print('LOG', info)
+print('BEFORE', before)
+print('AFTER', after)

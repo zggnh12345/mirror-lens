@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+"""G6 3.5.28 UI 首屏接口请求计时。只记录耗时与状态，不记录口令。"""
+import http.cookiejar, json, secrets, shutil, statistics, subprocess, sys, time, urllib.request, urllib.error
+
+BIN = '/opt/data/cache/scratch/ml3528-g3-delivery-20261209/bin/mirror-lens-3.5.28-final'
+PORT = 18752
+BASE = f'http://127.0.0.1:{PORT}'
+DATA = f'/tmp/ml-g6-ui-{PORT}'
+shutil.rmtree(DATA, ignore_errors=True)
+import os; os.makedirs(DATA)
+
+proc = subprocess.Popen([BIN, '-addr', f'127.0.0.1:{PORT}', '-data', DATA],
+                        stdout=open(f'{DATA}/server.log', 'w'), stderr=subprocess.STDOUT)
+try:
+    for _ in range(60):
+        time.sleep(0.25)
+        try:
+            if urllib.request.urlopen(BASE + '/healthz', timeout=2).status == 200:
+                break
+        except Exception:
+            pass
+    jar = http.cookiejar.CookieJar()
+    op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
+    csrf = ''
+    def req(method, path, body=None):
+        global csrf, bad_bodies
+        data = json.dumps(body).encode() if body is not None else None
+        h = {}
+        if data: h['Content-Type'] = 'application/json'
+        if csrf: h['X-CSRF-Token'] = csrf
+        r = urllib.request.Request(BASE + path, data=data, headers=h, method=method)
+        t0 = time.perf_counter()
+        try:
+            with op.open(r, timeout=15) as resp:
+                code, raw = resp.status, resp.read()
+        except urllib.error.HTTPError as e:
+            code, raw = e.code, e.read()
+        d = (time.perf_counter() - t0) * 1000
+        try: j = json.loads(raw) if raw else {}
+        except Exception: j = {}
+        if code != 200 and len(bad_bodies) < 3:
+            bad_bodies.append((method, path, code, raw[:200].decode('utf8', 'replace')))
+        return code, j, d
+    bad_bodies = []
+    password = secrets.token_urlsafe(16)
+    code, j, _ = req('POST', '/api/setup', {'user': 'g6admin', 'pass': password})
+    assert code == 200, (code, j)
+    code, j, _ = req('GET', '/api/me')
+    csrf = j.get('csrf', '')
+    assert len(csrf) == 64
+    sids = []
+    for i in range(3):
+        code, j, _ = req('POST', '/api/sources', {'name': f'g6-ui-{i}', 'endpoint': {'scheme': 'https', 'address': f'mirror{i}.example:443'}})
+        assert code == 200, (code, j)
+        sids.append(j.get('id') or (j.get('source') or {}).get('id'))
+    # 首屏序列：静态入口 + 身份 + 源列表 + 每源 endpoints
+    seq = ['GET /', 'GET /api/me', 'GET /api/sources'] + [f'GET /api/sources/{s}/endpoints' for s in sids]
+    samples = {p: [] for p in seq}
+    codes = {p: [] for p in seq}
+    fails = 0
+    for _ in range(20):
+        for item in seq:
+            method, path = item.split(' ', 1)
+            code, j, d = req(method, path)
+            samples[item].append(d)
+            codes[item].append(code)
+            if code != 200: fails += 1
+            time.sleep(0.22)  # 入口默认 IP 5 req/s；按令牌补充速度取样，避免限流污染耗时
+    print('G6_UI_SETUP sources=3 csrf_len=64 setup_rc=0')
+    grand = []
+    for item in seq:
+        ds = sorted(samples[item])
+        p50 = ds[len(ds) * 50 // 100]
+        p95 = ds[len(ds) * 95 // 100]
+        grand.append(sum(ds))
+        print(f'G6_UI_API {item} n={len(ds)} codes={sorted(set(codes[item]))} p50_ms={p50:.3f} p95_ms={p95:.3f} max_ms={ds[-1]:.3f}')
+    print('G6_UI_BAD_BODIES ' + json.dumps(bad_bodies, ensure_ascii=False))
+    print(f'G6_UI_TOTAL requests={sum(len(v) for v in samples.values())} failures={fails} fail_rate={fails/sum(len(v) for v in samples.values()):.6f} rounds=20')
+    print(f'G6_UI_SEQUENCE sum_of_mean_ms={sum(grand)/20:.3f}')
+finally:
+    proc.terminate()
+    try: proc.wait(timeout=5)
+    except Exception: proc.kill()
+    shutil.rmtree(DATA, ignore_errors=True)

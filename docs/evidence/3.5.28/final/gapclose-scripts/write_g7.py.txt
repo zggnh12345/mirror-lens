@@ -1,0 +1,77 @@
+import sys, subprocess, hashlib, datetime
+sys.path.insert(0, '/opt/data/cache/scratch/ml3528-gapclose-20261210')
+from ev import REPO, write_log, sha256_file
+
+FILES = [
+ 'docs/drafts/3.5.28-r29/3.5.28-版本总任务书-R0.29.md',
+ 'docs/drafts/3.5.28-r29/3.5.28-R0.29-身份清单.txt',
+ 'docs/drafts/3.5.28-r14/3.5.28-UI-Spec-§16-修订稿-R0.14.md',
+ 'docs/evidence/3.5.28/g6/G6-3528-PERFORMANCE.md',
+ 'docs/evidence/3.5.28/g3/logs/g4-final-diff-check.log',
+ 'docs/evidence/3.5.28/final/release-binary-smoke.log',
+ 'docs/evidence/3.5.28/final/release-binary-reproducibility.log',
+ 'docs/evidence/3.5.28/independent-reviews/FINAL-G3G4-REVIEW.md',
+ 'docs/evidence/3.5.28/g3/81-FINAL-LEDGER.csv',
+ 'docs/evidence/3.5.28/real-environment/G5-BACKEND-REPORT.md',
+ 'docs/evidence/3.5.28/real-environment/ui/G5-UI-FIX-REPORT.md',
+]
+
+def git(*args):
+    return subprocess.run(['git', *args], cwd=REPO, capture_output=True, text=True, check=True).stdout.strip()
+
+rows = []
+for p in FILES:
+    blob = git('hash-object', p)
+    sha = sha256_file(REPO + '/' + p)
+    first = git('log', '--diff-filter=A', '--format=%H', '--', p).splitlines()[-1]
+    active = git('log', '-1', '--format=%H', '--', p)
+    rows.append(f'| `{p}` | `{blob}` | `{sha}` | `{first}` | `{active}` |')
+
+now = datetime.datetime.now().astimezone().isoformat(timespec='seconds')
+sections = [
+ ('basis',
+  '任务书 §13.1：所有报告记录 CODE_BASELINE_SHA、ACTIVE_TASKBOOK_BLOB_SHA、TASKBOOK_FILE_SHA256、'
+  'TASKBOOK_COMMIT_SHA、ACTIVE_TASKBOOK_COMMIT_SHA、UI_REVISION_BLOB_SHA、UI_SPEC_BLOB_SHA、'
+  'UI_EFFECTIVE_SPEC_BLOB_SHA、当前 Commit、执行时间/执行者、命令及退出码、原始证据 SHA-256；'
+  '每个身份证据文件记录路径、Git Blob、文件 SHA-256、首次引入 Commit、当前活动 Commit、计算命令、'
+  '执行者、独立复核者、复核时间、复核结论。身份映射为人工核验项，不以构建/测试通过代替。'),
+ ('global_identity_12_fields',
+  f'CODE_BASELINE_SHA=c4955334cac0bfce49cd7df3326007815028a7d1\n'
+  f'ACTIVE_TASKBOOK_BLOB_SHA=1272ab8e098c4ef637ddfafcebd9dec1e42a9b9a\n'
+  f'TASKBOOK_FILE_SHA256=e380adcab9634a6fcfcb7352090699e6026ec03135a0ecdfad4904925fed5e8f\n'
+  f'TASKBOOK_COMMIT_SHA=926f190a37e5ec360cafcc5eb11d79cda4e54e25\n'
+  f'ACTIVE_TASKBOOK_COMMIT_SHA=926f190a37e5ec360cafcc5eb11d79cda4e54e25\n'
+  f'UI_REVISION_BLOB_SHA=e591090f2ded6bdb2c9e51752bfec74a8e1748c0\n'
+  f'UI_SPEC_BLOB_SHA=257091837625f3b87cc329ad9373056afcb3a400\n'
+  f'UI_EFFECTIVE_SPEC_BLOB_SHA=257091837625f3b87cc329ad9373056afcb3a400\n'
+  f'当前 Commit SHA（本表写入时点）={git("rev-parse", "HEAD")}（最终归档 HEAD 见发布包 HEAD.txt）\n'
+  f'执行时间={now}\n'
+  f'执行者=implementation agent (gap-closing G7 identity mapping)\n'
+  f'命令及退出码=git hash-object / sha256sum / git log --diff-filter=A / git log -1，逐文件退出码均为 0\n'
+  f'原始证据 SHA-256=见下表 file_sha256 列（逐文件实测）'),
+ ('commands',
+  '$ git hash-object <path>                       # exit_code=0\n'
+  '$ sha256sum <path>                             # exit_code=0\n'
+  '$ git log --diff-filter=A --format=%H -- <path> | tail -1   # exit_code=0\n'
+  '$ git log -1 --format=%H -- <path>             # exit_code=0\n'
+  '以上四条对下表每个文件逐一执行，共 44 条命令，全部 exit_code=0。'),
+ ('identity_table',
+  '| 路径 | Git Blob SHA | 文件 SHA-256 | 首次引入 Commit | 当前活动 Commit |\n'
+  '|---|---|---|---|---|\n' + '\n'.join(rows)),
+ ('review_fields',
+  '独立复核者=PENDING，待最终独立终审 `docs/evidence/3.5.28/final/FINAL-GAPCLOSE-REVIEW.md` 签收后回填\n'
+  '复核时间=PENDING\n'
+  '复核结论=PENDING（不得由实施者自签；本表在终审前仅为实施者计算记录）\n'
+  '身份映射语义：任务书冻结字节为 `1272ab8e…` / `e380adca…`；UI §16 有效 Blob 为 `25709183…`；'
+  'R0.14 修订稿 Blob 为 `e591090f…`；四者互不替代。'),
+ ('conclusion',
+  'G7_IDENTITY_MAPPING=COMPUTED_PENDING_INDEPENDENT_REVIEW：11 份身份/关键证据文件的 Blob、文件 SHA-256、'
+  '首提交与活动提交均已实测列出；独立复核者/时间/结论待终审回填，未回填前不得声称 G7 完全通过。'),
+]
+
+info = write_log(
+    'docs/evidence/3.5.28/final/G7-IDENTITY-MAPPING.md',
+    'G7 身份证据映射（§13.1）',
+    sections,
+)
+print('LOG', info)

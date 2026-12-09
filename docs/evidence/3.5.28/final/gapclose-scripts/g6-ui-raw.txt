@@ -1,0 +1,10 @@
+G6_UI_SETUP sources=3 csrf_len=64 setup_rc=0
+G6_UI_API GET / n=20 codes=[200] p50_ms=2.053 p95_ms=3.147 max_ms=3.147
+G6_UI_API GET /api/me n=20 codes=[200] p50_ms=2.130 p95_ms=2.406 max_ms=2.406
+G6_UI_API GET /api/sources n=20 codes=[200] p50_ms=11.900 p95_ms=45.953 max_ms=45.953
+G6_UI_API GET /api/sources/27/endpoints n=20 codes=[200] p50_ms=6.419 p95_ms=20.356 max_ms=20.356
+G6_UI_API GET /api/sources/28/endpoints n=20 codes=[200] p50_ms=7.805 p95_ms=11.284 max_ms=11.284
+G6_UI_API GET /api/sources/29/endpoints n=20 codes=[200] p50_ms=7.874 p95_ms=10.495 max_ms=10.495
+G6_UI_BAD_BODIES []
+G6_UI_TOTAL requests=120 failures=0 fail_rate=0.000000 rounds=20
+G6_UI_SEQUENCE sum_of_mean_ms=41.915

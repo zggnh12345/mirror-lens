@@ -1,0 +1,20 @@
+healthz_up=True
+setup=200
+csrf_len=64
+source_create=200 {"id":1,"ok":true}
+
+source_id=1
+endpoints_list=200 {"base_url_mirror":"https://docker.m.daocloud.io:443","endpoints":[{"id":1,"node_id":1,"scheme":"https","address_kind":"domain","canonical_host":"docker.m.daocloud.io","effective_port":443,"origin":"https://docker.m.daocloud.io:443","enabled":true,"preferred":true,"tls_server_name":"","gen":1,"health":"unknown","last_probe_at":0,"fails":0,"latency_ms":0,"tls_ok":true,"cert_days":0,"http_code":0,"error":""}],"policy_initialization":{"status":"not_applicable"},"retired_endpoint_ids":[],"routable":
+endpoint_id=1
+host_caps_post=400 {"error":"暂不支持该 Registry Host（docker.m.daocloud.io），需先加入回源白名单"}
+
+host_caps_get=200 {"hosts":[{"source_id":1,"host":"docker.io","enabled":true,"last_verdict":"Inconclusive","effective_status":"Unknown","registry_path_mode":"","registry_prefix":false,"policy_gen":1},{"source_id":1,"host":"ghcr.io","enabled":true,"last_verdict":"Inconclusive","effective_status":"Unknown","registry_path_mode":"","registry_prefix":false,"policy_gen":1}],"source_id":1}
+
+realm_put=400 {"error":"realm_host_not_in_caps","message":"source host caps 不存在"}
+
+realm_get=400 {"error":"realm_host_not_in_caps","message":"source host caps 不存在"}
+
+registry_get /v2/library/alpine/manifests/latest=401 len=35 body=401 回源失败: 上游返回 401
+
+registry_get /v2/docker.m.daocloud.io/library/alpine/manifests/latest=400 len=71 body=400 路径不合法: 未支持的 Registry Host "docker.m.daocloud.io"
+

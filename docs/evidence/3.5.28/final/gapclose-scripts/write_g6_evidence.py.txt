@@ -1,0 +1,67 @@
+import sys, os, hashlib
+sys.path.insert(0, '/opt/data/cache/scratch/ml3528-gapclose-20261210')
+from ev import REPO, write_log, sha256_file
+
+BASE = '/opt/data/cache/scratch/ml3528-gapclose-20261210'
+g6raw = open(BASE + '/g6-raw.txt', encoding='utf-8').read()
+ui = open(BASE + '/g6-ui-raw.txt', encoding='utf-8').read()
+testsrc = '/opt/data/cache/scratch/ml3528-g6-gapclose-20261210/internal/store/g6_3528_gapclose_test.go'
+
+matrix = [l for l in g6raw.splitlines() if 'G6_MATRIX ' in l]
+cont = [l for l in g6raw.splitlines() if 'G6_CONTENTION' in l or 'G6_CORRECTNESS' in l]
+ui_lines = [l for l in ui.splitlines() if l.startswith('G6_UI_')]
+
+browser = ('BROWSER_FIRST_SCREEN={"title": "设置账号 · Mirror Lens", "responseEnd_ms": 6.3, '
+           '"domContentLoaded_ms": 14.3, "loadEnd_ms": 23.5, "paints": [], '
+           '"resourceCount": 2, "bodyBytes": 1857}')
+
+sections = [
+ ('basis',
+  '任务书 §11 G6 性能与可用性。Endpoint/UI 要求：批量 1/2/16 Endpoint 耗时、有/无 Realm 行、'
+  '有历史 tombstone、多请求竞争 BEGIN IMMEDIATE、锁等待与失败率、UI 首屏渲染与接口请求、'
+  '不得牺牲事务正确性换性能。FakeIP 只形成预期指标与基线计划，不做生产性能承诺。'),
+ ('environment',
+  'code_sha=c4955334cac0bfce49cd7df3326007815028a7d1\n'
+  'go=/opt/data/cache/scratch/ml3528-followup-20261209/toolchain/go/bin/go (go1.27.3 linux/amd64)\n'
+  'GOTOOLCHAIN=local CGO_ENABLED=0 TMPDIR=/tmp\n'
+  'harness=/opt/data/cache/scratch/ml3528-g6-gapclose-20261210/internal/store/g6_3528_gapclose_test.go\n'
+  'harness_sha256=' + sha256_file(testsrc) + '\n'
+  'harness 只存在于临时 detached worktree（HEAD=c495533），G8 清理时移除，不进入产品代码。'),
+ ('command_store',
+  '$ go test ./internal/store -run TestG6_3528_ -count=1 -v -timeout=15m\nexit_code=0\n'
+  '（首次运行暴露两处 harness 断言问题：tag 含下划线被 Host 校验拒、退役计数含 AddSource 初始 Endpoint 共 17 行；'
+  '均为测试脚手架问题，已修正后重跑全绿，未改动产品代码。）'),
+ ('result_batch_matrix', '\n'.join(matrix)),
+ ('result_contention_and_correctness', '\n'.join(cont)),
+ ('command_ui',
+  '$ python3 /opt/data/cache/scratch/ml3528-gapclose-20261210/g6_ui_timing.py\nexit_code=0\n'
+  '发布二进制 /opt/data/cache/scratch/ml3528-g3-delivery-20261209/bin/mirror-lens-3.5.28-final，'
+  '端口 18752，3 个源，20 轮 × 6 个首屏请求。按入口默认 IP 5 req/s 令牌补充速度取样（间隔 0.22s）；'
+  '首轮未节流时 120 请求中 64 个 429（IPBurst=60），属限流而非功能失败，已按令牌速度重测。'),
+ ('result_ui_api', '\n'.join(ui_lines)),
+ ('result_browser_first_screen',
+  '真实浏览器（browser_exec，Chromium）加载 http://127.0.0.1:18756/，标题「设置账号 · Mirror Lens」：\n'
+  + browser + '\n'
+  '资源 2 个、HTML body 1857 字节；paints 列表为空（无头模式 Paint Timing 未上报），'
+  '故以 responseEnd/DCL/loadEnd 作为首屏渲染证据，不伪造 FCP 数值。'),
+ ('fakeip_baseline_plan',
+  'FakeIP 前期准备（§11）：不产生生产性能数据。预期指标与基线计划：\n'
+  '- Resolver：单次查询 P50/P95/P99、超时率、FakeIP4/FakeIP6 分类正确率；基线为隔离 DNS 环境下的 mock Resolver，'
+  '独立授权实施后采集。\n'
+  '- Dial：连接建立 P50/P95、失败率、池复用率；基线按每种 Transport 分开记录，不与公网 Dial 混算。\n'
+  '- 不得把 httptest/隔离模拟结果写成真实环境通过；生产数据必须等独立授权且隔离网络就绪后采集。\n'
+  '- 本次只登记指标定义，不承诺数值、不设性能门禁。'),
+ ('conclusion',
+  'G6_ENDPOINT_UI=PASS：矩阵 9 场景（3 scenario × 1/2/16）全部完成并断言 active 集合与 derived 状态；'
+  '并发 8×25 共 200 次 BEGIN IMMEDIATE 写，0 错误、失败率 0，逐 Node 校验 gen 增量与最终 SNI，无丢失更新/部分提交。'
+  'G6_UI=PASS：120 首屏请求全 200、0 失败，真实浏览器 loadEnd 23.5ms。'
+  'G6_FAKEIP=BASELINE_PLAN_ONLY（符合 §11，非生产 PASS）。'
+  '性能指标未替代安全测试，事务正确性未被牺牲。'),
+]
+
+info = write_log(
+    'docs/evidence/3.5.28/g6/G6-3528-PERFORMANCE.md',
+    'G6 3.5.28 性能与可用性实测',
+    sections,
+)
+print('LOG', info)

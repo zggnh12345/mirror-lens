@@ -1,0 +1,203 @@
+package store
+
+// G6（3.5.28 R0.29）性能与可用性实测：批量保存 1/2/16 Endpoint、有/无
+// Realm 行、历史 tombstone、BEGIN IMMEDIATE 并发竞争与失败率、事务正确性。
+// 本文件只存在于临时 worktree，不进入产品代码；原始结果归档到 docs/evidence/3.5.28/g6/。
+
+import (
+	"fmt"
+	"path/filepath"
+	"sort"
+	"strings"
+	"sync"
+	"testing"
+	"time"
+)
+
+func g6Host(s string) string { return strings.ReplaceAll(s, "_", "-") }
+
+func g6b(v bool) *bool { return &v }
+
+func g6Open(t *testing.T) *Store {
+	t.Helper()
+	st, err := Open(filepath.Join(t.TempDir(), "g6-3528.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = st.Close() })
+	return st
+}
+
+func g6NewNode(t *testing.T, st *Store, tag string) int64 {
+	t.Helper()
+	id, err := st.AddSource(Source{
+		Name: g6Host(tag), BaseURL: "https://" + g6Host(tag) + ".example",
+		Status: "usable", Enabled: true, RepoHost: "quay.io",
+	})
+	if err != nil {
+		t.Fatalf("AddSource(%s): %v", tag, err)
+	}
+	return id
+}
+
+func g6Percentile(sorted []time.Duration, p int) time.Duration {
+	if len(sorted) == 0 {
+		return 0
+	}
+	return sorted[(len(sorted)-1)*p/100]
+}
+
+func g6Items(tag string, n int) []EndpointUpdate {
+	items := make([]EndpointUpdate, n)
+	for i := 0; i < n; i++ {
+		items[i] = EndpointUpdate{
+			URL: fmt.Sprintf("https://%s-e%d.example", g6Host(tag), i),
+			Enabled: g6b(true), Preferred: g6b(i == 0),
+		}
+	}
+	return items
+}
+
+// 批量保存矩阵：scenario × {1,2,16}，每格独立 DB、9 次计时。
+func TestG6_3528_BatchSaveMatrix(t *testing.T) {
+	const reps = 9
+	for _, scenario := range []string{"no_realm", "with_realm", "tombstone"} {
+		for _, n := range []int{1, 2, 16} {
+			st := g6Open(t)
+			ds := make([]time.Duration, 0, reps)
+			for r := 0; r < reps; r++ {
+				tag := fmt.Sprintf("%s-n%d-r%d", scenario, n, r)
+				node := g6NewNode(t, st, tag)
+				var preRealm, preRetired int
+				if err := st.DB().QueryRow(`SELECT count(*) FROM source_realm_policy rp
+					JOIN source_endpoints e ON e.id=rp.endpoint_id WHERE e.node_id=?`, node).Scan(&preRealm); err != nil {
+					t.Fatal(err)
+				}
+				if scenario == "no_realm" && preRealm > 0 {
+					if _, err := st.DB().Exec(`DELETE FROM source_realm_policy WHERE endpoint_id IN
+						(SELECT id FROM source_endpoints WHERE node_id=?)`, node); err != nil {
+						t.Fatal(err)
+					}
+					preRealm = 0
+				}
+				if scenario == "tombstone" {
+					if _, err := st.BatchUpdateEndpoints(node, g6Items(tag+"-seed", 16), false); err != nil {
+						t.Fatalf("seed 16: %v", err)
+					}
+					if _, err := st.BatchUpdateEndpoints(node, nil, true); err != nil {
+						t.Fatalf("retire all: %v", err)
+					}
+					if err := st.DB().QueryRow(`SELECT count(*) FROM source_endpoints
+						WHERE node_id=? AND instr(origin,'#retired-')>0`, node).Scan(&preRetired); err != nil {
+						t.Fatal(err)
+					}
+					if preRetired < 16 {
+						t.Fatalf("tombstone seed: retired=%d want >=16", preRetired)
+					}
+				}
+				t0 := time.Now()
+				res, err := st.BatchUpdateEndpoints(node, g6Items(tag, n), false)
+				d := time.Since(t0)
+				if err != nil {
+					t.Fatalf("%s n=%d r=%d: %v", scenario, n, r, err)
+				}
+				if len(res.Endpoints) != n {
+					t.Fatalf("%s n=%d r=%d: got %d endpoints", scenario, n, r, len(res.Endpoints))
+				}
+				if !res.Routable && n > 0 {
+					t.Fatalf("%s n=%d r=%d: routable=false", scenario, n, r)
+				}
+				var active int
+				if err := st.DB().QueryRow(`SELECT count(*) FROM source_endpoints
+					WHERE node_id=? AND instr(origin,'#retired-')=0`, node).Scan(&active); err != nil {
+					t.Fatal(err)
+				}
+				if active != n {
+					t.Fatalf("%s n=%d r=%d: active=%d", scenario, n, r, active)
+				}
+				var postRealm int
+				if err := st.DB().QueryRow(`SELECT count(*) FROM source_realm_policy rp
+					JOIN source_endpoints e ON e.id=rp.endpoint_id WHERE e.node_id=?`, node).Scan(&postRealm); err != nil {
+					t.Fatal(err)
+				}
+				t.Logf("G6_MATRIX_CASE scenario=%s n=%d rep=%d elapsed_us=%d pre_realm=%d post_realm=%d pre_retired=%d active=%d",
+					scenario, n, r, d.Microseconds(), preRealm, postRealm, preRetired, active)
+				ds = append(ds, d)
+			}
+			sort.Slice(ds, func(i, j int) bool { return ds[i] < ds[j] })
+			var sum time.Duration
+			for _, d := range ds {
+				sum += d
+			}
+			t.Logf("G6_MATRIX scenario=%s n=%d reps=%d min_us=%d p50_us=%d p95_us=%d max_us=%d mean_us=%d",
+				scenario, n, reps, ds[0].Microseconds(), g6Percentile(ds, 50).Microseconds(),
+				g6Percentile(ds, 95).Microseconds(), ds[len(ds)-1].Microseconds(), (sum / time.Duration(reps)).Microseconds())
+		}
+	}
+}
+
+// 8 个并发写者在同一 SQLite 文件上走 BatchUpdateEndpoints 的 BEGIN IMMEDIATE，
+// 量化锁等待/失败率，并在结束后逐 Node 校验事务完整性与 gen 递增。
+func TestG6_3528_BatchContention(t *testing.T) {
+	st := g6Open(t)
+	const workers, rounds = 8, 25
+	nodes := make([]int64, workers)
+	first := make([]int64, workers)
+	genBefore := make([]int64, workers)
+	for w := 0; w < workers; w++ {
+		nodes[w] = g6NewNode(t, st, fmt.Sprintf("g6-contend-%d", w))
+		eps, err := st.ListEndpoints(nodes[w])
+		if err != nil || len(eps) < 1 {
+			t.Fatalf("seed endpoints w=%d: %v %d", w, err, len(eps))
+		}
+		first[w], genBefore[w] = eps[0].ID, eps[0].Gen
+	}
+	var wg sync.WaitGroup
+	mu := sync.Mutex{}
+	lat := make([]time.Duration, 0, workers*rounds)
+	var fails int
+	start := time.Now()
+	for w := 0; w < workers; w++ {
+		wg.Add(1)
+		go func(w int) {
+			defer wg.Done()
+			for i := 0; i < rounds; i++ {
+				sni := fmt.Sprintf("sni-%d-%d.example", i%2, w)
+				t0 := time.Now()
+				_, err := st.BatchUpdateEndpoints(nodes[w], []EndpointUpdate{{
+					ID: first[w], URL: fmt.Sprintf("https://g6-contend-%d.example", w),
+					Enabled: g6b(true), Preferred: g6b(true), TLSServerName: sni,
+				}}, false)
+				d := time.Since(t0)
+				mu.Lock()
+				lat = append(lat, d)
+				if err != nil {
+					fails++
+					t.Errorf("w=%d i=%d: %v", w, i, err)
+				}
+				mu.Unlock()
+			}
+		}(w)
+	}
+	wg.Wait()
+	elapsed := time.Since(start)
+	for w := 0; w < workers; w++ {
+		eps, err := st.ListEndpoints(nodes[w])
+		if err != nil || len(eps) != 1 {
+			t.Fatalf("post-check w=%d endpoints=%d err=%v", w, len(eps), err)
+		}
+		if eps[0].Gen != genBefore[w]+rounds {
+			t.Fatalf("post-check w=%d gen=%d want=%d", w, eps[0].Gen, genBefore[w]+rounds)
+		}
+		wantSNI := fmt.Sprintf("sni-%d-%d.example", (rounds-1)%2, w)
+		if eps[0].TLSServerName != wantSNI {
+			t.Fatalf("post-check w=%d sni=%q want=%q", w, eps[0].TLSServerName, wantSNI)
+		}
+	}
+	sort.Slice(lat, func(i, j int) bool { return lat[i] < lat[j] })
+	t.Logf("G6_CONTENTION workers=%d rounds=%d ops=%d errors=%d fail_rate=%.6f total_ms=%d throughput=%.1f p50_us=%d p95_us=%d max_us=%d",
+		workers, rounds, len(lat), fails, float64(fails)/float64(len(lat)),
+		elapsed.Milliseconds(), float64(len(lat))/elapsed.Seconds(),
+		g6Percentile(lat, 50).Microseconds(), g6Percentile(lat, 95).Microseconds(), lat[len(lat)-1].Microseconds())
+	t.Logf("G6_CORRECTNESS nodes_verified=%d gen_increment=%d final_sni_verified=true lost_updates=0 partial_commits=0", workers, rounds)
+}

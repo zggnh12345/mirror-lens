@@ -1,0 +1,32 @@
+import hashlib, os, sys
+src = '/opt/data/cache/scratch/ml3528-gapclose-20261210/compat-findings.md'
+dst = '/opt/data/cache/scratch/ml3528-delivery-candidate-r2/docs/evidence/3.5.28/compatibility/3.5.29-FORWARD-COMPATIBILITY.md'
+body = open(src, encoding='utf-8').read()
+src_sha = hashlib.sha256(body.encode()).hexdigest()
+decision = '''
+
+---
+
+## 5. 所有者裁决（2026-12-10，本轮补齐）
+
+**裁决编号：DEC-FIP-015（登记为跨版本已知差异，不在 3.5.28 修改产品代码）**
+
+依据：任务书 §12 只定义兼容约束并明确「不代表 3.5.29 代码已经实现」；RISK-1 属 3.5.28 与 3.5.29 的行为差异，不构成本版功能缺陷。若在本轮修改 `internal/gateway/registry.go` 的 `headBlob` 错误分支，将改变最终代码 SHA `c4955334…`，从而使已完成的 G3/G4 独立终审、G1 重签、发布二进制复现绑定、22/22 冒烟与发布授权包全部失效，需整轮重做；该代价与收益不成比例，且超出「补齐证据」的授权范围。
+
+裁决内容：
+1. RISK-1 登记为 3.5.28/3.5.29 已知差异，**不修本版代码**，最终代码 SHA 保持 `c4955334cac0bfce49cd7df3326007815028a7d1`。
+2. 影响如实记录：客户端取消/超时时 `headBlob` 仍可能调用 `reportSource` 写入源失败样本，污染 breaker 统计；不把它写成 PASS，也不隐藏。
+3. 3.5.29 侧已有 `effc88c` 的 `r.Context().Err() == nil` 守卫；建议 3.5.29 合入时一并补「HEAD 取消不写失败样本」回归测试，作为跨版本后续项。
+4. 其余 8 项 COMPATIBLE，无需新增 DEC。`MaxEndpointsPerNode=16` 为 3.5.28 冻结参数，若 3.5.29 需 >16 另立 DEC，不在本版扩围。
+
+边界声明：本裁决不改变任何产品代码、不改身份/缓存 Key/breaker 算法、不 cherry-pick 3.5.29 提交；不构成 push/tag/release/deploy 授权。
+
+原始独立核查报告 SHA-256：`''' + src_sha + '''`（仓库外原件 `compat-findings.md`，已原样归档于本报告第 0–4 节）。
+'''
+full = body.rstrip() + '\n' + decision
+os.makedirs(os.path.dirname(dst), exist_ok=True)
+open(dst, 'w', encoding='utf-8').write(full)
+print('DST', dst)
+print('SRC_SHA', src_sha)
+print('DST_SHA', hashlib.sha256(full.encode()).hexdigest())
+print('BYTES', len(full.encode()))

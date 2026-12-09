@@ -1,0 +1,92 @@
+#!/usr/bin/env python3
+"""G5 C 类真实 Registry 端到端尝试：真实公网 IP 镜像站 + 合法 realm 策略。
+只改临时 config/data，不改系统 DNS/路由/生产配置，不记录任何凭据。"""
+import http.cookiejar, json, os, secrets, shutil, subprocess, time, urllib.request, urllib.error
+
+BASECFG = '/opt/data/cache/scratch/ml3528-gapclose-20261210/config.yaml'
+WORK = '/opt/data/cache/scratch/ml3528-gapclose-20261210'
+BIN = '/opt/data/cache/scratch/ml3528-g3-delivery-20261209/bin/mirror-lens-3.5.28-final'
+PORT = 18760
+BASE = f'http://127.0.0.1:{PORT}'
+CFG = WORK + '/g5c-config.yaml'
+DATA = WORK + '/g5c-data'
+shutil.rmtree(DATA, ignore_errors=True)
+os.makedirs(DATA, exist_ok=True)
+cfg = open(BASECFG, encoding='utf-8').read()
+assert 'upstream: registry-1.docker.io' in cfg
+cfg = cfg.replace('upstream: registry-1.docker.io', 'upstream: docker.m.daocloud.io', 1)
+open(CFG, 'w', encoding='utf-8').write(cfg)
+
+lines = []
+def log(tag, val):
+    s = f'{tag}={val}'
+    lines.append(s)
+    print(s)
+
+proc = subprocess.Popen([BIN, '-config', CFG, '-no-seed', '-addr', f'127.0.0.1:{PORT}', '-data', DATA],
+                        stdout=open(DATA + '/server.log', 'w'), stderr=subprocess.STDOUT)
+try:
+    up = False
+    for _ in range(80):
+        time.sleep(0.25)
+        try:
+            if urllib.request.urlopen(BASE + '/healthz', timeout=2).status == 200:
+                up = True; break
+        except Exception: pass
+    log('healthz_up', up)
+    jar = http.cookiejar.CookieJar()
+    op = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
+    csrf = ''
+    def call(method, path, body=None, extra=None):
+        global csrf
+        h = dict(extra or {})
+        data = None
+        if body is not None:
+            data = json.dumps(body).encode(); h['Content-Type'] = 'application/json'
+        if csrf: h['X-CSRF-Token'] = csrf
+        req = urllib.request.Request(BASE + path, data=data, headers=h, method=method)
+        try:
+            with op.open(req, timeout=30) as r:
+                return r.status, dict(r.headers), r.read()
+        except urllib.error.HTTPError as e:
+            return e.code, dict(e.headers), e.read()
+    code, _, raw = call('POST', '/api/setup', {'user': 'g5cadmin', 'pass': secrets.token_urlsafe(16)})
+    log('setup', code)
+    code, _, raw = call('GET', '/api/me')
+    csrf = json.loads(raw).get('csrf', '')
+    log('csrf_len', len(csrf))
+    code, _, raw = call('POST', '/api/sources', {'name': 'g5c-real-mirror',
+        'endpoint': {'scheme': 'https', 'address': 'docker.m.daocloud.io:443'}})
+    log('source_create', f'{code} {raw[:300].decode("utf8","replace")}')
+    j = json.loads(raw) if raw else {}
+    sid = j.get('id') or (j.get('source') or {}).get('id')
+    log('source_id', sid)
+    code, _, raw = call('GET', f'/api/sources/{sid}/endpoints')
+    log('endpoints_list', f'{code} {raw[:500].decode("utf8","replace")}')
+    eps = json.loads(raw).get('endpoints') or []
+    eid = eps[0].get('id') if eps else None
+    log('endpoint_id', eid)
+    realm = 'https://m.daocloud.io/auth/token'
+    code, _, raw = call('POST', f'/api/sources/{sid}/hosts', {
+        'host': 'docker.m.daocloud.io', 'primary_realm': realm, 'extra_realms': []})
+    log('host_caps_post', f'{code} {raw[:400].decode("utf8","replace")}')
+    code, _, raw = call('GET', f'/api/sources/{sid}/hosts')
+    log('host_caps_get', f'{code} {raw[:400].decode("utf8","replace")}')
+    code, _, raw = call('PUT', f'/api/sources/{sid}/endpoints/{eid}/realm-policy?host=docker.m.daocloud.io',
+                        {'primary_realm': realm, 'extra_realms': []})
+    log('realm_put', f'{code} {raw[:400].decode("utf8","replace")}')
+    code, _, raw = call('GET', f'/api/sources/{sid}/endpoints/{eid}/realm-policy?host=docker.m.daocloud.io')
+    log('realm_get', f'{code} {raw[:400].decode("utf8","replace")}')
+    accept = 'application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json, application/vnd.docker.distribution.manifest.v2+json'
+    for path in ['/v2/library/alpine/manifests/latest', '/v2/docker.m.daocloud.io/library/alpine/manifests/latest']:
+        try:
+            code, hdrs, raw = call('GET', path, extra={'Accept': accept})
+            log('registry_get ' + path, f'{code} len={len(raw)} body={raw[:400].decode("utf8","replace")}')
+        except Exception as e:
+            log('registry_get ' + path, 'EXC ' + repr(e))
+finally:
+    proc.terminate()
+    try: proc.wait(timeout=5)
+    except Exception: proc.kill()
+    open(WORK + '/g5c-attempt.txt', 'w', encoding='utf-8').write('\n'.join(lines) + '\n')
+    print('LOG_WRITTEN', WORK + '/g5c-attempt.txt')
