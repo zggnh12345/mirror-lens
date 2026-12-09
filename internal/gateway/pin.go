@@ -74,6 +74,12 @@ func (g *Gateway) pinUsable(t TrustedRelay) (pinned bool, err error) {
 		}
 		return false, nil
 	}
+	if strings.TrimSpace(t.PinHost) == "" {
+		// TP-01：历史行可能是 trusted=1、pin_state=confirmed 但 pin_host 为空。
+		// 没有钉住的主机名就无从校验证书与地址，必须按未钉住处理（fail closed），
+		// 不能因为 IP/状态字段看起来可用就放行。
+		return false, errRelayUnpinned
+	}
 	if len(store.RelayPinIPs(t.PinIPv4))+len(store.RelayPinIPs(t.PinIPv6)) == 0 {
 		return false, errRelayUnpinned
 	}

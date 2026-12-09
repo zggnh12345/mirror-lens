@@ -18,6 +18,16 @@ import (
 // 或者域名解析成内网地址时必须在拨号层被拦下，不能因为「只是抓个文本」就放行。
 var feedGuard = safehttp.Default()
 
+// canonicalSourceBaseURL 让自动发现/种子建源与初始 Endpoint 使用同一规范化身份，
+// 避免 sources.base_url 与 endpoint origin 在生命周期起点分叉（EP-P2-01）。
+func canonicalSourceBaseURL(host string) string {
+	raw := "https://" + host
+	if _, _, _, _, origin, err := store.NormalizeEndpoint(raw); err == nil {
+		return origin
+	}
+	return raw
+}
+
 // Scan 抓取全部发现源，把库里没有的主机写进 pending 池，返回新增数量。
 // 发现的只是候选：能力留空，由探测决定去留。
 func Scan(ctx context.Context, st *store.Store) (int, error) {
@@ -67,7 +77,7 @@ func Scan(ctx context.Context, st *store.Store) (int, error) {
 			note += "（在线）"
 		}
 		_, err := st.AddSource(store.Source{
-			BaseURL:   "https://" + h,
+			BaseURL:   canonicalSourceBaseURL(h),
 			Name:      h,
 			SiteName:  ResolveSiteName(c.site, "https://"+h),
 			Origin:    "discovered",

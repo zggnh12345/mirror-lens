@@ -53,7 +53,7 @@ func Seed(st *store.Store) (int, error) {
 	added := 0
 	add := func(host, note, kind string) {
 		x := store.Source{
-			BaseURL: "https://" + host, Name: host,
+			BaseURL: canonicalSourceBaseURL(host), Name: host,
 			SiteName: ResolveSiteName("", "https://"+host),
 			Origin:   "seed", Enabled: true, Status: "pending", Note: note,
 			DockerCap: store.CapUnknown, GithubCap: store.CapUnknown,

@@ -257,7 +257,7 @@ func (s *Server) endpointRealmPolicy(w http.ResponseWriter, r *http.Request, nod
 		}
 		p, err := s.st.GetEndpointRealmPolicy(nodeID, endpointID, host)
 		if err != nil {
-			writeJSON(w, realmPolicyErrStatus(err), map[string]string{"error": err.Error()})
+			writeJSON(w, realmPolicyErrStatus(err), map[string]any{"error": realmPolicyErrCode(err), "message": err.Error()})
 			return
 		}
 		writeRow(p, 200)
@@ -299,7 +299,7 @@ func (s *Server) endpointRealmPolicy(w http.ResponseWriter, r *http.Request, nod
 		}
 		p, err := s.st.PutEndpointRealmPolicy(r.Context(), nodeID, endpointID, in.Host, in.PrimaryRealm, in.ExtraRealms, expected, false)
 		if err != nil {
-			writeJSON(w, realmPolicyErrStatus(err), map[string]string{"error": err.Error()})
+			writeJSON(w, realmPolicyErrStatus(err), map[string]any{"error": realmPolicyErrCode(err), "message": err.Error()})
 			return
 		}
 		s.eng.InvalidateSource(nodeID)
@@ -317,7 +317,7 @@ func (s *Server) endpointRealmPolicy(w http.ResponseWriter, r *http.Request, nod
 		}
 		cur, err := s.st.GetEndpointRealmPolicy(nodeID, endpointID, host)
 		if err != nil {
-			writeJSON(w, realmPolicyErrStatus(err), map[string]string{"error": err.Error()})
+			writeJSON(w, realmPolicyErrStatus(err), map[string]any{"error": realmPolicyErrCode(err), "message": err.Error()})
 			return
 		}
 		var in struct {
@@ -350,7 +350,7 @@ func (s *Server) endpointRealmPolicy(w http.ResponseWriter, r *http.Request, nod
 		}
 		p, err := s.st.PutEndpointRealmPolicy(r.Context(), nodeID, endpointID, host, primary, extra, expected, false)
 		if err != nil {
-			writeJSON(w, realmPolicyErrStatus(err), map[string]string{"error": err.Error()})
+			writeJSON(w, realmPolicyErrStatus(err), map[string]any{"error": realmPolicyErrCode(err), "message": err.Error()})
 			return
 		}
 		s.eng.InvalidateSource(nodeID)
@@ -381,7 +381,7 @@ func (s *Server) endpointRealmPolicy(w http.ResponseWriter, r *http.Request, nod
 		}
 		old, _ := s.st.GetEndpointRealmPolicy(nodeID, endpointID, host)
 		if err := s.st.DeleteEndpointRealmPolicyAtGen(r.Context(), nodeID, endpointID, host, expected); err != nil {
-			writeJSON(w, realmPolicyErrStatus(err), map[string]string{"error": err.Error()})
+			writeJSON(w, realmPolicyErrStatus(err), map[string]any{"error": realmPolicyErrCode(err), "message": err.Error()})
 			return
 		}
 		s.eng.InvalidateSource(nodeID)
@@ -395,14 +395,38 @@ func (s *Server) endpointRealmPolicy(w http.ResponseWriter, r *http.Request, nod
 
 func realmPolicyErrStatus(err error) int {
 	switch {
-	case errors.Is(err, v2auth.ErrPolicyMissing), errors.Is(err, store.ErrEndpointNotFound), errors.Is(err, store.ErrSourceNotFound):
+	case errors.Is(err, v2auth.ErrPolicyMissing), errors.Is(err, store.ErrRealmPolicyMissing), errors.Is(err, store.ErrEndpointNotFound), errors.Is(err, store.ErrSourceNotFound):
 		return 404
 	case errors.Is(err, store.ErrRealmPolicyExists), errors.Is(err, store.ErrRealmPolicyGenConflict), errors.Is(err, store.ErrRealmEndpointRetired):
 		return 409
 	case errors.Is(err, store.ErrHostCapsNotFound):
 		return 400
+	case errors.Is(err, store.ErrRealmPreferredConflict):
+		// 任务书 §3.8.8：多个有效 preferred 属数据库异常，不得静默择一。
+		return 500
 	default:
 		return 400
+	}
+}
+
+// realmPolicyErrCode 把 store/v2auth 哨兵映射为任务书 §3.8.8 的稳定错误码。
+// 客户端按 code 分支，message 保留人类可读文本，二者不得互相替代。
+func realmPolicyErrCode(err error) string {
+	switch {
+	case errors.Is(err, store.ErrRealmEndpointRetired):
+		return "realm_endpoint_retired"
+	case errors.Is(err, store.ErrEndpointNotFound), errors.Is(err, store.ErrSourceNotFound):
+		return "realm_endpoint_not_found"
+	case errors.Is(err, store.ErrHostCapsNotFound):
+		return "realm_host_not_in_caps"
+	case errors.Is(err, v2auth.ErrPolicyMissing), errors.Is(err, store.ErrRealmPolicyMissing):
+		return "realm_policy_not_found"
+	case errors.Is(err, store.ErrRealmPolicyExists), errors.Is(err, store.ErrRealmPolicyGenConflict):
+		return "realm_policy_gen_conflict"
+	case errors.Is(err, store.ErrRealmPreferredConflict):
+		return "realm_preferred_conflict"
+	default:
+		return "realm_invalid"
 	}
 }
 

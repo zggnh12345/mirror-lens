@@ -6,8 +6,6 @@ import (
 	"errors"
 	"flag"
 	"fmt"
-	"net"
-	"net/url"
 	"os"
 	"sort"
 	"strconv"
@@ -796,39 +794,10 @@ func backfillEndpointsTx(tx *sql.Tx) error {
 		"checks", "source_health", "source_health_scope", "breaker_state",
 	}
 	for _, r := range list {
-		u, err := url.Parse(r.url)
-		if err != nil || u.Host == "" {
-			return fmt.Errorf("source %d 的 base_url 无法解析: %q", r.id, r.url)
+		scheme, kind, host, pnum, origin, err := endpointFromLegacyBaseURL(r.url)
+		if err != nil {
+			return fmt.Errorf("source %d 的 base_url 非法: %w", r.id, err)
 		}
-		scheme := strings.ToLower(u.Scheme)
-		if scheme == "" {
-			scheme = "https"
-		}
-		if scheme != "http" && scheme != "https" {
-			return fmt.Errorf("source %d 的 base_url scheme 非法: %q", r.id, r.url)
-		}
-		host := u.Hostname()
-		port := u.Port()
-		if port == "" {
-			if scheme == "https" {
-				port = "443"
-			} else {
-				port = "80"
-			}
-		}
-		var pnum int
-		if _, err := fmt.Sscanf(port, "%d", &pnum); err != nil || pnum <= 0 || pnum > 65535 {
-			return fmt.Errorf("source %d 的 base_url 端口非法: %q", r.id, r.url)
-		}
-		kind := "domain"
-		if ip := net.ParseIP(host); ip != nil {
-			if ip.To4() != nil {
-				kind = "ipv4"
-			} else {
-				kind = "ipv6"
-			}
-		}
-		origin := scheme + "://" + net.JoinHostPort(host, port)
 		allowPlain := 0
 		if scheme == "http" {
 			allowPlain = 1
@@ -851,6 +820,20 @@ VALUES (?, ?, ?, ?, ?, ?, 1, 1, '', ?, 1, ?, ?)`,
 		}
 	}
 	return nil
+}
+
+// endpointFromLegacyBaseURL 让迁移回填复用在线写入的唯一规范化与准入规则
+// （EP-P2-03）：不得用 net/url 自造解析，否则 userinfo/路径/query/FakeIP
+// 会被静默接受或截断，迁移结果与运行时身份不一致。
+func endpointFromLegacyBaseURL(raw string) (scheme, kind, host string, port int, origin string, err error) {
+	scheme, kind, host, port, origin, err = store.NormalizeEndpoint(raw)
+	if err != nil {
+		return "", "", "", 0, "", err
+	}
+	if err := store.CheckEndpointAdmission(origin); err != nil {
+		return "", "", "", 0, "", err
+	}
+	return scheme, kind, host, port, origin, nil
 }
 
 func backfillTrustedMappingsTx(tx *sql.Tx) error {
