@@ -1,0 +1,34 @@
+# 3.5.28 发布二进制冒烟（实施者运行，非独立 Reviewer 验收）
+date_start=2026-12-10T00:54:04+08:00
+binary=/opt/data/cache/scratch/ml3528-g3-delivery-20261209/bin/mirror-lens-3.5.28-final
+14894910805e76661108496a65f0eb338806715df1c280006a2a88f5eadafac7  /opt/data/cache/scratch/ml3528-g3-delivery-20261209/bin/mirror-lens-3.5.28-final
+goverm=go version go1.27.3 linux/amd64
+cmd=python3 /opt/data/cache/scratch/ml3528-release-smoke.py /opt/data/cache/scratch/ml3528-g3-delivery-20261209/bin/mirror-lens-3.5.28-final 18748
+---
+PASS  healthz 上线  
+PASS  POST /api/setup -> 200  got 200 {"ok": true}
+PASS  setup 建号  
+PASS  GET /api/me -> 200  got 200 {"csrf": "081329cdc24189b4ad413fb77b6ff4d6caae73c1402de3e3b193e658fd48781e", "must_change": false, "user": "smokeadmin", "version": "3.5.28"}
+PASS  GET /api/me 拿到 csrf  len=64
+PASS  缺 csrf 的写被拒  got 403
+PASS  POST /api/sources -> 200  got 200 {"id": 27, "ok": true}
+PASS  POST /api/sources 建源  sid=27
+PASS  GET /api/sources/27/endpoints -> 200  got 200 {"base_url_mirror": "https://quay.io:443", "endpoints": [{"id": 27, "node_id": 27, "scheme": "https", "address_kind": "domain", "canonical_host": "quay.io", "ef
+PASS  GET endpoints 返回列表  n=1
+PASS  PUT /api/sources/27/endpoints -> 200  got 200 {"base_url_mirror": "https://quay.io:443", "endpoints": [{"id": 27, "node_id": 27, "scheme": "https", "address_kind": "domain", "canonical_host": "quay.io", "ef
+PASS  no-op PUT 不改集合  retired=[] n=1
+PASS  GET /api/sources/27/endpoints -> 200  got 200 {"base_url_mirror": "https://quay.io:443", "endpoints": [{"id": 27, "node_id": 27, "scheme": "https", "address_kind": "domain", "canonical_host": "quay.io", "ef
+PASS  no-op 后 id 集合不变  [27] -> [27]
+PASS  直接改旧 id 地址被拒 409  got 409 endpoint_identity_change_requires_new_id: id=27
+PASS  PUT /api/sources/27/endpoints -> 200  got 200 {"base_url_mirror": "https://mirror.example.com:443", "endpoints": [{"id": 28, "node_id": 27, "scheme": "https", "address_kind": "domain", "canonical_host": "mi
+PASS  新 id=0 建新地址成功  ids=[28] retired=[27]
+PASS  换址后旧行已退役  retired=[27] expect_old=27
+PASS  换址后活动行是新地址  url=https://mirror.example.com:443
+PASS  空集合缺 confirm 被拒  got 400 endpoint_retire_all_confirmation_required
+PASS  未知字段被拒 400  got 400 unknown_field
+PASS  缺 enabled 被拒 400  got 400 missing_boolean
+
+=== 22/22 PASS, 0 FAIL ===
+---
+exit_code=0
+date_end=2026-12-10T00:54:05+08:00

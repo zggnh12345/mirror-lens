@@ -1,9 +1,16 @@
 # 3.5.28 最终 SHA 重绑登记（§26.7）
 
 - 最终代码 SHA：`c4955334cac0bfce49cd7df3326007815028a7d1`
-- 文档 HEAD：`c4955334cac0bfce49cd7df3326007815028a7d1`（同 HEAD，非 docs 差异 0，工作树干净）
-- 二进制：`/opt/data/cache/scratch/ml3528-g5fix-20261209/bin/mirror-lens-v5`
-  SHA-256 `f552a852f4bb33bde4276c2ea2233c57166f5bc59dc3468b0eb471dfe94933fc`
+- 文档 HEAD：`de0b2aad98ce8bd243c627503500fdc55c93dd82`（其后仅 docs/证据提交；
+  `git diff c495533..HEAD -- . ':(exclude)docs'` 实测 0 行，工作树干净）
+- 发布二进制：`/opt/data/cache/scratch/ml3528-g3-delivery-20261209/bin/mirror-lens-3.5.28-final`
+  SHA-256 `14894910805e76661108496a65f0eb338806715df1c280006a2a88f5eadafac7`
+  —— 由 FINAL_CODE_SHA 干净树 `CGO_ENABLED=0 go build -trimpath` 生成，
+  `go version -m` 实测 `vcs.revision=c4955334…`、`vcs.modified=false`，同源两次构建逐字节一致。
+- 取证构建（独立 Reviewer 当场实测，历史记录不改写）：`f552a852f4bb33bde4276c2ea2233c57166f5bc59dc3468b0eb471dfe94933fc`；
+  冻结构建 `318309157df951aa9c989db3dc99c5b8b2364972537215afa3281df49887b0a3`。
+  三者 `.text` 段 SHA-256 同为 `27fd07d9872d6e8908d860284f681b8b7802c2413ec2920ab4f03a1ebc1a4411`，
+  机器码完全一致，字节差仅在构建 ID / VCS 元数据段。
 
 ## 终态裁定
 
