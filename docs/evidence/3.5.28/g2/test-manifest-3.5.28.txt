@@ -1,6 +1,6 @@
 # 3.5.28 最终门禁具名测试清单
-# 条目数：196
-# 代码基线：cce29584881ebbca740eeebdd2146bfe35eacdc5
+# 条目数：199
+# 代码基线：22c22050be17b6ac9b8fcdb5080cc039d7592e93
 # 生成：由 ml3528-acc-plan.json（179 项）+ 本轮新增缺陷/补测 + R-11 合并去重
 cmd/db-migrate	TestEP_P2_03_BackfillCallSiteRejectsAndCanonicalizes
 cmd/db-migrate	TestEP_P2_03_BackfillUsesNormalizeAndAdmission
@@ -198,3 +198,6 @@ internal/v2auth	TestRedirectHopStateRejectsInvalidNoReauthCombinations
 internal/v2auth	TestRedirectHopStateSnapshotGetterIsolation
 internal/v2auth	TestRedirectHopStateValidationAndRoundTrip
 internal/v2auth	TestRegistryRequestIdentityAuthorityAndValidity
+internal/store	TestSN05_AddressChangePreservesSNI
+internal/store	TestREALM_P1_03_HTTPRealmUsesEndpointOrigin
+internal/store	TestREALM_P1_04_DeleteInvalidatesVerdicts
