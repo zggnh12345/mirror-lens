@@ -12,12 +12,15 @@
 | `TASKBOOK_COMMIT_SHA` = `ACTIVE_TASKBOOK_COMMIT_SHA` | `926f190a37e5ec360cafcc5eb11d79cda4e54e25` |
 | `UI_REVISION_BLOB_SHA` | `e591090f2ded6bdb2c9e51752bfec74a8e1748c0` |
 | `UI_EFFECTIVE_SPEC_BLOB_SHA` | `257091837625f3b87cc329ad9373056afcb3a400` |
+| `UI_SPEC_BLOB_SHA`（§13.1 必填；UI 走正式合并路径） | `257091837625f3b87cc329ad9373056afcb3a400`（与 `UI_EFFECTIVE_SPEC_BLOB_SHA` 同值；另见 `../g1/UI-MERGE-RECORD.md:14-16`） |
 | 工具链 | `go1.27.3 linux/amd64`，`GOTOOLCHAIN=local`，`GOROOT=/opt/data/cache/scratch/ml3528-followup-20261209/toolchain/go` |
 | 环境 | `GOPATH=/opt/data/cache/scratch/g0-gopath`，`GOCACHE=/opt/data/cache/scratch/g0-gocache`，`TMPDIR=/tmp`；test 用 `CGO_ENABLED=0`，race 用 `CGO_ENABLED=1` |
 | 执行者 | Hermes 主控（实施者）；独立 Reviewer 判定见 `../g3/G3-REPORT-FINAL.md`、`../g3/G4-REPORT-FINAL.md` |
 | 工作树 | `git status --short` 为空（本报告提交前）；`git diff --name-only 22c2205..HEAD -- . ':(exclude)docs'` 为 0 行 |
 
 上述任务书身份字段均与 `docs/drafts/3.5.28-r29/3.5.28-R0.29-身份清单.txt` 逐字核对一致（`TASKBOOK_FILE_SHA256` 由 `sha256sum` 实测复算）。
+
+**文档 HEAD 前移登记（§26.6）**：`DOCUMENT_HEAD_SHA` 为出具本报告时的 HEAD（`50abec7`）。此后又有 2 个仅 docs 的提交：`ecae22c`（本报告归档）、`6ac835b`（G5 真实环境证据归档）。截至 `6ac835b`，`git diff --name-only 22c22050be17b6ac9b8fcdb5080cc039d7592e93..6ac835b -- . ':(exclude)docs'` 为 **0 行**，代码树等价；当前实际 HEAD 可由 `git rev-parse HEAD` 复核，任何后续提交若同样仅动 `docs/`，即维持等价，若动了非 docs 文件则本报告失效需重出。
 
 ## 2. 最终代码 SHA 全仓命令与结果
 
