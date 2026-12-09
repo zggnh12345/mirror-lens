@@ -25,7 +25,7 @@ document_head_at_start=edbd05b64bab0cf8652497507af833fa66f9223f
 | `g5c_attempt.py.txt` | `93938feb4d34b1684b4439e2866b27fbcc08b79d7211a5a1c76a183472e2c0d7` |
 | `g6_3528_gapclose_test.go.txt` | `df5813c8ab75f188717df95e693207c48167eeccee7a861fd586df4a44faf743` |
 | `archive_compat.py.txt` | `736c0041a7bc2d5decb2e86d9355768286148a5fea36133c94484d77ace8cf9c` |
-| `g5c-attempt.txt` | `9b834a63c3e8a1fd21a8ae753a1753e38f736e817463947e5700df6bd9a5686d` |
+| `g5c-attempt.txt` | `b11113c07dae1c1e3fbcd53aea30b99fddf815ae303033b3467e6de855c63e4c` |
 | `g6-raw.txt` | `c68f9b052bcb08a6ab2e84c6d491197900924d448c4209ca0fa02f32fde400c7` |
 | `g6-ui-raw.txt` | `bc95047a9ad9dcb02855fe89c4ab025f556cd0799125cc6b079b5bd2f52a88d4` |
 | `gapclose-config.yaml.txt` | `1bf7372a87472fd3543c4443b22c03dccedd2281fd2afba9bff82a94ad4e2068` |
@@ -179,3 +179,8 @@ G8_CLEANUP=PASS：临时 worktree/脚本/数据/过期包均已清理；清理�
 
 log_path=docs/evidence/3.5.28/final/G8-CLEANUP-RECORD.md
 log_sha256_before_self_hash=9be15bcbe33616c07729dbf31a2ac21e586e6e5e1a07c97cf6ddc35384dd3d97
+
+## errata_20261210
+
+独立终审 `FINAL-GAPCLOSE-REVIEW.md` 发现 `c495533..HEAD` 的扩展范围 `git diff --check` 为 rc=2：本记录归档的 `gapclose-scripts/g5c-attempt.txt` 末尾多一空行。已删除该空行，文件 SHA-256 由上表原登记 `9b834a63c3e8a1fd21a8ae753a1753e38f736e817463947e5700df6bd9a5686d` 更正为 `b11113c07dae1c1e3fbcd53aea30b99fddf815ae303033b3467e6de855c63e4c`（上表已更新）。正文 G5-C 报告中引用的原始尝试文本保留原样，属引用快照，不作为该文件字节身份。更正后 `git diff --check c4955334cac0bfce49cd7df3326007815028a7d1..HEAD` rc=0。本更正仅删空行，不改变任何证据语义或产品代码。
+

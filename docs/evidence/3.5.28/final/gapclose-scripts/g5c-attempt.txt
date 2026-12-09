@@ -17,4 +17,3 @@ realm_get=400 {"error":"realm_host_not_in_caps","message":"source host caps 不�
 registry_get /v2/library/alpine/manifests/latest=401 len=35 body=401 回源失败: 上游返回 401
 
 registry_get /v2/docker.m.daocloud.io/library/alpine/manifests/latest=400 len=71 body=400 路径不合法: 未支持的 Registry Host "docker.m.daocloud.io"
-
