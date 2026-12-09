@@ -28,6 +28,21 @@ func canonicalSourceBaseURL(host string) string {
 	return raw
 }
 
+// findSourceByCanonicalBase 按规范化 origin 查找已有源，兼容旧库里未写端口的
+// 历史 base_url（EP-P2-01 升级幂等）。
+func findSourceByCanonicalBase(st *store.Store, canonical string) *store.Source {
+	srcs, err := st.ListSources()
+	if err != nil {
+		return nil
+	}
+	for i := range srcs {
+		if _, _, _, _, o, e := store.NormalizeEndpoint(srcs[i].BaseURL); e == nil && o == canonical {
+			return &srcs[i]
+		}
+	}
+	return nil
+}
+
 // Scan 抓取全部发现源，把库里没有的主机写进 pending 池，返回新增数量。
 // 发现的只是候选：能力留空，由探测决定去留。
 func Scan(ctx context.Context, st *store.Store) (int, error) {

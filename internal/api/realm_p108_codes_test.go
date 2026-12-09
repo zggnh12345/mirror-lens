@@ -1,7 +1,10 @@
 package api
 
 import (
+	"encoding/json"
 	"errors"
+	"net/http"
+	"net/http/httptest"
 	"testing"
 
 	"github.com/zggnh12345/mirror-lens/internal/store"
@@ -39,4 +42,64 @@ func TestG0_REALM_P1_08_StableRealmErrorCodes(t *testing.T) {
 			}
 		})
 	}
+}
+
+func assertRealmCode(t *testing.T, rec *httptest.ResponseRecorder, status int, code string) {
+	t.Helper()
+	if rec.Code != status {
+		t.Fatalf("status: got %d want %d body=%s", rec.Code, status, rec.Body.String())
+	}
+	var body map[string]any
+	if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
+		t.Fatalf("body 不是 JSON: %v %s", err, rec.Body.String())
+	}
+	if got, _ := body["error"].(string); got != code {
+		t.Fatalf("error code: got %q want %q body=%s", got, code, rec.Body.String())
+	}
+}
+
+// 真实 HTTP 出口必须带稳定码，而不只是映射函数本身正确。
+func TestG0_REALM_P1_08_HTTPStableCodes(t *testing.T) {
+	st, h, ck, id, ep, path := r29RealmFixture(t)
+
+	// 建源会为 caps Host 预置策略；先删掉目标行以覆盖「策略不存在」出口。
+	if _, err := st.DB().Exec(`DELETE FROM source_realm_policy WHERE endpoint_id=?`, ep); err != nil {
+		t.Fatalf("清空策略: %v", err)
+	}
+	assertRealmCode(t, policyReq(h, http.MethodGet, path, "", ck, false), 404, "realm_policy_not_found")
+
+	created := policyReq(h, http.MethodPut, path, `{"primary_realm":"https://r.example"}`, ck, true)
+	if created.Code != http.StatusOK && created.Code != http.StatusCreated {
+		t.Fatalf("创建策略: %d %s", created.Code, created.Body.String())
+	}
+	assertRealmCode(t, policyReq(h, http.MethodPatch, path, `{}`, ck, true), 400, "realm_invalid")
+	assertRealmCode(t, policyReq(h, http.MethodPut, path,
+		`{"primary_realm":"https://r.example","expected_policy_gen":-1}`, ck, true), 400, "realm_invalid")
+
+	absent := "/api/sources/" + itoa(id) + "/endpoints/" + itoa(ep) + "/realm-policy?host=absent.example"
+	assertRealmCode(t, policyReq(h, http.MethodGet, absent, "", ck, false), 400, "realm_host_not_in_caps")
+
+	missing := "/api/sources/" + itoa(id) + "/endpoints/" + itoa(ep+999) + "/realm-policy?host=quay.io"
+	assertRealmCode(t, policyReq(h, http.MethodGet, missing, "", ck, false), 404, "realm_endpoint_not_found")
+
+	assertRealmCode(t, policyReq(h, http.MethodPut, path,
+		`{"primary_realm":"https://r2.example","expected_policy_gen":99}`, ck, true), 409, "realm_policy_gen_conflict")
+
+	if err := st.RetireEndpoint(ep); err != nil {
+		t.Fatalf("retire: %v", err)
+	}
+	assertRealmCode(t, policyReq(h, http.MethodGet, path, "", ck, false), 409, "realm_endpoint_retired")
+}
+
+// 集合摘要发现多个有效 preferred 时必须 500，不得 409/400 或静默择一。
+func TestG0_REALM_P1_08_SummaryPreferredConflictIs500(t *testing.T) {
+	st, h, ck, id, _, _ := r29RealmFixture(t)
+	second, err := st.AddEndpoint(id, "https://mirror2.example", "")
+	if err != nil {
+		t.Fatalf("add endpoint: %v", err)
+	}
+	if _, err := st.DB().Exec(`UPDATE source_endpoints SET preferred=1 WHERE id=?`, second); err != nil {
+		t.Fatalf("制造多 preferred: %v", err)
+	}
+	assertRealmCode(t, policyReq(h, http.MethodGet, "/api/policies?host=quay.io", "", ck, false), 500, "realm_preferred_conflict")
 }

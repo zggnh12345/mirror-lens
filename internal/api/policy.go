@@ -36,8 +36,21 @@ func (s *Server) policies(w http.ResponseWriter, r *http.Request) {
 	}
 	items, err := s.st.ListRealmPolicies(host)
 	if err != nil {
-		writeJSON(w, 400, map[string]string{"error": err.Error()})
+		// §3.8.8：多个有效 preferred 是数据库异常，必须 500 + 稳定码，
+		// 不得用 400 或静默择一。
+		if errors.Is(err, store.ErrRealmPreferredConflict) {
+			writeJSON(w, 500, map[string]any{"error": "realm_preferred_conflict", "message": err.Error()})
+			return
+		}
+		writeJSON(w, 400, map[string]any{"error": "realm_invalid", "message": err.Error()})
 		return
+	}
+	for _, it := range items {
+		if it.Reason == "realm_preferred_conflict" {
+			writeJSON(w, 500, map[string]any{"error": "realm_preferred_conflict",
+				"message": "同一 Node 存在多个有效 preferred Endpoint"})
+			return
+		}
 	}
 	writeJSON(w, 200, map[string]any{"host": host, "sources": items})
 }
@@ -73,7 +86,7 @@ func (s *Server) policyItem(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		if errors.Is(err, store.ErrRealmPreferredConflict) {
-			writeJSON(w, 409, map[string]any{"error": "realm_preferred_conflict", "reason": "realm_preferred_conflict"})
+			writeJSON(w, 500, map[string]any{"error": "realm_preferred_conflict", "message": err.Error()})
 			return
 		}
 		if errors.Is(err, v2auth.ErrPolicyMissing) {

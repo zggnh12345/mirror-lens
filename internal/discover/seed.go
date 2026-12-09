@@ -51,6 +51,24 @@ var ghcrSeeds = []struct{ host, note string }{
 // 现在改为幂等：AddSource 对重复 URL 返回 ErrExists，走 ByURL 合并能力分支。
 func Seed(st *store.Store) (int, error) {
 	added := 0
+	// EP-P2-01：base_url 现在写规范 origin，但旧库里的行仍是历史原始字节
+	// （如 https://host 没有端口）。幂等判断必须按规范化后的 origin 比较，
+	// 否则升级后每次启动都会把同一 Host 再插一行。
+	mergeCaps := func(old *store.Source, x store.Source) {
+		d, g, h := old.DockerCap, old.GithubCap, old.GhcrCap
+		if x.DockerCap == store.CapYes {
+			d = store.CapYes
+		}
+		if x.GithubCap == store.CapYes {
+			g = store.CapYes
+		}
+		if x.GhcrCap == store.CapYes {
+			h = store.CapYes
+		}
+		if d != old.DockerCap || g != old.GithubCap || h != old.GhcrCap {
+			_ = st.SetCaps(old.ID, d, g, h)
+		}
+	}
 	add := func(host, note, kind string) {
 		x := store.Source{
 			BaseURL: canonicalSourceBaseURL(host), Name: host,
@@ -65,25 +83,17 @@ func Seed(st *store.Store) (int, error) {
 		} else {
 			x.GithubCap = store.CapYes
 		}
+		if old := findSourceByCanonicalBase(st, x.BaseURL); old != nil {
+			mergeCaps(old, x)
+			return
+		}
 		if _, err := st.AddSource(x); err == nil {
 			added++
 			return
 		}
 		// 同一个域名在两个清单里都出现过：合并能力，别丢掉
 		if old, err := st.ByURL(x.BaseURL); err == nil && old != nil {
-			d, g, h := old.DockerCap, old.GithubCap, old.GhcrCap
-			if x.DockerCap == store.CapYes {
-				d = store.CapYes
-			}
-			if x.GithubCap == store.CapYes {
-				g = store.CapYes
-			}
-			if x.GhcrCap == store.CapYes {
-				h = store.CapYes
-			}
-			if d != old.DockerCap || g != old.GithubCap || h != old.GhcrCap {
-				_ = st.SetCaps(old.ID, d, g, h)
-			}
+			mergeCaps(old, x)
 		}
 	}
 	for _, s := range dockerSeeds {

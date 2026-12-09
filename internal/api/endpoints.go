@@ -140,6 +140,12 @@ func (s *Server) sourceEndpoints(w http.ResponseWriter, r *http.Request, rest st
 	}
 	ep, err := s.st.GetEndpoint(eid)
 	if err != nil || ep.NodeID != id {
+		// §3.8.8：Realm 路由上的 Endpoint 归属错误必须给稳定码，
+		// 不能只给人类文本，否则客户端无法按 code 分支。
+		if len(parts) >= 4 && parts[3] == "realm-policy" {
+			writeJSON(w, 404, map[string]any{"error": "realm_endpoint_not_found", "message": "Endpoint 不存在"})
+			return
+		}
 		writeJSON(w, 404, map[string]string{"error": "Endpoint 不存在"})
 		return
 	}
@@ -238,7 +244,7 @@ func (s *Server) sourceEndpoints(w http.ResponseWriter, r *http.Request, rest st
 func (s *Server) endpointRealmPolicy(w http.ResponseWriter, r *http.Request, nodeID, endpointID int64) {
 	query, err := url.ParseQuery(r.URL.RawQuery)
 	if err != nil {
-		writeJSON(w, 400, map[string]string{"error": "查询参数格式不对"})
+		writeRealmInvalid(w, "查询参数格式不对")
 		return
 	}
 	host := strings.TrimSpace(query.Get("host"))
@@ -252,7 +258,7 @@ func (s *Server) endpointRealmPolicy(w http.ResponseWriter, r *http.Request, nod
 	switch r.Method {
 	case http.MethodGet:
 		if host == "" {
-			writeJSON(w, 400, map[string]string{"error": "缺少 host"})
+			writeRealmInvalid(w, "缺少 host")
 			return
 		}
 		p, err := s.st.GetEndpointRealmPolicy(nodeID, endpointID, host)
@@ -269,14 +275,14 @@ func (s *Server) endpointRealmPolicy(w http.ResponseWriter, r *http.Request, nod
 			ExpectedPolicyGen *int64   `json:"expected_policy_gen"`
 		}
 		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 8192)).Decode(&in); err != nil {
-			writeJSON(w, 400, map[string]string{"error": "请求格式不对"})
+			writeRealmInvalid(w, "请求格式不对")
 			return
 		}
 		if host != "" && strings.TrimSpace(in.Host) != "" {
 			queryHost, queryErr := registryhost.Normalize(host)
 			bodyHost, bodyErr := registryhost.Normalize(in.Host)
 			if queryErr != nil || bodyErr != nil || queryHost != bodyHost {
-				writeJSON(w, 400, map[string]string{"error": "查询与请求体 host 不一致或无效"})
+				writeRealmInvalid(w, "查询与请求体 host 不一致或无效")
 				return
 			}
 		}
@@ -284,7 +290,7 @@ func (s *Server) endpointRealmPolicy(w http.ResponseWriter, r *http.Request, nod
 			in.Host = host
 		}
 		if strings.TrimSpace(in.Host) == "" {
-			writeJSON(w, 400, map[string]string{"error": "缺少 host"})
+			writeRealmInvalid(w, "缺少 host")
 			return
 		}
 		old, gerr := s.st.GetEndpointRealmPolicy(nodeID, endpointID, in.Host)
@@ -292,7 +298,7 @@ func (s *Server) endpointRealmPolicy(w http.ResponseWriter, r *http.Request, nod
 		expected := int64(-1)
 		if in.ExpectedPolicyGen != nil {
 			if *in.ExpectedPolicyGen < 0 {
-				writeJSON(w, 400, map[string]string{"error": "expected_policy_gen 必须为非负整数"})
+				writeRealmInvalid(w, "expected_policy_gen 必须为非负整数")
 				return
 			}
 			expected = *in.ExpectedPolicyGen
@@ -312,7 +318,7 @@ func (s *Server) endpointRealmPolicy(w http.ResponseWriter, r *http.Request, nod
 		}
 	case http.MethodPatch:
 		if host == "" {
-			writeJSON(w, 400, map[string]string{"error": "缺少 host"})
+			writeRealmInvalid(w, "缺少 host")
 			return
 		}
 		cur, err := s.st.GetEndpointRealmPolicy(nodeID, endpointID, host)
@@ -326,11 +332,11 @@ func (s *Server) endpointRealmPolicy(w http.ResponseWriter, r *http.Request, nod
 			ExpectedGen  *int64    `json:"expected_policy_gen"`
 		}
 		if err := json.NewDecoder(http.MaxBytesReader(w, r.Body, 8192)).Decode(&in); err != nil {
-			writeJSON(w, 400, map[string]string{"error": "请求格式不对"})
+			writeRealmInvalid(w, "请求格式不对")
 			return
 		}
 		if in.PrimaryRealm == nil && in.ExtraRealms == nil {
-			writeJSON(w, 400, map[string]string{"error": "至少提供一个字段"})
+			writeRealmInvalid(w, "至少提供一个字段")
 			return
 		}
 		primary, extra := cur.PrimaryRealm, cur.ExtraRealms
@@ -343,7 +349,7 @@ func (s *Server) endpointRealmPolicy(w http.ResponseWriter, r *http.Request, nod
 		expected := cur.PolicyGen
 		if in.ExpectedGen != nil {
 			if *in.ExpectedGen < 0 {
-				writeJSON(w, 400, map[string]string{"error": "expected_policy_gen 必须为非负整数"})
+				writeRealmInvalid(w, "expected_policy_gen 必须为非负整数")
 				return
 			}
 			expected = *in.ExpectedGen
@@ -359,23 +365,23 @@ func (s *Server) endpointRealmPolicy(w http.ResponseWriter, r *http.Request, nod
 		writeRow(p, 200)
 	case http.MethodDelete:
 		if host == "" {
-			writeJSON(w, 400, map[string]string{"error": "缺少 host"})
+			writeRealmInvalid(w, "缺少 host")
 			return
 		}
 		if r.URL.Query().Get("confirm") != "true" {
-			writeJSON(w, 400, map[string]string{"error": "删除须带 confirm=true"})
+			writeRealmInvalid(w, "删除须带 confirm=true")
 			return
 		}
 		expected := int64(-1)
 		if values, supplied := query["expected_policy_gen"]; supplied {
 			if len(values) != 1 {
-				writeJSON(w, 400, map[string]string{"error": "expected_policy_gen 必须是单个非负整数"})
+				writeRealmInvalid(w, "expected_policy_gen 必须是单个非负整数")
 				return
 			}
 			var err error
 			expected, err = strconv.ParseInt(values[0], 10, 64)
 			if err != nil || expected < 0 {
-				writeJSON(w, 400, map[string]string{"error": "expected_policy_gen 必须是单个非负整数"})
+				writeRealmInvalid(w, "expected_policy_gen 必须是单个非负整数")
 				return
 			}
 		}
@@ -391,6 +397,11 @@ func (s *Server) endpointRealmPolicy(w http.ResponseWriter, r *http.Request, nod
 	default:
 		writeJSON(w, 405, map[string]string{"error": "method"})
 	}
+}
+
+// writeRealmInvalid 统一 §3.8.8 的 realm_invalid 出口：code 稳定，message 保留细节。
+func writeRealmInvalid(w http.ResponseWriter, msg string) {
+	writeJSON(w, 400, map[string]any{"error": "realm_invalid", "message": msg})
 }
 
 func realmPolicyErrStatus(err error) int {
