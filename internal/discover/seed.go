@@ -54,6 +54,15 @@ func Seed(st *store.Store) (int, error) {
 	// EP-P2-01：base_url 现在写规范 origin，但旧库里的行仍是历史原始字节
 	// （如 https://host 没有端口）。幂等判断必须按规范化后的 origin 比较，
 	// 否则升级后每次启动都会把同一 Host 再插一行。
+	// 索引只在入口取一次，避免 25 个种子各自 ListSources。
+	index := make(map[string]*store.Source)
+	if srcs, err := st.ListSources(); err == nil {
+		for i := range srcs {
+			if _, _, _, _, o, e := store.NormalizeEndpoint(srcs[i].BaseURL); e == nil {
+				index[o] = &srcs[i]
+			}
+		}
+	}
 	mergeCaps := func(old *store.Source, x store.Source) {
 		d, g, h := old.DockerCap, old.GithubCap, old.GhcrCap
 		if x.DockerCap == store.CapYes {
@@ -83,7 +92,7 @@ func Seed(st *store.Store) (int, error) {
 		} else {
 			x.GithubCap = store.CapYes
 		}
-		if old := findSourceByCanonicalBase(st, x.BaseURL); old != nil {
+		if old := index[x.BaseURL]; old != nil {
 			mergeCaps(old, x)
 			return
 		}

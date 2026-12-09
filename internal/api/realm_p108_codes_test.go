@@ -103,3 +103,25 @@ func TestG0_REALM_P1_08_SummaryPreferredConflictIs500(t *testing.T) {
 	}
 	assertRealmCode(t, policyReq(h, http.MethodGet, "/api/policies?host=quay.io", "", ck, false), 500, "realm_preferred_conflict")
 }
+
+// 旧单条路由 GET 也必须把多 preferred 映射为 500 + 稳定码。
+func TestG0_REALM_P1_08_LegacySingleRouteConflictIs500(t *testing.T) {
+	st, h, ck, id, _, _ := r29RealmFixture(t)
+	second, err := st.AddEndpoint(id, "https://mirror2.example", "")
+	if err != nil {
+		t.Fatalf("add endpoint: %v", err)
+	}
+	if _, err := st.DB().Exec(`UPDATE source_endpoints SET preferred=1 WHERE id=?`, second); err != nil {
+		t.Fatalf("制造多 preferred: %v", err)
+	}
+	legacy := "/api/policies/" + itoa(id) + "?host=quay.io"
+	assertRealmCode(t, policyReq(h, http.MethodGet, legacy, "", ck, false), 500, "realm_preferred_conflict")
+}
+
+// DELETE 缺 confirm 属 realm_invalid，且旧 Node 级写仍必须是 legacy 409。
+func TestG0_REALM_P1_08_DeleteConfirmAndLegacyWrite(t *testing.T) {
+	_, h, ck, id, _, path := r29RealmFixture(t)
+	assertRealmCode(t, policyReq(h, http.MethodDelete, path, "", ck, true), 400, "realm_invalid")
+	legacy := "/api/policies/" + itoa(id) + "?host=quay.io"
+	assertRealmCode(t, policyReq(h, http.MethodPut, legacy, `{"primary_realm":"https://x.example"}`, ck, true), 409, "legacy_policy_endpoint_required")
+}

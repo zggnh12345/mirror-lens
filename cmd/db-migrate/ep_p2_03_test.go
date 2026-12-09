@@ -86,6 +86,13 @@ func TestEP_P2_03_BackfillCallSiteRejectsAndCanonicalizes(t *testing.T) {
 				t.Fatal(err)
 			}
 			err = backfillEndpointsTx(tx)
+			var origin string
+			if err == nil {
+				if qerr := tx.QueryRow(`SELECT origin FROM source_endpoints WHERE node_id=?`, id).Scan(&origin); qerr != nil {
+					_ = tx.Rollback()
+					t.Fatalf("读取回填 origin: %v", qerr)
+				}
+			}
 			_ = tx.Rollback()
 			if tc.wantErr {
 				if err == nil {
@@ -95,6 +102,9 @@ func TestEP_P2_03_BackfillCallSiteRejectsAndCanonicalizes(t *testing.T) {
 			}
 			if err != nil {
 				t.Fatalf("调用点应接受 %q: %v", tc.raw, err)
+			}
+			if origin != "https://example.com:443" {
+				t.Fatalf("回填 origin 未规范化: %q", origin)
 			}
 		})
 	}
