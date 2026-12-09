@@ -1722,12 +1722,31 @@ $('#btnEditGo').addEventListener('click', async function(){
   if (scheme === 'http' && !confirm('已选择 HTTP：认证信息与传输内容将以明文传输，可能被窃取或篡改。确认继续？')) return;
   btn.disabled = true; msg.className = 'hint'; msg.textContent = '正在保存…';
   try{
-    var res = await api('/api/sources/'+EDIT_ID, {method:'PATCH', body: JSON.stringify({
-      endpoint: {scheme: scheme, address: host}
-    })});
+    var sx = DATA.find(function(v){return String(v.id) === String(EDIT_ID);});
+    var cur = await api('/api/sources/'+EDIT_ID+'/endpoints');
+    var list = (cur && cur.endpoints) || [];
+    var target = null;
+    if (sx && sx.base_url){
+      target = list.filter(function(e){return e.enabled && e.origin === sx.base_url;})[0] || null;
+    }
+    if (!target){
+      target = list.filter(function(e){return e.enabled && e.preferred;})[0] ||
+               list.filter(function(e){return e.enabled;})[0] || null;
+    }
+    var nextURL = scheme + '://' + host;
+    if (target && target.origin === nextURL){
+      closeSheets(); toast('地址未变化'); EDIT_ID = null; return;
+    }
+    var items = list.filter(function(e){return !(target && e.id === target.id);}).map(function(e){
+      return {id: e.id, url: e.origin, enabled: !!e.enabled, preferred: !!e.preferred, tls_server_name: e.tls_server_name || ''};
+    });
+    items.push({id: 0, url: nextURL, enabled: true,
+      preferred: target ? !!target.preferred : !items.some(function(it){return it.preferred;}),
+      tls_server_name: ''});
+    var res = await api('/api/sources/'+EDIT_ID+'/endpoints', {method:'PUT', body: JSON.stringify({endpoints: items})});
     closeSheets();
-    var msg2 = '地址已更新。该源原有的全部 Realm 策略已清除，包括 docker.io、ghcr.io 及其他 Host。重新配置前，该源不会作为 Registry 回源目标；已缓存内容仍可能命中。请重新配置 Realm。';
-    toast(res && res.endpoint_changed ? msg2 : '已保存');
+    var retired = (res && res.retired_endpoint_ids) || [];
+    toast(retired.length ? '地址已更新：旧 Endpoint 已退役（历史保留，ID 不复用），请按需重新配置 Realm。' : '已保存');
     EDIT_ID = null; load(true);
   }catch(e){ msg.className = 'hint bad'; msg.textContent = e.message; }
   btn.disabled = false;

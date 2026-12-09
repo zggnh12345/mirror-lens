@@ -8,9 +8,6 @@ import (
 	"github.com/zggnh12345/mirror-lens/internal/store"
 )
 
-// F5 最终文案必须逐字一致；前端依 endpoint_changed 决定显示，不凭提交值。
-const f5FinalMessage = "地址已更新。该源原有的全部 Realm 策略已清除，包括 docker.io、ghcr.io 及其他 Host。重新配置前，该源不会作为 Registry 回源目标；已缓存内容仍可能命中。请重新配置 Realm。"
-
 // TestEndpointChangedFlag 验证旧 PATCH 的地址语义（EP-P0-02）：
 // 改到新地址必须 400 且 base_url 不变；重复提交现有地址幂等 200/false。
 func TestEndpointChangedFlag(t *testing.T) {
@@ -55,7 +52,12 @@ func TestEndpointChangedFlag(t *testing.T) {
 	}
 }
 
-// TestF5WebMessage 验证前端使用逐字冻结文案并由 endpoint_changed 驱动显示，
+// F5 文案冻结随 P0-02 收口更新：编辑地址已从废弃的 PATCH /api/sources/{id}
+// 迁移到 Endpoint 批量 API（新 ID + 退役旧 ID），旧文案“全部 Realm 策略已清除”
+// 不再成立——批量保存会为新 Endpoint 按 Host 初始化 Realm，旧 Endpoint 仅退役。
+const f5FinalMessage = "地址已更新：旧 Endpoint 已退役（历史保留，ID 不复用），请按需重新配置 Realm。"
+
+// TestF5WebMessage 验证前端使用逐字冻结文案并由退役结果驱动显示，
 // 且旧提示「已保存，正在重新识别」已从地址编辑流程移除。
 func TestF5WebMessage(t *testing.T) {
 	raw, err := webFS.ReadFile("web/index.html")
@@ -66,8 +68,8 @@ func TestF5WebMessage(t *testing.T) {
 	if !strings.Contains(src, f5FinalMessage) {
 		t.Error("缺少 F5 逐字最终文案")
 	}
-	if !strings.Contains(src, "res.endpoint_changed") {
-		t.Error("前端未按 endpoint_changed 决定是否显示提示")
+	if !strings.Contains(src, "res.retired_endpoint_ids") {
+		t.Error("前端未按 retired_endpoint_ids 决定是否显示提示")
 	}
 	// 地址编辑保存处不应再出现旧提示；其它开关的提示可保留。
 	idx := strings.Index(src, "btnEditGo")
