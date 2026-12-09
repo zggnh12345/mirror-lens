@@ -1,7 +1,7 @@
 # G2 全量 finding 逐项台账（3.5.28）
 
 - 基线：`988e80b12a952736c5287468e56ba1dfc2b4ec74`（G1 事后审查归档后）
-- 口径：7 P0 / 49 P1 / 25 P2 = 81 项，跨文件未去重；当前 `CLOSED=71`（U1 四项、R-07/R-13/R-03/R-06、U2 七项、U3 复核关闭 16 项、U4 复核关闭 39 项），其余 10 项（PARTIAL 1 / COVERED 7 / OPEN_G2 2）仍未关闭。G3 起 R-10 改记 `DEFERRED_BY_OWNER_SCOPE`，6 项 COVERED P1 经 G3 关闭包升级，终态分布见 `g3/G3-CLOSURE-PACKET.md` 与 `81-FINAL-LEDGER`。
+- 口径（历史快照）：7 P0 / 49 P1 / 25 P2 = 81 项，跨文件未去重；本行 `CLOSED=71`、其余 10 项（PARTIAL 1 / COVERED 7 / OPEN_G2 2）是 G2 当时计数，**不是终态**。G3 起 R-10 改记 `DEFERRED_BY_OWNER_SCOPE`，6 项 COVERED P1 经 G3 关闭包升级；当前终态以 `g3/81-FINAL-LEDGER.csv`（78 CLOSED + 3 DEFERRED_BY_OWNER_SCOPE）为准。
 - 状态：`FIXED_PENDING_REVIEW`=已提交代码/具名测试但未独立关闭；`PARTIAL_PENDING_REVIEW`=部分实施仍留缺口；`COVERED_BY_P0_POTENTIAL`=生产调用链已由 P0 关闭但导出方法仍在；`OPEN_G2`=未实施或未闭合。
 - 原始日志：门禁原始输出见 `G2-ACCEPTANCE.md` §2 与 `g1-postreview/REVIEW-G1-C.md` §1；逐 finding 原始日志若未归档，按缺口登记，不以本表代替。
 - 独立 Reviewer：G1 事后三线、G3 三线（基线 `6e17cb4`）、G3B 三线（基线 `eff5241`/代码 `40b838a`）、G3C 三线（基线 `7b5f5d0`）均已归档；G3B-C 关于 R-08~R-11 的建议已由 G3C-C 纠正；G3C 三线未关闭任何 finding；U1 独立复核（`REVIEW-U1`，代码 `f67fbe6`，文档 `e2bb9ed`）关闭 4 项 EP-P2。C1/D3 首轮（`7d42fb4`）至第四轮独立复核均为 `CHANGES_REQUIRED`；P2 已由 `de1ba59` 与后续文档提交修复；第五轮安全/契约与证据/验收补充复核均 `PASS`（P0=P1=P2=0）。R-07 与 R-13 的定向关闭复核分别由 `CLOSURE-R-07`（PASS，P0=P1=P2=0）与 `CLOSURE-R-13`（PASS，P0=P1=P2=0）完成，两项转 `CLOSED`，当前 `CLOSED=6`。C2 代码 `fe62e21` 已提交并生成本地门禁与 17 项具名测试日志，`R-03` 仅转 `FIXED_PENDING_REVIEW`。首轮独立复核两路均 `CHANGES_REQUIRED`，P0=0；安全/契约 P2=4、证据/验收 P1=2/P2=4，已由 `91573b7` 全部修复并生成 21 项具名日志与重跑门禁。第二轮安全/契约 `PASS`；证据/验收发现 `R2-P1-01`（链共享断言无判别力），已由 `e2789f6` 修复并通过反事实验证；第三轮安全/契约与证据/验收均 `PASS`（P0=P1=P2=0），`R-03` 已在 C2 范围转 `CLOSED`，`CLOSED=7`。C3 已实施 R-06 空表 allowlist 与拒绝路径并经两路复核 `PASS`，`R-06` 转 `CLOSED`，`CLOSED=8`；C/External 接线未做。
