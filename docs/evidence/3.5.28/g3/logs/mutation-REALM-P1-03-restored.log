@@ -1,0 +1,4 @@
+=== RUN   TestREALM_P1_03_HTTPRealmUsesEndpointOrigin
+--- PASS: TestREALM_P1_03_HTTPRealmUsesEndpointOrigin (0.04s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/store	0.039s

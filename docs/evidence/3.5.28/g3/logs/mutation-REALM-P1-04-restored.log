@@ -1,0 +1,4 @@
+=== RUN   TestREALM_P1_04_DeleteInvalidatesVerdicts
+--- PASS: TestREALM_P1_04_DeleteInvalidatesVerdicts (0.04s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/store	0.043s

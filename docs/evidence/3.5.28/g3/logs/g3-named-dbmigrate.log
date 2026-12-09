@@ -1,0 +1,766 @@
+=== RUN   TestEP_P2_03_BackfillUsesNormalizeAndAdmission
+=== RUN   TestEP_P2_03_BackfillUsesNormalizeAndAdmission/default_port_explicit
+=== RUN   TestEP_P2_03_BackfillUsesNormalizeAndAdmission/trailing_dot_and_slash
+=== RUN   TestEP_P2_03_BackfillUsesNormalizeAndAdmission/explicit_http_port
+=== RUN   TestEP_P2_03_BackfillUsesNormalizeAndAdmission/userinfo_rejected
+=== RUN   TestEP_P2_03_BackfillUsesNormalizeAndAdmission/path_rejected
+=== RUN   TestEP_P2_03_BackfillUsesNormalizeAndAdmission/query_rejected
+=== RUN   TestEP_P2_03_BackfillUsesNormalizeAndAdmission/fakeip_rejected
+=== RUN   TestEP_P2_03_BackfillUsesNormalizeAndAdmission/fakeip6_rejected
+=== RUN   TestEP_P2_03_BackfillUsesNormalizeAndAdmission/bad_scheme_rejected
+--- PASS: TestEP_P2_03_BackfillUsesNormalizeAndAdmission (0.00s)
+    --- PASS: TestEP_P2_03_BackfillUsesNormalizeAndAdmission/default_port_explicit (0.00s)
+    --- PASS: TestEP_P2_03_BackfillUsesNormalizeAndAdmission/trailing_dot_and_slash (0.00s)
+    --- PASS: TestEP_P2_03_BackfillUsesNormalizeAndAdmission/explicit_http_port (0.00s)
+    --- PASS: TestEP_P2_03_BackfillUsesNormalizeAndAdmission/userinfo_rejected (0.00s)
+    --- PASS: TestEP_P2_03_BackfillUsesNormalizeAndAdmission/path_rejected (0.00s)
+    --- PASS: TestEP_P2_03_BackfillUsesNormalizeAndAdmission/query_rejected (0.00s)
+    --- PASS: TestEP_P2_03_BackfillUsesNormalizeAndAdmission/fakeip_rejected (0.00s)
+    --- PASS: TestEP_P2_03_BackfillUsesNormalizeAndAdmission/fakeip6_rejected (0.00s)
+    --- PASS: TestEP_P2_03_BackfillUsesNormalizeAndAdmission/bad_scheme_rejected (0.00s)
+=== RUN   TestEP_P2_03_BackfillCallSiteRejectsAndCanonicalizes
+=== RUN   TestEP_P2_03_BackfillCallSiteRejectsAndCanonicalizes/valid_canonicalized
+=== RUN   TestEP_P2_03_BackfillCallSiteRejectsAndCanonicalizes/userinfo_rejected
+=== RUN   TestEP_P2_03_BackfillCallSiteRejectsAndCanonicalizes/path_rejected
+=== RUN   TestEP_P2_03_BackfillCallSiteRejectsAndCanonicalizes/fakeip_rejected
+--- PASS: TestEP_P2_03_BackfillCallSiteRejectsAndCanonicalizes (0.13s)
+    --- PASS: TestEP_P2_03_BackfillCallSiteRejectsAndCanonicalizes/valid_canonicalized (0.04s)
+    --- PASS: TestEP_P2_03_BackfillCallSiteRejectsAndCanonicalizes/userinfo_rejected (0.03s)
+    --- PASS: TestEP_P2_03_BackfillCallSiteRejectsAndCanonicalizes/path_rejected (0.03s)
+    --- PASS: TestEP_P2_03_BackfillCallSiteRejectsAndCanonicalizes/fakeip_rejected (0.03s)
+=== RUN   TestMigrate3514To3517AndRollback
+step: backup
+step: backup /tmp/TestMigrate3514To3517AndRollback2443269119/001/src-3.5.14.db.backup-1796807725
+step: begin immediate
+step: endpoints
+step: host-caps
+step: policy
+step: trusted-mappings
+step: sequences
+step: verify
+step: drop legacy
+{
+  "ok": true,
+  "from": "3.5.14",
+  "to": "3.5.27",
+  "backup": "/tmp/TestMigrate3514To3517AndRollback2443269119/001/src-3.5.14.db.backup-1796807725",
+  "schema_hash": "75687cb9ab847d2303df59e373a5c6bdd3a27cf726ea71b5b7936b6494a47814",
+  "baseline_version": "3.5.14",
+  "counts": {
+    "audit": 0,
+    "blob_integrity_failures": 0,
+    "blobs": 0,
+    "breaker_state": 0,
+    "cache_entries": 0,
+    "checks": 0,
+    "live_speed": 0,
+    "meta": 0,
+    "pending_blobs": 0,
+    "proxy_speed": 0,
+    "registry_host_gen": 0,
+    "registry_host_recovery": 0,
+    "schema_meta": 1,
+    "schema_migrations_audit": 0,
+    "sessions": 0,
+    "settings": 0,
+    "source_endpoints": 1,
+    "source_events": 0,
+    "source_groups": 0,
+    "source_health": 0,
+    "source_health_archive": 0,
+    "source_health_scope": 0,
+    "source_host_caps": 1,
+    "source_realm_policy": 1,
+    "sources": 1,
+    "tokens": 0,
+    "traffic_stats": 0,
+    "trusted_mapping_audit": 0,
+    "trusted_mapping_generation": 1,
+    "trusted_registry_replicas": 0,
+    "trusted_relays": 0,
+    "trusted_replica_audit": 0,
+    "trusted_replica_generation": 0,
+    "trusted_source_mappings": 0
+  },
+  "skipped": [
+    "source_endpoints（旧库无此表，保留空表）",
+    "source_realm_policy（由 backfillPolicies 按 Endpoint 重绑定）",
+    "trusted_mapping_audit（旧库无此表，保留空表）",
+    "trusted_mapping_generation（旧库无此表，保留空表）",
+    "trusted_registry_replicas（旧库无此表，保留空表）",
+    "trusted_replica_audit（旧库无此表，保留空表）",
+    "trusted_replica_generation（旧库无此表，保留空表）",
+    "trusted_source_mappings（旧库无此表，保留空表）"
+  ],
+  "policy_rows": 1,
+  "elapsed": "77ms"
+}
+--- PASS: TestMigrate3514To3517AndRollback (0.86s)
+=== RUN   TestMigratePreservesSequenceHighWater
+step: backup
+step: backup /tmp/TestMigratePreservesSequenceHighWater3915700567/001/src-seq.db.backup-1796807726
+step: begin immediate
+step: endpoints
+step: host-caps
+step: policy
+step: trusted-mappings
+step: sequences
+step: verify
+step: drop legacy
+{
+  "ok": true,
+  "from": "3.5.14",
+  "to": "3.5.27",
+  "backup": "/tmp/TestMigratePreservesSequenceHighWater3915700567/001/src-seq.db.backup-1796807726",
+  "schema_hash": "75687cb9ab847d2303df59e373a5c6bdd3a27cf726ea71b5b7936b6494a47814",
+  "baseline_version": "3.5.14",
+  "counts": {
+    "audit": 0,
+    "blob_integrity_failures": 0,
+    "blobs": 0,
+    "breaker_state": 0,
+    "cache_entries": 0,
+    "checks": 0,
+    "live_speed": 0,
+    "meta": 0,
+    "pending_blobs": 0,
+    "proxy_speed": 0,
+    "registry_host_gen": 0,
+    "registry_host_recovery": 0,
+    "schema_meta": 1,
+    "schema_migrations_audit": 0,
+    "sessions": 0,
+    "settings": 0,
+    "source_endpoints": 4,
+    "source_events": 0,
+    "source_groups": 0,
+    "source_health": 0,
+    "source_health_archive": 0,
+    "source_health_scope": 0,
+    "source_host_caps": 1,
+    "source_realm_policy": 1,
+    "sources": 4,
+    "tokens": 0,
+    "traffic_stats": 0,
+    "trusted_mapping_audit": 0,
+    "trusted_mapping_generation": 1,
+    "trusted_registry_replicas": 0,
+    "trusted_relays": 0,
+    "trusted_replica_audit": 0,
+    "trusted_replica_generation": 0,
+    "trusted_source_mappings": 0
+  },
+  "skipped": [
+    "source_endpoints（旧库无此表，保留空表）",
+    "source_realm_policy（由 backfillPolicies 按 Endpoint 重绑定）",
+    "trusted_mapping_audit（旧库无此表，保留空表）",
+    "trusted_mapping_generation（旧库无此表，保留空表）",
+    "trusted_registry_replicas（旧库无此表，保留空表）",
+    "trusted_replica_audit（旧库无此表，保留空表）",
+    "trusted_replica_generation（旧库无此表，保留空表）",
+    "trusted_source_mappings（旧库无此表，保留空表）"
+  ],
+  "policy_rows": 1,
+  "elapsed": "66ms"
+}
+--- PASS: TestMigratePreservesSequenceHighWater (0.89s)
+=== RUN   TestMigrate3526To3527EndToEnd
+step: backup
+step: backup /tmp/TestMigrate3526To3527EndToEnd2414550307/001/src-3.5.26.db.backup-1796807727
+step: begin immediate
+step: endpoints
+step: host-caps
+step: policy
+step: trusted-mappings
+step: sequences
+step: verify
+step: drop legacy
+{
+  "ok": true,
+  "from": "3.5.26",
+  "to": "3.5.27",
+  "backup": "/tmp/TestMigrate3526To3527EndToEnd2414550307/001/src-3.5.26.db.backup-1796807727",
+  "schema_hash": "75687cb9ab847d2303df59e373a5c6bdd3a27cf726ea71b5b7936b6494a47814",
+  "baseline_version": "3.5.26",
+  "counts": {
+    "audit": 0,
+    "blob_integrity_failures": 0,
+    "blobs": 0,
+    "breaker_state": 0,
+    "cache_entries": 0,
+    "checks": 8,
+    "live_speed": 0,
+    "meta": 0,
+    "pending_blobs": 0,
+    "proxy_speed": 0,
+    "registry_host_gen": 0,
+    "registry_host_recovery": 0,
+    "schema_meta": 1,
+    "schema_migrations_audit": 0,
+    "sessions": 0,
+    "settings": 0,
+    "source_endpoints": 4,
+    "source_events": 0,
+    "source_groups": 0,
+    "source_health": 0,
+    "source_health_archive": 0,
+    "source_health_scope": 4,
+    "source_host_caps": 1,
+    "source_realm_policy": 1,
+    "sources": 4,
+    "tokens": 0,
+    "traffic_stats": 0,
+    "trusted_mapping_audit": 0,
+    "trusted_mapping_generation": 1,
+    "trusted_registry_replicas": 0,
+    "trusted_relays": 0,
+    "trusted_replica_audit": 0,
+    "trusted_replica_generation": 0,
+    "trusted_source_mappings": 0
+  },
+  "skipped": [
+    "source_endpoints（旧库无此表，保留空表）",
+    "source_realm_policy（由 backfillPolicies 按 Endpoint 重绑定）"
+  ],
+  "policy_rows": 1,
+  "elapsed": "107ms"
+}
+--- PASS: TestMigrate3526To3527EndToEnd (1.10s)
+=== RUN   TestMigrate357To3511
+    main_357_test.go:32: 11b 尚未落地：当前 schema.Version=3.5.27
+--- SKIP: TestMigrate357To3511 (0.00s)
+=== RUN   TestMigrateStageFailuresCleanStaging
+=== RUN   TestMigrateStageFailuresCleanStaging/copy
+step: backup
+step: backup /tmp/TestMigrateStageFailuresCleanStagingcopy2626106716/001/src.db.backup-1796807728
+step: begin immediate
+=== RUN   TestMigrateStageFailuresCleanStaging/policy
+step: backup
+step: backup /tmp/TestMigrateStageFailuresCleanStagingpolicy3120738841/001/src.db.backup-1796807729
+step: begin immediate
+step: endpoints
+step: host-caps
+step: policy
+=== RUN   TestMigrateStageFailuresCleanStaging/commit
+step: backup
+step: backup /tmp/TestMigrateStageFailuresCleanStagingcommit643164596/001/src.db.backup-1796807729
+step: begin immediate
+step: endpoints
+step: host-caps
+step: policy
+step: trusted-mappings
+step: sequences
+step: verify
+step: drop legacy
+--- PASS: TestMigrateStageFailuresCleanStaging (1.88s)
+    --- PASS: TestMigrateStageFailuresCleanStaging/copy (0.60s)
+    --- PASS: TestMigrateStageFailuresCleanStaging/policy (0.57s)
+    --- PASS: TestMigrateStageFailuresCleanStaging/commit (0.71s)
+=== RUN   TestMigrateWritesPolicyReport
+step: backup
+step: backup /tmp/TestMigrateWritesPolicyReport2778843367/001/src.db.backup-1796807730
+step: begin immediate
+step: endpoints
+step: host-caps
+step: policy
+step: trusted-mappings
+step: sequences
+step: verify
+step: drop legacy
+{
+  "ok": true,
+  "from": "3.5.5",
+  "to": "3.5.27",
+  "backup": "/tmp/TestMigrateWritesPolicyReport2778843367/001/src.db.backup-1796807730",
+  "schema_hash": "75687cb9ab847d2303df59e373a5c6bdd3a27cf726ea71b5b7936b6494a47814",
+  "baseline_version": "src-baseline-3.5.5",
+  "counts": {
+    "audit": 0,
+    "blob_integrity_failures": 0,
+    "blobs": 2,
+    "breaker_state": 2,
+    "cache_entries": 0,
+    "checks": 3,
+    "live_speed": 0,
+    "meta": 1,
+    "pending_blobs": 0,
+    "proxy_speed": 0,
+    "registry_host_gen": 0,
+    "registry_host_recovery": 0,
+    "schema_meta": 1,
+    "schema_migrations_audit": 0,
+    "sessions": 0,
+    "settings": 2,
+    "source_endpoints": 3,
+    "source_events": 0,
+    "source_groups": 0,
+    "source_health": 2,
+    "source_health_archive": 0,
+    "source_health_scope": 0,
+    "source_host_caps": 6,
+    "source_realm_policy": 6,
+    "sources": 3,
+    "tokens": 0,
+    "traffic_stats": 0,
+    "trusted_mapping_audit": 0,
+    "trusted_mapping_generation": 2,
+    "trusted_registry_replicas": 0,
+    "trusted_relays": 0,
+    "trusted_replica_audit": 0,
+    "trusted_replica_generation": 0,
+    "trusted_source_mappings": 0
+  },
+  "skipped": [
+    "schema_migrations_audit（旧库无此表，保留空表）",
+    "source_endpoints（旧库无此表，保留空表）",
+    "source_host_caps（旧库无此表，保留空表）",
+    "source_realm_policy（旧库无此表，保留空表）",
+    "trusted_mapping_audit（旧库无此表，保留空表）",
+    "trusted_mapping_generation（旧库无此表，保留空表）",
+    "trusted_registry_replicas（旧库无此表，保留空表）",
+    "trusted_replica_audit（旧库无此表，保留空表）",
+    "trusted_replica_generation（旧库无此表，保留空表）",
+    "trusted_source_mappings（旧库无此表，保留空表）"
+  ],
+  "policy_rows": 6,
+  "elapsed": "77ms"
+}
+step: backup
+step: backup /tmp/TestMigrateWritesPolicyReport2778843367/003/bad-src.db.backup-1796807731
+step: begin immediate
+step: endpoints
+step: host-caps
+step: policy
+step: trusted-mappings
+step: sequences
+step: verify
+step: drop legacy
+警告: 策略报告写入失败（迁移已提交）: open /tmp/TestMigrateWritesPolicyReport2778843367/004/no-such-dir/policy.json.tmp-61393: no such file or directory
+{
+  "ok": true,
+  "from": "3.5.5",
+  "to": "3.5.27",
+  "backup": "/tmp/TestMigrateWritesPolicyReport2778843367/003/bad-src.db.backup-1796807731",
+  "schema_hash": "75687cb9ab847d2303df59e373a5c6bdd3a27cf726ea71b5b7936b6494a47814",
+  "baseline_version": "src-baseline-3.5.5",
+  "counts": {
+    "audit": 0,
+    "blob_integrity_failures": 0,
+    "blobs": 2,
+    "breaker_state": 2,
+    "cache_entries": 0,
+    "checks": 3,
+    "live_speed": 0,
+    "meta": 1,
+    "pending_blobs": 0,
+    "proxy_speed": 0,
+    "registry_host_gen": 0,
+    "registry_host_recovery": 0,
+    "schema_meta": 1,
+    "schema_migrations_audit": 0,
+    "sessions": 0,
+    "settings": 2,
+    "source_endpoints": 3,
+    "source_events": 0,
+    "source_groups": 0,
+    "source_health": 2,
+    "source_health_archive": 0,
+    "source_health_scope": 0,
+    "source_host_caps": 6,
+    "source_realm_policy": 6,
+    "sources": 3,
+    "tokens": 0,
+    "traffic_stats": 0,
+    "trusted_mapping_audit": 0,
+    "trusted_mapping_generation": 2,
+    "trusted_registry_replicas": 0,
+    "trusted_relays": 0,
+    "trusted_replica_audit": 0,
+    "trusted_replica_generation": 0,
+    "trusted_source_mappings": 0
+  },
+  "skipped": [
+    "schema_migrations_audit（旧库无此表，保留空表）",
+    "source_endpoints（旧库无此表，保留空表）",
+    "source_host_caps（旧库无此表，保留空表）",
+    "source_realm_policy（旧库无此表，保留空表）",
+    "trusted_mapping_audit（旧库无此表，保留空表）",
+    "trusted_mapping_generation（旧库无此表，保留空表）",
+    "trusted_registry_replicas（旧库无此表，保留空表）",
+    "trusted_replica_audit（旧库无此表，保留空表）",
+    "trusted_replica_generation（旧库无此表，保留空表）",
+    "trusted_source_mappings（旧库无此表，保留空表）"
+  ],
+  "policy_rows": 6,
+  "elapsed": "83ms"
+}
+--- PASS: TestMigrateWritesPolicyReport (1.21s)
+=== RUN   TestMigrateCLICompatAndDeprecatedOut
+step: backup
+step: backup /tmp/TestMigrateCLICompatAndDeprecatedOut3277196656/001/src-3.5.5.db.backup-1796807731
+step: begin immediate
+step: endpoints
+step: host-caps
+step: policy
+step: trusted-mappings
+step: sequences
+step: verify
+step: drop legacy
+{
+  "ok": true,
+  "from": "3.5.5",
+  "to": "3.5.27",
+  "backup": "/tmp/TestMigrateCLICompatAndDeprecatedOut3277196656/001/src-3.5.5.db.backup-1796807731",
+  "schema_hash": "75687cb9ab847d2303df59e373a5c6bdd3a27cf726ea71b5b7936b6494a47814",
+  "baseline_version": "src-baseline-3.5.5",
+  "counts": {
+    "audit": 0,
+    "blob_integrity_failures": 0,
+    "blobs": 2,
+    "breaker_state": 2,
+    "cache_entries": 0,
+    "checks": 3,
+    "live_speed": 0,
+    "meta": 1,
+    "pending_blobs": 0,
+    "proxy_speed": 0,
+    "registry_host_gen": 0,
+    "registry_host_recovery": 0,
+    "schema_meta": 1,
+    "schema_migrations_audit": 0,
+    "sessions": 0,
+    "settings": 2,
+    "source_endpoints": 3,
+    "source_events": 0,
+    "source_groups": 0,
+    "source_health": 2,
+    "source_health_archive": 0,
+    "source_health_scope": 0,
+    "source_host_caps": 6,
+    "source_realm_policy": 6,
+    "sources": 3,
+    "tokens": 0,
+    "traffic_stats": 0,
+    "trusted_mapping_audit": 0,
+    "trusted_mapping_generation": 2,
+    "trusted_registry_replicas": 0,
+    "trusted_relays": 0,
+    "trusted_replica_audit": 0,
+    "trusted_replica_generation": 0,
+    "trusted_source_mappings": 0
+  },
+  "skipped": [
+    "schema_migrations_audit（旧库无此表，保留空表）",
+    "source_endpoints（旧库无此表，保留空表）",
+    "source_host_caps（旧库无此表，保留空表）",
+    "source_realm_policy（旧库无此表，保留空表）",
+    "trusted_mapping_audit（旧库无此表，保留空表）",
+    "trusted_mapping_generation（旧库无此表，保留空表）",
+    "trusted_registry_replicas（旧库无此表，保留空表）",
+    "trusted_replica_audit（旧库无此表，保留空表）",
+    "trusted_replica_generation（旧库无此表，保留空表）",
+    "trusted_source_mappings（旧库无此表，保留空表）"
+  ],
+  "policy_rows": 6,
+  "elapsed": "72ms"
+}
+--- PASS: TestMigrateCLICompatAndDeprecatedOut (1.38s)
+=== RUN   TestMigrate346EndToEnd
+step: backup
+step: backup /tmp/TestMigrate346EndToEnd3435875629/001/src-3.4.6.db.backup-1796807733
+step: begin immediate
+step: endpoints
+step: host-caps
+step: policy
+step: trusted-mappings
+step: sequences
+step: verify
+step: drop legacy
+{
+  "ok": true,
+  "from": "3.4.6",
+  "to": "3.5.27",
+  "backup": "/tmp/TestMigrate346EndToEnd3435875629/001/src-3.4.6.db.backup-1796807733",
+  "schema_hash": "75687cb9ab847d2303df59e373a5c6bdd3a27cf726ea71b5b7936b6494a47814",
+  "baseline_version": "3.4.6",
+  "counts": {
+    "audit": 1,
+    "blob_integrity_failures": 1,
+    "blobs": 2,
+    "breaker_state": 0,
+    "cache_entries": 1,
+    "checks": 3,
+    "live_speed": 1,
+    "meta": 1,
+    "pending_blobs": 1,
+    "proxy_speed": 1,
+    "registry_host_gen": 0,
+    "registry_host_recovery": 0,
+    "schema_meta": 1,
+    "schema_migrations_audit": 0,
+    "sessions": 1,
+    "settings": 2,
+    "source_endpoints": 3,
+    "source_events": 3,
+    "source_groups": 1,
+    "source_health": 3,
+    "source_health_archive": 0,
+    "source_health_scope": 0,
+    "source_host_caps": 6,
+    "source_realm_policy": 6,
+    "sources": 3,
+    "tokens": 1,
+    "traffic_stats": 1,
+    "trusted_mapping_audit": 0,
+    "trusted_mapping_generation": 2,
+    "trusted_registry_replicas": 0,
+    "trusted_relays": 1,
+    "trusted_replica_audit": 0,
+    "trusted_replica_generation": 0,
+    "trusted_source_mappings": 0
+  },
+  "skipped": [
+    "breaker_state（旧库无此表，保留空表）",
+    "registry_host_gen（旧库无此表，保留空表）",
+    "registry_host_recovery（旧库无此表，保留空表）",
+    "schema_migrations_audit（旧库无此表，保留空表）",
+    "source_endpoints（旧库无此表，保留空表）",
+    "source_health_archive（旧库无此表，保留空表）",
+    "source_health_scope（旧库无此表，保留空表）",
+    "source_host_caps（旧库无此表，保留空表）",
+    "source_realm_policy（旧库无此表，保留空表）",
+    "trusted_mapping_audit（旧库无此表，保留空表）",
+    "trusted_mapping_generation（旧库无此表，保留空表）",
+    "trusted_registry_replicas（旧库无此表，保留空表）",
+    "trusted_replica_audit（旧库无此表，保留空表）",
+    "trusted_replica_generation（旧库无此表，保留空表）",
+    "trusted_source_mappings（旧库无此表，保留空表）"
+  ],
+  "policy_rows": 6,
+  "elapsed": "49ms"
+}
+--- PASS: TestMigrate346EndToEnd (0.60s)
+=== RUN   TestMigrate354EndToEnd
+step: backup
+step: backup /tmp/TestMigrate354EndToEnd903184399/001/src-3.5.4.db.backup-1796807734
+step: begin immediate
+step: endpoints
+step: host-caps
+step: policy
+step: trusted-mappings
+step: sequences
+step: verify
+step: drop legacy
+{
+  "ok": true,
+  "from": "3.5.4",
+  "to": "3.5.27",
+  "backup": "/tmp/TestMigrate354EndToEnd903184399/001/src-3.5.4.db.backup-1796807734",
+  "schema_hash": "75687cb9ab847d2303df59e373a5c6bdd3a27cf726ea71b5b7936b6494a47814",
+  "baseline_version": "3.5.4",
+  "counts": {
+    "audit": 1,
+    "blob_integrity_failures": 1,
+    "blobs": 2,
+    "breaker_state": 1,
+    "cache_entries": 1,
+    "checks": 3,
+    "live_speed": 1,
+    "meta": 1,
+    "pending_blobs": 1,
+    "proxy_speed": 1,
+    "registry_host_gen": 1,
+    "registry_host_recovery": 1,
+    "schema_meta": 1,
+    "schema_migrations_audit": 3,
+    "sessions": 1,
+    "settings": 2,
+    "source_endpoints": 3,
+    "source_events": 3,
+    "source_groups": 1,
+    "source_health": 3,
+    "source_health_archive": 1,
+    "source_health_scope": 1,
+    "source_host_caps": 6,
+    "source_realm_policy": 6,
+    "sources": 3,
+    "tokens": 1,
+    "traffic_stats": 1,
+    "trusted_mapping_audit": 0,
+    "trusted_mapping_generation": 2,
+    "trusted_registry_replicas": 0,
+    "trusted_relays": 1,
+    "trusted_replica_audit": 0,
+    "trusted_replica_generation": 0,
+    "trusted_source_mappings": 0
+  },
+  "skipped": [
+    "source_endpoints（旧库无此表，保留空表）",
+    "source_host_caps（旧库无此表，保留空表）",
+    "source_realm_policy（旧库无此表，保留空表）",
+    "trusted_mapping_audit（旧库无此表，保留空表）",
+    "trusted_mapping_generation（旧库无此表，保留空表）",
+    "trusted_registry_replicas（旧库无此表，保留空表）",
+    "trusted_replica_audit（旧库无此表，保留空表）",
+    "trusted_replica_generation（旧库无此表，保留空表）",
+    "trusted_source_mappings（旧库无此表，保留空表）"
+  ],
+  "policy_rows": 6,
+  "elapsed": "70ms"
+}
+--- PASS: TestMigrate354EndToEnd (1.01s)
+=== RUN   TestMigrateLegacyFailureLeavesNoOutput
+=== RUN   TestMigrateLegacyFailureLeavesNoOutput/3.4.6
+=== RUN   TestMigrateLegacyFailureLeavesNoOutput/3.5.4
+--- PASS: TestMigrateLegacyFailureLeavesNoOutput (1.33s)
+    --- PASS: TestMigrateLegacyFailureLeavesNoOutput/3.4.6 (0.58s)
+    --- PASS: TestMigrateLegacyFailureLeavesNoOutput/3.5.4 (0.76s)
+=== RUN   TestMigrateRejects353BeforeWritingOutput
+--- PASS: TestMigrateRejects353BeforeWritingOutput (0.00s)
+=== RUN   TestMigrate355Fidelity
+step: backup
+step: backup /tmp/TestMigrate355Fidelity287959969/001/src355.db.backup-1796807735
+step: begin immediate
+step: endpoints
+step: host-caps
+step: policy
+step: trusted-mappings
+step: sequences
+step: verify
+step: drop legacy
+{
+  "ok": true,
+  "from": "3.5.5",
+  "to": "3.5.27",
+  "backup": "/tmp/TestMigrate355Fidelity287959969/001/src355.db.backup-1796807735",
+  "schema_hash": "75687cb9ab847d2303df59e373a5c6bdd3a27cf726ea71b5b7936b6494a47814",
+  "baseline_version": "src-baseline-3.5.5",
+  "counts": {
+    "audit": 0,
+    "blob_integrity_failures": 0,
+    "blobs": 2,
+    "breaker_state": 2,
+    "cache_entries": 0,
+    "checks": 3,
+    "live_speed": 0,
+    "meta": 1,
+    "pending_blobs": 0,
+    "proxy_speed": 0,
+    "registry_host_gen": 0,
+    "registry_host_recovery": 0,
+    "schema_meta": 1,
+    "schema_migrations_audit": 0,
+    "sessions": 0,
+    "settings": 2,
+    "source_endpoints": 3,
+    "source_events": 0,
+    "source_groups": 0,
+    "source_health": 2,
+    "source_health_archive": 0,
+    "source_health_scope": 0,
+    "source_host_caps": 6,
+    "source_realm_policy": 6,
+    "sources": 3,
+    "tokens": 0,
+    "traffic_stats": 0,
+    "trusted_mapping_audit": 0,
+    "trusted_mapping_generation": 2,
+    "trusted_registry_replicas": 0,
+    "trusted_relays": 0,
+    "trusted_replica_audit": 0,
+    "trusted_replica_generation": 0,
+    "trusted_source_mappings": 0
+  },
+  "skipped": [
+    "schema_migrations_audit（旧库无此表，保留空表）",
+    "source_endpoints（旧库无此表，保留空表）",
+    "source_host_caps（旧库无此表，保留空表）",
+    "source_realm_policy（旧库无此表，保留空表）",
+    "trusted_mapping_audit（旧库无此表，保留空表）",
+    "trusted_mapping_generation（旧库无此表，保留空表）",
+    "trusted_registry_replicas（旧库无此表，保留空表）",
+    "trusted_replica_audit（旧库无此表，保留空表）",
+    "trusted_replica_generation（旧库无此表，保留空表）",
+    "trusted_source_mappings（旧库无此表，保留空表）"
+  ],
+  "policy_rows": 6,
+  "elapsed": "187ms"
+}
+--- PASS: TestMigrate355Fidelity (0.75s)
+=== RUN   TestMigrate355PreservesEmptyBaseline
+step: backup
+step: backup /tmp/TestMigrate355PreservesEmptyBaseline3950041615/001/src355-empty-baseline.db.backup-1796807736
+step: begin immediate
+step: endpoints
+step: host-caps
+step: policy
+step: trusted-mappings
+step: sequences
+step: verify
+step: drop legacy
+{
+  "ok": true,
+  "from": "3.5.5",
+  "to": "3.5.27",
+  "backup": "/tmp/TestMigrate355PreservesEmptyBaseline3950041615/001/src355-empty-baseline.db.backup-1796807736",
+  "schema_hash": "75687cb9ab847d2303df59e373a5c6bdd3a27cf726ea71b5b7936b6494a47814",
+  "counts": {
+    "audit": 0,
+    "blob_integrity_failures": 0,
+    "blobs": 2,
+    "breaker_state": 2,
+    "cache_entries": 0,
+    "checks": 3,
+    "live_speed": 0,
+    "meta": 1,
+    "pending_blobs": 0,
+    "proxy_speed": 0,
+    "registry_host_gen": 0,
+    "registry_host_recovery": 0,
+    "schema_meta": 1,
+    "schema_migrations_audit": 0,
+    "sessions": 0,
+    "settings": 2,
+    "source_endpoints": 3,
+    "source_events": 0,
+    "source_groups": 0,
+    "source_health": 2,
+    "source_health_archive": 0,
+    "source_health_scope": 0,
+    "source_host_caps": 6,
+    "source_realm_policy": 6,
+    "sources": 3,
+    "tokens": 0,
+    "traffic_stats": 0,
+    "trusted_mapping_audit": 0,
+    "trusted_mapping_generation": 2,
+    "trusted_registry_replicas": 0,
+    "trusted_relays": 0,
+    "trusted_replica_audit": 0,
+    "trusted_replica_generation": 0,
+    "trusted_source_mappings": 0
+  },
+  "skipped": [
+    "schema_migrations_audit（旧库无此表，保留空表）",
+    "source_endpoints（旧库无此表，保留空表）",
+    "source_host_caps（旧库无此表，保留空表）",
+    "source_realm_policy（旧库无此表，保留空表）",
+    "trusted_mapping_audit（旧库无此表，保留空表）",
+    "trusted_mapping_generation（旧库无此表，保留空表）",
+    "trusted_registry_replicas（旧库无此表，保留空表）",
+    "trusted_replica_audit（旧库无此表，保留空表）",
+    "trusted_replica_generation（旧库无此表，保留空表）",
+    "trusted_source_mappings（旧库无此表，保留空表）"
+  ],
+  "policy_rows": 6,
+  "elapsed": "77ms"
+}
+--- PASS: TestMigrate355PreservesEmptyBaseline (0.73s)
+=== RUN   TestMigrate355RejectsWrongMetaRowCount
+=== RUN   TestMigrate355RejectsWrongMetaRowCount/zero
+=== RUN   TestMigrate355RejectsWrongMetaRowCount/two
+--- PASS: TestMigrate355RejectsWrongMetaRowCount (1.10s)
+    --- PASS: TestMigrate355RejectsWrongMetaRowCount/zero (0.53s)
+    --- PASS: TestMigrate355RejectsWrongMetaRowCount/two (0.57s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/cmd/db-migrate	12.993s

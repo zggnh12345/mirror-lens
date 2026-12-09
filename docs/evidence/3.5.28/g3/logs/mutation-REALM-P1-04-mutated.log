@@ -1,0 +1,6 @@
+=== RUN   TestREALM_P1_04_DeleteInvalidatesVerdicts
+    p1_closure_test.go:113: 删除后 caps 未失效: status="Supported" mode="native"
+--- FAIL: TestREALM_P1_04_DeleteInvalidatesVerdicts (0.04s)
+FAIL
+FAIL	github.com/zggnh12345/mirror-lens/internal/store	0.041s
+FAIL

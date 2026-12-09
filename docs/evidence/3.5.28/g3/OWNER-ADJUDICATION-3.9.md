@@ -25,7 +25,7 @@
 |---|---|
 | `TestMigrate355Fidelity` | 共有列指纹排除 `base_url` 后仍一致；无分叉 |
 | `TestMigrate346EndToEnd` / `TestMigrate354EndToEnd` | legacy 期望为 `https://docker.example:443` 等规范值 |
-| `TestMigrate3526PreservesEndpointIdentity`（main_3526_test.go） | 3.5.26 升级后 `sources.base_url = source_endpoints.origin`，分叉计数 0 |
+| `TestMigrate3526To3527EndToEnd`（main_3526_test.go） | 3.5.26 升级后 `sources.base_url = source_endpoints.origin`，分叉计数 0 |
 | `TestEP_P2_03_*`（ep_p2_03_test.go） | 拒绝用例不改写 `base_url`；合法用例 `base_url == origin` |
 
 ## 4. 影响面与风险

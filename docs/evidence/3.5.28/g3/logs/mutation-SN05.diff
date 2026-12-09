@@ -1,0 +1,13 @@
+diff --git a/internal/store/host.go b/internal/store/host.go
+index 4fd9107..0750a67 100644
+--- a/internal/store/host.go
++++ b/internal/store/host.go
+@@ -287,7 +287,7 @@ func (s *Store) ReplaceEndpoint(id int64, rawURL string) (EndpointChangeResult,
+ 	r, err := conn.ExecContext(ctx, `INSERT INTO source_endpoints
+ (node_id,scheme,address_kind,canonical_host,effective_port,origin,enabled,preferred,tls_server_name,allow_plain_http,gen,created_at,updated_at)
+ VALUES(?,?,?,?,?,?,1,1,?,?,1,?,?)`,
+-		id, scheme, kind, host, port, origin, old.sni, allowPlain, now, now)
++		id, scheme, kind, host, port, origin, "", allowPlain, now, now)
+ 	if err != nil {
+ 		return res, fmt.Errorf("新建 Endpoint: %w", err)
+ 	}

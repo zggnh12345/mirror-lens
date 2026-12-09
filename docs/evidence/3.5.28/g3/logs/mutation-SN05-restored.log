@@ -1,0 +1,4 @@
+=== RUN   TestSN05_AddressChangePreservesSNI
+--- PASS: TestSN05_AddressChangePreservesSNI (0.53s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/store	0.531s

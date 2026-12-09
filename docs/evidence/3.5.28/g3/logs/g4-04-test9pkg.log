@@ -1,0 +1,9 @@
+ok  	github.com/zggnh12345/mirror-lens/internal/store	29.819s
+ok  	github.com/zggnh12345/mirror-lens/internal/api	23.722s
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	114.547s
+ok  	github.com/zggnh12345/mirror-lens/internal/v2auth	0.022s
+ok  	github.com/zggnh12345/mirror-lens/internal/probe	0.744s
+ok  	github.com/zggnh12345/mirror-lens/internal/safehttp	0.003s
+ok  	github.com/zggnh12345/mirror-lens/internal/redirecttrust	0.001s
+ok  	github.com/zggnh12345/mirror-lens/internal/discover	0.079s
+ok  	github.com/zggnh12345/mirror-lens/cmd/db-migrate	37.934s

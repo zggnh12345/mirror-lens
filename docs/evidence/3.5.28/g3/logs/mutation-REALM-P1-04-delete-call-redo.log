@@ -1,0 +1,40 @@
+=== target lines BEFORE ===
+		return err
+	}
+	if n == 0 {
+		return v2auth.ErrPolicyMissing
+	}
+	if err := invalidateRealmVerdictsConn(ctx, conn, sourceID, host); err != nil {
+		return err
+	}
+	if err := recordPolicyChangeConn(ctx, conn, sourceID); err != nil {
+		return err
+	}
+	_, err = conn.ExecContext(ctx, "COMMIT")
+=== sed -i 960,962d ===
+=== diff after mutation ===
+diff --git a/internal/store/policy.go b/internal/store/policy.go
+index 60b4d6b..288f96d 100644
+--- a/internal/store/policy.go
++++ b/internal/store/policy.go
+@@ -957,9 +957,6 @@ func (s *Store) DeleteRealmPolicy(sourceID int64, rawHost string) error {
+ 	if n == 0 {
+ 		return v2auth.ErrPolicyMissing
+ 	}
+-	if err := invalidateRealmVerdictsConn(ctx, conn, sourceID, host); err != nil {
+-		return err
+-	}
+ 	if err := recordPolicyChangeConn(ctx, conn, sourceID); err != nil {
+ 		return err
+ 	}
+=== RUN   TestREALM_P1_04_DeleteInvalidatesVerdicts
+    p1_closure_test.go:113: 删除后 caps 未失效: status="Supported" mode="native"
+--- FAIL: TestREALM_P1_04_DeleteInvalidatesVerdicts (0.06s)
+FAIL
+FAIL	github.com/zggnh12345/mirror-lens/internal/store	0.069s
+FAIL
+=== restore ===
+=== RUN   TestREALM_P1_04_DeleteInvalidatesVerdicts
+--- PASS: TestREALM_P1_04_DeleteInvalidatesVerdicts (0.04s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/store	0.038s

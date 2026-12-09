@@ -1,0 +1,12 @@
+=== RUN   TestApplyRedirectPolicyCDN
+2026/12/09 17:19:15 INFO 官方跨 Origin 按 CDN allowlist 放行 request_id="" source_registry=registry.example source_id=0 current_origin=https://registry.example:443 candidate_origin=https://cdn.example:443 matched_rule=allowlist.official.cdn host_pattern=cdn.example basis=cdn_allowlist
+--- PASS: TestApplyRedirectPolicyCDN (0.00s)
+=== RUN   TestApplyRedirectPolicyCDNRejectsUnsafe
+2026/12/09 17:19:15 WARN 官方跨 Origin CDN allowlist 拒绝 request_id="" source_registry=registry.example source_id=0 current_origin=https://registry.example:443 candidate_origin=http://cdn.example:80 deny_reason=bad_scheme host=cdn.example matched_rule=allowlist.official.cdn
+2026/12/09 17:19:15 WARN 官方跨 Origin CDN allowlist 拒绝 request_id="" source_registry=registry.example source_id=0 current_origin=https://registry.example:443 candidate_origin=https://cdn.example:443 deny_reason=empty_table host=cdn.example matched_rule=allowlist.official.cdn
+--- PASS: TestApplyRedirectPolicyCDNRejectsUnsafe (0.00s)
+=== RUN   TestRedirectCDN302FixtureFailsClosed
+2026/12/09 17:19:15 WARN 官方跨 Origin CDN allowlist 拒绝 request_id="" source_registry=registry.example source_id=0 current_origin=https://127.0.0.1:34071 candidate_origin=https://127.0.0.1:43833 deny_reason=bad_port host=127.0.0.1 matched_rule=allowlist.official.cdn
+--- PASS: TestRedirectCDN302FixtureFailsClosed (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	0.012s

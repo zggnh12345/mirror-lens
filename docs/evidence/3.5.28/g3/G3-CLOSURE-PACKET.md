@@ -20,10 +20,10 @@
 | Finding | 当前实现 | 具名测试（FINAL 实跑命令见 §4） | 判别力证据 |
 |---|---|---|---|
 | EP-P1-07 旧 PATCH 只比 base_url | `internal/api/api.go` PATCH 用 `ActiveEndpointOrigins` 全集合幂等判断；地址变更被拒绝并指向 BatchUpdateEndpoints | `internal/api TestEP_P1_07_PatchComparesWholeOriginSet`、`TestEP_P0_02_PatchRejectsAddressChangeMultiEndpoint` | 测试要求次要 Endpoint 幂等 200 且集合不变；去掉集合比较即改址→集合变化 |
-| G0-REALM-P1-03 普通事务/base_url 授权 HTTP Realm | `store/policy.go SetRealmPolicy`：`beginImmediate`；`endpointPlainOrigin` 只认唯一活跃 Endpoint 的 Origin，多 Endpoint 一律拒绝 HTTP Realm；仍失效 caps/health/recovery | `internal/store TestREALM_P1_03_HTTPRealmUsesEndpointOrigin` | 变异：改回 `sourcePlainOrigin(base_url)` → 测试 FAIL（实测 2026-12-09） |
+| G0-REALM-P1-03 普通事务/base_url 授权 HTTP Realm | `store/policy.go SetRealmPolicy`：`beginImmediate`；`endpointPlainOrigin` 只认**唯一**且 `enabled=1` 的活跃 Endpoint 的 Origin，多 Endpoint 或无启用 Endpoint 一律拒绝 HTTP Realm；仍失效 caps/health/recovery | `internal/store TestREALM_P1_03_HTTPRealmUsesEndpointOrigin` | 变异：改回 `sourcePlainOrigin(base_url)` → 测试 FAIL（实测 2026-12-09） |
 | G0-REALM-P1-04 删除副作用缺失 | `DeleteRealmPolicy`：`beginImmediate` + `invalidateRealmVerdictsConn`（caps→Unknown、删 scoped health、recovery→initial、记事件） | `internal/store TestREALM_P1_04_DeleteInvalidatesVerdicts` | 变异：`invalidateRealmVerdictsConn` 立即 return → caps 仍 Supported，测试 FAIL |
 | SN-05 改址静默清空 SNI | `ReplaceEndpoint` 复制旧行 `tls_server_name` 到新行；旧行退役保留 | `internal/store TestSN05_AddressChangePreservesSNI` | 变异：INSERT 回 `''` → 测试 FAIL |
-| OB-02 Blob 预判 CDN | `gateway.applyRedirectPolicyWithTrust` 已忽略 `isBlobPlan` 布尔（签名 `_ bool`），逐跳按目标 Origin + trust 表分类；`isBlobPlan` 仅旧夹具引用 | `internal/gateway TestOpenUpstreamCDN302`、`TestOpenUpstreamRejectsNonAllowlistedRedirectTarget`（同名目标 IP fail-closed 用例） | 目标不在 allowlist/IP → ErrPolicyMissing；CDN 规则仅在目标命中 trust 时生效 |
+| OB-02 Blob 预判 CDN | `gateway.applyRedirectPolicyWithTrust` 已忽略 `isBlobPlan` 布尔（签名 `_ bool`），逐跳按目标 Origin + trust 表分类；`isBlobPlan` 仅旧夹具引用 | `internal/gateway TestOpenUpstreamCDN302`、`TestRedirectCDN302FixtureFailsClosed`（未 allowlist 的官方身份目标 IP → fail-closed）、`TestClassifyRedirectTargetOfficialNonOriginRequiresAllowlist`、`TestOfficialAllowlistedCDNChainContinuesWithoutPolicy` | 目标不在 allowlist → ErrPolicyMissing；CDN 规则仅在目标命中 trust 时生效 |
 | G0-CANCEL-01 取消被包装为策略缺失 | `withRegistryPolicy` 三出口先 `errors.Is(Canceled/DeadlineExceeded)` 原样返回，不计数；入口与两阶段前均有 `ctx.Err()` 检查 | `internal/gateway TestGW01_CanceledContextSkipsResolution`、`TestGW01_OfficialResolveCancellationPreserved`、`TestGW01_OfficialTargetCancellationPreserved`、`TestGW01_CandidateTargetCancellationPreserved`、`TestGW01_OfficialCanceledAfterResolveSkipsTarget`、`TestGW01_NonCancellationErrorsRemainPolicyMissing` | 取消用例要求原对象相等 + `AuthPolicyMissing` 增量 0 + target/resolve 调用次数精确 |
 
 ## 3. 裁决与延期处置
@@ -31,14 +31,19 @@
 - §3.9：见 `OWNER-ADJUDICATION-3.9.md`，`RATIFIED_IMPLEMENTED_PENDING_G3`。
 - R29 双链：见 `OWNER-ADJUDICATION-R29.md`，A 链为唯一发布规范，B 链历史草案；不采纳 B 独有的 C1→C2 包迁移。
 - P2-4（Gateway FakeIP 配置键）/ P2-6（§5.9 配置/代际切换）：`DEFERRED_BY_OWNER_SCOPE`（终态，不是 CLOSED）。理由：A 链明确排除 FakeIP 生产实现与配置开关；无生产配置可验证，硬写等于未经验证的扩围。守卫仍在：Endpoint 写入口拒绝 FakeIP 字面量，运行时无 FakeIP 配置键。
-- R-10（Token cache key 缺 Guard/Transport generation）：按 `TOKEN-GEN-RULING` 的 A2/§5.9 排除项，随 P2-6 一并延期；不阻断发布（P2）。
+- R-10（Token cache key 缺 Guard/Transport generation）：终态 `DEFERRED_BY_OWNER_SCOPE`（P2）。
+  依据 `TOKEN-GEN-RULING` 的 A2/§5.9 排除项，随 P2-4/P2-6 一并延期；matrix 的
+  `PARTIAL_PENDING_REVIEW` 与台账 `ACCEPTED` 均按本条**统一改为 DEFERRED**，三处口径以本文件为准。
+  不阻断发布（P2），但必须在发布说明中披露。
 
 ## 4. Reviewer 必须执行的命令（FINAL 工作树）
 
 ```bash
 export GOROOT=/opt/data/cache/scratch/ml3528-followup-20261209/toolchain/go
 export GOTOOLCHAIN=local GOPATH=/opt/data/cache/scratch/g0-gopath
-export GOCACHE=/opt/data/cache/scratch/g0-gocache CGO_ENABLED=0 TMPDIR=/tmp
+export GOCACHE=/opt/data/cache/scratch/g0-gocache TMPDIR=/tmp
+# build/vet/test 用 CGO_ENABLED=0；-race 需要 cgo，race 那一行单独 CGO_ENABLED=1
+CGO_ENABLED=0; export CGO_ENABLED
 git rev-parse HEAD   # 必须等于 22c22050be17b6ac9b8fcdb5080cc039d7592e93
 $GOROOT/bin/gofmt -l .
 $GOROOT/bin/go vet ./...
@@ -46,11 +51,12 @@ $GOROOT/bin/go build ./...
 $GOROOT/bin/go test -p 1 ./internal/store ./internal/api ./internal/gateway \
   ./internal/v2auth ./internal/probe ./internal/safehttp ./internal/redirecttrust \
   ./internal/discover ./cmd/db-migrate -count=1 -timeout=60m
-$GOROOT/bin/go test -race -p 1 ./internal/store ./internal/api ./internal/gateway ./internal/discover -count=1 -timeout=60m
+CGO_ENABLED=1 $GOROOT/bin/go test -race -p 1 ./internal/store ./internal/api ./internal/gateway ./internal/discover -count=1 -timeout=60m
+CGO_ENABLED=0; export CGO_ENABLED
 # 具名关闭集
 $GOROOT/bin/go test ./internal/store -run 'TestSN05_AddressChangePreservesSNI|TestREALM_P1_03_HTTPRealmUsesEndpointOrigin|TestREALM_P1_04_DeleteInvalidatesVerdicts' -count=1 -v
 $GOROOT/bin/go test ./internal/api -run 'TestEP_P1_07_|TestREALM_P1_04_|TestEP_P0_02_' -count=1 -v
-$GOROOT/bin/go test ./internal/gateway -run 'TestGW01_|TestOpenUpstream' -count=1 -v
+$GOROOT/bin/go test ./internal/gateway -run 'TestGW01_|TestOpenUpstream|TestRedirectCDN302|TestClassifyRedirectTarget|TestOfficialAllowlistedCDNChain' -count=1 -v
 $GOROOT/bin/go test ./cmd/db-migrate -run 'TestMigrate|TestEP_P2_03' -count=1 -v
 ```
 

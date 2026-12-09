@@ -1,0 +1,14 @@
+diff --git a/internal/store/policy.go b/internal/store/policy.go
+index 60b4d6b..7e9f823 100644
+--- a/internal/store/policy.go
++++ b/internal/store/policy.go
+@@ -432,8 +432,7 @@ func (s *Store) SetRealmPolicy(sourceID int64, rawHost, primary string, extra []
+ // endpointPlainOrigin 返回该 Source 唯一活跃 Endpoint 的 HTTP 窄例外上下文。
+ // 多 Endpoint 或任一 Endpoint 非 HTTP 时 fail closed：不授权任何 HTTP Realm。
+ func endpointPlainOrigin(ctx context.Context, q sqlWriteQuerier, sourceID int64) (bool, endpoint.Endpoint, error) {
+-	rows, err := q.QueryContext(ctx, `SELECT origin FROM source_endpoints
+-		WHERE node_id=? AND enabled=1 AND `+endpointActiveSQL+` ORDER BY id`, sourceID)
++	rows, err := q.QueryContext(ctx, `SELECT base_url FROM sources WHERE id=?`, sourceID)
+ 	if err != nil {
+ 		return false, endpoint.Endpoint{}, err
+ 	}

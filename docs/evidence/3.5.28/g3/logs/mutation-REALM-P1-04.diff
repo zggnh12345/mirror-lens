@@ -1,0 +1,12 @@
+diff --git a/internal/store/policy.go b/internal/store/policy.go
+index 60b4d6b..712fad3 100644
+--- a/internal/store/policy.go
++++ b/internal/store/policy.go
+@@ -458,6 +458,7 @@ func endpointPlainOrigin(ctx context.Context, q sqlWriteQuerier, sourceID int64)
+ 
+ // invalidateRealmVerdictsConn 让认证 Realm 变更后的健康/能力/恢复结论失效。
+ func invalidateRealmVerdictsConn(ctx context.Context, q sqlWriteQuerier, sourceID int64, host string) error {
++	return nil
+ 	now := time.Now().Unix()
+ 	if _, err := q.ExecContext(ctx, `UPDATE source_host_caps SET enabled=1, effective_status=?, registry_path_mode=''
+ 		WHERE source_id=? AND host=?`, HostStatusUnknown, sourceID, host); err != nil {

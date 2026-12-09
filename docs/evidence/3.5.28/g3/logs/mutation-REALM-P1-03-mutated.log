@@ -1,0 +1,6 @@
+=== RUN   TestREALM_P1_03_HTTPRealmUsesEndpointOrigin
+    p1_closure_test.go:60: Endpoint 为 https 时不得按 base_url 镜像授权 HTTP Realm
+--- FAIL: TestREALM_P1_03_HTTPRealmUsesEndpointOrigin (0.04s)
+FAIL
+FAIL	github.com/zggnh12345/mirror-lens/internal/store	0.038s
+FAIL

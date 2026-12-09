@@ -1,0 +1,81 @@
+=== RUN   TestEP_P0_02_PatchRejectsAddressChangeMultiEndpoint
+2026/12/09 17:34:40 INFO 面板请求 request_id=92f3adbb0ce6e9eb method=POST path=/api/login status=200 duration_ms=55
+2026/12/09 17:34:41 初始账号已设置: user=a***(4)
+2026/12/09 17:34:41 INFO 面板请求 request_id=093bdc45261c6678 method=POST path=/api/setup status=200 duration_ms=55
+2026/12/09 17:34:41 INFO 面板请求 request_id=841366f1c42ddb7d method=GET path=/api/me status=200 duration_ms=0
+2026/12/09 17:34:41 INFO 面板请求 request_id=b8617bb4179d0b2a method=PATCH path=/api/sources/1 status=400 duration_ms=0
+--- PASS: TestEP_P0_02_PatchRejectsAddressChangeMultiEndpoint (0.20s)
+=== RUN   TestEP_P0_02_PatchIdempotentForDisabledActive
+2026/12/09 17:34:41 INFO 面板请求 request_id=abdcfdd0c49e3ce6 method=POST path=/api/login status=200 duration_ms=54
+2026/12/09 17:34:41 初始账号已设置: user=a***(4)
+2026/12/09 17:34:41 INFO 面板请求 request_id=4d8ba9d6dfac1e42 method=POST path=/api/setup status=200 duration_ms=54
+2026/12/09 17:34:41 INFO 面板请求 request_id=c609be8e987465f9 method=GET path=/api/me status=200 duration_ms=0
+2026/12/09 17:34:41 INFO 面板请求 request_id=7e603ea586b59024 method=PATCH path=/api/sources/1 status=200 duration_ms=0
+--- PASS: TestEP_P0_02_PatchIdempotentForDisabledActive (0.23s)
+=== RUN   TestEP_P0_02_PatchCannotReviveRetired
+2026/12/09 17:34:41 INFO 面板请求 request_id=39f980fd5784442d method=POST path=/api/login status=200 duration_ms=56
+2026/12/09 17:34:41 初始账号已设置: user=a***(4)
+2026/12/09 17:34:41 INFO 面板请求 request_id=b17c53d0848f11d8 method=POST path=/api/setup status=200 duration_ms=55
+2026/12/09 17:34:41 INFO 面板请求 request_id=870312ef4b7b3dcb method=GET path=/api/me status=200 duration_ms=0
+2026/12/09 17:34:41 INFO 面板请求 request_id=b094a5940b175291 method=PATCH path=/api/sources/1 status=400 duration_ms=0
+--- PASS: TestEP_P0_02_PatchCannotReviveRetired (0.20s)
+=== RUN   TestEP_P0_02_MetadataOnlyAndNodeAlias
+2026/12/09 17:34:41 INFO 面板请求 request_id=f8e66c7cabfff582 method=POST path=/api/login status=200 duration_ms=54
+2026/12/09 17:34:41 初始账号已设置: user=a***(4)
+2026/12/09 17:34:41 INFO 面板请求 request_id=9e90352afdd8e44d method=POST path=/api/setup status=200 duration_ms=54
+2026/12/09 17:34:41 INFO 面板请求 request_id=567294656ddbe335 method=GET path=/api/me status=200 duration_ms=0
+2026/12/09 17:34:41 INFO 面板请求 request_id=ea1ae86afb1d4154 method=PATCH path=/api/sources/1 status=200 duration_ms=0
+2026/12/09 17:34:41 INFO 面板请求 request_id=3bccb0765781d953 method=PATCH path=/api/nodes/1 status=400 duration_ms=0
+--- PASS: TestEP_P0_02_MetadataOnlyAndNodeAlias (0.19s)
+=== RUN   TestEP_P1_07_PatchComparesWholeOriginSet
+2026/12/09 17:34:41 INFO 面板请求 request_id=a280691c03113811 method=POST path=/api/login status=200 duration_ms=54
+2026/12/09 17:34:41 初始账号已设置: user=a***(4)
+2026/12/09 17:34:41 INFO 面板请求 request_id=8f3e61fee6627f0a method=POST path=/api/setup status=200 duration_ms=54
+2026/12/09 17:34:41 INFO 面板请求 request_id=fe44a7ce442127a1 method=GET path=/api/me status=200 duration_ms=0
+2026/12/09 17:34:41 INFO 面板请求 request_id=1595198a167945dc method=PATCH path=/api/sources/1 status=200 duration_ms=0
+--- PASS: TestEP_P1_07_PatchComparesWholeOriginSet (0.20s)
+=== RUN   TestREALM_P1_04_DeleteInvalidGenerationNoWrites
+2026/12/09 17:34:41 INFO 面板请求 request_id=bd50f1cc3c6c52c4 method=POST path=/api/login status=200 duration_ms=54
+2026/12/09 17:34:42 初始账号已设置: user=a***(4)
+2026/12/09 17:34:42 INFO 面板请求 request_id=46768a3c652f12cb method=POST path=/api/setup status=200 duration_ms=56
+2026/12/09 17:34:42 INFO 面板请求 request_id=1225cc169fc7ce4a method=GET path=/api/me status=200 duration_ms=0
+2026/12/09 17:34:42 INFO 面板请求 request_id=84bc4abd1144bc2a method=DELETE path=/api/sources/1/endpoints/1/realm-policy status=400 duration_ms=0
+2026/12/09 17:34:42 INFO 面板请求 request_id=a99465921b541ad1 method=DELETE path=/api/sources/1/endpoints/1/realm-policy status=400 duration_ms=0
+2026/12/09 17:34:42 INFO 面板请求 request_id=07623fe6e446c902 method=DELETE path=/api/sources/1/endpoints/1/realm-policy status=400 duration_ms=0
+2026/12/09 17:34:42 INFO 面板请求 request_id=a19dac71520370d0 method=DELETE path=/api/sources/1/endpoints/1/realm-policy status=400 duration_ms=0
+2026/12/09 17:34:42 INFO 面板请求 request_id=77bb04feee234701 method=DELETE path=/api/sources/1/endpoints/1/realm-policy status=400 duration_ms=0
+--- PASS: TestREALM_P1_04_DeleteInvalidGenerationNoWrites (0.20s)
+=== RUN   TestREALM_P1_04_DeleteMalformedQueryNoWrites
+=== RUN   TestREALM_P1_04_DeleteMalformedQueryNoWrites/%ZZ
+2026/12/09 17:34:42 INFO 面板请求 request_id=d02cf8c0a8266108 method=POST path=/api/login status=200 duration_ms=54
+2026/12/09 17:34:42 初始账号已设置: user=a***(4)
+2026/12/09 17:34:42 INFO 面板请求 request_id=235e58000ddd53bb method=POST path=/api/setup status=200 duration_ms=54
+2026/12/09 17:34:42 INFO 面板请求 request_id=fd27407dabf06f99 method=GET path=/api/me status=200 duration_ms=0
+2026/12/09 17:34:42 INFO 面板请求 request_id=b19a75ca9008bdc5 method=DELETE path=/api/sources/1/endpoints/1/realm-policy status=400 duration_ms=0
+=== RUN   TestREALM_P1_04_DeleteMalformedQueryNoWrites/1;bad
+2026/12/09 17:34:42 INFO 面板请求 request_id=56c3f8a034189c31 method=POST path=/api/login status=200 duration_ms=55
+2026/12/09 17:34:42 初始账号已设置: user=a***(4)
+2026/12/09 17:34:42 INFO 面板请求 request_id=c306197a20217b7b method=POST path=/api/setup status=200 duration_ms=55
+2026/12/09 17:34:42 INFO 面板请求 request_id=89827c8fe0e12615 method=GET path=/api/me status=200 duration_ms=0
+2026/12/09 17:34:42 INFO 面板请求 request_id=4e28e40bf96d918a method=DELETE path=/api/sources/1/endpoints/1/realm-policy status=400 duration_ms=0
+--- PASS: TestREALM_P1_04_DeleteMalformedQueryNoWrites (0.40s)
+    --- PASS: TestREALM_P1_04_DeleteMalformedQueryNoWrites/%ZZ (0.20s)
+    --- PASS: TestREALM_P1_04_DeleteMalformedQueryNoWrites/1;bad (0.21s)
+=== RUN   TestREALM_P1_04_DeleteRollbackAndDisabledCaps
+2026/12/09 17:34:42 INFO 面板请求 request_id=24ba2e9ca6391300 method=POST path=/api/login status=200 duration_ms=55
+2026/12/09 17:34:42 初始账号已设置: user=a***(4)
+2026/12/09 17:34:42 INFO 面板请求 request_id=6854f0ed7159a1d5 method=POST path=/api/setup status=200 duration_ms=55
+2026/12/09 17:34:42 INFO 面板请求 request_id=0f83018016e421d5 method=GET path=/api/me status=200 duration_ms=0
+2026/12/09 17:34:42 INFO 面板请求 request_id=7846c8c2de36a4fb method=DELETE path=/api/sources/1/endpoints/1/realm-policy status=400 duration_ms=0
+2026/12/09 17:34:42 INFO 面板请求 request_id=aa37129b501b92df method=DELETE path=/api/sources/1/endpoints/1/realm-policy status=200 duration_ms=0
+--- PASS: TestREALM_P1_04_DeleteRollbackAndDisabledCaps (0.19s)
+=== RUN   TestREALM_P1_04_DeleteExpectedGeneration
+2026/12/09 17:34:42 INFO 面板请求 request_id=44d2710736eb3af2 method=POST path=/api/login status=200 duration_ms=54
+2026/12/09 17:34:42 初始账号已设置: user=a***(4)
+2026/12/09 17:34:42 INFO 面板请求 request_id=6be9013f6bbfb9fc method=POST path=/api/setup status=200 duration_ms=55
+2026/12/09 17:34:42 INFO 面板请求 request_id=ba84c9a15e2811d1 method=GET path=/api/me status=200 duration_ms=0
+2026/12/09 17:34:42 INFO 面板请求 request_id=d3c609fa8701d3b9 method=DELETE path=/api/sources/1/endpoints/1/realm-policy status=409 duration_ms=0
+2026/12/09 17:34:42 INFO 面板请求 request_id=f5426a3f9ea907ba method=DELETE path=/api/sources/1/endpoints/1/realm-policy status=200 duration_ms=0
+--- PASS: TestREALM_P1_04_DeleteExpectedGeneration (0.20s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/api	2.029s

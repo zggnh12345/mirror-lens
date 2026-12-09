@@ -1,0 +1,6 @@
+=== RUN   TestSN05_AddressChangePreservesSNI
+    p1_closure_test.go:33: 地址变更丢失 SNI: got ""，期望 "sni.sn05.example"
+--- FAIL: TestSN05_AddressChangePreservesSNI (0.05s)
+FAIL
+FAIL	github.com/zggnh12345/mirror-lens/internal/store	0.050s
+FAIL
