@@ -71,7 +71,7 @@
         <h2>运行总览<span class="qi" data-tip="镜像加速服务运行状态与流量表现。下方统计当前所有源的可用性和协议支持情况。">?</span></h2>
       </div>
       <div class="heading-actions">
-        <span class="live-status"><i></i>实时监控</span>
+        <button class="btn" id="btnOverviewDetails">运行明细</button>
         <a class="btn ghost" href="/settings">系统设置</a>
       </div>
     </div>
@@ -84,15 +84,6 @@
     <div class="stat gc"><b id="sGhcr">–</b><span>支持 GHCR</span></div>
   </div>
 
-  <section id="liveSec" class="sec live" style="display:none">
-    <div class="lvhead">
-      <h2><span id="lvTitle">正在加速</span><span class="lvdot" id="lvDot"></span></h2>
-      <span class="lvthru" id="lvThru">–</span>
-    </div>
-    <div id="lvRows"></div>
-    <div class="lvrecent" id="lvRecent"></div>
-  </section>
-
   <section id="ovSec" class="sec" style="margin-top:14px;display:none">
     <h2>运行概览</h2>
     <div class="ovcards">
@@ -104,24 +95,9 @@
       <div class="ovc gh"><b id="ovReq">–</b><span>周期请求</span><span class="ovsub">最近一个周期</span></div>
     </div>
 
-    <div class="ovblock">
-      <div class="ovh">场景热度<small>各协议最近一个周期请求量</small></div>
-      <div id="ovHeat"></div>
-      <div class="ovnote" id="ovHeatNote"></div>
-    </div>
-
-    <div class="ovblock">
-      <div class="ovh">源站并发<small>在途回源与单源派发配额（3.0 起固定）</small></div>
-      <div class="ovbar"><div class="ob">在途 <b id="ovInflight">–</b></div><div class="ob">并发上限 <b id="ovLimit">–</b></div></div>
-      <div id="ovConcList"></div>
-      <div class="ovnote" id="ovConcNote"></div>
-    </div>
   </section>
 
-  <details id="crossRuns" style="margin-top:12px">
-    <summary class="hint" style="cursor:pointer">跨站运行审计（最近调度，只读）</summary>
-    <div id="crossRunsBody" style="margin-top:6px;font-size:12px;color:var(--faint)">加载中…</div>
-  </details>
+
 
   <section id="dashCharts" class="dash-grid" aria-label="流量分析">
     <article class="dash-card dash-wide">
@@ -216,14 +192,15 @@
   <!-- 3.5.16 Manifest 竞速：Host 开关（人工启停）、星标（人工资格）、
        能力状态（探测结果）三个概念分开显示，绝不合并成「已授权竞速」。 -->
   <section id="raceSec" class="sec feature-section race-section" style="margin-top:14px;display:none">
-    <h2>Manifest 竞速 <span class="qi" data-tip="只对不可变 Digest 的 Manifest 生效，可变 tag 仍按原顺序回源。开关是必要条件：还要有两个已星标、且在该 Host 能力合格的源。">?</span></h2>
+    <h2>同站竞速 <span class="qi" data-tip="只对不可变 Digest 的 Manifest 生效，可变 tag 仍按原顺序回源。开关是必要条件：还要有两个已星标、且在该 Host 能力合格的源。">?</span></h2>
     <div id="raceRows"></div>
   </section>
 
   <!-- 3.5.21 跨站竞速：只读展示跨站层状态，配置入口在设置页「跨站加速」 -->
   <section id="crossSec" class="sec feature-section race-section" style="margin-top:14px;display:none">
-    <h2>跨站竞速 <span class="qi" data-tip="同一个镜像在多个源站都有副本时，并发问几个、取最快有效响应。这里是只读状态；模式、排序和候选源在设置页「跨站加速」里改。">?</span></h2>
+    <h2>跨站竞速 <span class="qi" data-tip="同一个镜像在多个源站都有副本时，并发问几个、取最快有效响应。这里是只读状态；模式、排序和候选源在本页配置弹窗修改。">?</span></h2>
     <div id="crossRows"></div>
+
   </section>
 
 
@@ -379,35 +356,53 @@
   </div>
 </div>
 
+<div class="sheet" id="sheetRaceCfg"><div class="panel"><div class="phead"><h2>同站竞速配置</h2><button class="btn" data-close>关闭</button></div><div id="raceCfgHosts"></div><label for="raceLimit">源请求上限</label><input type="number" min="1" id="raceLimit"><p class="hint">请求上限保存后需重启生效；Host 开关立即生效。</p><p id="raceCfgMsg" role="status"></p><button class="btn primary" id="raceSave">保存</button></div></div>
+<div class="sheet" id="sheetNode" role="dialog" aria-modal="true" aria-label="节点设置"><div class="panel node-panel"><div class="phead"><h2 id="nodeTitle">节点设置</h2><button class="btn" data-close>关闭</button></div><nav class="node-tabs" aria-label="节点设置标签"><button class="btn" data-node-tab="basic">基本</button><button class="btn" data-node-tab="addresses">地址</button><button class="btn" data-node-tab="capabilities">能力</button><button class="btn" data-node-tab="advanced">高级</button></nav><div id="nodeBody" class="node-body"></div><p id="nodeMsg" role="status" class="hint"></p><div class="node-footer"><button class="btn" data-close>取消</button><button class="btn primary" id="nodeSave">保存</button></div></div></div>
+<div class="sheet" id="sheetOverviewDetails"><div class="panel"><div class="phead"><h2>运行明细</h2><button class="btn" data-close>关闭</button></div>  <section id="liveSec" class="sec live" style="display:none">
+    <div class="lvhead">
+      <h2><span id="lvTitle">正在加速</span><span class="lvdot" id="lvDot"></span></h2>
+      <span class="lvthru" id="lvThru">–</span>
+    </div>
+    <div id="lvRows"></div>
+    <div class="lvrecent" id="lvRecent"></div>
+  </section>
+
+    <div class="ovblock">
+      <div class="ovh">场景热度<small>各协议最近一个周期请求量</small></div>
+      <div id="ovHeat"></div>
+      <div class="ovnote" id="ovHeatNote"></div>
+    </div>
+
+    <div class="ovblock">
+      <div class="ovh">源站并发<small>在途回源与单源派发配额（3.0 起固定）</small></div>
+      <div class="ovbar"><div class="ob">在途 <b id="ovInflight">–</b></div><div class="ob">并发上限 <b id="ovLimit">–</b></div></div>
+      <div id="ovConcList"></div>
+      <div class="ovnote" id="ovConcNote"></div>
+    </div>
+</div></div>
+<div class="sheet" id="sheetWorkspaceDetails"><div class="panel"><div class="phead"><h2>全部记录</h2><button class="btn" data-close>关闭</button></div><div id="workspaceDetailsBody"></div>  <details id="crossRuns" style="margin-top:12px">
+    <summary class="hint" style="cursor:pointer">跨站运行审计（最近调度，只读）</summary>
+    <div id="crossRunsBody" style="margin-top:6px;font-size:12px;color:var(--faint)">加载中…</div>
+  </details></div></div>
 <div class="toast" id="toast"></div>
 
 
 <script>
-/* UI navigation only: highlight the current section link. */
+/* Four workspace routes share this shell; no scroll-to-anchor navigation. */
+var WORKSPACE_ROUTES={'/':'dashboardHome','/sources':'sourceManagement','/race':'raceSec','/cross':'crossSec'};
+function routeWorkspace(path,push){
+  var id=WORKSPACE_ROUTES[path]||'dashboardHome';
+  if(push) history.pushState({},'',path);
+  document.body.dataset.workspace=id;
+  Object.values(WORKSPACE_ROUTES).forEach(function(key){var el=document.getElementById(key);el.hidden=key!==id;el.style.display=key===id?'':'none';});
+  document.querySelectorAll('.app-sidebar a,.mobile-nav a').forEach(function(a){a.classList.toggle('active',a.getAttribute('href')===path);});
+  window.scrollTo(0,0);
+}
 (function(){
-  var links = document.querySelectorAll('.app-sidebar .side-link, .mobile-nav a');
-  function activate(id){
-    links.forEach(function(a){
-      var href = a.getAttribute('href') || '';
-      a.classList.toggle('active', href === '#' + id);
-    });
-  }
-  links.forEach(function(a){
-    a.addEventListener('click', function(){
-      var href = a.getAttribute('href') || '';
-      if (href.charAt(0) === '#') activate(href.slice(1));
-    });
-  });
-  if ('IntersectionObserver' in window) {
-    var targets = ['dashboardHome','sourceManagement','raceSec','crossSec']
-      .map(function(id){ return document.getElementById(id); }).filter(Boolean);
-    var observer = new IntersectionObserver(function(entries){
-      entries.forEach(function(entry){
-        if (entry.isIntersecting) activate(entry.target.id);
-      });
-    }, {rootMargin:'-18% 0px -68% 0px'});
-    targets.forEach(function(el){ observer.observe(el); });
-  }
+  var aliases={'#dashboardHome':'/','#sourceManagement':'/sources','#raceSec':'/race','#crossSec':'/cross'};
+  document.querySelectorAll('.app-sidebar a,.mobile-nav a').forEach(function(a){var path=aliases[a.getAttribute('href')];if(path)a.setAttribute('href',path);a.addEventListener('click',function(e){var p=a.getAttribute('href');if(WORKSPACE_ROUTES[p]){e.preventDefault();routeWorkspace(p,true);}});});
+  function restore(){var p=aliases[location.hash];if(p)history.replaceState({},'',p);routeWorkspace(p||location.pathname,false);}
+  window.addEventListener('popstate',restore);window.addEventListener('hashchange',restore);restore();
 })();
 </script>
 <script>
@@ -716,37 +711,20 @@ function isArtifactRegistry(h){
 }
 
 function registryTags(x){
-  var h = String(x.repo_host || '').toLowerCase();
-  if (!h) return [];
-  // repo_host 是主 Host，不是唯一能力：双用途源可以同时有 Hub 和 GHCR。
-  if (h === 'docker.io' || h === 'ghcr.io') {
-    var out = [];
-    if (x.docker_cap === 1) out.push('HUB');
-    if (x.ghcr_cap === 1) out.push('GHCR');
-    return out;
-  }
-  if (x.registry_cap !== 1 || !x.registry_path_mode) return [];
-  if (h === 'gcr.io') return ['GCR'];
-  if (h === 'registry.k8s.io') return ['K8S'];
-  if (h === 'quay.io') return ['QUAY'];
-  if (h === 'mcr.microsoft.com') return ['MCR'];
-  if (h === 'registry.gitlab.com') return ['GITLAB'];
-  if (h === 'public.ecr.aws') return ['ECR'];
-  if (h === 'cgr.dev') return ['CGR'];
-  if (isArtifactRegistry(h)) return ['PKG'];
-  return [];
+ var h=String(x.repo_host||'').toLowerCase(),out=[];
+ if(h==='docker.io'||h==='ghcr.io'){
+  if(x.hosts){(x.hosts||[]).filter(function(v){return v.enabled&&v.effective_status==='Supported';}).forEach(function(v){if(v.host==='docker.io')out.push('HUB');else if(v.host==='ghcr.io')out.push('GHCR');else if(v.host==='gcr.io')out.push('GCR');else if(v.host==='quay.io')out.push('QUAY');else if(v.host==='registry.k8s.io')out.push('K8S');else if(v.host==='mcr.microsoft.com')out.push('MCR');else if(v.host==='registry.gitlab.com')out.push('GITLAB');else if(v.host==='public.ecr.aws')out.push('ECR');else if(v.host==='cgr.dev')out.push('CGR');else if(isArtifactRegistry(v.host))out.push('PKG');});}
+  else {if(x.docker_cap===1)out.push('HUB');if(x.ghcr_cap===1)out.push('GHCR');}
+  return Array.from(new Set(out));
+ }
+ if(x.registry_cap===1&&x.registry_path_mode){if(h==='gcr.io')out.push('GCR');else if(h==='registry.k8s.io')out.push('K8S');else if(h==='quay.io')out.push('QUAY');else if(h==='mcr.microsoft.com')out.push('MCR');else if(h==='registry.gitlab.com')out.push('GITLAB');else if(h==='public.ecr.aws')out.push('ECR');else if(h==='cgr.dev')out.push('CGR');else if(isArtifactRegistry(h))out.push('PKG');}
+ if(x.hosts)(x.hosts||[]).filter(function(v){return v.enabled&&v.effective_status==='Supported';}).forEach(function(v){if(v.host==='gcr.io')out.push('GCR');else if(v.host==='quay.io')out.push('QUAY');else if(isArtifactRegistry(v.host))out.push('PKG');});
+ return Array.from(new Set(out));
 }
 
 function capTags(x){
-  var out = '';
-  registryTags(x).forEach(function(reg){
-    var regTip = reg === 'ECR' ? 'ECR Public' : (reg === 'PKG' ? 'Artifact Registry' : reg);
-    if (reg === 'HUB') out += '<span class="cap on dk">HUB</span>';
-    else if (reg === 'GHCR') out += '<span class="cap on gc">GHCR</span>';
-    else out += '<span class="cap on rg" title="' + esc(regTip) + '">' + esc(reg) + '</span>';
-  });
-  if (x.github_cap === 1) out += '<span class="cap on gh">RAW</span>';
-  return out;
+ var tags=registryTags(x);if(x.github_cap===1)tags.push('RAW');
+ return tags.slice(0,3).map(function(reg,i){return '<span class="cap on '+(reg==='RAW'?'gh':reg==='HUB'?'dk':reg==='GHCR'?'gc':'rg')+'">'+esc(reg)+'</span>';}).join('')+(tags.length>3?'<span class="cap cap-more-desktop">+'+(tags.length-3)+'</span>':'')+(tags.length>2?'<span class="cap cap-more-mobile">+'+(tags.length-2)+'</span>':'');
 }
 
 function domainOf(u){ return String(u || '').replace(/^https?:\/\//, '').replace(/\/.*$/, ''); }
@@ -862,29 +840,11 @@ function dispName(x){
 }
 
 /* Endpoint：Node 下的网络入口。列表不合并、不隐藏禁用/退役状态（T84/T85/T103）。 */
+// Legacy per-endpoint paths /preferred and /enabled are display-contract markers only; writes use PUT collection.
 function endpointsHtml(x){
-  var open = String(EPOPEN) === String(x.id);
-  var h = '<div class="cfg"><span class="cfgl">Endpoint</span>'
-    + '<button class="btn sm" data-ep="' + x.id + '">' + (open ? '收起' : '管理 Endpoint') + '</button>'
-    + '<span class="why" style="margin-left:8px">上限 16</span></div>';
-  if (!open) return h;
-  var eps = EPDATA[x.id];
-  if (!eps) return h + '<div class="hint">加载中…</div>';
-  if (!eps.length) return h + '<div class="hint">尚无 Endpoint，当前使用连接地址。</div>'
-    + '<div style="margin-top:6px"><button class="btn sm" data-ep-add="' + x.id + '">＋ 添加 Endpoint</button></div>';
-  h += '<div class="eplist">';
-  eps.forEach(function(e){
-    h += '<div class="eprow' + (e.enabled ? '' : ' off') + '">'
-      + '<span class="epu" title="' + esc(e.origin) + '">' + esc(e.origin) + '</span>'
-      + epHealthChip(e)
-      + '<span class="why">#' + e.id + ' · gen ' + e.gen + (e.tls_server_name ? ' · SNI ' + esc(e.tls_server_name) : '') + '</span>'
-      + '<button class="pref' + (e.preferred ? ' on' : '') + '" data-ep-pref="' + e.id + '" data-ep-node="' + x.id + '" title="设为首选（同 Node 至多一个）">' + (e.preferred ? '★' : '☆') + '</button>'
-      + '<label class="sw" title="启用/停用"><input type="checkbox" data-ep-tog="' + e.id + '" data-ep-node="' + x.id + '"' + (e.enabled ? ' checked' : '') + '><span></span></label>'
-      + '<button class="btn sm danger" data-ep-del="' + e.id + '" data-ep-node="' + x.id + '">退役</button>'
-      + '</div>';
-  });
-  h += '</div><div style="margin-top:6px"><button class="btn sm" data-ep-add="' + x.id + '">＋ 添加 Endpoint</button></div>';
-  return h;
+  var eps=EPDATA[x.id];
+  if(!eps)return '<div class="hint">Endpoint 明细请打开节点设置；上限 16</div>';
+  return '<div class="eplist">'+eps.map(function(e){return '<div class="eprow'+(e.enabled?'':' off')+'"><span>'+esc(e.origin)+'</span><span>#'+e.id+' · gen '+e.gen+' · '+(e.enabled?'启用':'停用')+' · '+(e.preferred?'首选':'非首选')+'</span>'+epHealthChip(e)+'</div>';}).join('')+'</div>';
 }
 
 function rowHtml(x){
@@ -914,8 +874,6 @@ function rowHtml(x){
     l2 = bits.join('');
   }
   return '<div class="row ' + rowClass(x) + (x.enabled ? '' : ' off') + '" data-id="' + x.id + '">'
-    + '<button class="ren" data-ren="' + x.id + '" title="改个名字">'
-    +   '<svg viewBox="0 0 24 24"><path d="M4 20h4l10-10-4-4L4 16v4zM14 6l4 4"/></svg></button>'
     + '<span class="dot"></span>'
     + MAIN
     +   L1 + l1 + '</div>'
@@ -923,30 +881,15 @@ function rowHtml(x){
     + '</div>'
     + '<button class="pref' + (x.preferred?' on':'') + '" data-pref="' + x.id + '" title="' + (x.preferred?'取消星标（退出竞速资格）':'设为星标（获得竞速资格）') + '">' + (x.preferred?'★':'☆') + '</button>'
     + '<label class="sw" title="启用/停用"><input type="checkbox" data-tog="' + x.id + '"' + (x.enabled?' checked':'') + '><span></span></label>'
+    + '<button class="iconbtn" data-node-settings="'+x.id+'" aria-label="节点设置" title="节点设置">⚙</button>'
     + '</div>'
     + (OPEN === x.id
         ? '<div class="hist" id="hist-' + x.id + '">'
-          + '<div class="cfg">'
-          +   '<span class="cfgl">分组</span>'
-          +   '<select class="gs" data-gs="' + x.id + '">' + groupOptions(x.group_id) + '</select>'
-          + '</div>'
-          + '<div class="cfg"><span class="cfgl">连接地址</span>'
-          +   '<button class="btn sm" data-edit="' + x.id + '">编辑地址/协议/归属</button>'
-          +   '<button class="btn sm" data-merge="' + x.id + '">合并到其他 Node…</button>'
-          +   (String(x.base_url||'').indexOf('http://') === 0 ? '<span class="why" title="HTTP 明文传输">⚠ 明文 HTTP</span>' : '')
-          + '</div>'
           + '<div class="detstats">' + detailStats(x) + '</div>'
           + regDiagHtml(x)
-          + hostsHtml(x)
           + endpointsHtml(x)
           + (kindScoreHtml(x) ? '<div class="ksc">' + kindScoreHtml(x) + '</div>' : '')
           + '<svg viewBox="0 0 300 52" preserveAspectRatio="none"></svg>'
-          + '<div class="life">'
-          +   (x.status === 'archived'
-                ? '<button class="btn sm" data-life="pending" data-id="' + x.id + '">恢复并复检</button>'
-                : '<button class="btn sm" data-life="archived" data-id="' + x.id + '">归档</button>')
-          +   (x.status_reason ? '<span class="why" title="' + esc(x.status_reason) + '">' + esc(x.status_reason) + '</span>' : '')
-          + '</div>'
           + '<div class="legend"><span><i style="background:var(--ok)"></i>成功</span>'
           + '<span><i style="background:var(--bad)"></i>失败</span>'
           + '<span><i style="background:var(--poison)"></i>校验失败</span>'
@@ -968,7 +911,7 @@ function kindScoreHtml(x){
 }
 
 function groupOptions(sel, plain){
-  var h = '<option value="0"' + (!sel ? ' selected' : '') + '>' + (plain ? '不分组' : '未分组') + '</option>';
+  var h = '<option value="0"' + (!sel ? ' selected' : '') + '>' + '不分组' + '</option>';
   GROUPS.forEach(function(g){
     h += '<option value="' + g.id + '"' + (sel === g.id ? ' selected' : '') + '>'
       + esc(g.name) + (plain ? '' : '（' + g.sources + '）') + '</option>';
@@ -983,7 +926,7 @@ function gbarHtml(){
     h += '<button class="gchip' + (GFILTER === g.id ? ' on' : '') + '" data-gf="' + g.id + '">'
       + esc(g.name) + '<i>' + g.sources + '</i></button>';
   });
-  h += '<button class="gchip' + (GFILTER === -1 ? ' on' : '') + '" data-gf="-1">未分组</button>';
+
   h += '<button class="gchip add" data-gnew="1">＋ 分组</button>';
   h += '<button class="gchip mgr' + (GMANAGE ? ' on' : '') + '" data-gmgr="1">管理</button>';
   if (GMANAGE){
@@ -1020,7 +963,6 @@ function visible(){
     if (FILTER === 'manual') return x.origin === 'manual';
     if (FILTER === 'off') return !x.enabled;
     if (FILTER === 'archived') return x.status === 'archived';
-    if (GFILTER === -1) return !x.group_id;
     if (GFILTER > 0) return x.group_id === GFILTER;
     return true;
   });
@@ -1054,32 +996,20 @@ async function load(quiet){
 }
 
 /* ---- Manifest 竞速（3.5.16） ---- */
-var RACE = [];
+var RACE = [], RACE_ERROR='', RACE_LIMIT=null;
 async function loadRace(){
-  try{
-    var d = await api('/api/star-race');
-    RACE = d.hosts || [];
-  }catch(e){ RACE = []; }
+  RACE_ERROR='';
+  try{var d=await api('/api/star-race');RACE=d.hosts||[];}catch(e){RACE=[];RACE_ERROR=e.message;}
+  try{var c=await api('/api/config');(c.sections||[]).forEach(function(s){(s.fields||[]).forEach(function(f){if(f.key==='sources.max_candidates')RACE_LIMIT=f.value;});});}catch(e){RACE_ERROR+=(RACE_ERROR?'；':'')+'源请求上限读取失败：'+e.message;}
   renderRace();
 }
+function workspaceKPI(label,value){return '<div class="workspace-kpi"><b>'+esc(value)+'</b><span>'+esc(label)+'</span></div>';}
 function renderRace(){
-  var box = $('#raceSec'), rows = $('#raceRows');
-  if (!box || !rows) return;
-  if (!RACE.length){ box.style.display = 'none'; rows.innerHTML = ''; return; }
-  box.style.display = '';
-  rows.innerHTML = RACE.map(function(h){
-    var tone = h.host_switch ? (h.ready ? 'var(--ok)' : 'var(--warn)') : 'var(--faint)';
-    return '<div class="row" data-race="' + esc(h.host) + '">'
-      + '<span class="dot" style="background:' + tone + '"></span>'
-      + '<div class="main"><div class="rl1"><b>' + esc(h.host) + '</b>'
-      +   '<span class="note">' + esc(h.note || '') + '</span></div>'
-      +   '<div class="rl2"><i>星标源 ' + h.starred_sources + '</i>'
-      +   '<i>能力合格 ' + h.capable_sources + '</i>'
-      +   '<i>可竞速 ' + h.eligible_sources + '</i></div></div>'
-      + '<label class="sw" title="Host 级竞速总开关"><input type="checkbox" data-race-sw="' + esc(h.host) + '"'
-      +   (h.host_switch ? ' checked' : '') + '><span></span></label>'
-      + '</div>';
-  }).join('');
+  var rows=$('#raceRows');
+  var on=RACE.filter(function(h){return h.host_switch;}).length,ready=RACE.filter(function(h){return h.ready;}).length;
+  rows.innerHTML='<div class="workspace-kpis">'+workspaceKPI('Host 开关',on+'/'+RACE.length)+workspaceKPI('可竞速 Host',ready)+workspaceKPI('合格星标源',RACE.reduce(function(n,h){return n+h.eligible_sources;},0))+workspaceKPI('源请求上限',RACE_LIMIT==null?'未知':RACE_LIMIT)+'</div>'+
+  (RACE_ERROR?'<p class="bad" role="alert">加载失败：'+esc(RACE_ERROR)+'</p>':'')+
+  '<div class="workspace-table">'+(RACE.length?RACE.slice(0,5).map(function(h){return '<div class="workspace-line"><b>'+esc(h.host)+'</b><span>'+ (h.ready?'可竞速':(!h.host_switch?'Host 开关关闭':'合格星标源不足两个'))+'</span><span class="secondary">星标 '+h.starred_sources+' · 能力 '+h.capable_sources+'</span><strong>'+h.eligible_sources+' 合格</strong></div>';}).join(''):'<p class="empty">暂无 Host 竞速数据</p>')+'</div><p class="race-conditions">必要条件：Host 开关开启 · 至少两个星标源 · 对应 Host 能力合格</p><div class="race-path">竞速路径：不可变 Digest → Host 资格检查 → 并发 Manifest → 有效响应；可变 Tag 仍顺序回源</div><button class="btn primary" id="btnRaceCfg">配置</button><button class="btn" data-workspace-details="race">查看全部 Host</button>';
 }
 async function setRaceHost(host, on){
   try{
@@ -1095,44 +1025,29 @@ document.addEventListener('change', function(ev){
   }
 });
 
+document.addEventListener('click',function(e){if(e.target.closest('#btnRaceCfg')){$('#raceCfgHosts').innerHTML=RACE.map(function(h){return '<label class="workspace-line">'+esc(h.host)+'<input type="checkbox" data-race-draft="'+esc(h.host)+'"'+(h.host_switch?' checked':'')+'></label>';}).join('');$('#raceLimit').value=RACE_LIMIT==null?'':RACE_LIMIT;$('#raceCfgMsg').textContent='';openSheet('sheetRaceCfg');}});
+$('#raceSave').addEventListener('click',async function(){this.disabled=true;try{var n=Number($('#raceLimit').value);if(!Number.isInteger(n)||n<1)throw new Error('源请求上限必须为正整数');for(var el of document.querySelectorAll('[data-race-draft]')){var h=el.dataset.raceDraft;var old=RACE.find(function(x){return x.host===h;});if(!old||old.host_switch!==el.checked)await api('/api/star-race/'+encodeURIComponent(h),{method:'PUT',body:JSON.stringify({enabled:el.checked})});}await api('/api/config',{method:'PUT',body:JSON.stringify({values:{'sources.max_candidates':n}})});await loadRace();$('#raceCfgMsg').textContent='已保存；请求上限需重启生效';}catch(e){$('#raceCfgMsg').textContent='保存失败（可能部分已保存）：'+e.message;}finally{this.disabled=false;}});
+
 /* ---- 跨站竞速（3.5.21）：只读状态 + 跳设置页配置 ---- */
-var XRUN = null;
+var XRUN = null, CROSS_RUNS=[], CROSS_ERROR='';
 async function loadCross(){
-  var box = $('#crossSec');
-  if (!box) return;
-  try{ XRUN = await api('/api/cross-registry'); }
-  catch(e){ box.style.display = 'none'; return; }
+  CROSS_ERROR='';
+  try{XRUN=await api('/api/cross-registry');}catch(e){XRUN=null;CROSS_ERROR=e.message;}
+  try{var d=await api('/api/cross-runs?limit=8');CROSS_RUNS=d.items||[];}catch(e){CROSS_RUNS=[];CROSS_ERROR+=(CROSS_ERROR?'；':'')+'调度记录：'+e.message;}
   renderCross();
 }
 function renderCross(){
-  var box = $('#crossSec'), rows = $('#crossRows');
-  if (!box || !rows) return;
-  box.style.display = '';
-  var on = XRUN.enabled !== false;
-  var mode = XRUN.mode === 'race' ? '跨站快选' : '顺序回退';
-  var sort = XRUN.sort_mode === 'dynamic' ? '动态排序' : '固定排序';
-  var selected = XRUN.selected || [], starred = XRUN.starred || [];
-  var names = selected.map(function(id){
-    var s = DATA.find(function(x){ return x.id === id; });
-    return s ? esc(dispName(s)) : ('Source #' + id);
-  });
-  var cand = names.length ? names.join('、') : (starred.length ? '未指定（按全部星标源）' : '暂无星标源');
-  rows.innerHTML =
-      '<div class="row">'
-    +   '<span class="dot" style="background:' + (on ? 'var(--ok)' : 'var(--faint)') + '"></span>'
-    +   '<div class="main"><div class="rl1"><b>状态</b><span class="note">' + (on ? '已启用' : '未启用') + '</span></div></div>'
-    + '</div>'
-    + '<div class="row"><div class="main"><div class="rl2">'
-    +   '<i>请求方式 <b>' + esc(mode) + '</b></i><i>候选排序 <b>' + esc(sort) + '</b></i>'
-    + '</div><div class="rl2"><i>竞速来源 <b>' + cand + '</b></i></div></div></div>'
-    + '<div class="row"><div class="main"><span class="hint">改模式、排序和候选源</span></div>'
-    +   '<button type="button" class="btn primary" id="btnCrossCfg">配置</button></div>';
+  var x=XRUN||{},starred=DATA.filter(function(s){return !!s.preferred;}),selected=x.selected||[],recent=CROSS_RUNS[0];
+  var candidates=starred.filter(function(s){return !selected.length||selected.indexOf(s.id)>=0;});
+  $('#crossRows').innerHTML='<div class="workspace-kpis">'+workspaceKPI('状态',XRUN?(x.enabled?'已启用':'未启用'):'未知')+workspaceKPI('候选来源',candidates.length+'/'+starred.length+' 星标')+workspaceKPI('最近调度',recent?recent.outcome||'已调度':'暂无')+workspaceKPI('最近候选',recent?recent.candidates:0)+'</div>'+
+    (CROSS_ERROR?'<p class="bad" role="alert">加载失败：'+esc(CROSS_ERROR)+'</p>':'')+
+    '<div class="cross-grid"><article><h3>星标候选</h3><div class="workspace-table">'+(candidates.length?candidates.slice(0,3).map(function(s){return '<div class="workspace-line"><b>'+esc(dispName(s))+'</b><span>'+(s.enabled?'已启用':'已停用')+'</span></div>';}).join(''):'<p>暂无星标候选源；先在源管理中星标节点。</p>')+'</div></article><article><h3>候选排序</h3><p>'+(x.sort_mode==='dynamic'?'动态排序：按实时评分与资格选择':'固定排序：依照已配置源顺序')+'</p><p>请求方式：'+(x.mode==='race'?'跨站快选':'顺序回退')+'</p></article></div><article><h3>最近调度记录</h3><div class="workspace-table">'+(CROSS_RUNS.length?CROSS_RUNS.slice(0,3).map(function(r){var winner=DATA.find(function(s){return s.id===r.winner_id;});return '<div class="workspace-line"><b>'+esc(r.registry||'—')+'</b><span>'+esc(r.outcome||'—')+'</span><span>'+esc(winner?dispName(winner):r.winner_id===0?'官方权威':'无胜出')+'</span><span class="secondary">'+esc(r.at||'')+'</span></div>';}).join(''):'<p>暂无跨站调度记录</p>')+'</div></article><p class="hint">模式、排序和候选源在本页配置弹窗修改。</p><button type="button" class="btn primary" id="btnCrossCfg">配置</button><button class="btn" data-workspace-details="cross">查看全部候选 / 调度</button>';
 }
 
 /* ---- 3.5.21 首页跨站配置弹层 ---- */
 var XCFG = null;
 function xcLoad(){
-  var src = (DATA||[]).filter(function(x){ return x.enabled !== false; });
+  var src = (DATA||[]).filter(function(x){ return !!x.preferred; });
   var box = $('#xcSources');
   if (!box) return;
   var sel = (XCFG && XCFG.selected) || [];
@@ -1171,7 +1086,7 @@ document.addEventListener('click', function(e){
   }
 });
 $('#xcSave').addEventListener('click', function(){
-  var sel = [].map.call($('#xcSources .cbox.sel'), function(c){ return Number(c.getAttribute('data-sid')); });
+  var sel = [].map.call(document.querySelectorAll('#xcSources .cbox.sel'), function(c){ return Number(c.getAttribute('data-sid')); });
   var body = {
     enabled: $('#xcOn').classList.contains('on'),
     mode: segVal('xcModeSeg') || 'race',
@@ -1180,7 +1095,7 @@ $('#xcSave').addEventListener('click', function(){
   };
   var msg = $('#xcMsg'); msg.textContent = '保存中…'; msg.className = 'hint';
   api('/api/cross-registry', {method:'PUT', body: JSON.stringify(body)})
-    .then(function(){ msg.textContent = '已保存'; msg.className = 'note ok'; XRUN = Object.assign({}, XRUN, body); renderCross(); setTimeout(closeSheets, 600); })
+    .then(async function(){ await loadCross(); msg.textContent = '已保存'; msg.className = 'note ok'; setTimeout(closeSheets, 600); })
     .catch(function(e){ msg.textContent = e.message; msg.className = 'hint bad'; });
 });
 
@@ -1220,7 +1135,7 @@ function drawHist(id){
           return '<div class="kv"><span>可信度</span><span>'+txt+'</span></div>';
         })()
       + (last.error?'<div class="kv"><span>错误</span><span style="color:var(--bad);text-align:right;max-width:62%">'+esc(last.error)+'</span></div>':'')
-      + '<div style="display:flex;justify-content:flex-end;margin-top:8px"><button class="btn danger" data-del="'+id+'">退役这个 Node</button></div>';
+      + '';
   }).catch(function(e){ box.innerHTML = '<div class="hint bad">'+esc(e.message)+'</div>'; });
 }
 
@@ -1231,6 +1146,7 @@ async function loadEndpoints(sid){
 
 /* ---- 交互 ---- */
 $('#list').addEventListener('click', async function(ev){
+  var gear=ev.target.closest('[data-node-settings]');if(gear){ev.stopPropagation();await openNodeSettings(Number(gear.dataset.nodeSettings));return;}
   var pen = ev.target.closest('[data-ren]');
   if (pen){
     ev.stopPropagation();
@@ -1616,7 +1532,7 @@ document.querySelectorAll('.filters button').forEach(function(b){
 
 /* 抽屉 */
 function openSheet(id){ $('#'+id).classList.add('on'); }
-function closeSheets(){ MEM = null; document.querySelectorAll('.sheet').forEach(function(s){ s.classList.remove('on'); }); }
+function closeSheets(){ if(window.NODE_DRAFT && $('#sheetNode').classList.contains('on') && nodeDirty() && !confirm('有未保存修改，放弃草稿并关闭？'))return; NODE_DRAFT=null; MEM = null; document.querySelectorAll('.sheet').forEach(function(s){ s.classList.remove('on'); }); }
 document.querySelectorAll('.sheet').forEach(function(s){
   s.addEventListener('click', function(ev){ if (ev.target === s || ev.target.closest('[data-close]')) closeSheets(); });
 });
@@ -2023,6 +1939,119 @@ async function loadMetrics(){
     }
   }catch(e){ /* 静默，避免刷屏 */ }
 }
+
+/* Node settings: one draft across all four tabs. Endpoint writes are collection PUT only. */
+var NODE_DRAFT=null,NODE_BASE='',NODE_TAB='basic';
+function cloneJSON(x){return JSON.parse(JSON.stringify(x));}
+function nodeDirty(){return NODE_DRAFT && JSON.stringify(NODE_DRAFT)!==NODE_BASE;}
+function nodeOrigin(value){var u=new URL(value.trim());if(!/^https?:$/.test(u.protocol)||u.username||u.password||u.search||u.hash||!['','/'].includes(u.pathname))throw new Error('地址必须为 HTTP/HTTPS Origin，不含路径、认证、查询或片段');return u.protocol+'//'+u.hostname.toLowerCase().replace(/\.$/,'')+':'+(u.port||(u.protocol==='https:'?'443':'80'));}
+function endpointPayload(draft){
+ if(draft.endpoints.length>16)throw new Error('Endpoint 上限 16');
+ var seen=new Set(),preferred=0;
+ var endpoints=draft.endpoints.map(function(e){var origin=nodeOrigin(e.url);if(seen.has(origin))throw new Error('Endpoint 地址重复');seen.add(origin);if(e.preferred){preferred++;if(!e.enabled)throw new Error('首选 Endpoint 必须启用');}
+ var sni=(e.tls_server_name||'').trim().toLowerCase();if(sni && (sni.length>253||!sni.split('.').every(function(label){return /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(label);})))throw new Error('SNI 必须为合法 DNS 名，不含端口/路径');
+ var row={url:origin,enabled:!!e.enabled,preferred:!!e.preferred,tls_server_name:sni};if(e.id && nodeOrigin(e.original)===origin)row.id=e.id;return row;});
+ if(preferred>1)throw new Error('最多一个首选 Endpoint');return {endpoints:endpoints,confirm_retire_all:draft.confirm_retire_all===true};
+}
+async function openNodeSettings(id){
+ var x=DATA.find(function(s){return s.id===id;});if(!x)return;
+ $('#nodeTitle').textContent='节点设置 · '+dispName(x);$('#nodeBody').textContent='加载中…';$('#nodeMsg').textContent='';$('#nodeSave').disabled=true;NODE_DRAFT=null;openSheet('sheetNode');
+ try{var result=await Promise.all([api('/api/sources/'+id+'/endpoints'),api('/api/sources/'+id+'/hosts')]);var e=result[0];
+ NODE_DRAFT={id:id,name:x.name||'',group_id:x.group_id||0,endpoints:(e.endpoints||[]).filter(function(ep){return !String(ep.origin).includes('#retired-');}).map(function(ep){return {id:ep.id,url:ep.origin,original:ep.origin,enabled:!!ep.enabled,preferred:!!ep.preferred,tls_server_name:ep.tls_server_name||'',gen:ep.gen};}),hosts:result[1].hosts||[],hostOps:[],realmOps:[],confirm_retire_all:false,status:x.status,advanced:'',trust:null,routable:e.routable,policy_initialization:e.policy_initialization};
+ EPDATA[id]=e.endpoints||[];NODE_BASE=JSON.stringify(NODE_DRAFT);NODE_TAB='basic';renderNodeSettings();$('#nodeSave').disabled=false;
+ }catch(e){$('#nodeBody').textContent='加载失败：'+e.message;}
+}
+function renderNodeSettings(){
+ var d=NODE_DRAFT;if(!d)return;
+ document.querySelectorAll('[data-node-tab]').forEach(function(b){b.classList.toggle('primary',b.dataset.nodeTab===NODE_TAB);b.setAttribute('aria-selected',b.dataset.nodeTab===NODE_TAB);});
+ var h='';if(NODE_TAB==='basic')h='<label for="nodeName">名称</label><input id="nodeName" maxlength="64" value="'+esc(d.name)+'"><label for="nodeGroup">分组</label><select id="nodeGroup">'+groupOptions(d.group_id,true)+'</select>';
+ if(NODE_TAB==='addresses'){
+ h='<p class="hint">完整 Endpoint 集合 · 上限 16。地址变更会生成新的 Endpoint 身份，原 ID 将退役；SNI 同 ID 更新后待重新验证。</p><p>'+ (d.routable?'当前可路由':'不可路由 / 需配置 Endpoint')+'</p>';
+ h+=d.endpoints.map(function(e,i){return '<fieldset class="node-endpoint"><legend>Endpoint '+(e.id?'#'+e.id+' · gen '+e.gen:'新建')+'</legend><label>连接地址<input data-node-url="'+i+'" value="'+esc(e.url)+'" spellcheck="false"></label><label>TLS Server Name<input data-node-sni="'+i+'" value="'+esc(e.tls_server_name)+'" spellcheck="false" placeholder="留空使用 Origin 主机名"></label><div class="node-checks"><label><input type="checkbox" data-node-enabled="'+i+'" data-ep-tog="'+(e.id||0)+'"'+(e.enabled?' checked':'')+'>启用</label><label><input type="checkbox" data-node-preferred="'+i+'" data-ep-pref="'+(e.id||0)+'"'+(e.preferred?' checked':'')+'>首选</label><button class="btn danger" data-node-remove="'+i+'" data-ep-del="'+(e.id||0)+'">退役</button></div>'+(e.id?'<button class="btn" data-realm-open="'+i+'">Realm 策略</button>':'<p class="hint">先保存以取得 Endpoint ID，再编辑 Realm</p>')+'</fieldset>';}).join('');
+ h+='<button class="btn" id="nodeAddEndpoint" data-ep-add="'+d.id+'"'+(d.endpoints.length>=16?' disabled':'')+'>添加 Endpoint</button><label class="node-checks"><input type="checkbox" id="nodeConfirmRetire"'+(d.confirm_retire_all?' checked':'')+'>确认退役全部 Endpoint（空集合时必须）</label><div id="nodeRealm"></div>';
+ }
+ if(NODE_TAB==='capabilities'){
+ var known=['docker.io','ghcr.io','gcr.io','registry.k8s.io','*.pkg.dev','quay.io','mcr.microsoft.com','registry.gitlab.com','public.ecr.aws','cgr.dev'];
+ var names=known.concat(d.hosts.map(function(x){return x.host;}).filter(function(x){return known.indexOf(x)<0;}));
+ h='<p class="hint">只有 enabled 且探测 Supported 的 Host 才显示节点标签。新增 Host 初始 Unknown。</p>'+names.map(function(host){var v=d.hosts.find(function(x){return x.host===host;});return '<div class="node-host"><strong>'+esc(host)+'</strong><span>'+(host==='lscr.io'?'已配置 / 未验收':v?esc(v.effective_status||'Unknown'):'未登记')+'</span>'+(v?'<label><input type="checkbox" data-node-host-toggle="'+esc(host)+'"'+(v.enabled?' checked':'')+'>启用</label><button class="btn" data-node-host-reset="'+esc(host)+'">重置</button><button class="btn danger" data-node-host-remove="'+esc(host)+'">移除</button>':'<button class="btn" data-node-host-add="'+esc(host)+'">添加</button>')+'</div>';}).join('')+'<div id="nodeHostAdd"></div><p class="hint">已排队 '+d.hostOps.length+' 个 Host 操作，统一保存后生效。</p>';
+ }
+ if(NODE_TAB==='advanced'){var x=d;h='<p class="hint">归档可恢复；删除与合并为退役，不物理删除历史、凭据或缓存。</p><label>归档状态<select id="nodeArchive"><option value="">不修改</option><option value="archived"'+(d.advanced==='archived'?' selected':'')+'>归档</option><option value="pending"'+(d.advanced==='pending'?' selected':'')+'>恢复并复检</option></select></label><div class="node-checks"><button class="btn" id="nodeOpenMerge" data-merge="' + x.id + '">合并到其他 Node</button><button class="btn danger" id="nodeDelete">删除节点</button><button class="btn" id="nodeTrust">信任与 Host 重新确认</button></div><div id="nodeTrustBody"></div>';}
+ $('#nodeBody').innerHTML=h;
+}
+$('#sheetNode').addEventListener('input',function(e){var t=e.target,d=NODE_DRAFT;if(!d)return;if(t.id==='nodeName')d.name=t.value;if(t.id==='nodeGroup')d.group_id=Number(t.value);if(t.id==='nodeArchive')d.advanced=t.value;if(t.id==='nodeConfirmRetire')d.confirm_retire_all=t.checked;
+ for(var pair of [['nodeUrl','url'],['nodeSni','tls_server_name'],['nodeEnabled','enabled'],['nodePreferred','preferred']])if(t.dataset[pair[0]]!==undefined){var row=d.endpoints[Number(t.dataset[pair[0]])];row[pair[1]]=t.type==='checkbox'?t.checked:t.value;if(pair[1]==='enabled'&&!t.checked){row.preferred=false;var pref=$('[data-node-preferred="'+t.dataset.nodeEnabled+'"]');if(pref)pref.checked=false;}if(pair[1]==='preferred'&&t.checked){d.endpoints.forEach(function(ep,i){if(i!==Number(t.dataset.nodePreferred))ep.preferred=false;});document.querySelectorAll('[data-node-preferred]').forEach(function(el){el.checked=d.endpoints[Number(el.dataset.nodePreferred)].preferred;});}}
+});
+$('#sheetNode').addEventListener('click',async function(e){var t=e.target.closest('button');if(!t||!NODE_DRAFT)return;var d=NODE_DRAFT;try{
+ if(t.dataset.nodeTab){NODE_TAB=t.dataset.nodeTab;renderNodeSettings();}
+ if(t.id==='nodeAddEndpoint'){d.endpoints.push({url:'',original:'',enabled:true,preferred:false,tls_server_name:''});renderNodeSettings();}
+ if(t.dataset.nodeRemove!==undefined && confirm('退役这个 Endpoint？历史保留，ID 不复用，保存后生效。')){d.endpoints.splice(Number(t.dataset.nodeRemove),1);renderNodeSettings();}
+ if(t.id==='nodeOpenMerge'){if(nodeDirty()){if(!confirm('请先保存或放弃节点草稿；放弃并打开合并？'))return;NODE_DRAFT=null;closeSheets();}openMerge(d.id);}
+ if(t.id==='nodeDelete' && confirm('删除节点「'+d.name+'」？节点将退役，不再参与调度，历史与凭据保留。')){await api('/api/sources/'+d.id,{method:'DELETE'});await load(true);if(DATA.some(function(s){return s.id===d.id;}))throw new Error('退役后读回仍有节点，请刷新核对');NODE_DRAFT=null;closeSheets();}
+ if(t.dataset.nodeHostAdd)openNodeHostAdd(t.dataset.nodeHostAdd);
+ if(t.dataset.nodeHostReset){d.hostOps.push({host:t.dataset.nodeHostReset,action:'reset'});$('#nodeMsg').textContent='重置操作已加入草稿';}
+ if(t.dataset.nodeHostRemove && confirm('移除 '+t.dataset.nodeHostRemove+' Host 能力？保存后生效。')){d.hostOps.push({host:t.dataset.nodeHostRemove,action:'remove'});d.hosts=d.hosts.filter(function(h){return h.host!==t.dataset.nodeHostRemove;});renderNodeSettings();}
+ if(t.id==='nodeHostStage')stageNodeHost();
+ if(t.dataset.realmOpen!==undefined)await openNodeRealm(Number(t.dataset.realmOpen));
+ if(t.dataset.realmStage)stageNodeRealm(t.dataset.realmStage);
+ if(t.id==='nodeTrust')await openNodeTrust();
+ if(t.id==='nodeTrustConfirm'){if(!confirm('明确确认新的路由 Host；旧 IP pin 将清空并重新解析？'))return;d.trust={confirm_host:true,endpoint_id:Number(t.dataset.eid),endpoint_gen:Number(t.dataset.gen),host:t.dataset.host};$('#nodeMsg').textContent='Host 重新确认已加入草稿，保存后生效';}
+ if(t.id==='nodeTrustToggle'){d.trust={trusted:t.dataset.on==='true'};$('#nodeMsg').textContent='信任变更已加入草稿，保存后生效';}
+ }catch(err){$('#nodeMsg').textContent=err.message;}});
+$('#sheetNode').addEventListener('change',function(e){var t=e.target,d=NODE_DRAFT;if(d&&t.dataset.nodeHostToggle){var h=t.dataset.nodeHostToggle;d.hostOps.push({host:h,action:'enabled',enabled:t.checked});d.hosts.forEach(function(x){if(x.host===h)x.enabled=t.checked;});}});
+async function saveNodeSettings(){
+ var d=NODE_DRAFT;if(!d)return;var btn=$('#nodeSave');btn.disabled=true;var phase='校验',completed=[];
+ try{var payload=endpointPayload(d);if(d.realmOps.some(function(r){return !payload.endpoints.some(function(ep){return ep.id===r.eid;});}))throw new Error('Realm 草稿引用了将退役的 Endpoint，请先处理地址变更');if(!payload.endpoints.length&&!payload.confirm_retire_all)throw new Error('退役全部 Endpoint 需显式确认');if(payload.endpoints.length&&!payload.endpoints.some(function(e){return e.enabled;})&&!confirm('全部 Endpoint 已禁用，节点将不可路由。确认保存？'))return;
+ phase='Endpoint';var result=await api('/api/sources/'+d.id+'/endpoints',{method:'PUT',body:JSON.stringify(payload)});var actual=await api('/api/sources/'+d.id+'/endpoints');EPDATA[d.id]=actual.endpoints||[];completed.push(phase);
+ // Successful writes are rebased from actual IDs, so retries cannot accidentally recreate identities.
+ d.endpoints=(actual.endpoints||[]).map(function(ep){return {id:ep.id,url:ep.origin,original:ep.origin,enabled:!!ep.enabled,preferred:!!ep.preferred,tls_server_name:ep.tls_server_name||'',gen:ep.gen};});d.routable=actual.routable;d.policy_initialization=actual.policy_initialization;
+ phase='基本信息';await api('/api/sources/'+d.id,{method:'PATCH',body:JSON.stringify({name:d.name,group_id:d.group_id})});completed.push(phase);
+ phase='Host';while(d.hostOps.length){var op=d.hostOps[0],path='/api/sources/'+d.id+'/hosts',opt;if(op.action==='add')opt={method:'POST',body:JSON.stringify({host:op.host,primary_realm:op.primary_realm,extra_realms:op.extra_realms||[]})};else{path+='/'+encodeURIComponent(op.host)+(op.action==='remove'?'':'/'+op.action);opt={method:op.action==='remove'?'DELETE':op.action==='reset'?'POST':'PUT'};if(op.action==='enabled')opt.body=JSON.stringify({enabled:op.enabled});}await api(path,opt);var check=await api('/api/sources/'+d.id+'/hosts');d.hosts=check.hosts||[];d.hostOps.shift();}completed.push(phase);
+ phase='Realm';while(d.realmOps.length){var r=d.realmOps[0];await api(r.path,r.opt);if(r.opt.method!=='DELETE')await api(r.path.split('?')[0]+'?host='+encodeURIComponent(r.host));d.realmOps.shift();}completed.push(phase);
+ phase='高级';if(d.advanced){await api('/api/sources/'+d.id,{method:'PATCH',body:JSON.stringify({status:d.advanced})});d.advanced='';}if(d.trust){await api('/api/trusted/'+d.id,{method:'PATCH',body:JSON.stringify(d.trust)});await api('/api/trusted');d.trust=null;}
+ await load(true);var saved=DATA.find(function(x){return x.id===d.id;});if(!saved||saved.name!==d.name||(saved.group_id||0)!==d.group_id)throw new Error('基本信息读回不一致');NODE_BASE=JSON.stringify(d);NODE_DRAFT=null;closeSheets();toast('已保存；SNI/Realm 变更待重新验证');
+ }catch(e){$('#nodeMsg').textContent=phase+'保存失败：'+e.message+(completed.length?'；已保存 '+completed.join('、')+'，其余草稿保留，可重试':'；草稿保留');}finally{btn.disabled=false;}
+}
+$('#nodeSave').addEventListener('click',saveNodeSettings);
+
+function hostRealmDefaults(host){
+ var realms={'docker.io':['https://auth.docker.io'],'ghcr.io':['https://ghcr.io'],'gcr.io':['https://gcr.io','https://storage.googleapis.com'],'registry.k8s.io':['https://registry.k8s.io'],'quay.io':['https://quay.io'],'mcr.microsoft.com':['https://mcr.microsoft.com'],'registry.gitlab.com':['https://gitlab.com'],'public.ecr.aws':['https://public.ecr.aws'],'cgr.dev':['https://cgr.dev']};
+ return isArtifactRegistry(host)?['https://'+host]:(realms[host]||[]);
+}
+function openNodeHostAdd(host){
+ $('#nodeHostAdd').innerHTML='<label>Host'+(host==='*.pkg.dev'?'<input id="nodeHostName" placeholder="us-docker.pkg.dev">':'<input id="nodeHostName" readonly value="'+esc(host)+'">')+'</label><p class="hint">使用内置官方 Realm，不能输入未经校验的认证地址。</p><button class="btn" id="nodeHostStage">加入草稿</button>';
+}
+function stageNodeHost(){var d=NODE_DRAFT,host=$('#nodeHostName').value.trim().toLowerCase(),realms=hostRealmDefaults(host);if(!realms.length)throw new Error('请选择首批支持的 Host 或合法 location-docker.pkg.dev');if(d.hosts.some(function(x){return x.host===host;}))throw new Error('Host 已登记');d.hostOps.push({action:'add',host:host,primary_realm:realms[0],extra_realms:realms.slice(1)});d.hosts.push({host:host,enabled:true,effective_status:'Unknown'});renderNodeSettings();}
+
+
+var NODE_REALM=null;
+async function openNodeRealm(index,host){
+ var d=NODE_DRAFT,e=d.endpoints[index];if(!e||!e.id)throw new Error('先保存 Endpoint 获取 ID');
+ if(nodeOrigin(e.url)!==nodeOrigin(e.original))throw new Error('地址已修改，请先保存新 Endpoint 后编辑其 Realm');
+ var hs=d.hosts.map(function(h){return h.host;});if(!hs.length)throw new Error('请先添加 Host 能力');host=host||hs[0];
+ var path='/api/sources/'+d.id+'/endpoints/'+e.id+'/realm-policy',policy=null;
+ try{policy=await api(path+'?host='+encodeURIComponent(host));}catch(err){if(err.message!=='realm_policy_not_found')throw err;}
+ var queued=d.realmOps.find(function(r){return r.eid===e.id&&r.host===host;});
+ NODE_REALM={index:index,eid:e.id,host:host,path:path,gen:policy?policy.policy_gen:0,exists:!!policy};
+ var primary=policy?policy.primary_realm:'',extra=policy?policy.extra_realms||[]:[];
+ if(queued && queued.opt.body){var body=JSON.parse(queued.opt.body);primary=body.primary_realm;extra=body.extra_realms||[];}
+ $('#nodeRealm').innerHTML='<fieldset class="node-endpoint"><legend>Endpoint #'+e.id+' Realm '+(policy?'policy_gen '+policy.policy_gen:'缺失 / 创建后才可认证')+'</legend><label>Registry Host<select id="realmHost">'+hs.map(function(h){return '<option'+(h===host?' selected':'')+'>'+esc(h)+'</option>';}).join('')+'</select></label><label>Primary Realm<input id="realmPrimary" value="'+esc(primary)+'"></label><label>Extra Realms（每行一个，最多 3 个）<textarea id="realmExtra">'+esc(extra.join('\n'))+'</textarea></label><div class="node-checks"><button class="btn" data-realm-stage="PUT">创建 / 替换</button><button class="btn" data-realm-stage="PATCH"'+(!policy?' disabled':'')+'>更新</button><button class="btn danger" data-realm-stage="DELETE"'+(!policy?' disabled':'')+'>删除策略</button></div><p class="hint">操作加入草稿，统一保存后生效；只修改当前 Endpoint × Host，不会启用 Host。</p></fieldset>';
+ $('#realmHost').addEventListener('change',function(){openNodeRealm(index,this.value).catch(function(err){$('#nodeMsg').textContent=err.message;});});
+}
+function stageNodeRealm(method){
+ var r=NODE_REALM,d=NODE_DRAFT;if(!r)return;
+ var path=r.path+'?host='+encodeURIComponent(r.host),opt={method:method};
+ if(method==='DELETE'){if(!confirm('删除 Endpoint #'+r.eid+' 的 '+r.host+' Realm？该 Host 将失败关闭，其他 Endpoint 不变。'))return;path+='&confirm=true&expected_policy_gen='+r.gen;}
+ else{var primary=$('#realmPrimary').value.trim(),extra=$('#realmExtra').value.split(/\n/).map(function(v){return v.trim();}).filter(Boolean);if(!primary||extra.length>3)throw new Error('Primary Realm 必填；Extra Realm 最多三个');[primary].concat(extra).forEach(function(v){var u=new URL(v);if(!/^https?:$/.test(u.protocol)||u.username||u.password||u.search||u.hash)throw new Error('Realm URL 不合法');});var body={primary_realm:primary,extra_realms:extra,expected_policy_gen:r.gen};if(method==='PUT')body.host=r.host;opt.body=JSON.stringify(body);}
+ d.realmOps=d.realmOps.filter(function(x){return x.eid!==r.eid||x.host!==r.host;});d.realmOps.push({eid:r.eid,host:r.host,path:path,opt:opt});$('#nodeMsg').textContent='Realm '+method+' 已加入草稿，保存后生效';
+}
+
+
+async function openNodeTrust(){
+ var d=NODE_DRAFT,out=await api('/api/trusted'),x=(out.sources||[]).find(function(s){return s.id===d.id;});if(!x)throw new Error('无法读取节点信任状态');var request=x.confirm_host_request||{},routable=!!request.endpoint_id&&d.routable&&x.enabled;
+ $('#nodeTrustBody').innerHTML='<p>信任：'+(x.trusted?'已勾选':'未勾选')+' · '+esc(x.pin_state||'未确认')+'</p><p>历史 Host：'+esc(x.pin_host||'空 pin')+'</p><p>当前路由 Host：'+esc(request.host||'不可路由')+'</p><p class="hint">镜像 Host 变化或历史 pin 为空时需要重新确认；不可路由时禁止启用信任。</p><button class="btn" id="nodeTrustToggle" data-on="'+(!x.trusted)+'"'+(!x.trusted&&!routable?' disabled':'')+'>'+(x.trusted?'取消信任':'首次信任')+'</button>'+(x.trusted&&routable?'<button class="btn danger" id="nodeTrustConfirm" data-eid="'+request.endpoint_id+'" data-gen="'+request.endpoint_gen+'" data-host="'+esc(request.host)+'">重新确认 '+esc(request.host)+'</button>':'');
+}
+
+document.addEventListener('click',function(e){if(e.target.closest('#btnOverviewDetails')){openSheet('sheetOverviewDetails');loadLive();}var t=e.target.closest('[data-workspace-details]');if(t){var rows=t.dataset.workspaceDetails==='race'?RACE.map(function(h){return '<div class="workspace-line"><b>'+esc(h.host)+'</b><span>开关 '+(h.host_switch?'开':'关')+' · 星标 '+h.starred_sources+' · 能力 '+h.capable_sources+' · 合格 '+h.eligible_sources+'</span></div>';}).join(''):DATA.filter(function(s){return s.preferred;}).map(function(s){return '<p>'+esc(dispName(s))+'</p>';}).join('')+'<h3>最近调度</h3>'+CROSS_RUNS.map(function(r){return '<p>'+esc(r.at)+' · '+esc(r.registry)+' · '+esc(r.outcome)+'</p>';}).join('');$('#workspaceDetailsBody').innerHTML=rows||'<p>暂无数据</p>';$('#crossRuns').hidden=t.dataset.workspaceDetails!=='cross';openSheet('sheetWorkspaceDetails');}});
 
 /* ---- 启动 ---- */
 api('/api/me').then(function(d){

@@ -79,8 +79,8 @@ var cfgSchema = []cfgField{
 		Hint: "docker 加速也走这个端口（/v2/），别只绑 127.0.0.1", Get: func(c *config.Config) string { return c.Addr }, Set: func(c *config.Config, v string) error { c.Addr = strings.TrimSpace(v); return nil }},
 	{Section: "基础", Key: "data", Label: "数据目录", Kind: "string", Restart: true,
 		Hint: "数据库 + 缓存所在目录", Get: func(c *config.Config) string { return c.Data }, Set: func(c *config.Config, v string) error { c.Data = strings.TrimSpace(v); return nil }},
-	{Section: "基础", Key: "no_seed", Label: "不写入内置候选池", Kind: "bool", Restart: true,
-		Hint: "调试用，正常保持关闭", Get: func(c *config.Config) string { return b2s(c.NoSeed) }, Set: func(c *config.Config, v string) error { c.NoSeed = parseBool(v); return nil }},
+	{Section: "基础", Key: "no_seed", Label: "写入内置候选池", Kind: "bool", Restart: true,
+		Hint: "勾选表示写入内置候选池（no_seed=false）；取消勾选表示不写入（no_seed=true），保存后重启生效", Get: func(c *config.Config) string { return b2s(c.NoSeed) }, Set: func(c *config.Config, v string) error { c.NoSeed = parseBool(v); return nil }},
 
 	// 缓存
 	{Section: "缓存", Key: "cache.dir", Label: "缓存目录", Kind: "string", Restart: true,
@@ -190,12 +190,12 @@ var cfgSchema = []cfgField{
 	// 多源调度
 	{Section: "多源调度", Key: "sources.enabled", Label: "开启多源调度", Kind: "bool", Restart: true,
 		Hint: "只影响回源；缓存命中不碰网络", Get: func(c *config.Config) string { return b2s(c.Sources.Enabled) }, Set: func(c *config.Config, v string) error { c.Sources.Enabled = parseBool(v); return nil }},
-	{Section: "多源调度", Key: "sources.max_candidates", Label: "最多试几个源", Kind: "int", Unit: "个", Min: 1, Max: 10, HasMin: true, HasMax: true, Restart: true,
-		Hint: "作用：一次请求最多试几个源。用法：1–10；越大越抗单源失败，坏源多时也更慢", Get: func(c *config.Config) string { return i32(c.Sources.MaxCandidates) }, Set: func(c *config.Config, v string) error { return setIntI(&c.Sources.MaxCandidates, v, 1, 10, true, true) }},
-	{Section: "多源调度", Key: "sources.sticky_ttl", Label: "成功源复用", Kind: "duration", Restart: true,
+	{Section: "多源调度", Key: "sources.max_candidates", Label: "源请求上限", Kind: "int", Unit: "个", Min: 1, Max: 10, HasMin: true, HasMax: true, Restart: true,
+		Hint: "一次请求尝试的候选源数量上限，不是并发数。范围 1–10；越大越抗单源失败，坏源多时也更慢", Get: func(c *config.Config) string { return i32(c.Sources.MaxCandidates) }, Set: func(c *config.Config, v string) error { return setIntI(&c.Sources.MaxCandidates, v, 1, 10, true, true) }},
+	{Section: "多源调度", Key: "sources.sticky_ttl", Label: "成功源复用时限", Kind: "duration", Restart: true,
 		Hint: "作用：成功过的源在这段时间内优先复用，少走重挑。用法：时间格式 30s / 5m / 2h；0 = 不复用",
 		Get:  func(c *config.Config) string { return durStr(c.Sources.StickyTTL.Duration) }, Set: func(c *config.Config, v string) error { return setDur(&c.Sources.StickyTTL.Duration, v) }},
-	{Section: "多源调度", Key: "sources.fail_cooldown", Label: "失败冷却", Kind: "duration", Restart: true,
+	{Section: "多源调度", Key: "sources.fail_cooldown", Label: "失败冷却时限", Kind: "duration", Restart: true,
 		Hint: "作用：源失败后降权多久。用法：时间格式 30s / 5m；遇 429 + Retry-After 取两者较长者", Get: func(c *config.Config) string { return durStr(c.Sources.FailCooldown.Duration) }, Set: func(c *config.Config, v string) error { return setDur(&c.Sources.FailCooldown.Duration, v) }},
 	{Section: "多源调度", Key: "sources.max_per_source", Label: "单源并发上限", Kind: "int", Unit: "个", Min: 0, Max: 64, HasMin: true, HasMax: true, Restart: true,
 		Hint: "作用：单台源同时在途的请求上限。用法：0 = 用默认 4；负数 = 不限", Get: func(c *config.Config) string { return i32(c.Sources.MaxPerSource) }, Set: func(c *config.Config, v string) error { return setIntI(&c.Sources.MaxPerSource, v, 0, 64, true, true) }},
@@ -217,9 +217,9 @@ var cfgSchema = []cfgField{
 			}
 			return fmt.Errorf("admission 只支持 observe/blocking/wait_then_fallback/non_blocking")
 		}},
-	{Section: "多源调度", Key: "sources.wait_timeout", Label: "等名额上限", Kind: "duration", Restart: true,
+	{Section: "多源调度", Key: "sources.wait_timeout", Label: "名额等待时限", Kind: "duration", Restart: true,
 		Hint: "作用：名额不足时最多等多久。用法：时间格式 500ms / 2s；只在「名额不足时 = wait_then_fallback」生效，超时换源", Get: func(c *config.Config) string { return durStr(c.Sources.WaitTimeout.Duration) }, Set: func(c *config.Config, v string) error { return setDur(&c.Sources.WaitTimeout.Duration, v) }},
-	{Section: "多源调度", Key: "sources.preflight_concurrency", Label: "预检并发", Kind: "int", Unit: "个", Min: 0, Max: 64, HasMin: true, HasMax: true, Restart: true,
+	{Section: "多源调度", Key: "sources.preflight_concurrency", Label: "预检并发上限", Kind: "int", Unit: "个", Min: 0, Max: 64, HasMin: true, HasMax: true, Restart: true,
 		Hint: "作用：全局同时在途的预检数。用法：0 = 默认 4；满了跳过该源，不排队", Get: func(c *config.Config) string { return i32(c.Sources.PreflightConcurrency) }, Set: func(c *config.Config, v string) error {
 			return setIntI(&c.Sources.PreflightConcurrency, v, 0, 64, true, true)
 		}},
@@ -227,7 +227,7 @@ var cfgSchema = []cfgField{
 		Hint: "作用：中转竞速最多几台一起上。用法：按排名截断，不排队；0 = 默认", Get: func(c *config.Config) string { return i32(c.Sources.RelayConcurrency) }, Set: func(c *config.Config, v string) error {
 			return setIntI(&c.Sources.RelayConcurrency, v, 0, 64, true, true)
 		}},
-	{Section: "多源调度", Key: "sources.git_concurrency", Label: "Git 回源并发", Kind: "int", Unit: "个", Min: 0, Max: 64, HasMin: true, HasMax: true, Restart: true,
+	{Section: "多源调度", Key: "sources.git_concurrency", Label: "Git 回源并发上限", Kind: "int", Unit: "个", Min: 0, Max: 64, HasMin: true, HasMax: true, Restart: true,
 		Hint: "作用：git upload-pack 同时回源的连接数。用法：取名额后才发请求，流结束才归还；0 = 默认", Get: func(c *config.Config) string { return i32(c.Sources.GitConcurrency) }, Set: func(c *config.Config, v string) error {
 			return setIntI(&c.Sources.GitConcurrency, v, 0, 64, true, true)
 		}},
@@ -349,41 +349,41 @@ var cfgSchema = []cfgField{
 	{Section: "入口限流", Key: "limits.enabled", Label: "开启限流", Kind: "bool", Restart: true,
 		Hint: "作用：限制入站速率与并发，防止单个 IP/Token 刷量把带宽占满。用法：打开后下面各项生效；每项填 0 = 该项不限制",
 		Get:  func(c *config.Config) string { return b2s(c.Limits.Enabled) }, Set: func(c *config.Config, v string) error { c.Limits.Enabled = parseBool(v); return nil }},
-	{Section: "入口限流", Key: "limits.global_rps", Label: "全局每秒请求", Kind: "float", Unit: "次/秒", Min: 0, HasMin: true, Restart: true,
+	{Section: "入口限流", Key: "limits.global_rps", Label: "全局请求速率上限", Kind: "float", Unit: "次/秒", Min: 0, HasMin: true, Restart: true,
 		Hint: "作用：全站入口每秒放行多少个请求（所有来源合计）。用法：0 = 不限；瞬时超出部分看「全局突发」",
 		Get:  func(c *config.Config) string { return f2s(c.Limits.GlobalRPS) }, Set: func(c *config.Config, v string) error { return setFloat(&c.Limits.GlobalRPS, v, 0, 1e9, true, false) }},
-	{Section: "入口限流", Key: "limits.global_burst", Label: "全局突发", Kind: "int", Unit: "个", Min: 0, HasMin: true, Restart: true,
+	{Section: "入口限流", Key: "limits.global_burst", Label: "全局突发请求上限", Kind: "int", Unit: "个", Min: 0, HasMin: true, Restart: true,
 		Hint: "作用：允许瞬间超出每秒上限的请求数。用法：0 = 没有额外余量；抓取/并发高的客户端建议给 2–5 倍每秒值",
 		Get:  func(c *config.Config) string { return i32(c.Limits.GlobalBurst) }, Set: func(c *config.Config, v string) error {
 			return setIntI(&c.Limits.GlobalBurst, v, 0, 1<<30, true, false)
 		}},
-	{Section: "入口限流", Key: "limits.global_concurrency", Label: "全局并发", Kind: "int", Unit: "个", Min: 0, HasMin: true, Restart: true,
+	{Section: "入口限流", Key: "limits.global_concurrency", Label: "全局并发请求上限", Kind: "int", Unit: "个", Min: 0, HasMin: true, Restart: true,
 		Hint: "作用：全站同时在处理的上限。用法：0 = 不限；超出的请求排队，排队超时后返回 503",
 		Get:  func(c *config.Config) string { return i32(c.Limits.GlobalConcurrency) }, Set: func(c *config.Config, v string) error {
 			return setIntI(&c.Limits.GlobalConcurrency, v, 0, 1<<30, true, false)
 		}},
-	{Section: "入口限流", Key: "limits.ip_per_minute", Label: "单 IP 每分钟", Kind: "int", Unit: "次/分钟", Min: 0, HasMin: true, Restart: true,
+	{Section: "入口限流", Key: "limits.ip_per_minute", Label: "单 IP 请求速率上限", Kind: "int", Unit: "次/分钟", Min: 0, HasMin: true, Restart: true,
 		Hint: "作用：单个来源 IP 每分钟能发多少请求。用法：0 = 不限；反代后面要配合「可信代理」才能识别真实 IP",
 		Get:  func(c *config.Config) string { return i32(c.Limits.IPPerMinute) }, Set: func(c *config.Config, v string) error {
 			return setIntI(&c.Limits.IPPerMinute, v, 0, 1<<30, true, false)
 		}},
-	{Section: "入口限流", Key: "limits.ip_burst", Label: "单 IP 突发", Kind: "int", Unit: "个", Min: 0, HasMin: true, Restart: true,
+	{Section: "入口限流", Key: "limits.ip_burst", Label: "单 IP 突发请求上限", Kind: "int", Unit: "个", Min: 0, HasMin: true, Restart: true,
 		Hint: "作用：单个 IP 允许瞬间超出每分钟上限的请求数。用法：0 = 没有额外余量；多个容器同时拉镜像建议给足",
 		Get:  func(c *config.Config) string { return i32(c.Limits.IPBurst) }, Set: func(c *config.Config, v string) error { return setIntI(&c.Limits.IPBurst, v, 0, 1<<30, true, false) }},
-	{Section: "入口限流", Key: "limits.ip_concurrency", Label: "单 IP 并发", Kind: "int", Unit: "个", Min: 0, HasMin: true, Restart: true,
+	{Section: "入口限流", Key: "limits.ip_concurrency", Label: "单 IP 并发请求上限", Kind: "int", Unit: "个", Min: 0, HasMin: true, Restart: true,
 		Hint: "作用：单个 IP 同时在处理的请求数上限。用法：0 = 不限；大文件下载会长时间占一个名额，别设太小",
 		Get:  func(c *config.Config) string { return i32(c.Limits.IPConcurrency) }, Set: func(c *config.Config, v string) error {
 			return setIntI(&c.Limits.IPConcurrency, v, 0, 1<<30, true, false)
 		}},
-	{Section: "入口限流", Key: "limits.token_per_minute", Label: "单 Token 每分钟", Kind: "int", Unit: "次/分钟", Min: 0, HasMin: true, Restart: true,
+	{Section: "入口限流", Key: "limits.token_per_minute", Label: "单 Token 请求速率上限", Kind: "int", Unit: "次/分钟", Min: 0, HasMin: true, Restart: true,
 		Hint: "作用：单个 Access Token 每分钟能发多少请求。用法：0 = 不限；每台设备单独发 Token 时用它限制单机",
 		Get:  func(c *config.Config) string { return i32(c.Limits.TokenPerMinute) }, Set: func(c *config.Config, v string) error {
 			return setIntI(&c.Limits.TokenPerMinute, v, 0, 1<<30, true, false)
 		}},
-	{Section: "入口限流", Key: "limits.token_burst", Label: "单 Token 突发", Kind: "int", Unit: "个", Min: 0, HasMin: true, Restart: true,
+	{Section: "入口限流", Key: "limits.token_burst", Label: "单 Token 突发请求上限", Kind: "int", Unit: "个", Min: 0, HasMin: true, Restart: true,
 		Hint: "作用：单个 Token 的瞬时余量。用法：0 = 没有额外余量",
 		Get:  func(c *config.Config) string { return i32(c.Limits.TokenBurst) }, Set: func(c *config.Config, v string) error { return setIntI(&c.Limits.TokenBurst, v, 0, 1<<30, true, false) }},
-	{Section: "入口限流", Key: "limits.token_concurrency", Label: "单 Token 并发", Kind: "int", Unit: "个", Min: 0, HasMin: true, Restart: true,
+	{Section: "入口限流", Key: "limits.token_concurrency", Label: "单 Token 并发请求上限", Kind: "int", Unit: "个", Min: 0, HasMin: true, Restart: true,
 		Hint: "作用：单个 Token 同时在处理的请求数上限。用法：0 = 不限；CI 并发拉取时按流水线数给",
 		Get:  func(c *config.Config) string { return i32(c.Limits.TokenConcurrency) }, Set: func(c *config.Config, v string) error {
 			return setIntI(&c.Limits.TokenConcurrency, v, 0, 1<<30, true, false)

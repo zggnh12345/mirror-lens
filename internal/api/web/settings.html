@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>设置 · Mirror Lens</title>
+<title>设置中心 · Mirror Lens</title>
 <link rel="icon" type="image/svg+xml" href="/icon.svg">
 <meta name="theme-color" content="#f6f7f9">
 <script>(function(){try{var t=localStorage.getItem('ml_theme')||'system';var d=t==='dark'||(t==='system'&&window.matchMedia('(prefers-color-scheme:dark)').matches);document.documentElement.dataset.theme=d?'dark':'light';}catch(e){}})();</script>
@@ -16,7 +16,7 @@
       <svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
     </a>
     <div class="titles">
-      <h1>设置</h1>
+      <h1>设置中心</h1>
       <div class="sub" id="sub">账号、外观与探测节奏</div>
     </div>
     <div class="spacer"></div>
@@ -41,7 +41,7 @@
   <div class="settings-page-heading">
     <div>
       <div class="eyebrow">CONFIGURATION</div>
-      <h2>系统设置<span class="qi" data-tip="管理账号、安全策略、加速行为与运行参数。改配置后部分项需重启才生效。">?</span></h2>
+      <h2>设置中心<span class="qi" data-tip="管理账号、安全策略、加速行为与运行参数。改配置后部分项需重启才生效。">?</span></h2>
     </div>
     <a class="btn ghost" href="/">返回运行总览</a>
   </div>
@@ -127,7 +127,7 @@
 
     <!-- 2 下载代理与缓存 -->
     <section class="a1-card">
-      <div class="a1-h"><h2>下载代理与缓存<span class="qi" data-tip="Docker / Raw / Git 三类加速地址，以及今日命中、回源、校验、磁盘、分片等实时统计。缓存管理、访问令牌点右侧「管理」。">?</span></h2></div>
+      <div class="a1-h"><h2>下载代理与缓存<span class="qi" data-tip="Docker / Raw / Git 三类加速地址。缓存管理、访问令牌点右侧「管理」。">?</span></h2></div>
       <div class="a1-list">
         <div class="a1-frow"><span class="a1-ico">▣</span><span class="a1-fn">Docker 镜像加速</span><code id="uDocker">docker pull 本站/library/alpine:3.20</code><span class="cok">✓</span></div>
         <div class="a1-frow"><span class="a1-ico">⌁</span><span class="a1-fn">GitHub Raw 加速</span><code id="uRaw">/raw/&lt;owner&gt;/&lt;repo&gt;/&lt;ref&gt;/&lt;path&gt;</code><span class="cok">✓</span></div>
@@ -135,19 +135,14 @@
         <div class="a1-frow"><span class="a1-ico">◫</span><span class="a1-fn">缓存管理</span><span class="a1-subline" id="acCache">—</span><button type="button" class="a1-mini" data-scroll="purge">管理</button></div>
         <div class="a1-frow"><span class="a1-ico">⚿</span><span class="a1-fn">访问令牌</span><button type="button" class="a1-mini" data-scroll="token">管理</button></div>
       </div>
-      <div class="a1-substats">
-        <span>今日命中 <b id="acHit">—</b></span>
-        <span>回源 / 直通 <b id="acFlow">—</b></span>
-        <span>内容校验 <b id="acVerify">—</b></span>
-        <span>磁盘剩余 <b id="acFree">—</b></span>
-        <span id="acFreeFloorRow" hidden>剩余底线 <b id="acFreeFloor">—</b></span>
-        <span>并行分片 <b id="acPar">—</b></span>
-      </div>
+
     </section>
 
     <!-- 3 调度方式与当前节点顺序 -->
     <section class="a1-card">
       <div class="a1-h"><h2>调度方式<span class="qi" data-tip="自动=按实时评分排；手动=每种协议固定前 3 个源优先，其余仍按评分。">?</span></h2><span class="badge-mute" id="schedBadge"><i></i>读取中</span></div>
+      <button type="button" class="a1-mini" data-scroll="schedule">管理</button>
+      <div id="schedPanel" hidden>
       <div class="a1-row" style="align-items:center">
         <span>策略</span>
         <div class="sseg" role="group" aria-label="调度方式" style="margin-left:auto">
@@ -157,21 +152,24 @@
       </div>
       <div class="a1-bluehint" id="schedDesc">按实时评分自动排</div>
       <div class="a1-row"><span>优先源</span><button type="button" class="a1-mini" id="btnOrder" style="margin-left:auto">设置前 3 个源</button></div>
+      </div>
       <div class="a1-h" style="margin-top:12px"><h2 style="font-size:13px">当前节点顺序<span class="qi" data-tip="每种协议按评分排出的源顺序。★ 表示手动调度时固定的优先节点。">?</span></h2></div>
       <div id="acSched" class="a1-tbl"></div>
       <p class="a1-note"><span class="star">★</span> 表示手动优先节点。</p>
     </section>
 
-    <!-- 4 站内竞速 -->
+    <!-- 4 同站竞速 -->
     <section class="a1-card">
-      <div class="a1-h"><h2>站内竞速<span class="qi" data-tip="同一 Host 有多个合格源时并发取最快。Host 开关立即生效；最多尝试源数保存后需重启。">?</span></h2><span class="badge-mute" id="raceBadge"><i></i>未开启</span></div>
+      <div class="a1-h"><h2>同站竞速<span class="qi" data-tip="同一 Host 有多个合格源时并发取最快。Host 开关立即生效；源请求上限保存后需重启。">?</span></h2><span class="badge-mute" id="raceBadge"><i></i>未开启</span></div>
       <div class="a1-row"><span>竞速 Host<small class="a1-subline" id="raceHosts">—</small></span><button type="button" class="a1-mini" data-scroll="race">管理</button></div>
-      <div class="a1-row"><span>最多尝试源数<span class="rtag">重启生效</span></span><div class="stepper"><input type="number" id="mohMax" min="1" max="10" value="2"><span class="stbtns"><button type="button" data-step="up">▲</button><button type="button" data-step="down">▼</button></span></div></div>
+
     </section>
 
-    <!-- 5 跨站加速 -->
+    <!-- 5 跨站竞速 -->
     <section class="a1-card">
-      <div class="a1-h"><h2>跨站加速<span class="qi" data-tip="同一镜像在多个源站都有副本时，顺序回退省请求，跨站快选取最快。候选排序可选固定或动态；竞速来源只从星标源里挑。">?</span></h2><span class="badge-mute" id="crossBadge"><i></i>未启用</span></div>
+      <div class="a1-h"><h2>跨站竞速<span class="qi" data-tip="同一镜像在多个源站都有副本时，顺序回退省请求，跨站快选取最快。候选排序可选固定或动态；竞速来源只从星标源里挑。">?</span></h2><span class="badge-mute" id="crossBadge"><i></i>未启用</span></div>
+      <button type="button" class="a1-mini" data-scroll="cross">管理</button>
+      <div id="crossPanel" hidden>
       <div class="a1-field">请求方式</div>
       <div class="a1-radio2">
         <button type="button" class="a1-rc" data-rmode="sequential"><span class="a1-rd"></span>顺序回退</button>
@@ -190,12 +188,14 @@
         <button type="button" class="btn primary" id="crossSave">保存配置</button>
         <span class="hint" id="crossMsg"></span>
       </div>
+      </div>
     </section>
 
     <!-- 6 信任加速站 -->
     <section class="a1-card" id="purge">
       <div class="a1-h"><h2>信任加速站<span class="qi" data-tip="管理私有或来自认证信任加速站的源，与公共镜像源隔离，避免混用。">?</span></h2></div>
-      <div class="a1-management">
+      <button type="button" class="a1-mini" data-scroll="trust">管理</button>
+      <div class="a1-management" id="trustPanel" hidden>
         <div class="a1-subpanel">
           <div class="saverow accel-trust-create">
             <select id="trGroup" style="flex:1;min-width:110px"></select>
@@ -254,7 +254,8 @@
     <div class="hint" id="crMsg"></div>
     <div class="tklist" id="crList"><div class="hint">加载中…</div></div>
 
-    <div id="crForm">
+    <button type="button" class="btn primary" id="crAdd" disabled>添加凭据</button>
+    <div id="crForm" hidden>
     <h2 style="margin-top:18px" id="crFormTitle">配置凭据</h2>
     <div class="hint">选择 Host 后填写并保存；已有凭据会被更新，没有则新建。</div>
     <label for="crHost">Host</label>
@@ -283,12 +284,15 @@
   <div class="sec">
     <div class="a1-h"><h2>GitHub Release Token<span class="qi" data-tip="用于加速 GitHub Release Asset 的摘要 API。留空=完全不调用，不耗配额；填入后加密保存，不回显。也可改用环境变量 github.token_env（优先）。">?</span></h2><span class="badge-mute" id="ghTokenBadge"><i></i>未配置</span></div>
     <div class="hint" id="ghTokenHint">检查状态中…</div>
+    <button type="button" class="btn" id="ghTokenManage">管理</button>
+    <div id="ghTokenForm" hidden>
     <label for="ghToken">Token（留空保持不变）</label>
     <input type="password" id="ghToken" autocomplete="new-password" placeholder="粘贴新的 GitHub Token，留空不改变">
     <div class="saverow" style="margin-top:10px;flex-wrap:wrap">
       <button type="button" class="btn primary" id="ghTokenSave">保存</button>
       <button type="button" class="btn" id="ghTokenClear" hidden>清除</button>
       <span class="hint" id="ghTokenMsg"></span>
+    </div>
     </div>
   </div>
   </div>
@@ -338,6 +342,7 @@
 </div>
 
 <div id="racePanel" hidden>
+  <div class="a1-row"><span>源请求上限<span class="rtag">重启生效</span></span><div class="stepper"><input type="number" id="mohMax" min="1" max="10" value="2"><span class="stbtns"><button type="button" data-step="up">▲</button><button type="button" data-step="down">▼</button></span></div></div>
   <div class="hint" style="margin-bottom:8px">按 Host 独立开关；切换立即生效，不需要重启。</div>
   <div class="tklist" id="raceList"></div>
 </div>
@@ -445,7 +450,7 @@ async function loadAudit(){
       return '<div class="kv audit-row" style="align-items:baseline">' +
         '<span style="opacity:.55;font-variant-numeric:tabular-nums;white-space:nowrap">' + ts + ' · ' + esc(e.ip) + '</span>' +
         '<span style="text-align:right">' + esc(e.action) + (e.target ? ' ' + esc(e.target) : '') +
-        (e.detail ? ' · ' + esc(e.detail) : '') + (e.ok ? '' : ' <b style="color:#d33">失败</b>') + '</span></div>';
+        (e.detail ? ' · ' + esc(e.detail) : '') + (e.ok ? '' : ' <b style="color:var(--bad)">失败</b>') + '</span></div>';
     }).join('');
   }catch(err){
     box.innerHTML = '<div class="hint error">' + esc(err.message) + '</div>';
@@ -492,7 +497,7 @@ async function loadPolicies(){
         var p = x.policy;
         var desc = p
           ? esc(p.primary_realm) + (p.extra_realms && p.extra_realms.length ? ' + ' + esc(p.extra_realms.join(', ')) : '')
-          : '<b style="color:#d33">无策略（fail closed）</b>';
+          : '<b style="color:var(--bad)">无策略（fail closed）</b>';
         return '<div class="kv" style="align-items:baseline;gap:8px">' +
           '<span>' + esc(x.name) + ' <span style="opacity:.55">#' + x.source_id + ' · cap=' + x.registry_cap + '</span></span>' +
           '<span style="text-align:right;word-break:break-all">' + desc + '</span>' +
@@ -537,7 +542,7 @@ async function loadEndpointPolicy(){
 async function openPolicy(id){
   var x = findPolicy(id); if (!x) return;
   POL.edit = id; POL.editEid = 0;
-  $('#polEdit').hidden = false;
+  openManagement($('#polEdit'), '管理 Realm 策略');
   $('#polEditWho').textContent = '#' + id + ' ' + x.name + ' · ' + x.repo_host;
   say($('#polEditMsg'), '');
   try{
@@ -550,7 +555,7 @@ async function openPolicy(id){
     if (!eps.length){ say($('#polEditMsg'), '该 Source 没有 Endpoint，无法配置 Realm', 'bad'); }
     await loadEndpointPolicy();
   }catch(err){ say($('#polEditMsg'), err.message, 'bad'); }
-  $('#polEdit').scrollIntoView({behavior:'smooth', block:'nearest'});
+
 }
 
 async function savePolicy(){
@@ -564,7 +569,7 @@ async function savePolicy(){
       body: JSON.stringify({ primary_realm: $('#polPrimary').value.trim(), extra_realms: extra, expected_policy_gen: POL.gen })
     });
     toast('策略已保存');
-    $('#polEdit').hidden = true; POL.edit = 0; POL.editEid = 0;
+    closeManagement(); POL.edit = 0; POL.editEid = 0;
     await loadPolicies();
   }catch(err){ say(msg, err.message, 'bad'); }
 }
@@ -575,7 +580,7 @@ async function deletePolicy(){
   try{
     await api(polEndpointPath() + '&confirm=true', {method:'DELETE'});
     toast('策略已删除');
-    $('#polEdit').hidden = true; POL.edit = 0; POL.editEid = 0;
+    closeManagement(); POL.edit = 0; POL.editEid = 0;
     await loadPolicies();
   }catch(err){ say($('#polEditMsg'), err.message, 'bad'); }
 }
@@ -600,7 +605,7 @@ $('#polHost').addEventListener('change', loadPolicies);
 $('#polReload').addEventListener('click', loadPolicyHosts);
 $('#polSave').addEventListener('click', savePolicy);
 $('#polDelete').addEventListener('click', deletePolicy);
-$('#polCancel').addEventListener('click', function(){ $('#polEdit').hidden = true; POL.edit = 0; POL.editEid = 0; });
+$('#polCancel').addEventListener('click', function(){ closeManagement(); POL.edit = 0; POL.editEid = 0; });
 $('#polEndpoint').addEventListener('change', loadEndpointPolicy);
 
 /* ---- 加载 ---- */
@@ -663,29 +668,13 @@ var ACC = null;
 function pct(x){ return (x*100).toFixed(0) + '%'; }
 function renderAccel(a){
   ACC = a;
-  var c = a.cache || {}, t = (a.today && a.today.all) || {};
+  var c = a.cache || {};
   var line = (c.entries||0) + ' 个 / ' + fmtBytes(c.disk || c.bytes || 0);
   if (c.limit) line += ' · ' + pct((c.disk||0)/c.limit) + '（上限 ' + fmtBytes(c.limit) + '）';
   if (c.layer && c.layer.total_bytes) line += ' · 冷层 ' + pct(c.layer.cold_ratio) + '（' + fmtBytes(c.layer.cold_bytes) + '）';
   $('#acCache').textContent = line;
   if (c.layer) $('#acCache').title = '冷层=超过 ' + (c.layer.cold_days||7) + ' 天没再被取用的 layer 字节，主要是旧 latest 被替换下来的差异层；只做观测，不参与淘汰';
-  var v = c.verify || {}, vf = c.verify_failed || 0;
-  $('#acVerify').textContent = '已验证 ' + (v.verified||0) + ' · 无摘要 ' + (v.unknown||0)
-    + ((v.mismatch||0) ? ' · 对不上 ' + v.mismatch : '') + (vf ? ' · 拒收 ' + vf : '');
-  var par = c.parallel || {};
-  $('#acPar').textContent = (par.fills||0) + ' 次 / ' + fmtBytes(par.bytes||0)
-    + ((par.fallbacks||0) ? ' · 退回单流 ' + par.fallbacks : '');
-  $('#acPar').title = '只有带可信摘要的请求才会分片（目前是 Docker 按 digest 拉 blob）；退回单流=源不支持 Range 或可用源不足';
-  if (c.verify) $('#acVerify').title = '已验证=有可信摘要（Docker digest/GitHub/SUMS）且逐字节比对通过；无摘要=只确认收全；对不上=摘要不符，永不命中';
-  var kinds = (a.today && a.today.kinds) || {};
-  var parts = [];
-  ['raw','http','git','docker'].forEach(function(k){
-    if (kinds[k]) parts.push(k + ' ' + pct(kinds[k].hit_rate));
-  });
-  $('#acHit').textContent = (t.hit ? pct(t.hit_rate) + ' · 省下 ' + fmtBytes(t.hit) : '—')
-    + (parts.length ? '（' + parts.join(' / ') + '）' : '');
-  $('#acFlow').textContent = fmtBytes(t.fill||0) + ' / ' + fmtBytes(t.bypass||0);
-  $('#acFree').textContent = c.free != null ? fmtBytes(c.free) : '—';
+
   var sch = a.scheduler || [], rows = [];
   sch.forEach(function(r){
     if (!r.items || !r.items.length) return;
@@ -838,6 +827,7 @@ function cfgControl(f){
   var DEFAULT_DIR = { 'cache.dir':'/data/cache', 'backup.dir':'/data/backup' };
   var disp = (f.value === '' || f.value == null) && DEFAULT_DIR[k] ? DEFAULT_DIR[k] : f.value;
   if (k === 'registry.multi_origin_hosts') return mohHtml(f.value);
+  if (k === 'no_seed') return '<label class="sw"><input type="checkbox" data-seed data-key="no_seed" aria-label="写入内置候选池"' + (String(f.value) === 'false' ? ' checked' : '') + '><span></span></label>';
   if (f.kind === 'bool' || f.kind === 'enum'){
     var opts = f.kind === 'bool' ? ['true','false'] : f.options;
     // 枚举值要给人看：配置里存 auto/v4/v6，按钮上写中文。
@@ -927,6 +917,8 @@ function buildConfig(d){
   bindCfg();
 }
 function bindCfg(){
+  var seed = $('#cfgBox input[data-seed]');
+  if (seed) seed.addEventListener('change', function(){ CFG.cur.no_seed = seed.checked ? 'false' : 'true'; });
   var gb = $('#cfgGroups');
   if (gb){
     gb.querySelectorAll('.grpchip').forEach(function(b){
@@ -1046,7 +1038,7 @@ function trFillGroups(){
     opts.push('<option value="g' + g.id + '">' + esc(g.name) + ' (' + g.sources + ')</option>');
   });
   var un = TR.sources.filter(function(x){ return (x.group_id || 0) === 0; }).length;
-  if (un) opts.push('<option value="g0">未分组 (' + un + ')</option>');
+  if (un) opts.push('<option value="g0">不分组 (' + un + ')</option>');
   $('#trGroup').innerHTML = opts.join('');
   if (prev && $('#trGroup').querySelector('option[value="' + prev + '"]')) $('#trGroup').value = prev;
 }
@@ -1239,7 +1231,7 @@ function crPick(host){
   crRows.forEach(function(x){ if (x.host === host) row = x; });
   if (!host) return;
   var title = $('#crFormTitle');
-  if (title) title.textContent = row ? ('正在编辑：' + host) : ('配置凭据：' + host + '（尚未配置）');
+  if (title) title.textContent = row && row.state !== 'Absent' ? ('管理：' + host) : ('添加：' + host);
   if (row){
     $('#crUser').value = row.username || '';
     if (row.mode) $('#crMode').value = row.mode;
@@ -1249,14 +1241,22 @@ function crPick(host){
     say($('#crFormMsg'), '', '');
   }
   $('#crPass').value = '';
-  var f = $('#crForm');
-  if (f){
-    f.classList.remove('cr-flash');
-    void f.offsetWidth;
-    f.classList.add('cr-flash');
-    f.scrollIntoView({behavior:'smooth', block:'center'});
-  }
+  if (!row || row.state === 'Absent') $('#crMode').value = 'bearer_token_basic';
+  $('#crDelete').hidden = !row || row.state === 'Absent';
+  $('#crVerify').disabled = !row || row.state !== 'Ready';
 }
+function openCredential(host){
+  var sel = $('#crHost');
+  sel.disabled = !!host;
+  if (host) sel.value = host;
+  else {
+    var free = crRows.find(function(x){ return x.state === 'Absent'; });
+    sel.value = free ? free.host : (sel.options[0] ? sel.options[0].value : '');
+  }
+  crPick(sel.value);
+  openManagement($('#crForm'), host ? '管理凭据' : '添加凭据');
+}
+$('#crAdd').addEventListener('click', function(){ openCredential(''); });
 
 async function loadCreds(){
   try{
@@ -1271,6 +1271,7 @@ async function loadCreds(){
       sel.appendChild(o);
     });
     if (prev) sel.value = prev;
+    $('#crAdd').disabled = !(d.capable || []).length;
     var hs = $('#crHosts');
     if (hs) hs.textContent = (d.capable && d.capable.length)
       ? ('当前仅支持：' + d.capable.join(' / ')) : '当前没有可配置的 Host';
@@ -1278,10 +1279,11 @@ async function loadCreds(){
     if (ft && !sel.value) ft.textContent = '配置凭据';
     var box = $('#crList');
     box.innerHTML = '';
-    if (!crRows.length){
+    var configured = crRows.filter(function(x){ return x.state !== 'Absent'; });
+    if (!configured.length){
       box.innerHTML = '<div class="hint">尚未配置凭据</div>';
     }
-    crRows.forEach(function(x){
+    configured.forEach(function(x){
       var row = document.createElement('div');
       row.className = 'tkrow';
       var name = document.createElement('div');
@@ -1290,8 +1292,8 @@ async function loadCreds(){
         (x.mode ? ' · ' + esc(x.mode) : '') + (x.gen ? ' · gen ' + x.gen : '') + '</span>';
       row.appendChild(name);
       var edit = document.createElement('button');
-      edit.className = 'btn'; edit.textContent = '编辑';
-      edit.addEventListener('click', function(){ $('#crHost').value = x.host; crPick(x.host); });
+      edit.className = 'btn'; edit.textContent = '管理';
+      edit.addEventListener('click', function(){ openCredential(x.host); });
       row.appendChild(edit);
       if (x.state === 'Pending' || x.state === 'Quarantined'){
         var fix = document.createElement('button');
@@ -1308,12 +1310,21 @@ async function loadCreds(){
     $('#crBlast').textContent = d.private_auth
       ? '私有认证已开启：Host 级凭据生效，该 Host 的公共内容也失去共享缓存；持有访问令牌的客户端可使用该凭据覆盖的所有私有仓库。'
       : '私有认证当前关闭（registry.private_auth_enabled=false）：凭据可保存但不生效，回源仍为匿名。';
-  }catch(e){ say($('#crMsg'), e.message, 'bad'); }
+    say($('#crMsg'), '');
+    return true;
+  }catch(e){
+    say($('#crMsg'), e.message, 'bad');
+    $('#crList').innerHTML = '<div class="hint bad">读取凭据失败，请重试。</div><button type="button" class="btn" id="crRetry">重试</button>';
+    $('#crRetry').onclick = loadCreds;
+    $('#crAdd').disabled = true;
+    return false;
+  }
 }
 
 $('#crHost').addEventListener('change', function(){ crPick($('#crHost').value); });
 
 $('#crSave').addEventListener('click', async function(){
+  if (this.disabled) return;
   var host = $('#crHost').value;
   if (!host){ say($('#crFormMsg'), '先选 Host', 'bad'); return; }
   var body = {mode: $('#crMode').value, username: $('#crUser').value.trim()};
@@ -1322,12 +1333,16 @@ $('#crSave').addEventListener('click', async function(){
   var cur = null;
   crRows.forEach(function(x){ if (x.host === host) cur = x; });
   if (cur && (cur.state === 'Ready' || cur.state === 'Pending')) body.expected_gen = cur.gen;
+  this.disabled = true;
   try{
     var r = await api('/api/credentials/' + encodeURIComponent(host), {method:'PUT', body: JSON.stringify(body)});
-    toast(r.state === 'Pending' ? '已写入，等待对账' : '已保存');
     $('#crPass').value = '';
-    loadCreds();
+    if (!await loadCreds()) throw new Error('已写入，但状态读回失败，请重试刷新');
+    toast(r.state === 'Pending' ? '已写入，等待对账' : '已保存');
+    $('#crHost').disabled = true;
+    crPick(host);
   }catch(e){ say($('#crFormMsg'), e.message, 'bad'); }
+  finally{ this.disabled = false; }
 });
 
 $('#crDelete').addEventListener('click', async function(){
@@ -1339,7 +1354,9 @@ $('#crDelete').addEventListener('click', async function(){
   var body = (cur && (cur.state === 'Ready' || cur.state === 'Pending')) ? {expected_gen: cur.gen} : {};
   try{
     await api('/api/credentials/' + encodeURIComponent(host), {method:'DELETE', body: JSON.stringify(body)});
-    toast('已删除'); loadCreds();
+    $('#crPass').value = '';
+    if (!await loadCreds()) throw new Error('已请求删除，但状态读回失败，请重试刷新');
+    closeManagement(); toast('已删除');
   }catch(e){ say($('#crFormMsg'), e.message, 'bad'); }
 });
 
@@ -1424,16 +1441,23 @@ function setBadge(el, on, okText, offText){
   el.innerHTML = '<i></i>' + esc(on ? okText : offText);
 }
 
-/* P0-1/P0-2: 站内竞速改为按 Host 开关（与首页 Manifest 竞速同一状态源） */
-var RACE_HOSTS = [];
+/* P0-1/P0-2: 同站竞速改为按 Host 开关（与首页 Manifest 竞速同一状态源） */
+var RACE_HOSTS = [], RACE_ERROR = false;
 async function loadRaceHosts(){
   try{
     var d = await api('/api/star-race');
     RACE_HOSTS = d.hosts || [];
-  }catch(e){ RACE_HOSTS = []; }
+    RACE_ERROR = false;
+  }catch(e){ RACE_HOSTS = []; RACE_ERROR = true; }
   renderRaceHosts();
 }
 function renderRaceHosts(){
+  if (RACE_ERROR){
+    setBadge(byId('raceBadge'),false,'','读取失败');
+    byId('raceHosts').textContent='读取失败，请重新打开管理重试';
+    byId('raceList').innerHTML='<div class="hint bad">读取失败，请关闭后重新打开管理重试。</div>';
+    return;
+  }
   var onCount = RACE_HOSTS.filter(function(h){ return h.host_switch; }).length;
   setBadge(byId('raceBadge'), onCount > 0, '已开启 ' + onCount + '/' + RACE_HOSTS.length, '未开启');
   var hosts = byId('raceHosts');
@@ -1457,7 +1481,7 @@ function renderRaceHosts(){
   });
 }
 
-var XCFG = {enabled:true, mode:'sequential', sort_mode:'fixed', selected:[], starred:[]};
+var XCFG = {enabled:true, mode:'sequential', sort_mode:'fixed', selected:[], starred:[]}, CROSS_ERROR = false;
 var SRC_LABEL = {};
 async function loadSrcLabels(){
   try{
@@ -1474,12 +1498,20 @@ async function loadSrcLabels(){
   }catch(e){}
 }
 async function loadCross(){
-  try{ XCFG = await api('/api/cross-registry'); }
-  catch(e){ XCFG = {enabled:true, mode:'sequential', sort_mode:'fixed', selected:[], starred:[]}; }
+  try{ XCFG = await api('/api/cross-registry'); CROSS_ERROR = false; }
+  catch(e){ CROSS_ERROR = true; }
   if (!Object.keys(SRC_LABEL).length) await loadSrcLabels();
   renderCross();
 }
 function renderCross(){
+  byId('crossSave').disabled=CROSS_ERROR;
+  if (CROSS_ERROR){
+    setBadge(byId('crossBadge'),false,'','读取失败');
+    byId('crossMsg').textContent='读取失败，请关闭后重新打开管理重试。';
+    byId('crossSel').innerHTML='<span class="hint bad">无法读取候选来源</span>';
+    return;
+  }
+  byId('crossMsg').textContent='';
   setBadge(byId('crossBadge'), XCFG.enabled !== false, '已启用', '未启用');
   var m = XCFG.mode || 'sequential', sm = XCFG.sort_mode || 'fixed';
   document.querySelectorAll('[data-rmode]').forEach(function(b){ b.classList.toggle('sel', b.dataset.rmode === m); });
@@ -1535,28 +1567,46 @@ function renderCross(){
   });
 })();
 
+var openManagement, closeManagement;
 /* 管理按钮：直接弹窗，不导航到页面下方 */
 (function bindMgmtSheet(){
   var sheet = byId('mgmtSheet'), body = byId('mgmtBody'), title = byId('mgmtTitle');
   if (!sheet || !body) return;
-  var holder = null, ph = null, wasHidden = false;
+  var holder = null, ph = null, wasHidden = false, previousFocus = null;
   function open(el, label){
     if (!el) return;
+    if (holder) close();
+    previousFocus = document.activeElement;
     holder = el; ph = document.createComment('mgmt'); wasHidden = !!el.hidden;
     el.parentNode.insertBefore(ph, el);
     el.hidden = false;
     body.innerHTML = ''; body.appendChild(el);
     title.textContent = label;
     sheet.classList.add('on');
+    sheet.setAttribute('role','dialog'); sheet.setAttribute('aria-modal','true'); sheet.setAttribute('aria-labelledby','mgmtTitle');
+    var focus = body.querySelector('input:not([disabled]),select:not([disabled]),button'); if (focus) focus.focus();
   }
   function close(){
+    if (holder) holder.querySelectorAll('input[type="password"]').forEach(function(el){ el.value = ''; });
     if (holder && ph && ph.parentNode){
       ph.parentNode.insertBefore(holder, ph);
       ph.parentNode.removeChild(ph);
       holder.hidden = wasHidden;
     }
     holder = null; ph = null; wasHidden = false; body.innerHTML = ''; sheet.classList.remove('on');
+    if (previousFocus && previousFocus.isConnected) previousFocus.focus();
   }
+  openManagement = open; closeManagement = close;
+  document.addEventListener('keydown', function(ev){
+    if (!sheet.classList.contains('on')) return;
+    if (ev.key === 'Escape') close();
+    if (ev.key === 'Tab'){
+      var els = Array.from(sheet.querySelectorAll('button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled])')).filter(function(x){ return !x.hidden && !x.closest('[hidden]'); });
+      var first=els[0], last=els[els.length-1];
+      if (ev.shiftKey && document.activeElement===first){ ev.preventDefault(); last.focus(); }
+      else if (!ev.shiftKey && document.activeElement===last){ ev.preventDefault(); first.focus(); }
+    }
+  });
   document.querySelectorAll('[data-scroll]').forEach(function(b){
     b.addEventListener('click', function(){
       var id = b.dataset.scroll;
@@ -1566,7 +1616,14 @@ function renderCross(){
         open(byId('tokenPanel'), '访问令牌');
       } else if (id === 'race'){
         loadRaceHosts();
-        open(byId('racePanel'), '站内竞速');
+        open(byId('racePanel'), '同站竞速');
+      } else if (id === 'cross'){
+        loadCross();
+        open(byId('crossPanel'), '跨站竞速');
+      } else if (id === 'trust'){
+        open(byId('trustPanel'), '信任加速站');
+      } else if (id === 'schedule'){
+        open(byId('schedPanel'), '调度方式');
       }
     });
   });
@@ -1577,56 +1634,30 @@ function renderCross(){
 
 /* ===== 凭据 tab：GitHub Release Token（前端脱敏，后端不回显） ===== */
 (function initGhToken(){
-  var KEY='github.token', LS='ml.ghTokenMask';
+  var KEY='github.token', isSet=false;
   var inp=byId('ghToken'), hint=byId('ghTokenHint'), msg=byId('ghTokenMsg');
   var save=byId('ghTokenSave'), clear=byId('ghTokenClear');
   if (!inp || !hint) return;
-  function mask(v){
-    v=String(v||'');
-    if (v.length<=8) return v.slice(0,2)+'****'+v.slice(-2);
-    return v.slice(0,4)+'****'+v.slice(-4);
+  try{ localStorage.removeItem('ml.ghTokenMask'); }catch(e){}
+  async function refreshState(){
+    var d=await api('/api/config');
+    isSet=false;
+    (d.sections||[]).forEach(function(sec){ (sec.fields||[]).forEach(function(f){ if(f.key===KEY) isSet=!!f.set; }); });
+    hint.textContent=isSet ? '已配置 ✓ · ****' : '未配置 · 不调用 Release API';
+    clear.hidden=!isSet;
+    setBadge(byId('ghTokenBadge'),isSet,'已配置 ✓','未配置');
   }
-  function showState(){
-    var isSet=false;
-    try{ isSet=!!(window.CFG && CFG.orig && (KEY in CFG.orig)); }catch(e){}
-    var memo=''; try{ memo=localStorage.getItem(LS)||''; }catch(e){}
-    if (memo) hint.textContent='已配置 · '+memo+'（本机记忆，点输入框可更新）';
-    else if (isSet) hint.textContent='已配置 ✓（值不回显；换设备显示为已配置）';
-    else hint.textContent='未配置 · 留空=完全不调用 Release API，不耗配额';
-    if (clear) clear.hidden=!isSet && !memo;
-    var bd=byId('ghTokenBadge');
-    if (bd){
-      var on=isSet||!!memo;
-      bd.className = on ? 'badge-ok' : 'badge-mute';
-      bd.innerHTML = '<i></i>' + (on ? '已配置' : '未配置');
-    }
-  }
-  // 输入时实时预览脱敏串
-  inp.addEventListener('input', function(){
-    var v=inp.value;
-    msg.textContent = v ? ('将保存为 '+mask(v)) : '';
-  });
-  // 读取 set 状态（复用 /api/config，不新增接口、不回显 token）
-  api('/api/config').then(function(d){
-    (d.sections||[]).forEach(function(sec){
-      (sec.fields||[]).forEach(function(f){
-        if (f.key===KEY && f.set){ try{ window.CFG=window.CFG||{}; window.CFG.orig=window.CFG.orig||{}; window.CFG.orig[KEY]=1; }catch(e){} }
-      });
-    });
-    showState();
-  }).catch(function(){ showState(); });
+  byId('ghTokenManage').addEventListener('click',function(){ inp.value=''; msg.textContent=''; openManagement(byId('ghTokenForm'),'GitHub Release Token'); });
+  refreshState().catch(function(){ hint.textContent='读取状态失败，请刷新重试'; });
 
   if (save) save.addEventListener('click', async function(){
     var v=inp.value.trim();
-    if (!v){ msg.textContent='请先填入 Token'; return; }
+    if (!v){ msg.textContent='未改动，保留现有 Token'; return; }
     save.disabled=true; msg.textContent='保存中…';
     try{
       var o={}; o[KEY]=v;
       await api('/api/config',{method:'PUT',body:JSON.stringify({values:o})});
-      try{ localStorage.setItem(LS, mask(v)); }catch(e){}
-      inp.value=''; msg.textContent='已保存'; toast('GitHub Token 已保存');
-      try{ window.CFG=window.CFG||{}; window.CFG.orig=window.CFG.orig||{}; window.CFG.orig[KEY]=1; }catch(e){}
-      showState();
+      inp.value=''; await refreshState(); msg.textContent='已保存，重启生效'; toast('GitHub Token 已保存，重启生效');
     }catch(e){ msg.textContent=e.message||'保存失败'; }
     save.disabled=false;
   });
@@ -1637,10 +1668,7 @@ function renderCross(){
     try{
       var o={}; o[KEY]='';
       await api('/api/config',{method:'PUT',body:JSON.stringify({values:o})});
-      try{ localStorage.removeItem(LS); }catch(e){}
-      try{ if (window.CFG&&CFG.orig) delete CFG.orig[KEY]; }catch(e){}
-      inp.value=''; msg.textContent='已清除'; toast('GitHub Token 已清除');
-      showState();
+      inp.value=''; await refreshState(); msg.textContent='已清除，重启生效'; toast('GitHub Token 已清除，重启生效');
     }catch(e){ msg.textContent=e.message||'清除失败'; }
     clear.disabled=false;
   });
@@ -1657,7 +1685,7 @@ function renderCross(){
   }
   function renderSched(){
     var on = SORDER.mode === 'manual';
-    document.querySelectorAll('.a1-card [data-smode]').forEach(function(b){
+    document.querySelectorAll('[data-smode]').forEach(function(b){
       var hit = (b.dataset.smode === 'manual') === on;
       b.classList.toggle('on', hit); b.setAttribute('aria-pressed', hit ? 'true' : 'false');
     });
@@ -1694,9 +1722,9 @@ function renderCross(){
     h += '<p class="a1-note">按你选的顺序优先试；留「自动」的空位跳过。这 3 个之外的源仍按评分自动排。</p>';
     byId('schedOrderBody').innerHTML = h;
   }
-  function openSheet(){ byId('schedSheet').classList.add('on'); }
+  function openSheet(){ closeManagement(); byId('schedSheet').classList.add('on'); }
   function closeSheet(){ byId('schedSheet').classList.remove('on'); }
-  document.querySelectorAll('.a1-card [data-smode]').forEach(function(b){
+  document.querySelectorAll('[data-smode]').forEach(function(b){
     b.addEventListener('click', async function(){
       if (b.dataset.smode === 'manual'){
         try{ SORDER = await api('/api/sched-order', {method:'POST', body: JSON.stringify({mode:'manual', orders: SORDER.orders || {}})}); }

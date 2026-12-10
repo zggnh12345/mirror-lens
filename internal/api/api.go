@@ -216,11 +216,13 @@ func New(st *store.Store, eng *runner.Engine, gw *gateway.Gateway, j *janitor.Ja
 	mux.HandleFunc("/api/setup", s.setup)
 
 	mux.HandleFunc("/", guard(func(w http.ResponseWriter, r *http.Request) {
-		if r.URL.Path != "/" {
+		switch r.URL.Path {
+		case "/", "/sources", "/race", "/cross":
+			w.Header().Set("Cache-Control", "no-store")
+			http.ServeFileFS(w, r, sub, "index.html")
+		default:
 			http.NotFound(w, r)
-			return
 		}
-		http.ServeFileFS(w, r, sub, "index.html")
 	}))
 	mux.HandleFunc("/settings", guard(func(w http.ResponseWriter, r *http.Request) {
 		http.ServeFileFS(w, r, sub, "settings.html")
