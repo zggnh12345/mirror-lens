@@ -88,7 +88,7 @@
 - 变异 M7：`gateway.go:288` 改为 `tokenGuard := guard`（绕过助手）。
   - `go test ./internal/gateway -count=1 -run TestTokenGuardNilUsesIndependentClone`
     **FAIL**，`tokenguard_test.go:33`：“New 必须装配独立 Token Guard”。
-  - 基线同测试 **PASS**（含 `CheckIP(10.1.1.3)` 保留 `AllowPrivate`）。
+  - 基线同测试 **PASS**（含 `CheckIP(10.0.0.1)` 保留 `AllowPrivate`）。
 - 结论：任务点 2 **PASS**；`tokenGuard` 实际装配已有判别测试，M7 可杀死。
 
 ## 3. 范围、依赖、Schema 与门禁

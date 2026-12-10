@@ -15,7 +15,7 @@ func TestTokenGuardNilUsesIndependentClone(t *testing.T) {
 	if tg == nil || tg == g {
 		t.Fatal("TokenGuard 为空时必须返回独立 Clone，不得共享回源 Guard")
 	}
-	if err := tg.CheckIP(netip.MustParseAddr("10.1.1.3")); err != nil {
+	if err := tg.CheckIP(netip.MustParseAddr("10.0.0.1")); err != nil {
 		t.Fatalf("Clone 必须保留 AllowPrivate 配置: %v", err)
 	}
 	if err := tg.CheckIP(netip.MustParseAddr("198.18.0.1")); err == nil {
@@ -32,7 +32,7 @@ func TestTokenGuardNilUsesIndependentClone(t *testing.T) {
 	if gw.tokenGuard == nil || gw.tokenGuard == g {
 		t.Fatal("New 必须装配独立 Token Guard")
 	}
-	if err := gw.tokenGuard.CheckIP(netip.MustParseAddr("10.1.1.3")); err != nil {
+	if err := gw.tokenGuard.CheckIP(netip.MustParseAddr("10.0.0.1")); err != nil {
 		t.Fatalf("装配后的 Token Guard 必须保留 AllowPrivate: %v", err)
 	}
 }

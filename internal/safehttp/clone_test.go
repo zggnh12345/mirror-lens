@@ -18,7 +18,7 @@ func TestGuardCloneCopiesOptionsAndIsolatesState(t *testing.T) {
 	}
 	// 修改原 Guard 的选项不得影响 Clone（值拷贝，非共享）。
 	g.o.AllowPrivate = false
-	if err := c.CheckIP(netip.MustParseAddr("10.1.1.3")); err != nil {
+	if err := c.CheckIP(netip.MustParseAddr("10.0.0.1")); err != nil {
 		t.Fatalf("Clone 必须保留 AllowPrivate 配置: %v", err)
 	}
 	if err := c.CheckIP(netip.MustParseAddr("198.18.0.1")); err == nil {
