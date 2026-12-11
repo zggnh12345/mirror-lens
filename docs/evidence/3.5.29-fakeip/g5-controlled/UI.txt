@@ -1,8 +1,30 @@
-Browser E2 (2026-12-11, candidate a9aae269 binary, isolated data dir):
-- Setup admin on fresh instance, opened 设置中心 → 配置参数 → 安全.
-- Row data-key=security.allow_fakeip initially 关 (segbtn on on false).
-- Clicked 开, clicked 保存配置; page showed 配置已保存; switch state persisted after save (开 segbtn on).
-- Disk readback after save (grep of the instance config): see the "disk readback" lines below.
-Screenshot: ui-security-fakeip-on.png
-disk readback after UI save:
-135:  allow_fakeip: true
+G5-controlled — browser walkthrough on a real instance, switch off → on.
+Binary built from this candidate's code (code digest
+1654fc48fad14d528715f06fb22eacfd417869d9f2282cf92d76f58973e40482, version v3.5.29).
+Instance: isolated data dir, -config <dir>/config.yaml, port 18085.
+
+Steps and observed results:
+1. First-run admin setup (throwaway account), landed on 总览, header shows "v3.5.29".
+2. 设置中心 (/settings) → 配置参数 tab → group 安全 → row
+   data-key="security.allow_fakeip", label "允许FakeIP网段", tag "重启生效",
+   tooltip: 默认关闭；仅允许域名经系统 DNS 解析得到的 198.18.0.0/15、fc00::/18
+   两精确 FakeIP 网段；FakeIP 字面量始终拒绝（含节点、URL 与重定向）…
+3. Initial state: 开=segbtn (off), 关=segbtn on → switch off by default.
+4. Clicked 开 (开=segbtn on), then the page-level 保存配置 (#btnCfg).
+5. Captured request: PUT /api/config
+   body {"values":{"security.allow_fakeip":"true"}} with X-CSRF-Token header.
+   Response message: 已保存，1 项需重启生效.
+6. GET /api/config afterwards returns section 安全 / title 出站安全,
+   field security.allow_fakeip value "true", restart true.
+7. Reloaded /settings → row shows 开=ON, 关=off (persisted across page reload).
+8. Disk readback of the file the instance actually loaded
+   (GET /api/config config_path = "config.yaml"): line 7 `allow_fakeip: true`.
+
+DOM captures: UI-DOM-before.json (state before), UI-DOM-after.json (after reload).
+Screenshot: ui-security-fakeip-on.png — the container has no CJK font, so the
+image shows boxes for Chinese glyphs; the DOM/JSON captures above are the
+authoritative record (text is exact).
+
+Note on an earlier capture: a previous attempt (binary a9aae269) reported
+allow_fakeip: true from a directory whose config had been edited by hand before
+the run, so it proved nothing. That capture was replaced by this run.

@@ -1,0 +1,24 @@
+=== RUN   TestFakeIPSecurityAPI
+=== RUN   TestFakeIPSecurityAPI/reject_
+=== RUN   TestFakeIPSecurityAPI/reject_TRUE
+=== RUN   TestFakeIPSecurityAPI/reject_False
+=== RUN   TestFakeIPSecurityAPI/reject_1
+=== RUN   TestFakeIPSecurityAPI/reject_0
+=== RUN   TestFakeIPSecurityAPI/reject_yes
+=== RUN   TestFakeIPSecurityAPI/reject_on
+=== RUN   TestFakeIPSecurityAPI/reject__true
+=== RUN   TestFakeIPSecurityAPI/reject_false_
+=== RUN   TestFakeIPSecurityAPI/reject_garbage
+--- PASS: TestFakeIPSecurityAPI (0.06s)
+    --- PASS: TestFakeIPSecurityAPI/reject_ (0.00s)
+    --- PASS: TestFakeIPSecurityAPI/reject_TRUE (0.00s)
+    --- PASS: TestFakeIPSecurityAPI/reject_False (0.00s)
+    --- PASS: TestFakeIPSecurityAPI/reject_1 (0.00s)
+    --- PASS: TestFakeIPSecurityAPI/reject_0 (0.00s)
+    --- PASS: TestFakeIPSecurityAPI/reject_yes (0.00s)
+    --- PASS: TestFakeIPSecurityAPI/reject_on (0.00s)
+    --- PASS: TestFakeIPSecurityAPI/reject__true (0.00s)
+    --- PASS: TestFakeIPSecurityAPI/reject_false_ (0.00s)
+    --- PASS: TestFakeIPSecurityAPI/reject_garbage (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/api	0.062s

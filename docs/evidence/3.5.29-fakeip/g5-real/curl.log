@@ -1,7 +1,11 @@
-start=2026-12-11T06:17:43+08:00
-v4_round=1 code=200 remote=198.18.0.133 time=0.436398
-v6_round=1 code=200 remote=fc00::8b time=0.170816
-v4_round=2 code=200 remote=198.18.0.133 time=0.184258
-v6_round=2 code=200 remote=fc00::8b time=0.188875
-v4_round=3 code=200 remote=198.18.0.133 time=0.169281
-v6_round=3 code=200 remote=fc00::8b time=0.188307
+start=2026-12-11T08:24:06+08:00
+url=https://registry-1.docker.io/v2/
+dns_v4=198.18.0.30
+dns_v6=fc00::1f
+round=1 fam=4 code=401 remote=198.18.0.30 time=0.705160
+round=1 fam=6 code=401 remote=fc00::1f time=1.736822
+round=2 fam=4 code=401 remote=198.18.0.30 time=0.730537
+round=2 fam=6 code=401 remote=fc00::1f time=0.714365
+round=3 fam=4 code=401 remote=198.18.0.30 time=0.719205
+round=3 fam=6 code=401 remote=fc00::1f time=0.734639
+end=2026-12-11T08:24:11+08:00

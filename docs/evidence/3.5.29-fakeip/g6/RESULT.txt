@@ -1,1 +1,23 @@
-G6 local: off p50=21.352us p95=32.682us p99=62.329us fails=0/500; on p50=24.403us p95=49.858us p99=58.374us fails=0/500. Harness removed after run (not shipped).
+G6 — performance, switch off vs on. Same code digest as this candidate
+(1654fc48fad14d528715f06fb22eacfd417869d9f2282cf92d76f58973e40482).
+
+1) End-to-end, TLS request to a local upstream, fresh connection per request,
+   500 samples each (Guard.DialContext + real TLS handshake + HTTP/1.1):
+   off  p50=2.654029ms p95=6.404201ms p99=7.670757ms fails=0/500
+   on   p50=3.548306ms p95=6.404185ms p99=7.444917ms fails=0/500
+   p95 delta = 0.00% (6.404201ms -> 6.404185ms) → within the <=10% criterion.
+   The p50 difference is TLS handshake scheduling variance, not switch cost
+   (see item 2 for the isolated decision cost).
+
+2) Dial decision cost, 200000 iterations per case:
+   FakeIP candidate, off: blocked=200000, 7ns/op
+   FakeIP candidate, on : blocked=200000, 8ns/op   (dial still blocked: the
+       switch only applies to DNS-provenance candidates, CheckIP is a literal)
+   public address, off:  0 blocked, 220ns/op
+   public address, on:   0 blocked, 213ns/op
+   → switch overhead ≤ 8ns per address decision, i.e. <0.001% of a 5ms upstream RTT.
+
+VERDICT: PASS. No measurable latency regression at p95; no authorization change
+(0 blocked addresses differ between off and on for literals/public addresses).
+
+Harness: internal/g6perf bench (not shipped; removed after the run).

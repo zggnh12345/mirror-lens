@@ -5,10 +5,10 @@
 === RUN   TestR4TLSFakeIPLiteralRemainsBlockedWhenEnabled
 --- PASS: TestR4TLSFakeIPLiteralRemainsBlockedWhenEnabled (0.00s)
 === RUN   TestP15TLSInfoUsesGuardDialAndKeepsDiagnosticRead
---- PASS: TestP15TLSInfoUsesGuardDialAndKeepsDiagnosticRead (0.01s)
+--- PASS: TestP15TLSInfoUsesGuardDialAndKeepsDiagnosticRead (0.02s)
 === RUN   TestP15TLSInfoResolveFailureDoesNotFallbackToDial
 --- PASS: TestP15TLSInfoResolveFailureDoesNotFallbackToDial (0.00s)
 === RUN   TestP15GuardDialRejectsFakeIPLiteral
 --- PASS: TestP15GuardDialRejectsFakeIPLiteral (0.00s)
 PASS
-ok  	github.com/zggnh12345/mirror-lens/internal/probe	0.021s
+ok  	github.com/zggnh12345/mirror-lens/internal/probe	0.022s

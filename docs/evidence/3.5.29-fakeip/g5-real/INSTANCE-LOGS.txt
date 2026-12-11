@@ -1,0 +1,26 @@
+G5-real — instance logs showing the switch's effect on discovery (same binary,
+same config except security.allow_fakeip), captured from the two instances.
+
+port 18091, allow_fakeip: false — discovery fetches to FakeIP-resolved hosts are
+refused by the guard:
+  discover: dongyubin/DockerHub 抓取失败: Get "https://raw.githubusercontent.com/dongyubin/DockerHub/main/README.md": 目标地址不允许访问
+  discover: hunshcn/gh-proxy 抓取失败: Get "https://raw.githubusercontent.com/hunshcn/gh-proxy/master/README.md": 目标地址不允许访问
+  discover: 1Panel 状态页 抓取失败: Get "https://status.1panel.top/": 目标地址不允许访问
+  discover: kubesre/docker-registry-mirrors 抓取失败: … 目标地址不允许访问
+  discover: DaoCloud/public-image-mirror 抓取失败: … 目标地址不允许访问
+  discover: eryajf/Thanks-Mirror 抓取失败: … 目标地址不允许访问
+  discover: AnyE 状态页 15 条候选
+  discover: 新增 12 个候选源
+
+port 18092, allow_fakeip: true — the same sources now succeed:
+  discover: dongyubin/DockerHub 48 条候选
+  discover: hunshcn/gh-proxy 2 条候选
+  discover: DaoCloud/public-image-mirror 1 条候选
+  discover: kubesre/docker-registry-mirrors 3 条候选
+  discover: eryajf/Thanks-Mirror 4 条候选
+  discover: AnyE 状态页 15 条候选
+  discover: 1Panel 状态页 18 条候选
+  discover: 新增 60 个候选源
+
+Both instances started with the same binary and logged
+"Mirror Lens 已启动: http://:18091 / :18092".

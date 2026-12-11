@@ -1,9 +1,30 @@
+=== RUN   TestFakeIPLocalPreflightPersistentNeutral
+=== RUN   TestFakeIPLocalPreflightPersistentNeutral/resolver_error
+2026/12/11 08:24:46 gateway local egress failure kind=resolver_error source_id=1 (source health neutral)
+=== RUN   TestFakeIPLocalPreflightPersistentNeutral/canary_invalid
+2026/12/11 08:24:46 gateway local egress failure kind=canary_invalid source_id=1 (source health neutral)
+=== RUN   TestFakeIPLocalPreflightPersistentNeutral/authorization_error
+2026/12/11 08:24:46 gateway local egress failure kind=authorization_error source_id=1 (source health neutral)
+=== RUN   TestFakeIPLocalPreflightPersistentNeutral/connect_control
+--- PASS: TestFakeIPLocalPreflightPersistentNeutral (0.15s)
+    --- PASS: TestFakeIPLocalPreflightPersistentNeutral/resolver_error (0.03s)
+    --- PASS: TestFakeIPLocalPreflightPersistentNeutral/canary_invalid (0.03s)
+    --- PASS: TestFakeIPLocalPreflightPersistentNeutral/authorization_error (0.04s)
+    --- PASS: TestFakeIPLocalPreflightPersistentNeutral/connect_control (0.05s)
+=== RUN   TestLocalEgressPreservesContext
+--- PASS: TestLocalEgressPreservesContext (0.00s)
+=== RUN   TestFakeIPLocalRacePreservesError
+--- PASS: TestFakeIPLocalRacePreservesError (0.00s)
 === RUN   TestR4GuardedGatewayEndpointSNIUsesIsolatedConnections
-2026/12/11 06:07:18 http: TLS handshake error from 127.0.0.1:33552: remote error: tls: bad certificate
---- PASS: TestR4GuardedGatewayEndpointSNIUsesIsolatedConnections (0.00s)
+2026/12/11 08:24:46 http: TLS handshake error from 127.0.0.1:47428: remote error: tls: bad certificate
+--- PASS: TestR4GuardedGatewayEndpointSNIUsesIsolatedConnections (0.01s)
 === RUN   TestR4ConcurrentEndpointSNIIdentitiesUseSeparateConnections
 --- PASS: TestR4ConcurrentEndpointSNIIdentitiesUseSeparateConnections (0.00s)
 === RUN   TestR4DefaultTLSIdentityPreservesHTTP2AndConnectionReuse
 --- PASS: TestR4DefaultTLSIdentityPreservesHTTP2AndConnectionReuse (0.00s)
+=== RUN   TestR4TokenTransportCannotUseGatewayBase
+--- PASS: TestR4TokenTransportCannotUseGatewayBase (0.00s)
+=== RUN   TestR4TokenTLSDoesNotInheritEndpointSNIOrGatewayConnection
+--- PASS: TestR4TokenTLSDoesNotInheritEndpointSNIOrGatewayConnection (0.01s)
 PASS
-ok  	github.com/zggnh12345/mirror-lens/internal/gateway	0.018s
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	0.187s

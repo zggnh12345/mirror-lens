@@ -1,4 +1,4 @@
 === RUN   TestR4GhapiDownloadURLAllowlistAndTokenScope
 --- PASS: TestR4GhapiDownloadURLAllowlistAndTokenScope (0.00s)
 PASS
-ok  	github.com/zggnh12345/mirror-lens/internal/ghapi	0.002s
+ok  	github.com/zggnh12345/mirror-lens/internal/ghapi	0.003s

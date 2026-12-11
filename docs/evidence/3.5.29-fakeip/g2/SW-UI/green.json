@@ -1,0 +1,14 @@
+{
+  "id": "SW-UI",
+  "package": "./internal/api",
+  "test": "TestFakeIPSecurityAPI",
+  "production_entry": "cfgSchema/settings (Section/label/Restart)",
+  "owner": "Config",
+  "command": "/opt/data/cache/scratch/ml-fakeip-next/toolchain/go/bin/go test ./internal/api -run ^(TestFakeIPSecurityAPI)$ -count=1 -v -timeout=20m",
+  "run_pattern": "^(TestFakeIPSecurityAPI)$",
+  "exit_code": 0,
+  "candidate_tree_sha256": "1654fc48fad14d528715f06fb22eacfd417869d9f2282cf92d76f58973e40482",
+  "cwd": "/opt/data/cache/scratch/ml-fakeip-next/implementation",
+  "start": "2026-12-11T08:24:44+0800",
+  "end": "2026-12-11T08:24:44+0800"
+}

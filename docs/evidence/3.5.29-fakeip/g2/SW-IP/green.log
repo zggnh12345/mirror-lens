@@ -138,5 +138,33 @@
     --- PASS: TestFakeIPGuardBoundaries/::ffff:198.19.255.255/true/true (0.00s)
     --- PASS: TestFakeIPGuardBoundaries/fc00::/true/true (0.00s)
     --- PASS: TestFakeIPGuardBoundaries/fc00:3fff:ffff:ffff:ffff:ffff:ffff:ffff/true/true (0.00s)
+=== RUN   TestP15GuardDialHonorsIPFamily
+=== RUN   TestP15GuardDialHonorsIPFamily/v4
+=== RUN   TestP15GuardDialHonorsIPFamily/v6
+--- PASS: TestP15GuardDialHonorsIPFamily (0.00s)
+    --- PASS: TestP15GuardDialHonorsIPFamily/v4 (0.00s)
+    --- PASS: TestP15GuardDialHonorsIPFamily/v6 (0.00s)
+=== RUN   TestSourceAPI
+--- PASS: TestSourceAPI (0.00s)
+=== RUN   TestSourceDNS
+=== RUN   TestSourceDNS/auto-off
+=== RUN   TestSourceDNS/auto-on
+=== RUN   TestSourceDNS/v4-off
+=== RUN   TestSourceDNS/v4-on
+=== RUN   TestSourceDNS/v6-off
+=== RUN   TestSourceDNS/v6-on
+--- PASS: TestSourceDNS (0.00s)
+    --- PASS: TestSourceDNS/auto-off (0.00s)
+    --- PASS: TestSourceDNS/auto-on (0.00s)
+    --- PASS: TestSourceDNS/v4-off (0.00s)
+    --- PASS: TestSourceDNS/v4-on (0.00s)
+    --- PASS: TestSourceDNS/v6-off (0.00s)
+    --- PASS: TestSourceDNS/v6-on (0.00s)
+=== RUN   TestSourceErrorsAndLiteral
+--- PASS: TestSourceErrorsAndLiteral (0.00s)
+=== RUN   TestSourceBudgetAndLateConnection
+--- PASS: TestSourceBudgetAndLateConnection (0.08s)
+=== RUN   TestSourceTransportLiteralAndBody
+--- PASS: TestSourceTransportLiteralAndBody (0.20s)
 PASS
-ok  	github.com/zggnh12345/mirror-lens/internal/safehttp	0.004s
+ok  	github.com/zggnh12345/mirror-lens/internal/safehttp	0.293s

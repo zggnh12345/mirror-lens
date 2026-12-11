@@ -532,6 +532,7 @@ cdn:
 - 登录是单账号，没有多用户和权限分级。用户名和密码都能改，忘了密码只能删 `settings` 表里的 `admin_password_hash` 重置回默认
 - 主题只存在浏览器本地（localStorage），换设备要重选一次
 - 探测目标和代理路径都是 SSRF 面：走同一套安全拨号层，DNS 结果、每一跳重定向、Docker 的 token 地址、TLS 探测全部检查，回环/私网/链路本地/CGNAT 默认拒绝。源就在自己局域网时用 `probe.allow_private: true` 显式放开
+- FakeIP 上游（Clash/sing-box 的 `198.18.0.0/15`、`fc00::/18`）默认同样拒绝。设置中心 → 配置参数 → 安全 → `security.allow_fakeip` 打开后，只放行“域名解析出的实际拨号地址”落在精确这两段的情况；节点、Endpoint、URL、重定向里直接写 FakeIP 字面量始终拒绝，回环/私网/CGNAT/链路本地/文档段不受影响。地址放行不改变 Realm、Origin、Token 与认证缓存语义
 - 代理路径默认匿名（`auth.require_token: false`），端口暴露到公网就等于开放下载代理。有入口限流，但那是防刷量，不是认证
 
 部署细节见 [docs/SECURITY_DEPLOY.md](docs/SECURITY_DEPLOY.md)。

@@ -5,15 +5,15 @@
     "--build-arg",
     "VERSION=3.5.29",
     "--build-arg",
-    "COMMIT=a9aae269e8568337613c04e0571b21cfee05f384c1957ae078ffe8c38dd61963",
+    "COMMIT=51b5c300ce8c5e47566dd46782d2da96214bffebf0d71b0752ae048e8225dfdb",
     "--build-arg",
-    "BUILD_DATE=2026-12-11T06:30:00+08:00",
+    "BUILD_DATE=2026-12-11T08:35:00+08:00",
     "-t",
-    "mirror-lens:resume3-a9aae269",
+    "mirror-lens:resume5-51b5c300",
     "."
   ],
-  "cwd": "/opt/data/cache/scratch/ml-fakeip-next/candidate-resume3",
-  "candidate_tree_sha256": "a9aae269e8568337613c04e0571b21cfee05f384c1957ae078ffe8c38dd61963",
+  "cwd": "/opt/data/cache/scratch/ml-fakeip-next/candidate-resume5",
+  "candidate_tree_sha256": "51b5c300ce8c5e47566dd46782d2da96214bffebf0d71b0752ae048e8225dfdb",
   "environment": {
     "GOPATH": "/opt/data/cache/scratch/g0-gopath",
     "GOCACHE": "/opt/data/cache/scratch/g0-gocache",
@@ -23,7 +23,7 @@
     "CGO_ENABLED": null,
     "GOFLAGS": null
   },
-  "start": "2026-12-11T06:30:25.105263+08:00",
+  "start": "2026-12-11T09:18:08.911539+08:00",
   "before_head": {
     "exit_code": 128,
     "stdout": "",
@@ -34,7 +34,7 @@
     "stdout": "",
     "stderr": "fatal: not a git repository (or any parent up to mount point /opt)\nStopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).\n"
   },
-  "end": "2026-12-11T06:31:09.364698+08:00",
+  "end": "2026-12-11T09:18:48.076756+08:00",
   "exit_code": 0,
   "after_head": {
     "exit_code": 128,
@@ -48,7 +48,7 @@
   },
   "files": {
     "docker-build.stdout.log": {
-      "sha256": "430bcf3696a7b14413ec2cfe46cae973b258cc43beecd9b779243904d24a1332",
+      "sha256": "5127ab97dc2e1b6fab9f4f5ae9c4b8cb250dcbc970e5ab04c25a9a52a235cf0a",
       "bytes": 3614
     },
     "docker-build.stderr.log": {

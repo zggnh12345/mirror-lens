@@ -6,8 +6,8 @@
     "-count=20",
     "-timeout=120m"
   ],
-  "cwd": "/opt/data/cache/scratch/ml-fakeip-next/candidate-resume3",
-  "candidate_tree_sha256": "a9aae269e8568337613c04e0571b21cfee05f384c1957ae078ffe8c38dd61963",
+  "cwd": "/opt/data/cache/scratch/ml-fakeip-next/candidate-resume5",
+  "candidate_tree_sha256": "51b5c300ce8c5e47566dd46782d2da96214bffebf0d71b0752ae048e8225dfdb",
   "environment": {
     "GOPATH": "/opt/data/cache/scratch/g0-gopath",
     "GOCACHE": "/opt/data/cache/scratch/g0-gocache",
@@ -17,7 +17,7 @@
     "CGO_ENABLED": null,
     "GOFLAGS": null
   },
-  "start": "2026-12-11T07:30:21.334734+08:00",
+  "start": "2026-12-11T08:38:04.227100+08:00",
   "before_head": {
     "exit_code": 128,
     "stdout": "",
@@ -28,7 +28,7 @@
     "stdout": "",
     "stderr": "fatal: not a git repository (or any parent up to mount point /opt)\nStopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).\n"
   },
-  "end": "2026-12-11T08:10:22.863903+08:00",
+  "end": "2026-12-11T09:18:03.740834+08:00",
   "exit_code": 0,
   "after_head": {
     "exit_code": 128,
@@ -42,7 +42,7 @@
   },
   "files": {
     "count20.stdout.log": {
-      "sha256": "9cc79963c0635902c56871eaf5f53f9a804a42ac012daed517dd491979dddd9b",
+      "sha256": "8e027d5c3e903de49146cccf6ccc51c2dc5e919f6d919161956365a43f9b75d5",
       "bytes": 2818
     },
     "count20.stderr.log": {

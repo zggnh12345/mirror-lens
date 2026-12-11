@@ -9,7 +9,7 @@
 === RUN   TestFakeIPSecurityAPI/reject__true
 === RUN   TestFakeIPSecurityAPI/reject_false_
 === RUN   TestFakeIPSecurityAPI/reject_garbage
---- PASS: TestFakeIPSecurityAPI (0.05s)
+--- PASS: TestFakeIPSecurityAPI (0.06s)
     --- PASS: TestFakeIPSecurityAPI/reject_ (0.00s)
     --- PASS: TestFakeIPSecurityAPI/reject_TRUE (0.00s)
     --- PASS: TestFakeIPSecurityAPI/reject_False (0.00s)
@@ -21,4 +21,4 @@
     --- PASS: TestFakeIPSecurityAPI/reject_false_ (0.00s)
     --- PASS: TestFakeIPSecurityAPI/reject_garbage (0.00s)
 PASS
-ok  	github.com/zggnh12345/mirror-lens/internal/api	0.057s
+ok  	github.com/zggnh12345/mirror-lens/internal/api	0.062s

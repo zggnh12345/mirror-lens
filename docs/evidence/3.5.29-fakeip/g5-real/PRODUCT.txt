@@ -1,1 +1,33 @@
-E3 curl (host, 3 rounds each): v4 remote=198.18.0.133 code=200; v6 remote=fc00::8b code=200. Product instances off/on: /healthz ok, /v2/ 200 x3 each; authenticated manifest path 403 (default admin gate, not FakeIP verdict).
+G5-real — product-level behaviour with the switch off vs on, plus literal rejection.
+
+Binary: built from this candidate's code digest
+1654fc48fad14d528715f06fb22eacfd417869d9f2282cf92d76f58973e40482 (v3.5.29).
+Two instances, same binary, separate -config/-data, ports 18091 (off) / 18092 (on).
+
+Host DNS here resolves real upstreams to FakeIP (fake-ip mode):
+  registry-1.docker.io -> 198.18.0.30 / fc00::1f
+  auth.docker.io       -> 198.18.0.11 / fc00::b
+  ghcr.io              -> 198.18.0.25 / fc00::18
+  github.com           -> 198.18.0.17 / fc00::11
+
+A) curl.log — direct host egress to https://registry-1.docker.io/v2/,
+   3 rounds per family: code=401 (expected without a bearer token) with
+   remote=198.18.0.30 (v4) and remote=fc00::1f (v6), no failures.
+   i.e. the FakeIP upstream really is reachable from this host.
+
+B) Product proxy, same URL through the app:
+   GET /v2/library/alpine/manifests/latest (Accept: OCI/Docker manifest types)
+   - port 18091, allow_fakeip: false
+     code=403, body: 403 回源失败: Get "https://registry-1.docker.io/v2/library/alpine/manifests/latest": 目标地址不允许访问
+     → the guard blocked the FakeIP dial (default closed).
+   - port 18092, allow_fakeip: true
+     code=200, size=9218, real OCI index body returned in 1.44s
+     → the same domain-resolved FakeIP candidate is allowed.
+   This is the switch's exact intended effect, measured end to end.
+
+C) Literal rejection, on the instance with the switch ON (port 18085, same build):
+   源管理 → 添加自定义加速 with address "198.18.1.25" → ⚠ 仓库地址无效，访问被拒
+   same form with "https://198.18.1.25:443"          → ⚠ 仓库地址无效，访问被拒
+   → a FakeIP literal in a node/URL is rejected even when the switch is on.
+
+D) /healthz on both instances: {"busy":true,"ok":true,...} before the tests.

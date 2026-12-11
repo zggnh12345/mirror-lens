@@ -1,56 +1,14 @@
 {
-  "argv": [
-    "/opt/data/cache/scratch/ml-fakeip-next/toolchain/go/bin/go",
-    "test",
-    "./internal/store",
-    "-run",
-    "^TestFakeIPAdmissionBoundaries$",
-    "-count=1",
-    "-v",
-    "-timeout=3m"
-  ],
-  "cwd": "/opt/data/cache/scratch/ml-fakeip-next/implementation",
-  "candidate_tree_sha256": "PRE_GATE_DIAGNOSTIC",
-  "environment": {
-    "GOPATH": "/opt/data/cache/scratch/g0-gopath",
-    "GOCACHE": "/opt/data/cache/scratch/g0-gocache",
-    "GOMODCACHE": null,
-    "GOTOOLCHAIN": "local",
-    "TMPDIR": "/tmp",
-    "CGO_ENABLED": null,
-    "GOFLAGS": null
-  },
-  "start": "2026-12-11T06:07:08.335250+08:00",
-  "before_head": {
-    "exit_code": 0,
-    "stdout": "ab5bdbfa0a910ca3615184dece1d12b6e6542db1\n",
-    "stderr": ""
-  },
-  "before_status": {
-    "exit_code": 0,
-    "stdout": " M config.example.yaml\n M internal/api/config.go\n M internal/config/config.go\n M internal/config/docs.go\n M internal/discover/discover.go\n M internal/gateway/gateway.go\n M internal/gateway/parallel.go\n M internal/gateway/pin.go\n M internal/gateway/private.go\n M internal/gateway/registry.go\n M internal/gateway/registry_multi_origin_test.go\n M internal/gateway/registry_race_test.go\n M internal/gateway/registryauth.go\n M internal/gateway/registryprivate.go\n M internal/gateway/registryrace.go\n M internal/gateway/sni.go\n M internal/gateway/sni_test.go\n M internal/gateway/stream.go\n M internal/gateway/unifiedwire.go\n M internal/gateway/upstream_status_test.go\n M internal/ghapi/cachekey_test.go\n M internal/ghapi/client.go\n M internal/ghapi/client_test.go\n M internal/metrics/auth_test.go\n M internal/probe/p1_5_test.go\n M internal/probe/probe.go\n M internal/probe/registryhost.go\n M internal/safehttp/safehttp.go\n M internal/scheduler/scheduler.go\n M internal/store/endpoints.go\n M internal/unified/ledger.go\n M internal/unified/p_exhaust_integration_test.go\n M internal/unified/ptransport.go\n M internal/version/release_target_test.go\n M internal/version/version.go\n M main.go\n?? docs/evidence/3.5.29-fakeip/g1/REVIEW-R4-A.md\n?? docs/evidence/3.5.29-fakeip/g1/REVIEW-R4-B.md\n?? docs/evidence/3.5.29-fakeip/g1/TASKBOOK-R3.md\n?? docs/evidence/3.5.29-fakeip/g1/TASKBOOK-R4.md\n?? docs/evidence/3.5.29-fakeip/g2/\n?? internal/api/config_fakeip_r4_test.go\n?? internal/config/fakeip_docs_r4_test.go\n?? internal/config/fakeip_test.go\n?? internal/config/migrate_mode_test.go\n?? internal/discover/fakeip_positive_r4_test.go\n?? internal/discover/fakeip_r4_test.go\n?? internal/gateway/fakeip_attribution_test.go\n?? internal/gateway/fakeip_errors.go\n?? internal/gateway/r4_sni_integration_test.go\n?? internal/gateway/r4_token_isolation_test.go\n?? internal/probe/export_test.go\n?? internal/probe/fakeip_r4_test.go\n?? internal/safehttp/classify.go\n?? internal/safehttp/classify_test.go\n?? internal/safehttp/export_test.go\n?? internal/safehttp/fakeip_guard_test.go\n?? internal/safehttp/p15_family_test.go\n?? internal/safehttp/source.go\n?? internal/safehttp/source_test.go\n?? internal/safehttp/source_transport_test.go\n?? internal/safehttp/transport.go\n?? internal/store/fakeip_admission_test.go\n?? internal/testdns/\n?? main_r4_test.go\n?? main_wiring_r4_test.go\n",
-    "stderr": ""
-  },
-  "end": "2026-12-11T06:07:09.641240+08:00",
+  "id": "SW-STORE",
+  "package": "./internal/store",
+  "test": "TestFakeIPAdmissionBoundaries",
+  "production_entry": "CheckEndpointAdmission/Add/Batch",
+  "owner": "Main",
+  "command": "/opt/data/cache/scratch/ml-fakeip-next/toolchain/go/bin/go test ./internal/store -run ^(TestFakeIPAdmissionBoundaries)$ -count=1 -v -timeout=20m",
+  "run_pattern": "^(TestFakeIPAdmissionBoundaries)$",
   "exit_code": 0,
-  "after_head": {
-    "exit_code": 0,
-    "stdout": "ab5bdbfa0a910ca3615184dece1d12b6e6542db1\n",
-    "stderr": ""
-  },
-  "after_status": {
-    "exit_code": 0,
-    "stdout": " M config.example.yaml\n M internal/api/config.go\n M internal/config/config.go\n M internal/config/docs.go\n M internal/discover/discover.go\n M internal/gateway/gateway.go\n M internal/gateway/parallel.go\n M internal/gateway/pin.go\n M internal/gateway/private.go\n M internal/gateway/registry.go\n M internal/gateway/registry_multi_origin_test.go\n M internal/gateway/registry_race_test.go\n M internal/gateway/registryauth.go\n M internal/gateway/registryprivate.go\n M internal/gateway/registryrace.go\n M internal/gateway/sni.go\n M internal/gateway/sni_test.go\n M internal/gateway/stream.go\n M internal/gateway/unifiedwire.go\n M internal/gateway/upstream_status_test.go\n M internal/ghapi/cachekey_test.go\n M internal/ghapi/client.go\n M internal/ghapi/client_test.go\n M internal/metrics/auth_test.go\n M internal/probe/p1_5_test.go\n M internal/probe/probe.go\n M internal/probe/registryhost.go\n M internal/safehttp/safehttp.go\n M internal/scheduler/scheduler.go\n M internal/store/endpoints.go\n M internal/unified/ledger.go\n M internal/unified/p_exhaust_integration_test.go\n M internal/unified/ptransport.go\n M internal/version/release_target_test.go\n M internal/version/version.go\n M main.go\n?? docs/evidence/3.5.29-fakeip/g1/REVIEW-R4-A.md\n?? docs/evidence/3.5.29-fakeip/g1/REVIEW-R4-B.md\n?? docs/evidence/3.5.29-fakeip/g1/TASKBOOK-R3.md\n?? docs/evidence/3.5.29-fakeip/g1/TASKBOOK-R4.md\n?? docs/evidence/3.5.29-fakeip/g2/\n?? internal/api/config_fakeip_r4_test.go\n?? internal/config/fakeip_docs_r4_test.go\n?? internal/config/fakeip_test.go\n?? internal/config/migrate_mode_test.go\n?? internal/discover/fakeip_positive_r4_test.go\n?? internal/discover/fakeip_r4_test.go\n?? internal/gateway/fakeip_attribution_test.go\n?? internal/gateway/fakeip_errors.go\n?? internal/gateway/r4_sni_integration_test.go\n?? internal/gateway/r4_token_isolation_test.go\n?? internal/probe/export_test.go\n?? internal/probe/fakeip_r4_test.go\n?? internal/safehttp/classify.go\n?? internal/safehttp/classify_test.go\n?? internal/safehttp/export_test.go\n?? internal/safehttp/fakeip_guard_test.go\n?? internal/safehttp/p15_family_test.go\n?? internal/safehttp/source.go\n?? internal/safehttp/source_test.go\n?? internal/safehttp/source_transport_test.go\n?? internal/safehttp/transport.go\n?? internal/store/fakeip_admission_test.go\n?? internal/testdns/\n?? main_r4_test.go\n?? main_wiring_r4_test.go\n",
-    "stderr": ""
-  },
-  "files": {
-    "green.stdout.log": {
-      "sha256": "d886cb366112b9095751897efa51665b409b82987b9e1c89d290114d964f2e9f",
-      "bytes": 154
-    },
-    "green.stderr.log": {
-      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "bytes": 0
-    }
-  }
+  "candidate_tree_sha256": "1654fc48fad14d528715f06fb22eacfd417869d9f2282cf92d76f58973e40482",
+  "cwd": "/opt/data/cache/scratch/ml-fakeip-next/implementation",
+  "start": "2026-12-11T08:24:45+0800",
+  "end": "2026-12-11T08:24:45+0800"
 }

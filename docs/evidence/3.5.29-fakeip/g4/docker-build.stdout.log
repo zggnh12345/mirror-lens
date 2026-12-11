@@ -1,4 +1,4 @@
-Sending build context to Docker daemon  39.68MB
+Sending build context to Docker daemon  23.53MB
 Step 1/25 : FROM golang:1.27-alpine AS build
  ---> 6285793fca59
 Step 2/25 : WORKDIR /src
@@ -20,19 +20,19 @@ Step 7/25 : COPY go.mod go.sum ./
  ---> Using cache
  ---> d3c6eea3b1e9
 Step 8/25 : RUN go mod download
- ---> Running in 228eacce26d7
- ---> Removed intermediate container 228eacce26d7
- ---> bd35acf3754f
+ ---> Running in adad8629223a
+ ---> Removed intermediate container adad8629223a
+ ---> 86fe39160b87
 Step 9/25 : COPY . .
- ---> 7595d9447740
+ ---> 004c39fd5400
 Step 10/25 : RUN if [ "$VERSION" != "dev" ]; then       want=$(sed -n 's/^const Version = "\([^"]*\)"$/\1/p' internal/version/version.go);       [ "$VERSION" = "$want" ] || { echo "VERSION($VERSION) != Go Version($want)" >&2; exit 1; };     fi
- ---> Running in 0ceb7559806a
- ---> Removed intermediate container 0ceb7559806a
- ---> 066483978676
+ ---> Running in a71f914e6203
+ ---> Removed intermediate container a71f914e6203
+ ---> d5decaa55978
 Step 11/25 : RUN go build -trimpath       -ldflags="-s -w -X github.com/zggnh12345/mirror-lens/internal/version.Commit=${COMMIT} -X github.com/zggnh12345/mirror-lens/internal/version.BuildDate=${BUILD_DATE}"       -o /out/mirror-lens .
- ---> Running in 2518ed356624
- ---> Removed intermediate container 2518ed356624
- ---> 2d4748aa9888
+ ---> Running in 7a5c233eae14
+ ---> Removed intermediate container 7a5c233eae14
+ ---> c8da8eedf388
 Step 12/25 : FROM alpine:3.22
  ---> 812e99317af7
 Step 13/25 : ARG VERSION=dev
@@ -45,11 +45,11 @@ Step 15/25 : ARG BUILD_DATE=unknown
  ---> Using cache
  ---> c5a98869e651
 Step 16/25 : LABEL org.opencontainers.image.title="mirror-lens"       org.opencontainers.image.version="${VERSION}"       org.opencontainers.image.revision="${COMMIT}"       org.opencontainers.image.created="${BUILD_DATE}"
- ---> Running in 1dc454f2094b
- ---> Removed intermediate container 1dc454f2094b
- ---> 5ee5f1545671
+ ---> Running in c6fe85562052
+ ---> Removed intermediate container c6fe85562052
+ ---> 11a79ce24262
 Step 17/25 : RUN apk add --no-cache ca-certificates tzdata && adduser -D -u 10001 lens
- ---> Running in fc4b33aa1c12
+ ---> Running in c641a1286cac
 fetch https://dl-cdn.alpinelinux.org/alpine/v3.22/main/x86_64/APKINDEX.tar.gz
 fetch https://dl-cdn.alpinelinux.org/alpine/v3.22/community/x86_64/APKINDEX.tar.gz
 (1/2) Installing ca-certificates (20261020-r0)
@@ -57,37 +57,37 @@ fetch https://dl-cdn.alpinelinux.org/alpine/v3.22/community/x86_64/APKINDEX.tar.
 Executing busybox-1.37.0-r20.trigger
 Executing ca-certificates-20261020-r0.trigger
 OK: 8 MiB in 18 packages
- ---> Removed intermediate container fc4b33aa1c12
- ---> 21579645cad7
+ ---> Removed intermediate container c641a1286cac
+ ---> ee9d655c481b
 Step 18/25 : COPY --from=build /out/mirror-lens /usr/local/bin/mirror-lens
- ---> 29381dff2b78
+ ---> aafb6448d3d9
 Step 19/25 : ENV DATA_DIR=/data TZ=Asia/Shanghai
- ---> Running in 2ca2f4be53ed
- ---> Removed intermediate container 2ca2f4be53ed
- ---> 87561884bdfb
+ ---> Running in 104b3f00ecde
+ ---> Removed intermediate container 104b3f00ecde
+ ---> c05624341f95
 Step 20/25 : RUN mkdir -p /data && chown lens:lens /data
- ---> Running in ccc376d1f3a9
- ---> Removed intermediate container ccc376d1f3a9
- ---> a6beb82b95fa
+ ---> Running in eb53a61e5eb0
+ ---> Removed intermediate container eb53a61e5eb0
+ ---> 90ab1c4d9882
 Step 21/25 : USER lens
- ---> Running in 91c76c0393d0
- ---> Removed intermediate container 91c76c0393d0
- ---> 7cd02dad0d8d
+ ---> Running in 1dc0dba5820f
+ ---> Removed intermediate container 1dc0dba5820f
+ ---> ce8aefa2ce20
 Step 22/25 : WORKDIR /data
- ---> Running in 6ce0b62d02ad
- ---> Removed intermediate container 6ce0b62d02ad
- ---> baa7814038f0
+ ---> Running in b2d635f11650
+ ---> Removed intermediate container b2d635f11650
+ ---> 1fb4bc104f15
 Step 23/25 : VOLUME ["/data"]
- ---> Running in 4117145196a4
- ---> Removed intermediate container 4117145196a4
- ---> f5128eb11aa6
+ ---> Running in 5e9d1b6b7517
+ ---> Removed intermediate container 5e9d1b6b7517
+ ---> a608f771398b
 Step 24/25 : EXPOSE 8080
- ---> Running in 2dd17a09954a
- ---> Removed intermediate container 2dd17a09954a
- ---> f86a87c41e13
+ ---> Running in 58aeca37ad9b
+ ---> Removed intermediate container 58aeca37ad9b
+ ---> af0252285554
 Step 25/25 : ENTRYPOINT ["mirror-lens"]
- ---> Running in 1920493c16fb
- ---> Removed intermediate container 1920493c16fb
- ---> 054419fde05c
-Successfully built 054419fde05c
-Successfully tagged mirror-lens:resume3-a9aae269
+ ---> Running in 56fe2d2f9ae0
+ ---> Removed intermediate container 56fe2d2f9ae0
+ ---> 55430903de06
+Successfully built 55430903de06
+Successfully tagged mirror-lens:resume5-51b5c300
