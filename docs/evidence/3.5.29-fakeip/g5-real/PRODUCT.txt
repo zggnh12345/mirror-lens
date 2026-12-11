@@ -1,0 +1,1 @@
+E3 curl (host, 3 rounds each): v4 remote=198.18.0.133 code=200; v6 remote=fc00::8b code=200. Product instances off/on: /healthz ok, /v2/ 200 x3 each; authenticated manifest path 403 (default admin gate, not FakeIP verdict).

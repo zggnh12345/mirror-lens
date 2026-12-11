@@ -17,6 +17,10 @@ import (
 	"github.com/zggnh12345/mirror-lens/internal/store"
 )
 
+func loopbackGuard() *safehttp.Guard {
+	return safehttp.New(safehttp.Options{AllowLoopback: true})
+}
+
 // 429 必须原样透出并带 Retry-After：折成 502 会让客户端立刻重试，把限流打成雪崩。
 func TestUpstream429Passthrough(t *testing.T) {
 	dir := t.TempDir()
@@ -105,7 +109,7 @@ func TestEnrichNoTokenNoCall(t *testing.T) {
 	t.Cleanup(srv.Close)
 
 	g := &Gateway{}
-	g.ghMeta = ghapi.New("")
+	g.ghMeta = ghapi.New("", loopbackGuard())
 	g.ghMeta.Base = srv.URL
 	p := ghPlan()
 	g.enrichReleaseDigest(context.Background(), p)
@@ -123,7 +127,7 @@ func TestEnrichSetsDigestBeforeServing(t *testing.T) {
 	t.Cleanup(srv.Close)
 
 	g := &Gateway{}
-	g.ghMeta = ghapi.New("tok")
+	g.ghMeta = ghapi.New("tok", loopbackGuard())
 	g.ghMeta.Base = srv.URL
 	p := ghPlan()
 	g.enrichReleaseDigest(context.Background(), p)
@@ -143,7 +147,7 @@ func TestEnrichSkipsNonRelease(t *testing.T) {
 	}))
 	t.Cleanup(srv.Close)
 	g := &Gateway{}
-	g.ghMeta = ghapi.New("tok")
+	g.ghMeta = ghapi.New("tok", loopbackGuard())
 	g.ghMeta.Base = srv.URL
 	p := &adapter.Plan{Kind: "raw", CacheKey: "raw:o/r/main/a.txt"}
 	g.enrichReleaseDigest(context.Background(), p)
@@ -160,7 +164,7 @@ func TestEnrichTimeoutDegrades(t *testing.T) {
 	}))
 	t.Cleanup(srv.Close)
 	g := &Gateway{}
-	g.ghMeta = ghapi.New("tok")
+	g.ghMeta = ghapi.New("tok", loopbackGuard())
 	g.ghMeta.Base = srv.URL
 	g.ghMeta.HTTP = &http.Client{Timeout: 30 * time.Millisecond}
 

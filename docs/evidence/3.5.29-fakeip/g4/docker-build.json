@@ -1,0 +1,59 @@
+{
+  "argv": [
+    "docker",
+    "build",
+    "--build-arg",
+    "VERSION=3.5.29",
+    "--build-arg",
+    "COMMIT=a9aae269e8568337613c04e0571b21cfee05f384c1957ae078ffe8c38dd61963",
+    "--build-arg",
+    "BUILD_DATE=2026-12-11T06:30:00+08:00",
+    "-t",
+    "mirror-lens:resume3-a9aae269",
+    "."
+  ],
+  "cwd": "/opt/data/cache/scratch/ml-fakeip-next/candidate-resume3",
+  "candidate_tree_sha256": "a9aae269e8568337613c04e0571b21cfee05f384c1957ae078ffe8c38dd61963",
+  "environment": {
+    "GOPATH": "/opt/data/cache/scratch/g0-gopath",
+    "GOCACHE": "/opt/data/cache/scratch/g0-gocache",
+    "GOMODCACHE": null,
+    "GOTOOLCHAIN": "local",
+    "TMPDIR": "/tmp",
+    "CGO_ENABLED": null,
+    "GOFLAGS": null
+  },
+  "start": "2026-12-11T06:30:25.105263+08:00",
+  "before_head": {
+    "exit_code": 128,
+    "stdout": "",
+    "stderr": "fatal: not a git repository (or any parent up to mount point /opt)\nStopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).\n"
+  },
+  "before_status": {
+    "exit_code": 128,
+    "stdout": "",
+    "stderr": "fatal: not a git repository (or any parent up to mount point /opt)\nStopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).\n"
+  },
+  "end": "2026-12-11T06:31:09.364698+08:00",
+  "exit_code": 0,
+  "after_head": {
+    "exit_code": 128,
+    "stdout": "",
+    "stderr": "fatal: not a git repository (or any parent up to mount point /opt)\nStopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).\n"
+  },
+  "after_status": {
+    "exit_code": 128,
+    "stdout": "",
+    "stderr": "fatal: not a git repository (or any parent up to mount point /opt)\nStopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).\n"
+  },
+  "files": {
+    "docker-build.stdout.log": {
+      "sha256": "430bcf3696a7b14413ec2cfe46cae973b258cc43beecd9b779243904d24a1332",
+      "bytes": 3614
+    },
+    "docker-build.stderr.log": {
+      "sha256": "d86cb49dd44ce17a9da506b4e732433d5755f98bac9a709da0462523638defc5",
+      "bytes": 206
+    }
+  }
+}

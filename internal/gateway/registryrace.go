@@ -353,7 +353,9 @@ func (g *Gateway) raceManifest(ctx context.Context, plan *adapter.Plan, prev *st
 				acancel()
 				doRelease(slot)
 			}
-			if actx.Err() != nil {
+			// Local cleanup cancels actx when openUpstream fails. Do not replace
+			// that original typed error with a synthetic hedge cancellation.
+			if actx.Err() != nil && err == nil {
 				if up != nil {
 					up.resp.Body.Close()
 					up.cancel()

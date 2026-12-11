@@ -6,6 +6,8 @@ import "gopkg.in/yaml.v3"
 // 保证生成的 config.yaml 里没有"裸键"。新增字段必须同步加注释，
 // TestEveryFieldHasDoc 会拦住漏项。
 var fieldDocs = map[string]string{
+	"security":                               "出站安全策略（重启生效）",
+	"security.allow_fakeip":                  "默认关闭；仅允许域名经系统 DNS 解析得到的 198.18.0.0/15、fc00::/18 两精确 FakeIP 网段；FakeIP 字面量始终拒绝（含节点、URL 与重定向）；需要实际网络透明接管，本程序不配置路由、不维护映射，不需专用 resolver/canary；不扩大其他特殊网段或业务认证权限，保存后重启生效",
 	"cache":                                  "缓存策略：容量、淘汰、磁盘保护",
 	"janitor":                                "后台清理任务",
 	"backup":                                 "数据库每日快照（VACUUM INTO）",

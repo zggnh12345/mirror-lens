@@ -1,0 +1,9 @@
+=== RUN   TestR4GuardedGatewayEndpointSNIUsesIsolatedConnections
+2026/12/11 06:07:18 http: TLS handshake error from 127.0.0.1:33552: remote error: tls: bad certificate
+--- PASS: TestR4GuardedGatewayEndpointSNIUsesIsolatedConnections (0.00s)
+=== RUN   TestR4ConcurrentEndpointSNIIdentitiesUseSeparateConnections
+--- PASS: TestR4ConcurrentEndpointSNIIdentitiesUseSeparateConnections (0.00s)
+=== RUN   TestR4DefaultTLSIdentityPreservesHTTP2AndConnectionReuse
+--- PASS: TestR4DefaultTLSIdentityPreservesHTTP2AndConnectionReuse (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	0.018s

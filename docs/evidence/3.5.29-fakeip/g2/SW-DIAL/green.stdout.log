@@ -1,0 +1,12 @@
+=== RUN   TestP15GuardDialHonorsIPFamily
+=== RUN   TestP15GuardDialHonorsIPFamily/v4
+=== RUN   TestP15GuardDialHonorsIPFamily/v6
+--- PASS: TestP15GuardDialHonorsIPFamily (0.00s)
+    --- PASS: TestP15GuardDialHonorsIPFamily/v4 (0.00s)
+    --- PASS: TestP15GuardDialHonorsIPFamily/v6 (0.00s)
+=== RUN   TestSourceAPI
+--- PASS: TestSourceAPI (0.00s)
+=== RUN   TestSourceBudgetAndLateConnection
+--- PASS: TestSourceBudgetAndLateConnection (0.08s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/safehttp	0.085s

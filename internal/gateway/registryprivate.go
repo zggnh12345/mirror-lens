@@ -171,7 +171,16 @@ func (t *registryAuthTransport) tokenEndpoint() http.RoundTripper {
 	if t.tokenRT != nil {
 		return t.tokenRT
 	}
+	if t.transportGen != 0 {
+		return runtimeDeniedTransport{}
+	}
 	return t.base
+}
+
+type runtimeDeniedTransport struct{}
+
+func (runtimeDeniedTransport) RoundTrip(*http.Request) (*http.Response, error) {
+	return nil, localAuthorization("missing independent token transport")
 }
 
 func tokenCacheKey(p v2auth.PolicySnapshot, realm, service, scope string) tokenKey {
@@ -252,7 +261,7 @@ func (t *registryAuthTransport) RoundTrip(req *http.Request) (*http.Response, er
 	}
 	// Registry 直接 Basic：Challenge 是 Basic，没有 Realm/Token 端点。
 	if scheme == "basic" {
-		return t.directBasic(req, resp, policy), nil
+		return t.directBasic(req, resp, policy)
 	}
 	ch := v2auth.ParseChallenge(raw)
 	if ch.Realm == "" {
@@ -287,7 +296,7 @@ func (t *registryAuthTransport) RoundTrip(req *http.Request) (*http.Response, er
 			metrics.TokenRefreshError()
 			// 预算耗尽不是「拿不到 Token」：它是独立最高优先级通道，
 			// 必须冒泡成 503，不能吞掉后退回 401。
-			if unified.IsBudgetExhausted(terr) {
+			if unified.IsBudgetExhausted(terr) || IsLocalEgressError(terr) {
 				drainClose(resp)
 				return nil, terr
 			}
@@ -331,7 +340,7 @@ func (t *registryAuthTransport) RoundTrip(req *http.Request) (*http.Response, er
 		tok, terr := t.tokens.get(req.Context(), t.tokenEndpoint(), key, ch, scope, creds)
 		if terr != nil {
 			drainClose(resp)
-			if unified.IsBudgetExhausted(terr) {
+			if unified.IsBudgetExhausted(terr) || IsLocalEgressError(terr) {
 				return nil, terr
 			}
 			t.neg.fail(negKey)
@@ -349,6 +358,9 @@ func (t *registryAuthTransport) RoundTrip(req *http.Request) (*http.Response, er
 			tok2, terr2 := t.tokens.get(req.Context(), t.tokenEndpoint(), key, ch, scope, creds)
 			if terr2 != nil {
 				drainClose(out)
+				if IsLocalEgressError(terr2) {
+					return nil, terr2
+				}
 				t.neg.fail(negKey)
 				return authErrorResponse(req, tokenStatusFor(terr2), tokenCodeFor(terr2)), nil
 			}
@@ -692,21 +704,21 @@ func challengeScheme(h string) string {
 
 // directBasic 是 Registry 直接 Basic 的唯一实现：只对 basic 模式生效，
 // 且仍要过完整身份门禁。Basic 只发往 Registry origin，不经过 Token 端点。
-func (t *registryAuthTransport) directBasic(req *http.Request, resp *http.Response, policy v2auth.PolicySnapshot) *http.Response {
+func (t *registryAuthTransport) directBasic(req *http.Request, resp *http.Response, policy v2auth.PolicySnapshot) (*http.Response, error) {
 	policy, snap, hasCred, cerr := t.authSnapshot(req.Context(), policy, req.URL.Host)
 	if cerr != nil {
 		drainClose(resp)
-		return authErrorResponse(req, authStatusFor(cerr), authCodeFor(cerr))
+		return authErrorResponse(req, authStatusFor(cerr), authCodeFor(cerr)), nil
 	}
 	if !hasCred || snap.Credentials.AuthMode() != v2auth.ModeBasic {
 		drainClose(resp)
-		return authErrorResponse(req, http.StatusUnauthorized, "auth_challenge_missing")
+		return authErrorResponse(req, http.StatusUnauthorized, "auth_challenge_missing"), nil
 	}
 	negKey := fmt.Sprintf("%s|basic|%d", normalizeHostKey(policy.LogicalHost), policy.CredGen)
 	if t.neg.blocked(negKey) {
 		drainClose(resp)
 		metrics.AuthNegativeHit()
-		return authErrorResponse(req, http.StatusUnauthorized, "auth_backoff")
+		return authErrorResponse(req, http.StatusUnauthorized, "auth_backoff"), nil
 	}
 	drainClose(resp)
 	r2 := req.Clone(req.Context())
@@ -714,12 +726,15 @@ func (t *registryAuthTransport) directBasic(req *http.Request, resp *http.Respon
 	r2.SetBasicAuth(snap.Credentials.Username, snap.Credentials.Password)
 	out, err := t.base.RoundTrip(r2)
 	if err != nil {
-		return authErrorResponse(req, http.StatusBadGateway, "auth_transport_error")
+		if IsLocalEgressError(err) {
+			return nil, err
+		}
+		return authErrorResponse(req, http.StatusBadGateway, "auth_transport_error"), nil
 	}
 	if out.StatusCode == http.StatusUnauthorized || out.StatusCode == http.StatusForbidden {
 		t.neg.fail(negKey)
 		metrics.AuthFailed()
-		return withAuthCode(out, "auth_failed")
+		return withAuthCode(out, "auth_failed"), nil
 	}
-	return out
+	return out, nil
 }

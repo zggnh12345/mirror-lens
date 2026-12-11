@@ -273,7 +273,7 @@ func (g *Gateway) upstreamRequestFrom(ctx context.Context, plan *adapter.Plan, p
 			}
 			// 客户端自己取消（关页面/断网）不是这台源的问题。
 			if ctx.Err() == nil {
-				g.sched.Report(plan.Sched(), *t.c, false, time.Since(start))
+				g.reportSourceError(plan.Sched(), t, err, time.Since(start))
 			}
 			loggw(slog.LevelWarn, "源连不上，换下一个", ctx, plan, codeFor(err), err, "source", t.c.Name)
 			lastErr = err
@@ -1118,7 +1118,7 @@ func (g *Gateway) passThrough(w http.ResponseWriter, r *http.Request, plan *adap
 		}
 		resp, err = g.cli.Do(req)
 		if err != nil {
-			g.reportPass(plan.Sched(), tt, start, 0, 0, false)
+			g.reportSourceError(plan.Sched(), tt, err, time.Since(start), scheduler.Hint{Mode: "pass"})
 			continue
 		}
 		// 裸格式（Docker Hub 名）的 401/403 说明镜像不在 Hub 上：

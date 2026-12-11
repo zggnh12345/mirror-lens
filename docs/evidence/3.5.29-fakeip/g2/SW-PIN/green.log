@@ -1,0 +1,4 @@
+=== RUN   TestSourceErrorsAndLiteral
+--- PASS: TestSourceErrorsAndLiteral (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/safehttp	0.002s

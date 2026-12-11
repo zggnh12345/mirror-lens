@@ -11,6 +11,8 @@ import (
 	"sort"
 	"strings"
 	"time"
+
+	"github.com/zggnh12345/mirror-lens/internal/safehttp"
 )
 
 // Endpoint 是 3.5.27 Node 下的一个网络入口。node_id 创建后不可变；
@@ -188,7 +190,7 @@ func CheckEndpointAdmission(origin string) error {
 		return nil
 	}
 	ip = ip.Unmap()
-	if netip.MustParsePrefix("198.18.0.0/15").Contains(ip) || netip.MustParsePrefix("fc00::/18").Contains(ip) {
+	if safehttp.IsFakeIP(ip) {
 		return fmt.Errorf("%w: FakeIP 字面量 %s 不允许作为 Endpoint", ErrEndpointInvalid, ip)
 	}
 	return nil

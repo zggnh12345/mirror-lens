@@ -684,7 +684,7 @@ func (g *Gateway) probeTarget(ctx context.Context, plan *adapter.Plan, t fetchTa
 	if err != nil {
 		// 连不上、超时才算源故障；本次任务被取消则中性。
 		if ctx.Err() == nil {
-			g.reportSource(plan.Sched(), t, false, time.Since(st))
+			g.reportSourceError(plan.Sched(), t, err, time.Since(st))
 		}
 		return parProbe{}
 	}
@@ -910,7 +910,7 @@ func (g *Gateway) parChunk(ctx context.Context, plan *adapter.Plan, src parSourc
 			if ctx.Err() == nil {
 				log.Printf("分片请求失败: 源=%s range=%d-%d err=%v", a.u.Host, off, off+length-1, err)
 			}
-			if a.blame && ctx.Err() == nil {
+			if a.blame && ctx.Err() == nil && !IsNeutralEgressError(err) {
 				atomic.AddInt32(&stats[a.idx].fail, 1)
 				if src.t.c != nil {
 					g.sched.Observe(src.t.c.ID, 0, 0, false, 0)

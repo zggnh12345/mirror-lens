@@ -1,0 +1,40 @@
+ID	Package	TestName	ProductionEntry	Owner	Command	RED	GREEN
+SW-CFG	./internal/config	TestFakeIPSecurityLoad	Load/Validate/Default	Config	../../g2/SW-CFG/red.log	../../g2/SW-CFG/green.log
+SW-CFG	./internal/config	TestFakeIPSecurityDocsExample	Docs/Annotate/Load(example)	Config	../../g2/SW-CFG/red.log	../../g2/SW-CFG/green.log
+SW-CFG	./internal/config	TestMigrateModePreservedDeterministic	migrateMode	Main	PRE_GATE (existing-behavior)	../../g2/SW-CFG/green.log
+SW-API	./internal/api	TestFakeIPSecurityAPI	cfgSchema/saveConfig/configHandler/writeConfigTx	Config	../../g2/SW-API/red.log	../../g2/SW-API/green.log
+SW-UI	./internal/api	TestFakeIPSecurityAPI	cfgSchema/settings (Section/label/Restart)	Config	../../g2/SW-API/red.log	../../g2/SW-API/green.log
+SW-IP	./internal/safehttp	TestFakeIPClassify	ClassifyIP/IsFakeIP	Egress	PRE_GATE (existing-behavior)	../../g2/SW-IP/green.log
+SW-IP	./internal/safehttp	TestFakeIPGuardBoundaries	CheckIP/CheckIPStrict	Egress	PRE_GATE (existing-behavior)	../../g2/SW-IP/green.log
+SW-DNS	./internal/safehttp	TestSourceDNS	Guard.DialContext	Egress	../../g2/SW-DNS/red.log	../../g2/SW-DNS/green.log
+SW-DNS	./internal/safehttp	TestSourceErrorsAndLiteral	Guard.DialContext/strictDialContext	Egress	../../g2/SW-DNS/red.log	../../g2/SW-DNS/green.log
+SW-DIAL	./internal/safehttp	TestSourceAPI	Options/Guard.DialContext	Egress	../../g2/SW-DIAL/red.log	../../g2/SW-DIAL/green.log
+SW-DIAL	./internal/safehttp	TestSourceBudgetAndLateConnection	Guard.DialContext	Egress	../../g2/SW-DIAL/red.log	../../g2/SW-DIAL/green.log
+SW-DIAL	./internal/safehttp	TestP15GuardDialHonorsIPFamily	Guard.DialContext/orderIPs	Egress	PRE_GATE (moved)	../../g2/SW-DIAL/green.log
+SW-LITERAL	./internal/safehttp	TestSourceTransportLiteralAndBody	Guard.Client/GuardedTransport.RoundTrip	Egress	../../g2/SW-LITERAL/red.log	../../g2/SW-LITERAL/green.log
+SW-LIFE	./internal/safehttp	TestSourceTransportLiteralAndBody	Guard.Client/StrictClient	Egress	../../g2/SW-LIFE/red.log	../../g2/SW-LIFE/green.log
+SW-LIFE	./internal/safehttp	TestSourceBudgetAndLateConnection	Guard.DialContext	lifecycle	Egress	../../g2/SW-LIFE/red.log	../../g2/SW-LIFE/green.log
+SW-STORE	./internal/store	TestFakeIPAdmissionBoundaries	CheckEndpointAdmission/Add/Batch	Main	PRE_GATE (existing-behavior)	../../g2/SW-STORE/green.log
+SW-GW	./internal/gateway	TestFakeIPLocalPreflightPersistentNeutral	persistentNeutral/ledger	Main	PRE_GATE (existing-behavior)	../../g2/SW-GW/green.log
+SW-GW	./internal/gateway	TestLocalEgressPreservesContext	LocalEgressError	Main	PRE_GATE (existing-behavior)	../../g2/SW-GW/green.log
+SW-GW	./internal/gateway	TestFakeIPLocalRacePreservesError	race error preservation	Main	PRE_GATE (existing-behavior)	../../g2/SW-GW/green.log
+SW-AUTH	./internal/gateway	TestR4TokenTLSDoesNotInheritEndpointSNIOrGatewayConnection	tokenCache.get/tokenEndpoint	Main	../../g2/SW-AUTH/red.log	../../g2/SW-AUTH/green.log
+SW-AUTH	./internal/gateway	TestR4TokenTransportCannotUseGatewayBase	New/tokenRT	Main	../../g2/SW-AUTH/red.log	../../g2/SW-AUTH/green.log
+SW-TLS-POOL	./internal/gateway	TestR4GuardedGatewayEndpointSNIUsesIsolatedConnections	sniRoutedTransport.RoundTrip	Main	../../g2/SW-TLS-POOL/red.log	../../g2/SW-TLS-POOL/green.log
+SW-TLS-POOL	./internal/gateway	TestR4ConcurrentEndpointSNIIdentitiesUseSeparateConnections	sniRoutedTransport.RoundTrip	Main	../../g2/SW-TLS-POOL/red.log	../../g2/SW-TLS-POOL/green.log
+SW-TLS-POOL	./internal/gateway	TestR4DefaultTLSIdentityPreservesHTTP2AndConnectionReuse	default pool/H2	Main	../../g2/SW-TLS-POOL/red.log	../../g2/SW-TLS-POOL/green.log
+SW-PROBE	./internal/probe	TestR4HTTPFakeIPSwitchRequiresDomainDNSProvenance	newClient/currentGuard	Main	../../g2/SW-PROBE/red.log	../../g2/SW-PROBE/green.log
+SW-PROBE	./internal/probe	TestR4TLSFakeIPSwitchKeepsOriginalHostnameForDial	tlsInfo	Main	../../g2/SW-PROBE/red.log	../../g2/SW-PROBE/green.log
+SW-PROBE	./internal/probe	TestR4TLSFakeIPLiteralRemainsBlockedWhenEnabled	tlsInfo/Main	../../g2/SW-PROBE/red.log	../../g2/SW-PROBE/green.log
+SW-PROBE	./internal/probe	TestP15TLSInfoUsesGuardDialAndKeepsDiagnosticRead	tlsInfo	Main	../../g2/SW-PROBE/red.log	../../g2/SW-PROBE/green.log
+SW-PROBE	./internal/probe	TestP15TLSInfoResolveFailureDoesNotFallbackToDial	tlsInfo/Main	../../g2/SW-PROBE/red.log	../../g2/SW-PROBE/green.log
+SW-PROBE	./internal/probe	TestP15GuardDialRejectsFakeIPLiteral	Guard.DialContext/Main	../../g2/SW-PROBE/red.log	../../g2/SW-PROBE/green.log
+SW-DISCOVER	./internal/discover	TestR4DiscoverPositiveFakeIPDomainCandidate	fetchAll/fetch/currentFeedGuard	Main	../../g2/SW-DISCOVER/red.log	../../g2/SW-DISCOVER/green.log
+SW-DISCOVER	./internal/discover	TestR4DiscoverConfigureUsesConfiguredGuardSnapshot	Configure/currentFeedGuard	Main	../../g2/SW-DISCOVER/red.log	../../g2/SW-DISCOVER/green.log
+SW-DISCOVER	./internal/discover	TestR4PublicHostAdmissionFilterDoesNotResolve	admissionFilter (no DNS)	Main	../../g2/SW-DISCOVER/red.log	../../g2/SW-DISCOVER/green.log
+SW-PIN	./internal/safehttp	TestSourceErrorsAndLiteral	strictDialContext/CheckIPStrict	Egress	../../g2/SW-PIN/red.log	../../g2/SW-PIN/green.log
+SW-PIN	./internal/gateway	TestR4TokenTLSDoesNotInheritEndpointSNIOrGatewayConnection	pinnedClient/strict	Main	../../g2/SW-PIN/red.log	../../g2/SW-PIN/green.log
+SW-GHAPI	./internal/ghapi	TestR4GhapiDownloadURLAllowlistAndTokenScope	downloadURLAllowed/isAPIHost/get	Main	../../g2/SW-GHAPI/red.log	../../g2/SW-GHAPI/green.log
+SW-MAIN	.	TestMainInjectsAllowFakeIPEverywhere	main.go AST wiring	Main	PRE_GATE (existing-behavior)	../../g2/SW-MAIN/green.log
+SW-VER	.	TestR4ProductionVersion	internal/version.Version	Main	PRE_GATE (existing-behavior)	../../g2/SW-VER/green.log
+SW-VER	./internal/version	TestReleaseTarget3529	release target	Main	PRE_GATE (existing-behavior)	../../g2/SW-VER/green.log

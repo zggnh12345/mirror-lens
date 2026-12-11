@@ -23,6 +23,8 @@ import (
 // FakeIP、CGNAT、文档段、基准测试段、链路本地、组播等特殊用途地址
 // 不属于 AllowPrivate 的放行范围，始终拒绝。
 type Options struct {
+	// AllowFakeIP permits only candidates from this dial's system DNS lookup.
+	AllowFakeIP   bool
 	DialTimeout   time.Duration
 	HeaderTimeout time.Duration
 	MaxRedirects  int
@@ -37,10 +39,14 @@ type Options struct {
 }
 
 type Guard struct {
-	o    Options
-	nets []netip.Prefix
+	o           Options
+	nets        []netip.Prefix
+	lookupNetIP func(context.Context, string, string) ([]netip.Addr, error)
+	dialIP      func(context.Context, string, string) (net.Conn, error)
 }
 
+// Production cannot replace Guard dial policy. Tests inside package safehttp
+// may inject lookup/dial through this test-only export file.
 var errBlocked = errors.New("目标地址不允许访问")
 
 // ErrBlocked 供上层判断被拦，好回 403 而不是 502。
@@ -59,14 +65,13 @@ func New(o Options) *Guard {
 	// 这些是无论 AllowPrivate/AllowLoopback 如何配置都必须拒绝的特殊用途段。
 	// RFC1918 与 IPv6 ULA 不在此列，它们由 AllowPrivate 单独控制。
 	var extra = []string{
-		"0.0.0.0/8",          // 本网络
-		"100.64.0.0/10",      // CGNAT，运营商内网
-		"169.254.0.0/16",     // IPv4 链路本地 / 云元数据
-		"192.0.0.0/24",       // IETF 协议分配
-		"192.0.2.0/24",       // TEST-NET-1
-		"192.88.99.0/24",     // 6to4 中继任播
-		"198.18.0.0/15",      // 基准测试 / FakeIP4
-		"fc00::/18",          // FakeIP6（fc00::/8 中 VPN 常用的一段），必须先于 ULA/IsPrivate 命中
+		"0.0.0.0/8",      // 本网络
+		"100.64.0.0/10",  // CGNAT，运营商内网
+		"169.254.0.0/16", // IPv4 链路本地 / 云元数据
+		"192.0.0.0/24",   // IETF 协议分配
+		"192.0.2.0/24",   // TEST-NET-1
+		"192.88.99.0/24", // 6to4 中继任播
+
 		"198.51.100.0/24",    // 文档示例
 		"203.0.113.0/24",     // 文档示例
 		"224.0.0.0/4",        // 组播
@@ -138,7 +143,8 @@ func (g *Guard) CheckIPStrict(ip netip.Addr) error { return g.checkIP(ip, false,
 
 func (g *Guard) checkIP(ip netip.Addr, allowPrivate, allowLoopback bool) error {
 	ip = ip.Unmap()
-	if !ip.IsValid() {
+	class := ClassifyIP(ip)
+	if class == AddressInvalid || class == AddressFakeIP4 || class == AddressFakeIP6 {
 		return errBlocked
 	}
 	for _, p := range g.nets {
@@ -234,11 +240,16 @@ func (g *Guard) OrderIPs(ips []netip.Addr) []netip.Addr { return g.orderIPs(ips)
 // dialContext：auto 交给标准库做 Happy Eyeballs（两族同时起跑，先握手成功的赢），
 // v4/v6 强制档才自己解析、过滤、顺序拨。两条路都保留 Control 里的内网校验。
 func (g *Guard) dialContext(ctx context.Context, network, addr string) (net.Conn, error) {
-	return g.dialContextFor(ctx, network, addr, g.CheckIP)
+	return g.sourceDial(ctx, network, addr, false)
+}
+
+// DialContext is the source-aware ordinary egress entry point.
+func (g *Guard) DialContext(ctx context.Context, network, addr string) (net.Conn, error) {
+	return g.dialContext(ctx, network, addr)
 }
 
 func (g *Guard) strictDialContext(ctx context.Context, network, addr string) (net.Conn, error) {
-	return g.dialContextFor(ctx, network, addr, g.CheckIPStrict)
+	return g.sourceDial(ctx, network, addr, true)
 }
 
 func (g *Guard) dialContextFor(ctx context.Context, network, addr string, check func(netip.Addr) error) (net.Conn, error) {
@@ -311,7 +322,7 @@ func (g *Guard) clientFor(dial func(context.Context, string, string) (net.Conn, 
 		MaxIdleConnsPerHost:   8,
 	}
 	return &http.Client{
-		Transport: tr,
+		Transport: &GuardedTransport{transport: tr, check: check},
 		CheckRedirect: func(req *http.Request, via []*http.Request) error {
 			if err := CheckOuterHopLimit(via); err != nil {
 				return err

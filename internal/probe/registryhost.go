@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/zggnh12345/mirror-lens/internal/registryhost"
+	"github.com/zggnh12345/mirror-lens/internal/safehttp"
 	"github.com/zggnh12345/mirror-lens/internal/v2auth"
 )
 
@@ -741,30 +742,20 @@ func (o *RegistryHostOutcome) setReason(r string) {
 	o.Reason = r
 }
 
-// clientWithSNI 返回共享 Guard 拨号能力、但固定 TLS ServerName 的浅拷贝客户端。
 // 仅用于 Endpoint 级探测：地址可能是 IP 字面量而证书绑定在域名上。
 func clientWithSNI(base *http.Client, serverName string) *http.Client {
-	tr, ok := base.Transport.(*http.Transport)
-	if !ok || tr == nil {
+	guarded, ok := base.Transport.(*safehttp.GuardedTransport)
+	if !ok || guarded == nil {
 		return base
 	}
-	clone := tr.Clone()
-	dial := clone.DialContext
-	if dial == nil {
-		d := &net.Dialer{}
-		dial = d.DialContext
+	tr := guarded.UnderlyingTransport().Clone()
+	tr.DisableKeepAlives = true
+	tr.ForceAttemptHTTP2 = false
+	tr.TLSNextProto = map[string]func(string, *tls.Conn) http.RoundTripper{}
+	tr.TLSClientConfig = &tls.Config{ServerName: serverName, MinVersion: tls.VersionTLS12}
+	return &http.Client{
+		Transport:     safehttp.NewGuardedTransport(currentGuard(), tr),
+		CheckRedirect: base.CheckRedirect,
+		Timeout:       base.Timeout,
 	}
-	clone.DialTLSContext = func(ctx context.Context, network, addr string) (net.Conn, error) {
-		raw, err := dial(ctx, "tcp", addr)
-		if err != nil {
-			return nil, err
-		}
-		conn := tls.Client(raw, &tls.Config{ServerName: serverName, MinVersion: tls.VersionTLS12})
-		if err := conn.HandshakeContext(ctx); err != nil {
-			raw.Close()
-			return nil, err
-		}
-		return conn, nil
-	}
-	return &http.Client{Transport: clone, CheckRedirect: base.CheckRedirect, Timeout: base.Timeout}
 }

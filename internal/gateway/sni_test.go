@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/zggnh12345/mirror-lens/internal/safehttp"
 	"github.com/zggnh12345/mirror-lens/internal/v2auth"
 )
 
@@ -25,8 +26,8 @@ func TestU4GatewayUsesEndpointSNI(t *testing.T) {
 	srv.StartTLS()
 	defer srv.Close()
 
-	cli := &http.Client{Transport: &http.Transport{}, Timeout: 3 * time.Second}
-	installSNIDialer(cli)
+	cli := safehttp.New(safehttp.Options{AllowLoopback: true}).Client()
+	installSNIDialer(cli, safehttp.New(safehttp.Options{AllowLoopback: true}))
 	req, err := http.NewRequestWithContext(v2auth.WithPolicy(context.Background(), v2auth.PolicySnapshot{TLSServerName: "sni.example"}), http.MethodGet, srv.URL, nil)
 	if err != nil {
 		t.Fatal(err)

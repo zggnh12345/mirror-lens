@@ -40,7 +40,7 @@ type PTransport struct {
 func (t *PTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 	base := t.Base
 	if base == nil {
-		base = http.DefaultTransport
+		return nil, ErrBudgetExhausted
 	}
 	sc := FromContext(req.Context())
 	if sc == nil {

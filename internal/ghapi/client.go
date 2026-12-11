@@ -15,14 +15,16 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/zggnh12345/mirror-lens/internal/logging"
 	"io"
 	"net/http"
+	"net/url"
 	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
 
+	"github.com/zggnh12345/mirror-lens/internal/logging"
+	"github.com/zggnh12345/mirror-lens/internal/safehttp"
 	"github.com/zggnh12345/mirror-lens/internal/sums"
 )
 
@@ -94,11 +96,14 @@ type cacheEntry struct {
 	exp time.Time
 }
 
-func New(token string) *Client {
+func New(token string, guard *safehttp.Guard) *Client {
+	if guard == nil {
+		guard = safehttp.Default()
+	}
 	return &Client{
 		Token:  strings.TrimSpace(token),
 		Base:   defaultBase,
-		HTTP:   &http.Client{Timeout: 4 * time.Second},
+		HTTP:   guard.Client(),
 		TTL:    10 * time.Minute,
 		NegTTL: 2 * time.Minute,
 		cache:  map[string]cacheEntry{},
@@ -261,6 +266,11 @@ func (c *Client) fromChecksum(ctx context.Context, rel *release, target string, 
 		base.Err = errors.New("校验文件过大")
 		return base
 	}
+	if !downloadURLAllowed(cs.DownloadURL) {
+		base.Result = ResultUnavailable
+		base.Err = errors.New("校验文件下载地址不在允许主机内")
+		return base
+	}
 	body, code, err := c.get(ctx, cs.DownloadURL, "application/octet-stream")
 	if err != nil {
 		d := classifyNetErr(ctx, err)
@@ -291,7 +301,9 @@ func (c *Client) get(ctx context.Context, u, accept string) ([]byte, int, error)
 	}
 	req.Header.Set("Accept", accept)
 	req.Header.Set("X-GitHub-Api-Version", "2022-11-28")
-	req.Header.Set("Authorization", "Bearer "+c.Token)
+	if isAPIHost(req.URL) {
+		req.Header.Set("Authorization", "Bearer "+c.Token)
+	}
 	resp, err := c.HTTP.Do(req)
 	if err != nil {
 		return nil, 0, err
@@ -299,6 +311,36 @@ func (c *Client) get(ctx context.Context, u, accept string) ([]byte, int, error)
 	defer resp.Body.Close()
 	body, err := io.ReadAll(io.LimitReader(resp.Body, 4<<20))
 	return body, resp.StatusCode, err
+}
+
+func downloadURLAllowed(raw string) bool {
+	u, err := url.Parse(raw)
+	if err != nil || u.User != nil {
+		return false
+	}
+	if isLoopbackHost(u) {
+		return u.Scheme == "http" || u.Scheme == "https"
+	}
+	if u.Scheme != "https" {
+		return false
+	}
+	switch strings.ToLower(u.Hostname()) {
+	case "github.com", "objects.githubusercontent.com":
+		return true
+	}
+	return false
+}
+
+func isLoopbackHost(u *url.URL) bool {
+	h := strings.ToLower(u.Hostname())
+	return h == "localhost" || h == "127.0.0.1" || h == "::1"
+}
+
+func isAPIHost(u *url.URL) bool {
+	if u == nil || u.Scheme != "https" {
+		return false
+	}
+	return strings.EqualFold(u.Hostname(), "api.github.com")
 }
 
 func classifyNetErr(ctx context.Context, err error) Digest {

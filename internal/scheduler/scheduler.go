@@ -1032,6 +1032,8 @@ const (
 	OutcomeAuth
 	// OutcomeFail 是 429/5xx/网络失败：源本身有问题，按故障策略处理。
 	OutcomeFail
+	// OutcomeLocalEgress records local egress failure without source penalties.
+	OutcomeLocalEgress
 )
 
 // Report 兼容旧调用：true=成功，false=失败。
@@ -1086,7 +1088,7 @@ func (s *Scheduler) ReportOutcome(kind string, c Candidate, o Outcome, d time.Du
 		s.sticky[kind] = stickyPick{cand: c, at: now}
 		// fails=0 的墓碑行：让并发里晚到的失败按 rev 比不过它。
 		brk = &store.BreakerState{SourceID: c.ID, Kind: kind, UpdatedAt: now.UnixNano()}
-	case OutcomeMiss, OutcomeAuth:
+	case OutcomeMiss, OutcomeAuth, OutcomeLocalEgress:
 		// 中性结果：不建粘性、不清熔断、不进冷却，也不写状态行。
 		// 已有粘性也不动——它是这台源上一次「真拿到内容」的证明。
 	default:
@@ -1142,7 +1144,7 @@ func (s *Scheduler) ReportOutcome(kind string, c Candidate, o Outcome, d time.Du
 	}
 	rec := store.OutcomeRecord{
 		SourceID: c.ID, Kind: kind, OK: o == OutcomeOK,
-		Neutral: o == OutcomeMiss || o == OutcomeAuth,
+		Neutral: o == OutcomeMiss || o == OutcomeAuth || o == OutcomeLocalEgress,
 		Code:    code, MS: d.Milliseconds(), Breaker: brk, Rev: rev,
 	}
 	s.persist(gen, rec)

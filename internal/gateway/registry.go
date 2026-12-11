@@ -402,7 +402,7 @@ func (g *Gateway) headBlob(w http.ResponseWriter, r *http.Request, plan *adapter
 		code, hdr, err := g.headOnce(r.Context(), plan, t.u, sourceIDFor(t), logicalHostFor(t, plan))
 		if err != nil {
 			lastErr = err
-			g.reportSource(plan.Sched(), t, false, time.Since(start), scheduler.Hint{Mode: "head"})
+			g.reportSourceError(plan.Sched(), t, err, time.Since(start), scheduler.Hint{Mode: "head"})
 			continue
 		}
 		lastCode, lastHdr = code, hdr

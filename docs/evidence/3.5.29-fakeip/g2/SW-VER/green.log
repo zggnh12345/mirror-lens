@@ -1,0 +1,8 @@
+=== RUN   TestR4ProductionVersion
+--- PASS: TestR4ProductionVersion (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens	0.002s
+=== RUN   TestReleaseTarget3529
+--- PASS: TestReleaseTarget3529 (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/version	0.001s

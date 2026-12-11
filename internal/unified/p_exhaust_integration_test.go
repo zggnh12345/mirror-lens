@@ -257,33 +257,65 @@ func TestReservePCommitP(t *testing.T) {
 		t.Fatalf("已提交不返还：committed=%d outstanding=%d", got, s.P().Outstanding())
 	}
 
-	// 3) 并发 ReserveP 不超额（最后一个必被拒）。
-	s2, _ := NewScope(context.Background(), ScopeConfig{PMax: 3}, nil)
-	defer s2.Close()
+	// 3) Raw PBudget concurrency must never exceed its cap. This is tested on
+	// the raw ledger because Scope.ReserveP deliberately cancels the whole
+	// scope when exhausted; successful but still-uncommitted reservations may
+	// then be released before Commit. Scope exhaustion is covered separately.
+	ledger := newPBudget(3)
 	var ok atomic.Int32
 	var rejected atomic.Int32
+	var commitFalse atomic.Int32
 	done := make(chan struct{}, 8)
 	for i := 0; i < 8; i++ {
 		go func() {
 			defer func() { done <- struct{}{} }()
-			r, err := s2.ReserveP()
+			r, err := ledger.ReserveP(context.Background())
 			if err != nil {
 				rejected.Add(1)
 				return
 			}
 			if r.Commit() {
 				ok.Add(1)
+			} else {
+				commitFalse.Add(1)
 			}
 		}()
 	}
 	for i := 0; i < 8; i++ {
 		<-done
 	}
+	if commitFalse.Load() != 0 {
+		t.Fatalf("raw ledger reservation unexpectedly commit-rejected: %d", commitFalse.Load())
+	}
 	if ok.Load() != 3 || rejected.Load() != 5 {
 		t.Fatalf("并发超额：committed=%d rejected=%d", ok.Load(), rejected.Load())
 	}
-	if s2.P().Outstanding() != 3 {
-		t.Fatalf("并发超额 outstanding=%d", s2.P().Outstanding())
+	if ledger.Outstanding() != 3 || ledger.Committed() != 3 {
+		t.Fatalf("并发超额 outstanding=%d committed=%d", ledger.Outstanding(), ledger.Committed())
+	}
+	// 3b) Scope exhaustion is a separate contract: reservations taken before
+	// exhaustion are cancelled and released, while already-committed dispatch
+	// stays consumed.
+	scope2, _ := NewScope(context.Background(), ScopeConfig{PMax: 3}, nil)
+	defer scope2.Close()
+	var held []*PReservation
+	for i := 0; i < 3; i++ {
+		res, err := scope2.ReserveP()
+		if err != nil {
+			t.Fatalf("hold reservation %d: %v", i, err)
+		}
+		held = append(held, res)
+	}
+	if _, err := scope2.ReserveP(); err == nil {
+		t.Fatal("fourth Scope reservation must exhaust")
+	}
+	for i, res := range held {
+		if res.Commit() {
+			t.Fatalf("exhaustion must cancel uncommitted reservation %d", i)
+		}
+	}
+	if scope2.P().Outstanding() != 0 || scope2.P().Committed() != 0 {
+		t.Fatalf("cancelled reservations must release: outstanding=%d committed=%d", scope2.P().Outstanding(), scope2.P().Committed())
 	}
 	t.Logf("reserve_commit: pmax=%d committed=%d outstanding=%d concurrent_committed=%d concurrent_rejected=%d",
 		s.P().Max(), s.P().Committed(), s.P().Outstanding(), ok.Load(), rejected.Load())

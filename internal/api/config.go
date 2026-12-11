@@ -74,6 +74,16 @@ func parseDur(s string) (time.Duration, error) {
 // cfgSchema 是设置页「配置参数」的字段表，按分组排列。
 // 除日志级别外都要重启：参数在启动时已拷进各子系统，热改 cfg 无效。
 var cfgSchema = []cfgField{
+	{Section: "出站安全", Key: "security.allow_fakeip", Label: "允许FakeIP网段", Kind: "bool", Restart: true,
+		Hint: config.Docs("security.allow_fakeip"),
+		Get:  func(c *config.Config) string { return b2s(c.Security.AllowFakeIP) },
+		Set: func(c *config.Config, v string) error {
+			if v != "true" && v != "false" {
+				return fmt.Errorf("只接受字符串 true 或 false")
+			}
+			c.Security.AllowFakeIP = v == "true"
+			return nil
+		}},
 	// 基础
 	{Section: "基础", Key: "addr", Label: "监听地址", Kind: "string", Restart: true,
 		Hint: "docker 加速也走这个端口（/v2/），别只绑 127.0.0.1", Get: func(c *config.Config) string { return c.Addr }, Set: func(c *config.Config, v string) error { c.Addr = strings.TrimSpace(v); return nil }},
@@ -532,7 +542,7 @@ var cfgSectionGroup = map[string]string{
 	"Registry 加速": "加速", "GitHub 加速": "加速",
 	"缓存": "缓存", "后台巡检": "缓存", "内容 TTL": "缓存", "CDN 边缘": "缓存",
 	"多源调度": "调度", "探测": "调度", "分片并行": "并发",
-	"入口限流": "安全", "访问控制": "安全", "信任中转": "安全",
+	"入口限流": "安全", "访问控制": "安全", "信任中转": "安全", "出站安全": "安全",
 	"日志": "观测", "指标": "观测",
 	"数据库备份": "运维",
 }

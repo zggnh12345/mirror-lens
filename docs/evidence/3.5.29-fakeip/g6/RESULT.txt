@@ -1,0 +1,1 @@
+G6 local: off p50=21.352us p95=32.682us p99=62.329us fails=0/500; on p50=24.403us p95=49.858us p99=58.374us fails=0/500. Harness removed after run (not shipped).

@@ -4,10 +4,51 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"sync/atomic"
 	"testing"
 	"time"
+
+	"github.com/zggnh12345/mirror-lens/internal/safehttp"
 )
+
+func loopbackGuard() *safehttp.Guard {
+	return safehttp.New(safehttp.Options{AllowLoopback: true})
+}
+
+func TestR4GhapiDownloadURLAllowlistAndTokenScope(t *testing.T) {
+	for _, raw := range []string{
+		"https://github.com/x/y", "https://objects.githubusercontent.com/x",
+	} {
+		if !downloadURLAllowed(raw) {
+			t.Fatalf("allowed host rejected: %s", raw)
+		}
+	}
+	for _, raw := range []string{
+		"http://github.com/x", "https://evil.example/x", "https://github.com@evil.example/x",
+	} {
+		if downloadURLAllowed(raw) {
+			t.Fatalf("disallowed download URL accepted: %s", raw)
+		}
+	}
+	api := &http.Request{URL: mustURL(t, "https://api.github.com/repos/a/b")}
+	if !isAPIHost(api.URL) {
+		t.Fatal("api.github.com not recognized")
+	}
+	other := &http.Request{URL: mustURL(t, "https://github.com/x")}
+	if isAPIHost(other.URL) {
+		t.Fatal("non-API host treated as API host")
+	}
+}
+
+func mustURL(t *testing.T, raw string) *url.URL {
+	t.Helper()
+	u, err := url.Parse(raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return u
+}
 
 func clientWith(t *testing.T, body string, code int, calls *int32) *Client {
 	t.Helper()
@@ -20,7 +61,7 @@ func clientWith(t *testing.T, body string, code int, calls *int32) *Client {
 		_, _ = w.Write([]byte(body))
 	}))
 	t.Cleanup(srv.Close)
-	c := New("tok")
+	c := New("tok", loopbackGuard())
 	c.Base = srv.URL
 	c.HTTP = &http.Client{Timeout: 500 * time.Millisecond}
 	return c
@@ -92,7 +133,7 @@ func TestAssetDigestTimeout(t *testing.T) {
 		_, _ = w.Write([]byte(`{"assets":[]}`))
 	}))
 	t.Cleanup(srv.Close)
-	c := New("tok")
+	c := New("tok", loopbackGuard())
 	c.Base = srv.URL
 	c.HTTP = &http.Client{Timeout: 50 * time.Millisecond}
 	d := c.AssetDigest(context.Background(), "o", "r", "v1", "a.tgz")
@@ -135,7 +176,7 @@ func TestLatestUsesLatestEndpoint(t *testing.T) {
 		_, _ = w.Write([]byte(`{"assets":[{"name":"a.tgz","digest":"sha256:aa"}]}`))
 	}))
 	t.Cleanup(srv.Close)
-	c := New("tok")
+	c := New("tok", loopbackGuard())
 	c.Base = srv.URL
 	c.AssetDigest(context.Background(), "o", "r", "", "a.tgz")
 	if path != "/repos/o/r/releases/latest" {
@@ -158,7 +199,7 @@ func TestChecksumFallback(t *testing.T) {
 	})
 	srv := httptest.NewServer(mux)
 	t.Cleanup(srv.Close)
-	c := New("tok")
+	c := New("tok", loopbackGuard())
 	c.Base = srv.URL
 
 	d := c.AssetDigest(context.Background(), "o", "r", "v1", "a.tgz")
@@ -189,7 +230,7 @@ func TestAPIDigestWinsOverChecksum(t *testing.T) {
 	})
 	srv := httptest.NewServer(mux)
 	t.Cleanup(srv.Close)
-	c := New("tok")
+	c := New("tok", loopbackGuard())
 	c.Base = srv.URL
 
 	d := c.AssetDigest(context.Background(), "o", "r", "v1", "a.tgz")
@@ -215,7 +256,7 @@ func TestChecksumMissingEntryIsNoDigest(t *testing.T) {
 	})
 	srv := httptest.NewServer(mux)
 	t.Cleanup(srv.Close)
-	c := New("tok")
+	c := New("tok", loopbackGuard())
 	c.Base = srv.URL
 
 	d := c.AssetDigest(context.Background(), "o", "r", "v1", "a.tgz")

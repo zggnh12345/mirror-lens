@@ -1,0 +1,61 @@
+ok  	github.com/zggnh12345/mirror-lens	0.027s
+ok  	github.com/zggnh12345/mirror-lens/cmd/db-migrate	88.570s
+?   	github.com/zggnh12345/mirror-lens/internal/adapter	[no test files]
+ok  	github.com/zggnh12345/mirror-lens/internal/adapter/ghadapter	0.006s
+ok  	github.com/zggnh12345/mirror-lens/internal/adapter/gitadapter	0.004s
+ok  	github.com/zggnh12345/mirror-lens/internal/adapter/httpadapter	0.004s
+ok  	github.com/zggnh12345/mirror-lens/internal/adapter/raw	0.003s
+ok  	github.com/zggnh12345/mirror-lens/internal/adapter/registryadapter	0.006s
+ok  	github.com/zggnh12345/mirror-lens/internal/alert	0.005s
+ok  	github.com/zggnh12345/mirror-lens/internal/api	34.802s
+ok  	github.com/zggnh12345/mirror-lens/internal/auth	2.010s
+ok  	github.com/zggnh12345/mirror-lens/internal/cache	0.006s
+ok  	github.com/zggnh12345/mirror-lens/internal/config	0.558s
+ok  	github.com/zggnh12345/mirror-lens/internal/dblock	0.036s
+ok  	github.com/zggnh12345/mirror-lens/internal/discover	0.231s
+ok  	github.com/zggnh12345/mirror-lens/internal/endpoint	0.005s
+2026/12/11 06:30:11 中途并行跳过：当前连接无法异常终止（HTTP/2 或不支持 Hijack）
+2026/12/11 06:30:11 分片请求失败: 源=mirror.invalid range=0-65535 err=Get "http://mirror.invalid/blob": context canceled
+2026/12/11 06:30:11 分片放弃: range=0-65535 尝试=1 台源 last=Get "http://mirror.invalid/blob": context canceled
+2026/12/11 06:30:11 分片短读: 源=mirror.invalid range=0-65535 got=1024 want=65536 err=attempt cancelled
+2026/12/11 06:30:11 分片放弃: range=0-65535 尝试=1 台源 last=attempt cancelled
+2026/12/11 06:30:11 分片短读: 源=mirror.invalid range=0-65535 got=10 want=65536 err=<nil>
+2026/12/11 06:30:11 分片响应异常: 源=mirror.invalid range=0-32767 status=200 content-range="" content-length=0
+2026/12/11 06:30:11 分片放弃: range=0-32767 尝试=1 台源 last=分段响应对不上：mirror.invalid 返回 200 ""
+2026/12/11 06:30:11 WARN 本地写入失败，转透传 request_id="" kind=raw cache_key=raw:o/r/main/a.txt error_code=CACHE_COMMIT_FAILED error="创建临时文件失败: open /tmp/TestDiskFailureNotBlamedOnSource2856348967/001/cache/tmp/dl-3520387825: not a directory"
+2026/12/11 06:30:11 WARN 源不可用，换下一个 request_id="" kind=raw cache_key=raw:o/r/main/a.txt error_code=UPSTREAM_HTTP_ERROR error="上游返回 500" source=bad
+2026/12/11 06:30:12 WARN 本地写入失败，转透传 request_id="" kind=raw cache_key=raw:o/r/main/a.txt error_code=CACHE_COMMIT_FAILED error="提交缓存失败: rename /tmp/TestCacheCommitFailureServesWithoutIndex1712429386/001/cache/tmp/dl-3294490988 /tmp/TestCacheCommitFailureServesWithoutIndex1712429386/001/cache/blobs/2c/2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824: file exists"
+2026/12/11 06:30:12 缓存落盘失败: rename /tmp/TestCacheCommitFailureServesWithoutIndex1712429386/001/cache/partial/88a3828d1455920543554654441c5792aa25f714.part /tmp/TestCacheCommitFailureServesWithoutIndex1712429386/001/cache/blobs/2c/2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824: file exists
+2026/12/11 06:30:13 WARN 缓存文件丢失 cache_key=raw:o/r/main/a.txt sha256=2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824 error="open /tmp/TestCacheMissingBlobDropsIndexAndRefetches2504778566/001/cache/blobs/2c/2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824: no such file or directory" error_code=CACHE_READ_FAILED
+2026/12/11 06:30:13 WARN 回源失败 request_id="" kind=raw cache_key=raw:o/r/main/a.txt error_code=UPSTREAM_CONNECT_FAILED error="读取上游中断: unexpected EOF"
+--- FAIL: TestReplicaRaceSlowCandidatesStillConfirm (1.17s)
+    replica_test.go:343: 竞速尾延迟过高: 1.032320444s
+FAIL
+FAIL	github.com/zggnh12345/mirror-lens/internal/gateway	136.373s
+ok  	github.com/zggnh12345/mirror-lens/internal/gc	0.595s
+ok  	github.com/zggnh12345/mirror-lens/internal/ghapi	0.332s
+ok  	github.com/zggnh12345/mirror-lens/internal/janitor	1.840s
+ok  	github.com/zggnh12345/mirror-lens/internal/keymutex	0.075s
+ok  	github.com/zggnh12345/mirror-lens/internal/limits	0.028s
+ok  	github.com/zggnh12345/mirror-lens/internal/logging	0.009s
+ok  	github.com/zggnh12345/mirror-lens/internal/metrics	0.060s
+ok  	github.com/zggnh12345/mirror-lens/internal/probe	0.723s
+ok  	github.com/zggnh12345/mirror-lens/internal/redirecttrust	0.002s
+ok  	github.com/zggnh12345/mirror-lens/internal/registryhost	0.002s
+ok  	github.com/zggnh12345/mirror-lens/internal/runner	15.456s
+ok  	github.com/zggnh12345/mirror-lens/internal/safehttp	0.288s
+ok  	github.com/zggnh12345/mirror-lens/internal/scheduler	10.868s
+ok  	github.com/zggnh12345/mirror-lens/internal/secret	2.922s
+ok  	github.com/zggnh12345/mirror-lens/internal/store	64.043s
+ok  	github.com/zggnh12345/mirror-lens/internal/store/schema	0.828s
+ok  	github.com/zggnh12345/mirror-lens/internal/sums	0.005s
+?   	github.com/zggnh12345/mirror-lens/internal/testdns	[no test files]
+?   	github.com/zggnh12345/mirror-lens/internal/tuning	[no test files]
+ok  	github.com/zggnh12345/mirror-lens/internal/unified	0.508s
+ok  	github.com/zggnh12345/mirror-lens/internal/v2auth	0.018s
+?   	github.com/zggnh12345/mirror-lens/internal/v2auth/v2authtest	[no test files]
+ok  	github.com/zggnh12345/mirror-lens/internal/version	0.001s
+?   	github.com/zggnh12345/mirror-lens/tools/baseline	[no test files]
+?   	github.com/zggnh12345/mirror-lens/tools/migcheck	[no test files]
+?   	github.com/zggnh12345/mirror-lens/tools/mkunit	[no test files]
+FAIL

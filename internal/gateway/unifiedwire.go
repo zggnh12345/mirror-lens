@@ -216,6 +216,9 @@ func classifyOutcome(code int, err error) unified.Outcome {
 		if errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
 			return unified.OutcomeCancelled
 		}
+		if IsLocalEgressError(err) {
+			return unified.OutcomeLocalEgress
+		}
 		var ue *upstreamError
 		if errors.As(err, &ue) {
 			switch {
@@ -303,7 +306,7 @@ func takeRetryToken(ctx context.Context, logicalHost string) bool {
 // isNetworkFault 判断是否属于「可重试的网络类失败」：没有 HTTP 响应。
 // 明确响应（404/401/403/429/5xx/无效正文）不重试，直接换下一站。
 func isNetworkFault(err error) bool {
-	if err == nil || !isSourceFault(err) {
+	if err == nil || IsNeutralEgressError(err) || !isSourceFault(err) {
 		return false
 	}
 	var ue *upstreamError

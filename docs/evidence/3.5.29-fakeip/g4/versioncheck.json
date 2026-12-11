@@ -1,0 +1,54 @@
+{
+  "argv": [
+    "bash",
+    "scripts/check-version.sh",
+    "--ref-type",
+    "tag",
+    "--tag",
+    "v3.5.29"
+  ],
+  "cwd": "/opt/data/cache/scratch/ml-fakeip-next/candidate-resume3",
+  "candidate_tree_sha256": "a9aae269e8568337613c04e0571b21cfee05f384c1957ae078ffe8c38dd61963",
+  "environment": {
+    "GOPATH": "/opt/data/cache/scratch/g0-gopath",
+    "GOCACHE": "/opt/data/cache/scratch/g0-gocache",
+    "GOMODCACHE": null,
+    "GOTOOLCHAIN": "local",
+    "TMPDIR": "/tmp",
+    "CGO_ENABLED": null,
+    "GOFLAGS": null
+  },
+  "start": "2026-12-11T06:29:51.508335+08:00",
+  "before_head": {
+    "exit_code": 128,
+    "stdout": "",
+    "stderr": "fatal: not a git repository (or any parent up to mount point /opt)\nStopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).\n"
+  },
+  "before_status": {
+    "exit_code": 128,
+    "stdout": "",
+    "stderr": "fatal: not a git repository (or any parent up to mount point /opt)\nStopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).\n"
+  },
+  "end": "2026-12-11T06:29:51.514052+08:00",
+  "exit_code": 0,
+  "after_head": {
+    "exit_code": 128,
+    "stdout": "",
+    "stderr": "fatal: not a git repository (or any parent up to mount point /opt)\nStopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).\n"
+  },
+  "after_status": {
+    "exit_code": 128,
+    "stdout": "",
+    "stderr": "fatal: not a git repository (or any parent up to mount point /opt)\nStopping at filesystem boundary (GIT_DISCOVERY_ACROSS_FILESYSTEM not set).\n"
+  },
+  "files": {
+    "versioncheck.stdout.log": {
+      "sha256": "f9996d56bd4c084b18a02e26fb226898995a70f7097dc8b08d6b1bb5a94c76db",
+      "bytes": 7
+    },
+    "versioncheck.stderr.log": {
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    }
+  }
+}

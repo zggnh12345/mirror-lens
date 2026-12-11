@@ -277,21 +277,6 @@ func (g *Gateway) doTrusted(ctx context.Context, plan *adapter.Plan, t TrustedRe
 	return g.clientFor(t).Do(req)
 }
 
-// newPrivClient 只给白名单中转用：等响应头 8s，正文不设总时长，
-// 否则大文件下到一半会被掐断。
-func newPrivClient() *http.Client {
-	return &http.Client{Transport: &http.Transport{
-		Proxy:                 http.ProxyFromEnvironment,
-		ForceAttemptHTTP2:     true,
-		MaxIdleConns:          32,
-		MaxIdleConnsPerHost:   8,
-		IdleConnTimeout:       90 * time.Second,
-		TLSHandshakeTimeout:   8 * time.Second,
-		ResponseHeaderTimeout: 8 * time.Second,
-		ExpectContinueTimeout: time.Second,
-	}}
-}
-
 // serveRelay 转发白名单中转的响应。中转半路断开时按已写进度用 Range 续传：
 // 响应头已经把 Content-Length 报给客户端了，凑不满只能 RST，客户端看到的就是
 // curl 18 / HTTP2 stream reset。

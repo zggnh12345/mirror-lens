@@ -1,0 +1,6 @@
+=== RUN   TestR4TokenTransportCannotUseGatewayBase
+--- PASS: TestR4TokenTransportCannotUseGatewayBase (0.00s)
+=== RUN   TestR4TokenTLSDoesNotInheritEndpointSNIOrGatewayConnection
+--- PASS: TestR4TokenTLSDoesNotInheritEndpointSNIOrGatewayConnection (0.01s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	0.014s

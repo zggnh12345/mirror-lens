@@ -1,0 +1,51 @@
+[
+  {
+    "name": "environment",
+    "exit_code": 0,
+    "sha256": "55507919ce71852ede0b19cc77b7fea7497f6036f5fdf484a012fb7a0359235b",
+    "complete": true,
+    "format_empty": null
+  },
+  {
+    "name": "format",
+    "exit_code": 0,
+    "sha256": "60fff5ead06dfd8dd2466fe95e0f86ea606e3c7afc5e91823fdc1ffab94b4c9a",
+    "complete": true,
+    "format_empty": true
+  },
+  {
+    "name": "diff",
+    "exit_code": 0,
+    "sha256": "12023f28e248e2a8407039bf88dae553a5ec812ab3ff2f93982535e4273d16d2",
+    "complete": true,
+    "format_empty": null
+  },
+  {
+    "name": "build",
+    "exit_code": 0,
+    "sha256": "c354700ccbd6bba6436472e306c84790816e25e0ebedd45edd7387bca0f1f6cf",
+    "complete": true,
+    "format_empty": null
+  },
+  {
+    "name": "vet",
+    "exit_code": 0,
+    "sha256": "59751589847bfc5b1def615c93c767683678569075522a53cc829ae22f19b247",
+    "complete": true,
+    "format_empty": null
+  },
+  {
+    "name": "test",
+    "exit_code": 0,
+    "sha256": "63303cc6c649143f72fd07cf56b891b2a63cb5fe7a2a4f0d00c1e2c5968e5939",
+    "complete": true,
+    "format_empty": null
+  },
+  {
+    "name": "race",
+    "exit_code": 0,
+    "sha256": "c6d1d3f613ea0a8a04d886c0515a460be5e8b1a6da3fd9ba6a010b3ee0b16a36",
+    "complete": true,
+    "format_empty": null
+  }
+]

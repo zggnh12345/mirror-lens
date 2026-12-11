@@ -16,7 +16,28 @@ import (
 
 // feedGuard 抓发现清单也走同一层防护：清单来自第三方仓库，重定向到内网
 // 或者域名解析成内网地址时必须在拨号层被拦下，不能因为「只是抓个文本」就放行。
+// Configure snapshots a Guard so concurrent readers never observe a partially
+// constructed default and configured FakeIP policy is not lost.
+var feedGuardMu sync.RWMutex
 var feedGuard = safehttp.Default()
+
+// Configure 原子替换抓取出口 Guard。allowFakeIP 只允许本次系统 DNS 查询得到的
+// 精确候选；ipFamily 必须与回源一致，零值默认 auto。
+func Configure(allowFakeIP bool, ipFamily string) {
+	if ipFamily == "" {
+		ipFamily = "auto"
+	}
+	g := safehttp.New(safehttp.Options{AllowFakeIP: allowFakeIP, IPFamily: ipFamily, MaxRedirects: 8})
+	feedGuardMu.Lock()
+	feedGuard = g
+	feedGuardMu.Unlock()
+}
+
+func currentFeedGuard() *safehttp.Guard {
+	feedGuardMu.RLock()
+	defer feedGuardMu.RUnlock()
+	return feedGuard
+}
 
 // canonicalSourceBaseURL 让自动发现/种子建源与初始 Endpoint 使用同一规范化身份，
 // 避免 sources.base_url 与 endpoint origin 在生命周期起点分叉（EP-P2-01）。
@@ -107,7 +128,7 @@ func Scan(ctx context.Context, st *store.Store) (int, error) {
 
 // fetchAll 并发抓取，单个源失败只影响自己。
 func fetchAll(ctx context.Context) []candidate {
-	client := feedGuard.Client()
+	client := currentFeedGuard().Client()
 	perFeed := make([][]candidate, len(feeds))
 	var wg sync.WaitGroup
 	sem := make(chan struct{}, 4)

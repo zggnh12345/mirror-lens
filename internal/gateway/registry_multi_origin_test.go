@@ -55,10 +55,26 @@ type moMirror struct {
 	abort bool
 	// delay 用于模拟候选源迟迟不响应。
 	delay time.Duration
+	// arrived/release 是测试因果屏障；设置时在响应 body 前等待。
+	arrived chan struct{}
+	release <-chan struct{}
 }
 
 func (m *moMirror) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	m.hits.Add(1)
+	if m.arrived != nil {
+		select {
+		case m.arrived <- struct{}{}:
+		default:
+		}
+	}
+	if m.release != nil {
+		select {
+		case <-m.release:
+		case <-r.Context().Done():
+			return
+		}
+	}
 	if m.delay > 0 {
 		time.Sleep(m.delay)
 	}

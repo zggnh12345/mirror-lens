@@ -1,0 +1,4 @@
+=== RUN   TestMainInjectsAllowFakeIPEverywhere
+--- PASS: TestMainInjectsAllowFakeIPEverywhere (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens	0.003s

@@ -16,6 +16,7 @@ import (
 	"github.com/zggnh12345/mirror-lens/internal/limits"
 	"github.com/zggnh12345/mirror-lens/internal/logging"
 	"github.com/zggnh12345/mirror-lens/internal/registryhost"
+
 	"gopkg.in/yaml.v3"
 )
 
@@ -288,7 +289,13 @@ type Auth struct {
 	RequireToken bool `yaml:"require_token"`
 }
 
+// Security 控制普通域名出站的安全策略，启动时读取，重启生效。
+type Security struct {
+	AllowFakeIP bool `yaml:"allow_fakeip"`
+}
+
 type Config struct {
+	Security Security       `yaml:"security"`
 	Addr     string         `yaml:"addr"`
 	Data     string         `yaml:"data"`
 	NoSeed   bool           `yaml:"no_seed"`
@@ -581,6 +588,7 @@ func (c *Config) validateHostProbe() error {
 }
 
 func (c *Config) Validate() error {
+
 	if err := c.validateHostProbe(); err != nil {
 		return err
 	}

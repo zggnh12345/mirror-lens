@@ -1,0 +1,8 @@
+Browser E2 (2026-12-11, candidate a9aae269 binary, isolated data dir):
+- Setup admin on fresh instance, opened 设置中心 → 配置参数 → 安全.
+- Row data-key=security.allow_fakeip initially 关 (segbtn on on false).
+- Clicked 开, clicked 保存配置; page showed 配置已保存; switch state persisted after save (开 segbtn on).
+- Disk readback after save (grep of the instance config): see the "disk readback" lines below.
+Screenshot: ui-security-fakeip-on.png
+disk readback after UI save:
+135:  allow_fakeip: true

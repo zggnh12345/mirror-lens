@@ -27,6 +27,8 @@ const (
 	OutcomeBudget
 	// OutcomePending 表示仍在执行，暂不结算。
 	OutcomePending
+	// OutcomeLocalEgress is local failure, not cancellation or upstream failure.
+	OutcomeLocalEgress
 )
 
 func (o Outcome) String() string {
@@ -45,6 +47,8 @@ func (o Outcome) String() string {
 		return "budget"
 	case OutcomePending:
 		return "pending"
+	case OutcomeLocalEgress:
+		return "local_egress"
 	default:
 		return "unknown"
 	}
@@ -172,6 +176,7 @@ func (l *Ledger) Decide() Decision {
 	var (
 		ok, miss, auth, fail, cancelled, pending, budget int
 		lastFail, lastAuth                               error
+		localErr                                         error
 		failCode, authCode                               int
 	)
 	for _, r := range rows {
@@ -202,6 +207,8 @@ func (l *Ledger) Decide() Decision {
 			pending++
 		case OutcomeBudget:
 			budget++
+		case OutcomeLocalEgress:
+			localErr = r.Err
 		}
 	}
 
@@ -232,6 +239,9 @@ func (l *Ledger) Decide() Decision {
 	}
 	if cancelled > 0 {
 		return Decision{Outcome: OutcomeCancelled, Code: http.StatusBadGateway, Settled: true, Reason: "cancelled attempts block all-miss"}
+	}
+	if localErr != nil {
+		return Decision{Outcome: OutcomeLocalEgress, Code: http.StatusBadGateway, Err: localErr, Settled: true, Reason: "local egress failure blocks all-miss"}
 	}
 	if len(rows) == 0 {
 		return Decision{Outcome: OutcomeFail, Code: http.StatusBadGateway, Err: ErrNoAttempts, Settled: true, Reason: "no attempts"}

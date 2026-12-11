@@ -8,103 +8,76 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/netip"
-	"net/url"
-	"strings"
-	"sync/atomic"
+	"strconv"
 	"testing"
 
 	"github.com/zggnh12345/mirror-lens/internal/safehttp"
+	"github.com/zggnh12345/mirror-lens/internal/testdns"
 )
 
-// P1-5：TLS 证书探测只解析一次，并拨解析出的字面量；失败不得回退成
-// “把域名再交给系统解析一次”。
-func TestP15TLSInfoResolvesOnceAndDialsLiteral(t *testing.T) {
-	ConfigureForTest(true, true)
-	defer ConfigureForTest(true, true)
-
-	oldLookup := lookupNetIP
-	t.Cleanup(func() { lookupNetIP = oldLookup })
-	var calls atomic.Int32
-	var gotHost atomic.Value
-	lookupNetIP = func(ctx context.Context, network, host string) ([]netip.Addr, error) {
-		calls.Add(1)
-		gotHost.Store(host)
-		return []netip.Addr{netip.MustParseAddr("127.0.0.1")}, nil
-	}
-
-	var hellos atomic.Int32
+func TestP15TLSInfoUsesGuardDialAndKeepsDiagnosticRead(t *testing.T) {
+	ConfigureForTestWithFakeIP(false, true, true, "v4")
+	t.Cleanup(func() { Configure(false) })
+	dns := testdns.Install(t, map[string][]netip.Addr{"probe-fakeip.test": {netip.MustParseAddr("127.0.0.1")}})
+	hello := make(chan string, 1)
 	srv := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {}))
 	srv.TLS = &tls.Config{GetConfigForClient: func(hi *tls.ClientHelloInfo) (*tls.Config, error) {
-		hellos.Add(1)
+		hello <- hi.ServerName
 		return nil, nil
 	}}
 	srv.StartTLS()
 	defer srv.Close()
-
-	u, err := url.Parse(srv.URL)
-	if err != nil {
-		t.Fatal(err)
+	tcp := srv.Listener.Addr().(*net.TCPAddr)
+	target := "https://probe-fakeip.test:" + strconv.Itoa(tcp.Port)
+	// The same local endpoint must be denied by the configured non-loopback
+	// Guard before the explicit test-only loopback exception is enabled.
+	ConfigureWithFakeIP(false, true, "v4")
+	if _, _, err := tlsInfo(context.Background(), target); !errors.Is(err, safehttp.ErrBlocked) {
+		t.Fatalf("TLS entry point bypassed configured Guard: %v", err)
 	}
-	_, _, err = tlsInfo(context.Background(), "https://probe.test:"+u.Port())
-	if err == nil {
-		t.Fatal("自签证书应判为不可信，实际 nil")
+	select {
+	case <-hello:
+		t.Fatal("blocked TLS request reached listener")
+	default:
 	}
-	if calls.Load() != 1 {
-		t.Fatalf("lookup 调用次数=%d，期望恰好 1 次", calls.Load())
+	ConfigureForTestWithFakeIP(false, true, true, "v4")
+	ok, days, err := tlsInfo(context.Background(), target)
+	var te *TLSError
+	if ok || days <= 0 || !errors.As(err, &te) || te.Stage != "tls_verify" {
+		t.Fatalf("expected independently untrusted leaf diagnostic: ok=%v days=%d err=%T %v", ok, days, err, err)
 	}
-	if got, _ := gotHost.Load().(string); got != "probe.test" {
-		t.Fatalf("解析 Host=%q，期望 probe.test", got)
-	}
-	if hellos.Load() != 1 {
-		t.Fatalf("TLS 握手次数=%d，期望 1 次；说明未拨解析出的字面量", hellos.Load())
+	dns.AssertQueried(t, "probe-fakeip.test")
+	select {
+	case got := <-hello:
+		if got != "probe-fakeip.test" {
+			t.Fatalf("SNI=%q", got)
+		}
+	default:
+		t.Fatal("TLS diagnostic did not reach real local TLS server")
 	}
 }
 
 func TestP15TLSInfoResolveFailureDoesNotFallbackToDial(t *testing.T) {
-	oldLookup := lookupNetIP
-	t.Cleanup(func() { lookupNetIP = oldLookup })
-	lookupNetIP = func(ctx context.Context, network, host string) ([]netip.Addr, error) {
-		return nil, &net.DNSError{Err: "no such host", Name: host, IsNotFound: true}
-	}
+	ConfigureForTest(false, false, "v4")
+	t.Cleanup(func() { Configure(false) })
+	dns := testdns.Install(t, map[string][]netip.Addr{})
 	_, _, err := tlsInfo(context.Background(), "https://probe.test:443")
 	var te *TLSError
-	if !errors.As(err, &te) {
-		t.Fatalf("期望结构化 TLSError，得到 %T %v", err, err)
+	var de *net.DNSError
+	if !errors.As(err, &te) || te.Stage != "tls_dial" || te.Code != "DNS_FAILED" || !errors.As(err, &de) || !de.IsNotFound {
+		t.Fatalf("Guard must preserve NXDOMAIN, not fallback: got %T %v", err, err)
 	}
-	if te.Stage != "tls_resolve" {
-		t.Fatalf("失败阶段=%q，期望 tls_resolve（不得回退为域名拨号）", te.Stage)
-	}
+	dns.AssertQueried(t, "probe.test")
 }
 
-func TestP15TLSDialTargetHonorsIPFamily(t *testing.T) {
-	g4 := safehttp.New(safehttp.Options{IPFamily: "v4"})
-	g6 := safehttp.New(safehttp.Options{IPFamily: "v6"})
-	oldLookup := lookupNetIP
-	t.Cleanup(func() { lookupNetIP = oldLookup })
-	lookupNetIP = func(ctx context.Context, network, host string) ([]netip.Addr, error) {
-		return []netip.Addr{
-			netip.MustParseAddr("8.8.8.8"),
-			netip.MustParseAddr("2001:4860:4860::8888"),
-		}, nil
-	}
-	got4, err := tlsDialTarget(context.Background(), "probe.test", 443, g4)
-	if err != nil || got4 != "8.8.8.8:443" {
-		t.Fatalf("v4 target=%q err=%v，期望 8.8.8.8:443", got4, err)
-	}
-	got6, err := tlsDialTarget(context.Background(), "probe.test", 443, g6)
-	if err != nil || !strings.HasPrefix(got6, "[2001:4860:4860::8888]:443") {
-		t.Fatalf("v6 target=%q err=%v，期望 v6 字面量", got6, err)
-	}
-}
-
-func TestP15TLSDialTargetEmptyAfterFamilyFilterFails(t *testing.T) {
-	g6 := safehttp.New(safehttp.Options{IPFamily: "v6"})
-	oldLookup := lookupNetIP
-	t.Cleanup(func() { lookupNetIP = oldLookup })
-	lookupNetIP = func(ctx context.Context, network, host string) ([]netip.Addr, error) {
-		return []netip.Addr{netip.MustParseAddr("8.8.8.8")}, nil
-	}
-	if target, err := tlsDialTarget(context.Background(), "probe.test", 443, g6); err == nil {
-		t.Fatalf("族过滤为空必须报错，实际 target=%q", target)
+// TestP15GuardDialHonorsIPFamily moved unchanged in name to package safehttp
+// (p15_family_test.go), where private lookup/dial injection is available.
+func TestP15GuardDialRejectsFakeIPLiteral(t *testing.T) {
+	g := safehttp.New(safehttp.Options{AllowFakeIP: true, AllowLoopback: true})
+	if c, err := g.DialContext(context.Background(), "tcp", "198.18.0.1:443"); !errors.Is(err, safehttp.ErrBlocked) {
+		if c != nil {
+			c.Close()
+		}
+		t.Fatalf("literal FakeIP must return ErrBlocked: %v", err)
 	}
 }

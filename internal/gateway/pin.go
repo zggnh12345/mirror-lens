@@ -107,7 +107,7 @@ func (g *Gateway) setFallbackClientForTest(cli *http.Client) {
 
 // clientFor 返回该中转应当使用的客户端：已钉住就只拨钉住的 IP，
 // 未钉住则走 g.fallbackClient()（safehttp.Default() 的严格客户端，不继承 Gateway Guard 的放宽开关），
-// 绝不复用完全裸的 privClient。按 ID+地址缓存，地址变了自然换新的。
+// 绝不走未归属的裸客户端。按 ID+地址缓存，地址变了自然换新的。
 func (g *Gateway) clientFor(t TrustedRelay) *http.Client {
 	pinned, _ := g.pinUsable(t)
 	if !pinned {

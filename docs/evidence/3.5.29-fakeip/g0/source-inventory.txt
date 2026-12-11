@@ -1,0 +1,62 @@
+cmd/db-migrate/migrate_inplace.go:812: res, err := tx.Exec(`INSERT INTO source_endpoints
+cmd/db-migrate/migrate_inplace.go:836: // （EP-P2-03）：不得用 net/url 自造解析，否则 userinfo/路径/query/FakeIP
+cmd/db-migrate/migrate_inplace.go:843: if err := store.CheckEndpointAdmission(origin); err != nil {
+internal/api/relay_pin.go:20: return net.DefaultResolver.LookupNetIP(ctx, "ip", host)
+internal/discover/filter.go:97: // 本机 DNS 走 fakeip，在这里解析既不准也没意义。
+internal/gateway/gateway.go:1349: g.sched.ReportOutcome(plan.Sched(), *t.c, scheduler.OutcomeMiss, time.Since(start), scheduler.Hint{Code: ue.Code, Mode: "single"})
+internal/gateway/gateway.go:1363: g.sched.ReportOutcome(plan.Sched(), *t.c, scheduler.OutcomeAuth, time.Since(start), scheduler.Hint{Code: ue.Code, Mode: "single"})
+internal/gateway/gateway.go:1744: g.sched.ReportOutcome(plan.Sched(), *t.c, o, time.Since(r.start), hint)
+internal/gateway/midparallel.go:385: g.reportSource(plan.Sched(), srcs[i].t, false, time.Since(start),
+internal/gateway/midparallel.go:388: g.reportSource(plan.Sched(), srcs[i].t, true, time.Since(start),
+internal/gateway/parallel.go:475: g.reportSource(plan.Sched(), srcs[0].t, false, time.Since(start))
+internal/gateway/parallel.go:529: g.reportSource(plan.Sched(), srcs[i].t, false, time.Since(start),
+internal/gateway/parallel.go:534: g.reportSource(plan.Sched(), srcs[i].t, true, time.Since(start),
+internal/gateway/parallel.go:572: // preflightStatusIsSourceFailure：reportSource(false) 会推熔断、拉长冷却，
+internal/gateway/parallel.go:687: g.reportSource(plan.Sched(), t, false, time.Since(st))
+internal/gateway/parallel.go:708: g.reportSource(plan.Sched(), t, false, time.Since(st), scheduler.Hint{RetryAfter: ra, Code: resp.StatusCode, Mode: "chunk"})
+internal/gateway/parallel.go:722: g.reportSource(plan.Sched(), t, false, time.Since(st), scheduler.Hint{Code: resp.StatusCode, Mode: "chunk"})
+internal/gateway/parallel.go:825: func (g *Gateway) reportSource(kind string, t fetchTarget, ok bool, d time.Duration, hints ...scheduler.Hint) {
+internal/gateway/parallel.go:843: g.sched.ReportOutcome(kind, *t.c, o, d, hints...)
+internal/gateway/registry.go:405: g.reportSource(plan.Sched(), t, false, time.Since(start), scheduler.Hint{Mode: "head"})
+internal/gateway/registry.go:411: g.reportSource(plan.Sched(), t, true, time.Since(start),
+internal/gateway/registry.go:421: g.reportSource(plan.Sched(), t, true, time.Since(start),
+internal/gateway/registry.go:432: g.reportSource(plan.Sched(), t, true, time.Since(start),
+internal/gateway/registry.go:435: g.reportSource(plan.Sched(), t, false, time.Since(start),
+internal/gateway/registryrace.go:473: g.sched.ReportOutcome(plan.Sched(), *t.c, o, time.Since(r.start), scheduler.Hint{Code: code})
+internal/gateway/stream.go:288: g.reportSource(plan.Sched(), t, true, time.Since(start), scheduler.Hint{Code: resp.StatusCode, Mode: "stream"})
+internal/gateway/stream.go:299: // reportSource 会把 401/403 归为 neutral。
+internal/gateway/stream.go:300: g.reportSource(plan.Sched(), t, isAuthDenied(ue.Code), time.Since(start), scheduler.Hint{RetryAfter: ue.RetryAfter, Code: ue.Code})
+internal/gateway/stream.go:474: g.reportSource(plan.Sched(), *tgt, outcome == outcomeOK, ttfb+time.Since(t0), scheduler.Hint{Code: resp.StatusCode, Mode: "stream"})
+internal/gateway/stream.go:1241: g.reportSource(kind, t, ok, time.Since(start), scheduler.Hint{Code: code, Mode: "pass", RetryAfter: ra})
+internal/probe/probe.go:230: var lookupNetIP = net.DefaultResolver.LookupNetIP
+internal/probe/probe.go:239: ips, lerr := lookupNetIP(ctx, "ip", host)
+internal/safehttp/safehttp.go:23: // FakeIP、CGNAT、文档段、基准测试段、链路本地、组播等特殊用途地址
+internal/safehttp/safehttp.go:68: "198.18.0.0/15",      // 基准测试 / FakeIP4
+internal/safehttp/safehttp.go:69: "fc00::/18",          // FakeIP6（fc00::/8 中 VPN 常用的一段），必须先于 ULA/IsPrivate 命中
+internal/safehttp/safehttp.go:261: ips, err := net.DefaultResolver.LookupNetIP(ctx, "ip", host)
+internal/scheduler/scheduler.go:246: s.persistFn = st.RecordOutcome
+internal/scheduler/scheduler.go:1043: s.ReportOutcome(kind, c, o, d, hints...)
+internal/scheduler/scheduler.go:1046: // ReportOutcome 记录一次实际回源结果。
+internal/scheduler/scheduler.go:1051: func (s *Scheduler) ReportOutcome(kind string, c Candidate, o Outcome, d time.Duration, hints ...Hint) {
+internal/store/endpoint_batch.go:173: if aerr := CheckEndpointAdmission(origin); aerr != nil {
+internal/store/endpoint_batch.go:246: res, err := conn.ExecContext(ctx, `INSERT INTO source_endpoints
+internal/store/endpoints.go:179: // CheckEndpointAdmission 是 Endpoint 地址的统一准入：FakeIP4/FakeIP6 字面量
+internal/store/endpoints.go:181: func CheckEndpointAdmission(origin string) error {
+internal/store/endpoints.go:191: if netip.MustParsePrefix("198.18.0.0/15").Contains(ip) || netip.MustParsePrefix("fc00::/18").Contains(ip) {
+internal/store/endpoints.go:192: return fmt.Errorf("%w: FakeIP 字面量 %s 不允许作为 Endpoint", ErrEndpointInvalid, ip)
+internal/store/endpoints.go:211: if err := CheckEndpointAdmission(origin); err != nil {
+internal/store/endpoints.go:252: res, err := conn.ExecContext(ctx, `INSERT INTO source_endpoints
+internal/store/host.go:211: // FakeIP 字面量无条件拒绝，必须发生在任何事务写入之前。
+internal/store/host.go:212: if err := CheckEndpointAdmission(origin); err != nil {
+internal/store/host.go:287: r, err := conn.ExecContext(ctx, `INSERT INTO source_endpoints
+internal/store/merge.go:534: // AddEndpoint/ReplaceEndpoint 共用同一 FakeIP 准入；任一行非法
+internal/store/merge.go:535: // 整笔回滚，不得把 FakeIP 带进保留 Node。
+internal/store/merge.go:536: if err := CheckEndpointAdmission(e.origin); err != nil {
+internal/store/merge.go:551: res, err := conn.ExecContext(ctx, `INSERT INTO source_endpoints
+internal/store/sources.go:954: // RecordOutcome 原子地记录一次回源结果，并按需更新熔断状态。
+internal/store/sources.go:960: func (s *Store) RecordOutcome(rec OutcomeRecord) error {
+internal/store/sources.go:1061: _ = s.RecordOutcome(OutcomeRecord{SourceID: sourceID, Kind: kind, OK: ok, MS: ms, Code: code})
+internal/store/store.go:592: if err := CheckEndpointAdmission(eo); err != nil {
+internal/store/store.go:599: if _, err := conn.ExecContext(ctx, `INSERT INTO source_endpoints
+internal/store/store.go:616: if err := CheckEndpointAdmission(eo); err != nil {
+internal/store/store.go:637: if _, err := conn.ExecContext(ctx, `INSERT INTO source_endpoints

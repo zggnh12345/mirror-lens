@@ -1,0 +1,4 @@
+=== RUN   TestFakeIPAdmissionBoundaries
+--- PASS: TestFakeIPAdmissionBoundaries (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/store	0.002s

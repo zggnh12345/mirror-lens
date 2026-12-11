@@ -1,0 +1,1 @@
+G3: see g1/REVIEW-R4-A.md and REVIEW-R4-B.md (design PASS, not release PASS). Implementation review of candidate 3a83f00c pending; prior candidate fc95ceff findings (ghapi guard, privClient, PTransport fallback, test-manifest, evidence archive) fixed in this tree; re-review required before tag.

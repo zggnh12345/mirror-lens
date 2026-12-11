@@ -196,6 +196,9 @@ func (c *tokenCache) clear() {
 //   - Basic 只发往 Token 端点本身，任何来源变化都清除；
 //   - Basic 模式补 account=<username>（不支持的端点会忽略）。
 func fetchToken(ctx context.Context, rt http.RoundTripper, ch v2auth.Challenge, scope string, creds *v2auth.Credentials) (string, time.Duration, error) {
+	if rt == nil {
+		return "", 0, localAuthorization("missing independent token transport")
+	}
 	u, err := url.Parse(ch.Realm)
 	if err != nil {
 		return "", 0, err

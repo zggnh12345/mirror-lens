@@ -56,7 +56,7 @@ func TestCacheKeyAssetCaseSensitive(t *testing.T) {
 
 // 负缓存 2 分钟、正缓存 10 分钟：修复缓存键不能顺手改 TTL。
 func TestCacheTTLDefaultsUnchanged(t *testing.T) {
-	c := New("tok")
+	c := New("tok", loopbackGuard())
 	if c.TTL != 10*time.Minute {
 		t.Fatalf("正缓存 TTL = %v，应为 10m", c.TTL)
 	}

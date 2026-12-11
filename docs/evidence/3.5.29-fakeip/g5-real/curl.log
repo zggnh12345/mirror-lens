@@ -1,0 +1,7 @@
+start=2026-12-11T06:17:43+08:00
+v4_round=1 code=200 remote=198.18.0.133 time=0.436398
+v6_round=1 code=200 remote=fc00::8b time=0.170816
+v4_round=2 code=200 remote=198.18.0.133 time=0.184258
+v6_round=2 code=200 remote=fc00::8b time=0.188875
+v4_round=3 code=200 remote=198.18.0.133 time=0.169281
+v6_round=3 code=200 remote=fc00::8b time=0.188307

@@ -1,0 +1,4 @@
+=== RUN   TestSourceTransportLiteralAndBody
+--- PASS: TestSourceTransportLiteralAndBody (0.20s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/safehttp	0.205s

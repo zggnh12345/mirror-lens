@@ -115,7 +115,6 @@ type Gateway struct {
 	pinClients         sync.Map // "id|v4|v6" -> *http.Client（只拨钉住地址）
 	pinMu              sync.Mutex
 	pinWarnAt          map[int64]time.Time
-	privClient         *http.Client
 	privSem            chan struct{} // 回退官方时限制同时下载的文件数
 	parFills           atomic.Int64  // 真正走了并行分片的次数
 	parBytes           atomic.Int64  // 并行分片下下来的字节
@@ -278,7 +277,7 @@ func New(st *store.Store, o Options) *Gateway {
 		o.Pool = unified.NewPool(unified.GlobalCapacity(0, 0, 2, 2))
 	}
 	cli := guard.Client()
-	installSNIDialer(cli)
+	installSNIDialer(cli, guard)
 	trust := o.RedirectTrust
 	if trust == nil {
 		trust = redirecttrust.Default()
@@ -288,6 +287,7 @@ func New(st *store.Store, o Options) *Gateway {
 	tokenGuard := resolveTokenGuard(guard, o.TokenGuard)
 	tokenRT := tokenGuard.Client().Transport
 	tokenGen := tokenAssemblyGeneration.Add(1)
+	tokens := newTokenCache(o.TokenCacheMax)
 	var privNeg *negCache
 	if o.Registry != nil {
 		privNeg = newNegCache()
@@ -296,8 +296,9 @@ func New(st *store.Store, o Options) *Gateway {
 		// 自动重试不会被多算。没有 RequestScope 的请求（Git/Raw）原样透传。
 		meter := o.PTransport
 		if meter == nil {
-			meter = &unified.PTransport{Base: cli.Transport}
-		} else if meter.Base == nil {
+			meter = &unified.PTransport{}
+		}
+		if meter.Base == nil {
 			meter.Base = cli.Transport
 		}
 		// 401 + Bearer 挑战时自动换 token 重发；私有认证在同一处执行
@@ -307,7 +308,7 @@ func New(st *store.Store, o Options) *Gateway {
 			Transport: &registryAuthTransport{
 				base:         meter,
 				tokenRT:      tokenRT,
-				tokens:       newTokenCache(o.TokenCacheMax),
+				tokens:       tokens,
 				priv:         o.PrivateAuth,
 				neg:          privNeg,
 				resolver:     policies,
@@ -374,7 +375,6 @@ func New(st *store.Store, o Options) *Gateway {
 		priv:          o.Private,
 		privAuth:      o.PrivateAuth,
 		privNeg:       privNeg,
-		privClient:    newPrivClient(),
 	}
 	gw.bufs.New = func() any { b := make([]byte, 64<<10); return &b }
 	if n := o.Private.FallbackSem; n > 0 {
@@ -919,6 +919,8 @@ func (g *Gateway) withRegistryPolicy(ctx context.Context, plan *adapter.Plan, so
 	if plan == nil {
 		return ctx, nil
 	}
+	// Non-Registry traffic receives only an egress policy, never a Registry
+	// identity/auth marker. Endpoint failures remain fail-closed in dedicated mode.
 	host := logicalHost
 	if host == "" {
 		if plan.Registry {
@@ -1304,6 +1306,10 @@ type hedgeRes struct {
 
 // settleTarget 处理一次上游尝试的结果：记账，并决定结束、换源还是放弃。
 func (g *Gateway) settleTarget(ctx context.Context, plan *adapter.Plan, t fetchTarget, start time.Time, e *store.CacheEntry, notMod bool, code int, err error) (settleAction, *store.CacheEntry, bool, error) {
+	if IsLocalEgressError(err) {
+		g.reportSourceError(plan.Sched(), t, err, time.Since(start))
+		return settleAbort, nil, false, err
+	}
 	if errors.Is(err, errHedgeCanceled) {
 		// 主动取消是中性事件，不能当成源站失败。
 		return settleNext, nil, false, err

@@ -14,7 +14,6 @@ import (
 	"io"
 	"net"
 	"net/http"
-	"net/netip"
 	"net/url"
 	"strconv"
 	"strings"
@@ -81,26 +80,38 @@ var (
 
 // Configure 设置探测的生产拨号策略。allowPrivate 只放行 RFC1918 + IPv6 ULA，
 // 与回环完全独立：本函数永不打开 AllowLoopback，生产路径不存在任何隐式回环权限。
-// ipFamily 必须和回源一致：探测走 v4、下载走 v6 时，源会被判成「能连」但实际拉不动。
+// allowFakeIP 通过可选参数保持原两参数调用源兼容；它只授权本次域名 DNS 查询候选，
+// 不放宽 RFC1918、ULA、回环或任何 special-purpose 地址。ipFamily 必须和回源一致。
 func Configure(allowPrivate bool, ipFamily ...string) {
-	configure(allowPrivate, false, ipFamily...)
+	configure(allowPrivate, false, false, ipFamily...)
 }
 
-// ConfigureForTest 仅供测试：显式打开回环以连本地 listener 桩。
-// 生产代码（main.go）不得调用本函数；它不新增任何用户可见配置字段。
+// ConfigureWithFakeIP 供 main 接线显式 FakeIP 策略。allowFakeIP 只放行域名查询
+// 精确候选，字面量仍由 Guard 拒绝；不改变认证、重定向或其它例外权限。
+func ConfigureWithFakeIP(allowPrivate, allowFakeIP bool, ipFamily ...string) {
+	configure(allowPrivate, false, allowFakeIP, ipFamily...)
+}
+
+// ConfigureForTest 仅供测试：显式打开回环以连本地 listener 桩。生产
+// main 从不调用；它不赋予超出 safehttp.Options{AllowLoopback:true}
+// 的任何新能力，跨包测试（runner）经此入口复位全局探测 Guard。
 func ConfigureForTest(allowPrivate, allowLoopback bool, ipFamily ...string) {
-	configure(allowPrivate, allowLoopback, ipFamily...)
+	configure(allowPrivate, allowLoopback, false, ipFamily...)
 }
 
-func configure(allowPrivate, allowLoopback bool, ipFamily ...string) {
+func ConfigureForTestWithFakeIP(allowPrivate, allowLoopback, allowFakeIP bool, ipFamily ...string) {
+	configure(allowPrivate, allowLoopback, allowFakeIP, ipFamily...)
+}
+
+func configure(allowPrivate, allowLoopback, allowFakeIP bool, ipFamily ...string) {
 	fam := "auto"
 	if len(ipFamily) > 0 && ipFamily[0] != "" {
 		fam = ipFamily[0]
 	}
 	guardMu.Lock()
 	guard = safehttp.New(safehttp.Options{
-		MaxRedirects: 8, AllowPrivate: allowPrivate,
-		AllowLoopback: allowLoopback, IPFamily: fam,
+		MaxRedirects: 8, AllowPrivate: allowPrivate, AllowLoopback: allowLoopback,
+		AllowFakeIP: allowFakeIP, IPFamily: fam,
 	})
 	guardMu.Unlock()
 }
@@ -227,26 +238,6 @@ func verifyChain(cs tls.ConnectionState, host string) error {
 	return err
 }
 
-var lookupNetIP = net.DefaultResolver.LookupNetIP
-
-// tlsDialTarget 只解析一次并返回要拨号的字面量；解析失败或族过滤为空时
-// 直接报错，绝不回退成“把域名交给系统再解析一次”（P1-5）。
-func tlsDialTarget(ctx context.Context, host string, port int, g *safehttp.Guard) (string, error) {
-	target := net.JoinHostPort(host, strconv.Itoa(port))
-	if _, err := netip.ParseAddr(host); err == nil {
-		return target, nil
-	}
-	ips, lerr := lookupNetIP(ctx, "ip", host)
-	if lerr != nil {
-		return "", classifyDialError(lerr, "tls_resolve")
-	}
-	ordered := g.OrderIPs(ips)
-	if len(ordered) == 0 {
-		return "", classifyDialError(errors.New("DNS 结果为空或全部被 IP 族策略过滤"), "tls_resolve")
-	}
-	return net.JoinHostPort(ordered[0].String(), strconv.Itoa(port)), nil
-}
-
 // tlsInfo dials the host and reads its leaf certificate without
 // aborting on verification errors: an expired or self-signed cert
 // is reported as untrusted, not silently "unreachable".
@@ -265,27 +256,25 @@ func tlsInfo(ctx context.Context, base string) (ok bool, days int, err error) {
 	// 走 Guard 的拨号器，并且吃调用方的 ctx：证书探测不能成为绕过检查、
 	// 或者在取消后继续占着连接的口子。
 	g := currentGuard()
-	d := g.Dialer()
-	d.Timeout = 8 * time.Second
-	// 和回源用同一套 IP 族偏好：只按域名交给系统解析，v6 半通的源会被测成
-	// 「连不上」，白白冤枉一个源。
-	target, terr := tlsDialTarget(ctx, host, port, g)
-	if terr != nil {
-		return false, 0, terr
-	}
-	td := &tls.Dialer{NetDialer: d, Config: &tls.Config{
-		ServerName:         host,
-		InsecureSkipVerify: true,
-		MinVersion:         tls.VersionTLS12,
-	}}
 	cctx, cancel := context.WithTimeout(ctx, 10*time.Second)
+	// 原域名与端口直接交给 Guard 的来源感知拨号器；禁止在探针里预解析成数字并
+	// 丢弃本次 DNS provenance。Guard 在本次 lookup 内按策略放行 FakeIP 候选。
+	// InsecureSkipVerify 仅保留读取证书，业务可信度仍由 verifyChain 独立判断。
 	defer cancel()
-	conn, derr := td.DialContext(cctx, "tcp", target)
+	raw, derr := g.DialContext(cctx, "tcp", net.JoinHostPort(host, strconv.Itoa(port)))
 	if derr != nil {
 		return false, 0, classifyDialError(derr, "tls_dial")
 	}
-	defer conn.Close()
-	cs := conn.(*tls.Conn).ConnectionState()
+	defer raw.Close()
+	_ = raw.SetDeadline(time.Now().Add(10 * time.Second))
+	tc := tls.Client(raw, &tls.Config{
+		ServerName: host, InsecureSkipVerify: true, MinVersion: tls.VersionTLS12,
+	})
+	if herr := tc.HandshakeContext(cctx); herr != nil {
+		return false, 0, classifyDialError(herr, "tls_handshake")
+	}
+	conn := tc
+	cs := conn.ConnectionState()
 	if len(cs.PeerCertificates) == 0 {
 		return false, 0, errors.New("no certificate")
 	}

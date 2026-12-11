@@ -1,0 +1,20 @@
+=== RUN   TestFakeIPSecurityDocsExample
+--- PASS: TestFakeIPSecurityDocsExample (0.00s)
+=== RUN   TestFakeIPSecurityLoad
+=== RUN   TestFakeIPSecurityLoad/default
+=== RUN   TestFakeIPSecurityLoad/enabled
+=== RUN   TestFakeIPSecurityLoad/disabled
+=== RUN   TestFakeIPSecurityLoad/old_pair_ignored
+2026/12/11 06:06:26 配置警告: /tmp/TestFakeIPSecurityLoadold_pair_ignored2994183016/001/config.yaml 中的 "gateway" 不是已知配置项，已忽略；若是拼写错误请修正
+=== RUN   TestFakeIPSecurityLoad/old_invalid_ignored
+2026/12/11 06:06:26 配置警告: /tmp/TestFakeIPSecurityLoadold_invalid_ignored3352864415/001/config.yaml 中的 "gateway" 不是已知配置项，已忽略；若是拼写错误请修正
+--- PASS: TestFakeIPSecurityLoad (0.01s)
+    --- PASS: TestFakeIPSecurityLoad/default (0.00s)
+    --- PASS: TestFakeIPSecurityLoad/enabled (0.00s)
+    --- PASS: TestFakeIPSecurityLoad/disabled (0.00s)
+    --- PASS: TestFakeIPSecurityLoad/old_pair_ignored (0.00s)
+    --- PASS: TestFakeIPSecurityLoad/old_invalid_ignored (0.00s)
+=== RUN   TestMigrateModePreservedDeterministic
+--- PASS: TestMigrateModePreservedDeterministic (0.31s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/config	0.335s

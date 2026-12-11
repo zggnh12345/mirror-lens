@@ -1,0 +1,3 @@
+flag provided but not defined: -l
+usage: go fmt [-n] [-x] [packages]
+Run 'go help fmt' for details.

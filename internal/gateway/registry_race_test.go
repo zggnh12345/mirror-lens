@@ -844,11 +844,23 @@ func TestRaceBlobPathUntouched(t *testing.T) {
 }
 
 // T18：HEAD 顺序执行中 GET 到达 → GET 不加入 HEAD 的 Flight，自己按竞速走。
+// Causality is proven with a server barrier: HEAD has reached its first
+// upstream while GET completes from an independent racing attempt.
 func TestRaceGetNotJoinHeadFlight(t *testing.T) {
 	f := newRaceFixture(t, "quay.io")
 	body := mirrorManifest
 	digest := digestOf(body)
-	srvA, hitsA := f.mirror(t, body, 300*time.Millisecond)
+	arrived := make(chan struct{}, 1)
+	release := make(chan struct{})
+	released := false
+	defer func() {
+		if !released {
+			close(release)
+		}
+	}()
+	var hitsA atomic.Int32
+	srvA := httptest.NewServer(&moMirror{path: "/v2/foo/bar/manifests/" + digest, body: body, hits: &hitsA, arrived: arrived, release: release})
+	t.Cleanup(srvA.Close)
 	srvB, hitsB := f.mirror(t, body, 0)
 	idA := f.addRegistrySource(t, srvA, "native")
 	idB := f.addRegistrySource(t, srvB, "native")
@@ -863,15 +875,23 @@ func TestRaceGetNotJoinHeadFlight(t *testing.T) {
 		defer wg.Done()
 		f.head(t, digest)
 	}()
-	// 让 HEAD 先进顺序 Flight（它会打第一个候选，约 300ms）。
-	time.Sleep(30 * time.Millisecond)
-	start := time.Now()
+	select {
+	case <-arrived:
+	case <-time.After(5 * time.Second):
+		t.Fatal("HEAD did not reach its first upstream")
+	}
+	// HEAD remains blocked in its sequential upstream. GET must race A/B
+	// independently and complete before the barrier is released; B already
+	// responds immediately, while A remains blocked.
+	bodyHitsBefore := hitsA.Load() + hitsB.Load()
 	if w := f.getDigest(t, digest); w.Code != 200 {
 		t.Fatalf("GET status=%d", w.Code)
 	}
-	if d := time.Since(start); d > 200*time.Millisecond {
-		t.Fatalf("GET 不应等 HEAD 结束（耗时 %v）", d)
+	if hitsA.Load()+hitsB.Load() <= bodyHitsBefore {
+		t.Fatal("GET made no independent upstream attempt while HEAD was blocked")
 	}
+	close(release)
+	released = true
 	wg.Wait()
 	if hitsA.Load()+hitsB.Load() < 3 {
 		t.Fatalf("HEAD 一次 + GET 竞速两次，期望 ≥3 次回源，实得 %d", hitsA.Load()+hitsB.Load())

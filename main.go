@@ -203,7 +203,8 @@ func main() {
 	log.Printf("%s", version.Info())
 
 	// 探测与网关共用安全拨号：源地址是用户填的，不能变成内网探针。
-	probe.Configure(cfg.Probe.AllowPrivate, cfg.Network.IPFamily)
+	probe.ConfigureWithFakeIP(cfg.Probe.AllowPrivate, cfg.Security.AllowFakeIP, cfg.Network.IPFamily)
+	discover.Configure(cfg.Security.AllowFakeIP, cfg.Network.IPFamily)
 	if cfg.Probe.AllowPrivate {
 		log.Printf("探测已允许内网地址（probe.allow_private=true），仅限自建源场景")
 	}
@@ -419,8 +420,7 @@ func main() {
 	// 3.5.17 G：全服务 RequestScope 并发容量。N 取 limits.global_concurrency
 	// （limits.enabled=false 时仍作为内部硬上限，不得无限大），W 取分片 worker 数。
 	gw := gateway.New(st, gateway.Options{
-		Pool: unified.NewPool(unified.GlobalCapacity(cfg.Limits.GlobalConcurrency, cfg.Parallel.Workers, 2, 2)),
-		// 3.5.17 部署期全局回退（T62）：配置显式关掉时整条请求都不进新框架。
+		Pool:              unified.NewPool(unified.GlobalCapacity(cfg.Limits.GlobalConcurrency, cfg.Parallel.Workers, 2, 2)),
 		UnifiedOff:        cfg.Registry.UnifiedFramework != nil && !*cfg.Registry.UnifiedFramework,
 		ReplicaMode:       cfg.Registry.ReplicaMode,
 		Cache:             cstore,
@@ -436,9 +436,9 @@ func main() {
 		PrivateAuth:       privAuth,
 		// 与探测共用放行策略：自建局域网源要能回源，否则面板允许探测、
 		// 真正下载时又被拦下，等于配置无效。
-		Guard: safehttp.New(safehttp.Options{MaxRedirects: 6, AllowPrivate: cfg.Probe.AllowPrivate, IPFamily: cfg.Network.IPFamily}),
+		Guard: safehttp.New(safehttp.Options{MaxRedirects: 6, AllowPrivate: cfg.Probe.AllowPrivate, AllowFakeIP: cfg.Security.AllowFakeIP, IPFamily: cfg.Network.IPFamily}),
 		// Token 端点用独立连接池与门禁，不继承 Registry 回源 Transport。
-		TokenGuard: safehttp.New(safehttp.Options{MaxRedirects: 6, AllowPrivate: cfg.Probe.AllowPrivate, IPFamily: cfg.Network.IPFamily}),
+		TokenGuard: safehttp.New(safehttp.Options{MaxRedirects: 6, AllowPrivate: cfg.Probe.AllowPrivate, AllowFakeIP: cfg.Security.AllowFakeIP, IPFamily: cfg.Network.IPFamily}),
 		// 三个独立加速开关：总开关关闭时 regAd 为 nil，/v2/ 整体不挂。
 		DockerOff:     !cfg.Registry.Docker,
 		GHCROff:       !cfg.Registry.GHCR,
@@ -449,7 +449,7 @@ func main() {
 			if tok == "" {
 				return nil
 			}
-			return ghapi.New(tok)
+			return ghapi.New(tok, safehttp.New(safehttp.Options{MaxRedirects: 6, AllowPrivate: cfg.Probe.AllowPrivate, AllowFakeIP: cfg.Security.AllowFakeIP, IPFamily: cfg.Network.IPFamily}))
 		}(),
 		CDN: gateway.CDNOptions{Enabled: cfg.CDN.Enabled, MaxAge: cfg.CDN.MaxAge},
 		Parallel: gateway.ParOptions{

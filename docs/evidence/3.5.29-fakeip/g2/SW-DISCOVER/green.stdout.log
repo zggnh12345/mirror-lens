@@ -1,0 +1,11 @@
+=== RUN   TestR4DiscoverPositiveFakeIPDomainCandidate
+2026/12/11 06:07:24 discover: controlled FakeIP 抓取失败: Get "http://discover-fakeip.test:1/list": 目标地址不允许访问
+2026/12/11 06:07:24 discover: controlled FakeIP 抓取失败: Get "http://discover-fakeip.test:1/list": dial tcp4 198.18.0.1:1: connect: connection refused
+2026/12/11 06:07:24 discover: controlled local 1 条候选
+--- PASS: TestR4DiscoverPositiveFakeIPDomainCandidate (0.00s)
+=== RUN   TestR4DiscoverConfigureUsesConfiguredGuardSnapshot
+--- PASS: TestR4DiscoverConfigureUsesConfiguredGuardSnapshot (0.00s)
+=== RUN   TestR4PublicHostAdmissionFilterDoesNotResolve
+--- PASS: TestR4PublicHostAdmissionFilterDoesNotResolve (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/discover	0.005s
