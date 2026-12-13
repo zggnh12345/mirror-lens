@@ -348,6 +348,12 @@ func (g *Gateway) serveBlob(w http.ResponseWriter, r *http.Request, parsed regis
 		g.writeBlobFile(w, r, e, digest)
 		return
 	}
+	// 3.5.30 跨源恢复：只有从真实 ParsePath claim 取得资格、且磁盘上已有
+	// 新 namespace partial 时才进入恢复引擎；没有 partial 时退回普通冷流，
+	// 由 streamBody 在发头前建立恢复点。恢复引擎自己写完整个响应。
+	if g.tryRecovery(w, r, plan) {
+		return
+	}
 	g.fillStream(w, r, plan)
 	g.enforceQuota()
 }

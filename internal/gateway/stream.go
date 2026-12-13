@@ -3,6 +3,7 @@ package gateway
 import (
 	"context"
 	"crypto/sha256"
+	"encoding"
 	"encoding/hex"
 	"errors"
 	"fmt"
@@ -265,14 +266,34 @@ func (g *Gateway) upstreamRequestFrom(ctx context.Context, plan *adapter.Plan, p
 		resp, err := g.doUpstream(ctx, plan, pm, prev, t.u, sourceIDFor(t), logicalHostFor(t, plan))
 		if err != nil {
 			releaseLease(l)
-			if errors.Is(err, v2auth.ErrPolicyMissing) && policyErr == nil {
-				policyErr = err
+			// 最高优先级终止守卫，与 generalPolicy 正交：父取消/parent deadline/
+			// scope 耗尽/budget/本地出站错误/超大响应先于一切配置错误判定，
+			// 立即终止且零后继拨号，不记 policyErr、不记源账。
+			relay := isRelayableTargetError(ctx, err)
+			generalPolicy := errors.Is(err, v2auth.ErrPolicyMissing) &&
+				!errors.Is(err, ErrRedirectTargetUntrusted) &&
+				!errors.Is(err, ErrRedirectTargetDisabled) &&
+				!errors.Is(err, ErrRedirectTargetRetired)
+			if isTerminalTargetError(ctx, err) {
+				return nil, nil, 0, err // 最高优先级：终止错误不能被历史 policyErr 盖掉
 			}
 			if t.c == nil {
+				return nil, nil, 0, finish(err) // 官方目标：沿用既有 policyErr 优先级
+			}
+			// redirect sentinel 是本跳目的地拒绝，可接力到下一个已规划目标；
+			// 一般 policy missing 仍继续已规划目标但记为配置错误（不记源站账），
+			// 仅在整条链都失败时由 finish() 优先返回。
+			if generalPolicy && policyErr == nil {
+				policyErr = err
+			}
+			// 只接力可接力的局部错误与已规划链上的配置错误；
+			// 只遍历请求开始时已组装的目标列表，不虚构目标、不跟随被拒 Location、
+			// 不加 CDN 信任、也不记源账（generalPolicy 分支）。
+			if !relay && !generalPolicy {
 				return nil, nil, 0, finish(err)
 			}
 			// 客户端自己取消（关页面/断网）不是这台源的问题。
-			if ctx.Err() == nil {
+			if !generalPolicy {
 				g.reportSourceError(plan.Sched(), t, err, time.Since(start))
 			}
 			loggw(slog.LevelWarn, "源连不上，换下一个", ctx, plan, codeFor(err), err, "source", t.c.Name)
@@ -554,6 +575,39 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 	// 边下边发也要写清缓存语义，否则边缘只能按默认策略猜，
 	// 大文件反而最不可缓存。
 	g.cacheHeadersPlan(h, plan)
+	// 3.5.30：blob 首个响应头一旦提交，整个响应期间不再跨源 trySwitch/midFill。
+	sealed := plan.ResourceKind == adapter.ResourceBlob
+
+	// 3.5.30：冷单源 blob 在响应头提交前建立恢复点。并行/private/no-store/
+	// 客户端 Range/HEAD/未知长度/低盘都不建；session 或 Begin 失败只记录原因，
+	// 原普通单源流式继续（本次不承诺 P3）。
+	var rec *coldRecovery
+	var currentReaderDone chan struct{}
+	if sealed && cacheable && !recoveryCacheControlForbidden(resp.Header) && pm == nil && have == 0 && total > 0 && !g.lowDisk() {
+		if q, qok := g.qualifyRecovery(r, plan); qok && total <= q.maxBytes {
+			if sess, aerr := g.cache.AcquireRecovery(r.Context(), q.identity); aerr == nil {
+				if berr := sess.Begin(total); berr == nil {
+					rec = newColdRecovery(sess, q, total)
+				} else {
+					sess.Release()
+				}
+			}
+		}
+	}
+	// 一旦建立 session，本次绝不创建 legacy writer；写盘失败也不能中段零起。
+	recoveryOwned := rec != nil
+	if rec != nil {
+		// 固定捕获恢复对象：后续 failAndDrop 会把 rec 置 nil，但退出清理仍要
+		// 释放原会话的 shard gate 与锁 FD，否则同 shard 再请求会被占住。
+		// currentReaderDone 仍在退出时读当前变量，不能把最初的 nil 一并捕获。
+		finalRec := rec
+		defer func() {
+			// reader done 屏障：等读取 goroutine 真正退出后再最后 checkpoint。
+			waitReaderDone(currentReaderDone, 2*time.Second)
+			finalRec.release()
+		}()
+	}
+
 	w.WriteHeader(http.StatusOK)
 	flusher, _ := w.(http.Flusher)
 
@@ -577,6 +631,9 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 	// 只有完整成功（缓存已提交，或整份透传完成）才不清理 .part。
 	committed := false
 	savePartial := func() {
+		if recoveryOwned {
+			return
+		}
 		g.savePartialOrDrop(plan, resp, total, have+written, part, unverified || crossSource)
 	}
 	defer func() {
@@ -605,7 +662,7 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 		}
 	}
 
-	if cacheable {
+	if cacheable && !recoveryOwned {
 		if have == 0 {
 			if err := g.cache.ResetPartial(plan.CacheKey); err != nil {
 				cacheable = false
@@ -641,6 +698,29 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 			return errOverrun
 		}
 		tw := time.Now()
+		// 3.5.30：写盘先于客户端写；按真实写入 n 计 Have。
+		// 写盘失败只废弃本次恢复记录，原单源流式继续（不再承诺 P3）。
+		// 健康 session 是唯一 SHA owner。故障后才 handoff 到普通流 hasher。
+		if recoveryOwned && rec == nil {
+			_, _ = hasher.Write(b)
+		}
+		if rec != nil {
+			before := rec.have
+			if aerr := rec.append(b); aerr != nil {
+				state, serr := rec.sess.SnapshotDigestState()
+				if serr == nil {
+					serr = hasher.(encoding.BinaryUnmarshaler).UnmarshalBinary(state)
+				}
+				if serr != nil {
+					rec.failAndDrop()
+					abortBlobResponse(w, r)
+					return serr // 无法接管摘要时 fail closed，不透传伪成功
+				}
+				_, _ = hasher.Write(b[rec.have-before:])
+				rec.failAndDrop()
+				rec = nil
+			}
+		}
 		_, werr := out.Write(b)
 		win.blocked += time.Since(tw)
 		if werr != nil {
@@ -685,6 +765,11 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 	var restartReader func()
 	// onSlow 处理一次判慢：先试换源，换不了再试中途并行。
 	onSlow := func() {
+		// 3.5.30：blob 响应头已提交后封 trySwitch 与 midFill；
+		// 慢而未断继续当前连接，不在同一次已发响应中跨源接手。
+		if sealed {
+			return
+		}
 		if exhausted() {
 			// 耗尽后禁止换源/中途并行：不再发起任何新派发。
 			return
@@ -798,7 +883,10 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 		stop = st
 		ch := make(chan upChunk, 4)
 		up = ch
+		done := make(chan struct{})
+		currentReaderDone = done
 		go func(stop <-chan struct{}) {
+			defer close(done)
 			defer close(ch)
 			b := make([]byte, 64<<10)
 			for {
@@ -889,6 +977,15 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 					outcome = outcomeFail
 				}
 				savePartial()
+				if sealed && r.Context().Err() == nil {
+					// 已发 blob 响应头后发现源断流：不能正常 return 造成伪成功
+					// EOF。最后 checkpoint 保住前缀，再在 ServeHTTP goroutine
+					// 异常终止（HTTP/1 RST，H2 panic ErrAbortHandler）。
+					if rec != nil {
+						_ = rec.checkpoint()
+					}
+					abortBlobResponse(w, r)
+				}
 				return
 			}
 		case <-tick.C:
@@ -915,7 +1012,7 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 	if total < 0 || sent == total {
 		g.noteSpeed(tgt, plan.Kind, sent-win.base, win.at, win.blocked)
 	}
-	if part == nil {
+	if part == nil && !recoveryOwned {
 		if total >= 0 && sent != total {
 			outcome = outcomeFail
 		} else {
@@ -925,39 +1022,120 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 		g.st.RecordTraffic(store.TrafficBypass, store.KindOfKey(plan.CacheKey), sent-have)
 		return
 	}
-	part.Close()
+	if part != nil {
+		part.Close()
+	}
 	if total >= 0 && sent != total {
 		g.cache.DropPartial(plan.CacheKey)
 		log.Printf("长度不符，丢弃：期望 %d 实得 %d (%s)", total, sent, safeUpstream(plan.Upstream))
 		if r.Context().Err() == nil {
 			outcome = outcomeFail
 		}
+		if rec != nil {
+			_ = rec.checkpoint()
+		}
+		if sealed {
+			abortBlobResponse(w, r)
+		}
 		return
 	}
 
 	if exhausted() {
 		// 不完整/未验证的缓存一律不提交，并清掉 .part。
-		part.Close()
+		if part != nil {
+			part.Close()
+		}
+		if rec != nil {
+			rec.failAndDrop()
+		}
 		g.cache.DropPartial(plan.CacheKey)
 		outcome = outcomeNeutral
 		return
 	}
-	sha := hex.EncodeToString(hasher.Sum(nil))
+	var sha string
+	if rec != nil {
+		// 后台 checkpoint 必须先把已发布进度 durable 落盘，才能继续做
+		// 全文摘要校验与最终发布；失败绝不把未持久化进度当成功。
+		if aerr := rec.sess.WaitAsyncCheckpoint(); aerr != nil {
+			rec.failAndDrop()
+			outcome = outcomeFail
+			abortBlobResponse(w, r)
+			return
+		}
+	}
+	if rec != nil {
+		var err error
+		sha, err = rec.sess.Digest()
+		if err != nil {
+			rec.failAndDrop()
+			outcome = outcomeFail
+			abortBlobResponse(w, r)
+			return
+		}
+	} else {
+		sha = hex.EncodeToString(hasher.Sum(nil))
+	}
 	if plan.ExpectSHA != "" && !strings.EqualFold(sha, plan.ExpectSHA) {
 		// 坏字节可能已经发给客户端（没法收回，它会自校验）；
 		// 这里唯一要保证的是绝不把错内容写进缓存。
 		g.cache.DropPartial(plan.CacheKey)
+		if rec != nil {
+			rec.failAndDrop()
+			rec = nil
+		}
 		g.verifyFail.Add(1)
 		g.recordIntegrityFailure(plan, sha, tgt)
 		log.Printf("内容校验失败，不入缓存：期望 %s 实得 %s (%s)", plan.ExpectSHA, sha, safeUpstream(plan.Upstream))
 		outcome = outcomeFail
+		if sealed {
+			// 已发响应头：让连接异常终止，不能当普通完整 EOF 成功。
+			abortBlobResponse(w, r)
+		}
 		return
 	}
 	if checked, ok := checkDigest(resp.Header, sha); checked && !ok {
 		g.cache.DropPartial(plan.CacheKey)
+		if rec != nil {
+			rec.failAndDrop()
+			rec = nil
+		}
 		g.verifyFail.Add(1)
 		log.Printf("内容与上游声明的摘要不符，不入缓存：%s", safeUpstream(plan.Upstream))
 		outcome = outcomeFail
+		if sealed {
+			abortBlobResponse(w, r)
+		}
+		return
+	}
+	if recoveryOwned {
+		if rec == nil {
+			// 恢复写盘失败后的普通流仍已通过全文 network digest，不落残缺缓存。
+			g.st.RecordTraffic(store.TrafficBypass, store.KindOfKey(plan.CacheKey), sent)
+			outcome, committed = outcomeOK, true
+			return
+		}
+		if !strings.EqualFold(sha, rec.q.sha) {
+			rec.failAndDrop()
+			outcome = outcomeFail
+			abortBlobResponse(w, r)
+			return
+		}
+		e := store.CacheEntry{Key: plan.CacheKey, SHA256: sha, Size: sent,
+			ContentType: resp.Header.Get("Content-Type"), ETag: resp.Header.Get("ETag"),
+			LastModified: resp.Header.Get("Last-Modified"), Upstream: plan.Upstream.String(),
+			CreatedAt: g.now().Unix(), TTL: int64(ttl.Seconds()), Verify: store.VerifyVerified}
+		f, err := g.publishRecoveryBlobResult(plan, rec.q, g.recoveryPartPath(rec.q.identity), sent, rec.sess, &e)
+		if err != nil {
+			rec.failAndDrop()
+			log.Printf("恢复缓存发布失败: %v", logging.SafeErr(err))
+			return // 已发头，绝不 writeRecoveryError/第二响应
+		}
+		_ = f.Close()
+		rec.completed = true
+		_ = rec.sess.Drop()
+		g.recordBlobProvenance(e.SHA256, plan)
+		g.st.RecordTraffic(store.TrafficFill, store.KindOfKey(plan.CacheKey), sent)
+		outcome, committed = outcomeOK, true
 		return
 	}
 	// 与 fetch()/并行填充共用 blob 锁：否则落盘到写索引之间

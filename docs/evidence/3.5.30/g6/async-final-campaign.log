@@ -1,0 +1,10 @@
+# G6 async-final campaign
+
+- date: 2026-12-13
+- command: g6f_run_v4.py --base-tree /opt/data/cache/scratch/ml3529 --cand-tree /opt/data/cache/scratch/ml3530-g6slots/ms-tree --bin-dir /opt/data/cache/scratch/ml3530-g6slots/ab-bin-async-g6-final3 --go /opt/data/cache/scratch/toolchain/go/bin/go --run /opt/data/cache/scratch/ml3530-g6slots/ms-g6-async-final3 --rounds 2
+- campaign_sha256: ac3b204863b60bc48e4c88d4aabe1a3e35fe40bdff5a6dd1f45605f444ad113c
+- rounds: 2
+- samples: base 240 + cand 240 per round
+- verdict: PASS (round 1 PASS, round 2 PASS; 0 failures, 0 warnings)
+- independent recompute: PASS, consistent=true, failures=[0,0]
+- reconcile: PASS, stat_delta_count=0

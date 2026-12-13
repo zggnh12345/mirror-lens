@@ -47,10 +47,14 @@ type tokenEntry struct {
 }
 
 // tokenFlight 合并同一个 key 的并发刷新。
+// ownerCancel 是有界 owner 的取消函数；leader 的父/attempt 结束时取消它，
+// 所有 follower 通过 flight.done 同时收到通知，不再被固定 30s 拖住。
 type tokenFlight struct {
-	done chan struct{}
-	tok  string
-	err  error
+	done        chan struct{}
+	tok         string
+	err         error
+	ownerCancel context.CancelFunc
+	canceled    bool // 因 leader 取消而中止；仍活着的 follower 可重新竞争
 }
 
 type tokenCache struct {
@@ -118,42 +122,61 @@ func (c *tokenCache) pruneLocked() {
 //
 // creds 为 nil 表示匿名流程；非 nil 时按凭据模式决定 Token 端点是否带 Basic。
 func (c *tokenCache) get(ctx context.Context, rt http.RoundTripper, key tokenKey, ch v2auth.Challenge, scope string, creds *v2auth.Credentials) (string, error) {
-	c.mu.Lock()
-	if e, ok := c.m[key]; ok && time.Now().Before(e.exp) {
-		c.mu.Unlock()
-		metrics.TokenCacheHit()
-		return e.tok, nil
-	}
-	metrics.TokenCacheMiss()
-	if f, ok := c.flights[key]; ok {
-		c.mu.Unlock()
-		select {
-		case <-ctx.Done():
-			return "", ctx.Err()
-		case <-f.done:
-			return f.tok, f.err
+	for {
+		c.mu.Lock()
+		if e, ok := c.m[key]; ok && time.Now().Before(e.exp) {
+			c.mu.Unlock()
+			metrics.TokenCacheHit()
+			return e.tok, nil
 		}
-	}
-	f := &tokenFlight{done: make(chan struct{})}
-	c.flights[key] = f
-	c.mu.Unlock()
+		metrics.TokenCacheMiss()
+		if f, ok := c.flights[key]; ok {
+			c.mu.Unlock()
+			// follower 同时响应自身 ctx 与 flight done：任一先到都立即返回，
+			// 不会被 leader 的固定 30s 生命周期拖住。
+			select {
+			case <-ctx.Done():
+				return "", ctx.Err()
+			case <-f.done:
+				// 飞行因 leader 取消而中止且本 follower 仍活着：重新竞争，
+				// 可由缓存命中或新 flight 继续，不继承取消错误。
+				if f.canceled && ctx.Err() == nil {
+					continue
+				}
+				return f.tok, f.err
+			}
+		}
+		f := &tokenFlight{done: make(chan struct{})}
+		c.flights[key] = f
+		c.mu.Unlock()
 
-	// leader 不能跟着第一个请求的取消一起死：否则同 key 的等待者全被拖垮。
-	fetchCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 30*time.Second)
-	tok, ttl, err := fetchToken(fetchCtx, rt, ch, scope, creds)
-	cancel()
+		// leader 保留 WithoutCancel 的「不继承首个跟随者取消」语义，但 owner
+		// 必须可取消且有界：父/attempt 结束时立刻取消并通知所有 follower。
+		fetchCtx, cancelOwner := context.WithTimeout(context.WithoutCancel(ctx), 30*time.Second)
+		stop := context.AfterFunc(ctx, func() {
+			cancelOwner()
+			c.mu.Lock()
+			if c.flights[key] == f {
+				f.canceled = true
+			}
+			c.mu.Unlock()
+		})
+		tok, ttl, err := fetchToken(fetchCtx, rt, ch, scope, creds)
+		stop()
+		cancelOwner()
 
-	c.mu.Lock()
-	if err == nil {
-		c.pruneLocked()
-		c.m[key] = tokenEntry{tok: tok, exp: time.Now().Add(ttl)}
-		metrics.TokenCacheEntries(len(c.m))
+		c.mu.Lock()
+		if err == nil {
+			c.pruneLocked()
+			c.m[key] = tokenEntry{tok: tok, exp: time.Now().Add(ttl)}
+			metrics.TokenCacheEntries(len(c.m))
+		}
+		f.tok, f.err = tok, err
+		delete(c.flights, key)
+		close(f.done)
+		c.mu.Unlock()
+		return tok, err
 	}
-	f.tok, f.err = tok, err
-	delete(c.flights, key)
-	close(f.done)
-	c.mu.Unlock()
-	return tok, err
 }
 
 // invalidate 删除单个 key：401 失效刷新与凭据变更都走这里。

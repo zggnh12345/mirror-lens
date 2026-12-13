@@ -1,0 +1,142 @@
+=== RUN   TestRecoveryInterruptedTailFinalCheckpoint
+--- PASS: TestRecoveryInterruptedTailFinalCheckpoint (0.08s)
+=== RUN   TestRecoveryRewindAfterTruncatedTailServesFull
+--- PASS: TestRecoveryRewindAfterTruncatedTailServesFull (0.07s)
+=== RUN   TestColdStreamNoPersistenceBarrierDuringBody
+2026/12/12 19:07:46 内容校验失败，不入缓存：期望 4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25 实得 2ccdc9642c5c85916cef34079893e74f9067a9fc6c49998d544de0aa2aec8ec8 (http://registry.test/v2/library/alpine/blobs/sha256:4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25)
+--- PASS: TestColdStreamNoPersistenceBarrierDuringBody (0.15s)
+=== RUN   TestRecoveryInterruptedTailFinalCheckpoint
+--- PASS: TestRecoveryInterruptedTailFinalCheckpoint (0.05s)
+=== RUN   TestRecoveryRewindAfterTruncatedTailServesFull
+--- PASS: TestRecoveryRewindAfterTruncatedTailServesFull (0.07s)
+=== RUN   TestColdStreamNoPersistenceBarrierDuringBody
+2026/12/12 19:07:46 内容校验失败，不入缓存：期望 4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25 实得 2ccdc9642c5c85916cef34079893e74f9067a9fc6c49998d544de0aa2aec8ec8 (http://registry.test/v2/library/alpine/blobs/sha256:4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25)
+--- PASS: TestColdStreamNoPersistenceBarrierDuringBody (0.17s)
+=== RUN   TestRecoveryInterruptedTailFinalCheckpoint
+--- PASS: TestRecoveryInterruptedTailFinalCheckpoint (0.05s)
+=== RUN   TestRecoveryRewindAfterTruncatedTailServesFull
+--- PASS: TestRecoveryRewindAfterTruncatedTailServesFull (0.08s)
+=== RUN   TestColdStreamNoPersistenceBarrierDuringBody
+2026/12/12 19:07:47 内容校验失败，不入缓存：期望 4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25 实得 2ccdc9642c5c85916cef34079893e74f9067a9fc6c49998d544de0aa2aec8ec8 (http://registry.test/v2/library/alpine/blobs/sha256:4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25)
+--- PASS: TestColdStreamNoPersistenceBarrierDuringBody (0.16s)
+=== RUN   TestRecoveryInterruptedTailFinalCheckpoint
+--- PASS: TestRecoveryInterruptedTailFinalCheckpoint (0.06s)
+=== RUN   TestRecoveryRewindAfterTruncatedTailServesFull
+--- PASS: TestRecoveryRewindAfterTruncatedTailServesFull (0.08s)
+=== RUN   TestColdStreamNoPersistenceBarrierDuringBody
+2026/12/12 19:07:47 内容校验失败，不入缓存：期望 4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25 实得 2ccdc9642c5c85916cef34079893e74f9067a9fc6c49998d544de0aa2aec8ec8 (http://registry.test/v2/library/alpine/blobs/sha256:4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25)
+--- PASS: TestColdStreamNoPersistenceBarrierDuringBody (0.15s)
+=== RUN   TestRecoveryInterruptedTailFinalCheckpoint
+--- PASS: TestRecoveryInterruptedTailFinalCheckpoint (0.05s)
+=== RUN   TestRecoveryRewindAfterTruncatedTailServesFull
+--- PASS: TestRecoveryRewindAfterTruncatedTailServesFull (0.09s)
+=== RUN   TestColdStreamNoPersistenceBarrierDuringBody
+2026/12/12 19:07:47 内容校验失败，不入缓存：期望 4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25 实得 2ccdc9642c5c85916cef34079893e74f9067a9fc6c49998d544de0aa2aec8ec8 (http://registry.test/v2/library/alpine/blobs/sha256:4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25)
+--- PASS: TestColdStreamNoPersistenceBarrierDuringBody (0.18s)
+=== RUN   TestRecoveryInterruptedTailFinalCheckpoint
+--- PASS: TestRecoveryInterruptedTailFinalCheckpoint (0.06s)
+=== RUN   TestRecoveryRewindAfterTruncatedTailServesFull
+--- PASS: TestRecoveryRewindAfterTruncatedTailServesFull (0.08s)
+=== RUN   TestColdStreamNoPersistenceBarrierDuringBody
+2026/12/12 19:07:47 内容校验失败，不入缓存：期望 4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25 实得 2ccdc9642c5c85916cef34079893e74f9067a9fc6c49998d544de0aa2aec8ec8 (http://registry.test/v2/library/alpine/blobs/sha256:4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25)
+--- PASS: TestColdStreamNoPersistenceBarrierDuringBody (0.16s)
+=== RUN   TestRecoveryInterruptedTailFinalCheckpoint
+--- PASS: TestRecoveryInterruptedTailFinalCheckpoint (0.07s)
+=== RUN   TestRecoveryRewindAfterTruncatedTailServesFull
+--- PASS: TestRecoveryRewindAfterTruncatedTailServesFull (0.09s)
+=== RUN   TestColdStreamNoPersistenceBarrierDuringBody
+2026/12/12 19:07:48 内容校验失败，不入缓存：期望 4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25 实得 2ccdc9642c5c85916cef34079893e74f9067a9fc6c49998d544de0aa2aec8ec8 (http://registry.test/v2/library/alpine/blobs/sha256:4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25)
+--- PASS: TestColdStreamNoPersistenceBarrierDuringBody (0.17s)
+=== RUN   TestRecoveryInterruptedTailFinalCheckpoint
+--- PASS: TestRecoveryInterruptedTailFinalCheckpoint (0.07s)
+=== RUN   TestRecoveryRewindAfterTruncatedTailServesFull
+--- PASS: TestRecoveryRewindAfterTruncatedTailServesFull (0.07s)
+=== RUN   TestColdStreamNoPersistenceBarrierDuringBody
+2026/12/12 19:07:48 内容校验失败，不入缓存：期望 4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25 实得 2ccdc9642c5c85916cef34079893e74f9067a9fc6c49998d544de0aa2aec8ec8 (http://registry.test/v2/library/alpine/blobs/sha256:4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25)
+--- PASS: TestColdStreamNoPersistenceBarrierDuringBody (0.17s)
+=== RUN   TestRecoveryInterruptedTailFinalCheckpoint
+--- PASS: TestRecoveryInterruptedTailFinalCheckpoint (0.06s)
+=== RUN   TestRecoveryRewindAfterTruncatedTailServesFull
+--- PASS: TestRecoveryRewindAfterTruncatedTailServesFull (0.07s)
+=== RUN   TestColdStreamNoPersistenceBarrierDuringBody
+2026/12/12 19:07:48 内容校验失败，不入缓存：期望 4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25 实得 2ccdc9642c5c85916cef34079893e74f9067a9fc6c49998d544de0aa2aec8ec8 (http://registry.test/v2/library/alpine/blobs/sha256:4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25)
+--- PASS: TestColdStreamNoPersistenceBarrierDuringBody (0.15s)
+=== RUN   TestRecoveryInterruptedTailFinalCheckpoint
+--- PASS: TestRecoveryInterruptedTailFinalCheckpoint (0.07s)
+=== RUN   TestRecoveryRewindAfterTruncatedTailServesFull
+--- PASS: TestRecoveryRewindAfterTruncatedTailServesFull (0.06s)
+=== RUN   TestColdStreamNoPersistenceBarrierDuringBody
+2026/12/12 19:07:49 内容校验失败，不入缓存：期望 4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25 实得 2ccdc9642c5c85916cef34079893e74f9067a9fc6c49998d544de0aa2aec8ec8 (http://registry.test/v2/library/alpine/blobs/sha256:4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25)
+--- PASS: TestColdStreamNoPersistenceBarrierDuringBody (0.15s)
+=== RUN   TestRecoveryInterruptedTailFinalCheckpoint
+--- PASS: TestRecoveryInterruptedTailFinalCheckpoint (0.05s)
+=== RUN   TestRecoveryRewindAfterTruncatedTailServesFull
+--- PASS: TestRecoveryRewindAfterTruncatedTailServesFull (0.07s)
+=== RUN   TestColdStreamNoPersistenceBarrierDuringBody
+2026/12/12 19:07:49 内容校验失败，不入缓存：期望 4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25 实得 2ccdc9642c5c85916cef34079893e74f9067a9fc6c49998d544de0aa2aec8ec8 (http://registry.test/v2/library/alpine/blobs/sha256:4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25)
+--- PASS: TestColdStreamNoPersistenceBarrierDuringBody (0.20s)
+=== RUN   TestRecoveryInterruptedTailFinalCheckpoint
+--- PASS: TestRecoveryInterruptedTailFinalCheckpoint (0.07s)
+=== RUN   TestRecoveryRewindAfterTruncatedTailServesFull
+--- PASS: TestRecoveryRewindAfterTruncatedTailServesFull (0.07s)
+=== RUN   TestColdStreamNoPersistenceBarrierDuringBody
+2026/12/12 19:07:49 内容校验失败，不入缓存：期望 4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25 实得 2ccdc9642c5c85916cef34079893e74f9067a9fc6c49998d544de0aa2aec8ec8 (http://registry.test/v2/library/alpine/blobs/sha256:4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25)
+--- PASS: TestColdStreamNoPersistenceBarrierDuringBody (0.16s)
+=== RUN   TestRecoveryInterruptedTailFinalCheckpoint
+--- PASS: TestRecoveryInterruptedTailFinalCheckpoint (0.07s)
+=== RUN   TestRecoveryRewindAfterTruncatedTailServesFull
+--- PASS: TestRecoveryRewindAfterTruncatedTailServesFull (0.06s)
+=== RUN   TestColdStreamNoPersistenceBarrierDuringBody
+2026/12/12 19:07:50 内容校验失败，不入缓存：期望 4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25 实得 2ccdc9642c5c85916cef34079893e74f9067a9fc6c49998d544de0aa2aec8ec8 (http://registry.test/v2/library/alpine/blobs/sha256:4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25)
+--- PASS: TestColdStreamNoPersistenceBarrierDuringBody (0.16s)
+=== RUN   TestRecoveryInterruptedTailFinalCheckpoint
+--- PASS: TestRecoveryInterruptedTailFinalCheckpoint (0.40s)
+=== RUN   TestRecoveryRewindAfterTruncatedTailServesFull
+--- PASS: TestRecoveryRewindAfterTruncatedTailServesFull (0.07s)
+=== RUN   TestColdStreamNoPersistenceBarrierDuringBody
+2026/12/12 19:07:50 内容校验失败，不入缓存：期望 4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25 实得 2ccdc9642c5c85916cef34079893e74f9067a9fc6c49998d544de0aa2aec8ec8 (http://registry.test/v2/library/alpine/blobs/sha256:4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25)
+--- PASS: TestColdStreamNoPersistenceBarrierDuringBody (0.15s)
+=== RUN   TestRecoveryInterruptedTailFinalCheckpoint
+--- PASS: TestRecoveryInterruptedTailFinalCheckpoint (0.06s)
+=== RUN   TestRecoveryRewindAfterTruncatedTailServesFull
+--- PASS: TestRecoveryRewindAfterTruncatedTailServesFull (0.06s)
+=== RUN   TestColdStreamNoPersistenceBarrierDuringBody
+2026/12/12 19:07:51 内容校验失败，不入缓存：期望 4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25 实得 2ccdc9642c5c85916cef34079893e74f9067a9fc6c49998d544de0aa2aec8ec8 (http://registry.test/v2/library/alpine/blobs/sha256:4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25)
+--- PASS: TestColdStreamNoPersistenceBarrierDuringBody (0.17s)
+=== RUN   TestRecoveryInterruptedTailFinalCheckpoint
+--- PASS: TestRecoveryInterruptedTailFinalCheckpoint (0.05s)
+=== RUN   TestRecoveryRewindAfterTruncatedTailServesFull
+--- PASS: TestRecoveryRewindAfterTruncatedTailServesFull (0.07s)
+=== RUN   TestColdStreamNoPersistenceBarrierDuringBody
+2026/12/12 19:07:51 内容校验失败，不入缓存：期望 4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25 实得 2ccdc9642c5c85916cef34079893e74f9067a9fc6c49998d544de0aa2aec8ec8 (http://registry.test/v2/library/alpine/blobs/sha256:4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25)
+--- PASS: TestColdStreamNoPersistenceBarrierDuringBody (0.15s)
+=== RUN   TestRecoveryInterruptedTailFinalCheckpoint
+--- PASS: TestRecoveryInterruptedTailFinalCheckpoint (0.07s)
+=== RUN   TestRecoveryRewindAfterTruncatedTailServesFull
+--- PASS: TestRecoveryRewindAfterTruncatedTailServesFull (0.07s)
+=== RUN   TestColdStreamNoPersistenceBarrierDuringBody
+2026/12/12 19:07:51 内容校验失败，不入缓存：期望 4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25 实得 2ccdc9642c5c85916cef34079893e74f9067a9fc6c49998d544de0aa2aec8ec8 (http://registry.test/v2/library/alpine/blobs/sha256:4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25)
+--- PASS: TestColdStreamNoPersistenceBarrierDuringBody (0.19s)
+=== RUN   TestRecoveryInterruptedTailFinalCheckpoint
+--- PASS: TestRecoveryInterruptedTailFinalCheckpoint (0.07s)
+=== RUN   TestRecoveryRewindAfterTruncatedTailServesFull
+--- PASS: TestRecoveryRewindAfterTruncatedTailServesFull (0.09s)
+=== RUN   TestColdStreamNoPersistenceBarrierDuringBody
+2026/12/12 19:07:51 内容校验失败，不入缓存：期望 4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25 实得 2ccdc9642c5c85916cef34079893e74f9067a9fc6c49998d544de0aa2aec8ec8 (http://registry.test/v2/library/alpine/blobs/sha256:4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25)
+--- PASS: TestColdStreamNoPersistenceBarrierDuringBody (0.15s)
+=== RUN   TestRecoveryInterruptedTailFinalCheckpoint
+--- PASS: TestRecoveryInterruptedTailFinalCheckpoint (0.07s)
+=== RUN   TestRecoveryRewindAfterTruncatedTailServesFull
+--- PASS: TestRecoveryRewindAfterTruncatedTailServesFull (0.07s)
+=== RUN   TestColdStreamNoPersistenceBarrierDuringBody
+2026/12/12 19:07:52 内容校验失败，不入缓存：期望 4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25 实得 2ccdc9642c5c85916cef34079893e74f9067a9fc6c49998d544de0aa2aec8ec8 (http://registry.test/v2/library/alpine/blobs/sha256:4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25)
+--- PASS: TestColdStreamNoPersistenceBarrierDuringBody (0.15s)
+=== RUN   TestRecoveryInterruptedTailFinalCheckpoint
+--- PASS: TestRecoveryInterruptedTailFinalCheckpoint (0.06s)
+=== RUN   TestRecoveryRewindAfterTruncatedTailServesFull
+--- PASS: TestRecoveryRewindAfterTruncatedTailServesFull (0.08s)
+=== RUN   TestColdStreamNoPersistenceBarrierDuringBody
+2026/12/12 19:07:52 内容校验失败，不入缓存：期望 4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25 实得 2ccdc9642c5c85916cef34079893e74f9067a9fc6c49998d544de0aa2aec8ec8 (http://registry.test/v2/library/alpine/blobs/sha256:4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25)
+--- PASS: TestColdStreamNoPersistenceBarrierDuringBody (0.15s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	6.309s

@@ -1,0 +1,17 @@
+{
+  "first_status": 200,
+  "cut_after_bytes": 100663296,
+  "part_after_abort": 100728832,
+  "meta_after_abort": 1,
+  "second_status": 200,
+  "second_bytes": 268435456,
+  "sha_ok": true,
+  "upstream_total_sent": 274284208,
+  "upstream_equals_size": false,
+  "resume_saved_bytes": 94814544,
+  "part_after_done": 0,
+  "meta_after_done": 0,
+  "ok": true
+}
+[stop] server pid=244953 rc=0 exited=True
+[stop] upstream pid=244946 rc=-15 exited=True

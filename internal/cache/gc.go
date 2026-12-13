@@ -95,14 +95,18 @@ func lockFile(f *os.File) (ok bool, err error) {
 // 只删一个会让下次续传拿到对不上的长度。
 // 判断在用不靠 mtime（刚打开还没写的任务 mtime 也旧），而是抢文件锁：
 // 抢到才算没人写，并持锁删除。
+//
+// 新 namespace 由 SweepRecovery 处理：两个 namespace 都在这里统一回收。
 func (s *Store) SweepPartial(olderThan int64) (files int, freed int64, err error) {
+	files, freed, err = s.SweepRecovery(olderThan)
+
 	dir := s.partialDir()
-	entries, err := os.ReadDir(dir)
-	if err != nil {
-		if os.IsNotExist(err) {
-			return 0, 0, nil
+	entries, err2 := os.ReadDir(dir)
+	if err2 != nil {
+		if os.IsNotExist(err2) {
+			return files, freed, err
 		}
-		return 0, 0, err
+		return files, freed, err2
 	}
 	// 按 base 归并：base.part + base.json
 	bases := map[string]bool{}
@@ -213,4 +217,117 @@ func (s *Store) dropPartialLocked(part, meta string) (files int, freed int64, ok
 		}
 	}
 	return files, size, true
+}
+
+// SweepRecovery 回收 blob-recovery-v1 namespace。
+// 固定 .lock-<twohex> 是稳定锁文件，永不在线 unlink；只处理 <id>.part/.json(.tmp)。
+// 每个 id 都 TrySession → 锁内重检 → 删；抢不到锁说明有活动会话，跳过。
+// 合法 pair 用 meta 的进度时间（UpdatedUnix），孤儿退回 mtime 判断。
+func (s *Store) SweepRecovery(olderThan int64) (files int, freed int64, err error) {
+	dir := s.recoveryDir()
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		if os.IsNotExist(err) {
+			return 0, 0, nil
+		}
+		return 0, 0, err
+	}
+	bases := map[string]bool{}
+	for _, e := range entries {
+		n := e.Name()
+		if strings.HasPrefix(n, ".lock-") {
+			continue // 稳定锁文件永远不删
+		}
+		switch {
+		case strings.HasSuffix(n, ".part"):
+			if base := strings.TrimSuffix(n, ".part"); validRecoveryID(base) {
+				bases[base] = true
+			}
+		case strings.HasSuffix(n, ".json"):
+			if base := strings.TrimSuffix(n, ".json"); validRecoveryID(base) {
+				bases[base] = true
+			}
+		case strings.HasSuffix(n, ".json.tmp"):
+			// Checkpoint 写 meta 时崩了留下的临时文件：纳入 base 在锁内重检，
+			// 避免删掉持锁正在写的 tmp（R1 §7）。
+			if base := strings.TrimSuffix(n, ".json.tmp"); validRecoveryID(base) {
+				bases[base] = true
+			}
+		}
+	}
+	for base := range bases {
+		sess, ae := s.TryAcquireRecovery(base)
+		if ae != nil {
+			// busy：活动会话；unsupported/IO：fail closed，均不删。
+			continue
+		}
+		func() {
+			defer sess.Release()
+			part := sess.part
+			meta := sess.meta
+			tmpMeta := meta + ".tmp"
+			pfi, pe := os.Lstat(part)
+			mfi, me := os.Lstat(meta)
+
+			// 合法 pair：meta 严格可解析、identity 匹配、数据不短于 Have。
+			// 双槽容器可能保留未 checkpoint 尾部，故 size>=Have 而非相等。
+			legal := false
+			var progress int64
+			if pe == nil && me == nil && pfi.Mode().IsRegular() && mfi.Mode().IsRegular() {
+				if m, merr := readRecoveryMetaStrict(meta, base); merr == nil && pfi.Size() >= m.Have {
+					legal = true
+					progress = m.UpdatedUnix
+				}
+			}
+			stale := false
+			if legal && progress > 0 {
+				stale = progress < olderThan
+			} else {
+				// 孤儿（缺 meta / meta 损坏 / 进度时间不可用）退回 mtime。
+				newest := int64(0)
+				for _, fi := range []os.FileInfo{pfi, mfi} {
+					if fi != nil && fi.ModTime().Unix() > newest {
+						newest = fi.ModTime().Unix()
+					}
+				}
+				stale = newest > 0 && newest < olderThan
+			}
+			if !stale {
+				return
+			}
+			// 锁内重检孤儿 tmp：持锁者正在写的 tmp 其 base 也有活动会话，
+			// 这里能拿到锁说明无活动 writer，再按 mtime 清。
+			if tfi, te := os.Lstat(tmpMeta); te == nil && tfi.ModTime().Unix() < olderThan {
+				if os.Remove(tmpMeta) == nil {
+					files++
+				}
+			}
+
+			var size int64
+			var metaCounted, partCounted bool
+			if fi, e := os.Lstat(meta); e == nil && fi.Mode().IsRegular() {
+				size += fi.Size()
+				metaCounted = true
+			}
+			if fi, e := os.Lstat(part); e == nil && fi.Mode().IsRegular() {
+				size += fi.Size()
+				partCounted = true
+			}
+			// 先撤 meta 并同步目录，失败则不碰 part（R1 §7）。
+			if metaCounted || partCounted {
+				if revErr := sess.revokeRecoveryMeta(); revErr != nil {
+					return
+				}
+			}
+			// revokeRecoveryMeta 已撤 meta；这里补删 part 与残留 tmp。
+			if partCounted && os.Remove(part) == nil {
+				files++
+			}
+			if metaCounted {
+				files++
+			} // meta 由 revokeRecoveryMeta 撤除
+			freed += size
+		}()
+	}
+	return files, freed, err
 }

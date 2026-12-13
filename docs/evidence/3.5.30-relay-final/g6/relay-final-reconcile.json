@@ -1,0 +1,19 @@
+{
+  "kind": "G6_ANALYZER_INDEPENDENT_RECONCILE",
+  "rounds": [
+    {
+      "round": 1,
+      "analyzer_verdict": "PASS",
+      "independent_failures": 0
+    },
+    {
+      "round": 2,
+      "analyzer_verdict": "PASS",
+      "independent_failures": 0
+    }
+  ],
+  "stat_delta_count": 0,
+  "stat_deltas": [],
+  "campaign_sha256": "48bd220d1a958de02148380b9b41dd246dc08b143ba8d4bfbd15db396f717ffe",
+  "verdict": "PASS"
+}

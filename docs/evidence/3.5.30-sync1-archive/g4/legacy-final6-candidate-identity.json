@@ -1,0 +1,10 @@
+{
+  "tag": "final6",
+  "tree": "/opt/data/cache/scratch/ml3530-g6slots/ms-tree",
+  "baseline": "/opt/data/cache/scratch/ml3529",
+  "baseline_commit": "1ee450b69646d431ca5576302d59941d8a7ca963",
+  "candidate_code_digest": "e1cd9ad12b98681cc115a7dab929077e8198331e79bba2eca8ac5519b7ebb20c",
+  "files_in_manifest": 930,
+  "deleted_entries": 0,
+  "deleted": []
+}

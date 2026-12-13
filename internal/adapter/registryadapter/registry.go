@@ -190,14 +190,32 @@ func (a *Adapter) Match(path string) bool {
 	return path == "/v2" || strings.HasPrefix(path, "/v2/")
 }
 
+// claim 是严格 blob digest 解析时留下的不可伪造快照：类型与字段都不导出，
+// 包外无法用结构体字面量捏造；访问器只返回字符串副本。
+type blobClaim struct {
+	host   string
+	repo   string
+	digest string
+}
+
 // ParsedPath 是一次请求路径的唯一解析结果。Host、Repo、Name、Ref 和
 // referrers 判断都从这里出去，Gateway 与 Plan 不再各自拆路径。
 type ParsedPath struct {
-	Kind Kind
-	Host string // 逻辑 Host；ping 为空
-	Repo string // 原始 repo（含 Host 前缀）
-	Name string // 去掉 Host 前缀后的上游仓库名
-	Ref  string // manifest tag/digest，或 blob digest
+	Kind  Kind
+	Host  string     // 逻辑 Host；ping 为空
+	Repo  string     // 原始 repo（含 Host 前缀）
+	Name  string     // 去掉 Host 前缀后的上游仓库名
+	Ref   string     // manifest tag/digest，或 blob digest
+	claim *blobClaim // 仅 ParsePath 的严格 blob digest 分支设置
+}
+
+// BlobClaim 返回解析时对严格 blob digest 的不可变快照。
+// 非 blob（或伪造的零值）返回 ok=false；导出字段被改动不会影响快照。
+func (p ParsedPath) BlobClaim() (host, repo, digest string, ok bool) {
+	if p.claim == nil {
+		return "", "", "", false
+	}
+	return p.claim.host, p.claim.repo, p.claim.digest, true
 }
 
 // ParsePath 把 /v2/... 解析成唯一结果。
@@ -272,7 +290,11 @@ func (a *Adapter) ParsePath(path string) (ParsedPath, error) {
 		if err != nil {
 			return ParsedPath{}, err
 		}
-		return ParsedPath{Kind: KindBlob, Host: host, Repo: repo, Name: name, Ref: dig}, nil
+		return ParsedPath{Kind: KindBlob, Host: host, Repo: repo, Name: name, Ref: dig,
+			// claim.repo 取去掉 Host 前缀的仓库名：与 blob Plan.Repo 以及
+			// RecoveryIdentityFor 的 repo 参数同源；Host 单独占一格，不重复
+			// 编码进 repo。原始带前缀路径仍可从导出字段 Repo 逐项比对。
+			claim: &blobClaim{host: host, repo: name, digest: dig}}, nil
 	}
 	return ParsedPath{}, adapter.ErrBadPath
 }
@@ -385,11 +407,15 @@ func (a *Adapter) PlanParsed(r *http.Request, parsed ParsedPath) (*adapter.Plan,
 		// （OnFallback 写 repoHost），blob 跟着 manifest 走同一个站点即可。
 		// 独立挂 fallback 会让每个 4xx 的层请求都多打一次真实外网。
 		kindName, schedKey, official := a.sched(host, foreign)
+		// P2 身份：blob Plan 也必须带仓库名与完整 digest，不能只靠 CacheKey /
+		// ExpectSHA 让 Gateway 自己再拆一次路径。
 		return &adapter.Plan{
 			Kind:            kindName,
 			ResourceKind:    adapter.ResourceBlob,
 			SchedKey:        schedKey,
 			LogicalHost:     host,
+			Repo:            name,
+			Ref:             ref,
 			Registry:        true,
 			Upstream:        up,
 			LogicalUpstream: up,

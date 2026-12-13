@@ -1,0 +1,482 @@
+=== RUN   TestRecoveryLocksBusyErrorUnsupportedAndRelease
+--- PASS: TestRecoveryLocksBusyErrorUnsupportedAndRelease (0.13s)
+=== RUN   TestRecoveryLocksCrossProcessSingleWriter
+--- PASS: TestRecoveryLocksCrossProcessSingleWriter (0.17s)
+=== RUN   TestRecoveryCheckpointCrashPoints
+=== RUN   TestRecoveryCheckpointCrashPoints/data-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/data-close
+=== RUN   TestRecoveryCheckpointCrashPoints/reopen-stat
+=== RUN   TestRecoveryCheckpointCrashPoints/meta-tmp-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/rename
+=== RUN   TestRecoveryCheckpointCrashPoints/dir-sync
+--- PASS: TestRecoveryCheckpointCrashPoints (0.39s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-sync (0.06s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-close (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/reopen-stat (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/meta-tmp-sync (0.07s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/rename (0.13s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/dir-sync (0.04s)
+=== RUN   TestRecoverySweepSkipsActiveAndCleansOrphans
+--- PASS: TestRecoverySweepSkipsActiveAndCleansOrphans (0.03s)
+=== RUN   TestRecoverySweepUsesProgressTimeNotMtime
+--- PASS: TestRecoverySweepUsesProgressTimeNotMtime (0.04s)
+=== RUN   TestRecoverySweepPartialDelegatesToRecoveryNamespace
+--- PASS: TestRecoverySweepPartialDelegatesToRecoveryNamespace (0.02s)
+=== RUN   TestRecoveryLocksBusyErrorUnsupportedAndRelease
+--- PASS: TestRecoveryLocksBusyErrorUnsupportedAndRelease (0.14s)
+=== RUN   TestRecoveryLocksCrossProcessSingleWriter
+--- PASS: TestRecoveryLocksCrossProcessSingleWriter (0.17s)
+=== RUN   TestRecoveryCheckpointCrashPoints
+=== RUN   TestRecoveryCheckpointCrashPoints/data-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/data-close
+=== RUN   TestRecoveryCheckpointCrashPoints/reopen-stat
+=== RUN   TestRecoveryCheckpointCrashPoints/meta-tmp-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/rename
+=== RUN   TestRecoveryCheckpointCrashPoints/dir-sync
+--- PASS: TestRecoveryCheckpointCrashPoints (0.33s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-sync (0.07s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-close (0.06s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/reopen-stat (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/meta-tmp-sync (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/rename (0.06s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/dir-sync (0.05s)
+=== RUN   TestRecoverySweepSkipsActiveAndCleansOrphans
+--- PASS: TestRecoverySweepSkipsActiveAndCleansOrphans (0.04s)
+=== RUN   TestRecoverySweepUsesProgressTimeNotMtime
+--- PASS: TestRecoverySweepUsesProgressTimeNotMtime (0.02s)
+=== RUN   TestRecoverySweepPartialDelegatesToRecoveryNamespace
+--- PASS: TestRecoverySweepPartialDelegatesToRecoveryNamespace (0.01s)
+=== RUN   TestRecoveryLocksBusyErrorUnsupportedAndRelease
+--- PASS: TestRecoveryLocksBusyErrorUnsupportedAndRelease (0.13s)
+=== RUN   TestRecoveryLocksCrossProcessSingleWriter
+--- PASS: TestRecoveryLocksCrossProcessSingleWriter (0.17s)
+=== RUN   TestRecoveryCheckpointCrashPoints
+=== RUN   TestRecoveryCheckpointCrashPoints/data-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/data-close
+=== RUN   TestRecoveryCheckpointCrashPoints/reopen-stat
+=== RUN   TestRecoveryCheckpointCrashPoints/meta-tmp-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/rename
+=== RUN   TestRecoveryCheckpointCrashPoints/dir-sync
+--- PASS: TestRecoveryCheckpointCrashPoints (0.28s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-sync (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-close (0.04s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/reopen-stat (0.04s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/meta-tmp-sync (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/rename (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/dir-sync (0.04s)
+=== RUN   TestRecoverySweepSkipsActiveAndCleansOrphans
+--- PASS: TestRecoverySweepSkipsActiveAndCleansOrphans (0.03s)
+=== RUN   TestRecoverySweepUsesProgressTimeNotMtime
+--- PASS: TestRecoverySweepUsesProgressTimeNotMtime (0.02s)
+=== RUN   TestRecoverySweepPartialDelegatesToRecoveryNamespace
+--- PASS: TestRecoverySweepPartialDelegatesToRecoveryNamespace (0.01s)
+=== RUN   TestRecoveryLocksBusyErrorUnsupportedAndRelease
+--- PASS: TestRecoveryLocksBusyErrorUnsupportedAndRelease (0.13s)
+=== RUN   TestRecoveryLocksCrossProcessSingleWriter
+--- PASS: TestRecoveryLocksCrossProcessSingleWriter (0.18s)
+=== RUN   TestRecoveryCheckpointCrashPoints
+=== RUN   TestRecoveryCheckpointCrashPoints/data-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/data-close
+=== RUN   TestRecoveryCheckpointCrashPoints/reopen-stat
+=== RUN   TestRecoveryCheckpointCrashPoints/meta-tmp-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/rename
+=== RUN   TestRecoveryCheckpointCrashPoints/dir-sync
+--- PASS: TestRecoveryCheckpointCrashPoints (0.34s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-sync (0.06s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-close (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/reopen-stat (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/meta-tmp-sync (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/rename (0.06s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/dir-sync (0.07s)
+=== RUN   TestRecoverySweepSkipsActiveAndCleansOrphans
+--- PASS: TestRecoverySweepSkipsActiveAndCleansOrphans (0.02s)
+=== RUN   TestRecoverySweepUsesProgressTimeNotMtime
+--- PASS: TestRecoverySweepUsesProgressTimeNotMtime (0.02s)
+=== RUN   TestRecoverySweepPartialDelegatesToRecoveryNamespace
+--- PASS: TestRecoverySweepPartialDelegatesToRecoveryNamespace (0.01s)
+=== RUN   TestRecoveryLocksBusyErrorUnsupportedAndRelease
+--- PASS: TestRecoveryLocksBusyErrorUnsupportedAndRelease (0.14s)
+=== RUN   TestRecoveryLocksCrossProcessSingleWriter
+--- PASS: TestRecoveryLocksCrossProcessSingleWriter (0.17s)
+=== RUN   TestRecoveryCheckpointCrashPoints
+=== RUN   TestRecoveryCheckpointCrashPoints/data-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/data-close
+=== RUN   TestRecoveryCheckpointCrashPoints/reopen-stat
+=== RUN   TestRecoveryCheckpointCrashPoints/meta-tmp-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/rename
+=== RUN   TestRecoveryCheckpointCrashPoints/dir-sync
+--- PASS: TestRecoveryCheckpointCrashPoints (0.31s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-sync (0.06s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-close (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/reopen-stat (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/meta-tmp-sync (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/rename (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/dir-sync (0.05s)
+=== RUN   TestRecoverySweepSkipsActiveAndCleansOrphans
+--- PASS: TestRecoverySweepSkipsActiveAndCleansOrphans (0.02s)
+=== RUN   TestRecoverySweepUsesProgressTimeNotMtime
+--- PASS: TestRecoverySweepUsesProgressTimeNotMtime (0.02s)
+=== RUN   TestRecoverySweepPartialDelegatesToRecoveryNamespace
+--- PASS: TestRecoverySweepPartialDelegatesToRecoveryNamespace (0.01s)
+=== RUN   TestRecoveryLocksBusyErrorUnsupportedAndRelease
+--- PASS: TestRecoveryLocksBusyErrorUnsupportedAndRelease (0.13s)
+=== RUN   TestRecoveryLocksCrossProcessSingleWriter
+--- PASS: TestRecoveryLocksCrossProcessSingleWriter (0.17s)
+=== RUN   TestRecoveryCheckpointCrashPoints
+=== RUN   TestRecoveryCheckpointCrashPoints/data-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/data-close
+=== RUN   TestRecoveryCheckpointCrashPoints/reopen-stat
+=== RUN   TestRecoveryCheckpointCrashPoints/meta-tmp-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/rename
+=== RUN   TestRecoveryCheckpointCrashPoints/dir-sync
+--- PASS: TestRecoveryCheckpointCrashPoints (0.30s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-sync (0.04s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-close (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/reopen-stat (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/meta-tmp-sync (0.06s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/rename (0.06s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/dir-sync (0.05s)
+=== RUN   TestRecoverySweepSkipsActiveAndCleansOrphans
+--- PASS: TestRecoverySweepSkipsActiveAndCleansOrphans (0.03s)
+=== RUN   TestRecoverySweepUsesProgressTimeNotMtime
+--- PASS: TestRecoverySweepUsesProgressTimeNotMtime (0.03s)
+=== RUN   TestRecoverySweepPartialDelegatesToRecoveryNamespace
+--- PASS: TestRecoverySweepPartialDelegatesToRecoveryNamespace (0.01s)
+=== RUN   TestRecoveryLocksBusyErrorUnsupportedAndRelease
+--- PASS: TestRecoveryLocksBusyErrorUnsupportedAndRelease (0.14s)
+=== RUN   TestRecoveryLocksCrossProcessSingleWriter
+--- PASS: TestRecoveryLocksCrossProcessSingleWriter (0.17s)
+=== RUN   TestRecoveryCheckpointCrashPoints
+=== RUN   TestRecoveryCheckpointCrashPoints/data-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/data-close
+=== RUN   TestRecoveryCheckpointCrashPoints/reopen-stat
+=== RUN   TestRecoveryCheckpointCrashPoints/meta-tmp-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/rename
+=== RUN   TestRecoveryCheckpointCrashPoints/dir-sync
+--- PASS: TestRecoveryCheckpointCrashPoints (0.31s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-sync (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-close (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/reopen-stat (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/meta-tmp-sync (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/rename (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/dir-sync (0.05s)
+=== RUN   TestRecoverySweepSkipsActiveAndCleansOrphans
+--- PASS: TestRecoverySweepSkipsActiveAndCleansOrphans (0.03s)
+=== RUN   TestRecoverySweepUsesProgressTimeNotMtime
+--- PASS: TestRecoverySweepUsesProgressTimeNotMtime (0.02s)
+=== RUN   TestRecoverySweepPartialDelegatesToRecoveryNamespace
+--- PASS: TestRecoverySweepPartialDelegatesToRecoveryNamespace (0.01s)
+=== RUN   TestRecoveryLocksBusyErrorUnsupportedAndRelease
+--- PASS: TestRecoveryLocksBusyErrorUnsupportedAndRelease (0.13s)
+=== RUN   TestRecoveryLocksCrossProcessSingleWriter
+--- PASS: TestRecoveryLocksCrossProcessSingleWriter (0.18s)
+=== RUN   TestRecoveryCheckpointCrashPoints
+=== RUN   TestRecoveryCheckpointCrashPoints/data-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/data-close
+=== RUN   TestRecoveryCheckpointCrashPoints/reopen-stat
+=== RUN   TestRecoveryCheckpointCrashPoints/meta-tmp-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/rename
+=== RUN   TestRecoveryCheckpointCrashPoints/dir-sync
+--- PASS: TestRecoveryCheckpointCrashPoints (0.26s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-sync (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-close (0.04s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/reopen-stat (0.04s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/meta-tmp-sync (0.04s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/rename (0.04s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/dir-sync (0.04s)
+=== RUN   TestRecoverySweepSkipsActiveAndCleansOrphans
+--- PASS: TestRecoverySweepSkipsActiveAndCleansOrphans (0.03s)
+=== RUN   TestRecoverySweepUsesProgressTimeNotMtime
+--- PASS: TestRecoverySweepUsesProgressTimeNotMtime (0.03s)
+=== RUN   TestRecoverySweepPartialDelegatesToRecoveryNamespace
+--- PASS: TestRecoverySweepPartialDelegatesToRecoveryNamespace (0.01s)
+=== RUN   TestRecoveryLocksBusyErrorUnsupportedAndRelease
+--- PASS: TestRecoveryLocksBusyErrorUnsupportedAndRelease (0.14s)
+=== RUN   TestRecoveryLocksCrossProcessSingleWriter
+--- PASS: TestRecoveryLocksCrossProcessSingleWriter (0.18s)
+=== RUN   TestRecoveryCheckpointCrashPoints
+=== RUN   TestRecoveryCheckpointCrashPoints/data-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/data-close
+=== RUN   TestRecoveryCheckpointCrashPoints/reopen-stat
+=== RUN   TestRecoveryCheckpointCrashPoints/meta-tmp-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/rename
+=== RUN   TestRecoveryCheckpointCrashPoints/dir-sync
+--- PASS: TestRecoveryCheckpointCrashPoints (0.29s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-sync (0.04s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-close (0.04s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/reopen-stat (0.04s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/meta-tmp-sync (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/rename (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/dir-sync (0.06s)
+=== RUN   TestRecoverySweepSkipsActiveAndCleansOrphans
+--- PASS: TestRecoverySweepSkipsActiveAndCleansOrphans (0.05s)
+=== RUN   TestRecoverySweepUsesProgressTimeNotMtime
+--- PASS: TestRecoverySweepUsesProgressTimeNotMtime (0.02s)
+=== RUN   TestRecoverySweepPartialDelegatesToRecoveryNamespace
+--- PASS: TestRecoverySweepPartialDelegatesToRecoveryNamespace (0.01s)
+=== RUN   TestRecoveryLocksBusyErrorUnsupportedAndRelease
+--- PASS: TestRecoveryLocksBusyErrorUnsupportedAndRelease (0.13s)
+=== RUN   TestRecoveryLocksCrossProcessSingleWriter
+--- PASS: TestRecoveryLocksCrossProcessSingleWriter (0.17s)
+=== RUN   TestRecoveryCheckpointCrashPoints
+=== RUN   TestRecoveryCheckpointCrashPoints/data-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/data-close
+=== RUN   TestRecoveryCheckpointCrashPoints/reopen-stat
+=== RUN   TestRecoveryCheckpointCrashPoints/meta-tmp-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/rename
+=== RUN   TestRecoveryCheckpointCrashPoints/dir-sync
+--- PASS: TestRecoveryCheckpointCrashPoints (0.57s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-sync (0.32s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-close (0.04s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/reopen-stat (0.04s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/meta-tmp-sync (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/rename (0.06s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/dir-sync (0.05s)
+=== RUN   TestRecoverySweepSkipsActiveAndCleansOrphans
+--- PASS: TestRecoverySweepSkipsActiveAndCleansOrphans (0.04s)
+=== RUN   TestRecoverySweepUsesProgressTimeNotMtime
+--- PASS: TestRecoverySweepUsesProgressTimeNotMtime (0.03s)
+=== RUN   TestRecoverySweepPartialDelegatesToRecoveryNamespace
+--- PASS: TestRecoverySweepPartialDelegatesToRecoveryNamespace (0.01s)
+=== RUN   TestRecoveryLocksBusyErrorUnsupportedAndRelease
+--- PASS: TestRecoveryLocksBusyErrorUnsupportedAndRelease (0.14s)
+=== RUN   TestRecoveryLocksCrossProcessSingleWriter
+--- PASS: TestRecoveryLocksCrossProcessSingleWriter (0.18s)
+=== RUN   TestRecoveryCheckpointCrashPoints
+=== RUN   TestRecoveryCheckpointCrashPoints/data-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/data-close
+=== RUN   TestRecoveryCheckpointCrashPoints/reopen-stat
+=== RUN   TestRecoveryCheckpointCrashPoints/meta-tmp-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/rename
+=== RUN   TestRecoveryCheckpointCrashPoints/dir-sync
+--- PASS: TestRecoveryCheckpointCrashPoints (0.32s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-sync (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-close (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/reopen-stat (0.04s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/meta-tmp-sync (0.06s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/rename (0.06s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/dir-sync (0.06s)
+=== RUN   TestRecoverySweepSkipsActiveAndCleansOrphans
+--- PASS: TestRecoverySweepSkipsActiveAndCleansOrphans (0.03s)
+=== RUN   TestRecoverySweepUsesProgressTimeNotMtime
+--- PASS: TestRecoverySweepUsesProgressTimeNotMtime (0.02s)
+=== RUN   TestRecoverySweepPartialDelegatesToRecoveryNamespace
+--- PASS: TestRecoverySweepPartialDelegatesToRecoveryNamespace (0.01s)
+=== RUN   TestRecoveryLocksBusyErrorUnsupportedAndRelease
+--- PASS: TestRecoveryLocksBusyErrorUnsupportedAndRelease (0.13s)
+=== RUN   TestRecoveryLocksCrossProcessSingleWriter
+--- PASS: TestRecoveryLocksCrossProcessSingleWriter (0.17s)
+=== RUN   TestRecoveryCheckpointCrashPoints
+=== RUN   TestRecoveryCheckpointCrashPoints/data-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/data-close
+=== RUN   TestRecoveryCheckpointCrashPoints/reopen-stat
+=== RUN   TestRecoveryCheckpointCrashPoints/meta-tmp-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/rename
+=== RUN   TestRecoveryCheckpointCrashPoints/dir-sync
+--- PASS: TestRecoveryCheckpointCrashPoints (0.31s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-sync (0.07s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-close (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/reopen-stat (0.04s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/meta-tmp-sync (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/rename (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/dir-sync (0.05s)
+=== RUN   TestRecoverySweepSkipsActiveAndCleansOrphans
+--- PASS: TestRecoverySweepSkipsActiveAndCleansOrphans (0.03s)
+=== RUN   TestRecoverySweepUsesProgressTimeNotMtime
+--- PASS: TestRecoverySweepUsesProgressTimeNotMtime (0.02s)
+=== RUN   TestRecoverySweepPartialDelegatesToRecoveryNamespace
+--- PASS: TestRecoverySweepPartialDelegatesToRecoveryNamespace (0.01s)
+=== RUN   TestRecoveryLocksBusyErrorUnsupportedAndRelease
+--- PASS: TestRecoveryLocksBusyErrorUnsupportedAndRelease (0.13s)
+=== RUN   TestRecoveryLocksCrossProcessSingleWriter
+--- PASS: TestRecoveryLocksCrossProcessSingleWriter (0.17s)
+=== RUN   TestRecoveryCheckpointCrashPoints
+=== RUN   TestRecoveryCheckpointCrashPoints/data-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/data-close
+=== RUN   TestRecoveryCheckpointCrashPoints/reopen-stat
+=== RUN   TestRecoveryCheckpointCrashPoints/meta-tmp-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/rename
+=== RUN   TestRecoveryCheckpointCrashPoints/dir-sync
+--- PASS: TestRecoveryCheckpointCrashPoints (0.66s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-sync (0.40s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-close (0.06s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/reopen-stat (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/meta-tmp-sync (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/rename (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/dir-sync (0.05s)
+=== RUN   TestRecoverySweepSkipsActiveAndCleansOrphans
+--- PASS: TestRecoverySweepSkipsActiveAndCleansOrphans (0.03s)
+=== RUN   TestRecoverySweepUsesProgressTimeNotMtime
+--- PASS: TestRecoverySweepUsesProgressTimeNotMtime (0.02s)
+=== RUN   TestRecoverySweepPartialDelegatesToRecoveryNamespace
+--- PASS: TestRecoverySweepPartialDelegatesToRecoveryNamespace (0.01s)
+=== RUN   TestRecoveryLocksBusyErrorUnsupportedAndRelease
+--- PASS: TestRecoveryLocksBusyErrorUnsupportedAndRelease (0.14s)
+=== RUN   TestRecoveryLocksCrossProcessSingleWriter
+--- PASS: TestRecoveryLocksCrossProcessSingleWriter (0.21s)
+=== RUN   TestRecoveryCheckpointCrashPoints
+=== RUN   TestRecoveryCheckpointCrashPoints/data-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/data-close
+=== RUN   TestRecoveryCheckpointCrashPoints/reopen-stat
+=== RUN   TestRecoveryCheckpointCrashPoints/meta-tmp-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/rename
+=== RUN   TestRecoveryCheckpointCrashPoints/dir-sync
+--- PASS: TestRecoveryCheckpointCrashPoints (0.30s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-sync (0.06s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-close (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/reopen-stat (0.04s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/meta-tmp-sync (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/rename (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/dir-sync (0.05s)
+=== RUN   TestRecoverySweepSkipsActiveAndCleansOrphans
+--- PASS: TestRecoverySweepSkipsActiveAndCleansOrphans (0.02s)
+=== RUN   TestRecoverySweepUsesProgressTimeNotMtime
+--- PASS: TestRecoverySweepUsesProgressTimeNotMtime (0.02s)
+=== RUN   TestRecoverySweepPartialDelegatesToRecoveryNamespace
+--- PASS: TestRecoverySweepPartialDelegatesToRecoveryNamespace (0.01s)
+=== RUN   TestRecoveryLocksBusyErrorUnsupportedAndRelease
+--- PASS: TestRecoveryLocksBusyErrorUnsupportedAndRelease (0.13s)
+=== RUN   TestRecoveryLocksCrossProcessSingleWriter
+--- PASS: TestRecoveryLocksCrossProcessSingleWriter (0.18s)
+=== RUN   TestRecoveryCheckpointCrashPoints
+=== RUN   TestRecoveryCheckpointCrashPoints/data-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/data-close
+=== RUN   TestRecoveryCheckpointCrashPoints/reopen-stat
+=== RUN   TestRecoveryCheckpointCrashPoints/meta-tmp-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/rename
+=== RUN   TestRecoveryCheckpointCrashPoints/dir-sync
+--- PASS: TestRecoveryCheckpointCrashPoints (0.28s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-sync (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-close (0.04s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/reopen-stat (0.04s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/meta-tmp-sync (0.06s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/rename (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/dir-sync (0.03s)
+=== RUN   TestRecoverySweepSkipsActiveAndCleansOrphans
+--- PASS: TestRecoverySweepSkipsActiveAndCleansOrphans (0.02s)
+=== RUN   TestRecoverySweepUsesProgressTimeNotMtime
+--- PASS: TestRecoverySweepUsesProgressTimeNotMtime (0.02s)
+=== RUN   TestRecoverySweepPartialDelegatesToRecoveryNamespace
+--- PASS: TestRecoverySweepPartialDelegatesToRecoveryNamespace (0.01s)
+=== RUN   TestRecoveryLocksBusyErrorUnsupportedAndRelease
+--- PASS: TestRecoveryLocksBusyErrorUnsupportedAndRelease (0.14s)
+=== RUN   TestRecoveryLocksCrossProcessSingleWriter
+--- PASS: TestRecoveryLocksCrossProcessSingleWriter (0.17s)
+=== RUN   TestRecoveryCheckpointCrashPoints
+=== RUN   TestRecoveryCheckpointCrashPoints/data-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/data-close
+=== RUN   TestRecoveryCheckpointCrashPoints/reopen-stat
+=== RUN   TestRecoveryCheckpointCrashPoints/meta-tmp-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/rename
+=== RUN   TestRecoveryCheckpointCrashPoints/dir-sync
+--- PASS: TestRecoveryCheckpointCrashPoints (0.60s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-sync (0.06s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-close (0.37s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/reopen-stat (0.04s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/meta-tmp-sync (0.03s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/rename (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/dir-sync (0.05s)
+=== RUN   TestRecoverySweepSkipsActiveAndCleansOrphans
+--- PASS: TestRecoverySweepSkipsActiveAndCleansOrphans (0.02s)
+=== RUN   TestRecoverySweepUsesProgressTimeNotMtime
+--- PASS: TestRecoverySweepUsesProgressTimeNotMtime (0.02s)
+=== RUN   TestRecoverySweepPartialDelegatesToRecoveryNamespace
+--- PASS: TestRecoverySweepPartialDelegatesToRecoveryNamespace (0.01s)
+=== RUN   TestRecoveryLocksBusyErrorUnsupportedAndRelease
+--- PASS: TestRecoveryLocksBusyErrorUnsupportedAndRelease (0.13s)
+=== RUN   TestRecoveryLocksCrossProcessSingleWriter
+--- PASS: TestRecoveryLocksCrossProcessSingleWriter (0.18s)
+=== RUN   TestRecoveryCheckpointCrashPoints
+=== RUN   TestRecoveryCheckpointCrashPoints/data-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/data-close
+=== RUN   TestRecoveryCheckpointCrashPoints/reopen-stat
+=== RUN   TestRecoveryCheckpointCrashPoints/meta-tmp-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/rename
+=== RUN   TestRecoveryCheckpointCrashPoints/dir-sync
+--- PASS: TestRecoveryCheckpointCrashPoints (0.28s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-sync (0.06s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-close (0.04s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/reopen-stat (0.04s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/meta-tmp-sync (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/rename (0.04s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/dir-sync (0.04s)
+=== RUN   TestRecoverySweepSkipsActiveAndCleansOrphans
+--- PASS: TestRecoverySweepSkipsActiveAndCleansOrphans (0.03s)
+=== RUN   TestRecoverySweepUsesProgressTimeNotMtime
+--- PASS: TestRecoverySweepUsesProgressTimeNotMtime (0.03s)
+=== RUN   TestRecoverySweepPartialDelegatesToRecoveryNamespace
+--- PASS: TestRecoverySweepPartialDelegatesToRecoveryNamespace (0.02s)
+=== RUN   TestRecoveryLocksBusyErrorUnsupportedAndRelease
+--- PASS: TestRecoveryLocksBusyErrorUnsupportedAndRelease (0.14s)
+=== RUN   TestRecoveryLocksCrossProcessSingleWriter
+--- PASS: TestRecoveryLocksCrossProcessSingleWriter (0.17s)
+=== RUN   TestRecoveryCheckpointCrashPoints
+=== RUN   TestRecoveryCheckpointCrashPoints/data-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/data-close
+=== RUN   TestRecoveryCheckpointCrashPoints/reopen-stat
+=== RUN   TestRecoveryCheckpointCrashPoints/meta-tmp-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/rename
+=== RUN   TestRecoveryCheckpointCrashPoints/dir-sync
+--- PASS: TestRecoveryCheckpointCrashPoints (0.36s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-sync (0.06s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-close (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/reopen-stat (0.06s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/meta-tmp-sync (0.06s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/rename (0.07s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/dir-sync (0.06s)
+=== RUN   TestRecoverySweepSkipsActiveAndCleansOrphans
+--- PASS: TestRecoverySweepSkipsActiveAndCleansOrphans (0.02s)
+=== RUN   TestRecoverySweepUsesProgressTimeNotMtime
+--- PASS: TestRecoverySweepUsesProgressTimeNotMtime (0.02s)
+=== RUN   TestRecoverySweepPartialDelegatesToRecoveryNamespace
+--- PASS: TestRecoverySweepPartialDelegatesToRecoveryNamespace (0.01s)
+=== RUN   TestRecoveryLocksBusyErrorUnsupportedAndRelease
+--- PASS: TestRecoveryLocksBusyErrorUnsupportedAndRelease (0.15s)
+=== RUN   TestRecoveryLocksCrossProcessSingleWriter
+--- PASS: TestRecoveryLocksCrossProcessSingleWriter (0.20s)
+=== RUN   TestRecoveryCheckpointCrashPoints
+=== RUN   TestRecoveryCheckpointCrashPoints/data-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/data-close
+=== RUN   TestRecoveryCheckpointCrashPoints/reopen-stat
+=== RUN   TestRecoveryCheckpointCrashPoints/meta-tmp-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/rename
+=== RUN   TestRecoveryCheckpointCrashPoints/dir-sync
+--- PASS: TestRecoveryCheckpointCrashPoints (0.65s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-sync (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-close (0.39s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/reopen-stat (0.06s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/meta-tmp-sync (0.04s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/rename (0.06s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/dir-sync (0.04s)
+=== RUN   TestRecoverySweepSkipsActiveAndCleansOrphans
+--- PASS: TestRecoverySweepSkipsActiveAndCleansOrphans (0.02s)
+=== RUN   TestRecoverySweepUsesProgressTimeNotMtime
+--- PASS: TestRecoverySweepUsesProgressTimeNotMtime (0.03s)
+=== RUN   TestRecoverySweepPartialDelegatesToRecoveryNamespace
+--- PASS: TestRecoverySweepPartialDelegatesToRecoveryNamespace (0.02s)
+=== RUN   TestRecoveryLocksBusyErrorUnsupportedAndRelease
+--- PASS: TestRecoveryLocksBusyErrorUnsupportedAndRelease (0.15s)
+=== RUN   TestRecoveryLocksCrossProcessSingleWriter
+--- PASS: TestRecoveryLocksCrossProcessSingleWriter (0.20s)
+=== RUN   TestRecoveryCheckpointCrashPoints
+=== RUN   TestRecoveryCheckpointCrashPoints/data-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/data-close
+=== RUN   TestRecoveryCheckpointCrashPoints/reopen-stat
+=== RUN   TestRecoveryCheckpointCrashPoints/meta-tmp-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/rename
+=== RUN   TestRecoveryCheckpointCrashPoints/dir-sync
+--- PASS: TestRecoveryCheckpointCrashPoints (0.30s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-sync (0.06s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-close (0.04s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/reopen-stat (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/meta-tmp-sync (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/rename (0.06s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/dir-sync (0.03s)
+=== RUN   TestRecoverySweepSkipsActiveAndCleansOrphans
+--- PASS: TestRecoverySweepSkipsActiveAndCleansOrphans (0.02s)
+=== RUN   TestRecoverySweepUsesProgressTimeNotMtime
+--- PASS: TestRecoverySweepUsesProgressTimeNotMtime (0.02s)
+=== RUN   TestRecoverySweepPartialDelegatesToRecoveryNamespace
+--- PASS: TestRecoverySweepPartialDelegatesToRecoveryNamespace (0.01s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/cache	15.025s

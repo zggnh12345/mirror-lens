@@ -32,6 +32,13 @@ type Store struct {
 	// 必须在同一把互斥锁下先看这里再删，否则会把刚要续传的文件删掉。
 	fillMu sync.Mutex
 	fills  map[string]int
+
+	// recoveryGates 是固定的 256 个进程内 shard gate（key=identity 前两位）。
+	// 跨进程互斥由 blob-recovery-v1/.lock-<twohex> 的稳定 flock 承担。
+	recoveryGates [recoveryShards]recoveryGate
+
+	// recoveryHooks 供包内崩溃点测试注入 IO 故障，零值走真实 syscall。
+	recoveryHooks recoveryHooks
 }
 
 // BeginFill 标记某个 key 的 .part 正在被填充，返回结束标记。
@@ -69,7 +76,10 @@ func New(root string) (*Store, error) {
 	if root == "" {
 		return nil, fmt.Errorf("缓存目录为空")
 	}
-	for _, d := range []string{root, filepath.Join(root, "blobs"), filepath.Join(root, "tmp"), filepath.Join(root, "partial")} {
+	for _, d := range []string{
+		root, filepath.Join(root, "blobs"), filepath.Join(root, "tmp"),
+		filepath.Join(root, "partial"), filepath.Join(root, recoveryDirName),
+	} {
 		if err := os.MkdirAll(d, 0o755); err != nil {
 			return nil, fmt.Errorf("创建缓存目录 %s: %w", d, err)
 		}
@@ -82,7 +92,20 @@ func New(root string) (*Store, error) {
 	name := f.Name()
 	f.Close()
 	os.Remove(name)
-	return &Store{root: root, blobLocks: keymutex.New()}, nil
+
+	s := &Store{root: root, blobLocks: keymutex.New()}
+	// 固定 256 个 gate + 256 个稳定锁文件；锁文件一旦创建就永不在线 unlink。
+	recoveryDir := filepath.Join(root, recoveryDirName)
+	for i := 0; i < recoveryShards; i++ {
+		s.recoveryGates[i] = newRecoveryGate()
+		lockPath := filepath.Join(recoveryDir, fmt.Sprintf(".lock-%02x", i))
+		lf, err := os.OpenFile(lockPath, os.O_CREATE|os.O_RDWR, 0o644)
+		if err != nil {
+			return nil, fmt.Errorf("创建恢复锁文件 %s: %w", lockPath, err)
+		}
+		_ = lf.Close()
+	}
+	return s, nil
 }
 
 func (s *Store) Root() string { return s.root }

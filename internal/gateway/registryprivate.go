@@ -283,6 +283,10 @@ func (t *registryAuthTransport) RoundTrip(req *http.Request) (*http.Response, er
 	policy, snap, hasCred, cerr := t.authSnapshot(req.Context(), policy, req.URL.Host)
 	if cerr != nil {
 		drainClose(resp)
+		// 合成认证状态出口：取消/预算优先于真实认证错误。
+		if dec := authCancelArbitration(req.Context(), cerr); dec != nil {
+			return nil, dec
+		}
 		return authErrorResponse(req, authStatusFor(cerr), authCodeFor(cerr)), nil
 	}
 	makeKey := func(p v2auth.PolicySnapshot) tokenKey {
@@ -293,6 +297,12 @@ func (t *registryAuthTransport) RoundTrip(req *http.Request) (*http.Response, er
 		// 匿名 Bearer：保持 3.5.11 的既有行为（公共 Registry 走这条）。
 		tok, terr := t.tokens.get(req.Context(), t.tokenEndpoint(), key, ch, scope, nil)
 		if terr != nil {
+			// 首次 token 失败出口：budget>父取消>attempt 取消>真实认证错误。
+			// 取消/预算不记 TokenRefreshError、不进负缓存。
+			if dec := authCancelArbitration(req.Context(), terr); dec != nil {
+				drainClose(resp)
+				return nil, dec
+			}
 			metrics.TokenRefreshError()
 			// 预算耗尽不是「拿不到 Token」：它是独立最高优先级通道，
 			// 必须冒泡成 503，不能吞掉后退回 401。
@@ -330,6 +340,10 @@ func (t *registryAuthTransport) RoundTrip(req *http.Request) (*http.Response, er
 			return out, rerr
 		}
 		if out.StatusCode == http.StatusUnauthorized || out.StatusCode == http.StatusForbidden {
+			// 真实 401/403 也可能是在等待期间被取消；取消优先，不进负缓存。
+			if dec := authCancelArbitration(req.Context(), nil); dec != nil {
+				return nil, dec
+			}
 			t.neg.fail(negKey)
 			metrics.AuthFailed()
 			return withAuthCode(out, "auth_failed"), nil
@@ -340,6 +354,10 @@ func (t *registryAuthTransport) RoundTrip(req *http.Request) (*http.Response, er
 		tok, terr := t.tokens.get(req.Context(), t.tokenEndpoint(), key, ch, scope, creds)
 		if terr != nil {
 			drainClose(resp)
+			// 首次刷新失败：budget>父取消>attempt 取消>真实认证错误。
+			if dec := authCancelArbitration(req.Context(), terr); dec != nil {
+				return nil, dec
+			}
 			if unified.IsBudgetExhausted(terr) || IsLocalEgressError(terr) {
 				return nil, terr
 			}
@@ -354,10 +372,18 @@ func (t *registryAuthTransport) RoundTrip(req *http.Request) (*http.Response, er
 		}
 		if out.StatusCode == http.StatusUnauthorized {
 			// 401 失效：删 key、重取一次、重试一次；第二次仍 401 直接返回。
+			if dec := authCancelArbitration(req.Context(), nil); dec != nil {
+				drainClose(out)
+				return nil, dec
+			}
 			t.tokens.invalidate(key)
 			tok2, terr2 := t.tokens.get(req.Context(), t.tokenEndpoint(), key, ch, scope, creds)
 			if terr2 != nil {
 				drainClose(out)
+				// 第二次刷新失败：同样按四优先级裁决。
+				if dec := authCancelArbitration(req.Context(), terr2); dec != nil {
+					return nil, dec
+				}
 				if IsLocalEgressError(terr2) {
 					return nil, terr2
 				}
@@ -370,12 +396,18 @@ func (t *registryAuthTransport) RoundTrip(req *http.Request) (*http.Response, er
 				return out, rerr
 			}
 			if out.StatusCode == http.StatusUnauthorized {
+				if dec := authCancelArbitration(req.Context(), nil); dec != nil {
+					return nil, dec
+				}
 				t.neg.fail(negKey)
 				metrics.AuthFailed()
 				return withAuthCode(out, "auth_failed"), nil
 			}
 		}
 		if out.StatusCode == http.StatusForbidden {
+			if dec := authCancelArbitration(req.Context(), nil); dec != nil {
+				return nil, dec
+			}
 			metrics.AuthFailed()
 			return withAuthCode(out, "auth_forbidden"), nil
 		}
@@ -708,6 +740,9 @@ func (t *registryAuthTransport) directBasic(req *http.Request, resp *http.Respon
 	policy, snap, hasCred, cerr := t.authSnapshot(req.Context(), policy, req.URL.Host)
 	if cerr != nil {
 		drainClose(resp)
+		if dec := authCancelArbitration(req.Context(), cerr); dec != nil {
+			return nil, dec
+		}
 		return authErrorResponse(req, authStatusFor(cerr), authCodeFor(cerr)), nil
 	}
 	if !hasCred || snap.Credentials.AuthMode() != v2auth.ModeBasic {

@@ -1,0 +1,44 @@
+{
+  "total": 1730,
+  "present": 109,
+  "missing": 1621,
+  "size_mismatch": 0,
+  "sha_ok": 109,
+  "sha_mismatch": 0,
+  "hash_errors": [],
+  "missing_samples": [
+    {
+      "sha": "01dcaa168b622d0b2cf02b1b020eca554ef18a97385b1d14eda3e5c68d765471",
+      "size": 701,
+      "status": "unknown"
+    },
+    {
+      "sha": "078222f9ea47cf47b172a301c2c45a1d2344b9d666827729b71fc3f7d7a57592",
+      "size": 4488,
+      "status": "verified"
+    },
+    {
+      "sha": "0b2c0e6fa068fa7d805d4ec07c3dc77736575821dea49c2e718ef056c12ff948",
+      "size": 5506083,
+      "status": "verified"
+    },
+    {
+      "sha": "0f49f331d9212aff11b932863be4eb01cdf962969aa86dab7d1ee21ac6f5f52b",
+      "size": 1022,
+      "status": "verified"
+    },
+    {
+      "sha": "0fcb0059894143c87616e393b6db784969d8e4b01240cd3f59e0b3b0eaeb021b",
+      "size": 2070,
+      "status": "verified"
+    }
+  ],
+  "size_samples": [],
+  "sha_samples": [],
+  "status_counts": {
+    "unknown": 140,
+    "verified": 1590
+  },
+  "elapsed_s": 1.5,
+  "pass": false
+}

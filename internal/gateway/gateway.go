@@ -1214,7 +1214,7 @@ func (g *Gateway) fetch(ctx context.Context, plan *adapter.Plan, prev *store.Cac
 			return g.fetchRace(ctx, plan, main, fb)
 		}
 	}
-	return g.fetchSeq(ctx, plan, prev, targets)
+	return g.fetchSeq(ctx, plan, prev, targets, relaySequential)
 }
 
 // fetchRace 让两条源链并行探同一份内容，谁先成功用谁，另一条立刻取消。
@@ -1251,7 +1251,7 @@ func (g *Gateway) fetchRace(ctx context.Context, plan *adapter.Plan, main, fb []
 			kind = unified.ChainFallback
 		}
 		lctx := withUnifiedChain(ctx, kind)
-		e, notMod, err := g.fetchSeq(lctx, &pc, nil, ts)
+		e, notMod, err := g.fetchSeq(lctx, &pc, nil, ts, relayLegacy)
 		ch <- result{e, notMod, pc.Source, err}
 	}
 	go run(main, false)
@@ -1277,6 +1277,16 @@ func (g *Gateway) fetchRace(ctx context.Context, plan *adapter.Plan, main, fb []
 
 // settleAction 表示一次上游尝试之后该做什么。
 type settleAction int
+
+// relayMode 控制 settleTarget 采用哪套接力判定。
+// 冷 fetchRace 走 relayLegacy 保持原行为；显式顺序链走 relaySequential，
+// 只接力 §1 定义的局部错误集合（redirect sentinel 先于一般 policy missing）。
+type relayMode int
+
+const (
+	relaySequential relayMode = iota
+	relayLegacy
+)
 
 const (
 	settleNext  settleAction = iota // 换下一个源
@@ -1305,7 +1315,7 @@ type hedgeRes struct {
 }
 
 // settleTarget 处理一次上游尝试的结果：记账，并决定结束、换源还是放弃。
-func (g *Gateway) settleTarget(ctx context.Context, plan *adapter.Plan, t fetchTarget, start time.Time, e *store.CacheEntry, notMod bool, code int, err error) (settleAction, *store.CacheEntry, bool, error) {
+func (g *Gateway) settleTarget(ctx context.Context, plan *adapter.Plan, t fetchTarget, start time.Time, e *store.CacheEntry, notMod bool, code int, err error, mode relayMode) (settleAction, *store.CacheEntry, bool, error) {
 	if IsLocalEgressError(err) {
 		g.reportSourceError(plan.Sched(), t, err, time.Since(start))
 		return settleAbort, nil, false, err
@@ -1376,7 +1386,28 @@ func (g *Gateway) settleTarget(ctx context.Context, plan *adapter.Plan, t fetchT
 		return settleNext, nil, false, err
 	}
 	// 本地故障（磁盘满、缓存提交失败）和客户端取消：换源没用，也不记源站。
-	if !isSourceFault(err) {
+	// 顺序链只接力 §1 定义的局部错误集合；冷 fetchRace 保留原 isSourceFault 行为。
+	if mode == relaySequential {
+		// 最高优先级终止守卫：父取消/parent deadline/scope 耗尽/budget/
+		// 本地出站错误/超大响应先于 generalPolicy 判定，立即终止零后继。
+		if isTerminalTargetError(ctx, err) {
+			return settleAbort, nil, false, err
+		}
+		// 一般 policy missing 是配置错误，不是源故障：绝不记到源站账上。
+		// 但它仍走请求开始前已规划好的后继目标，由 fetchSeq 记录 policyErr，
+		// 只在整条链没有任何源成功时才优先返回（官方成功仍可覆盖）。
+		// 只遍历请求开始时已组装的目标列表，不虚构目标、不跟随被拒 Location、
+		// 不加 CDN 信任、不记源账；全失败时 policyErr 优先。
+		if errors.Is(err, v2auth.ErrPolicyMissing) &&
+			!errors.Is(err, ErrRedirectTargetUntrusted) &&
+			!errors.Is(err, ErrRedirectTargetDisabled) &&
+			!errors.Is(err, ErrRedirectTargetRetired) {
+			return settleNext, nil, false, err
+		}
+		if !isRelayableTargetError(ctx, err) {
+			return settleAbort, nil, false, err
+		}
+	} else if !isSourceFault(err) {
 		return settleAbort, nil, false, err
 	}
 	if t.c == nil {
@@ -1404,7 +1435,7 @@ func (g *Gateway) settleTarget(ctx context.Context, plan *adapter.Plan, t fetchT
 // 3.5.16：允许竞速的请求（plan.RaceReady）先走一次同 Host 双源竞速。
 // 竞速替代同层的响应头对冲（不同时开两层），正文校验失败时按 §3.8 回到
 // 顺序回退，并把两个竞速参与源都计入已试集合，避免重复请求同一 Source。
-func (g *Gateway) fetchSeq(ctx context.Context, plan *adapter.Plan, prev *store.CacheEntry, targets []fetchTarget) (*store.CacheEntry, bool, error) {
+func (g *Gateway) fetchSeq(ctx context.Context, plan *adapter.Plan, prev *store.CacheEntry, targets []fetchTarget, mode relayMode) (*store.CacheEntry, bool, error) {
 	// 3.5.17：没有显式绑定链时（顺序主路径），本次执行属于 main 链。
 	if chainFrom(ctx) == nil {
 		ctx = withUnifiedChain(ctx, unified.ChainMain)
@@ -1449,7 +1480,7 @@ func (g *Gateway) fetchSeq(ctx context.Context, plan *adapter.Plan, prev *store.
 					t := targets[winIdx]
 					e, notMod, code, berr := g.saveBody(ctx, plan, prev, up, t)
 					up.finishAttempt(code, berr)
-					act, entry, nm, lerr := g.settleTarget(ctx, plan, t, start, e, notMod, code, berr)
+					act, entry, nm, lerr := g.settleTarget(ctx, plan, t, start, e, notMod, code, berr, relayLegacy)
 					switch act {
 					case settleDone:
 						tried[winIdx] = true
@@ -1556,7 +1587,7 @@ func (g *Gateway) fetchSeq(ctx context.Context, plan *adapter.Plan, prev *store.
 		} else {
 			e, notMod, code, err = g.fetchURL(ctx, plan, prev, t.u, t)
 		}
-		act, entry, nm, lerr := g.settleTarget(ctx, plan, t, start, e, notMod, code, err)
+		act, entry, nm, lerr := g.settleTarget(ctx, plan, t, start, e, notMod, code, err, mode)
 		switch act {
 		case settleDone:
 			// 只有真从这个站点拿到东西才记住它。之前是「开始试就记」，主链成功、
@@ -1569,7 +1600,12 @@ func (g *Gateway) fetchSeq(ctx context.Context, plan *adapter.Plan, prev *store.
 		case settleAbort:
 			return nil, false, lerr
 		default:
-			if errors.Is(lerr, v2auth.ErrPolicyMissing) && policyErr == nil {
+			// redirect sentinel 是本跳目的地拒绝，属于可接力的局部错误，
+			// 不是一般 policy missing，不能污染 policyErr 覆盖后续状态码。
+			if errors.Is(lerr, v2auth.ErrPolicyMissing) && policyErr == nil &&
+				!errors.Is(lerr, ErrRedirectTargetUntrusted) &&
+				!errors.Is(lerr, ErrRedirectTargetDisabled) &&
+				!errors.Is(lerr, ErrRedirectTargetRetired) {
 				policyErr = lerr
 			}
 			lastErr = lerr

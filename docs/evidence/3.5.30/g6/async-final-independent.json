@@ -1,0 +1,512 @@
+{
+  "kind": "INDEPENDENT_RECOMPUTE_ASYNC_FINAL3_G6",
+  "source": "raw samples only; no analyzer import",
+  "campaign_sha256": "ac3b204863b60bc48e4c88d4aabe1a3e35fe40bdff5a6dd1f45605f444ad113c",
+  "campaign_result_sha256": "610acd44240e314e57307f9f63d799674602c12c12aa2c0c0d97d890d13271ee",
+  "rounds": [
+    {
+      "round": 1,
+      "failures": [],
+      "cells": {
+        "base": {
+          "31/c1": {
+            "n": 24,
+            "burst_wall_us": 61626,
+            "throughput_bps": 12072.826404439684,
+            "client_last_p50_us": 1805,
+            "client_last_p95_us": 3345,
+            "body_first_p50_us": 1761,
+            "cpu_us_per_request": 8157.208333333333,
+            "cpu_p50_us_per_request": 8509.0,
+            "cpu_p95_us_per_request": 10819.0,
+            "rchar_per_request": 4255.708333333333
+          },
+          "8388608/c1": {
+            "n": 24,
+            "burst_wall_us": 487506,
+            "throughput_bps": 412972541.8764077,
+            "client_last_p50_us": 17275,
+            "client_last_p95_us": 31293,
+            "body_first_p50_us": 1203,
+            "cpu_us_per_request": 30679.416666666668,
+            "cpu_p50_us_per_request": 27562.0,
+            "cpu_p95_us_per_request": 45817.0,
+            "rchar_per_request": 8394558.916666666
+          },
+          "8388608/c3": {
+            "n": 24,
+            "burst_wall_us": 393920,
+            "throughput_bps": 511084971.56783104,
+            "client_last_p50_us": 45682,
+            "client_last_p95_us": 59351,
+            "body_first_p50_us": 4079,
+            "cpu_us_per_request": 57301.25,
+            "cpu_p50_us_per_request": 53845.333333333336,
+            "cpu_p95_us_per_request": 77669.66666666667,
+            "rchar_per_request": 8391602.375
+          },
+          "8388608/c8": {
+            "n": 24,
+            "burst_wall_us": 470583,
+            "throughput_bps": 427823767.53941387,
+            "client_last_p50_us": 83408,
+            "client_last_p95_us": 179820,
+            "body_first_p50_us": 69015,
+            "cpu_us_per_request": 51433.375,
+            "cpu_p50_us_per_request": 57991.75,
+            "cpu_p95_us_per_request": 61033.125,
+            "rchar_per_request": 8389948.5
+          },
+          "67108864/c1": {
+            "n": 24,
+            "burst_wall_us": 2108921,
+            "throughput_bps": 763714115.4173152,
+            "client_last_p50_us": 82953,
+            "client_last_p95_us": 120967,
+            "body_first_p50_us": 847,
+            "cpu_us_per_request": 128919.70833333333,
+            "cpu_p50_us_per_request": 121672.0,
+            "cpu_p95_us_per_request": 170579.0,
+            "rchar_per_request": 67123329.54166667
+          },
+          "67108864/c3": {
+            "n": 24,
+            "burst_wall_us": 924745,
+            "throughput_bps": 1741683097.5025547,
+            "client_last_p50_us": 112389,
+            "client_last_p95_us": 121155,
+            "body_first_p50_us": 1777,
+            "cpu_us_per_request": 152706.625,
+            "cpu_p50_us_per_request": 149551.66666666666,
+            "cpu_p95_us_per_request": 162763.66666666666,
+            "rchar_per_request": 67116049.33333333
+          },
+          "67108864/c8": {
+            "n": 24,
+            "burst_wall_us": 1541776,
+            "throughput_bps": 1044647689.4179181,
+            "client_last_p50_us": 294567,
+            "client_last_p95_us": 516163,
+            "body_first_p50_us": 169036,
+            "cpu_us_per_request": 166277.75,
+            "cpu_p50_us_per_request": 171249.625,
+            "cpu_p95_us_per_request": 171865.375,
+            "rchar_per_request": 67114161.375
+          },
+          "268435456/c1": {
+            "n": 24,
+            "burst_wall_us": 7520571,
+            "throughput_bps": 856643856.4305822,
+            "client_last_p50_us": 306786,
+            "client_last_p95_us": 353466,
+            "body_first_p50_us": 717,
+            "cpu_us_per_request": 465656.6666666667,
+            "cpu_p50_us_per_request": 463403.0,
+            "cpu_p95_us_per_request": 502155.0,
+            "rchar_per_request": 268470319.5
+          },
+          "268435456/c3": {
+            "n": 24,
+            "burst_wall_us": 3353893,
+            "throughput_bps": 1920887441.5492682,
+            "client_last_p50_us": 411058,
+            "client_last_p95_us": 430569,
+            "body_first_p50_us": 1433,
+            "cpu_us_per_request": 587634.625,
+            "cpu_p50_us_per_request": 587351.3333333334,
+            "cpu_p95_us_per_request": 614656.0,
+            "rchar_per_request": 268455863.5416667
+          },
+          "268435456/c8": {
+            "n": 24,
+            "burst_wall_us": 5286270,
+            "throughput_bps": 1218713940.8316262,
+            "client_last_p50_us": 1085738,
+            "client_last_p95_us": 1794384,
+            "body_first_p50_us": 608973,
+            "cpu_us_per_request": 589824.0833333334,
+            "cpu_p50_us_per_request": 586502.125,
+            "cpu_p95_us_per_request": 606152.25,
+            "rchar_per_request": 268443528.125
+          }
+        },
+        "cand": {
+          "31/c1": {
+            "n": 24,
+            "burst_wall_us": 65405,
+            "throughput_bps": 11375.277119486278,
+            "client_last_p50_us": 2320,
+            "client_last_p95_us": 3058,
+            "body_first_p50_us": 2279,
+            "cpu_us_per_request": 11445.625,
+            "cpu_p50_us_per_request": 12046.0,
+            "cpu_p95_us_per_request": 17129.0,
+            "rchar_per_request": 4674.083333333333
+          },
+          "8388608/c1": {
+            "n": 24,
+            "burst_wall_us": 450162,
+            "throughput_bps": 447231423.35425913,
+            "client_last_p50_us": 19450,
+            "client_last_p95_us": 24287,
+            "body_first_p50_us": 1346,
+            "cpu_us_per_request": 30094.583333333332,
+            "cpu_p50_us_per_request": 31216.0,
+            "cpu_p95_us_per_request": 37866.0,
+            "rchar_per_request": 8394433.75
+          },
+          "8388608/c3": {
+            "n": 24,
+            "burst_wall_us": 329818,
+            "throughput_bps": 610417236.172677,
+            "client_last_p50_us": 40037,
+            "client_last_p95_us": 58103,
+            "body_first_p50_us": 4914,
+            "cpu_us_per_request": 54933.041666666664,
+            "cpu_p50_us_per_request": 47592.0,
+            "cpu_p95_us_per_request": 111437.0,
+            "rchar_per_request": 8393838.5
+          },
+          "8388608/c8": {
+            "n": 24,
+            "burst_wall_us": 479101,
+            "throughput_bps": 420217432.23245203,
+            "client_last_p50_us": 76524,
+            "client_last_p95_us": 173219,
+            "body_first_p50_us": 44462,
+            "cpu_us_per_request": 52507.083333333336,
+            "cpu_p50_us_per_request": 58438.5,
+            "cpu_p95_us_per_request": 59070.625,
+            "rchar_per_request": 8390024.375
+          },
+          "67108864/c1": {
+            "n": 24,
+            "burst_wall_us": 2084295,
+            "throughput_bps": 772737417.6879952,
+            "client_last_p50_us": 85447,
+            "client_last_p95_us": 98863,
+            "body_first_p50_us": 1231,
+            "cpu_us_per_request": 128722.70833333333,
+            "cpu_p50_us_per_request": 127495.0,
+            "cpu_p95_us_per_request": 141273.0,
+            "rchar_per_request": 67123437.625
+          },
+          "67108864/c3": {
+            "n": 24,
+            "burst_wall_us": 953103,
+            "throughput_bps": 1689862203.7702117,
+            "client_last_p50_us": 116331,
+            "client_last_p95_us": 128288,
+            "body_first_p50_us": 2203,
+            "cpu_us_per_request": 157027.04166666666,
+            "cpu_p50_us_per_request": 153521.0,
+            "cpu_p95_us_per_request": 178171.0,
+            "rchar_per_request": 67115798.125
+          },
+          "67108864/c8": {
+            "n": 24,
+            "burst_wall_us": 1510119,
+            "throughput_bps": 1066546898.6218967,
+            "client_last_p50_us": 313594,
+            "client_last_p95_us": 517181,
+            "body_first_p50_us": 168724,
+            "cpu_us_per_request": 167937.5,
+            "cpu_p50_us_per_request": 169091.5,
+            "cpu_p95_us_per_request": 173866.75,
+            "rchar_per_request": 67114184.25
+          },
+          "268435456/c1": {
+            "n": 24,
+            "burst_wall_us": 7643223,
+            "throughput_bps": 842897157.9136183,
+            "client_last_p50_us": 317019,
+            "client_last_p95_us": 340416,
+            "body_first_p50_us": 819,
+            "cpu_us_per_request": 471072.9166666667,
+            "cpu_p50_us_per_request": 468991.0,
+            "cpu_p95_us_per_request": 492586.0,
+            "rchar_per_request": 271023158.3333333
+          },
+          "268435456/c3": {
+            "n": 24,
+            "burst_wall_us": 3459960,
+            "throughput_bps": 1862001567.648181,
+            "client_last_p50_us": 430574,
+            "client_last_p95_us": 444854,
+            "body_first_p50_us": 1575,
+            "cpu_us_per_request": 613380.375,
+            "cpu_p50_us_per_request": 595564.3333333334,
+            "cpu_p95_us_per_request": 650529.0,
+            "rchar_per_request": 272790628.9166667
+          },
+          "268435456/c8": {
+            "n": 24,
+            "burst_wall_us": 5127640,
+            "throughput_bps": 1256416391.1663065,
+            "client_last_p50_us": 1079213,
+            "client_last_p95_us": 1840590,
+            "body_first_p50_us": 683736,
+            "cpu_us_per_request": 577618.625,
+            "cpu_p50_us_per_request": 563142.5,
+            "cpu_p95_us_per_request": 618419.625,
+            "rchar_per_request": 269355004.5416667
+          }
+        }
+      }
+    },
+    {
+      "round": 2,
+      "failures": [],
+      "cells": {
+        "base": {
+          "31/c1": {
+            "n": 24,
+            "burst_wall_us": 55320,
+            "throughput_bps": 13449.023861171367,
+            "client_last_p50_us": 1776,
+            "client_last_p95_us": 2687,
+            "body_first_p50_us": 1754,
+            "cpu_us_per_request": 7540.375,
+            "cpu_p50_us_per_request": 8302.0,
+            "cpu_p95_us_per_request": 11167.0,
+            "rchar_per_request": 4249.958333333333
+          },
+          "8388608/c1": {
+            "n": 24,
+            "burst_wall_us": 505794,
+            "throughput_bps": 398040688.50164294,
+            "client_last_p50_us": 20151,
+            "client_last_p95_us": 37464,
+            "body_first_p50_us": 1247,
+            "cpu_us_per_request": 37922.833333333336,
+            "cpu_p50_us_per_request": 29832.0,
+            "cpu_p95_us_per_request": 54423.0,
+            "rchar_per_request": 8401040.083333334
+          },
+          "8388608/c3": {
+            "n": 24,
+            "burst_wall_us": 426334,
+            "throughput_bps": 472227389.79297924,
+            "client_last_p50_us": 51485,
+            "client_last_p95_us": 60420,
+            "body_first_p50_us": 4262,
+            "cpu_us_per_request": 65661.0,
+            "cpu_p50_us_per_request": 65209.666666666664,
+            "cpu_p95_us_per_request": 76576.33333333333,
+            "rchar_per_request": 8391887.166666666
+          },
+          "8388608/c8": {
+            "n": 24,
+            "burst_wall_us": 425040,
+            "throughput_bps": 473665047.9954828,
+            "client_last_p50_us": 54208,
+            "client_last_p95_us": 169860,
+            "body_first_p50_us": 44077,
+            "cpu_us_per_request": 44036.958333333336,
+            "cpu_p50_us_per_request": 53288.875,
+            "cpu_p95_us_per_request": 56768.25,
+            "rchar_per_request": 8389952.125
+          },
+          "67108864/c1": {
+            "n": 24,
+            "burst_wall_us": 2240124,
+            "throughput_bps": 718983741.9714266,
+            "client_last_p50_us": 88086,
+            "client_last_p95_us": 126788,
+            "body_first_p50_us": 1362,
+            "cpu_us_per_request": 135270.875,
+            "cpu_p50_us_per_request": 130152.0,
+            "cpu_p95_us_per_request": 207660.0,
+            "rchar_per_request": 67127255.25
+          },
+          "67108864/c3": {
+            "n": 24,
+            "burst_wall_us": 945556,
+            "throughput_bps": 1703349918.9894624,
+            "client_last_p50_us": 112010,
+            "client_last_p95_us": 147576,
+            "body_first_p50_us": 1663,
+            "cpu_us_per_request": 157866.16666666666,
+            "cpu_p50_us_per_request": 150291.66666666666,
+            "cpu_p95_us_per_request": 200349.66666666666,
+            "rchar_per_request": 67116358.125
+          },
+          "67108864/c8": {
+            "n": 24,
+            "burst_wall_us": 1590385,
+            "throughput_bps": 1012718766.839476,
+            "client_last_p50_us": 312178,
+            "client_last_p95_us": 550118,
+            "body_first_p50_us": 170216,
+            "cpu_us_per_request": 172992.625,
+            "cpu_p50_us_per_request": 169789.75,
+            "cpu_p95_us_per_request": 179621.375,
+            "rchar_per_request": 67114393.25
+          },
+          "268435456/c1": {
+            "n": 24,
+            "burst_wall_us": 7205799,
+            "throughput_bps": 894064758.6756166,
+            "client_last_p50_us": 299674,
+            "client_last_p95_us": 319263,
+            "body_first_p50_us": 752,
+            "cpu_us_per_request": 449120.9583333333,
+            "cpu_p50_us_per_request": 443278.0,
+            "cpu_p95_us_per_request": 485391.0,
+            "rchar_per_request": 268474407.5
+          },
+          "268435456/c3": {
+            "n": 24,
+            "burst_wall_us": 3331047,
+            "throughput_bps": 1934061856.2271862,
+            "client_last_p50_us": 412703,
+            "client_last_p95_us": 423449,
+            "body_first_p50_us": 1444,
+            "cpu_us_per_request": 652503.375,
+            "cpu_p50_us_per_request": 648211.6666666666,
+            "cpu_p95_us_per_request": 678245.0,
+            "rchar_per_request": 268501083.0833333
+          },
+          "268435456/c8": {
+            "n": 24,
+            "burst_wall_us": 7206613,
+            "throughput_bps": 893963772.4406736,
+            "client_last_p50_us": 1455579,
+            "client_last_p95_us": 2425529,
+            "body_first_p50_us": 1031429,
+            "cpu_us_per_request": 609064.2083333334,
+            "cpu_p50_us_per_request": 597368.5,
+            "cpu_p95_us_per_request": 651403.125,
+            "rchar_per_request": 268453108.0
+          }
+        },
+        "cand": {
+          "31/c1": {
+            "n": 24,
+            "burst_wall_us": 61798,
+            "throughput_bps": 12039.224570374447,
+            "client_last_p50_us": 2118,
+            "client_last_p95_us": 3209,
+            "body_first_p50_us": 2084,
+            "cpu_us_per_request": 10011.5,
+            "cpu_p50_us_per_request": 10263.0,
+            "cpu_p95_us_per_request": 15111.0,
+            "rchar_per_request": 4536.166666666667
+          },
+          "8388608/c1": {
+            "n": 24,
+            "burst_wall_us": 515926,
+            "throughput_bps": 390223776.2779934,
+            "client_last_p50_us": 19423,
+            "client_last_p95_us": 31913,
+            "body_first_p50_us": 1538,
+            "cpu_us_per_request": 34538.333333333336,
+            "cpu_p50_us_per_request": 31346.0,
+            "cpu_p95_us_per_request": 51671.0,
+            "rchar_per_request": 8394438.666666666
+          },
+          "8388608/c3": {
+            "n": 24,
+            "burst_wall_us": 375044,
+            "throughput_bps": 536807926.5366197,
+            "client_last_p50_us": 49114,
+            "client_last_p95_us": 56364,
+            "body_first_p50_us": 5300,
+            "cpu_us_per_request": 62083.791666666664,
+            "cpu_p50_us_per_request": 65594.66666666667,
+            "cpu_p95_us_per_request": 80709.0,
+            "rchar_per_request": 8394874.083333334
+          },
+          "8388608/c8": {
+            "n": 24,
+            "burst_wall_us": 502246,
+            "throughput_bps": 400852554.3259677,
+            "client_last_p50_us": 94406,
+            "client_last_p95_us": 182593,
+            "body_first_p50_us": 56418,
+            "cpu_us_per_request": 56473.5,
+            "cpu_p50_us_per_request": 54201.125,
+            "cpu_p95_us_per_request": 63022.5,
+            "rchar_per_request": 8390020.458333334
+          },
+          "67108864/c1": {
+            "n": 24,
+            "burst_wall_us": 2130702,
+            "throughput_bps": 755907084.144099,
+            "client_last_p50_us": 87030,
+            "client_last_p95_us": 97958,
+            "body_first_p50_us": 1314,
+            "cpu_us_per_request": 139159.41666666666,
+            "cpu_p50_us_per_request": 131475.0,
+            "cpu_p95_us_per_request": 165581.0,
+            "rchar_per_request": 67127232.16666667
+          },
+          "67108864/c3": {
+            "n": 24,
+            "burst_wall_us": 916076,
+            "throughput_bps": 1758164973.2118297,
+            "client_last_p50_us": 111203,
+            "client_last_p95_us": 127501,
+            "body_first_p50_us": 1794,
+            "cpu_us_per_request": 153923.375,
+            "cpu_p50_us_per_request": 149812.0,
+            "cpu_p95_us_per_request": 170399.66666666666,
+            "rchar_per_request": 67115989.08333333
+          },
+          "67108864/c8": {
+            "n": 24,
+            "burst_wall_us": 1572150,
+            "throughput_bps": 1024465054.8611773,
+            "client_last_p50_us": 308870,
+            "client_last_p95_us": 525227,
+            "body_first_p50_us": 175782,
+            "cpu_us_per_request": 171516.20833333334,
+            "cpu_p50_us_per_request": 173198.125,
+            "cpu_p95_us_per_request": 174123.75,
+            "rchar_per_request": 67114235.75
+          },
+          "268435456/c1": {
+            "n": 24,
+            "burst_wall_us": 7795410,
+            "throughput_bps": 826441578.3133922,
+            "client_last_p50_us": 319074,
+            "client_last_p95_us": 357099,
+            "body_first_p50_us": 835,
+            "cpu_us_per_request": 481542.0833333333,
+            "cpu_p50_us_per_request": 471310.0,
+            "cpu_p95_us_per_request": 535360.0,
+            "rchar_per_request": 271498738.1666667
+          },
+          "268435456/c3": {
+            "n": 24,
+            "burst_wall_us": 3513628,
+            "throughput_bps": 1833560907.4153552,
+            "client_last_p50_us": 426973,
+            "client_last_p95_us": 491470,
+            "body_first_p50_us": 1676,
+            "cpu_us_per_request": 741594.625,
+            "cpu_p50_us_per_request": 699612.3333333334,
+            "cpu_p95_us_per_request": 884458.0,
+            "rchar_per_request": 281138382.4583333
+          },
+          "268435456/c8": {
+            "n": 24,
+            "burst_wall_us": 7423682,
+            "throughput_bps": 867824206.9097248,
+            "client_last_p50_us": 1361155,
+            "client_last_p95_us": 2616853,
+            "body_first_p50_us": 890452,
+            "cpu_us_per_request": 655037.125,
+            "cpu_p50_us_per_request": 660585.125,
+            "cpu_p95_us_per_request": 663212.875,
+            "rchar_per_request": 270877136.625
+          }
+        }
+      }
+    }
+  ],
+  "overall": "PASS",
+  "recorded": "PASS",
+  "consistent": true,
+  "sha256": "1721a3b21fb7e42c3992bdb3e6cff980129d9d29c21ef4185cc4e1437706680d"
+}

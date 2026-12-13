@@ -1,0 +1,14 @@
+{
+  "first_status": 200,
+  "cut_after_bytes": 100663296,
+  "part_after_abort": 100785121,
+  "meta_after_abort": 1,
+  "second_status": 200,
+  "second_bytes": 268435456,
+  "sha_ok": true,
+  "upstream_second_sent": 272236544,
+  "redownloaded_full": true,
+  "part_after_done": 0,
+  "meta_after_done": 0,
+  "ok": true
+}

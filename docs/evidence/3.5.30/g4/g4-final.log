@@ -1,0 +1,115 @@
+== date ==
+2026-12-13T13:22:44+08:00
+== digest ==
+74cbaf2138ebc98f3eb34b20478c4eb13faebebdfd96b63aed7270da0c8da3ce
+== gofmt (blank output required) ==
+GOFMT_BEGIN
+GOFMT_END
+GOFMT_RC=0
+GOFMT_LINES=0
+== build ==
+BUILD_RC=0
+== vet ==
+VET_RC=0
+== test ==
+ok  	github.com/zggnh12345/mirror-lens	0.034s
+ok  	github.com/zggnh12345/mirror-lens/cmd/db-migrate	50.491s
+?   	github.com/zggnh12345/mirror-lens/internal/adapter	[no test files]
+ok  	github.com/zggnh12345/mirror-lens/internal/adapter/ghadapter	0.004s
+ok  	github.com/zggnh12345/mirror-lens/internal/adapter/gitadapter	0.006s
+ok  	github.com/zggnh12345/mirror-lens/internal/adapter/httpadapter	0.006s
+ok  	github.com/zggnh12345/mirror-lens/internal/adapter/raw	0.014s
+ok  	github.com/zggnh12345/mirror-lens/internal/adapter/registryadapter	0.003s
+ok  	github.com/zggnh12345/mirror-lens/internal/alert	0.002s
+ok  	github.com/zggnh12345/mirror-lens/internal/api	31.887s
+ok  	github.com/zggnh12345/mirror-lens/internal/auth	1.337s
+ok  	github.com/zggnh12345/mirror-lens/internal/cache	3.371s
+ok  	github.com/zggnh12345/mirror-lens/internal/config	0.327s
+ok  	github.com/zggnh12345/mirror-lens/internal/dblock	0.041s
+ok  	github.com/zggnh12345/mirror-lens/internal/discover	0.094s
+ok  	github.com/zggnh12345/mirror-lens/internal/endpoint	0.002s
+?   	github.com/zggnh12345/mirror-lens/internal/g6fserver	[no test files]
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	124.079s
+ok  	github.com/zggnh12345/mirror-lens/internal/gc	0.476s
+ok  	github.com/zggnh12345/mirror-lens/internal/ghapi	0.330s
+ok  	github.com/zggnh12345/mirror-lens/internal/janitor	1.536s
+ok  	github.com/zggnh12345/mirror-lens/internal/keymutex	0.072s
+ok  	github.com/zggnh12345/mirror-lens/internal/limits	0.028s
+ok  	github.com/zggnh12345/mirror-lens/internal/logging	0.003s
+ok  	github.com/zggnh12345/mirror-lens/internal/metrics	0.043s
+ok  	github.com/zggnh12345/mirror-lens/internal/probe	0.712s
+ok  	github.com/zggnh12345/mirror-lens/internal/redirecttrust	0.002s
+ok  	github.com/zggnh12345/mirror-lens/internal/registryhost	0.001s
+ok  	github.com/zggnh12345/mirror-lens/internal/runner	12.109s
+ok  	github.com/zggnh12345/mirror-lens/internal/safehttp	0.288s
+ok  	github.com/zggnh12345/mirror-lens/internal/scheduler	10.334s
+ok  	github.com/zggnh12345/mirror-lens/internal/secret	2.350s
+ok  	github.com/zggnh12345/mirror-lens/internal/store	40.593s
+ok  	github.com/zggnh12345/mirror-lens/internal/store/schema	0.682s
+ok  	github.com/zggnh12345/mirror-lens/internal/sums	0.001s
+?   	github.com/zggnh12345/mirror-lens/internal/testdns	[no test files]
+?   	github.com/zggnh12345/mirror-lens/internal/tuning	[no test files]
+ok  	github.com/zggnh12345/mirror-lens/internal/unified	0.506s
+ok  	github.com/zggnh12345/mirror-lens/internal/v2auth	0.017s
+?   	github.com/zggnh12345/mirror-lens/internal/v2auth/v2authtest	[no test files]
+ok  	github.com/zggnh12345/mirror-lens/internal/version	0.001s
+?   	github.com/zggnh12345/mirror-lens/tools/baseline	[no test files]
+?   	github.com/zggnh12345/mirror-lens/tools/migcheck	[no test files]
+?   	github.com/zggnh12345/mirror-lens/tools/mkunit	[no test files]
+TEST_RC=0
+== race ==
+ok  	github.com/zggnh12345/mirror-lens	1.056s
+ok  	github.com/zggnh12345/mirror-lens/cmd/db-migrate	119.801s
+?   	github.com/zggnh12345/mirror-lens/internal/adapter	[no test files]
+ok  	github.com/zggnh12345/mirror-lens/internal/adapter/ghadapter	1.010s
+ok  	github.com/zggnh12345/mirror-lens/internal/adapter/gitadapter	1.011s
+ok  	github.com/zggnh12345/mirror-lens/internal/adapter/httpadapter	1.009s
+ok  	github.com/zggnh12345/mirror-lens/internal/adapter/raw	1.009s
+ok  	github.com/zggnh12345/mirror-lens/internal/adapter/registryadapter	1.019s
+ok  	github.com/zggnh12345/mirror-lens/internal/alert	1.007s
+ok  	github.com/zggnh12345/mirror-lens/internal/api	280.950s
+ok  	github.com/zggnh12345/mirror-lens/internal/auth	18.098s
+ok  	github.com/zggnh12345/mirror-lens/internal/cache	4.952s
+ok  	github.com/zggnh12345/mirror-lens/internal/config	1.392s
+ok  	github.com/zggnh12345/mirror-lens/internal/dblock	1.023s
+ok  	github.com/zggnh12345/mirror-lens/internal/discover	2.049s
+ok  	github.com/zggnh12345/mirror-lens/internal/endpoint	1.010s
+?   	github.com/zggnh12345/mirror-lens/internal/g6fserver	[no test files]
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	202.695s
+ok  	github.com/zggnh12345/mirror-lens/internal/gc	1.939s
+ok  	github.com/zggnh12345/mirror-lens/internal/ghapi	1.352s
+ok  	github.com/zggnh12345/mirror-lens/internal/janitor	6.304s
+ok  	github.com/zggnh12345/mirror-lens/internal/keymutex	1.081s
+ok  	github.com/zggnh12345/mirror-lens/internal/limits	1.040s
+ok  	github.com/zggnh12345/mirror-lens/internal/logging	1.027s
+ok  	github.com/zggnh12345/mirror-lens/internal/metrics	1.522s
+ok  	github.com/zggnh12345/mirror-lens/internal/probe	1.984s
+ok  	github.com/zggnh12345/mirror-lens/internal/redirecttrust	1.015s
+ok  	github.com/zggnh12345/mirror-lens/internal/registryhost	1.015s
+ok  	github.com/zggnh12345/mirror-lens/internal/runner	43.454s
+ok  	github.com/zggnh12345/mirror-lens/internal/safehttp	1.305s
+ok  	github.com/zggnh12345/mirror-lens/internal/scheduler	27.184s
+ok  	github.com/zggnh12345/mirror-lens/internal/secret	7.468s
+ok  	github.com/zggnh12345/mirror-lens/internal/store	129.079s
+ok  	github.com/zggnh12345/mirror-lens/internal/store/schema	3.295s
+ok  	github.com/zggnh12345/mirror-lens/internal/sums	1.013s
+?   	github.com/zggnh12345/mirror-lens/internal/testdns	[no test files]
+?   	github.com/zggnh12345/mirror-lens/internal/tuning	[no test files]
+ok  	github.com/zggnh12345/mirror-lens/internal/unified	1.536s
+ok  	github.com/zggnh12345/mirror-lens/internal/v2auth	1.067s
+?   	github.com/zggnh12345/mirror-lens/internal/v2auth/v2authtest	[no test files]
+ok  	github.com/zggnh12345/mirror-lens/internal/version	1.008s
+?   	github.com/zggnh12345/mirror-lens/tools/baseline	[no test files]
+?   	github.com/zggnh12345/mirror-lens/tools/migcheck	[no test files]
+?   	github.com/zggnh12345/mirror-lens/tools/mkunit	[no test files]
+RACE_RC=0
+== named ==
+LIST_RC=0
+GATEWAY_RC=0 CACHE_RC=0 DELTA_RC=0
+/opt/data/cache/scratch/ml3530-g6slots/g4-async-final4/named/named-count20-gateway.log:1020
+/opt/data/cache/scratch/ml3530-g6slots/g4-async-final4/named/named-count20-cache.log:440
+/opt/data/cache/scratch/ml3530-g6slots/g4-async-final4/named/named-count20-gateway-delta.log:100
+NAMED_COUNT20_PASS
+NAMED_SCRIPT_RC=0
+== done ==
+2026-12-13T13:30:25+08:00

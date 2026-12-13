@@ -1,0 +1,36 @@
+[stop] server-cand pid=497944 rc=0 exited=True
+{
+  "cand_full_ok": true,
+  "inflight_b": {
+    "status": 200,
+    "bytes": 51961900
+  },
+  "cand_stopped": true,
+  "recovery_part_before": [
+    "638a5bfc63ce424284eb9f8e607e707b81ff918579a0b16dd410b43d0605f549.part"
+  ],
+  "sources_before": 3,
+  "tokens_before": 2,
+  "extra_sources_inserted": [
+    "g6f-extra-a",
+    "g6f-extra-b"
+  ],
+  "sources_after_copy": 2,
+  "tokens_after_copy": 2,
+  "base_started": true,
+  "extra_token_status": 200,
+  "extra_token_bytes": 268435456,
+  "extra_token_works_on_base": true,
+  "base_a_status": 200,
+  "base_a_sha_ok": true,
+  "base_b_status": 200,
+  "base_b_sha_ok": true,
+  "sources_after_base": 3,
+  "tokens_after_base": 3,
+  "extra_sources_retained": true,
+  "note": "data-base \u4e3a data \u7684\u526f\u672c\uff1b\u4ec5\u5220 base \u4f1a\u81ea\u884c\u91cd seed \u7684 g6f-cand \u884c\uff1bextra source/token \u7531\u5019\u9009\u5199\u5165\u5e76\u4fdd\u7559\uff0c\u7528\u4e8e\u9a8c\u8bc1\u591a\u6e90/\u51ed\u636e\u8de8\u7248\u672c\u53ef\u8bfb\u3002\u6162\u901f GET \u4e2d\u9014 kill \u5019\u9009\u6a21\u62df\u6d3b\u8dc3\u8fde\u63a5\u88ab\u7248\u672c\u5207\u6362\u6253\u65ad\u3002",
+  "ok": true
+}
+[stop] server-base pid=497956 rc=0 exited=True
+[stop] server-cand pid=497944 rc=0 exited=True
+[stop] upstream pid=497938 rc=-15 exited=True

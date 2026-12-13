@@ -1,0 +1,10 @@
+{
+  "tag": "relay-final-a",
+  "tree": "/opt/data/cache/scratch/ml3530-g6slots/ms-tree",
+  "baseline": "/opt/data/cache/scratch/ml3529",
+  "baseline_commit": "1ee450b69646d431ca5576302d59941d8a7ca963",
+  "candidate_code_digest": "c1f199363462ddd60651f81857a62474ffdcc4c9a8a1627dea9d4f757e5b5d47",
+  "files_in_manifest": 930,
+  "deleted_entries": 0,
+  "deleted": []
+}

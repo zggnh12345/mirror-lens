@@ -1,0 +1,862 @@
+=== RUN   TestRecoveryLoadThenAppendCheckpoint
+--- PASS: TestRecoveryLoadThenAppendCheckpoint (0.06s)
+=== RUN   TestRecoveryMetaSizeBoundV2
+    recovery_meta_size_test.go:46: 最坏现实输入 meta 大小 = 3897 字节（上限 16384，余量 12487）
+--- PASS: TestRecoveryMetaSizeBoundV2 (0.00s)
+=== RUN   TestRecoveryLoadDiscardsOnlyUncheckpointedTail
+--- PASS: TestRecoveryLoadDiscardsOnlyUncheckpointedTail (0.03s)
+=== RUN   TestRecoveryLoadReestablishesNamespaceDurability
+--- PASS: TestRecoveryLoadReestablishesNamespaceDurability (0.04s)
+=== RUN   TestRecoveryLocksBusyErrorUnsupportedAndRelease
+--- PASS: TestRecoveryLocksBusyErrorUnsupportedAndRelease (0.14s)
+=== RUN   TestRecoveryLocksCrossProcessSingleWriter
+--- PASS: TestRecoveryLocksCrossProcessSingleWriter (0.17s)
+=== RUN   TestRecoveryLoadVerifiesPrefixHashAndStreams
+--- PASS: TestRecoveryLoadVerifiesPrefixHashAndStreams (0.03s)
+=== RUN   TestRecoveryCheckpointCrashPoints
+=== RUN   TestRecoveryCheckpointCrashPoints/data-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/data-close
+=== RUN   TestRecoveryCheckpointCrashPoints/reopen-stat
+=== RUN   TestRecoveryCheckpointCrashPoints/meta-tmp-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/rename
+=== RUN   TestRecoveryCheckpointCrashPoints/dir-sync
+--- PASS: TestRecoveryCheckpointCrashPoints (0.26s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-sync (0.04s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-close (0.04s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/reopen-stat (0.04s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/meta-tmp-sync (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/rename (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/dir-sync (0.05s)
+=== RUN   TestRecoverySweepSkipsActiveAndCleansOrphans
+--- PASS: TestRecoverySweepSkipsActiveAndCleansOrphans (0.03s)
+=== RUN   TestRecoverySweepUsesProgressTimeNotMtime
+--- PASS: TestRecoverySweepUsesProgressTimeNotMtime (0.02s)
+=== RUN   TestRecoverySweepPartialDelegatesToRecoveryNamespace
+--- PASS: TestRecoverySweepPartialDelegatesToRecoveryNamespace (0.01s)
+=== RUN   TestRecoveryLoadDiscardsShortenedPart
+--- PASS: TestRecoveryLoadDiscardsShortenedPart (0.02s)
+=== RUN   TestRecoveryLoadResumesFromOlderVerifiedSample
+--- PASS: TestRecoveryLoadResumesFromOlderVerifiedSample (0.02s)
+=== RUN   TestRecoveryLoadRewindThenContinueProgress
+--- PASS: TestRecoveryLoadRewindThenContinueProgress (0.03s)
+=== RUN   TestRecoveryLoadAcceptsV1SinglePoint
+--- PASS: TestRecoveryLoadAcceptsV1SinglePoint (0.02s)
+=== RUN   TestRecoveryLoadThenAppendCheckpoint
+--- PASS: TestRecoveryLoadThenAppendCheckpoint (0.05s)
+=== RUN   TestRecoveryMetaSizeBoundV2
+    recovery_meta_size_test.go:46: 最坏现实输入 meta 大小 = 3897 字节（上限 16384，余量 12487）
+--- PASS: TestRecoveryMetaSizeBoundV2 (0.00s)
+=== RUN   TestRecoveryLoadDiscardsOnlyUncheckpointedTail
+--- PASS: TestRecoveryLoadDiscardsOnlyUncheckpointedTail (0.02s)
+=== RUN   TestRecoveryLoadReestablishesNamespaceDurability
+--- PASS: TestRecoveryLoadReestablishesNamespaceDurability (0.02s)
+=== RUN   TestRecoveryLocksBusyErrorUnsupportedAndRelease
+--- PASS: TestRecoveryLocksBusyErrorUnsupportedAndRelease (0.14s)
+=== RUN   TestRecoveryLocksCrossProcessSingleWriter
+--- PASS: TestRecoveryLocksCrossProcessSingleWriter (0.18s)
+=== RUN   TestRecoveryLoadVerifiesPrefixHashAndStreams
+--- PASS: TestRecoveryLoadVerifiesPrefixHashAndStreams (0.04s)
+=== RUN   TestRecoveryCheckpointCrashPoints
+=== RUN   TestRecoveryCheckpointCrashPoints/data-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/data-close
+=== RUN   TestRecoveryCheckpointCrashPoints/reopen-stat
+=== RUN   TestRecoveryCheckpointCrashPoints/meta-tmp-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/rename
+=== RUN   TestRecoveryCheckpointCrashPoints/dir-sync
+--- PASS: TestRecoveryCheckpointCrashPoints (0.29s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-sync (0.04s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-close (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/reopen-stat (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/meta-tmp-sync (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/rename (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/dir-sync (0.06s)
+=== RUN   TestRecoverySweepSkipsActiveAndCleansOrphans
+--- PASS: TestRecoverySweepSkipsActiveAndCleansOrphans (0.03s)
+=== RUN   TestRecoverySweepUsesProgressTimeNotMtime
+--- PASS: TestRecoverySweepUsesProgressTimeNotMtime (0.02s)
+=== RUN   TestRecoverySweepPartialDelegatesToRecoveryNamespace
+--- PASS: TestRecoverySweepPartialDelegatesToRecoveryNamespace (0.01s)
+=== RUN   TestRecoveryLoadDiscardsShortenedPart
+--- PASS: TestRecoveryLoadDiscardsShortenedPart (0.02s)
+=== RUN   TestRecoveryLoadResumesFromOlderVerifiedSample
+--- PASS: TestRecoveryLoadResumesFromOlderVerifiedSample (0.03s)
+=== RUN   TestRecoveryLoadRewindThenContinueProgress
+--- PASS: TestRecoveryLoadRewindThenContinueProgress (0.03s)
+=== RUN   TestRecoveryLoadAcceptsV1SinglePoint
+--- PASS: TestRecoveryLoadAcceptsV1SinglePoint (0.02s)
+=== RUN   TestRecoveryLoadThenAppendCheckpoint
+--- PASS: TestRecoveryLoadThenAppendCheckpoint (0.04s)
+=== RUN   TestRecoveryMetaSizeBoundV2
+    recovery_meta_size_test.go:46: 最坏现实输入 meta 大小 = 3897 字节（上限 16384，余量 12487）
+--- PASS: TestRecoveryMetaSizeBoundV2 (0.00s)
+=== RUN   TestRecoveryLoadDiscardsOnlyUncheckpointedTail
+--- PASS: TestRecoveryLoadDiscardsOnlyUncheckpointedTail (0.02s)
+=== RUN   TestRecoveryLoadReestablishesNamespaceDurability
+--- PASS: TestRecoveryLoadReestablishesNamespaceDurability (0.02s)
+=== RUN   TestRecoveryLocksBusyErrorUnsupportedAndRelease
+--- PASS: TestRecoveryLocksBusyErrorUnsupportedAndRelease (0.13s)
+=== RUN   TestRecoveryLocksCrossProcessSingleWriter
+--- PASS: TestRecoveryLocksCrossProcessSingleWriter (0.18s)
+=== RUN   TestRecoveryLoadVerifiesPrefixHashAndStreams
+--- PASS: TestRecoveryLoadVerifiesPrefixHashAndStreams (0.06s)
+=== RUN   TestRecoveryCheckpointCrashPoints
+=== RUN   TestRecoveryCheckpointCrashPoints/data-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/data-close
+=== RUN   TestRecoveryCheckpointCrashPoints/reopen-stat
+=== RUN   TestRecoveryCheckpointCrashPoints/meta-tmp-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/rename
+=== RUN   TestRecoveryCheckpointCrashPoints/dir-sync
+--- PASS: TestRecoveryCheckpointCrashPoints (0.28s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-sync (0.04s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-close (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/reopen-stat (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/meta-tmp-sync (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/rename (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/dir-sync (0.04s)
+=== RUN   TestRecoverySweepSkipsActiveAndCleansOrphans
+--- PASS: TestRecoverySweepSkipsActiveAndCleansOrphans (0.03s)
+=== RUN   TestRecoverySweepUsesProgressTimeNotMtime
+--- PASS: TestRecoverySweepUsesProgressTimeNotMtime (0.02s)
+=== RUN   TestRecoverySweepPartialDelegatesToRecoveryNamespace
+--- PASS: TestRecoverySweepPartialDelegatesToRecoveryNamespace (0.01s)
+=== RUN   TestRecoveryLoadDiscardsShortenedPart
+--- PASS: TestRecoveryLoadDiscardsShortenedPart (0.02s)
+=== RUN   TestRecoveryLoadResumesFromOlderVerifiedSample
+--- PASS: TestRecoveryLoadResumesFromOlderVerifiedSample (0.02s)
+=== RUN   TestRecoveryLoadRewindThenContinueProgress
+--- PASS: TestRecoveryLoadRewindThenContinueProgress (0.03s)
+=== RUN   TestRecoveryLoadAcceptsV1SinglePoint
+--- PASS: TestRecoveryLoadAcceptsV1SinglePoint (0.02s)
+=== RUN   TestRecoveryLoadThenAppendCheckpoint
+--- PASS: TestRecoveryLoadThenAppendCheckpoint (0.04s)
+=== RUN   TestRecoveryMetaSizeBoundV2
+    recovery_meta_size_test.go:46: 最坏现实输入 meta 大小 = 3897 字节（上限 16384，余量 12487）
+--- PASS: TestRecoveryMetaSizeBoundV2 (0.00s)
+=== RUN   TestRecoveryLoadDiscardsOnlyUncheckpointedTail
+--- PASS: TestRecoveryLoadDiscardsOnlyUncheckpointedTail (0.03s)
+=== RUN   TestRecoveryLoadReestablishesNamespaceDurability
+--- PASS: TestRecoveryLoadReestablishesNamespaceDurability (0.03s)
+=== RUN   TestRecoveryLocksBusyErrorUnsupportedAndRelease
+--- PASS: TestRecoveryLocksBusyErrorUnsupportedAndRelease (0.13s)
+=== RUN   TestRecoveryLocksCrossProcessSingleWriter
+--- PASS: TestRecoveryLocksCrossProcessSingleWriter (0.17s)
+=== RUN   TestRecoveryLoadVerifiesPrefixHashAndStreams
+--- PASS: TestRecoveryLoadVerifiesPrefixHashAndStreams (0.03s)
+=== RUN   TestRecoveryCheckpointCrashPoints
+=== RUN   TestRecoveryCheckpointCrashPoints/data-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/data-close
+=== RUN   TestRecoveryCheckpointCrashPoints/reopen-stat
+=== RUN   TestRecoveryCheckpointCrashPoints/meta-tmp-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/rename
+=== RUN   TestRecoveryCheckpointCrashPoints/dir-sync
+--- PASS: TestRecoveryCheckpointCrashPoints (0.26s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-sync (0.04s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-close (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/reopen-stat (0.04s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/meta-tmp-sync (0.04s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/rename (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/dir-sync (0.04s)
+=== RUN   TestRecoverySweepSkipsActiveAndCleansOrphans
+--- PASS: TestRecoverySweepSkipsActiveAndCleansOrphans (0.02s)
+=== RUN   TestRecoverySweepUsesProgressTimeNotMtime
+--- PASS: TestRecoverySweepUsesProgressTimeNotMtime (0.02s)
+=== RUN   TestRecoverySweepPartialDelegatesToRecoveryNamespace
+--- PASS: TestRecoverySweepPartialDelegatesToRecoveryNamespace (0.01s)
+=== RUN   TestRecoveryLoadDiscardsShortenedPart
+--- PASS: TestRecoveryLoadDiscardsShortenedPart (0.02s)
+=== RUN   TestRecoveryLoadResumesFromOlderVerifiedSample
+--- PASS: TestRecoveryLoadResumesFromOlderVerifiedSample (0.03s)
+=== RUN   TestRecoveryLoadRewindThenContinueProgress
+--- PASS: TestRecoveryLoadRewindThenContinueProgress (0.05s)
+=== RUN   TestRecoveryLoadAcceptsV1SinglePoint
+--- PASS: TestRecoveryLoadAcceptsV1SinglePoint (0.02s)
+=== RUN   TestRecoveryLoadThenAppendCheckpoint
+--- PASS: TestRecoveryLoadThenAppendCheckpoint (0.06s)
+=== RUN   TestRecoveryMetaSizeBoundV2
+    recovery_meta_size_test.go:46: 最坏现实输入 meta 大小 = 3897 字节（上限 16384，余量 12487）
+--- PASS: TestRecoveryMetaSizeBoundV2 (0.00s)
+=== RUN   TestRecoveryLoadDiscardsOnlyUncheckpointedTail
+--- PASS: TestRecoveryLoadDiscardsOnlyUncheckpointedTail (0.03s)
+=== RUN   TestRecoveryLoadReestablishesNamespaceDurability
+--- PASS: TestRecoveryLoadReestablishesNamespaceDurability (0.02s)
+=== RUN   TestRecoveryLocksBusyErrorUnsupportedAndRelease
+--- PASS: TestRecoveryLocksBusyErrorUnsupportedAndRelease (0.14s)
+=== RUN   TestRecoveryLocksCrossProcessSingleWriter
+--- PASS: TestRecoveryLocksCrossProcessSingleWriter (0.18s)
+=== RUN   TestRecoveryLoadVerifiesPrefixHashAndStreams
+--- PASS: TestRecoveryLoadVerifiesPrefixHashAndStreams (0.04s)
+=== RUN   TestRecoveryCheckpointCrashPoints
+=== RUN   TestRecoveryCheckpointCrashPoints/data-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/data-close
+=== RUN   TestRecoveryCheckpointCrashPoints/reopen-stat
+=== RUN   TestRecoveryCheckpointCrashPoints/meta-tmp-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/rename
+=== RUN   TestRecoveryCheckpointCrashPoints/dir-sync
+--- PASS: TestRecoveryCheckpointCrashPoints (0.29s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-sync (0.04s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-close (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/reopen-stat (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/meta-tmp-sync (0.06s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/rename (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/dir-sync (0.04s)
+=== RUN   TestRecoverySweepSkipsActiveAndCleansOrphans
+--- PASS: TestRecoverySweepSkipsActiveAndCleansOrphans (0.03s)
+=== RUN   TestRecoverySweepUsesProgressTimeNotMtime
+--- PASS: TestRecoverySweepUsesProgressTimeNotMtime (0.05s)
+=== RUN   TestRecoverySweepPartialDelegatesToRecoveryNamespace
+--- PASS: TestRecoverySweepPartialDelegatesToRecoveryNamespace (0.03s)
+=== RUN   TestRecoveryLoadDiscardsShortenedPart
+--- PASS: TestRecoveryLoadDiscardsShortenedPart (0.02s)
+=== RUN   TestRecoveryLoadResumesFromOlderVerifiedSample
+--- PASS: TestRecoveryLoadResumesFromOlderVerifiedSample (0.02s)
+=== RUN   TestRecoveryLoadRewindThenContinueProgress
+--- PASS: TestRecoveryLoadRewindThenContinueProgress (0.03s)
+=== RUN   TestRecoveryLoadAcceptsV1SinglePoint
+--- PASS: TestRecoveryLoadAcceptsV1SinglePoint (0.02s)
+=== RUN   TestRecoveryLoadThenAppendCheckpoint
+--- PASS: TestRecoveryLoadThenAppendCheckpoint (0.05s)
+=== RUN   TestRecoveryMetaSizeBoundV2
+    recovery_meta_size_test.go:46: 最坏现实输入 meta 大小 = 3897 字节（上限 16384，余量 12487）
+--- PASS: TestRecoveryMetaSizeBoundV2 (0.00s)
+=== RUN   TestRecoveryLoadDiscardsOnlyUncheckpointedTail
+--- PASS: TestRecoveryLoadDiscardsOnlyUncheckpointedTail (0.03s)
+=== RUN   TestRecoveryLoadReestablishesNamespaceDurability
+--- PASS: TestRecoveryLoadReestablishesNamespaceDurability (0.03s)
+=== RUN   TestRecoveryLocksBusyErrorUnsupportedAndRelease
+--- PASS: TestRecoveryLocksBusyErrorUnsupportedAndRelease (0.14s)
+=== RUN   TestRecoveryLocksCrossProcessSingleWriter
+--- PASS: TestRecoveryLocksCrossProcessSingleWriter (0.20s)
+=== RUN   TestRecoveryLoadVerifiesPrefixHashAndStreams
+--- PASS: TestRecoveryLoadVerifiesPrefixHashAndStreams (0.03s)
+=== RUN   TestRecoveryCheckpointCrashPoints
+=== RUN   TestRecoveryCheckpointCrashPoints/data-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/data-close
+=== RUN   TestRecoveryCheckpointCrashPoints/reopen-stat
+=== RUN   TestRecoveryCheckpointCrashPoints/meta-tmp-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/rename
+=== RUN   TestRecoveryCheckpointCrashPoints/dir-sync
+--- PASS: TestRecoveryCheckpointCrashPoints (1.04s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-sync (0.04s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-close (0.45s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/reopen-stat (0.40s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/meta-tmp-sync (0.06s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/rename (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/dir-sync (0.04s)
+=== RUN   TestRecoverySweepSkipsActiveAndCleansOrphans
+--- PASS: TestRecoverySweepSkipsActiveAndCleansOrphans (0.03s)
+=== RUN   TestRecoverySweepUsesProgressTimeNotMtime
+--- PASS: TestRecoverySweepUsesProgressTimeNotMtime (0.02s)
+=== RUN   TestRecoverySweepPartialDelegatesToRecoveryNamespace
+--- PASS: TestRecoverySweepPartialDelegatesToRecoveryNamespace (0.01s)
+=== RUN   TestRecoveryLoadDiscardsShortenedPart
+--- PASS: TestRecoveryLoadDiscardsShortenedPart (0.02s)
+=== RUN   TestRecoveryLoadResumesFromOlderVerifiedSample
+--- PASS: TestRecoveryLoadResumesFromOlderVerifiedSample (0.02s)
+=== RUN   TestRecoveryLoadRewindThenContinueProgress
+--- PASS: TestRecoveryLoadRewindThenContinueProgress (0.03s)
+=== RUN   TestRecoveryLoadAcceptsV1SinglePoint
+--- PASS: TestRecoveryLoadAcceptsV1SinglePoint (0.02s)
+=== RUN   TestRecoveryLoadThenAppendCheckpoint
+--- PASS: TestRecoveryLoadThenAppendCheckpoint (0.04s)
+=== RUN   TestRecoveryMetaSizeBoundV2
+    recovery_meta_size_test.go:46: 最坏现实输入 meta 大小 = 3897 字节（上限 16384，余量 12487）
+--- PASS: TestRecoveryMetaSizeBoundV2 (0.00s)
+=== RUN   TestRecoveryLoadDiscardsOnlyUncheckpointedTail
+--- PASS: TestRecoveryLoadDiscardsOnlyUncheckpointedTail (0.02s)
+=== RUN   TestRecoveryLoadReestablishesNamespaceDurability
+--- PASS: TestRecoveryLoadReestablishesNamespaceDurability (0.02s)
+=== RUN   TestRecoveryLocksBusyErrorUnsupportedAndRelease
+--- PASS: TestRecoveryLocksBusyErrorUnsupportedAndRelease (0.14s)
+=== RUN   TestRecoveryLocksCrossProcessSingleWriter
+--- PASS: TestRecoveryLocksCrossProcessSingleWriter (0.17s)
+=== RUN   TestRecoveryLoadVerifiesPrefixHashAndStreams
+--- PASS: TestRecoveryLoadVerifiesPrefixHashAndStreams (0.03s)
+=== RUN   TestRecoveryCheckpointCrashPoints
+=== RUN   TestRecoveryCheckpointCrashPoints/data-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/data-close
+=== RUN   TestRecoveryCheckpointCrashPoints/reopen-stat
+=== RUN   TestRecoveryCheckpointCrashPoints/meta-tmp-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/rename
+=== RUN   TestRecoveryCheckpointCrashPoints/dir-sync
+--- PASS: TestRecoveryCheckpointCrashPoints (0.28s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-sync (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-close (0.04s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/reopen-stat (0.06s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/meta-tmp-sync (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/rename (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/dir-sync (0.04s)
+=== RUN   TestRecoverySweepSkipsActiveAndCleansOrphans
+--- PASS: TestRecoverySweepSkipsActiveAndCleansOrphans (0.03s)
+=== RUN   TestRecoverySweepUsesProgressTimeNotMtime
+--- PASS: TestRecoverySweepUsesProgressTimeNotMtime (0.02s)
+=== RUN   TestRecoverySweepPartialDelegatesToRecoveryNamespace
+--- PASS: TestRecoverySweepPartialDelegatesToRecoveryNamespace (0.02s)
+=== RUN   TestRecoveryLoadDiscardsShortenedPart
+--- PASS: TestRecoveryLoadDiscardsShortenedPart (0.03s)
+=== RUN   TestRecoveryLoadResumesFromOlderVerifiedSample
+--- PASS: TestRecoveryLoadResumesFromOlderVerifiedSample (0.02s)
+=== RUN   TestRecoveryLoadRewindThenContinueProgress
+--- PASS: TestRecoveryLoadRewindThenContinueProgress (0.03s)
+=== RUN   TestRecoveryLoadAcceptsV1SinglePoint
+--- PASS: TestRecoveryLoadAcceptsV1SinglePoint (0.02s)
+=== RUN   TestRecoveryLoadThenAppendCheckpoint
+--- PASS: TestRecoveryLoadThenAppendCheckpoint (0.04s)
+=== RUN   TestRecoveryMetaSizeBoundV2
+    recovery_meta_size_test.go:46: 最坏现实输入 meta 大小 = 3897 字节（上限 16384，余量 12487）
+--- PASS: TestRecoveryMetaSizeBoundV2 (0.00s)
+=== RUN   TestRecoveryLoadDiscardsOnlyUncheckpointedTail
+--- PASS: TestRecoveryLoadDiscardsOnlyUncheckpointedTail (0.02s)
+=== RUN   TestRecoveryLoadReestablishesNamespaceDurability
+--- PASS: TestRecoveryLoadReestablishesNamespaceDurability (0.02s)
+=== RUN   TestRecoveryLocksBusyErrorUnsupportedAndRelease
+--- PASS: TestRecoveryLocksBusyErrorUnsupportedAndRelease (0.13s)
+=== RUN   TestRecoveryLocksCrossProcessSingleWriter
+--- PASS: TestRecoveryLocksCrossProcessSingleWriter (0.18s)
+=== RUN   TestRecoveryLoadVerifiesPrefixHashAndStreams
+--- PASS: TestRecoveryLoadVerifiesPrefixHashAndStreams (0.05s)
+=== RUN   TestRecoveryCheckpointCrashPoints
+=== RUN   TestRecoveryCheckpointCrashPoints/data-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/data-close
+=== RUN   TestRecoveryCheckpointCrashPoints/reopen-stat
+=== RUN   TestRecoveryCheckpointCrashPoints/meta-tmp-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/rename
+=== RUN   TestRecoveryCheckpointCrashPoints/dir-sync
+--- PASS: TestRecoveryCheckpointCrashPoints (0.28s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-sync (0.06s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-close (0.04s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/reopen-stat (0.04s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/meta-tmp-sync (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/rename (0.07s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/dir-sync (0.03s)
+=== RUN   TestRecoverySweepSkipsActiveAndCleansOrphans
+--- PASS: TestRecoverySweepSkipsActiveAndCleansOrphans (0.02s)
+=== RUN   TestRecoverySweepUsesProgressTimeNotMtime
+--- PASS: TestRecoverySweepUsesProgressTimeNotMtime (0.02s)
+=== RUN   TestRecoverySweepPartialDelegatesToRecoveryNamespace
+--- PASS: TestRecoverySweepPartialDelegatesToRecoveryNamespace (0.01s)
+=== RUN   TestRecoveryLoadDiscardsShortenedPart
+--- PASS: TestRecoveryLoadDiscardsShortenedPart (0.02s)
+=== RUN   TestRecoveryLoadResumesFromOlderVerifiedSample
+--- PASS: TestRecoveryLoadResumesFromOlderVerifiedSample (0.02s)
+=== RUN   TestRecoveryLoadRewindThenContinueProgress
+--- PASS: TestRecoveryLoadRewindThenContinueProgress (0.42s)
+=== RUN   TestRecoveryLoadAcceptsV1SinglePoint
+--- PASS: TestRecoveryLoadAcceptsV1SinglePoint (0.03s)
+=== RUN   TestRecoveryLoadThenAppendCheckpoint
+--- PASS: TestRecoveryLoadThenAppendCheckpoint (0.04s)
+=== RUN   TestRecoveryMetaSizeBoundV2
+    recovery_meta_size_test.go:46: 最坏现实输入 meta 大小 = 3897 字节（上限 16384，余量 12487）
+--- PASS: TestRecoveryMetaSizeBoundV2 (0.00s)
+=== RUN   TestRecoveryLoadDiscardsOnlyUncheckpointedTail
+--- PASS: TestRecoveryLoadDiscardsOnlyUncheckpointedTail (0.02s)
+=== RUN   TestRecoveryLoadReestablishesNamespaceDurability
+--- PASS: TestRecoveryLoadReestablishesNamespaceDurability (0.03s)
+=== RUN   TestRecoveryLocksBusyErrorUnsupportedAndRelease
+--- PASS: TestRecoveryLocksBusyErrorUnsupportedAndRelease (0.14s)
+=== RUN   TestRecoveryLocksCrossProcessSingleWriter
+--- PASS: TestRecoveryLocksCrossProcessSingleWriter (0.19s)
+=== RUN   TestRecoveryLoadVerifiesPrefixHashAndStreams
+--- PASS: TestRecoveryLoadVerifiesPrefixHashAndStreams (0.05s)
+=== RUN   TestRecoveryCheckpointCrashPoints
+=== RUN   TestRecoveryCheckpointCrashPoints/data-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/data-close
+=== RUN   TestRecoveryCheckpointCrashPoints/reopen-stat
+=== RUN   TestRecoveryCheckpointCrashPoints/meta-tmp-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/rename
+=== RUN   TestRecoveryCheckpointCrashPoints/dir-sync
+--- PASS: TestRecoveryCheckpointCrashPoints (0.30s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-sync (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-close (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/reopen-stat (0.04s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/meta-tmp-sync (0.06s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/rename (0.04s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/dir-sync (0.05s)
+=== RUN   TestRecoverySweepSkipsActiveAndCleansOrphans
+--- PASS: TestRecoverySweepSkipsActiveAndCleansOrphans (0.03s)
+=== RUN   TestRecoverySweepUsesProgressTimeNotMtime
+--- PASS: TestRecoverySweepUsesProgressTimeNotMtime (0.03s)
+=== RUN   TestRecoverySweepPartialDelegatesToRecoveryNamespace
+--- PASS: TestRecoverySweepPartialDelegatesToRecoveryNamespace (0.01s)
+=== RUN   TestRecoveryLoadDiscardsShortenedPart
+--- PASS: TestRecoveryLoadDiscardsShortenedPart (0.02s)
+=== RUN   TestRecoveryLoadResumesFromOlderVerifiedSample
+--- PASS: TestRecoveryLoadResumesFromOlderVerifiedSample (0.02s)
+=== RUN   TestRecoveryLoadRewindThenContinueProgress
+--- PASS: TestRecoveryLoadRewindThenContinueProgress (0.04s)
+=== RUN   TestRecoveryLoadAcceptsV1SinglePoint
+--- PASS: TestRecoveryLoadAcceptsV1SinglePoint (0.03s)
+=== RUN   TestRecoveryLoadThenAppendCheckpoint
+--- PASS: TestRecoveryLoadThenAppendCheckpoint (0.07s)
+=== RUN   TestRecoveryMetaSizeBoundV2
+    recovery_meta_size_test.go:46: 最坏现实输入 meta 大小 = 3897 字节（上限 16384，余量 12487）
+--- PASS: TestRecoveryMetaSizeBoundV2 (0.00s)
+=== RUN   TestRecoveryLoadDiscardsOnlyUncheckpointedTail
+--- PASS: TestRecoveryLoadDiscardsOnlyUncheckpointedTail (0.02s)
+=== RUN   TestRecoveryLoadReestablishesNamespaceDurability
+--- PASS: TestRecoveryLoadReestablishesNamespaceDurability (0.03s)
+=== RUN   TestRecoveryLocksBusyErrorUnsupportedAndRelease
+--- PASS: TestRecoveryLocksBusyErrorUnsupportedAndRelease (0.14s)
+=== RUN   TestRecoveryLocksCrossProcessSingleWriter
+--- PASS: TestRecoveryLocksCrossProcessSingleWriter (0.18s)
+=== RUN   TestRecoveryLoadVerifiesPrefixHashAndStreams
+--- PASS: TestRecoveryLoadVerifiesPrefixHashAndStreams (0.05s)
+=== RUN   TestRecoveryCheckpointCrashPoints
+=== RUN   TestRecoveryCheckpointCrashPoints/data-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/data-close
+=== RUN   TestRecoveryCheckpointCrashPoints/reopen-stat
+=== RUN   TestRecoveryCheckpointCrashPoints/meta-tmp-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/rename
+=== RUN   TestRecoveryCheckpointCrashPoints/dir-sync
+--- PASS: TestRecoveryCheckpointCrashPoints (0.29s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-sync (0.04s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-close (0.04s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/reopen-stat (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/meta-tmp-sync (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/rename (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/dir-sync (0.05s)
+=== RUN   TestRecoverySweepSkipsActiveAndCleansOrphans
+--- PASS: TestRecoverySweepSkipsActiveAndCleansOrphans (0.03s)
+=== RUN   TestRecoverySweepUsesProgressTimeNotMtime
+--- PASS: TestRecoverySweepUsesProgressTimeNotMtime (0.02s)
+=== RUN   TestRecoverySweepPartialDelegatesToRecoveryNamespace
+--- PASS: TestRecoverySweepPartialDelegatesToRecoveryNamespace (0.01s)
+=== RUN   TestRecoveryLoadDiscardsShortenedPart
+--- PASS: TestRecoveryLoadDiscardsShortenedPart (0.02s)
+=== RUN   TestRecoveryLoadResumesFromOlderVerifiedSample
+--- PASS: TestRecoveryLoadResumesFromOlderVerifiedSample (0.02s)
+=== RUN   TestRecoveryLoadRewindThenContinueProgress
+--- PASS: TestRecoveryLoadRewindThenContinueProgress (0.05s)
+=== RUN   TestRecoveryLoadAcceptsV1SinglePoint
+--- PASS: TestRecoveryLoadAcceptsV1SinglePoint (0.03s)
+=== RUN   TestRecoveryLoadThenAppendCheckpoint
+--- PASS: TestRecoveryLoadThenAppendCheckpoint (0.04s)
+=== RUN   TestRecoveryMetaSizeBoundV2
+    recovery_meta_size_test.go:46: 最坏现实输入 meta 大小 = 3897 字节（上限 16384，余量 12487）
+--- PASS: TestRecoveryMetaSizeBoundV2 (0.00s)
+=== RUN   TestRecoveryLoadDiscardsOnlyUncheckpointedTail
+--- PASS: TestRecoveryLoadDiscardsOnlyUncheckpointedTail (0.03s)
+=== RUN   TestRecoveryLoadReestablishesNamespaceDurability
+--- PASS: TestRecoveryLoadReestablishesNamespaceDurability (0.02s)
+=== RUN   TestRecoveryLocksBusyErrorUnsupportedAndRelease
+--- PASS: TestRecoveryLocksBusyErrorUnsupportedAndRelease (0.15s)
+=== RUN   TestRecoveryLocksCrossProcessSingleWriter
+--- PASS: TestRecoveryLocksCrossProcessSingleWriter (0.20s)
+=== RUN   TestRecoveryLoadVerifiesPrefixHashAndStreams
+--- PASS: TestRecoveryLoadVerifiesPrefixHashAndStreams (0.04s)
+=== RUN   TestRecoveryCheckpointCrashPoints
+=== RUN   TestRecoveryCheckpointCrashPoints/data-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/data-close
+=== RUN   TestRecoveryCheckpointCrashPoints/reopen-stat
+=== RUN   TestRecoveryCheckpointCrashPoints/meta-tmp-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/rename
+=== RUN   TestRecoveryCheckpointCrashPoints/dir-sync
+--- PASS: TestRecoveryCheckpointCrashPoints (0.32s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-sync (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-close (0.06s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/reopen-stat (0.06s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/meta-tmp-sync (0.06s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/rename (0.06s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/dir-sync (0.04s)
+=== RUN   TestRecoverySweepSkipsActiveAndCleansOrphans
+--- PASS: TestRecoverySweepSkipsActiveAndCleansOrphans (0.02s)
+=== RUN   TestRecoverySweepUsesProgressTimeNotMtime
+--- PASS: TestRecoverySweepUsesProgressTimeNotMtime (0.02s)
+=== RUN   TestRecoverySweepPartialDelegatesToRecoveryNamespace
+--- PASS: TestRecoverySweepPartialDelegatesToRecoveryNamespace (0.01s)
+=== RUN   TestRecoveryLoadDiscardsShortenedPart
+--- PASS: TestRecoveryLoadDiscardsShortenedPart (0.02s)
+=== RUN   TestRecoveryLoadResumesFromOlderVerifiedSample
+--- PASS: TestRecoveryLoadResumesFromOlderVerifiedSample (0.02s)
+=== RUN   TestRecoveryLoadRewindThenContinueProgress
+--- PASS: TestRecoveryLoadRewindThenContinueProgress (0.03s)
+=== RUN   TestRecoveryLoadAcceptsV1SinglePoint
+--- PASS: TestRecoveryLoadAcceptsV1SinglePoint (0.02s)
+=== RUN   TestRecoveryLoadThenAppendCheckpoint
+--- PASS: TestRecoveryLoadThenAppendCheckpoint (0.05s)
+=== RUN   TestRecoveryMetaSizeBoundV2
+    recovery_meta_size_test.go:46: 最坏现实输入 meta 大小 = 3897 字节（上限 16384，余量 12487）
+--- PASS: TestRecoveryMetaSizeBoundV2 (0.00s)
+=== RUN   TestRecoveryLoadDiscardsOnlyUncheckpointedTail
+--- PASS: TestRecoveryLoadDiscardsOnlyUncheckpointedTail (0.03s)
+=== RUN   TestRecoveryLoadReestablishesNamespaceDurability
+--- PASS: TestRecoveryLoadReestablishesNamespaceDurability (0.03s)
+=== RUN   TestRecoveryLocksBusyErrorUnsupportedAndRelease
+--- PASS: TestRecoveryLocksBusyErrorUnsupportedAndRelease (0.13s)
+=== RUN   TestRecoveryLocksCrossProcessSingleWriter
+--- PASS: TestRecoveryLocksCrossProcessSingleWriter (0.18s)
+=== RUN   TestRecoveryLoadVerifiesPrefixHashAndStreams
+--- PASS: TestRecoveryLoadVerifiesPrefixHashAndStreams (0.05s)
+=== RUN   TestRecoveryCheckpointCrashPoints
+=== RUN   TestRecoveryCheckpointCrashPoints/data-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/data-close
+=== RUN   TestRecoveryCheckpointCrashPoints/reopen-stat
+=== RUN   TestRecoveryCheckpointCrashPoints/meta-tmp-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/rename
+=== RUN   TestRecoveryCheckpointCrashPoints/dir-sync
+--- PASS: TestRecoveryCheckpointCrashPoints (0.29s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-sync (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-close (0.04s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/reopen-stat (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/meta-tmp-sync (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/rename (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/dir-sync (0.04s)
+=== RUN   TestRecoverySweepSkipsActiveAndCleansOrphans
+--- PASS: TestRecoverySweepSkipsActiveAndCleansOrphans (0.03s)
+=== RUN   TestRecoverySweepUsesProgressTimeNotMtime
+--- PASS: TestRecoverySweepUsesProgressTimeNotMtime (0.02s)
+=== RUN   TestRecoverySweepPartialDelegatesToRecoveryNamespace
+--- PASS: TestRecoverySweepPartialDelegatesToRecoveryNamespace (0.01s)
+=== RUN   TestRecoveryLoadDiscardsShortenedPart
+--- PASS: TestRecoveryLoadDiscardsShortenedPart (0.02s)
+=== RUN   TestRecoveryLoadResumesFromOlderVerifiedSample
+--- PASS: TestRecoveryLoadResumesFromOlderVerifiedSample (0.02s)
+=== RUN   TestRecoveryLoadRewindThenContinueProgress
+--- PASS: TestRecoveryLoadRewindThenContinueProgress (0.04s)
+=== RUN   TestRecoveryLoadAcceptsV1SinglePoint
+--- PASS: TestRecoveryLoadAcceptsV1SinglePoint (0.02s)
+=== RUN   TestRecoveryLoadThenAppendCheckpoint
+--- PASS: TestRecoveryLoadThenAppendCheckpoint (0.05s)
+=== RUN   TestRecoveryMetaSizeBoundV2
+    recovery_meta_size_test.go:46: 最坏现实输入 meta 大小 = 3897 字节（上限 16384，余量 12487）
+--- PASS: TestRecoveryMetaSizeBoundV2 (0.00s)
+=== RUN   TestRecoveryLoadDiscardsOnlyUncheckpointedTail
+--- PASS: TestRecoveryLoadDiscardsOnlyUncheckpointedTail (0.03s)
+=== RUN   TestRecoveryLoadReestablishesNamespaceDurability
+--- PASS: TestRecoveryLoadReestablishesNamespaceDurability (0.03s)
+=== RUN   TestRecoveryLocksBusyErrorUnsupportedAndRelease
+--- PASS: TestRecoveryLocksBusyErrorUnsupportedAndRelease (0.13s)
+=== RUN   TestRecoveryLocksCrossProcessSingleWriter
+--- PASS: TestRecoveryLocksCrossProcessSingleWriter (0.18s)
+=== RUN   TestRecoveryLoadVerifiesPrefixHashAndStreams
+--- PASS: TestRecoveryLoadVerifiesPrefixHashAndStreams (0.04s)
+=== RUN   TestRecoveryCheckpointCrashPoints
+=== RUN   TestRecoveryCheckpointCrashPoints/data-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/data-close
+=== RUN   TestRecoveryCheckpointCrashPoints/reopen-stat
+=== RUN   TestRecoveryCheckpointCrashPoints/meta-tmp-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/rename
+=== RUN   TestRecoveryCheckpointCrashPoints/dir-sync
+--- PASS: TestRecoveryCheckpointCrashPoints (0.28s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-sync (0.03s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-close (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/reopen-stat (0.04s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/meta-tmp-sync (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/rename (0.06s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/dir-sync (0.04s)
+=== RUN   TestRecoverySweepSkipsActiveAndCleansOrphans
+--- PASS: TestRecoverySweepSkipsActiveAndCleansOrphans (0.02s)
+=== RUN   TestRecoverySweepUsesProgressTimeNotMtime
+--- PASS: TestRecoverySweepUsesProgressTimeNotMtime (0.02s)
+=== RUN   TestRecoverySweepPartialDelegatesToRecoveryNamespace
+--- PASS: TestRecoverySweepPartialDelegatesToRecoveryNamespace (0.01s)
+=== RUN   TestRecoveryLoadDiscardsShortenedPart
+--- PASS: TestRecoveryLoadDiscardsShortenedPart (0.02s)
+=== RUN   TestRecoveryLoadResumesFromOlderVerifiedSample
+--- PASS: TestRecoveryLoadResumesFromOlderVerifiedSample (0.02s)
+=== RUN   TestRecoveryLoadRewindThenContinueProgress
+--- PASS: TestRecoveryLoadRewindThenContinueProgress (0.03s)
+=== RUN   TestRecoveryLoadAcceptsV1SinglePoint
+--- PASS: TestRecoveryLoadAcceptsV1SinglePoint (0.02s)
+=== RUN   TestRecoveryLoadThenAppendCheckpoint
+--- PASS: TestRecoveryLoadThenAppendCheckpoint (0.05s)
+=== RUN   TestRecoveryMetaSizeBoundV2
+    recovery_meta_size_test.go:46: 最坏现实输入 meta 大小 = 3897 字节（上限 16384，余量 12487）
+--- PASS: TestRecoveryMetaSizeBoundV2 (0.00s)
+=== RUN   TestRecoveryLoadDiscardsOnlyUncheckpointedTail
+--- PASS: TestRecoveryLoadDiscardsOnlyUncheckpointedTail (0.02s)
+=== RUN   TestRecoveryLoadReestablishesNamespaceDurability
+--- PASS: TestRecoveryLoadReestablishesNamespaceDurability (0.02s)
+=== RUN   TestRecoveryLocksBusyErrorUnsupportedAndRelease
+--- PASS: TestRecoveryLocksBusyErrorUnsupportedAndRelease (0.13s)
+=== RUN   TestRecoveryLocksCrossProcessSingleWriter
+--- PASS: TestRecoveryLocksCrossProcessSingleWriter (0.17s)
+=== RUN   TestRecoveryLoadVerifiesPrefixHashAndStreams
+--- PASS: TestRecoveryLoadVerifiesPrefixHashAndStreams (0.04s)
+=== RUN   TestRecoveryCheckpointCrashPoints
+=== RUN   TestRecoveryCheckpointCrashPoints/data-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/data-close
+=== RUN   TestRecoveryCheckpointCrashPoints/reopen-stat
+=== RUN   TestRecoveryCheckpointCrashPoints/meta-tmp-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/rename
+=== RUN   TestRecoveryCheckpointCrashPoints/dir-sync
+--- PASS: TestRecoveryCheckpointCrashPoints (0.28s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-sync (0.06s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-close (0.04s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/reopen-stat (0.04s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/meta-tmp-sync (0.04s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/rename (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/dir-sync (0.05s)
+=== RUN   TestRecoverySweepSkipsActiveAndCleansOrphans
+--- PASS: TestRecoverySweepSkipsActiveAndCleansOrphans (0.02s)
+=== RUN   TestRecoverySweepUsesProgressTimeNotMtime
+--- PASS: TestRecoverySweepUsesProgressTimeNotMtime (0.02s)
+=== RUN   TestRecoverySweepPartialDelegatesToRecoveryNamespace
+--- PASS: TestRecoverySweepPartialDelegatesToRecoveryNamespace (0.01s)
+=== RUN   TestRecoveryLoadDiscardsShortenedPart
+--- PASS: TestRecoveryLoadDiscardsShortenedPart (0.02s)
+=== RUN   TestRecoveryLoadResumesFromOlderVerifiedSample
+--- PASS: TestRecoveryLoadResumesFromOlderVerifiedSample (0.02s)
+=== RUN   TestRecoveryLoadRewindThenContinueProgress
+--- PASS: TestRecoveryLoadRewindThenContinueProgress (0.03s)
+=== RUN   TestRecoveryLoadAcceptsV1SinglePoint
+--- PASS: TestRecoveryLoadAcceptsV1SinglePoint (0.02s)
+=== RUN   TestRecoveryLoadThenAppendCheckpoint
+--- PASS: TestRecoveryLoadThenAppendCheckpoint (0.06s)
+=== RUN   TestRecoveryMetaSizeBoundV2
+    recovery_meta_size_test.go:46: 最坏现实输入 meta 大小 = 3897 字节（上限 16384，余量 12487）
+--- PASS: TestRecoveryMetaSizeBoundV2 (0.00s)
+=== RUN   TestRecoveryLoadDiscardsOnlyUncheckpointedTail
+--- PASS: TestRecoveryLoadDiscardsOnlyUncheckpointedTail (0.03s)
+=== RUN   TestRecoveryLoadReestablishesNamespaceDurability
+--- PASS: TestRecoveryLoadReestablishesNamespaceDurability (0.03s)
+=== RUN   TestRecoveryLocksBusyErrorUnsupportedAndRelease
+--- PASS: TestRecoveryLocksBusyErrorUnsupportedAndRelease (0.13s)
+=== RUN   TestRecoveryLocksCrossProcessSingleWriter
+--- PASS: TestRecoveryLocksCrossProcessSingleWriter (0.19s)
+=== RUN   TestRecoveryLoadVerifiesPrefixHashAndStreams
+--- PASS: TestRecoveryLoadVerifiesPrefixHashAndStreams (0.05s)
+=== RUN   TestRecoveryCheckpointCrashPoints
+=== RUN   TestRecoveryCheckpointCrashPoints/data-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/data-close
+=== RUN   TestRecoveryCheckpointCrashPoints/reopen-stat
+=== RUN   TestRecoveryCheckpointCrashPoints/meta-tmp-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/rename
+=== RUN   TestRecoveryCheckpointCrashPoints/dir-sync
+--- PASS: TestRecoveryCheckpointCrashPoints (0.44s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-sync (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-close (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/reopen-stat (0.07s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/meta-tmp-sync (0.16s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/rename (0.06s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/dir-sync (0.05s)
+=== RUN   TestRecoverySweepSkipsActiveAndCleansOrphans
+--- PASS: TestRecoverySweepSkipsActiveAndCleansOrphans (0.03s)
+=== RUN   TestRecoverySweepUsesProgressTimeNotMtime
+--- PASS: TestRecoverySweepUsesProgressTimeNotMtime (0.03s)
+=== RUN   TestRecoverySweepPartialDelegatesToRecoveryNamespace
+--- PASS: TestRecoverySweepPartialDelegatesToRecoveryNamespace (0.01s)
+=== RUN   TestRecoveryLoadDiscardsShortenedPart
+--- PASS: TestRecoveryLoadDiscardsShortenedPart (0.02s)
+=== RUN   TestRecoveryLoadResumesFromOlderVerifiedSample
+--- PASS: TestRecoveryLoadResumesFromOlderVerifiedSample (0.02s)
+=== RUN   TestRecoveryLoadRewindThenContinueProgress
+--- PASS: TestRecoveryLoadRewindThenContinueProgress (0.04s)
+=== RUN   TestRecoveryLoadAcceptsV1SinglePoint
+--- PASS: TestRecoveryLoadAcceptsV1SinglePoint (0.03s)
+=== RUN   TestRecoveryLoadThenAppendCheckpoint
+--- PASS: TestRecoveryLoadThenAppendCheckpoint (0.08s)
+=== RUN   TestRecoveryMetaSizeBoundV2
+    recovery_meta_size_test.go:46: 最坏现实输入 meta 大小 = 3897 字节（上限 16384，余量 12487）
+--- PASS: TestRecoveryMetaSizeBoundV2 (0.00s)
+=== RUN   TestRecoveryLoadDiscardsOnlyUncheckpointedTail
+--- PASS: TestRecoveryLoadDiscardsOnlyUncheckpointedTail (0.03s)
+=== RUN   TestRecoveryLoadReestablishesNamespaceDurability
+--- PASS: TestRecoveryLoadReestablishesNamespaceDurability (0.02s)
+=== RUN   TestRecoveryLocksBusyErrorUnsupportedAndRelease
+--- PASS: TestRecoveryLocksBusyErrorUnsupportedAndRelease (0.14s)
+=== RUN   TestRecoveryLocksCrossProcessSingleWriter
+--- PASS: TestRecoveryLocksCrossProcessSingleWriter (0.17s)
+=== RUN   TestRecoveryLoadVerifiesPrefixHashAndStreams
+--- PASS: TestRecoveryLoadVerifiesPrefixHashAndStreams (0.04s)
+=== RUN   TestRecoveryCheckpointCrashPoints
+=== RUN   TestRecoveryCheckpointCrashPoints/data-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/data-close
+=== RUN   TestRecoveryCheckpointCrashPoints/reopen-stat
+=== RUN   TestRecoveryCheckpointCrashPoints/meta-tmp-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/rename
+=== RUN   TestRecoveryCheckpointCrashPoints/dir-sync
+--- PASS: TestRecoveryCheckpointCrashPoints (0.25s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-sync (0.04s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-close (0.04s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/reopen-stat (0.04s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/meta-tmp-sync (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/rename (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/dir-sync (0.04s)
+=== RUN   TestRecoverySweepSkipsActiveAndCleansOrphans
+--- PASS: TestRecoverySweepSkipsActiveAndCleansOrphans (0.02s)
+=== RUN   TestRecoverySweepUsesProgressTimeNotMtime
+--- PASS: TestRecoverySweepUsesProgressTimeNotMtime (0.03s)
+=== RUN   TestRecoverySweepPartialDelegatesToRecoveryNamespace
+--- PASS: TestRecoverySweepPartialDelegatesToRecoveryNamespace (0.01s)
+=== RUN   TestRecoveryLoadDiscardsShortenedPart
+--- PASS: TestRecoveryLoadDiscardsShortenedPart (0.02s)
+=== RUN   TestRecoveryLoadResumesFromOlderVerifiedSample
+--- PASS: TestRecoveryLoadResumesFromOlderVerifiedSample (0.02s)
+=== RUN   TestRecoveryLoadRewindThenContinueProgress
+--- PASS: TestRecoveryLoadRewindThenContinueProgress (0.04s)
+=== RUN   TestRecoveryLoadAcceptsV1SinglePoint
+--- PASS: TestRecoveryLoadAcceptsV1SinglePoint (0.03s)
+=== RUN   TestRecoveryLoadThenAppendCheckpoint
+--- PASS: TestRecoveryLoadThenAppendCheckpoint (0.06s)
+=== RUN   TestRecoveryMetaSizeBoundV2
+    recovery_meta_size_test.go:46: 最坏现实输入 meta 大小 = 3897 字节（上限 16384，余量 12487）
+--- PASS: TestRecoveryMetaSizeBoundV2 (0.00s)
+=== RUN   TestRecoveryLoadDiscardsOnlyUncheckpointedTail
+--- PASS: TestRecoveryLoadDiscardsOnlyUncheckpointedTail (0.03s)
+=== RUN   TestRecoveryLoadReestablishesNamespaceDurability
+--- PASS: TestRecoveryLoadReestablishesNamespaceDurability (0.03s)
+=== RUN   TestRecoveryLocksBusyErrorUnsupportedAndRelease
+--- PASS: TestRecoveryLocksBusyErrorUnsupportedAndRelease (0.13s)
+=== RUN   TestRecoveryLocksCrossProcessSingleWriter
+--- PASS: TestRecoveryLocksCrossProcessSingleWriter (0.18s)
+=== RUN   TestRecoveryLoadVerifiesPrefixHashAndStreams
+--- PASS: TestRecoveryLoadVerifiesPrefixHashAndStreams (0.04s)
+=== RUN   TestRecoveryCheckpointCrashPoints
+=== RUN   TestRecoveryCheckpointCrashPoints/data-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/data-close
+=== RUN   TestRecoveryCheckpointCrashPoints/reopen-stat
+=== RUN   TestRecoveryCheckpointCrashPoints/meta-tmp-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/rename
+=== RUN   TestRecoveryCheckpointCrashPoints/dir-sync
+--- PASS: TestRecoveryCheckpointCrashPoints (0.30s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-sync (0.04s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-close (0.06s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/reopen-stat (0.04s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/meta-tmp-sync (0.04s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/rename (0.06s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/dir-sync (0.06s)
+=== RUN   TestRecoverySweepSkipsActiveAndCleansOrphans
+--- PASS: TestRecoverySweepSkipsActiveAndCleansOrphans (0.02s)
+=== RUN   TestRecoverySweepUsesProgressTimeNotMtime
+--- PASS: TestRecoverySweepUsesProgressTimeNotMtime (0.03s)
+=== RUN   TestRecoverySweepPartialDelegatesToRecoveryNamespace
+--- PASS: TestRecoverySweepPartialDelegatesToRecoveryNamespace (0.02s)
+=== RUN   TestRecoveryLoadDiscardsShortenedPart
+--- PASS: TestRecoveryLoadDiscardsShortenedPart (0.02s)
+=== RUN   TestRecoveryLoadResumesFromOlderVerifiedSample
+--- PASS: TestRecoveryLoadResumesFromOlderVerifiedSample (0.03s)
+=== RUN   TestRecoveryLoadRewindThenContinueProgress
+--- PASS: TestRecoveryLoadRewindThenContinueProgress (0.06s)
+=== RUN   TestRecoveryLoadAcceptsV1SinglePoint
+--- PASS: TestRecoveryLoadAcceptsV1SinglePoint (0.06s)
+=== RUN   TestRecoveryLoadThenAppendCheckpoint
+--- PASS: TestRecoveryLoadThenAppendCheckpoint (0.09s)
+=== RUN   TestRecoveryMetaSizeBoundV2
+    recovery_meta_size_test.go:46: 最坏现实输入 meta 大小 = 3897 字节（上限 16384，余量 12487）
+--- PASS: TestRecoveryMetaSizeBoundV2 (0.00s)
+=== RUN   TestRecoveryLoadDiscardsOnlyUncheckpointedTail
+--- PASS: TestRecoveryLoadDiscardsOnlyUncheckpointedTail (0.03s)
+=== RUN   TestRecoveryLoadReestablishesNamespaceDurability
+--- PASS: TestRecoveryLoadReestablishesNamespaceDurability (0.02s)
+=== RUN   TestRecoveryLocksBusyErrorUnsupportedAndRelease
+--- PASS: TestRecoveryLocksBusyErrorUnsupportedAndRelease (0.13s)
+=== RUN   TestRecoveryLocksCrossProcessSingleWriter
+--- PASS: TestRecoveryLocksCrossProcessSingleWriter (0.17s)
+=== RUN   TestRecoveryLoadVerifiesPrefixHashAndStreams
+--- PASS: TestRecoveryLoadVerifiesPrefixHashAndStreams (0.04s)
+=== RUN   TestRecoveryCheckpointCrashPoints
+=== RUN   TestRecoveryCheckpointCrashPoints/data-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/data-close
+=== RUN   TestRecoveryCheckpointCrashPoints/reopen-stat
+=== RUN   TestRecoveryCheckpointCrashPoints/meta-tmp-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/rename
+=== RUN   TestRecoveryCheckpointCrashPoints/dir-sync
+--- PASS: TestRecoveryCheckpointCrashPoints (0.31s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-sync (0.04s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-close (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/reopen-stat (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/meta-tmp-sync (0.06s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/rename (0.06s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/dir-sync (0.04s)
+=== RUN   TestRecoverySweepSkipsActiveAndCleansOrphans
+--- PASS: TestRecoverySweepSkipsActiveAndCleansOrphans (0.03s)
+=== RUN   TestRecoverySweepUsesProgressTimeNotMtime
+--- PASS: TestRecoverySweepUsesProgressTimeNotMtime (0.02s)
+=== RUN   TestRecoverySweepPartialDelegatesToRecoveryNamespace
+--- PASS: TestRecoverySweepPartialDelegatesToRecoveryNamespace (0.01s)
+=== RUN   TestRecoveryLoadDiscardsShortenedPart
+--- PASS: TestRecoveryLoadDiscardsShortenedPart (0.02s)
+=== RUN   TestRecoveryLoadResumesFromOlderVerifiedSample
+--- PASS: TestRecoveryLoadResumesFromOlderVerifiedSample (0.02s)
+=== RUN   TestRecoveryLoadRewindThenContinueProgress
+--- PASS: TestRecoveryLoadRewindThenContinueProgress (0.03s)
+=== RUN   TestRecoveryLoadAcceptsV1SinglePoint
+--- PASS: TestRecoveryLoadAcceptsV1SinglePoint (0.02s)
+=== RUN   TestRecoveryLoadThenAppendCheckpoint
+--- PASS: TestRecoveryLoadThenAppendCheckpoint (0.06s)
+=== RUN   TestRecoveryMetaSizeBoundV2
+    recovery_meta_size_test.go:46: 最坏现实输入 meta 大小 = 3897 字节（上限 16384，余量 12487）
+--- PASS: TestRecoveryMetaSizeBoundV2 (0.00s)
+=== RUN   TestRecoveryLoadDiscardsOnlyUncheckpointedTail
+--- PASS: TestRecoveryLoadDiscardsOnlyUncheckpointedTail (0.03s)
+=== RUN   TestRecoveryLoadReestablishesNamespaceDurability
+--- PASS: TestRecoveryLoadReestablishesNamespaceDurability (0.03s)
+=== RUN   TestRecoveryLocksBusyErrorUnsupportedAndRelease
+--- PASS: TestRecoveryLocksBusyErrorUnsupportedAndRelease (0.13s)
+=== RUN   TestRecoveryLocksCrossProcessSingleWriter
+--- PASS: TestRecoveryLocksCrossProcessSingleWriter (0.18s)
+=== RUN   TestRecoveryLoadVerifiesPrefixHashAndStreams
+--- PASS: TestRecoveryLoadVerifiesPrefixHashAndStreams (0.04s)
+=== RUN   TestRecoveryCheckpointCrashPoints
+=== RUN   TestRecoveryCheckpointCrashPoints/data-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/data-close
+=== RUN   TestRecoveryCheckpointCrashPoints/reopen-stat
+=== RUN   TestRecoveryCheckpointCrashPoints/meta-tmp-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/rename
+=== RUN   TestRecoveryCheckpointCrashPoints/dir-sync
+--- PASS: TestRecoveryCheckpointCrashPoints (0.32s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-sync (0.06s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-close (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/reopen-stat (0.06s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/meta-tmp-sync (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/rename (0.06s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/dir-sync (0.06s)
+=== RUN   TestRecoverySweepSkipsActiveAndCleansOrphans
+--- PASS: TestRecoverySweepSkipsActiveAndCleansOrphans (0.03s)
+=== RUN   TestRecoverySweepUsesProgressTimeNotMtime
+--- PASS: TestRecoverySweepUsesProgressTimeNotMtime (0.02s)
+=== RUN   TestRecoverySweepPartialDelegatesToRecoveryNamespace
+--- PASS: TestRecoverySweepPartialDelegatesToRecoveryNamespace (0.01s)
+=== RUN   TestRecoveryLoadDiscardsShortenedPart
+--- PASS: TestRecoveryLoadDiscardsShortenedPart (0.02s)
+=== RUN   TestRecoveryLoadResumesFromOlderVerifiedSample
+--- PASS: TestRecoveryLoadResumesFromOlderVerifiedSample (0.03s)
+=== RUN   TestRecoveryLoadRewindThenContinueProgress
+--- PASS: TestRecoveryLoadRewindThenContinueProgress (0.03s)
+=== RUN   TestRecoveryLoadAcceptsV1SinglePoint
+--- PASS: TestRecoveryLoadAcceptsV1SinglePoint (0.02s)
+=== RUN   TestRecoveryLoadThenAppendCheckpoint
+--- PASS: TestRecoveryLoadThenAppendCheckpoint (0.07s)
+=== RUN   TestRecoveryMetaSizeBoundV2
+    recovery_meta_size_test.go:46: 最坏现实输入 meta 大小 = 3897 字节（上限 16384，余量 12487）
+--- PASS: TestRecoveryMetaSizeBoundV2 (0.00s)
+=== RUN   TestRecoveryLoadDiscardsOnlyUncheckpointedTail
+--- PASS: TestRecoveryLoadDiscardsOnlyUncheckpointedTail (0.03s)
+=== RUN   TestRecoveryLoadReestablishesNamespaceDurability
+--- PASS: TestRecoveryLoadReestablishesNamespaceDurability (0.02s)
+=== RUN   TestRecoveryLocksBusyErrorUnsupportedAndRelease
+--- PASS: TestRecoveryLocksBusyErrorUnsupportedAndRelease (0.13s)
+=== RUN   TestRecoveryLocksCrossProcessSingleWriter
+--- PASS: TestRecoveryLocksCrossProcessSingleWriter (0.18s)
+=== RUN   TestRecoveryLoadVerifiesPrefixHashAndStreams
+--- PASS: TestRecoveryLoadVerifiesPrefixHashAndStreams (0.04s)
+=== RUN   TestRecoveryCheckpointCrashPoints
+=== RUN   TestRecoveryCheckpointCrashPoints/data-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/data-close
+=== RUN   TestRecoveryCheckpointCrashPoints/reopen-stat
+=== RUN   TestRecoveryCheckpointCrashPoints/meta-tmp-sync
+=== RUN   TestRecoveryCheckpointCrashPoints/rename
+=== RUN   TestRecoveryCheckpointCrashPoints/dir-sync
+--- PASS: TestRecoveryCheckpointCrashPoints (0.27s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-sync (0.05s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/data-close (0.04s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/reopen-stat (0.04s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/meta-tmp-sync (0.06s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/rename (0.04s)
+    --- PASS: TestRecoveryCheckpointCrashPoints/dir-sync (0.05s)
+=== RUN   TestRecoverySweepSkipsActiveAndCleansOrphans
+--- PASS: TestRecoverySweepSkipsActiveAndCleansOrphans (0.03s)
+=== RUN   TestRecoverySweepUsesProgressTimeNotMtime
+--- PASS: TestRecoverySweepUsesProgressTimeNotMtime (0.03s)
+=== RUN   TestRecoverySweepPartialDelegatesToRecoveryNamespace
+--- PASS: TestRecoverySweepPartialDelegatesToRecoveryNamespace (0.01s)
+=== RUN   TestRecoveryLoadDiscardsShortenedPart
+--- PASS: TestRecoveryLoadDiscardsShortenedPart (0.02s)
+=== RUN   TestRecoveryLoadResumesFromOlderVerifiedSample
+--- PASS: TestRecoveryLoadResumesFromOlderVerifiedSample (0.02s)
+=== RUN   TestRecoveryLoadRewindThenContinueProgress
+--- PASS: TestRecoveryLoadRewindThenContinueProgress (0.03s)
+=== RUN   TestRecoveryLoadAcceptsV1SinglePoint
+--- PASS: TestRecoveryLoadAcceptsV1SinglePoint (0.02s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/cache	19.637s

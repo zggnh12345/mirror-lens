@@ -1,0 +1,39 @@
+{
+  "kind": "INDEPENDENT_RECOMPUTE_MSV2B_G6",
+  "rounds": [
+    {
+      "round": 1,
+      "failures": [],
+      "counts": {
+        "base": 24,
+        "cand": 24
+      },
+      "256c3": {
+        "base_tp": 1735977197.2909658,
+        "cand_tp": 1397217459.8751006,
+        "base_p50": 460.987,
+        "cand_p50": 453.914
+      }
+    },
+    {
+      "round": 2,
+      "failures": [],
+      "counts": {
+        "base": 24,
+        "cand": 24
+      },
+      "256c3": {
+        "base_tp": 1831018888.13036,
+        "cand_tp": 1747774116.1431534,
+        "base_p50": 437.675,
+        "cand_p50": 446.052
+      }
+    }
+  ],
+  "failures": [],
+  "source": "raw samples only",
+  "overall": "PASS",
+  "campaign_recorded": "PASS",
+  "consistent": true,
+  "sha256": "6f174e6da5645171b286d544b5bc902bf037575e7a8c89aff812903f5cddcf92"
+}

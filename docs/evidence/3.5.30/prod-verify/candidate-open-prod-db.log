@@ -1,0 +1,2 @@
+{"addr":"<redacted>","pid":"<redacted>","token":"<redacted>","label":"prodcheck","note":"ready line token redacted"}
+2026/12/13 18:43:37 g6f-server label=prodcheck addr=127.0.0.1:18484 cache=/opt/data/cache/scratch/ml3530-g6slots/prodserve/cache
