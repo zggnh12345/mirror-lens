@@ -2,6 +2,11 @@
 
 被测提交：见 `gates/head.txt`（`GATE_HEAD=`）。代码基线 `3.5.30` = `efeee6b`。
 
+**归属键 = 代码摘要**（排除 `docs/evidence/` 的全树文件 sha256 排序后再 sha256）：
+`CODE_DIGEST=2351e48d1b2901defe22bea4afe5489fde26467603dac6eb0215e9f274a8bc76`（938 个文件，
+HEAD `8e452d3`）。证据本身住在树内，补一条证据就会改变 tree SHA，所以不用 tree SHA 作归属键；
+门禁日志绑定 `GATE_HEAD=1beba45`（代码提交），文档提交 `8e452d3` 只增 `docs/`，代码摘要不变。
+
 ## 目录
 
 | 路径 | 内容 |
