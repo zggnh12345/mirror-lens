@@ -1,0 +1,4 @@
+GATE_HEAD=e7a1b85d949d4e32100a246db1a9ed508a3d0ea5
+CMD=go test ./internal/redirecttrust -count=20
+ok  	github.com/zggnh12345/mirror-lens/internal/redirecttrust	0.016s
+COUNT20_TRUST_RC=0

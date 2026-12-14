@@ -1,4 +1,5 @@
-SNAPSHOT=prod /data/mirror-lens.db 的 sqlite3 backup（db+wal+shm 拷出后 integrity_check=ok）
+SNAPSHOT=生产 /data/mirror-lens.db 只读拷出（db+wal+shm -> /tmp/mlsnap2，integrity_check=ok，sources=96），再用 sqlite3 backup API 复制到两份验收库；生产 /data 未写。
 sources=96
-ACCEPTANCE_ONLY_MOD=最终轮 delete from sources（早期轮 update status='dead'），均为偏向官方 source_id=0；后台探测会在运行期重新发现候选；仅验收库，生产库未改
-TAGS=cold 3.16 / resume 3.15 (library/alpine)；ghcr cold 1.8.24 / resume latest (ghcr.io/xtls/xray-core)；两实例同快照、同 tag、同 abort 8s
+ACCEPTANCE_ONLY_MOD=验收配置 config.yaml `sources.enabled: false`（只走官方主源 source_id=0）；仅验收实例，生产配置未改。早期轮次的 delete/置 dead 做法已弃用（后台探测会重新发现候选，不稳定）。
+TAGS=docker: cold 3.14 / resume 3.13 (library/alpine)；ghcr: cold 1.8.23 / resume 1.8.22 (ghcr.io/xtls/xray-core)。两实例同快照、同 tag、同 abort 8s。
+NOTE=ghcr 本轮在 13:48–13:51 遇到上游 CDN `http2: timeout awaiting response headers`，服务端 502；同刻 v30 仍为 empty_table 拒绝，见 README。

@@ -1,0 +1,7 @@
+GATE_HEAD=e7a1b85d949d4e32100a246db1a9ed508a3d0ea5
+CMD=go test -race ./internal/gateway ./internal/cache ./internal/metrics ./internal/redirecttrust -count=1
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	195.781s
+ok  	github.com/zggnh12345/mirror-lens/internal/cache	4.520s
+ok  	github.com/zggnh12345/mirror-lens/internal/metrics	1.162s
+ok  	github.com/zggnh12345/mirror-lens/internal/redirecttrust	1.011s
+RACE_RC=0
