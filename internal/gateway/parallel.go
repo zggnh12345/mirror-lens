@@ -70,6 +70,22 @@ func (g *Gateway) tryParallel(w http.ResponseWriter, r *http.Request, plan *adap
 		return false
 	}
 
+	// 冷启动至少需要两台源。若有效负缓存已排除这种可能，不要等
+	// 唯一剩余源的探测。中途接入允许单源，留给它按需做共享预检。
+	possible := 0
+	for _, t := range targets {
+		if !g.rangeKnownOff(t) {
+			possible++
+			if possible == 2 {
+				break
+			}
+		}
+	}
+	if possible < 2 {
+		g.decline("Range 负缓存排除后不足两台源，跳过冷拉预检")
+		return false
+	}
+
 	ctx := r.Context()
 	srcs, total := g.parPreflightShared(ctx, plan, targets, 0)
 	// 官方源只用来确认总长，不参与供数：国内直连 ghcr.io / docker.io 常常
