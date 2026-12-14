@@ -588,6 +588,7 @@ func TestR22RecoveryMetricsIncrement(t *testing.T) {
 	metrics.BlobRecoveryDigestMismatch()
 	metrics.BlobRecoveryServe()
 	metrics.BlobRecoveryBytes(42)
+	metrics.BlobRecoveryStreamTruncated()
 	after := metrics.BlobRecoveryCountersSnapshot()
 	if after.DigestMismatch != before.DigestMismatch+1 {
 		t.Fatal("摘要不符计数未增量")
@@ -597,6 +598,9 @@ func TestR22RecoveryMetricsIncrement(t *testing.T) {
 	}
 	if after.Bytes != before.Bytes+42 {
 		t.Fatal("恢复字节计数未增量")
+	}
+	if after.StreamTruncated != before.StreamTruncated+1 {
+		t.Fatal("流式截断计数未增量")
 	}
 }
 
@@ -648,6 +652,16 @@ type stageBlobUpstream struct {
 	phase    int
 	ranges   []string
 	ifRanges []string
+	// 可选尾部 gate：phase1 写完 206 头后通知 tailStarted，再等 tailRelease
+	// 才写尾部字节。nil 时行为不变。
+	tailStarted chan struct{}
+	tailRelease chan struct{}
+}
+
+func (u *stageBlobUpstream) setTailGate(started, release chan struct{}) {
+	u.mu.Lock()
+	u.tailStarted, u.tailRelease = started, release
+	u.mu.Unlock()
 }
 
 func (u *stageBlobUpstream) setPhase(p int) {
@@ -697,6 +711,20 @@ func (u *stageBlobUpstream) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("Content-Length", strconv.Itoa(len(u.full)-u.half))
 		w.Header().Set("Content-Encoding", "identity")
 		w.WriteHeader(http.StatusPartialContent)
+		// 显式 flush，让客户端在尾部字节到达前就能拿到 206 响应头；
+		// 否则 net/http 会把头缓冲到首次 Write，gate 卡住时客户端一直等头。
+		if flusher, ok := w.(http.Flusher); ok {
+			flusher.Flush()
+		}
+		u.mu.Lock()
+		started, release := u.tailStarted, u.tailRelease
+		u.mu.Unlock()
+		if started != nil {
+			close(started)
+		}
+		if release != nil {
+			<-release
+		}
 		_, _ = w.Write(u.full[u.half:])
 	}
 }

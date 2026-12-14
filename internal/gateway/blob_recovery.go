@@ -382,6 +382,19 @@ func clearRecoverySuccessHeaders(h http.Header) {
 	noStore(h)
 }
 
+// writeRecoveryOKHeaders 写恢复成功的响应头。commit（写头）只应在
+// recoveryAccept（no-store/协议/长度判定全部通过）之后调用一次。
+func (g *Gateway) writeRecoveryOKHeaders(w http.ResponseWriter, plan *adapter.Plan, q recoveryQualified, total int64) {
+	h := w.Header()
+	h.Set("Content-Type", "application/octet-stream")
+	h.Set("Content-Length", strconv.FormatInt(total, 10))
+	h.Set("Docker-Content-Digest", q.digest)
+	h.Set("Accept-Ranges", "bytes")
+	h.Set("X-ML-Cache", "RECOVER")
+	g.cacheHeadersPlan(h, plan)
+	w.WriteHeader(http.StatusOK)
+}
+
 // writeRecoveryError 在成功头之前统一写失败：no-store + 指定状态。
 func writeRecoveryError(w http.ResponseWriter, code int, msg string) {
 	if w == nil {
@@ -823,17 +836,31 @@ func (g *Gateway) tryRecovery(w http.ResponseWriter, r *http.Request, plan *adap
 		return true
 	}
 
+	// 方案 B：GET 请求在第一个 accept（no-store 判定已过）后就把已校验前缀
+	// 流式发给客户端，尾部边补边发。HEAD 或非流式调用不创建 stream。
+	var stream *recoveryStream
+	if r.Method == http.MethodGet && have < total {
+		stream = &recoveryStream{w: w, plan: plan, q: q, total: total, prefix: reader, have: have}
+	}
+
 	if have < total {
-		have, err = g.recoveryFetchLoop(w, r, plan, q, sess, have, total, meta)
+		have, err = g.recoveryFetchLoop(w, r, plan, q, sess, have, total, meta, stream)
 		if err != nil {
+			// 已经写了 200 并发出部分正文：无法再改 HTTP 状态，只能截断连接，
+			// 客户端按 SHA/长度校验失败后重试（由恢复状态兜底）。
+			if stream != nil && stream.committed {
+				metrics.BlobRecoveryStreamTruncated()
+			}
 			var pending *recoveryPendingFailure
 			if !errors.As(err, &pending) {
 				_ = sess.Drop()
 			}
 			var rf *recoveryFailure
 			if errors.As(err, &rf) {
-				writeRecoveryError(w, rf.code, rf.msg)
-			} else {
+				if stream == nil || !stream.committed {
+					writeRecoveryError(w, rf.code, rf.msg)
+				}
+			} else if stream == nil || !stream.committed {
 				writeRecoveryError(w, http.StatusBadGateway, "502 恢复失败")
 			}
 			return true
@@ -844,7 +871,12 @@ func (g *Gateway) tryRecovery(w http.ResponseWriter, r *http.Request, plan *adap
 	if digestErr != nil || sha != q.sha {
 		metrics.BlobRecoveryDigestMismatch()
 		_ = sess.Drop()
-		writeRecoveryError(w, http.StatusBadGateway, "502 恢复内容摘要不符")
+		if stream != nil && stream.committed {
+			// 正文已发出，无法撤回；截断由客户端摘要校验兜底。
+			metrics.BlobRecoveryStreamTruncated()
+		} else {
+			writeRecoveryError(w, http.StatusBadGateway, "502 恢复内容摘要不符")
+		}
 		return true
 	}
 
@@ -853,6 +885,11 @@ func (g *Gateway) tryRecovery(w http.ResponseWriter, r *http.Request, plan *adap
 	metrics.RecoveryPublish(time.Since(pubStart))
 	if pubErr != nil {
 		_ = sess.Drop()
+		if stream != nil && stream.committed {
+			// 正文已发且摘要已核对通过，发布失败只影响缓存落盘，不影响本次响应。
+			metrics.BlobRecoveryStreamTruncated()
+			return true
+		}
 		var rf *recoveryFailure
 		if errors.As(pubErr, &rf) {
 			writeRecoveryError(w, rf.code, rf.msg)
@@ -867,23 +904,74 @@ func (g *Gateway) tryRecovery(w http.ResponseWriter, r *http.Request, plan *adap
 	metrics.BlobRecoveryServe()
 	metrics.BlobRecoveryBytes(have)
 
-	h := w.Header()
-	h.Set("Content-Type", "application/octet-stream")
-	h.Set("Content-Length", strconv.FormatInt(total, 10))
-	h.Set("Docker-Content-Digest", q.digest)
-	h.Set("Accept-Ranges", "bytes")
-	h.Set("X-ML-Cache", "RECOVER")
-	g.cacheHeadersPlan(h, plan)
-	w.WriteHeader(http.StatusOK)
-	if r.Method == http.MethodGet {
-		_, _ = io.Copy(w, io.NewSectionReader(f, 0, total))
+	// 流式路径已在 accept 后写过 200 与全文；非流式路径在此一次性写头。
+	if stream == nil || !stream.committed {
+		g.writeRecoveryOKHeaders(w, plan, q, total)
+		if r.Method == http.MethodGet {
+			_, _ = io.Copy(w, io.NewSectionReader(f, 0, total))
+		}
 	}
 	return true
 }
 
+// recoveryStream 承载方案 B 的流式输出状态。tryRecovery 在 GET 时创建并
+// 传给 recoveryFetchLoop；nil 表示不流式（HEAD 或不关心首字节的调用）。
+// committed 在第一个 recoveryAccept（no-store/协议/长度判定全过）后置位，
+// 此后不可再回退写错误状态，只能截断让客户端重试。
+type recoveryStream struct {
+	w         http.ResponseWriter
+	plan      *adapter.Plan
+	q         recoveryQualified
+	total     int64
+	prefix    io.Reader // Load 返回的 part 句柄，已 Seek(0)，前 have 字节已校验
+	have      int64
+	committed bool
+	flushed   bool
+}
+
+// flush 强制把已写的头/正文冲刷到客户端。net/http 对写缓冲区（约 4KB）
+// 内的小响应会延迟到 handler 返回才发送；小前缀场景必须显式 Flush，
+// 否则方案 B 的首字节收益会被缓冲吃掉。
+func (s *recoveryStream) flush() {
+	if s == nil || s.flushed {
+		return
+	}
+	if f, ok := s.w.(http.Flusher); ok {
+		f.Flush()
+		s.flushed = true
+	}
+}
+
+// commit 写 200 成功头并把已校验前缀发给客户端。只能在 accept 后调用一次。
+func (s *recoveryStream) commit(g *Gateway) error {
+	if s == nil || s.committed {
+		return nil
+	}
+	g.writeRecoveryOKHeaders(s.w, s.plan, s.q, s.total)
+	s.committed = true
+	if s.prefix != nil && s.have > 0 {
+		if _, err := io.CopyN(s.w, s.prefix, s.have); err != nil {
+			return err
+		}
+	}
+	s.flush() // 让首字节立即到达客户端，不受 4KB 缓冲延迟
+	return nil
+}
+
+// send 在 commit 之后把补到的尾部块同步发给客户端。
+func (s *recoveryStream) send(p []byte) error {
+	if s == nil || !s.committed || len(p) == 0 {
+		return nil
+	}
+	if _, err := s.w.Write(p); err != nil {
+		return err
+	}
+	return nil
+}
+
 // recoveryFetchLoop 完成 SELECT_TARGET→RANGE_FETCH→VALIDATE_HEADERS→APPEND→checkpoint。
 // 返回更新后的 have；成功时 have==total。
-func (g *Gateway) recoveryFetchLoop(w http.ResponseWriter, r *http.Request, plan *adapter.Plan, q recoveryQualified, sess *cache.RecoverySession, have, total int64, meta *cache.RecoveryMeta) (result int64, retErr error) {
+func (g *Gateway) recoveryFetchLoop(w http.ResponseWriter, r *http.Request, plan *adapter.Plan, q recoveryQualified, sess *cache.RecoverySession, have, total int64, meta *cache.RecoveryMeta, stream *recoveryStream) (result int64, retErr error) {
 	targets := g.targets(plan, nil)
 	if len(targets) == 0 {
 		return have, errors.New("恢复没有可用目标")
@@ -942,6 +1030,9 @@ func (g *Gateway) recoveryFetchLoop(w http.ResponseWriter, r *http.Request, plan
 				if aerr := appendChecked(t, buf[:n]); aerr != nil {
 					return aerr
 				}
+				if serr := stream.send(buf[:n]); serr != nil {
+					return serr
+				}
 				remain -= int64(n)
 			}
 			if rerr != nil {
@@ -987,6 +1078,11 @@ func (g *Gateway) recoveryFetchLoop(w http.ResponseWriter, r *http.Request, plan
 			lastErr = &upstreamError{Code: resp.StatusCode, RetryAfter: retryAfterHeader(resp.Header)}
 			continue
 		}
+		// 第一个 accept（no-store/协议/长度判定全过）：此刻才提交 200 与已校验前缀。
+		if cerr := stream.commit(g); cerr != nil {
+			resp.Body.Close()
+			return have, cerr
+		}
 		if rerr := readBody(t, resp, total-have); rerr != nil {
 			return have, rerr
 		}
@@ -1013,6 +1109,12 @@ func (g *Gateway) recoveryFetchLoop(w http.ResponseWriter, r *http.Request, plan
 		if verdict := validateRecoveryResponse(resp.StatusCode, resp.Header, 0, total); verdict != recoveryAccept {
 			resp.Body.Close()
 			return have, errors.New("零起响应头非法")
+		}
+		// 零起路径前缀已 Reset，stream.have 置 0：只提交 200 头，不发旧前缀。
+		stream.have = 0
+		if cerr := stream.commit(g); cerr != nil {
+			resp.Body.Close()
+			return have, cerr
 		}
 		if rerr := readBody(t, resp, total); rerr != nil {
 			return have, rerr

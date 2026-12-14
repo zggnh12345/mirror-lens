@@ -168,7 +168,7 @@ func TestRecoveryInterruptedTailFinalCheckpoint(t *testing.T) {
 	g.cli.Transport = roundTripFunc(func(*http.Request) (*http.Response, error) {
 		return &http.Response{StatusCode: 200, Header: http.Header{}, ContentLength: total, Body: recoveryInterruptBody{bytes.NewReader(prefix)}}, nil
 	})
-	_, err = g.recoveryFetchLoop(httptest.NewRecorder(), r, plan, q, sess, 0, total, meta)
+	_, err = g.recoveryFetchLoop(httptest.NewRecorder(), r, plan, q, sess, 0, total, meta, nil)
 	if err == nil {
 		t.Fatal("断流必须报错")
 	}
