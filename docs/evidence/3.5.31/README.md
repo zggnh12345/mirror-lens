@@ -26,7 +26,7 @@
 | `gates/count20.log` | 新增具名测试 `-count=20` |
 | `acceptance/accept-v31-final.json` | 3.5.31 真机：冷拉/断流/续传/命中 + 指标 |
 | `acceptance/accept-v30.json` | 3.5.30 同场景对照（原镜像） |
-| `acceptance/range-at-diff.txt` | 同一份库快照，`range_cap=0` 源的 `range_at` 对比（3 台 vs 0 台） |
+| `acceptance/range-at-diff.txt` | 同一份库快照，`range_cap=0` 源的 `range_at` 对比（本轮 2 台 vs 0 台） |
 | `acceptance/snapshot-proof.txt` | 两个实例所用 DB 副本的 sha256 / integrity_check / 源数 |
 | `acceptance/repeat-resume.txt` | 每实例 3 轮的续传耗时重复测量（用于排除回归） |
 | `acceptance/accept_blob.py.txt` | 产生上述 JSON 的验收脚本原文（含断流点与指标存在性判定） |

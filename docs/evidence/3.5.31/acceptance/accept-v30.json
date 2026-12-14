@@ -5,10 +5,10 @@
     "tag": "1.36",
     "status": 200,
     "cache": "MISS",
-    "source": "凤凰城",
-    "ms": 1181,
+    "source": "春川",
+    "ms": 1406,
     "manifest_digest": "sha256:b7f3d86d6e84fc17718c48bcde1450807faa2d56704205c697b4bd5df7b9e29f",
-    "manifest_ms": 175
+    "manifest_ms": 782
   },
   "cold_layer": {
     "digest": "sha256:034d6572bf287fa79604fee9be062f0683809ae3a3685bc7b0e17bd1c48c50e8",
@@ -19,7 +19,7 @@
     "cache": "MISS",
     "source": "春川",
     "bytes": 2206402,
-    "ms": 9012,
+    "ms": 3703,
     "digest_ok": true,
     "truncated_at": null
   },
@@ -27,10 +27,10 @@
     "tag": "1.35",
     "status": 200,
     "cache": "MISS",
-    "source": "凤凰城",
-    "ms": 381,
+    "source": "春川",
+    "ms": 1367,
     "manifest_digest": "sha256:584c3aa5ea2787155c186d156a85c380db220a8c886c01aac511b99880290010",
-    "manifest_ms": 544
+    "manifest_ms": 149
   },
   "resume_layer": {
     "digest": "sha256:a9b82d1f2d6e23f6c7754a603fd830a89106533158d2f74e60019ee5e097d708",
@@ -46,19 +46,20 @@
     "cache": "RECOVER",
     "source": null,
     "bytes": 2148771,
-    "ms": 6110,
+    "ms": 4996,
     "digest_ok": true
   },
   "hit": {
     "status": 200,
     "cache": "HIT",
-    "ms": 6,
+    "ms": 17,
     "digest_ok": true
   },
   "metrics_present": {
     "preflight_targets_total": false,
     "preflight_skipped_total": false,
     "preflight_probe_total": false,
+    "preflight_capped_total": true,
     "recovery_load_seconds_count": false,
     "recovery_load_hash_seconds_count": false,
     "recovery_load_sync_seconds_count": false,
@@ -72,6 +73,7 @@
     "blob_recovery_serve_total": true
   },
   "metrics_lines": [
-    "mirrorlens_blob_recovery_serve_total 1"
+    "mirrorlens_blob_recovery_serve_total 1",
+    "mirrorlens_preflight_capped_total 2"
   ]
 }
