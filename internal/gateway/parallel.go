@@ -641,27 +641,27 @@ func (g *Gateway) parPreflight(ctx context.Context, plan *adapter.Plan, targets 
 	}
 	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
-	out := make([]parProbe, n)
+	type probeResult struct {
+		idx int
+		p   parProbe
+	}
+	results := make(chan probeResult, n)
 	// 分母：每轮进入预检的目标数。没有它，capped 只是分子，算不出任何比例。
 	metrics.PreflightTargets(n)
-	var wg sync.WaitGroup
-	var goodMirrors atomic.Int32
 	for i := 0; i < n; i++ {
-		wg.Add(1)
 		go func(i int) {
-			defer wg.Done()
 			t := ordered[i]
 			// 已知不支持 Range 的源不发探测：负缓存命中时既省网络也省名额。
 			// 这一步必须在 acquirePreflight 之前，否则它照样占一个 permit，
 			// 把名额从真正未知的源手里抢走。
 			if g.rangeKnownOff(t) {
 				metrics.PreflightSkippedReason("known_off")
-				out[i] = parProbe{}
+				results <- probeResult{idx: i, p: parProbe{}}
 				return
 			}
 			if ctx.Err() != nil {
 				metrics.PreflightSkippedReason("cancelled")
-				out[i] = parProbe{}
+				results <- probeResult{idx: i, p: parProbe{}}
 				return
 			}
 			// 预检有全局在途上限：拿不到就跳过这台源，不占着名额排队。
@@ -672,24 +672,94 @@ func (g *Gateway) parPreflight(ctx context.Context, plan *adapter.Plan, targets 
 				} else {
 					metrics.PreflightCapped()
 				}
-				out[i] = parProbe{src: parSource{t: t}}
+				results <- probeResult{idx: i, p: parProbe{src: parSource{t: t}}}
 				return
 			}
 			defer g.releasePreflight()
-			out[i] = g.probeTarget(ctx, plan, t)
-			if out[i].ok && out[i].total > 0 && ordered[i].u.String() != plan.Upstream.String() {
-				// 两台镜像源都确认过总长，交叉校验已经成立，没必要再等官方。
-				if goodMirrors.Add(1) >= 2 {
-					cancel()
-				}
-			}
-			// 大小已经够不上分片（或超上限）：剩下的源不必再探。
-			if out[i].ok && out[i].total > 0 && (out[i].total < g.par.MinSize || out[i].total > g.limitFor(plan)) {
-				cancel()
-			}
+			p := g.probeTarget(ctx, plan, t)
+			results <- probeResult{idx: i, p: p}
 		}(i)
 	}
-	wg.Wait()
+
+	out := make([]parProbe, n)
+	received := make([]bool, n)
+	receivedCount := 0
+	earlyStopped := false
+	var graceTimer *time.Timer
+	var graceCh <-chan time.Time
+	stopRemaining := func() {
+		if earlyStopped {
+			return
+		}
+		earlyStopped = true
+		cancel()
+		graceTimer = time.NewTimer(250 * time.Millisecond)
+		graceCh = graceTimer.C
+	}
+	defer func() {
+		if graceTimer != nil {
+			graceTimer.Stop()
+		}
+	}()
+
+	consistentTotal := int64(-1)
+	consistentCount := 0
+	mirrorOKCount := 0
+	for receivedCount < n {
+		select {
+		case r := <-results:
+			out[r.idx] = r.p
+			received[r.idx] = true
+			receivedCount++
+			if r.p.ok && r.p.total > 0 {
+				if ordered[r.idx].u.String() != plan.Upstream.String() {
+					mirrorOKCount++
+				}
+				if consistentTotal < 0 {
+					consistentTotal = r.p.total
+					consistentCount = 1
+				} else if r.p.total == consistentTotal {
+					consistentCount++
+				}
+				// 两台镜像都确认过同一总长时才早停：只看任意两台会把唯一
+				// 后备镜像当慢源丢弃，分片失败时无可用镜像只能回官方。
+				if mirrorOKCount >= 2 && consistentCount >= 2 {
+					stopRemaining()
+				} else if r.p.total < g.par.MinSize || r.p.total > g.limitFor(plan) {
+					stopRemaining()
+				}
+			}
+			if receivedCount == n {
+				break
+			}
+		case <-ctx.Done():
+			if !earlyStopped {
+				stopRemaining()
+			}
+			if receivedCount == n {
+				break
+			}
+			select {
+			case r := <-results:
+				out[r.idx] = r.p
+				received[r.idx] = true
+				receivedCount++
+			case <-graceCh:
+				goto harvested
+			}
+		case <-graceCh:
+			goto harvested
+		}
+	}
+harvested:
+	if earlyStopped {
+		for i := range received {
+			if !received[i] {
+				metrics.PreflightProbe("cancelled")
+				out[i] = parProbe{}
+			}
+		}
+	}
 
 	// 写回 Range 结论后让调度候选缓存失效：orderN 返回的是值拷贝，只改
 	// 本次请求的 Candidate 影响不到缓存里的旧 RangeAt，后续请求在 ListTTL
