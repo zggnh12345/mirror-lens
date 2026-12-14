@@ -333,3 +333,46 @@ func TestTryRecoveryKeepsStateOnIOError(t *testing.T) {
 		t.Fatalf("应记一次 kept_on_error，before=%d after=%d", keptBefore, got)
 	}
 }
+
+// 反向半边：确认损坏（结构性非法、非瞬时 IO）必须 Drop，否则陈旧 meta
+// 会永久滞留。上一轮只测了「IO 错误要保留」，缺这一侧。
+func TestTryRecoveryDropsCorruptMeta(t *testing.T) {
+	g, _, _, tok := newStageBlobFixture(t)
+	path := "/v2/library/alpine/blobs/sha256:" + sha256Hex(blobBytes)
+	if w := blobGet(g, tok, path); w.Code != http.StatusOK {
+		t.Fatalf("首次断流前状态码=%d", w.Code)
+	}
+	_, metas := stageRecoveryFiles(g)
+	if len(metas) != 1 {
+		t.Fatalf("首次断流应建立一个恢复 meta，实际 %d", len(metas))
+	}
+	// 结构性非法：JSON 可解析、identity 与文件名不符 → readRecoveryMetaStrict
+	// 返回 ErrRecoveryMeta（不是 IO），必须按「确认不可用」丢弃。
+	bad := `{"version":2,"identity_sha256":"` + strings.Repeat("0", 64) + `","total":1,"have":1,"prefix_sha256":"` + strings.Repeat("0", 64) + `"}`
+	if err := os.WriteFile(metas[0], []byte(bad), 0o600); err != nil {
+		t.Fatalf("写坏 meta: %v", err)
+	}
+	r, plan := stagePlan(t, g, tok, path)
+	rec := httptest.NewRecorder()
+	if g.tryRecovery(rec, r, plan) {
+		t.Fatal("损坏 meta 时不该接管响应")
+	}
+	if _, err := os.Stat(metas[0]); !os.IsNotExist(err) {
+		t.Fatalf("确认损坏的 meta 应被 Drop，实际仍存在: %v", err)
+	}
+}
+
+// 空 Load（无 meta、无前缀读取）不得计入 recovery_load 样本，否则 p50 被稀释。
+func TestTryRecoveryEmptyLoadNotCounted(t *testing.T) {
+	g, _, _, tok := newStageBlobFixture(t)
+	path := "/v2/library/alpine/blobs/sha256:" + sha256Hex(blobBytes)
+	r, plan := stagePlan(t, g, tok, path)
+	before := metrics.RecoveryTimingCounters()
+	rec := httptest.NewRecorder()
+	if g.tryRecovery(rec, r, plan) {
+		t.Fatal("没有恢复工件时不该接管响应")
+	}
+	if got := metrics.RecoveryTimingCounters(); got.LoadCount != before.LoadCount {
+		t.Fatalf("空 Load 不该入样本：before=%d after=%d", before.LoadCount, got.LoadCount)
+	}
+}

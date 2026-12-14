@@ -130,6 +130,7 @@ def main():
         text = r.read().decode("utf-8", "replace")
     names = [
         "preflight_targets_total", "preflight_skipped_total", "preflight_probe_total",
+        "preflight_capped_total",
         "recovery_load_seconds_count", "recovery_load_hash_seconds_count",
         "recovery_load_sync_seconds_count", "recovery_load_prefix_bytes_total",
         "recovery_state_kept_on_error_total", "recovery_state_reset_total",

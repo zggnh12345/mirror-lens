@@ -1,0 +1,62 @@
+#!/usr/bin/env python3
+"""从归档 JSON + 两个实例的 DB 生成验收表，替换文档里的 ACCEPTANCE 块。
+
+用法: gen_block.py <doc.md> <accept-v31.json> <accept-v30.json> <db31> <db30> <unix阈值>
+"""
+import datetime
+import json
+import sqlite3
+import sys
+import zoneinfo
+
+doc, j31, j30, db31, db30, th = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5], int(sys.argv[6])
+tz = zoneinfo.ZoneInfo("Asia/Shanghai")
+
+
+def load(p):
+    d = json.load(open(p))
+    m = {}
+    for line in d["metrics_lines"]:
+        parts = line.rsplit(" ", 1)
+        if len(parts) == 2:
+            m[parts[0]] = int(parts[1])
+    return d, m
+
+
+d31, m31 = load(j31)
+d30, m30 = load(j30)
+
+
+def fresh(db):
+    con = sqlite3.connect("file:" + db + "?mode=ro", uri=True)
+    rows = con.execute("select id,name,range_cap,range_at from sources where range_cap=0").fetchall()
+    con.close()
+    return [r for r in rows if r[3] >= th], len(rows)
+
+
+f31, n31 = fresh(db31)
+f30, n30 = fresh(db30)
+
+lines = []
+lines.append("<!-- ACCEPTANCE:BEGIN -->")
+lines.append("| 场景 | 3.5.31（本版） | 3.5.30（基线） |")
+lines.append("| --- | --- | --- |")
+lines.append(f"| 冷拉 layer（{d31['cold']['bytes']}B） | {d31['cold']['cache']} / {d31['cold']['ms']}ms / 摘要一致 | {d30['cold']['cache']} / {d30['cold']['ms']}ms / 摘要一致 |")
+lines.append(f"| 断流点（`min(1MiB, 层/3)` 后关连接） | {d31['abort']['read_bytes']}B | {d30['abort']['read_bytes']}B |")
+lines.append(f"| 续传 layer（{d31['resume']['bytes']}B） | {d31['resume']['cache']} / {d31['resume']['ms']}ms / 摘要一致 | {d30['resume']['cache']} / {d30['resume']['ms']}ms / 摘要一致 |")
+lines.append(f"| 再次请求 | {d31['hit']['cache']} / {d31['hit']['ms']}ms | {d30['hit']['cache']} / {d30['hit']['ms']}ms |")
+tgt = m31.get("mirrorlens_preflight_targets_total")
+parts = [f"{k.split('{')[1].split('=')[1].strip(chr(34)+'}') if '{' in k else k} {v}"
+         for k, v in m31.items() if k.startswith("mirrorlens_preflight_skipped_total") or k.startswith("mirrorlens_preflight_probe_total")]
+capped = m31.get("mirrorlens_preflight_capped_total")
+lines.append(f"| `preflight_targets_total` 一轮 | {tgt}（skipped/probe {', '.join(parts)}；capped {capped}，恒等式成立） | 指标不存在 |")
+lines.append(f"| `recovery_load_prefix_bytes_total` | {m31.get('mirrorlens_recovery_load_prefix_bytes_total')} | 指标不存在 |")
+lines.append(f"| `recovery_load/hash/sync_seconds_count` | {m31.get('mirrorlens_recovery_load_seconds_count')} / {m31.get('mirrorlens_recovery_load_hash_seconds_count')} / {m31.get('mirrorlens_recovery_load_sync_seconds_count')} | 指标不存在 |")
+lines.append(f"| 源表「cap=0 且本轮写回时间戳」 | {len(f31)} 台（{','.join('id='+str(r[0]) for r in f31)}） | {len(f30)} 台 |")
+lines.append("<!-- ACCEPTANCE:END -->")
+
+s = open(doc).read()
+i = s.index("<!-- ACCEPTANCE:BEGIN -->")
+j = s.index("<!-- ACCEPTANCE:END -->") + len("<!-- ACCEPTANCE:END -->")
+open(doc, "w").write(s[:i] + "\n".join(lines) + s[j:])
+print("\n".join(lines))

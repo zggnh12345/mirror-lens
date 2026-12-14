@@ -141,3 +141,21 @@ func TestAuthPolicyMissingReasonSingleEvent(t *testing.T) {
 		t.Fatal("不得输出不带标签的同名序列（会与带标签版本形成不兼容的两套样本）")
 	}
 }
+
+// reset 的原因必须是封闭集合：新增原因（restart_required）要能被记录，
+// 未知取值落 other，不能造出高基数标签。
+func TestRecoveryStateResetReasonsClosed(t *testing.T) {
+	before := renderMetrics(t)
+	RecoveryStateReset("restart_required")
+	RecoveryStateReset("不存在的取值")
+	after := renderMetrics(t)
+
+	if got := sampleValue(t, after, `recovery_state_reset_total{reason="restart_required"}`) -
+		sampleValue(t, before, `recovery_state_reset_total{reason="restart_required"}`); got != 1 {
+		t.Fatalf("restart_required 增量=%d，期望 1", got)
+	}
+	if got := sampleValue(t, after, `recovery_state_reset_total{reason="other"}`) -
+		sampleValue(t, before, `recovery_state_reset_total{reason="other"}`); got != 1 {
+		t.Fatalf("未知原因应落 other，增量=%d", got)
+	}
+}

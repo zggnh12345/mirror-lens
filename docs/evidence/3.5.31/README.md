@@ -10,26 +10,28 @@
 ` 连接，**末尾不加换行**；
 4. 对整个字符串再取 sha256。
 
-排除 `docs/` 是为了让「补文档/补证据」不改变代码归属键。`head.txt` 里的
-`DOCS_HEAD` 是本包最近一次文档提交（只含 `docs/`），与 `CODE_HEAD` 不同属正常。
+排除 `docs/` 是为了让「补文档/补证据」不改变代码归属键；证据包由后续 docs
+提交更新，`CODE_DIGEST` 不变（`head.txt` 的 `NOTE` 字段写明）。
+
 门禁日志 `test/race/count20/build/vet/gofmt` 全部绑定 `GATE_HEAD=CODE_HEAD`。
 
 ## 目录
 
 | 路径 | 内容 |
 | --- | --- |
-| `gates/head.txt` | 门禁绑定的提交、Go 版本、起止时间 |
+| `gates/head.txt` | `CODE_HEAD` / `GATE_HEAD` / `CODE_DIGEST` / `CODE_FILES` / Go 与内核版本 |
 | `gates/gofmt.txt` | `gofmt -l .` 输出（必须为空） |
 | `gates/build.txt` / `gates/vet.txt` | `go build ./...` / `go vet ./...` 退出码 |
-| `gates/test.log` | `go test ./... -p 1 -count=1` 全量（包级串行；墙钟 254s ≥ 各包 ok 之和 242s） |
+| `gates/test.log` | `go test ./... -p 1 -count=1` 全量（包级串行；墙钟 247s ≥ 各包 ok 之和 239.668s） |
 | `gates/race.log` | `go test -race ./internal/gateway ./internal/cache ./internal/metrics` |
 | `gates/count20.log` | 新增具名测试 `-count=20` |
 | `acceptance/accept-v31-final.json` | 3.5.31 真机：冷拉/断流/续传/命中 + 指标 |
 | `acceptance/accept-v30.json` | 3.5.30 同场景对照（原镜像） |
 | `acceptance/range-at-diff.txt` | 同一份库快照，`range_cap=0` 源的 `range_at` 对比（本轮 2 台 vs 0 台） |
-| `acceptance/snapshot-proof.txt` | 两个实例所用 DB 副本的 sha256 / integrity_check / 源数 |
+| `acceptance/snapshot-proof.txt` | 两个实例**复制时刻**的 DB 副本 sha256 / integrity_check / 源数（跑完后副本必然分叉，不能按事后文件重算） |
 | `acceptance/repeat-resume.txt` | 每实例 3 轮的续传耗时重复测量（用于排除回归） |
-| `acceptance/accept_blob.py.txt` | 产生上述 JSON 的验收脚本原文（含断流点与指标存在性判定） |
+| `acceptance/accept_blob.py.txt` | 产生上述 JSON 的验收脚本原文（含断流点、`REPO` 参数与指标存在性列表） |
+| `acceptance/gen_block.py.txt` | 由两份 JSON + 实例 DB 生成文档验收表的脚本原文 |
 | `bin-identity.txt` | 验收二进制 SHA-256 与 `-version` 回读（二进制本身不入库） |
 
 ## 真机验收环境
