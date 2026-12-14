@@ -766,11 +766,9 @@ func (g *Gateway) tryRecovery(w http.ResponseWriter, r *http.Request, plan *adap
 	defer sess.Release()
 
 	meta, reader, err := sess.Load(q.identity)
-	if err == nil && meta != nil {
+	if err == nil {
 		// Load 自己记账：总耗时、前缀重算字节数与哈希耗时、fsync 合计。
 		// 三种成本混成一个数就无法判断续传到底慢在哪。
-		// 只记真正载入状态的 Load：没有 meta 的空 Load 只需几微秒，
-		// 记进来会把 p50 稀释成「冷未命中且无恢复态」的耗时。
 		st := sess.LastLoadStats()
 		metrics.RecoveryLoad(st.Total, st.PrefixBytes, st.Hash, st.Sync)
 	}
@@ -782,12 +780,6 @@ func (g *Gateway) tryRecovery(w http.ResponseWriter, r *http.Request, plan *adap
 	// 资格时，把旧 provisional 字节导入当前身份 session；不解析旧 URL。
 	if meta == nil && reader == nil && g.importLegacyRecovery(plan, q, sess) {
 		meta, reader, err = sess.Load(q.identity)
-		if err == nil && meta != nil {
-			// legacy 导入后这次 Load 会重算导入前缀的哈希，同样是续传延迟，
-			// 必须单独记账，否则导入型续传在指标里是空白。
-			st := sess.LastLoadStats()
-			metrics.RecoveryLoad(st.Total, st.PrefixBytes, st.Hash, st.Sync)
-		}
 		if err != nil {
 			_ = sess.Drop()
 			return false

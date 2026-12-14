@@ -711,10 +711,6 @@ func (g *Gateway) parPreflight(ctx context.Context, plan *adapter.Plan, targets 
 func (g *Gateway) probeTarget(ctx context.Context, plan *adapter.Plan, t fetchTarget) parProbe {
 	// 上次已判定不做 Range（HubProxy 这类整层转发的反代）且结论没过期时，
 	// 预检只会让它把整个层再传一遍，直接跳过。
-	//
-	// 这里是防御性复查：正常路径已由 parPreflight 在取 permit 之前判过并记了
-	// 一个 skipped 桶，所以本分支在预检轮次里不可达、刻意不重复计数。
-	// 直接调用 probeTarget 的测试/新调用方不走轮次分母，也不需要桶。
 	if g.rangeKnownOff(t) {
 		return parProbe{}
 	}
@@ -864,9 +860,7 @@ func (g *Gateway) noteRangeCap(t fetchTarget, cap int) bool {
 	}
 	c := t.c
 	need := c.RangeCap != cap
-	// RangeTTL<=0 表示「每次预检都探」：此时 range_at 没有任何读者，
-	// 写它只会让每轮预检都触发一次候选缓存失效（重建 200–380ms）。
-	if !need && cap == 0 && g.par.RangeTTL > 0 {
+	if !need && cap == 0 {
 		need = !g.rangeCapFresh(c.RangeAt)
 	}
 	if !need {

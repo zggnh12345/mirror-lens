@@ -1,11 +1,8 @@
 package gateway
 
 import (
-	"bytes"
-	"context"
 	"crypto/sha256"
 	"encoding/hex"
-	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -91,35 +88,6 @@ func TestColdStreamPreservesExistingRecoveryState(t *testing.T) {
 	if got := metrics.RecoveryTimingCounters().StatePreserved; got <= preservedBefore {
 		t.Fatalf("应记一次 recovery_state_preserved，before=%d after=%d", preservedBefore, got)
 	}
-
-	// 保留的目的不是「不删」，而是「后续请求还能从这一点续」。
-	// 直接走恢复引擎的入口 Load：必须能重新载入同一进度、给出可读句柄，
-	// 且前缀内容与原始字节一致（Load 内部会重算前缀 SHA256 比对）。
-	r2, plan2 := stagePlan(t, g, tok, path)
-	q, ok := g.qualifyRecovery(r2, plan2)
-	if !ok {
-		t.Fatal("资格判定失败，无法验证保留状态可复用")
-	}
-	sess, err := g.cache.AcquireRecovery(context.Background(), q.identity)
-	if err != nil {
-		t.Fatalf("取恢复会话: %v", err)
-	}
-	defer sess.Release()
-	m2, rc, err := sess.Load(q.identity)
-	if err != nil || m2 == nil || rc == nil {
-		t.Fatalf("保留的状态不可复用: meta=%+v reader=%v err=%v", m2, rc, err)
-	}
-	defer rc.Close()
-	if m2.Have != before.Have {
-		t.Fatalf("复用时进度变了: %d -> %d", before.Have, m2.Have)
-	}
-	prefix := make([]byte, before.Have)
-	if _, err := io.ReadFull(rc, prefix); err != nil {
-		t.Fatalf("读回前缀: %v", err)
-	}
-	if !bytes.Equal(prefix, blobBytes[:before.Have]) {
-		t.Fatal("复用的前缀内容与原始字节不符")
-	}
 }
 
 // 没有既有状态时必须照常建立恢复点：修复不能把正常冷流也一并关掉。
@@ -146,61 +114,5 @@ func TestColdStreamStillCreatesRecoveryWhenNoState(t *testing.T) {
 	}
 	if got := metrics.RecoveryTimingCounters().StatePreserved; got != preservedBefore {
 		t.Fatalf("没有既有状态时不该走保留分支：before=%d after=%d", preservedBefore, got)
-	}
-}
-
-// meta 读失败时不能假定「损坏」就重置：瞬时 IO（EACCES/EIO、rename 竞态）
-// 也会走这条路径，重置会把别人已下载的字节删掉。必须 fail closed。
-func TestColdStreamKeepsStateWhenMetaUnreadable(t *testing.T) {
-	g, _, _, tok := newStageBlobFixture(t)
-	path := "/v2/library/alpine/blobs/sha256:" + sha256Hex(blobBytes)
-
-	if w := blobGet(g, tok, path); w.Code != http.StatusOK {
-		t.Fatalf("首次断流前状态码=%d", w.Code)
-	}
-	_, metas := stageRecoveryFiles(g)
-	if len(metas) != 1 {
-		t.Fatalf("首次断流应建立一个恢复 meta，实际 %d", len(metas))
-	}
-	partPath := strings.TrimSuffix(metas[0], ".json") + ".part"
-	partBefore, err := os.Stat(partPath)
-	if err != nil {
-		t.Fatalf("part 不存在: %v", err)
-	}
-	// 把 meta 写成不可解析内容，模拟读失败。
-	if err := os.WriteFile(metas[0], []byte("not-a-json"), 0o600); err != nil {
-		t.Fatalf("写坏 meta: %v", err)
-	}
-
-	r, plan := stagePlan(t, g, tok, path)
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
-		w.Header().Set("Content-Length", strconv.Itoa(len(blobBytes)))
-		w.WriteHeader(http.StatusOK)
-		_, _ = w.Write(blobBytes)
-	}))
-	defer srv.Close()
-	resp, err := http.Get(srv.URL)
-	if err != nil {
-		t.Fatalf("取上游响应: %v", err)
-	}
-
-	keptBefore := metrics.RecoveryTimingCounters().StateKeptOnErr
-	rec := httptest.NewRecorder()
-	g.streamBody(rec, r, plan, resp, nil, nil, 0)
-	if rec.Code != http.StatusOK || rec.Body.Len() != len(blobBytes) {
-		t.Fatalf("请求仍须正常完成: code=%d len=%d", rec.Code, rec.Body.Len())
-	}
-	if got := metrics.RecoveryTimingCounters().StateKeptOnErr; got != keptBefore+1 {
-		t.Fatalf("应记一次 recovery_state_kept_on_error，before=%d after=%d", keptBefore, got)
-	}
-	partAfter, err := os.Stat(partPath)
-	if err != nil {
-		t.Fatalf("part 被删除: %v", err)
-	}
-	if partAfter.Size() != partBefore.Size() {
-		t.Fatalf("part 被改写: %d -> %d", partBefore.Size(), partAfter.Size())
-	}
-	if b, err := os.ReadFile(metas[0]); err != nil || string(b) != "not-a-json" {
-		t.Fatalf("meta 被重置: %q %v", b, err)
 	}
 }

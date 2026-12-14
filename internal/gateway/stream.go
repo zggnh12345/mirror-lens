@@ -595,34 +595,15 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 				// 会自锁；而把已经拿到的 200 换成未验证的 Range 路径，会让
 				// 本可成功的请求多一个失败面。保留状态下，这个状态仍可被
 				// 后续能安全续传的请求使用，过期由 SweepRecovery 回收。
-				m, perr := sess.PeekMeta()
-				switch {
-				case perr != nil:
-					// meta 读失败分不清「真损坏」和「瞬时 IO」（EACCES/EIO、
-					// rename 竞态）。分不清就不动状态：本次不建恢复写者，
-					// 真损坏的 meta 由 tryRecovery 的 Load 失败路径 Drop。
-					metrics.RecoveryStateKeptOnError()
-					log.Printf("恢复 meta 读取失败，本次不重置以免误删进度: %v (%s)",
-						logging.SafeErr(perr), logging.SanitizeKey(plan.CacheKey))
-					sess.Release()
-				case m != nil && m.Have > 0 && m.Total == total:
+				if m, perr := sess.PeekMeta(); perr == nil && m != nil && m.Have > 0 && m.Total == total {
 					metrics.RecoveryStatePreserved()
 					log.Printf("恢复状态已存在(have=%d/%d)，本次不重置以免覆盖其他请求的进度: %s",
 						m.Have, m.Total, logging.SanitizeKey(plan.CacheKey))
 					sess.Release()
-				default:
-					if m != nil && m.Have > 0 && m.Total != total {
-						// 同 digest 不同长度：旧进度对新长度不可续，重置有据，
-						// 但必须可观测，否则「preserved=0」分不清是没触发还是被这里吃掉。
-						metrics.RecoveryStateReset("total_mismatch")
-						log.Printf("恢复进度长度不符(have=%d 旧total=%d 新total=%d)，按新长度重置: %s",
-							m.Have, m.Total, total, logging.SanitizeKey(plan.CacheKey))
-					}
-					if berr := sess.Begin(total); berr == nil {
-						rec = newColdRecovery(sess, q, total)
-					} else {
-						sess.Release()
-					}
+				} else if berr := sess.Begin(total); berr == nil {
+					rec = newColdRecovery(sess, q, total)
+				} else {
+					sess.Release()
 				}
 			}
 		}

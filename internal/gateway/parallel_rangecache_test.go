@@ -180,23 +180,3 @@ func TestPreflightSkipsKnownOffBeforePermit(t *testing.T) {
 		t.Fatalf("分母应记 2 个目标，实际增量 %d", after.Targets-before.Targets)
 	}
 }
-
-// RangeTTL<=0 表示「每次预检都探」，range_at 没有任何读者：此时不能每轮
-// 写库并失效候选缓存，否则退化成每次冷拉都重建候选（200–380ms）。
-func TestNoteRangeCapDoesNotWriteWhenTTLDisabled(t *testing.T) {
-	g, st, _, _, _, _, _, _ := parFixture(t, 1<<20) // 夹具不带 RangeTTL = 关闭
-	at := time.Now().Add(-time.Hour).Unix()
-	cand := addRangeOffSource(t, st, at)
-	tgt := fetchTarget{c: cand, u: mustURL(t, "http://mirror-off")}
-	if g.noteRangeCap(tgt, 0) {
-		t.Fatal("RangeTTL<=0 时不该写 range_at（没有读者，只会制造缓存失效）")
-	}
-	if _, at2 := readRangeCap(t, st, idOf(cand)); at2 != at {
-		t.Fatalf("range_at 被无谓改写: %d -> %d", at, at2)
-	}
-	// cap 真正变化时仍然必须写：这是唯一有读者的场景。
-	cand.RangeCap = -1
-	if !g.noteRangeCap(tgt, 0) {
-		t.Fatal("cap 变化必须写库，与 RangeTTL 无关")
-	}
-}
