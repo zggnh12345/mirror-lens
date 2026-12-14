@@ -1,3 +1,5 @@
-本轮真机验收所用数据库快照证明（复制时刻 2026-12-14T10:19:25+08:00，两实例各一份副本）
-3.5.31: size=334684160 sha256=a591cd21a45c9b77cd6b26fbecca08734cb46156ce294f02a3568f4abe6cda69 integrity_check=ok sources=96 cap0=9
-3.5.30: size=334684160 sha256=a591cd21a45c9b77cd6b26fbecca08734cb46156ce294f02a3568f4abe6cda69 integrity_check=ok sources=96 cap0=9
+本轮真机验收所用数据库快照证明（复制时刻 2026-12-14T10:41:15+08:00，两实例各一份副本）
+说明：副本为 docker cp 导出的运行中库，复制后两实例各自写入，文件必然分叉；
+本文件只证明复制时刻的同一性，不能按事后文件重算。复制后立即校验：
+3.5.31: size=334905344 sha256=fb9f9d32bf8dfec1999778f0a103690f7eb4168ac64ca8ed4ec451a2ded3d69d integrity_check=ok sources=96 cap0=9
+3.5.30: size=334905344 sha256=fb9f9d32bf8dfec1999778f0a103690f7eb4168ac64ca8ed4ec451a2ded3d69d integrity_check=ok sources=96 cap0=9

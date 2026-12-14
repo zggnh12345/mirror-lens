@@ -5,10 +5,10 @@
     "tag": "1.36",
     "status": 200,
     "cache": "MISS",
-    "source": "春川",
-    "ms": 1406,
+    "source": "凤凰城",
+    "ms": 1420,
     "manifest_digest": "sha256:b7f3d86d6e84fc17718c48bcde1450807faa2d56704205c697b4bd5df7b9e29f",
-    "manifest_ms": 782
+    "manifest_ms": 174
   },
   "cold_layer": {
     "digest": "sha256:034d6572bf287fa79604fee9be062f0683809ae3a3685bc7b0e17bd1c48c50e8",
@@ -17,9 +17,9 @@
   "cold": {
     "status": 200,
     "cache": "MISS",
-    "source": "春川",
+    "source": "凤凰城",
     "bytes": 2206402,
-    "ms": 3703,
+    "ms": 3956,
     "digest_ok": true,
     "truncated_at": null
   },
@@ -27,10 +27,10 @@
     "tag": "1.35",
     "status": 200,
     "cache": "MISS",
-    "source": "春川",
-    "ms": 1367,
+    "source": "凤凰城",
+    "ms": 478,
     "manifest_digest": "sha256:584c3aa5ea2787155c186d156a85c380db220a8c886c01aac511b99880290010",
-    "manifest_ms": 149
+    "manifest_ms": 176
   },
   "resume_layer": {
     "digest": "sha256:a9b82d1f2d6e23f6c7754a603fd830a89106533158d2f74e60019ee5e097d708",
@@ -46,13 +46,13 @@
     "cache": "RECOVER",
     "source": null,
     "bytes": 2148771,
-    "ms": 4996,
+    "ms": 36219,
     "digest_ok": true
   },
   "hit": {
     "status": 200,
     "cache": "HIT",
-    "ms": 17,
+    "ms": 7,
     "digest_ok": true
   },
   "metrics_present": {

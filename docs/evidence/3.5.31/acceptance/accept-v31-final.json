@@ -6,9 +6,9 @@
     "status": 200,
     "cache": "MISS",
     "source": "凤凰城",
-    "ms": 1430,
+    "ms": 2158,
     "manifest_digest": "sha256:b7f3d86d6e84fc17718c48bcde1450807faa2d56704205c697b4bd5df7b9e29f",
-    "manifest_ms": 176
+    "manifest_ms": 218
   },
   "cold_layer": {
     "digest": "sha256:034d6572bf287fa79604fee9be062f0683809ae3a3685bc7b0e17bd1c48c50e8",
@@ -19,7 +19,7 @@
     "cache": "MISS",
     "source": "凤凰城",
     "bytes": 2206402,
-    "ms": 3268,
+    "ms": 7526,
     "digest_ok": true,
     "truncated_at": null
   },
@@ -28,9 +28,9 @@
     "status": 200,
     "cache": "MISS",
     "source": "凤凰城",
-    "ms": 457,
+    "ms": 689,
     "manifest_digest": "sha256:584c3aa5ea2787155c186d156a85c380db220a8c886c01aac511b99880290010",
-    "manifest_ms": 173
+    "manifest_ms": 336
   },
   "resume_layer": {
     "digest": "sha256:a9b82d1f2d6e23f6c7754a603fd830a89106533158d2f74e60019ee5e097d708",
@@ -46,13 +46,13 @@
     "cache": "RECOVER",
     "source": null,
     "bytes": 2148771,
-    "ms": 8287,
+    "ms": 21276,
     "digest_ok": true
   },
   "hit": {
     "status": 200,
     "cache": "HIT",
-    "ms": 8,
+    "ms": 11,
     "digest_ok": true
   },
   "metrics_present": {
@@ -78,13 +78,14 @@
     "mirrorlens_preflight_skipped_total{reason=\"known_off\"} 2",
     "mirrorlens_preflight_probe_total{result=\"cancelled\"} 3",
     "mirrorlens_preflight_probe_total{result=\"no_range\"} 2",
-    "mirrorlens_preflight_probe_total{result=\"range_ok\"} 2",
+    "mirrorlens_preflight_probe_total{result=\"range_ok\"} 1",
+    "mirrorlens_preflight_probe_total{result=\"transport_fail\"} 1",
     "mirrorlens_recovery_load_seconds_count 1",
     "mirrorlens_recovery_load_hash_seconds_count 1",
     "mirrorlens_recovery_load_sync_seconds_count 1",
     "mirrorlens_recovery_lock_wait_seconds_count 3",
     "mirrorlens_recovery_publish_seconds_count 1",
-    "mirrorlens_recovery_load_prefix_bytes_total 818983",
+    "mirrorlens_recovery_load_prefix_bytes_total 806695",
     "mirrorlens_recovery_state_preserved_total 0",
     "mirrorlens_recovery_state_kept_on_error_total 0",
     "mirrorlens_preflight_capped_total 1"

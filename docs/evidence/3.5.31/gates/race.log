@@ -1,6 +1,6 @@
-GATE_HEAD=dca48dfc628d6a4c51e44b3074ff68213de6670f
+GATE_HEAD=93e779073f0a663b270ae207635576423563094b
 CMD=go test -race ./internal/gateway ./internal/cache ./internal/metrics -count=1
-ok  	github.com/zggnh12345/mirror-lens/internal/gateway	194.717s
-ok  	github.com/zggnh12345/mirror-lens/internal/cache	4.887s
-ok  	github.com/zggnh12345/mirror-lens/internal/metrics	1.171s
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	196.908s
+ok  	github.com/zggnh12345/mirror-lens/internal/cache	4.976s
+ok  	github.com/zggnh12345/mirror-lens/internal/metrics	1.187s
 RACE_RC=0
