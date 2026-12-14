@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """3.5.31 实机验收：冷拉 / 断流 / 续传 / 命中，全程走真实源与真实网络。
 
-用法: accept_blob.py <base_url> [tag_cold] [tag_resume] [abort_seconds]
+用法: accept_blob.py <base_url> [tag_cold] [tag_resume] [abort_seconds] [repo]
+
+repo 形如 library/alpine（默认）或 library/busybox。
 两个 tag 必须是不同层，否则续传用例会命中缓存、测不到恢复路径。
 """
 import hashlib

@@ -22,7 +22,7 @@
 | `gates/head.txt` | `CODE_HEAD` / `GATE_HEAD` / `CODE_DIGEST` / `CODE_FILES` / Go 与内核版本 |
 | `gates/gofmt.txt` | `gofmt -l .` 输出（必须为空） |
 | `gates/build.txt` / `gates/vet.txt` | `go build ./...` / `go vet ./...` 退出码 |
-| `gates/test.log` | `go test ./... -p 1 -count=1` 全量（包级串行；墙钟 247s ≥ 各包 ok 之和 239.668s） |
+| `gates/test.log` | `go test ./... -p 1 -count=1` 全量（包级串行；墙钟 244s ≥ 各包 ok 之和 237.687s） |
 | `gates/race.log` | `go test -race ./internal/gateway ./internal/cache ./internal/metrics` |
 | `gates/count20.log` | 新增具名测试 `-count=20` |
 | `acceptance/accept-v31-final.json` | 3.5.31 真机：冷拉/断流/续传/命中 + 指标 |
