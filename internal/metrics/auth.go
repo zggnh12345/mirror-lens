@@ -36,7 +36,10 @@ var (
 )
 
 func AuthIdentityMissing() { authIdentityMissing.Add(1) }
-func AuthPolicyMissing()   { authPolicyMissing.Add(1) }
+
+// AuthPolicyMissing 保留给既有调用方；它等价于 reason=other，保证任何
+// 调用都至少落进一个 reason 桶，不会静默绕过分类。
+func AuthPolicyMissing() { AuthPolicyMissingReason("other") }
 
 // auth_policy_missing 的原因分解。
 //
