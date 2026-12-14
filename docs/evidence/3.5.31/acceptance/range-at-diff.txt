@@ -1,0 +1,26 @@
+同一份生产库快照，两台实例各自完成一轮真实拉取后的 sources 表对比
+口径：range_cap=0（已确认不支持 Range）且 range_at>0（负缓存时间戳有效）
+
+== 3.5.31: range_cap=0 共 10 台，range_at>0 的 5 台
+   id=3    dockerproxy.net      at=12-14 08:45
+   id=5    hub1.nat.tf          at=0（未写回）
+   id=35   docker.apiba.cn      at=0（未写回）
+   id=75   hub.1panel.dev       at=12-14 08:45
+   id=81   hub3.nat.tf          at=0（未写回）
+   id=86   proxy.vvvv.ee        at=0（未写回）
+   id=88   凤凰城                  at=12-14 08:44
+   id=114  ghcr.dockerproxy.c   at=0（未写回）
+   id=638  春川                   at=12-14 08:45
+   id=643  Alice                at=11-29 02:01
+
+== 3.5.30: range_cap=0 共 9 台，range_at>0 的 1 台
+   id=3    dockerproxy.net      at=0（未写回）
+   id=5    hub1.nat.tf          at=0（未写回）
+   id=35   docker.apiba.cn      at=0（未写回）
+   id=81   hub3.nat.tf          at=0（未写回）
+   id=86   proxy.vvvv.ee        at=0（未写回）
+   id=88   凤凰城                  at=0（未写回）
+   id=114  ghcr.dockerproxy.c   at=0（未写回）
+   id=638  春川                   at=0（未写回）
+   id=643  Alice                at=11-29 02:01
+

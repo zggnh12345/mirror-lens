@@ -1,0 +1,72 @@
+{
+  "base": "http://172.17.0.1:18081",
+  "abort_seconds": 3.0,
+  "cold_manifest": {
+    "tag": "3.14",
+    "status": 200,
+    "cache": "MISS",
+    "source": "å¤å°å",
+    "ms": 1038,
+    "manifest_digest": "sha256:71859b0c62df47efaeae4f93698b56a8dddafbf041778fd668bbd1ab45a864f8",
+    "manifest_ms": 462
+  },
+  "cold_layer": {
+    "digest": "sha256:f7dab3ab2d6ec29aa28769bec35331fb485b5837501b1e8556413d8b5a79c9c8",
+    "size": 2829647
+  },
+  "cold": {
+    "status": 200,
+    "cache": "MISS",
+    "source": "å¤å°å",
+    "bytes": 2829647,
+    "ms": 3403,
+    "digest_ok": true,
+    "truncated_at": null
+  },
+  "resume_manifest": {
+    "tag": "3.13",
+    "status": 200,
+    "cache": "MISS",
+    "source": "å¤å°å",
+    "ms": 467,
+    "manifest_digest": "sha256:16fd981ddc557fd3b38209d15e7ee8e3e6d9d4d579655e8e47243e2c8525b503",
+    "manifest_ms": 496
+  },
+  "resume_layer": {
+    "digest": "sha256:72cfd02ff4d01b1f319eed108b53120dea0185b916d2abeb4e6121879cbf7a65",
+    "size": 2827571
+  },
+  "abort": {
+    "read_bytes": 942523,
+    "error": null
+  },
+  "resume": {
+    "status": 200,
+    "cache": "RECOVER",
+    "source": null,
+    "bytes": 2827571,
+    "ms": 1748,
+    "digest_ok": true
+  },
+  "hit": {
+    "status": 200,
+    "cache": "HIT",
+    "ms": 5,
+    "digest_ok": true
+  },
+  "metrics_present": {
+    "preflight_targets_total": false,
+    "preflight_skipped_total": false,
+    "preflight_probe_total": false,
+    "recovery_load_seconds_count": false,
+    "recovery_load_prefix_bytes_total": false,
+    "recovery_lock_wait_seconds_count": false,
+    "recovery_publish_seconds_count": false,
+    "recovery_state_preserved_total": false,
+    "auth_policy_missing_reason_total": false,
+    "blob_recovery_serve_total": true
+  },
+  "metrics_lines": [
+    "mirrorlens_blob_recovery_serve_total 1"
+  ]
+}
