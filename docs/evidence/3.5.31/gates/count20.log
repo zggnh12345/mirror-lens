@@ -1,7 +1,7 @@
-HEAD=dca48dfc628d6a4c51e44b3074ff68213de6670f
+GATE_HEAD=dca48dfc628d6a4c51e44b3074ff68213de6670f
 CMD=go test ./internal/gateway -run 'TestNoteRangeCap|TestPreflightSkipsKnownOffBeforePermit|TestColdStream|TestRecovery|TestTryRecovery|TestWithRegistryPolicyRecordsReason|TestCandidateCrossOriginRecordsSingleReason' -count=20
-ok  	github.com/zggnh12345/mirror-lens/internal/gateway	25.970s
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	27.029s
 COUNT20_GW_RC=0
 CMD=go test ./internal/metrics -run 'TestPreflightCountersExported|TestRecoveryTimingExported|TestAuthPolicyMissingReasonSingleEvent' -count=20
-ok  	github.com/zggnh12345/mirror-lens/internal/metrics	0.022s
+ok  	github.com/zggnh12345/mirror-lens/internal/metrics	0.034s
 COUNT20_METRICS_RC=0
