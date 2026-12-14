@@ -35,8 +35,9 @@ GHCR（`ghcr.io/xtls/xray-core`，cold 1.8.23 / resume 1.8.22）：
 
 本轮 ghcr 端到端 200 没能复现，原因是**上游 CDN 侧无响应**（headers 超时），不是
 allowlist 判定问题：同一时刻 v30 仍停在 `empty_table` 拒绝。allowlist 代码与上一轮
-完全相同（该轮 `ghcr.io/xtls/xray-core:1.8.24` 冷拉 200、11 017 953B、
-`digest_ok=true`、11338ms，原件在 `archive/`）。
+完全相同（该轮 `ghcr.io/xtls/xray-core:latest` 冷拉 200、40 237 739B、
+`digest_ok=true`、28638ms，原件 `archive/647567c-round1/accept-v32-ghcr.json`；
+该轮二进制是 647567c，与 e7a1b85 的 allowlist 代码相同，仅版本串不同）。
 
 ## 结论
 
