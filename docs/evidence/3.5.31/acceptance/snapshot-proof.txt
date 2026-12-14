@@ -1,0 +1,5 @@
+本轮真机验收所用数据库快照证明（两个实例各自一份副本，来自同一时刻的 docker cp）
+3.5.31: file=mirror-lens.db size=334422016 sha256=987ea71db8fe3bcedc295dd46dc5531713e8cee8a8face8c3964c408f26645d9
+  integrity_check=ok sources=96 range_cap=0=9
+3.5.30: file=mirror-lens.db size=334422016 sha256=987ea71db8fe3bcedc295dd46dc5531713e8cee8a8face8c3964c408f26645d9
+  integrity_check=ok sources=96 range_cap=0=9

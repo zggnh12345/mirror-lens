@@ -1,0 +1,149 @@
+#!/usr/bin/env python3
+"""3.5.31 实机验收：冷拉 / 断流 / 续传 / 命中，全程走真实源与真实网络。
+
+用法: accept_blob.py <base_url> [tag_cold] [tag_resume] [abort_seconds]
+两个 tag 必须是不同层，否则续传用例会命中缓存、测不到恢复路径。
+"""
+import hashlib
+import http.client
+import json
+import socket
+import sys
+import time
+import urllib.error
+import urllib.request
+
+BASE = sys.argv[1].rstrip("/")
+TAG_COLD = sys.argv[2] if len(sys.argv) > 2 else "3.20"
+TAG_RESUME = sys.argv[3] if len(sys.argv) > 3 else "3.19"
+ABORT = float(sys.argv[4]) if len(sys.argv) > 4 else 1.5
+REPO = sys.argv[5] if len(sys.argv) > 5 else "library/alpine"
+
+ACCEPT = [
+    "application/vnd.oci.image.index.v1+json",
+    "application/vnd.docker.distribution.manifest.list.v2+json",
+    "application/vnd.oci.image.manifest.v1+json",
+    "application/vnd.docker.distribution.manifest.v2+json",
+]
+
+
+def get(path, timeout=120):
+    req = urllib.request.Request(BASE + path)
+    req.add_header("Accept", ", ".join(ACCEPT))
+    t0 = time.time()
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        hdr = {}
+        for k, v in r.headers.items():
+            try:
+                v = v.encode("latin-1").decode("utf-8")
+            except (UnicodeEncodeError, UnicodeDecodeError):
+                pass
+            hdr[k.lower()] = v
+        try:
+            body = r.read()
+        except http.client.IncompleteRead as e:
+            # 上游真实截断：如实记录已读字节，不当作完整成功。
+            hdr["x-accept-truncated"] = str(len(e.partial))
+            return r.status, hdr, e.partial, time.time() - t0
+        return r.status, hdr, body, time.time() - t0
+
+
+def digest_of(body):
+    return "sha256:" + hashlib.sha256(body).hexdigest()
+
+
+def resolve_layer(tag):
+    st, hdr, body, dt = get("/v2/" + REPO + "/manifests/" + tag)
+    info = {"tag": tag, "status": st, "cache": hdr.get("x-ml-cache"), "source": hdr.get("x-ml-source"), "ms": round(dt * 1000)}
+    doc = json.loads(body)
+    if "manifests" in doc:
+        pick = None
+        for m in doc["manifests"]:
+            p = m.get("platform") or {}
+            if p.get("os") == "linux" and p.get("architecture") == "amd64":
+                pick = m["digest"]
+                break
+        if pick is None:
+            raise SystemExit("index 里没有 linux/amd64 manifest")
+        st, hdr, body, dt = get("/v2/" + REPO + "/manifests/" + pick)
+        info["manifest_digest"] = pick
+        info["manifest_ms"] = round(dt * 1000)
+        doc = json.loads(body)
+    layers = doc.get("layers") or []
+    if not layers:
+        raise SystemExit("manifest 没有 layers")
+    layer = max(layers, key=lambda l: l.get("size", 0))
+    return info, layer
+
+
+def main():
+    out = {"base": BASE, "abort_seconds": ABORT}
+
+    # --- A. 冷拉（完整） ---
+    info, layer = resolve_layer(TAG_COLD)
+    out["cold_manifest"] = info
+    out["cold_layer"] = {"digest": layer["digest"], "size": layer["size"]}
+    st, hdr, body, dt = get("/v2/" + REPO + "/blobs/" + layer["digest"], timeout=300)
+    out["cold"] = {
+        "status": st, "cache": hdr.get("x-ml-cache"), "source": hdr.get("x-ml-source"),
+        "bytes": len(body), "ms": round(dt * 1000), "digest_ok": digest_of(body) == layer["digest"],
+        "truncated_at": hdr.get("x-accept-truncated"),
+    }
+
+    # --- B. 断流（未缓存的另一层） ---
+    info2, layer2 = resolve_layer(TAG_RESUME)
+    out["resume_manifest"] = info2
+    out["resume_layer"] = {"digest": layer2["digest"], "size": layer2["size"]}
+    blob_path = "/v2/" + REPO + "/blobs/" + layer2["digest"]
+
+    # 按字节数中断：网络快时按时间断流会整份读完，测不到恢复路径。
+    limit = min(1 << 20, max(1, layer2["size"] // 3))
+    read = 0
+    abort_err = None
+    try:
+        req = urllib.request.Request(BASE + blob_path)
+        with urllib.request.urlopen(req, timeout=ABORT) as r:
+            while read < limit:
+                chunk = r.read(min(65536, limit - read))
+                if not chunk:
+                    break
+                read += len(chunk)
+            r.close()  # 模拟客户端中途断开
+    except (socket.timeout, urllib.error.URLError, TimeoutError, OSError) as e:
+        abort_err = type(e).__name__
+    time.sleep(2.5)  # 等生产路径把进度 checkpoint 落盘
+    out["abort"] = {"read_bytes": read, "limit_bytes": limit, "error": abort_err}
+
+    # --- C. 续传 ---
+    st, hdr, body, dt = get(blob_path, timeout=300)
+    out["resume"] = {
+        "status": st, "cache": hdr.get("x-ml-cache"), "source": hdr.get("x-ml-source"),
+        "bytes": len(body), "ms": round(dt * 1000), "digest_ok": digest_of(body) == layer2["digest"],
+    }
+
+    # --- D. 命中 ---
+    st, hdr, body, dt = get(blob_path, timeout=60)
+    out["hit"] = {"status": st, "cache": hdr.get("x-ml-cache"), "ms": round(dt * 1000), "digest_ok": digest_of(body) == layer2["digest"]}
+
+    # --- E. 观测序列 ---
+    with urllib.request.urlopen(BASE + "/metrics", timeout=30) as r:
+        text = r.read().decode("utf-8", "replace")
+    names = [
+        "preflight_targets_total", "preflight_skipped_total", "preflight_probe_total",
+        "recovery_load_seconds_count", "recovery_load_hash_seconds_count",
+        "recovery_load_sync_seconds_count", "recovery_load_prefix_bytes_total",
+        "recovery_state_kept_on_error_total", "recovery_state_reset_total",
+        "recovery_lock_wait_seconds_count", "recovery_publish_seconds_count",
+        "recovery_state_preserved_total", "auth_policy_missing_reason_total",
+        "blob_recovery_serve_total",
+    ]
+    out["metrics_present"] = {n: (n in text) for n in names}
+    out["metrics_lines"] = [
+        l for l in text.splitlines()
+        if l.startswith("mirrorlens_") and any(n in l for n in names)
+    ]
+    print(json.dumps(out, ensure_ascii=False, indent=2))
+
+
+if __name__ == "__main__":
+    main()

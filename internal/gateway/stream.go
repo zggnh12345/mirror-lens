@@ -594,7 +594,8 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 				// 就地续传要先放掉当前已持有的源租约再发 Range，单源满额时
 				// 会自锁；而把已经拿到的 200 换成未验证的 Range 路径，会让
 				// 本可成功的请求多一个失败面。保留状态下，这个状态仍可被
-				// 后续能安全续传的请求使用，过期由 SweepRecovery 回收。
+				// 后续能安全续传的请求使用；过期由手工「清缓存」触发的
+				// SweepRecovery 或下一次同名请求的 Load 失败路径清理。
 				m, perr := sess.PeekMeta()
 				switch {
 				case perr != nil:

@@ -29,8 +29,9 @@ var (
 
 // 重置原因封闭集合：新增原因必须同时加进这张表。
 var rtResetReasons = map[string]bool{
-	"total_mismatch": true, // 同 digest 但上游报的总长变了，旧进度不可续
-	"other":          true,
+	"total_mismatch":   true, // 同 digest 但上游报的总长变了，旧进度不可续
+	"restart_required": true, // 所有续传候选都要求零起，全局重下一轮
+	"other":            true,
 }
 
 // RecoveryLoad 记一次 Load：总耗时、重算前缀的字节数、其中哈希耗时、

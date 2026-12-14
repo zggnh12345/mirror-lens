@@ -204,3 +204,132 @@ func TestColdStreamKeepsStateWhenMetaUnreadable(t *testing.T) {
 		t.Fatalf("meta 被重置: %q %v", b, err)
 	}
 }
+
+// 同 digest 报了不同长度：旧进度不可续，重置有据，但必须可观测。
+// 否则 recovery_state_preserved_total=0 分不清「没触发」还是「被重置路径吃掉」。
+func TestRecoveryResetOnTotalMismatch(t *testing.T) {
+	g, _, _, tok := newStageBlobFixture(t)
+	path := "/v2/library/alpine/blobs/sha256:" + sha256Hex(blobBytes)
+	if w := blobGet(g, tok, path); w.Code != http.StatusOK {
+		t.Fatalf("首次断流前状态码=%d", w.Code)
+	}
+	_, metas := stageRecoveryFiles(g)
+	if len(metas) != 1 {
+		t.Fatalf("首次断流应建立一个恢复 meta，实际 %d", len(metas))
+	}
+
+	r, plan := stagePlan(t, g, tok, path)
+	longer := make([]byte, len(blobBytes)+4096)
+	copy(longer, blobBytes)
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+		w.Header().Set("Content-Length", strconv.Itoa(len(longer)))
+		w.WriteHeader(http.StatusOK)
+		_, _ = w.Write(longer)
+	}))
+	defer srv.Close()
+	resp, err := http.Get(srv.URL)
+	if err != nil {
+		t.Fatalf("取上游响应: %v", err)
+	}
+
+	before := metrics.RecoveryTimingCounters().StateResets["total_mismatch"]
+	rec := httptest.NewRecorder()
+	g.streamBody(rec, r, plan, resp, nil, nil, 0)
+	after := metrics.RecoveryTimingCounters().StateResets["total_mismatch"]
+	if after != before+1 {
+		t.Fatalf("应记一次 reset{total_mismatch}，before=%d after=%d", before, after)
+	}
+}
+
+// 前缀被篡改时 Load 必须拒绝（返回 nil,nil,nil），而不是拿坏数据续传。
+// 正例只证明「校验跑了」，负例才证明「校验生效」。
+func TestRecoveryLoadRejectsTamperedPrefix(t *testing.T) {
+	g, _, _, tok := newStageBlobFixture(t)
+	path := "/v2/library/alpine/blobs/sha256:" + sha256Hex(blobBytes)
+	if w := blobGet(g, tok, path); w.Code != http.StatusOK {
+		t.Fatalf("首次断流前状态码=%d", w.Code)
+	}
+	_, metas := stageRecoveryFiles(g)
+	if len(metas) != 1 {
+		t.Fatalf("首次断流应建立一个恢复 meta，实际 %d", len(metas))
+	}
+	id := strings.TrimSuffix(filepath.Base(metas[0]), ".json")
+	partPath := strings.TrimSuffix(metas[0], ".json") + ".part"
+
+	f, err := os.OpenFile(partPath, os.O_RDWR, 0)
+	if err != nil {
+		t.Fatalf("打开 part: %v", err)
+	}
+	var b [1]byte
+	if _, err := f.ReadAt(b[:], 3); err != nil {
+		f.Close()
+		t.Fatalf("读 part: %v", err)
+	}
+	b[0] ^= 0xff
+	if _, err := f.WriteAt(b[:], 3); err != nil {
+		f.Close()
+		t.Fatalf("写 part: %v", err)
+	}
+	f.Close()
+
+	r, plan := stagePlan(t, g, tok, path)
+	q, ok := g.qualifyRecovery(r, plan)
+	if !ok {
+		t.Fatal("资格判定失败")
+	}
+	sess, err := g.cache.AcquireRecovery(context.Background(), q.identity)
+	if err != nil {
+		t.Fatalf("取恢复会话: %v", err)
+	}
+	defer sess.Release()
+	m, rc, err := sess.Load(id)
+	if err != nil {
+		t.Fatalf("Load 不该以错误收场（应静默拒绝）: %v", err)
+	}
+	if m != nil || rc != nil {
+		t.Fatalf("前缀被篡改后必须拒绝复用: meta=%+v reader=%v", m, rc)
+	}
+	sess.Release()
+
+	// 这次 Load 读了前缀并算完 SHA256 才判定不符：经由网关入口必须计入
+	// 恢复耗时，否则「最贵的一次诊断」在指标里是空白。
+	before := metrics.RecoveryTimingCounters()
+	rec := httptest.NewRecorder()
+	if g.tryRecovery(rec, r, plan) {
+		t.Fatal("前缀被篡改时不该接管响应")
+	}
+	if got := metrics.RecoveryTimingCounters(); got.LoadCount != before.LoadCount+1 {
+		t.Fatalf("哈希不符的 Load 也应记账：before=%d after=%d", before.LoadCount, got.LoadCount)
+	}
+}
+
+// tryRecovery 的 Load 失败只有「确认不可用」（ErrRecoveryMeta）才 Drop；
+// 瞬时 IO（这里用 EACCES 模拟）必须保留状态，否则一次权限抖动就删掉进度。
+func TestTryRecoveryKeepsStateOnIOError(t *testing.T) {
+	g, _, _, tok := newStageBlobFixture(t)
+	path := "/v2/library/alpine/blobs/sha256:" + sha256Hex(blobBytes)
+	if w := blobGet(g, tok, path); w.Code != http.StatusOK {
+		t.Fatalf("首次断流前状态码=%d", w.Code)
+	}
+	_, metas := stageRecoveryFiles(g)
+	if len(metas) != 1 {
+		t.Fatalf("首次断流应建立一个恢复 meta，实际 %d", len(metas))
+	}
+	if err := os.Chmod(metas[0], 0o000); err != nil {
+		t.Fatalf("chmod meta: %v", err)
+	}
+	t.Cleanup(func() { _ = os.Chmod(metas[0], 0o600) })
+
+	r, plan := stagePlan(t, g, tok, path)
+	keptBefore := metrics.RecoveryTimingCounters().StateKeptOnErr
+	rec := httptest.NewRecorder()
+	if g.tryRecovery(rec, r, plan) {
+		t.Fatal("meta 读不了时不该接管响应")
+	}
+	if _, err := os.Stat(metas[0]); err != nil {
+		t.Fatalf("瞬时 IO 不得删掉恢复状态: %v", err)
+	}
+	if got := metrics.RecoveryTimingCounters().StateKeptOnErr; got != keptBefore+1 {
+		t.Fatalf("应记一次 kept_on_error，before=%d after=%d", keptBefore, got)
+	}
+}

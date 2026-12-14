@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"log"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -20,6 +21,7 @@ import (
 	"github.com/zggnh12345/mirror-lens/internal/adapter"
 	"github.com/zggnh12345/mirror-lens/internal/adapter/registryadapter"
 	"github.com/zggnh12345/mirror-lens/internal/cache"
+	"github.com/zggnh12345/mirror-lens/internal/logging"
 	"github.com/zggnh12345/mirror-lens/internal/metrics"
 	"github.com/zggnh12345/mirror-lens/internal/store"
 	"github.com/zggnh12345/mirror-lens/internal/unified"
@@ -766,30 +768,45 @@ func (g *Gateway) tryRecovery(w http.ResponseWriter, r *http.Request, plan *adap
 	defer sess.Release()
 
 	meta, reader, err := sess.Load(q.identity)
-	if err == nil && meta != nil {
+	if err == nil {
 		// Load 自己记账：总耗时、前缀重算字节数与哈希耗时、fsync 合计。
-		// 三种成本混成一个数就无法判断续传到底慢在哪。
-		// 只记真正载入状态的 Load：没有 meta 的空 Load 只需几微秒，
-		// 记进来会把 p50 稀释成「冷未命中且无恢复态」的耗时。
-		st := sess.LastLoadStats()
-		metrics.RecoveryLoad(st.Total, st.PrefixBytes, st.Hash, st.Sync)
+		// 记「真的干了活」的 Load：载入了状态（meta!=nil），或读到并重算了
+		// 前缀却发现哈希不符（meta==nil 但 prefix>0，这是最需要诊断的一类）。
+		// 没有 meta 的空 Load 只需几微秒，记进来只会稀释 p50。
+		if st := sess.LastLoadStats(); meta != nil || st.PrefixBytes > 0 {
+			metrics.RecoveryLoad(st.Total, st.PrefixBytes, st.Hash, st.Sync)
+		}
 	}
 	if err != nil {
-		_ = sess.Drop()
+		// 只有「确认不可用」才 Drop：meta 结构非法、身份不符、inode 不匹配。
+		// 瞬时 IO（EACCES/EIO）与真损坏都无法从错误里区分，删掉可能正是别人
+		// 有效的进度，所以 fail closed 保留，等下一次 Load 再判。
+		if errors.Is(err, cache.ErrRecoveryMeta) {
+			_ = sess.Drop()
+		} else {
+			metrics.RecoveryStateKeptOnError()
+			log.Printf("恢复 Load 读失败，保留状态: %v (%s)", logging.SafeErr(err), logging.SanitizeKey(plan.CacheKey))
+		}
 		return false
 	}
 	// LOAD 阶段：新 namespace 无 meta 但旧 partial 存在且请求符合 blob 恢复
 	// 资格时，把旧 provisional 字节导入当前身份 session；不解析旧 URL。
 	if meta == nil && reader == nil && g.importLegacyRecovery(plan, q, sess) {
 		meta, reader, err = sess.Load(q.identity)
-		if err == nil && meta != nil {
+		if err == nil {
 			// legacy 导入后这次 Load 会重算导入前缀的哈希，同样是续传延迟，
 			// 必须单独记账，否则导入型续传在指标里是空白。
-			st := sess.LastLoadStats()
-			metrics.RecoveryLoad(st.Total, st.PrefixBytes, st.Hash, st.Sync)
+			if st := sess.LastLoadStats(); meta != nil || st.PrefixBytes > 0 {
+				metrics.RecoveryLoad(st.Total, st.PrefixBytes, st.Hash, st.Sync)
+			}
 		}
 		if err != nil {
-			_ = sess.Drop()
+			if errors.Is(err, cache.ErrRecoveryMeta) {
+				_ = sess.Drop()
+			} else {
+				metrics.RecoveryStateKeptOnError()
+				log.Printf("恢复 Load 读失败，保留状态: %v (%s)", logging.SafeErr(err), logging.SanitizeKey(plan.CacheKey))
+			}
 			return false
 		}
 	}
@@ -981,6 +998,7 @@ func (g *Gateway) recoveryFetchLoop(w http.ResponseWriter, r *http.Request, plan
 	// 所有续传候选都没补齐，且有 restart-required 目标：全局零起最多一次。
 	if len(restart) > 0 {
 		t := restart[0]
+		metrics.RecoveryStateReset("restart_required")
 		if err := sess.Reset(); err != nil {
 			return 0, err
 		}
