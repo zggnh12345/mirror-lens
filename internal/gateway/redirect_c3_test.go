@@ -45,7 +45,11 @@ func officialBlobCtx(t *testing.T, from, to string) (*http.Request, *http.Reques
 
 func TestOfficialCrossOriginRedirectRequiresAllowlist(t *testing.T) {
 	prev, req := officialBlobCtx(t, "https://registry-1.docker.io/v2/x/blobs/1", "https://cdn.example/blob?sig=1")
-	err := applyRedirectPolicy(req, []*http.Request{prev}, false, nil)
+	empty, nerr := redirecttrust.New(nil)
+	if nerr != nil {
+		t.Fatal(nerr)
+	}
+	err := applyRedirectPolicyWithTrust(req, []*http.Request{prev}, false, nil, empty)
 	if !errors.Is(err, v2auth.ErrPolicyMissing) || !errors.Is(err, ErrRedirectTargetUntrusted) {
 		t.Fatalf("空表必须失败关闭且可区分，得到 %v", err)
 	}
@@ -82,14 +86,52 @@ func TestOfficialCrossOriginAllowlistHitStripsAndMarksCDN(t *testing.T) {
 	}
 }
 
+// 生产表守卫：运行时表只能等于「已逐项批准」的条目集合。
+// 新增/删除条目必须同时改这里与 docs/evidence/3.5.28/redirect-trust-allowlist.md，
+// 否则本测试失败——这是 D1=1 的人工批准闸门，不是快照测试。
+func TestRedirectTrustProductionTableExactlyApproved(t *testing.T) {
+	want := []redirecttrust.Entry{
+		{
+			Scope: redirecttrust.ScopeOfficial, SourceID: 0,
+			LogicalHost: "docker.io", Kind: redirecttrust.KindCDN,
+			HostPattern: "production.cloudfront.docker.com", MatchType: redirecttrust.MatchTypeExact,
+		},
+		{
+			Scope: redirecttrust.ScopeOfficial, SourceID: 0,
+			LogicalHost: "ghcr.io", Kind: redirecttrust.KindCDN,
+			HostPattern: "pkg-containers.githubusercontent.com", MatchType: redirecttrust.MatchTypeExact,
+		},
+	}
+	got := redirecttrust.Default().Entries()
+	if len(got) != len(want) {
+		t.Fatalf("生产表条目数=%d，批准集合=%d；增删条目必须先获批并同步证据文档", len(got), len(want))
+	}
+	for i := range want {
+		if got[i].Scope != want[i].Scope || got[i].SourceID != want[i].SourceID ||
+			got[i].LogicalHost != want[i].LogicalHost || got[i].Kind != want[i].Kind ||
+			got[i].HostPattern != want[i].HostPattern || got[i].MatchType != want[i].MatchType {
+			t.Fatalf("第 %d 条与批准集合不一致: got=%+v want=%+v", i, got[i], want[i])
+		}
+		if got[i].Evidence == "" {
+			t.Fatalf("第 %d 条缺少证据字段: %+v", i, got[i])
+		}
+	}
+}
+
+// 空表语义仍然必须 fail closed（生产表非空后，用显式空表验证契约本身没被削弱）。
 func TestRedirectTrustEmptyTableFailsClosed(t *testing.T) {
-	if redirecttrust.Default().Len() != 0 {
-		t.Fatalf("生产表当前必须为空，得到 %d 条", redirecttrust.Default().Len())
+	empty, err := redirecttrust.New(nil)
+	if err != nil {
+		t.Fatal(err)
 	}
 	prev, req := officialBlobCtx(t, "https://registry-1.docker.io/v2/x/blobs/1", "https://cdn.example/blob")
-	err := applyRedirectPolicyWithTrust(req, []*http.Request{prev}, false, nil, redirecttrust.Default())
+	err = applyRedirectPolicyWithTrust(req, []*http.Request{prev}, false, nil, empty)
 	if !errors.Is(err, ErrRedirectTargetUntrusted) {
-		t.Fatalf("生产空表必须拒绝，得到 %v", err)
+		t.Fatalf("空表必须拒绝，得到 %v", err)
+	}
+	var deny *redirecttrust.DenyError
+	if !errors.As(err, &deny) || deny.Reason != redirecttrust.DenyEmptyTable {
+		t.Fatalf("空表拒绝原因应为 empty_table，得到 %v", err)
 	}
 }
 

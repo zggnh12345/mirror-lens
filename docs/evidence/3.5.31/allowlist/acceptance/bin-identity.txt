@@ -1,0 +1,6 @@
+BINARY=ml-accept-32:/usr/local/bin/mirror-lens
+mirror-lens 3.5.31 commit=691773f62ee054f7ac7d03e2fd22e437dced592c built=2026-12-14T05:01:32Z
+08242bda6e182d9458f1ee4858ffb20c4a2a9c017dc731183d59d5e39f8dfa4c  /opt/data/ml-accept/bin/mirror-lens
+INTERP_LINES=0
+BASELINE=ghcr.io/zggnh12345/mirror-lens:3.5.30
+mirror-lens 3.5.30 commit=efeee6b88d4c0956771ce8657713f3fbef7f35aa built=2026-12-13T11:20:39Z

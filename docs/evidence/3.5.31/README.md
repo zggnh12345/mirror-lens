@@ -50,7 +50,7 @@
 
 ## 结论边界
 
-- 冷拉/续传耗时单次样本波动很大（同一对象在不同轮次 1.8s–29.9s），因此另附
+- 冷拉/续传耗时单次样本波动很大（同一对象冷拉 1.8s–29.9s、续传 6.1s–40.9s），因此另附
   `repeat-resume.txt`：每实例 3 轮、两版区间重叠，单次 85.7s 不是可复现的回归。
   **本包仍不据此下吞吐结论**，只用它证明功能与指标。
 - `recovery_state_preserved_total` 在真机为 0：该分支要求「tryRecovery 检查之后、
@@ -58,4 +58,4 @@
   `TestColdStreamPreservesExistingRecoveryState` 覆盖，真机只证明没有误触发。
 - `auth_policy_missing_reason_total` 在验收窗口无样本：窗口内没有策略缺失事件。
   各调用点由 `TestWithRegistryPolicyRecordsReason` 与 metrics 包单测覆盖。
-- CDN allowlist 条目仍未放行（所有者逐项批准项），跨 Origin 官方兜底继续 fail closed。
+- CDN allowlist 增补已并入本版本，见 `allowlist/`（两条精确 Host；未列 Host 仍 fail closed）。

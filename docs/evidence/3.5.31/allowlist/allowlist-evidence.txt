@@ -1,0 +1,33 @@
+# 3.5.31 Redirect allowlist 取证（生成时间 2026-12-14T11:54:37+08:00，生产容器 mirror-lens 3.5.30）
+
+## 命令
+docker logs --since 24h mirror-lens 2>&1 | grep "官方跨 Origin CDN allowlist 拒绝" | python3 -c "…统计 host/deny_reason…"
+
+## 统计（24h 窗口）
+  40  docker.io -> production.cloudfront.docker.com
+  10  ghcr.io -> pkg-containers.githubusercontent.com
+deny_reason: {'empty_table': 50}
+
+## 首末出现时间
+-- production.cloudfront.docker.com
+2026-12-13T12:36:40.279038413Z {"time":"
+2026-12-14T00:58:39.641416431Z {"time":"
+-- pkg-containers.githubusercontent.com
+2026-12-13T15:44:44.278378401Z {"time":"
+2026-12-14T02:55:18.687233592Z {"time":"
+
+## TLS 证书 SAN 与指纹（本机直连，SNI 校验）
+-- production.cloudfront.docker.com
+subject=CN=*.cloudfront.docker.com
+X509v3 Subject Alternative Name: 
+DNS:*.cloudfront.docker.com
+sha256 Fingerprint=0B:55:2F:3E:98:7C:1B:C6:03:DB:C2:A8:AA:55:12:CD:69:79:4F:34:D7:4E:5E:5E:45:14:66:37:F8:B3:1C:2A
+-- pkg-containers.githubusercontent.com
+subject=CN=*.github.io
+X509v3 Subject Alternative Name: 
+DNS:*.github.com, DNS:*.github.io, DNS:*.githubusercontent.com, DNS:github.com, DNS:github.io, DNS:githubusercontent.com
+sha256 Fingerprint=8B:E5:75:50:D6:3D:66:8C:07:7E:57:EF:A6:7A:7F:2B:E6:61:18:F3:EC:F5:E2:9F:92:72:0E:69:E6:8A:05:5A
+
+## 匹配语义（代码）
+internal/redirecttrust/redirecttrust.go MatchOfficialCDN：https+443 精确 host，禁止通配符/后缀/IP
+internal/gateway/gateway.go CDN 分支：StripAuth 删 Authorization，无条件删 Cookie；每跳重新分类；≤5 跳

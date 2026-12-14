@@ -1,0 +1,4 @@
+SNAPSHOT=prod /data/mirror-lens.db 的 sqlite3 backup（db+wal+shm 拷出后 integrity_check=ok）
+sources=96
+ACCEPTANCE_ONLY_MOD=最终轮 delete from sources（早期轮 update status='dead'），均为偏向官方 source_id=0；后台探测会在运行期重新发现候选；仅验收库，生产库未改
+TAGS=cold 3.16 / resume 3.15 (library/alpine)；ghcr cold 1.8.24 / resume latest (ghcr.io/xtls/xray-core)；两实例同快照、同 tag、同 abort 8s

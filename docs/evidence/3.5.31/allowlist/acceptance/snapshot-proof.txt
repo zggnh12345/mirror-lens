@@ -1,0 +1,24 @@
+快照与验收库（本文件为实测导出；三个哈希不同属预期，原因见末行）
+
+/tmp/mlsnap/mirror-lens.db            ← sqlite3 backup 快照（从生产 /data 拷 db+wal+shm 后 recover）
+  sha256=0d973813ef793264a48b29d56f07a0f85606f7447666d5033414e3dcb273d8c7
+  integrity_check=ok  sources=96  status={archived:34, dead:21, pending:15, usable:26}
+
+/opt/data/ml-accept/data31/mirror-lens.db.preforce   ← 复制到验收实例后的原样副本（开跑前）
+  sha256=00ddfbf602f2b418d15fc90a266b37bfe473d49e2acd139ce020bd7805e0935f
+  integrity_check=ok  sources=96  status={archived:34, dead:26, degraded:2, pending:15, usable:19}
+
+/opt/data/ml-accept/data31/mirror-lens.db            ← 跑完后的验收库
+  sha256=f4829194af24e7df4d564ad19246d15c772c1046c2d54307506d96ad2d102cee
+  integrity_check=ok  sources=96  status={archived:30, dead:29, degraded:1, pending:22, usable:14}
+
+操作步骤：
+1) 从生产容器拷出 /data/mirror-lens.db{,-wal,-shm}，用 sqlite3 backup API 生成快照；
+2) 快照复制给 data31/data30，生产库 /data 未做任何写入；
+3) 为了让路由尽量落在官方源，执行 `UPDATE sources SET status='dead', status_reason='acceptance: force official path'`；
+4) 验收实例自带后台探测，运行期间会重新写 status——所以三份哈希与状态分布不同，属预期漂移。
+
+决定性证据不依赖“所有源都 dead”，而是日志本身：两次 A/B 的 CDN 跳都发生在
+`source_registry=docker.io|ghcr.io, source_id=0` 的官方路径上；3.5.31 放行、3.5.30
+判 `empty_table` 并回源失败。见 v32-allow-lines.txt / v30-deny-lines.txt /
+v32-ghcr-allow-lines.txt / accept-v30-*-traceback.txt。

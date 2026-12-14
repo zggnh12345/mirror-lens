@@ -1,0 +1,87 @@
+{
+  "base": "http://172.17.0.1:18080",
+  "abort_seconds": 8.0,
+  "cold_manifest": {
+    "tag": "3.20",
+    "status": 200,
+    "cache": "MISS",
+    "source": null,
+    "ms": 3248,
+    "manifest_digest": "sha256:c64c687cbea9300178b30c95835354e34c4e4febc4badfe27102879de0483b5e",
+    "manifest_ms": 764
+  },
+  "cold_layer": {
+    "digest": "sha256:25f1d6b1951ac8eb3740558fe94cb83d377bdadf95fd9f98b50d2e1b96130471",
+    "size": 3630321
+  },
+  "cold": {
+    "status": 200,
+    "cache": "MISS",
+    "source": null,
+    "bytes": 3630321,
+    "ms": 3059,
+    "digest_ok": true,
+    "truncated_at": null
+  },
+  "resume_manifest": {
+    "tag": "3.19",
+    "status": 200,
+    "cache": "MISS",
+    "source": null,
+    "ms": 1003,
+    "manifest_digest": "sha256:b58899f069c47216f6002a6850143dc6fae0d35eb8b0df9300bbe6327b9c2171",
+    "manifest_ms": 904
+  },
+  "resume_layer": {
+    "digest": "sha256:17a39c0ba978cc27001e9c56a480f98106e1ab74bd56eb302f9fd4cf758ea43f",
+    "size": 3419815
+  },
+  "abort": {
+    "read_bytes": 1048576,
+    "limit_bytes": 1048576,
+    "error": null
+  },
+  "resume": {
+    "status": 200,
+    "cache": "RECOVER",
+    "source": null,
+    "bytes": 3419815,
+    "ms": 1520,
+    "digest_ok": true
+  },
+  "hit": {
+    "status": 200,
+    "cache": "HIT",
+    "ms": 8,
+    "digest_ok": true
+  },
+  "metrics_present": {
+    "preflight_targets_total": false,
+    "preflight_skipped_total": false,
+    "preflight_probe_total": false,
+    "preflight_capped_total": true,
+    "recovery_load_seconds_count": true,
+    "recovery_load_hash_seconds_count": true,
+    "recovery_load_sync_seconds_count": true,
+    "recovery_load_prefix_bytes_total": true,
+    "recovery_state_kept_on_error_total": true,
+    "recovery_state_reset_total": false,
+    "recovery_lock_wait_seconds_count": true,
+    "recovery_publish_seconds_count": true,
+    "recovery_state_preserved_total": true,
+    "auth_policy_missing_reason_total": false,
+    "blob_recovery_serve_total": true
+  },
+  "metrics_lines": [
+    "mirrorlens_blob_recovery_serve_total 1",
+    "mirrorlens_recovery_load_seconds_count 1",
+    "mirrorlens_recovery_load_hash_seconds_count 1",
+    "mirrorlens_recovery_load_sync_seconds_count 1",
+    "mirrorlens_recovery_lock_wait_seconds_count 3",
+    "mirrorlens_recovery_publish_seconds_count 1",
+    "mirrorlens_recovery_load_prefix_bytes_total 1137246",
+    "mirrorlens_recovery_state_preserved_total 0",
+    "mirrorlens_recovery_state_kept_on_error_total 0",
+    "mirrorlens_preflight_capped_total 0"
+  ]
+}

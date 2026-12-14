@@ -100,15 +100,16 @@ func TestNewRejectsBadScopeAndKind(t *testing.T) {
 }
 
 func TestEmptyTableFailsClosed(t *testing.T) {
-	_, err := Default().MatchOfficialCDN("docker.io", target(t, "https://cdn.example/blob"))
+	empty, err := New(nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = empty.MatchOfficialCDN("docker.io", target(t, "https://cdn.example/blob"))
 	wantReason(t, err, DenyEmptyTable)
 	var deny *DenyError
 	errors.As(err, &deny)
 	if deny.Key != (Key{Scope: ScopeOfficial, SourceID: 0, LogicalHost: "docker.io", Kind: KindCDN}) {
 		t.Fatalf("拒绝键不完整: %+v", deny.Key)
-	}
-	if Default().Len() != 0 {
-		t.Fatalf("生产表必须为空，得到 %d 条", Default().Len())
 	}
 }
 

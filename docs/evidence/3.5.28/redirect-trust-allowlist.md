@@ -1,6 +1,6 @@
 # 3.5.28 G0 Redirect Trust / Allowlist 取证
 
-> **C3 运行时状态（2026-12-07）**：已实现 `internal/redirecttrust`，生产表 0 条；官方 `SourceID=0` 的 B 类跨 Origin 空表 fail closed；两路独立复核 `PASS`，`R-06` 已在 C3 范围 `CLOSED`（C/External 未接线）。本文件仍是 G0 取证记录，不是运行时配置源；批准条目只能改 `internal/redirecttrust/table.go` 并附证据。
+> **C3 运行时状态（2026-12-07）**：已实现 `internal/redirecttrust`，生产表 0 条（**3.5.31 起为 2 条已批准条目，见 §5**）；官方 `SourceID=0` 的 B 类跨 Origin 空表 fail closed；两路独立复核 `PASS`，`R-06` 已在 C3 范围 `CLOSED`（C/External 未接线）。本文件仍是 G0 取证记录，不是运行时配置源；批准条目只能改 `internal/redirecttrust/table.go` 并附证据。
 
 | 项目 | 值 |
 |---|---|
@@ -108,3 +108,22 @@
 - 本文件不虚构任何 CDN 域名；表 3 的条目全部来自测试夹具并标记 UNVERIFIED。
 - 未执行真实重定向链抓包；没有可用于放行的 CDN 证据。
 - G0 只做取证，不实现 allowlist；实施后需要按同一字段重新取证并重新标注状态。
+
+## 5. 3.5.31 增补：已逐项批准的两条官方 CDN 条目（2026-12-14）
+
+本节是上表的**后续批准记录**，不改变 §1–§4 的历史结论。取证命令原文与输出见
+`docs/evidence/3.5.31/allowlist-evidence.txt`。
+
+| logical_host | kind | host_pattern | match_type | 证据来源 | 证据窗口 | 对应测试 | 状态 |
+|---|---|---|---|---|---|---|---|
+| `docker.io` | cdn | `production.cloudfront.docker.com` | exact | 生产日志 `deny_reason=empty_table` 40 次；TLS SAN `*.cloudfront.docker.com`（sha256 `0B:55:2F:…:1C:2A`） | 2026-12-13T12:36Z – 2026-12-14T00:58Z | `TestProductionAllowlistDockerHubCDNHit`、`TestRedirectTrustProductionTableExactlyApproved` | **APPROVED（3.5.31）** |
+| `ghcr.io` | cdn | `pkg-containers.githubusercontent.com` | exact | 生产日志 `deny_reason=empty_table` 10 次；TLS SAN 含 `*.githubusercontent.com`（sha256 `8B:E5:75:…:05:5A`） | 2026-12-13T15:44Z – 2026-12-14T02:55Z | `TestProductionAllowlistGHCRCDNHit`、`TestRedirectTrustProductionTableExactlyApproved` | **APPROVED（3.5.31）** |
+
+批准范围与非目标：
+
+- 只批准**这两个精确 Host**。同域其它主机（如 `evil.cloudfront.docker.com`）仍 `no_match`，
+  不得由 `*.cloudfront.docker.com` 证书推断；`normalizeEntry` 禁止通配符与后缀。
+- 条目按 `(official, 0, logical_host, cdn)` 四元组隔离，`docker.io` 不能用 GHCR 的 CDN，反之亦然。
+- CDN 跳仍剥 `Authorization`/`Cookie`、保留签名 query、每跳重新分类、≤5 跳。
+- 未列 Host 继续 fail closed；新增条目必须同时改 `internal/redirecttrust/table.go`、
+  本文件与 `internal/gateway/redirect_c3_test.go` 的生产表守卫测试。

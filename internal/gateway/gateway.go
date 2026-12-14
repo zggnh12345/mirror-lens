@@ -194,7 +194,8 @@ type Options struct {
 	// nil 时只允许官方直连（OfficialPolicy），绝不回退 11a 的按 Host 查表。
 	Policies v2auth.PolicyResolver
 	// RedirectTrust 是 3.5.28 G2-C3 的官方跨 Origin CDN 信任表。
-	// nil 表示使用 redirecttrust.Default()（当前为空表，即全部拒绝）；
+	// nil 表示使用 redirecttrust.Default()（3.5.31 起为 2 条已批准官方 CDN，
+	// 未列 Host 仍全部拒绝）；
 	// 该字段只用于测试注入与未来装配，不提供运行时配置/开关。
 	RedirectTrust *redirecttrust.Table
 	// TokenCacheMax 是 token 缓存条目上限；0 用默认 1024。
@@ -711,7 +712,8 @@ func isBlobPlan(plan *adapter.Plan) bool {
 // PolicySnapshot 与目标 Origin 分类。官方直连（sourceID=0）跨 Origin
 // 跳转按 CDN 语义处置并标记 no-reauth；候选源只允许同 Origin 跳转，
 // 目标必须命中当前 Endpoint 快照，跨 Origin 一律失败关闭。
-// applyRedirectPolicy 是兼容入口：未注入信任表时使用生产默认表（空表 fail closed）。
+// applyRedirectPolicy 是兼容入口：未注入信任表时使用生产默认表
+// （3.5.31 起含 2 条已批准官方 CDN；未列 Host fail closed）。
 func applyRedirectPolicy(r *http.Request, via []*http.Request, b bool, resolver v2auth.PolicyResolver) error {
 	return applyRedirectPolicyWithTrust(r, via, b, resolver, nil)
 }
