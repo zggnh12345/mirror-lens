@@ -1,1 +1,3 @@
+GATE_HEAD=b9432dd76318ef32fa39a98704d10287bfbd5ad1
+CMD=go vet ./...
 VET_RC=0

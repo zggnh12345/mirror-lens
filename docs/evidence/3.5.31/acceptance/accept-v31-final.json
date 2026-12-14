@@ -1,57 +1,58 @@
 {
   "base": "http://172.17.0.1:18080",
-  "abort_seconds": 3.0,
+  "abort_seconds": 8.0,
   "cold_manifest": {
-    "tag": "3.11",
+    "tag": "1.36",
     "status": 200,
     "cache": "MISS",
-    "source": "å¤å°å",
-    "ms": 2064,
-    "manifest_digest": "sha256:a0ce0e57c6900f6f13cee6f1c1e0337cedd745ebc1bac226c61eb574667c6d04",
-    "manifest_ms": 497
+    "source": "春川",
+    "ms": 1205,
+    "manifest_digest": "sha256:b7f3d86d6e84fc17718c48bcde1450807faa2d56704205c697b4bd5df7b9e29f",
+    "manifest_ms": 127
   },
   "cold_layer": {
-    "digest": "sha256:79e9f2f55bf5465a02ee6a6170e66005b20c7aa6b115af6fcd04fad706ea651a",
-    "size": 2817409
+    "digest": "sha256:034d6572bf287fa79604fee9be062f0683809ae3a3685bc7b0e17bd1c48c50e8",
+    "size": 2206402
   },
   "cold": {
     "status": 200,
     "cache": "MISS",
-    "source": "å¤å°å",
-    "bytes": 2817409,
-    "ms": 6192,
+    "source": "春川",
+    "bytes": 2206402,
+    "ms": 19795,
     "digest_ok": true,
     "truncated_at": null
   },
   "resume_manifest": {
-    "tag": "3.10",
+    "tag": "1.35",
     "status": 200,
     "cache": "MISS",
-    "source": "å¤å°å",
-    "ms": 487,
-    "manifest_digest": "sha256:e515aad2ed234a5072c4d2ef86a1cb77d5bfe4b11aa865d9214875734c4eeb3c",
-    "manifest_ms": 464
+    "source": "春川",
+    "ms": 704,
+    "manifest_digest": "sha256:584c3aa5ea2787155c186d156a85c380db220a8c886c01aac511b99880290010",
+    "manifest_ms": 128
   },
   "resume_layer": {
-    "digest": "sha256:396c31837116ac290458afcb928f68b6cc1c7bdd6963fc72f52f365a2a89c1b5",
-    "size": 2798338
+    "digest": "sha256:a9b82d1f2d6e23f6c7754a603fd830a89106533158d2f74e60019ee5e097d708",
+    "size": 2148771
   },
   "abort": {
-    "read_bytes": 932779,
+    "read_bytes": 716257,
+    "limit_bytes": 716257,
     "error": null
   },
   "resume": {
     "status": 200,
     "cache": "RECOVER",
     "source": null,
-    "bytes": 2798338,
-    "ms": 5298,
+    "bytes": 2148771,
+    "ms": 85675,
     "digest_ok": true
   },
   "hit": {
     "status": 200,
     "cache": "HIT",
-    "ms": 8,
+    "ms": 9,
     "digest_ok": true
   },
   "metrics_present": {
@@ -59,7 +60,11 @@
     "preflight_skipped_total": true,
     "preflight_probe_total": true,
     "recovery_load_seconds_count": true,
+    "recovery_load_hash_seconds_count": true,
+    "recovery_load_sync_seconds_count": true,
     "recovery_load_prefix_bytes_total": true,
+    "recovery_state_kept_on_error_total": true,
+    "recovery_state_reset_total": false,
     "recovery_lock_wait_seconds_count": true,
     "recovery_publish_seconds_count": true,
     "recovery_state_preserved_total": true,
@@ -72,10 +77,13 @@
     "mirrorlens_preflight_skipped_total{reason=\"known_off\"} 6",
     "mirrorlens_preflight_probe_total{result=\"cancelled\"} 2",
     "mirrorlens_preflight_probe_total{result=\"range_ok\"} 2",
-    "mirrorlens_recovery_load_seconds_count 3",
+    "mirrorlens_recovery_load_seconds_count 1",
+    "mirrorlens_recovery_load_hash_seconds_count 1",
+    "mirrorlens_recovery_load_sync_seconds_count 1",
     "mirrorlens_recovery_lock_wait_seconds_count 3",
     "mirrorlens_recovery_publish_seconds_count 1",
-    "mirrorlens_recovery_load_prefix_bytes_total 1007399",
-    "mirrorlens_recovery_state_preserved_total 0"
+    "mirrorlens_recovery_load_prefix_bytes_total 720679",
+    "mirrorlens_recovery_state_preserved_total 0",
+    "mirrorlens_recovery_state_kept_on_error_total 0"
   ]
 }

@@ -1,26 +1,31 @@
-同一份生产库快照，两台实例各自完成一轮真实拉取后的 sources 表对比
-口径：range_cap=0（已确认不支持 Range）且 range_at>0（负缓存时间戳有效）
+同一份生产库快照（96 源）分别给两个实例，各跑一轮真实拉取后的 sources 表对比
+口径：range_cap=0 = 已确认不支持 Range；range_at>=阈值 = 本轮写回
+阈值 unix=1797211080（2026-12-14 09:18:00+08:00）
 
-== 3.5.31: range_cap=0 共 10 台，range_at>0 的 5 台
-   id=3    dockerproxy.net      at=12-14 08:45
-   id=5    hub1.nat.tf          at=0（未写回）
-   id=35   docker.apiba.cn      at=0（未写回）
-   id=75   hub.1panel.dev       at=12-14 08:45
-   id=81   hub3.nat.tf          at=0（未写回）
-   id=86   proxy.vvvv.ee        at=0（未写回）
-   id=88   凤凰城                  at=12-14 08:44
-   id=114  ghcr.dockerproxy.c   at=0（未写回）
-   id=638  春川                   at=12-14 08:45
-   id=643  Alice                at=11-29 02:01
+== 3.5.31: 现存 range_cap=0 共 9 台；其中本轮写回时间戳 3 台
+   id=3    dockerproxy.net    at=12-14 09:21  本轮写回
+   id=5    hub1.nat.tf        at=-            0（未写回）
+   id=35   docker.apiba.cn    at=-            0（未写回）
+   id=81   hub3.nat.tf        at=-            0（未写回）
+   id=86   proxy.vvvv.ee      at=-            0（未写回）
+   id=88   凤凰城                at=12-14 09:21  本轮写回
+   id=114  ghcr.dockerproxy   at=-            0（未写回）
+   id=638  春川                 at=12-14 09:22  本轮写回
+   id=643  Alice              at=11-29 02:01  陈旧值（快照里就有）
 
-== 3.5.30: range_cap=0 共 9 台，range_at>0 的 1 台
-   id=3    dockerproxy.net      at=0（未写回）
-   id=5    hub1.nat.tf          at=0（未写回）
-   id=35   docker.apiba.cn      at=0（未写回）
-   id=81   hub3.nat.tf          at=0（未写回）
-   id=86   proxy.vvvv.ee        at=0（未写回）
-   id=88   凤凰城                  at=0（未写回）
-   id=114  ghcr.dockerproxy.c   at=0（未写回）
-   id=638  春川                   at=0（未写回）
-   id=643  Alice                at=11-29 02:01
+== 3.5.30: 现存 range_cap=0 共 10 台；其中本轮写回时间戳 1 台
+   id=3    dockerproxy.net    at=-            0（未写回）
+   id=5    hub1.nat.tf        at=-            0（未写回）
+   id=35   docker.apiba.cn    at=-            0（未写回）
+   id=75   hub.1panel.dev     at=12-14 09:23  本轮写回
+   id=81   hub3.nat.tf        at=-            0（未写回）
+   id=86   proxy.vvvv.ee      at=-            0（未写回）
+   id=88   凤凰城                at=-            0（未写回）
+   id=114  ghcr.dockerproxy   at=-            0（未写回）
+   id=638  春川                 at=-            0（未写回）
+   id=643  Alice              at=11-29 02:01  陈旧值（快照里就有）
 
+说明：两实例的 range_cap=0 集合不完全相同，因为各自这轮探测到了不同源
+（如 id=75 在 3.5.30 侧本轮才被判 0）。可比的量是「本轮写回台数」，不是集合本身。
+3.5.30 侧 id=3/88/638 仍是 at=0 且 cap=0：证明它们进入本轮时就是「cap=0 无时间戳」
+的坏状态，而 3.5.31 侧同源的同一行已被写回。
