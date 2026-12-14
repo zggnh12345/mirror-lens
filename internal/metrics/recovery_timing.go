@@ -23,7 +23,15 @@ var (
 	rtSync        = newHist(durBuckets)
 	rtPrefixBytes uint64
 	rtPreserved   uint64
+	rtKeptOnError uint64
+	rtResets      = map[string]uint64{}
 )
+
+// 重置原因封闭集合：新增原因必须同时加进这张表。
+var rtResetReasons = map[string]bool{
+	"total_mismatch": true, // 同 digest 但上游报的总长变了，旧进度不可续
+	"other":          true,
+}
 
 // RecoveryLoad 记一次 Load：总耗时、重算前缀的字节数、其中哈希耗时、
 // 以及三处 fsync 的合计耗时。
@@ -70,6 +78,24 @@ func RecoveryStatePreserved() {
 	rtMu.Unlock()
 }
 
+// RecoveryStateKeptOnError 记一次「meta 读取失败、本次不重置」。
+// 分不清真损坏与瞬时 IO 时选择不动状态，避免把别人的进度删掉。
+func RecoveryStateKeptOnError() {
+	rtMu.Lock()
+	rtKeptOnError++
+	rtMu.Unlock()
+}
+
+// RecoveryStateReset 记一次「确认不可续、按新状态重置」，带封闭原因。
+func RecoveryStateReset(reason string) {
+	if !rtResetReasons[reason] {
+		reason = "other"
+	}
+	rtMu.Lock()
+	rtResets[reason]++
+	rtMu.Unlock()
+}
+
 // RecoveryTimingSnapshot 是一次读取的快照，供具名单测做增量断言。
 type RecoveryTimingSnapshot struct {
 	LoadCount      uint64
@@ -84,6 +110,8 @@ type RecoveryTimingSnapshot struct {
 	SyncSum        float64
 	PrefixBytes    uint64
 	StatePreserved uint64
+	StateKeptOnErr uint64
+	StateResets    map[string]uint64
 }
 
 // RecoveryTimingCounters 读取累计值；导出文本与快照同源。
@@ -103,6 +131,8 @@ func RecoveryTimingCounters() RecoveryTimingSnapshot {
 		SyncSum:        rtSync.sum,
 		PrefixBytes:    rtPrefixBytes,
 		StatePreserved: rtPreserved,
+		StateKeptOnErr: rtKeptOnError,
+		StateResets:    copyCounts(rtResets),
 	}
 }
 
@@ -110,8 +140,9 @@ func (r *Registry) writeRecoveryTiming(b *strings.Builder) {
 	rtMu.Lock()
 	load, hash, lock, pub, sync := rtLoad, rtLoadHash, rtLockWait, rtPublish, rtSync
 	prefixBytes, preserved := rtPrefixBytes, rtPreserved
+	keptOnErr, resets := rtKeptOnError, copyCounts(rtResets)
 	rtMu.Unlock()
-	if load.n == 0 && lock.n == 0 && pub.n == 0 && prefixBytes == 0 && preserved == 0 {
+	if load.n == 0 && lock.n == 0 && pub.n == 0 && prefixBytes == 0 && preserved == 0 && keptOnErr == 0 && len(resets) == 0 {
 		return
 	}
 	writePlainHist(b, "recovery_load_seconds",
@@ -130,6 +161,24 @@ func (r *Registry) writeRecoveryTiming(b *strings.Builder) {
 	b.WriteString("# HELP " + prefix + "recovery_state_preserved_total 持锁后发现已有有效恢复状态、未重置 part 的次数\n")
 	b.WriteString("# TYPE " + prefix + "recovery_state_preserved_total counter\n")
 	fmt.Fprintf(b, "%srecovery_state_preserved_total %d\n", prefix, preserved)
+	b.WriteString("# HELP " + prefix + "recovery_state_kept_on_error_total meta 读取失败、本次不重置（fail closed）的次数\n")
+	b.WriteString("# TYPE " + prefix + "recovery_state_kept_on_error_total counter\n")
+	fmt.Fprintf(b, "%srecovery_state_kept_on_error_total %d\n", prefix, keptOnErr)
+	if len(resets) > 0 {
+		b.WriteString("# HELP " + prefix + "recovery_state_reset_total 确认不可续后按新状态重置的次数（按原因）\n")
+		b.WriteString("# TYPE " + prefix + "recovery_state_reset_total counter\n")
+		for _, k := range sortedStrKeys(resets) {
+			fmt.Fprintf(b, "%srecovery_state_reset_total{reason=%q} %d\n", prefix, k, resets[k])
+		}
+	}
+}
+
+func copyCounts(in map[string]uint64) map[string]uint64 {
+	out := make(map[string]uint64, len(in))
+	for k, v := range in {
+		out[k] = v
+	}
+	return out
 }
 
 // writePlainHist 输出不带标签的固定桶直方图（格式与带标签版本一致）。
