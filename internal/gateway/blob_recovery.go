@@ -753,6 +753,7 @@ func (g *Gateway) tryRecovery(w http.ResponseWriter, r *http.Request, plan *adap
 		return true
 	}
 
+	lockStart := time.Now()
 	sess, err := g.cache.AcquireRecovery(r.Context(), q.identity)
 	if err != nil {
 		if r.Context().Err() != nil {
@@ -761,9 +762,16 @@ func (g *Gateway) tryRecovery(w http.ResponseWriter, r *http.Request, plan *adap
 		}
 		return false
 	}
+	metrics.RecoveryLockWait(time.Since(lockStart))
 	defer sess.Release()
 
 	meta, reader, err := sess.Load(q.identity)
+	if err == nil {
+		// Load 自己记账：总耗时、前缀重算字节数与哈希耗时、fsync 合计。
+		// 三种成本混成一个数就无法判断续传到底慢在哪。
+		st := sess.LastLoadStats()
+		metrics.RecoveryLoad(st.Total, st.PrefixBytes, st.Hash, st.Sync)
+	}
 	if err != nil {
 		_ = sess.Drop()
 		return false
@@ -815,7 +823,9 @@ func (g *Gateway) tryRecovery(w http.ResponseWriter, r *http.Request, plan *adap
 		return true
 	}
 
+	pubStart := time.Now()
 	f, pubErr := g.publishRecoveryBlobResult(plan, q, g.recoveryPartPath(q.identity), total, sess, nil)
+	metrics.RecoveryPublish(time.Since(pubStart))
 	if pubErr != nil {
 		_ = sess.Drop()
 		var rf *recoveryFailure

@@ -40,6 +40,10 @@ func (g *Gateway) sems() {
 }
 
 // acquirePreflight 非阻塞：拿不到就跳过这台源的预检，不排队。
+//
+// 这里不记 capped：调用方在失败后必须复核 ctx，才能把「请求已取消」和
+// 「容量不足」分开。在本函数里直接记，会把每次客户端取消都算成容量问题，
+// 让 capped 变成一个既不是分母也不是故障的混合计数。
 func (g *Gateway) acquirePreflight() bool {
 	g.sems()
 	select {
@@ -47,7 +51,6 @@ func (g *Gateway) acquirePreflight() bool {
 		metrics.PreflightInflight(1)
 		return true
 	default:
-		metrics.PreflightCapped()
 		return false
 	}
 }

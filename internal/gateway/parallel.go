@@ -626,19 +626,41 @@ func (g *Gateway) parPreflight(ctx context.Context, plan *adapter.Plan, targets 
 	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
 	out := make([]parProbe, n)
+	// 分母：每轮进入预检的目标数。没有它，capped 只是分子，算不出任何比例。
+	metrics.PreflightTargets(n)
 	var wg sync.WaitGroup
 	var goodMirrors atomic.Int32
 	for i := 0; i < n; i++ {
 		wg.Add(1)
 		go func(i int) {
 			defer wg.Done()
+			t := ordered[i]
+			// 已知不支持 Range 的源不发探测：负缓存命中时既省网络也省名额。
+			// 这一步必须在 acquirePreflight 之前，否则它照样占一个 permit，
+			// 把名额从真正未知的源手里抢走。
+			if g.rangeKnownOff(t) {
+				metrics.PreflightSkippedReason("known_off")
+				out[i] = parProbe{}
+				return
+			}
+			if ctx.Err() != nil {
+				metrics.PreflightSkippedReason("cancelled")
+				out[i] = parProbe{}
+				return
+			}
 			// 预检有全局在途上限：拿不到就跳过这台源，不占着名额排队。
 			if !g.acquirePreflight() {
-				out[i] = parProbe{src: parSource{t: ordered[i]}}
+				// 取消与容量不足是两回事：取消不记 capped。
+				if ctx.Err() != nil {
+					metrics.PreflightSkippedReason("cancelled")
+				} else {
+					metrics.PreflightCapped()
+				}
+				out[i] = parProbe{src: parSource{t: t}}
 				return
 			}
 			defer g.releasePreflight()
-			out[i] = g.probeTarget(ctx, plan, ordered[i])
+			out[i] = g.probeTarget(ctx, plan, t)
 			if out[i].ok && out[i].total > 0 && ordered[i].u.String() != plan.Upstream.String() {
 				// 两台镜像源都确认过总长，交叉校验已经成立，没必要再等官方。
 				if goodMirrors.Add(1) >= 2 {
@@ -652,6 +674,19 @@ func (g *Gateway) parPreflight(ctx context.Context, plan *adapter.Plan, targets 
 		}(i)
 	}
 	wg.Wait()
+
+	// 写回 Range 结论后让调度候选缓存失效：orderN 返回的是值拷贝，只改
+	// 本次请求的 Candidate 影响不到缓存里的旧 RangeAt，后续请求在 ListTTL
+	// 内还会继续按旧值重探。整轮只失效一次——8 台源各失效一次会把下一次
+	// 请求的候选重建（实测 200–380ms）放大成 8 次。
+	for i := range out {
+		if out[i].wrote {
+			if g.sched != nil {
+				g.sched.InvalidateLists()
+			}
+			break
+		}
+	}
 
 	var srcs []parSource
 	total := int64(-1)
@@ -683,9 +718,12 @@ func (g *Gateway) probeTarget(ctx context.Context, plan *adapter.Plan, t fetchTa
 	resp, err := g.rangeReq(ctx, plan, t.u, 0, 0, sourceIDFor(t), logicalHostFor(t, plan))
 	if err != nil {
 		// 连不上、超时才算源故障；本次任务被取消则中性。
-		if ctx.Err() == nil {
-			g.reportSourceError(plan.Sched(), t, err, time.Since(st))
+		if ctx.Err() != nil {
+			metrics.PreflightProbe("cancelled")
+			return parProbe{}
 		}
+		metrics.PreflightProbe("transport_fail")
+		g.reportSourceError(plan.Sched(), t, err, time.Since(st))
 		return parProbe{}
 	}
 	start, _, tot, perr := parseContentRange(resp.Header.Get("Content-Range"))
@@ -709,8 +747,12 @@ func (g *Gateway) probeTarget(ctx context.Context, plan *adapter.Plan, t fetchTa
 		}
 		if resp.StatusCode == http.StatusOK && resp.Header.Get("Content-Range") == "" {
 			// 200 全量 = 明确不认 Range，记下来免得下次再白拉一遍。
-			g.noteRangeCap(t, 0)
+			metrics.PreflightProbe("no_range")
+			log.Printf("并行填充：%s 不参与分片（HTTP %d，Content-Range=%q）",
+				t.u.Host, resp.StatusCode, resp.Header.Get("Content-Range"))
+			return parProbe{wrote: g.noteRangeCap(t, 0)}
 		}
+		metrics.PreflightProbe("http_fail")
 		log.Printf("并行填充：%s 不参与分片（HTTP %d，Content-Range=%q）",
 			t.u.Host, resp.StatusCode, resp.Header.Get("Content-Range"))
 		return parProbe{}
@@ -718,6 +760,7 @@ func (g *Gateway) probeTarget(ctx context.Context, plan *adapter.Plan, t fetchTa
 	if perr != nil || start != 0 || tot <= 0 {
 		// 回了 206 却给不出合法的 Content-Range：这不是「没有 Range 能力」，
 		// 是协议响应本身有问题，按源故障记。
+		metrics.PreflightProbe("bad_range")
 		if ctx.Err() == nil {
 			g.reportSource(plan.Sched(), t, false, time.Since(st), scheduler.Hint{Code: resp.StatusCode, Mode: "chunk"})
 		}
@@ -726,8 +769,8 @@ func (g *Gateway) probeTarget(ctx context.Context, plan *adapter.Plan, t fetchTa
 		return parProbe{}
 	}
 	// 预检只证明「支持 Range」，不代表这次真的传成功，不记成功样本。
-	g.noteRangeCap(t, 1)
-	return parProbe{src: parSource{t: t, name: parName(t), ctype: ctype}, total: tot, ok: true}
+	metrics.PreflightProbe("range_ok")
+	return parProbe{src: parSource{t: t, name: parName(t), ctype: ctype}, total: tot, ok: true, wrote: g.noteRangeCap(t, 1)}
 }
 
 // starTooSlow 判断星标源是否持续慢：最近 3 次真实单流下载都低于 4MB/s。
@@ -798,14 +841,39 @@ func (g *Gateway) rangeKnownOff(t fetchTarget) bool {
 	return time.Since(time.Unix(t.c.RangeAt, 0)) < g.par.RangeTTL
 }
 
-// noteRangeCap 把预检结论写回源表，下次预检直接跳过或直接用。
-func (g *Gateway) noteRangeCap(t fetchTarget, cap int) {
-	if g.st == nil || t.c == nil || t.c.RangeCap == cap {
-		return
+// rangeCapFresh 判断上次的 Range 预检结论是否还在有效期内。
+// at<=0 表示没有时间戳（源恢复 usable 时 SetStatusLive 会把它清零），
+// 这种情况一律按「过期」处理，必须重新写回，否则负缓存永远不生效。
+func (g *Gateway) rangeCapFresh(at int64) bool {
+	return at > 0 && g.par.RangeTTL > 0 && time.Since(time.Unix(at, 0)) < g.par.RangeTTL
+}
+
+// noteRangeCap 把预检结论写回源表，返回是否真的写了库。
+//
+// 写库条件不能只看 cap 是否变化：SetStatusLive 在源重新变成 usable 时会把
+// range_at 归零（强制重新探测，语义正确），此时 cap 仍是 0；只比 cap 就会
+// 永远补不上时间戳，rangeKnownOff 也永远不生效，于是每次冷拉都重探同一批
+// 根本不认 Range 的源。cap=1 不需要刷新时间戳：rangeKnownOff 只消费 cap=0。
+func (g *Gateway) noteRangeCap(t fetchTarget, cap int) bool {
+	if g.st == nil || t.c == nil {
+		return false
 	}
-	if err := g.st.SetRangeCap(t.c.ID, cap); err == nil {
-		t.c.RangeCap, t.c.RangeAt = cap, time.Now().Unix()
+	c := t.c
+	need := c.RangeCap != cap
+	if !need && cap == 0 {
+		need = !g.rangeCapFresh(c.RangeAt)
 	}
+	if !need {
+		return false
+	}
+	now := time.Now().Unix()
+	if err := g.st.SetRangeCap(c.ID, cap); err != nil {
+		// 写库失败不能伪装成本地已持久化：保持原值，下次预检再试。
+		log.Printf("并行填充：写回 Range 能力失败 id=%d cap=%d: %v", c.ID, cap, logging.SafeErr(err))
+		return false
+	}
+	c.RangeCap, c.RangeAt = cap, now
+	return true
 }
 
 // parProbe 一台源的预检结果。
@@ -813,6 +881,8 @@ type parProbe struct {
 	src   parSource
 	total int64
 	ok    bool
+	// wrote 表示本次探测写回了 Range 能力结论，调用方据此让候选缓存失效。
+	wrote bool
 }
 
 // decline 记一次「本来可以并行但条件不满足」，并把原因写进日志。

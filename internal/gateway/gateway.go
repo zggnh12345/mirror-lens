@@ -814,7 +814,7 @@ func applyRedirectPolicyWithTrust(r *http.Request, via []*http.Request, _ bool, 
 
 	// 候选源：跨 Origin 维持 GW-02 拒绝；分类只用于可审计观测。
 	if !sameOrigin {
-		metrics.AuthPolicyMissing()
+		metrics.AuthPolicyMissingReason("candidate_cross_origin")
 		metrics.AuthCrossOriginDenied()
 		targetClass := "unavailable"
 		targetID := int64(0)
@@ -880,7 +880,7 @@ func recheckRedirectPolicy(ctx context.Context, resolver v2auth.PolicyResolver, 
 	if p.SourceID > 0 {
 		tr, ok := resolver.(v2auth.TargetPolicyResolver)
 		if !ok {
-			metrics.AuthPolicyMissing()
+			metrics.AuthPolicyMissingReason("resolver_unsupported")
 			return fmt.Errorf("%w: 解析器不支持 Endpoint 授权", v2auth.ErrPolicyMissing)
 		}
 		np, terr := tr.ResolveTarget(ctx, p.SourceID, p.LogicalHost, to)
@@ -924,13 +924,13 @@ func (g *Gateway) withRegistryPolicy(ctx context.Context, plan *adapter.Plan, so
 	host := logicalHost
 	if host == "" {
 		if plan.Registry {
-			metrics.AuthPolicyMissing()
+			metrics.AuthPolicyMissingReason("policy_host_missing")
 			return nil, fmt.Errorf("%w: registry plan 缺少显式 policyHost", v2auth.ErrPolicyMissing)
 		}
 		return ctx, nil
 	}
 	if plan.Registry && identityHost == "" {
-		metrics.AuthPolicyMissing()
+		metrics.AuthPolicyMissingReason("identity_host_missing")
 		return nil, fmt.Errorf("%w: registry plan 缺少显式 identityHost", v2auth.ErrPolicyMissing)
 	}
 	idHost := identityHost
@@ -952,7 +952,7 @@ func (g *Gateway) withRegistryPolicy(ctx context.Context, plan *adapter.Plan, so
 			if ctxErr := ctx.Err(); ctxErr != nil {
 				return nil, ctxErr
 			}
-			metrics.AuthPolicyMissing()
+			metrics.AuthPolicyMissingReason("resolver_error")
 			return nil, fmt.Errorf("%w: %v", v2auth.ErrPolicyMissing, err)
 		}
 		p.LogicalHost = host
@@ -969,7 +969,7 @@ func (g *Gateway) withRegistryPolicy(ctx context.Context, plan *adapter.Plan, so
 					if ctxErr := ctx.Err(); ctxErr != nil {
 						return nil, ctxErr
 					}
-					metrics.AuthPolicyMissing()
+					metrics.AuthPolicyMissingReason("target_resolver_error")
 					return nil, fmt.Errorf("%w: %v", v2auth.ErrPolicyMissing, terr)
 				}
 				p = tp
@@ -981,12 +981,12 @@ func (g *Gateway) withRegistryPolicy(ctx context.Context, plan *adapter.Plan, so
 		// target 缺失或解析器无 Endpoint 能力时一律失败关闭，绝不回退
 		// Node 摘要或 sources.base_url。
 		if target == nil {
-			metrics.AuthPolicyMissing()
+			metrics.AuthPolicyMissingReason("target_missing")
 			return nil, fmt.Errorf("%w: policy_endpoint_resolution_required: source_id=%d host=%s 缺少回源 target", v2auth.ErrPolicyMissing, sourceID, host)
 		}
 		tr, ok := g.policyResolver().(v2auth.TargetPolicyResolver)
 		if !ok {
-			metrics.AuthPolicyMissing()
+			metrics.AuthPolicyMissingReason("resolver_unsupported")
 			return nil, fmt.Errorf("%w: policy_endpoint_resolution_required: 解析器不支持 Endpoint 授权", v2auth.ErrPolicyMissing)
 		}
 		if ctxErr := ctx.Err(); ctxErr != nil {
@@ -1000,7 +1000,7 @@ func (g *Gateway) withRegistryPolicy(ctx context.Context, plan *adapter.Plan, so
 			if ctxErr := ctx.Err(); ctxErr != nil {
 				return nil, ctxErr
 			}
-			metrics.AuthPolicyMissing()
+			metrics.AuthPolicyMissingReason("target_resolver_error")
 			return nil, fmt.Errorf("%w: %v", v2auth.ErrPolicyMissing, terr)
 		}
 		p = tp
@@ -1016,7 +1016,7 @@ func (g *Gateway) withRegistryPolicy(ctx context.Context, plan *adapter.Plan, so
 	if target != nil && sourceID > 0 {
 		if se, serr := endpoint.FromURL(target); serr == nil && se.Scheme() == endpoint.HTTP {
 			if !p.AllowPlainHTTP || p.SourceOrigin.IsZero() || !se.Equal(p.SourceOrigin) {
-				metrics.AuthPolicyMissing()
+				metrics.AuthPolicyMissingReason("plain_http_denied")
 				return nil, fmt.Errorf("%w: target=%s 未获得 Endpoint 明文授权", v2auth.ErrPolicyMissing, se.Origin())
 			}
 		}
@@ -1029,19 +1029,19 @@ func (g *Gateway) withRegistryPolicy(ctx context.Context, plan *adapter.Plan, so
 		// 官方 Origin 只能来自 plan.LogicalUpstream；禁止从会被供数镜像
 		// 改写的 plan.Upstream、逐跳 target 或请求头回退。
 		if plan.LogicalUpstream == nil {
-			metrics.AuthPolicyMissing()
+			metrics.AuthPolicyMissingReason("official_origin_missing")
 			return nil, fmt.Errorf("%w: 官方身份缺少 Origin: plan.LogicalUpstream 为空", v2auth.ErrPolicyMissing)
 		}
 		ep, oerr := endpoint.FromURL(plan.LogicalUpstream)
 		if oerr != nil {
-			metrics.AuthPolicyMissing()
+			metrics.AuthPolicyMissingReason("official_origin_invalid")
 			return nil, fmt.Errorf("%w: 官方身份 Origin 非法: %v", v2auth.ErrPolicyMissing, oerr)
 		}
 		policyKey, pErr := v2auth.CredentialHostKey(p.CredentialTargetHost)
 		hostKey, hErr := v2auth.CredentialHostKey(host)
 		sameHost := pErr == nil && hErr == nil && policyKey != "" && policyKey == hostKey
 		if !sameHost {
-			metrics.AuthPolicyMissing()
+			metrics.AuthPolicyMissingReason("credential_host_mismatch")
 			return nil, fmt.Errorf("%w: 官方凭据目标 %q 与 policyHost %q 不一致", v2auth.ErrPolicyMissing, p.CredentialTargetHost, host)
 		}
 		id, err = v2auth.NewOfficialIdentity(idHost, ep.Origin())
@@ -1051,12 +1051,12 @@ func (g *Gateway) withRegistryPolicy(ctx context.Context, plan *adapter.Plan, so
 		id, err = v2auth.NewCandidateIdentity(sourceID, host)
 	}
 	if err != nil {
-		metrics.AuthPolicyMissing()
+		metrics.AuthPolicyMissingReason("identity_invalid")
 		return nil, fmt.Errorf("%w: %v", v2auth.ErrPolicyMissing, err)
 	}
 	rid, err := v2auth.NewRegistryRequestIdentity(sourceID, idHost, officialOrigin)
 	if err != nil {
-		metrics.AuthPolicyMissing()
+		metrics.AuthPolicyMissingReason("identity_invalid")
 		return nil, fmt.Errorf("%w: %v", v2auth.ErrPolicyMissing, err)
 	}
 	ctx = v2auth.WithRegistry(ctx)

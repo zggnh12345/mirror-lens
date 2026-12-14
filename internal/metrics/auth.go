@@ -2,7 +2,9 @@ package metrics
 
 import (
 	"fmt"
+	"sort"
 	"strings"
+	"sync"
 	"sync/atomic"
 )
 
@@ -35,7 +37,56 @@ var (
 
 func AuthIdentityMissing() { authIdentityMissing.Add(1) }
 func AuthPolicyMissing()   { authPolicyMissing.Add(1) }
-func TokenRefreshError()   { authTokenRefreshErr.Add(1) }
+
+// auth_policy_missing 的原因分解。
+//
+// 旧指标 auth_policy_missing_total 保持原样（既有 dashboard 与告警继续可用），
+// 但一次事件只记一个 reason：同一事件在 reason 维度重复计数会让日报把
+// 「一个请求失败」读成「两次策略缺失」。标签值是封闭集合，新增取值必须
+// 同时改 authPolicyReasons。
+var (
+	authReasonMu sync.Mutex
+	authReasons  = map[string]uint64{}
+)
+
+var authPolicyReasons = map[string]bool{
+	"candidate_cross_origin":   true, // 候选源跨 Origin 重定向，GW-02 拒绝
+	"resolver_unsupported":     true, // 解析器不支持 Endpoint 授权
+	"policy_host_missing":      true, // registry plan 缺显式 policyHost
+	"identity_host_missing":    true, // registry plan 缺显式 identityHost
+	"resolver_error":           true, // 官方 Resolve 失败（非取消/超时）
+	"target_resolver_error":    true, // ResolveTarget 失败（非取消/超时）
+	"target_missing":           true, // 候选源缺回源 target
+	"plain_http_denied":        true, // 明文 HTTP 未获 Endpoint 授权
+	"official_origin_missing":  true, // 官方身份缺 LogicalUpstream
+	"official_origin_invalid":  true, // 官方 Origin 非法
+	"credential_host_mismatch": true, // 凭据目标 Host 与 policyHost 不一致
+	"identity_invalid":         true, // 身份/请求身份构造失败
+	"other":                    true,
+}
+
+// AuthPolicyMissingReason 记一次策略缺失事件：旧计数 +1，原因分类 +1。
+func AuthPolicyMissingReason(reason string) {
+	authPolicyMissing.Add(1)
+	if !authPolicyReasons[reason] {
+		reason = "other"
+	}
+	authReasonMu.Lock()
+	authReasons[reason]++
+	authReasonMu.Unlock()
+}
+
+// AuthPolicyMissingReasons 返回原因分类的快照，供具名单测做增量断言。
+func AuthPolicyMissingReasons() map[string]uint64 {
+	authReasonMu.Lock()
+	defer authReasonMu.Unlock()
+	out := make(map[string]uint64, len(authReasons))
+	for k, v := range authReasons {
+		out[k] = v
+	}
+	return out
+}
+func TokenRefreshError() { authTokenRefreshErr.Add(1) }
 
 // Token Cache 观测。Entries/Capacity 是 gauge，其余是 counter。
 // 3.5.15：门禁拒绝、认证失败、Realm 拒绝、负缓存与缓存绕过。
@@ -61,6 +112,22 @@ func (r *Registry) writeAuth(b *strings.Builder) {
 	b.WriteString("# HELP " + prefix + "auth_policy_missing_total 策略解析器拒绝生成快照的次数\n")
 	b.WriteString("# TYPE " + prefix + "auth_policy_missing_total counter\n")
 	fmt.Fprintf(b, "%sauth_policy_missing_total %d\n", prefix, authPolicyMissing.Load())
+	authReasonMu.Lock()
+	reasons := make(map[string]uint64, len(authReasons))
+	keys := make([]string, 0, len(authReasons))
+	for k, v := range authReasons {
+		reasons[k] = v
+		keys = append(keys, k)
+	}
+	authReasonMu.Unlock()
+	if len(keys) > 0 {
+		sort.Strings(keys)
+		b.WriteString("# HELP " + prefix + "auth_policy_missing_reason_total 策略缺失事件按原因分类（一次事件只记一个原因）\n")
+		b.WriteString("# TYPE " + prefix + "auth_policy_missing_reason_total counter\n")
+		for _, k := range keys {
+			fmt.Fprintf(b, "%sauth_policy_missing_reason_total{reason=%q} %d\n", prefix, k, reasons[k])
+		}
+	}
 	b.WriteString("# HELP " + prefix + "auth_refresh_error_total 401 后换凭据失败的次数\n")
 	b.WriteString("# TYPE " + prefix + "auth_refresh_error_total counter\n")
 	fmt.Fprintf(b, "%sauth_refresh_error_total %d\n", prefix, authTokenRefreshErr.Load())

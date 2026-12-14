@@ -1311,6 +1311,8 @@ func (r *Registry) render() []byte {
 	r.writeAuth(&b)
 	r.writeMidfill(&b)
 	r.writeBlobRecovery(&b)
+	r.writePreflight(&b)
+	r.writeRecoveryTiming(&b)
 	r.writeGHMeta(&b)
 	r.writeQuota(&b)
 	if len(r.relayFallback) > 0 {

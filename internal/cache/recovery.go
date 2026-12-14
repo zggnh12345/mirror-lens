@@ -260,6 +260,7 @@ type RecoverySession struct {
 	hasher    hash.Hash
 	hashed    int64
 	samples   []RecoverySample // 本会话已验证的进度点（由 session 自持，不依赖调用方）
+	loadStats LoadStats        // 最近一次 Load 的耗时分解，供上层观测
 	published bool             // rename 成功后永久封口，哪怕目录 Sync/索引失败
 
 	// asyncCheckpoint: 热路径上的批量 checkpoint 把 data Sync + meta 发布
@@ -573,11 +574,54 @@ func (sess *RecoverySession) writeMetaJSON(m *RecoveryMeta) error {
 	return sess.store.recoveryHooks.doDirSync(sess.store.recoveryDir())
 }
 
+// LoadStats 是一次 Load 的耗时分解。上层用它区分「慢在读盘重算前缀
+// 哈希」「慢在 fsync」「慢在别的步骤」，避免把三种成本混成一个数。
+type LoadStats struct {
+	Total       time.Duration // Load 全程
+	Hash        time.Duration // 重算已下载前缀 SHA256
+	Sync        time.Duration // data/meta/目录 fsync 合计
+	PrefixBytes int64         // 本次重算哈希读取的字节数
+}
+
+// LastLoadStats 返回本会话最近一次 Load 的耗时分解（Load 持 stateMu 写入）。
+func (sess *RecoverySession) LastLoadStats() LoadStats {
+	sess.stateMu.Lock()
+	defer sess.stateMu.Unlock()
+	return sess.loadStats
+}
+
+// PeekMeta 只校验 meta 文件本身（版本、身份、字段区间、样本单调），
+// 不重算前缀哈希、不截断 part、不做任何持久化。
+//
+// 用途：调用方在准备 resetPart 之前，先判断「是否已有别的请求 checkpoint
+// 的有效进度」，避免把别人已下载的字节静默清零。它不提供可读数据句柄，
+// 真正续传仍必须走 Load（含前缀 SHA256 校验）。
+func (sess *RecoverySession) PeekMeta() (*RecoveryMeta, error) {
+	sess.stateMu.Lock()
+	defer sess.stateMu.Unlock()
+	if err := sess.ensureActive(); err != nil {
+		return nil, err
+	}
+	if _, err := os.Lstat(sess.meta); err != nil {
+		if os.IsNotExist(err) {
+			return nil, nil
+		}
+		return nil, err
+	}
+	return readRecoveryMetaStrict(sess.meta, sess.id)
+}
+
 // Load 校验 meta 并重算前缀 hash；无 meta 返回 (nil,nil,nil)。
 // 返回的 ReadCloser 是独立 FD，由调用方关闭。
 func (sess *RecoverySession) Load(expectedID string) (*RecoveryMeta, io.ReadCloser, error) {
 	sess.stateMu.Lock()
 	defer sess.stateMu.Unlock()
+	loadStart := time.Now()
+	var hashDur, syncDur time.Duration
+	var prefixBytes int64
+	defer func() {
+		sess.loadStats = LoadStats{Total: time.Since(loadStart), Hash: hashDur, Sync: syncDur, PrefixBytes: prefixBytes}
+	}()
 	if err := sess.waitAsyncCheckpoint(); err != nil {
 		return nil, nil, err
 	}
@@ -637,10 +681,12 @@ func (sess *RecoverySession) Load(expectedID string) (*RecoveryMeta, io.ReadClos
 		return nil, nil, nil
 	}
 	have := cand.Have
+	hashStart := time.Now()
 	h := sha256.New()
 	if _, err := io.CopyN(h, f, have); err != nil {
 		return nil, nil, err
 	}
+	hashDur, prefixBytes = time.Since(hashStart), have
 	sum := hex.EncodeToString(h.Sum(nil))
 	if sum != cand.PrefixSHA256 {
 		return nil, nil, nil
@@ -670,7 +716,9 @@ func (sess *RecoverySession) Load(expectedID string) (*RecoveryMeta, io.ReadClos
 			return nil, nil, err
 		}
 	}
+	syncStart := time.Now()
 	if err := sess.store.recoveryHooks.doDataSync(f); err != nil {
+		syncDur = time.Since(syncStart)
 		return nil, nil, err
 	}
 	mf, err := os.OpenFile(sess.meta, os.O_RDWR|syscall.O_NOFOLLOW, 0)
@@ -685,8 +733,10 @@ func (sess *RecoverySession) Load(expectedID string) (*RecoveryMeta, io.ReadClos
 		return nil, nil, err
 	}
 	if err := sess.store.recoveryHooks.doDirSync(sess.store.recoveryDir()); err != nil {
+		syncDur = time.Since(syncStart)
 		return nil, nil, err
 	}
+	syncDur = time.Since(syncStart)
 	if _, err := f.Seek(0, io.SeekStart); err != nil {
 		return nil, nil, err
 	}

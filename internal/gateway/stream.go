@@ -586,7 +586,21 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 	if sealed && cacheable && !recoveryCacheControlForbidden(resp.Header) && pm == nil && have == 0 && total > 0 && !g.lowDisk() {
 		if q, qok := g.qualifyRecovery(r, plan); qok && total <= q.maxBytes {
 			if sess, aerr := g.cache.AcquireRecovery(r.Context(), q.identity); aerr == nil {
-				if berr := sess.Begin(total); berr == nil {
+				// 持锁后必须再确认一次：另一个请求可能已经 checkpoint 了有效
+				// 进度。此时绝不能 Begin——resetPart 会撤掉它的 meta、删掉它
+				// 的 part，把别人已下载的字节静默清零（3.5.30 的实际行为）。
+				//
+				// 这里选择「保留状态、本次不建恢复写者」而不是就地续传：
+				// 就地续传要先放掉当前已持有的源租约再发 Range，单源满额时
+				// 会自锁；而把已经拿到的 200 换成未验证的 Range 路径，会让
+				// 本可成功的请求多一个失败面。保留状态下，这个状态仍可被
+				// 后续能安全续传的请求使用，过期由 SweepRecovery 回收。
+				if m, perr := sess.PeekMeta(); perr == nil && m != nil && m.Have > 0 && m.Total == total {
+					metrics.RecoveryStatePreserved()
+					log.Printf("恢复状态已存在(have=%d/%d)，本次不重置以免覆盖其他请求的进度: %s",
+						m.Have, m.Total, logging.SanitizeKey(plan.CacheKey))
+					sess.Release()
+				} else if berr := sess.Begin(total); berr == nil {
 					rec = newColdRecovery(sess, q, total)
 				} else {
 					sess.Release()
