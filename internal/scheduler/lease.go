@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"log"
 	"math"
 	"sync"
 	"sync/atomic"
@@ -11,6 +12,9 @@ import (
 
 	"github.com/zggnh12345/mirror-lens/internal/metrics"
 )
+
+// qmax 是单源物理等待队列上界（不新增配置项）。
+const qmax = 256
 
 // Lease 是一条回源请求的并发所有权凭证。
 //
@@ -349,7 +353,8 @@ func (s *leaseSet) acquire(ctx context.Context, kind LeaseKind, mode string, wai
 	s.mu.Unlock()
 
 	// handover 永不排队（I6）：拿不到硬顶名额就放弃。
-	if kind == KindHandover || mode == "non_blocking" {
+	// F10：零/负等待预算不得走默认 2s 等待，直接按非阻塞尝试处理。
+	if kind == KindHandover || mode == "non_blocking" || (mode == "wait_then_fallback" && wait <= 0) {
 		metrics.LeaseCapHit(s.id, kind == KindHandover)
 		return nil, ErrLeaseAtCap
 	}
@@ -363,15 +368,25 @@ func (s *leaseSet) acquire(ctx context.Context, kind LeaseKind, mode string, wai
 		s.mu.Unlock()
 		return l, nil
 	}
+	// 队列上界：饱和时不入队，记 queue_saturated 并转非阻塞。
+	if len(s.waitq) >= qmax {
+		n := len(s.waitq)
+		s.mu.Unlock()
+		log.Printf("调度：等待队列饱和 queue_saturated source=%d len=%d qmax=%d", s.id, n, qmax)
+		metrics.LeaseCapHit(s.id, kind == KindHandover)
+		return nil, ErrLeaseAtCap
+	}
+	// 达到清理阈值：先清扫队首连续已取消项再入队（只减不增）。
+	if len(s.waitq) >= qmax/2 {
+		s.sweepCancelledLocked()
+	}
 	s.waitq = append(s.waitq, w)
 	s.mu.Unlock()
 
 	start := time.Now()
 	var timeout <-chan time.Time
 	if mode == "wait_then_fallback" {
-		if wait <= 0 {
-			wait = 2 * time.Second
-		}
+		// wait<=0 已在上面按非阻塞返回，这里只处理正预算。
 		t := time.NewTimer(wait)
 		defer t.Stop()
 		timeout = t.C
@@ -382,6 +397,14 @@ func (s *leaseSet) acquire(ctx context.Context, kind LeaseKind, mode string, wai
 		metrics.LeaseWait(s.id, time.Since(start))
 		return l, nil
 	case <-timeout:
+		// 取消优先于截止：ctx 与 deadline 同时就绪时随机 select 不能
+		// 把客户端取消误判成等待超时（继续下一候选/补位）。
+		if cerr := ctx.Err(); cerr != nil {
+			if l := s.cancelWaiter(w); l != nil {
+				l.Release(l.Token())
+			}
+			return nil, cerr
+		}
 		if l := s.cancelWaiter(w); l != nil {
 			// 刚好在超时边界被交接：不能把名额漏在账上。
 			l.Release(l.Token())
@@ -402,11 +425,25 @@ func (s *leaseSet) cancelWaiter(w *waiter) *Lease {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	w.kind = 255 // 已取消
+	if len(s.waitq) >= qmax/2 {
+		s.sweepCancelledLocked()
+	}
 	select {
 	case l := <-w.ch:
 		return l
 	default:
 		return nil
+	}
+}
+
+// sweepCancelledLocked 从队首弹出连续已取消项；调用方持 set.mu。
+func (s *leaseSet) sweepCancelledLocked() {
+	i := 0
+	for i < len(s.waitq) && s.waitq[i].kind > 1 {
+		i++
+	}
+	if i > 0 {
+		s.waitq = s.waitq[i:]
 	}
 }
 

@@ -36,8 +36,8 @@ func TestOrderGroupThenScore(t *testing.T) {
 	}
 }
 
-// 容量只在组内生效：高优先组即使有一台满员，也不会被低优先组插队；
-// 同组内满员的那台让给有空位的同组源。
+// D2（decisions.md）：atCap 已移出 orderN 排名键；高优先组内按评分排序，
+// 容量只影响排名后的准入/等待/降级，不再让同组源互相让位。
 func TestOrderAtCapWithinGroup(t *testing.T) {
 	s := New(nil, Config{Enabled: true, MaxCandidates: 5, MaxPerSource: 2})
 	s.now = func() time.Time { return time.Unix(1000, 0) }
@@ -54,7 +54,11 @@ func TestOrderAtCapWithinGroup(t *testing.T) {
 		{ID: 3, Name: "g1-free", Score: 0.10, GroupRank: 1},
 	})
 	got := []int64{out[0].ID, out[1].ID, out[2].ID}
-	if got[0] != 3 || got[1] != 2 || got[2] != 1 {
-		t.Fatalf("期望 [3 2 1]（组1优先，组内空位优先），实际 %v", got)
+	// G1 decisions.md D2：atCap 已移出 orderN 排名键，组内键序为
+	// groupKey → Preferred → Score → (Trust, InFlight, ID)；T23 排名差分已通过。
+	// 函数上方注释记录的是基线（旧容量排序）语义；D2 后组内按 Score 排序：
+	// 组1内 Score 0.90 的 ID2 先于 0.10 的 ID3，组2 的 ID1 最后 => 新序 [2 3 1]。
+	if got[0] != 2 || got[1] != 3 || got[2] != 1 {
+		t.Fatalf("期望 [2 3 1]（D2 新序：组1优先、组内按评分，容量只作排名后准入），实际 %v", got)
 	}
 }

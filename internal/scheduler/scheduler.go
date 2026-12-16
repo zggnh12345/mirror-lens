@@ -105,6 +105,33 @@ type Candidate struct {
 	// RegistryPath 是该源对 Registry Host 已验证的路径模式（native | host_prefix）。
 	// 仅 registry:<host> 候选有值；一个候选只绑定一条路径，不保留路径回退。
 	RegistryPath string `json:"registry_path_mode,omitempty"`
+	// Epoch 是候选快照所属的配置代次（不对外暴露）。
+	Epoch uint64 `json:"-"`
+}
+
+// StaleOutcomeEvent 是旧配置代次结果的进程内事件账条目。
+// 它只记录归属与当时的状态快照，不参与新配置的任何改写。
+type StaleOutcomeEvent struct {
+	SourceID int64
+	Kind     string
+	Epoch    uint64 // 结果携带的旧配置代次（result_epoch）
+	Gen      uint64 // 候选的源生命周期代次
+	Outcome  Outcome
+	Code     int
+	Rev      int64 // 当时的 brev 快照，不递增
+	At       time.Time
+}
+
+// StaleOutcomeEvents 返回旧代次事件账的快照（append-only，供事件表验收）。
+func (s *Scheduler) StaleOutcomeEvents() []StaleOutcomeEvent {
+	if s == nil {
+		return nil
+	}
+	s.staleMu.Lock()
+	defer s.staleMu.Unlock()
+	out := make([]StaleOutcomeEvent, len(s.staleEvents))
+	copy(out, s.staleEvents)
+	return out
 }
 
 type stickyPick struct {
@@ -134,6 +161,8 @@ type listEntry struct {
 	// 必须用它按「当前 now」重算 TTL，而不是沿用 SQL 执行时刻的结论。
 	okAt map[int64]int64
 	at   time.Time
+	// epoch 是构建该列表时的配置代次；命中必须与当前 schedEpoch 相等。
+	epoch uint64
 }
 
 type Scheduler struct {
@@ -141,10 +170,18 @@ type Scheduler struct {
 	cfg Config
 	now func() time.Time
 
-	mu     sync.Mutex
-	lists  map[string]listEntry
-	sticky map[string]stickyPick
-	brk    map[string]*breaker // "kind|id"
+	mu sync.Mutex
+	// schedEpoch 是进程内单调配置代次（s.mu 保护）：Invalidate/InvalidateLists
+	// 在同一次 s.mu 临界区里递增并清 lists。
+	schedEpoch uint64
+	lists      map[string]listEntry
+	// staleMu/staleEvents 是旧代次结果的进程内 append-only 事件账：不落库、
+	// 不新增 Schema/持久化字段；仅让 T45 一类验收能观察 result_epoch 与
+	// 当时的 brk/brev 快照，且不递增当前配置的 brev、不写新熔断状态。
+	staleMu     sync.Mutex
+	staleEvents []StaleOutcomeEvent
+	sticky      map[string]stickyPick
+	brk         map[string]*breaker // "kind|id"
 	// brev 是每个 (kind,id) 的单调版本号，落库时用于挡住晚到的旧写入。
 	// 在 s.mu 里分配，所以顺序就是内存状态的真实变更顺序，与墙上时钟无关。
 	brev map[string]int64
@@ -224,17 +261,18 @@ func New(st *store.Store, cfg Config) *Scheduler {
 		cfg.Dynamic = false
 	}
 	s := &Scheduler{
-		st:     st,
-		cfg:    cfg,
-		now:    time.Now,
-		lists:  map[string]listEntry{},
-		sticky: map[string]stickyPick{},
-		brk:    map[string]*breaker{},
-		brev:   map[string]int64{},
-		gates:  map[int64]*gate{},
-		dyn:    map[int64]*dynState{},
-		leases: newLeaseManager(),
-		gen:    map[int64]uint64{},
+		st:         st,
+		cfg:        cfg,
+		now:        time.Now,
+		schedEpoch: 1,
+		lists:      map[string]listEntry{},
+		sticky:     map[string]stickyPick{},
+		brk:        map[string]*breaker{},
+		brev:       map[string]int64{},
+		gates:      map[int64]*gate{},
+		dyn:        map[int64]*dynState{},
+		leases:     newLeaseManager(),
+		gen:        map[int64]uint64{},
 
 		pending:    map[string][]pendingWrite{},
 		pstate:     map[string]pendingWrite{},
@@ -299,6 +337,11 @@ func capUntil(u, now time.Time, max time.Duration) time.Time {
 
 func (s *Scheduler) Enabled() bool { return s != nil && s.cfg.Enabled }
 
+// LeaseEnforced 报告调度器是否对候选源强制租约名额（启用且每源上限为正）。
+func (s *Scheduler) LeaseEnforced() bool {
+	return s != nil && s.cfg.Enabled && s.cfg.MaxPerSource > 0
+}
+
 // Invalidate 丢掉候选缓存。状态、开关、协议健康一变就调用，
 // 否则刚判死的源还能在 ListTTL 内被选中。
 func (s *Scheduler) Invalidate() {
@@ -306,9 +349,46 @@ func (s *Scheduler) Invalidate() {
 		return
 	}
 	s.mu.Lock()
+	s.schedEpoch++
 	s.lists = map[string]listEntry{}
 	s.sticky = map[string]stickyPick{}
 	s.mu.Unlock()
+}
+
+// Epoch 返回当前配置代次（s.mu 保护）。
+func (s *Scheduler) Epoch() uint64 {
+	if s == nil {
+		return 0
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.schedEpoch
+}
+
+// EpochValid 报告给定代次是否仍是当前配置代次。
+func (s *Scheduler) EpochValid(epoch uint64) bool {
+	if s == nil {
+		return true
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return epoch == s.schedEpoch
+}
+
+// WaitTimeout 返回 wait_then_fallback 的单请求等待预算。
+func (s *Scheduler) WaitTimeout() time.Duration {
+	if s == nil || s.cfg.WaitTimeout <= 0 {
+		return 2 * time.Second
+	}
+	return s.cfg.WaitTimeout
+}
+
+// MaxCandidates 返回单批候选上限。
+func (s *Scheduler) MaxCandidates() int {
+	if s == nil || s.cfg.MaxCandidates <= 0 {
+		return 3
+	}
+	return s.cfg.MaxCandidates
 }
 
 // Forget 清掉某个源的全部运行态：候选缓存、熔断、闸门、吞吐、逐源指标。
@@ -474,119 +554,169 @@ func (s *Scheduler) Candidates(kind string) []Candidate {
 	return s.CandidatesN(kind, s.cfg.MaxCandidates)
 }
 
+// IsManualSegment 报告候选是否属于当前协议手动指定段（前三位，manual 模式）。
+// 手动段按 R0.4 §6 F07 优先等待，不做自动收益判断。
+func (s *Scheduler) IsManualSegment(kind string, id int64) bool {
+	if s == nil || id == 0 {
+		return false
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.manualMode != "manual" {
+		return false
+	}
+	for i, mid := range s.manual[store.SchedKind(kind)] {
+		if i >= 3 {
+			break
+		}
+		if mid == id {
+			return true
+		}
+	}
+	return false
+}
+
 // CandidatesN 取前 limit 个源。分片并行要按 Worker 数凑源，
 // 不该被回退链长度（max_candidates）卡住。
 func (s *Scheduler) CandidatesN(kind string, limit int) []Candidate {
+	return s.candidatesN(kind, limit, true)
+}
+
+// candidatesN 是 CandidatesN 的内部实现；consumeProbe=false 用于面板/诊断
+// 等只读查询，不得占用半开探测名额（R0.4 §3：查询不占探测）。
+func (s *Scheduler) candidatesN(kind string, limit int, consumeProbe bool) []Candidate {
 	if !s.Enabled() {
 		return nil
 	}
-	if out, ok := s.cached(kind, limit); ok {
+	if out, ok := s.cached(kind, limit, consumeProbe); ok {
 		return out
 	}
-	// 同一个协议的重建串行化：两条查询 + 一次老库兜底只跑一遍，
-	// 并发请求不会各自扫一遍事件表，也不会后到覆盖先到。
-	lk := s.refreshLock(kind)
-	lk.Lock()
-	defer lk.Unlock()
-	if out, ok := s.cached(kind, limit); ok {
-		return out
-	}
-
-	// 查库不能在 s.mu 里：这里两条 SQL，慢查询的时候 Observe/Acquire
-	// 全被堵住，表现是「所有源一起变慢」，还会被 AIMD 记到源头上。
-	q0 := time.Now()
-	// Registry 缓存必须存「原始候选」：Store 的公开查询已经过滤过 Guard，
-	// 直接缓存会让被屏蔽的源永久消失，解除屏蔽后也回不来。
-	var (
-		stats []store.SourceStat
-		err   error
-	)
-	regHost, isRegistry := strings.CutPrefix(kind, "registry:")
-	if isRegistry {
-		stats, err = s.st.RegistryCandidatesRaw(regHost)
-	} else {
-		stats, err = s.st.SourceCandidates(kind)
-	}
-	if d := time.Since(q0); d > 200*time.Millisecond {
-		log.Printf("调度：SourceCandidates(%s) 耗时 %v（锁外）", kind, d)
-	}
-	if err != nil {
-		return nil
-	}
-	// 老库兜底只在真正重建列表时做，且每协议一次；失败不置位，下次刷新再试。
-	s.mu.Lock()
-	needFallback := s.st != nil && !s.legacyDone[kind]
-	s.mu.Unlock()
-	var runs map[int64]store.FailureRun
-	var cerr error
-	if needFallback {
-		runs, cerr = s.st.SourceFailureRuns(kind, 64)
-	}
-	mo := s.st.GetSchedOrder()
-
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	// 老库还没有 breaker_state（升级后的第一次启动）：从事件表兜底。
-	//
-	// 旧版本没有持久化 fails/until，也没记当时的 Retry-After，所以这里只能
-	// 按事件顺序还原「连续失败次数」，再用基础退避公式推算截止时间；这是
-	// 近似恢复，不是精确恢复。截止时间仍以最后一条失败事件为基准，不按
-	// 「现在 + 一个周期」重算，否则剩余 10 秒的冷却会被拉长成 5 分钟。
-	if needFallback && cerr == nil {
-		s.legacyDone[kind] = true
-		for _, st := range stats {
-			k := pkey(kind, st.ID)
-			r, bad := runs[st.ID]
-			// brev!=0 说明这个键有过持久化状态（哪怕现在是一条 fails=0 的
-			// 墓碑）：以数据库为准，不能再用更老的事件把它翻出来。
-			if !bad || r.Fails == 0 || s.brk[k] != nil || s.brev[k] != 0 {
-				continue
+	// 重建期间配置代次可能连续变化：有界重试，避免递归无界增长/活锁。
+	const maxCandidateRebuilds = 8
+	for attempt := 0; attempt < maxCandidateRebuilds; attempt++ {
+		// 同一个协议的重建串行化：两条查询 + 一次老库兜底只跑一遍，
+		// 并发请求不会各自扫一遍事件表，也不会后到覆盖先到。
+		lk := s.refreshLock(kind)
+		lk.Lock()
+		locked := true
+		defer func() {
+			if locked {
+				lk.Unlock()
 			}
-			shift := r.Fails - 1
-			if shift > maxBackoffShift {
-				shift = maxBackoffShift
-			}
-			cool := s.cfg.FailCooldown << shift
-			if cool > s.cfg.MaxCooldown {
-				cool = s.cfg.MaxCooldown
-			}
-			until := time.Unix(r.LastTS, 0).Add(cool)
-			// 旧事件的时间戳可能因为时钟异常落在未来，和持久化恢复一样
-			// 加一道绝对上限，避免造出一个远超 MaxCooldown 的冷却。
-			until = capUntil(until, s.now(), s.cfg.MaxCooldown)
-			s.brk[k] = &breaker{fails: r.Fails, until: until}
+		}()
+		if out, ok := s.cached(kind, limit, consumeProbe); ok {
+			return out
 		}
-	}
-	s.manualMode, s.manual = mo.Mode, mo.Orders
-	cutoff := s.now().Unix() - int64(s.st.RecoveryTTL()/time.Second)
-	items := make([]Candidate, 0, len(stats))
-	var okAt map[int64]int64
-	if isRegistry {
-		okAt = make(map[int64]int64, len(stats))
-		for _, st := range stats {
-			// 查询到构建之间可能已跨过 TTL 边界；同一 cutoff 再挡一次。
-			if st.LastSuccess < cutoff {
-				continue
-			}
-			okAt[st.ID] = st.LastSuccess
-		}
-	}
-	for _, st := range stats {
+		// 锁内取配置代次快照，锁外查库（不持 s.mu 做 I/O）。
+		s.mu.Lock()
+		epoch := s.schedEpoch
+		s.mu.Unlock()
+
+		// 查库不能在 s.mu 里：这里两条 SQL，慢查询的时候 Observe/Acquire
+		// 全被堵住，表现是「所有源一起变慢」，还会被 AIMD 记到源头上。
+		q0 := time.Now()
+		// Registry 缓存必须存「原始候选」：Store 的公开查询已经过滤过 Guard，
+		// 直接缓存会让被屏蔽的源永久消失，解除屏蔽后也回不来。
+		var (
+			stats []store.SourceStat
+			err   error
+		)
+		regHost, isRegistry := strings.CutPrefix(kind, "registry:")
 		if isRegistry {
-			if _, fresh := okAt[st.ID]; !fresh {
-				continue
+			stats, err = s.st.RegistryCandidatesRaw(regHost)
+		} else {
+			stats, err = s.st.SourceCandidates(kind)
+		}
+		if d := time.Since(q0); d > 200*time.Millisecond {
+			log.Printf("调度：SourceCandidates(%s) 耗时 %v（锁外）", kind, d)
+		}
+		if err != nil {
+			return nil
+		}
+		// 老库兜底只在真正重建列表时做，且每协议一次；失败不置位，下次刷新再试。
+		s.mu.Lock()
+		needFallback := s.st != nil && !s.legacyDone[kind]
+		s.mu.Unlock()
+		var runs map[int64]store.FailureRun
+		var cerr error
+		if needFallback {
+			runs, cerr = s.st.SourceFailureRuns(kind, 64)
+		}
+		mo := s.st.GetSchedOrder()
+
+		s.mu.Lock()
+		if s.schedEpoch != epoch {
+			// 代次变化：丢弃这次重建，释放两把锁后有界重试。
+			s.mu.Unlock()
+			locked = false
+			lk.Unlock()
+			continue
+		}
+		// 老库还没有 breaker_state（升级后的第一次启动）：从事件表兜底。
+		//
+		// 旧版本没有持久化 fails/until，也没记当时的 Retry-After，所以这里只能
+		// 按事件顺序还原「连续失败次数」，再用基础退避公式推算截止时间；这是
+		// 近似恢复，不是精确恢复。截止时间仍以最后一条失败事件为基准，不按
+		// 「现在 + 一个周期」重算，否则剩余 10 秒的冷却会被拉长成 5 分钟。
+		if needFallback && cerr == nil {
+			s.legacyDone[kind] = true
+			for _, st := range stats {
+				k := pkey(kind, st.ID)
+				r, bad := runs[st.ID]
+				// brev!=0 说明这个键有过持久化状态（哪怕现在是一条 fails=0 的
+				// 墓碑）：以数据库为准，不能再用更老的事件把它翻出来。
+				if !bad || r.Fails == 0 || s.brk[k] != nil || s.brev[k] != 0 {
+					continue
+				}
+				shift := r.Fails - 1
+				if shift > maxBackoffShift {
+					shift = maxBackoffShift
+				}
+				cool := s.cfg.FailCooldown << shift
+				if cool > s.cfg.MaxCooldown {
+					cool = s.cfg.MaxCooldown
+				}
+				until := time.Unix(r.LastTS, 0).Add(cool)
+				// 旧事件的时间戳可能因为时钟异常落在未来，和持久化恢复一样
+				// 加一道绝对上限，避免造出一个远超 MaxCooldown 的冷却。
+				until = capUntil(until, s.now(), s.cfg.MaxCooldown)
+				s.brk[k] = &breaker{fails: r.Fails, until: until}
 			}
 		}
-		items = append(items, Candidate{ID: st.ID, Name: st.Name, BaseURL: st.BaseURL, Score: score(st, s.cfg.SpeedCapKBps), Trust: st.Trust, Preferred: st.Preferred, GroupRank: st.GroupRank, Gen: s.gen[st.ID] + 1, GhcrPrefix: st.GhcrPrefix, RangeCap: st.RangeCap, RangeAt: st.RangeAt, SpeedKBps: st.SpeedKBps, RegistryPath: st.RegistryPath})
+		s.manualMode, s.manual = mo.Mode, mo.Orders
+		cutoff := s.now().Unix() - int64(s.st.RecoveryTTL()/time.Second)
+		items := make([]Candidate, 0, len(stats))
+		var okAt map[int64]int64
+		if isRegistry {
+			okAt = make(map[int64]int64, len(stats))
+			for _, st := range stats {
+				// 查询到构建之间可能已跨过 TTL 边界；同一 cutoff 再挡一次。
+				if st.LastSuccess < cutoff {
+					continue
+				}
+				okAt[st.ID] = st.LastSuccess
+			}
+		}
+		for _, st := range stats {
+			if isRegistry {
+				if _, fresh := okAt[st.ID]; !fresh {
+					continue
+				}
+			}
+			items = append(items, Candidate{ID: st.ID, Name: st.Name, BaseURL: st.BaseURL, Score: score(st, s.cfg.SpeedCapKBps), Trust: st.Trust, Preferred: st.Preferred, GroupRank: st.GroupRank, Gen: s.gen[st.ID] + 1, GhcrPrefix: st.GhcrPrefix, RangeCap: st.RangeCap, RangeAt: st.RangeAt, SpeedKBps: st.SpeedKBps, RegistryPath: st.RegistryPath, Epoch: epoch})
+		}
+		s.lists[kind] = listEntry{items: items, okAt: okAt, at: s.now(), epoch: epoch}
+		out := s.guardFilter(kind, s.orderN(kind, items, limit, consumeProbe))
+		if len(out) == 0 {
+			// 候选掉空是「换源没得换」的直接原因，必须能一眼看到是哪一层清空的。
+			log.Printf("调度：候选为空 kind=%s raw=%d 通过TTL=%d 出列表=%d（guard 之后 %d）",
+				kind, len(stats), len(items), len(s.orderN(kind, items, limit, false)), len(out))
+		}
+		s.mu.Unlock()
+		return out
 	}
-	s.lists[kind] = listEntry{items: items, okAt: okAt, at: s.now()}
-	out := s.guardFilter(kind, s.orderN(kind, items, limit))
-	if len(out) == 0 {
-		// 候选掉空是「换源没得换」的直接原因，必须能一眼看到是哪一层清空的。
-		log.Printf("调度：候选为空 kind=%s raw=%d 通过TTL=%d 出列表=%d（guard 之后 %d）",
-			kind, len(stats), len(items), len(s.orderN(kind, items, limit)), len(out))
-	}
-	return out
+	// 代次持续变化超过重试上限：本轮不给候选，下轮请求再重建。
+	return nil
 }
 
 func exhaustionCount(st *store.Store) uint64 {
@@ -597,11 +727,11 @@ func exhaustionCount(st *store.Store) uint64 {
 }
 
 // cached 返回仍在 TTL 内的候选列表。
-func (s *Scheduler) cached(kind string, limit int) ([]Candidate, bool) {
+func (s *Scheduler) cached(kind string, limit int, consumeProbe bool) ([]Candidate, bool) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	le, ok := s.lists[kind]
-	if !ok || s.now().Sub(le.at) >= s.cfg.ListTTL {
+	if !ok || le.epoch != s.schedEpoch || s.now().Sub(le.at) >= s.cfg.ListTTL {
 		return nil, false
 	}
 	items := le.items
@@ -612,10 +742,10 @@ func (s *Scheduler) cached(kind string, limit int) ([]Candidate, bool) {
 		cutoff := s.now().Unix() - int64(s.st.RecoveryTTL()/time.Second)
 		items = freshByLastSuccess(items, le.okAt, cutoff)
 	}
-	out := s.guardFilter(kind, s.orderN(kind, items, limit))
+	out := s.guardFilter(kind, s.orderN(kind, items, limit, consumeProbe))
 	if len(out) == 0 {
 		log.Printf("调度：候选为空(缓存) kind=%s 缓存=%d TTL后=%d 出列表=%d guard耗尽=%d",
-			kind, rawN, len(items), len(s.orderN(kind, items, limit)), exhaustionCount(s.st))
+			kind, rawN, len(items), len(s.orderN(kind, items, limit, false)), exhaustionCount(s.st))
 	}
 	return out, true
 }
@@ -669,10 +799,10 @@ func groupKey(rank int) int {
 // 打开的直接排除（降权仍会排前面，白等一次超时）；半开的排队尾，有健康源
 // 时不拿真实请求去赌；冷却逾期一个周期未探，则插队首只试一次。
 func (s *Scheduler) order(kind string, in []Candidate) []Candidate {
-	return s.orderN(kind, in, 0)
+	return s.orderN(kind, in, 0, true)
 }
 
-func (s *Scheduler) orderN(kind string, in []Candidate, limit int) []Candidate {
+func (s *Scheduler) orderN(kind string, in []Candidate, limit int, consumeProbe bool) []Candidate {
 	now := s.now()
 	out := make([]Candidate, 0, len(in))
 	for _, c := range in {
@@ -683,7 +813,9 @@ func (s *Scheduler) orderN(kind string, in []Candidate, limit int) []Candidate {
 			if b.probing && now.Sub(b.probeAt) < probeStale {
 				continue
 			}
-			b.probing, b.probeAt = true, now
+			if consumeProbe {
+				b.probing, b.probeAt = true, now
+			}
 			c.Probe = true
 			c.Score = -1
 			if now.Sub(b.until) >= s.cfg.FailCooldown {
@@ -695,15 +827,9 @@ func (s *Scheduler) orderN(kind string, in []Candidate, limit int) []Candidate {
 		}
 		out = append(out, c)
 	}
-	// 占满名额的源整体后移，免得最快的那台被所有任务一起压垮。
-	// 分组优先级压过容量：高优先组里某台满了，也应该先试同组的下一台，
-	// 而不是让低优先组插队（3.0 排序修正）。
-	// atCap 要拿 leaseSet 的锁；放在比较器里会被调用 O(n log n) 次。
-	// 排序前拍一次快照，结果等价，锁竞争降到 O(n)。
-	capAt := make(map[int64]bool, len(out))
-	for _, c := range out {
-		capAt[c.ID] = s.atCap(c.ID)
-	}
+	// D2：满载标志不再进入排名键（decisions.md D2 / data.md 表 B）。
+	// atCap 只作为排名之后的容量准入/等待/让位/降级判据；同分序仍保留
+	// Trust → InFlight → ID，不等于保留满载排序。
 	// 手动名次：用户设定的前 3 个源排在所有自动排序之前，其余统一给 3。
 	manualRank := map[int64]int{}
 	if s.manualMode == "manual" {
@@ -727,9 +853,7 @@ func (s *Scheduler) orderN(kind string, in []Candidate, limit int) []Candidate {
 		if gi, gj := groupKey(out[i].GroupRank), groupKey(out[j].GroupRank); gi != gj {
 			return gi < gj
 		}
-		if bi, bj := capAt[out[i].ID], capAt[out[j].ID]; bi != bj {
-			return !bi
-		}
+		// D2：atCap 已移出排名键，不再参与组内比较。
 		// 组内再看手动优先。
 		if out[i].Preferred != out[j].Preferred {
 			return out[i].Preferred
@@ -889,10 +1013,21 @@ func (s *Scheduler) TryAcquireLease(ctx context.Context, id int64, kind LeaseKin
 	return l, nil
 }
 
+const (
+	// MaxReselect 是整请求因配置代次变化触发的新快照重选上限。
+	MaxReselect = 2
+	// MaxRefill 是候选池按需补批次数上限（总检查 <= 3*max_candidates）。
+	MaxRefill = 2
+)
+
 func (s *Scheduler) acquireLeaseMode(ctx context.Context, id int64, kind LeaseKind, mode string) (*Lease, error) {
+	return s.acquireLeaseModeWait(ctx, id, kind, mode, s.cfg.WaitTimeout)
+}
+
+func (s *Scheduler) acquireLeaseModeWait(ctx context.Context, id int64, kind LeaseKind, mode string, wait time.Duration) (*Lease, error) {
 	hard, dispatch := s.cfg.caps()
 	set := s.leases.get(id, hard, dispatch)
-	l, err := set.acquire(ctx, kind, mode, s.cfg.WaitTimeout)
+	l, err := set.acquire(ctx, kind, mode, wait)
 	if err != nil {
 		return nil, err
 	}
@@ -900,6 +1035,29 @@ func (s *Scheduler) acquireLeaseMode(ctx context.Context, id int64, kind LeaseKi
 	set.publishLocked()
 	set.mu.Unlock()
 	return l, nil
+}
+
+// AcquireLeaseUntil 按整请求共享截止申请名额：首次入队只等待剩余预算，
+// 预算耗尽转非阻塞，绝不把非正等待交给会重置默认 2s 的等待入口。
+func (s *Scheduler) AcquireLeaseUntil(ctx context.Context, id int64, kind LeaseKind, deadline time.Time) (*Lease, error) {
+	if s == nil || id == 0 || s.cfg.MaxPerSource <= 0 {
+		return nil, nil
+	}
+	if s.deleted(id) {
+		return nil, nil
+	}
+	if deadline.IsZero() {
+		return s.acquireLeaseMode(ctx, id, kind, s.cfg.Admission)
+	}
+	rem := time.Until(deadline)
+	if rem <= 0 {
+		return s.TryAcquireLease(ctx, id, kind)
+	}
+	mode := s.cfg.Admission
+	if mode == "wait_then_fallback" {
+		return s.acquireLeaseModeWait(ctx, id, kind, mode, rem)
+	}
+	return s.acquireLeaseMode(ctx, id, kind, mode)
 }
 
 // LeaseHeld 是某台源当前持有的租约数（含 reserved/reclaiming）。
@@ -1079,6 +1237,28 @@ func (s *Scheduler) ReportOutcome(kind string, c Candidate, o Outcome, d time.Du
 	if s.isGone(c.ID) {
 		// 源已删除：写回去就是复活刚清理的熔断、粘性、事件和指标。
 		s.mu.Unlock()
+		return
+	}
+	if c.Epoch != 0 && c.Epoch != s.schedEpoch {
+		// 旧配置代次的结果：只结算自身的计数账与事件账（append-only、
+		// 带旧 epoch/Gen 与当时 brev 快照），不改写新配置的熔断/粘性/
+		// brev/落库事件状态；租约与字节账由调用方自己收尾。
+		rev, at := s.brev[k], s.now()
+		s.mu.Unlock()
+		s.staleMu.Lock()
+		s.staleEvents = append(s.staleEvents, StaleOutcomeEvent{
+			SourceID: c.ID, Kind: kind, Epoch: c.Epoch, Gen: c.Gen,
+			Outcome: o, Code: code, Rev: rev, At: at,
+		})
+		s.staleMu.Unlock()
+		res := metrics.SourceNeutral
+		switch o {
+		case OutcomeOK:
+			res = metrics.SourceOK
+		case OutcomeFail:
+			res = metrics.SourceFail
+		}
+		metrics.SourceResult(kind, res, code, mode, d)
 		return
 	}
 	now = s.now()
@@ -1386,7 +1566,7 @@ type SnapshotRow struct {
 func (s *Scheduler) Snapshot(kinds []string) []SnapshotRow {
 	var out []SnapshotRow
 	for _, k := range kinds {
-		cs := s.Candidates(k)
+		cs := s.candidatesN(k, s.cfg.MaxCandidates, false)
 		if len(cs) == 0 {
 			continue
 		}
@@ -1445,6 +1625,7 @@ func (s *Scheduler) InvalidateLists() {
 		return
 	}
 	s.mu.Lock()
+	s.schedEpoch++
 	s.lists = map[string]listEntry{}
 	s.mu.Unlock()
 }

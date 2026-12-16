@@ -234,17 +234,148 @@ func (g *Gateway) fillStream(w http.ResponseWriter, r *http.Request, plan *adapt
 	http.Error(w, "502 上游反复返回对不上的分段响应", http.StatusBadGateway)
 }
 
+// evaluateLayerWait 是 D1/D5 在普通链首派前的判据入口。
+// 返回 (trigger, evaluated, reason)：evaluated=true 仅当 D-4 已拿到全部
+// 合格输入并跑完公式；此时 trigger=false 可对前两候选非阻塞立即降级。
+// 缺值/不可比/小层/零预算一律 fail-closed（evaluated=false 或 trigger=false），
+// 绝不改候选顺序、共享截止、404/503 提前 continue 或 epoch 语义，
+// 也不新增任何上游请求。
+func (g *Gateway) evaluateLayerWait(plan *adapter.Plan, targets []fetchTarget) (bool, bool, scheduler.DegradeReason) {
+	if g == nil || plan == nil || g.sched == nil || plan.ResourceKind != adapter.ResourceBlob {
+		return false, false, scheduler.DegradeEntry
+	}
+	mode := g.sched.AdmissionMode()
+	if mode != "" && mode != "wait_then_fallback" {
+		return false, false, scheduler.DegradeEntry
+	}
+	kind := plan.Sched()
+	// F07 手动指定段优先：即使层长未知或自动收益公式不成立，只要手动
+	// 指定段首选仍有效，就必须先等它（剩余预算耗尽再转非阻塞）。
+	if len(targets) >= 1 && targets[0].c != nil && g.sched.IsManualSegment(kind, targets[0].c.ID) {
+		return true, true, scheduler.DegradeNone
+	}
+	if plan.LayerBytes <= 0 {
+		host := plan.LogicalHost
+		if host == "" && plan.Upstream != nil {
+			host = plan.Upstream.Hostname()
+		}
+		digest := plan.ExpectSHA
+		if digest != "" && !strings.HasPrefix(digest, "sha256:") {
+			digest = "sha256:" + digest
+		}
+		if host == "" || plan.Repo == "" || digest == "" {
+			return false, false, scheduler.DegradeMissing
+		}
+		n, ok := registryDescriptors.layerBytes(host, plan.Repo, digest)
+		if !ok {
+			return false, false, scheduler.DegradeMissing
+		}
+		plan.LayerBytes = n
+	}
+	if len(targets) < 2 || targets[0].c == nil || targets[1].c == nil {
+		return false, false, scheduler.DegradeMissing
+	}
+	epoch := g.sched.Epoch()
+	first, backup := targets[0].c, targets[1].c
+	bucketP := scheduler.ConcurrencyBucket(g.sched.InFlight(first.ID))
+	// D-3：concurrency_bucket 取「该源单流开始时的在途数」。写侧在流已持 lease
+	// 时取在途（含自己），单流样本落 bucket1。判定时 backup 尚未派发、InFlight 不含
+	// 本请求；本请求一旦派发即成为该源的单流（+1），故须 +1 才对得上写入口径，
+	// 且天然满足 D-4 第 1 条「后备空闲」：backup 非空闲时 +1 落到更高档而取不到单流样本，
+	// 自动 fail-closed。first 是被等待方、本请求此时不占它，保持当前在途即可。
+	bucketB := scheduler.ConcurrencyBucket(g.sched.InFlight(backup.ID) + 1)
+	vp, okp, rp := scheduler.SpeedComparable(first.ID, first.Gen, kind, epoch, bucketP)
+	vb, okb, rb := scheduler.SpeedComparable(backup.ID, backup.Gen, kind, epoch, bucketB)
+	if !okp || !okb {
+		if rp != scheduler.DegradeNone {
+			return false, false, rp
+		}
+		return false, false, rb
+	}
+	_, trigger, reason := scheduler.AutoWaitBenefit(scheduler.WaitInputs{
+		LayerBytes:          plan.LayerBytes,
+		VPreferred:          vp,
+		VBackup:             vb,
+		WaitBudgetRemaining: g.sched.WaitTimeout(),
+		EntryApplicable:     true,
+	})
+	// 已拿齐层长与两侧可比速度并跑完公式 ⇒ D-4 已完整评估。
+	return trigger, true, reason
+}
+
+// leaseForWaitDecision 把 D-4 判定接到准入：已完整评估却不触发等待时，
+// 前两个候选走非阻塞 TryAcquireLease 立即降级；其余按既有共享截止等待。
+// 预算不重开、共享截止不重置；官方源/g.sched=nil 沿用 leaseForUntil 原行为。
+func (g *Gateway) leaseForWaitDecision(ctx context.Context, t fetchTarget, kind scheduler.LeaseKind, deadline time.Time, index int, trigger, evaluated bool) (*scheduler.Lease, error) {
+	if g == nil || g.sched == nil || t.c == nil {
+		return g.leaseForUntil(ctx, t, kind, deadline)
+	}
+	if evaluated && !trigger && index < 2 {
+		return g.sched.TryAcquireLease(ctx, t.c.ID, kind)
+	}
+	return g.sched.AcquireLeaseUntil(ctx, t.c.ID, kind, deadline)
+}
+
 // upstreamRequestFrom 在写响应头之前选源，之后换源会拼出混合字节流。
 // 有 pm 或 prev 时只回官方源：If-Range/ETag 绑定了原来那台服务器。
 func (g *Gateway) upstreamRequestFrom(ctx context.Context, plan *adapter.Plan, pm *cache.PartialMeta, prev *store.CacheEntry) (*http.Response, *fetchTarget, time.Duration, error) {
+	// 代次必须在快照候选之前捕获：链上每个候选都带自己的 epoch，
+	// J0 用「快照代次 + 候选代次」双重校验，避免旧链跨代提交。
+	epoch := uint64(0)
+	if g.sched != nil {
+		epoch = g.sched.Epoch()
+	}
 	targets := g.targets(plan, prev)
+	// B/D1+D5：首派前的判据入口。只把已校验描述符层长挂到 Plan 并评估
+	// 自动等待收益；缺值/不可比/小层一律 fail-closed（wait_triggered=0），
+	// 不改 A 的候选顺序、共享截止、404/503 提前 continue 与 epoch 校验。
+	waitTrigger, waitEvaluated, waitReason := g.evaluateLayerWait(plan, targets)
+	// C 只读诊断钩子：记录 D-5 退化原因（固定枚举），不参与任何派发判定。
+	diagObserveDegrade(plan, waitReason)
 	if pm != nil {
 		targets = targets[:1] // 续传只认官方源
 		if len(targets) == 1 {
 			targets[0] = fetchTarget{u: plan.Upstream}
 		}
 	}
+	// 整请求共享等待截止：首候选取 min(now+wait_timeout, ctx.Deadline)，
+	// 后续候选只用剩余预算，耗尽转非阻塞。
+	var deadline time.Time
+	if g.sched != nil && g.sched.Enabled() {
+		deadline = time.Now().Add(g.sched.WaitTimeout())
+		if d, ok := ctx.Deadline(); ok && d.Before(deadline) {
+			deadline = d
+		}
+	}
+	seen := map[int64]bool{}
+	refills, reselects := 0, 0
+	attempts := 0
 	var lastErr error
+	var i int
+	// reselect：代次失效时丢弃整条旧链并按新快照重建，重置已处理集合，
+	// 防止补位重复派发；次数受 MaxReselect 约束，等待预算不重开。
+	reselect := func() bool {
+		reselects++
+		if reselects > scheduler.MaxReselect {
+			lastErr = fmt.Errorf("scheduler config epoch superseded")
+			return false
+		}
+		epoch = g.sched.Epoch()
+		next := g.targets(plan, prev)
+		// F2：新链的等待判定必须基于新代次候选重算，不能沿用旧判定。
+		waitTrigger, waitEvaluated, waitReason = g.evaluateLayerWait(plan, next)
+		diagObserveDegrade(plan, waitReason)
+		if pm != nil {
+			next = next[:1]
+			if len(next) == 1 {
+				next[0] = fetchTarget{u: plan.Upstream}
+			}
+		}
+		targets = next
+		seen = map[int64]bool{}
+		i = -1
+		return true
+	}
 	// policyErr 单独保存策略/身份缺失：换源链里后续的上游状态码
 	// 不能把配置错误盖成 401/404（v1.6 §B/§E）。
 	var policyErr error
@@ -254,13 +385,57 @@ func (g *Gateway) upstreamRequestFrom(ctx context.Context, plan *adapter.Plan, p
 		}
 		return def
 	}
-	for i := range targets {
+	for ; ; i++ {
+		if i >= len(targets) {
+			// 有限补位：初始快照 max_candidates，按需补批 <= MAX_REFILL=2。
+			if refills < scheduler.MaxRefill && pm == nil && prev == nil && !plan.OfficialOnly &&
+				g.sched != nil && g.sched.Enabled() && attempts < g.sched.MaxCandidates() {
+				refills++
+				targets = g.refillTargets(plan, prev, targets, seen, refills)
+				if i < len(targets) {
+					i--
+					continue
+				}
+			}
+			break
+		}
 		t := targets[i]
+		if t.c != nil && g.sched != nil && attempts >= g.sched.MaxCandidates() {
+			// 已提交尝试数达到普通候选上限：不再派发后续镜像候选，
+			// 官方兜底（t.c==nil）不受该名额限制。
+			continue
+		}
+		// J0：候选自带代次必须等于本次快照代次；跨代候选一律不拨号。
+		if t.c != nil && epoch != 0 && t.c.Epoch != epoch {
+			if !reselect() {
+				break
+			}
+			continue
+		}
+		if t.c != nil {
+			seen[t.c.ID] = true
+		}
 		// 名额必须在拨号之前拿到：否则限流保护不到建连和 TLS 握手阶段。
-		l, lerr := g.leaseFor(ctx, t, scheduler.KindNormal)
+		l, lerr := g.leaseForWaitDecision(ctx, t, scheduler.KindNormal, deadline, i, waitTrigger, waitEvaluated)
 		if lerr != nil {
 			lastErr = lerr
 			continue
+		}
+		if l == nil && t.c != nil && g.sched != nil && g.sched.LeaseEnforced() {
+			// 要求租约的入口：(nil, nil) 不是获位；预算耗尽/队列饱和/满载时跳过该候选。
+			lastErr = scheduler.ErrLeaseAtCap
+			continue
+		}
+		// epoch 预占 J0：提交前再验代次；失效则归还租约一次并重建重选。
+		if g.sched != nil && epoch != 0 && !g.sched.EpochValid(epoch) {
+			releaseLease(l)
+			if !reselect() {
+				break
+			}
+			continue
+		}
+		if t.c != nil {
+			attempts++
 		}
 		start := time.Now()
 		resp, err := g.doUpstream(ctx, plan, pm, prev, t.u, sourceIDFor(t), logicalHostFor(t, plan))
@@ -309,6 +484,8 @@ func (g *Gateway) upstreamRequestFrom(ctx context.Context, plan *adapter.Plan, p
 			g.reportSource(plan.Sched(), t, true, time.Since(start), scheduler.Hint{Code: resp.StatusCode, Mode: "stream"})
 			loggw(slog.LevelInfo, "源未命中，换下一个", ctx, plan, "", nil, "source", t.c.Name, "status", resp.StatusCode)
 			lastErr = &upstreamError{Code: resp.StatusCode, RetryAfter: retryAfterHeader(resp.Header)}
+			// F01：提交前中性 continue 必须显式归还租约一次，避免名额残留。
+			releaseLease(l)
 			continue
 		}
 		if t.c != nil && retryableFromMirror(resp.StatusCode) {
@@ -325,6 +502,8 @@ func (g *Gateway) upstreamRequestFrom(ctx context.Context, plan *adapter.Plan, p
 				loggw(slog.LevelInfo, "源返回错误，换下一个", ctx, plan, logging.UpstreamHTTPError, nil, "source", t.c.Name, "status", resp.StatusCode)
 			}
 			lastErr = ue
+			// F01：提交前中性 continue 必须显式归还租约一次，避免名额残留。
+			releaseLease(l)
 			continue
 		}
 		resp, werr := wrapLease(resp, l)
@@ -421,6 +600,7 @@ type sampleWindow struct {
 	at      time.Time
 	base    int64
 	blocked time.Duration
+	bucket  int // 单流开始时该源的并发档，D-2 样本按此档写入
 }
 
 // restart 在成功接管新源后调用：从这个字节数开始重新计时计阻塞。
@@ -431,9 +611,24 @@ func (w *sampleWindow) restart(sent int64) {
 	w.blocked = 0
 }
 
-// noteSpeed 记一次完整单流下载的真实吞吐。
+// streamBucket 取并发档（D-2：单流开始时的在途任务数）。g.sched 为 nil 时
+// 返回 0，且不写 D-2 样本，保持既有行为。
+func (g *Gateway) streamBucket(t *fetchTarget) int {
+	if g == nil || g.sched == nil || t == nil || t.c == nil {
+		return 0
+	}
+	return scheduler.ConcurrencyBucket(g.sched.InFlight(t.c.ID))
+}
+
+// noteSpeed 保留既有 5 参签名（既有测试与调用点不变）；并发档按当前在途取值。
 func (g *Gateway) noteSpeed(t *fetchTarget, kind string, bytes int64, start time.Time, blocked time.Duration) {
-	if g.st == nil || t == nil || t.c == nil || bytes < minSpeedSample {
+	g.noteSpeedWithBucket(t, kind, bytes, start, blocked, g.streamBucket(t))
+}
+
+// noteSpeedWithBucket 记一次完整单流下载的真实吞吐。
+// bucket 是该单流开始时捕获的并发档，只用于 D-2 合格样本写入。
+func (g *Gateway) noteSpeedWithBucket(t *fetchTarget, kind string, bytes int64, start time.Time, blocked time.Duration, bucket int) {
+	if t == nil || t.c == nil || bytes < minSpeedSample {
 		return
 	}
 	// 只计上游有效时间：客户端限速/慢、写盘慢都不该算进「源站速度」。
@@ -451,7 +646,15 @@ func (g *Gateway) noteSpeed(t *fetchTarget, kind string, bytes int64, start time
 		return
 	}
 	if up := el - blocked; up >= time.Millisecond {
-		_ = g.st.AddProxySpeed(t.c.ID, kind, bytes, up.Milliseconds())
+		// 既有 proxy_speed：g.st 为 nil 时保持原行为，不记这条。
+		if g.st != nil {
+			_ = g.st.AddProxySpeed(t.c.ID, kind, bytes, up.Milliseconds())
+		}
+		// D-2 合格单流样本：同源身份(gen)+同配置代次(epoch)+同并发档的原值。
+		// g.sched 为 nil 时不写，保持既有行为；单位固定 bytes / elapsed_ns。
+		if g.sched != nil {
+			_, _ = scheduler.AddSpeedSample(t.c.ID, t.c.Gen, kind, g.sched.Epoch(), bucket, bytes, up.Nanoseconds())
+		}
 	}
 }
 
@@ -664,6 +867,13 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 	crossSource := false
 	// 只有完整成功（缓存已提交，或整份透传完成）才不清理 .part。
 	committed := false
+	// C 只读诊断钩子：成功对象字节对账。本地有效前缀 have + 本次源贡献
+	// (sent-have) = 成功对象长度 total；只在整份成功时记，不改 sent/part/缓存。
+	defer func() {
+		if committed && outcome == outcomeOK && total >= 0 && sent >= have {
+			diagRecordObject(have, map[string]int64{"winner": sent - have}, total, 0, 0, 0)
+		}
+	}()
 	savePartial := func() {
 		if recoveryOwned {
 			return
@@ -717,7 +927,7 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 
 	// win 记录「这一段是哪个源在供数」的测速窗口：起点、起始字节数和下游阻塞时间。
 	// 换源必须整体重启窗口，否则旧源的阻塞时间会被算到新源头上。
-	win := &sampleWindow{at: time.Now(), base: sent}
+	win := &sampleWindow{at: time.Now(), base: sent, bucket: g.streamBucket(tgt)}
 	sw := newStreamWatch(g.par)
 	tried := map[int64]bool{}
 	if tgt != nil && tgt.c != nil {
@@ -855,6 +1065,7 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 		// blocked 也要一起清零：它是旧源期间的写客户端/写盘阻塞，
 		// 留着会把新源的有效时间扣掉，甚至让整条样本被丢弃。
 		win.restart(sent)
+		win.bucket = g.streamBucket(tgt) // 换源后按新源在流开始时的并发档重取
 		if resp.StatusCode == http.StatusOK {
 			// 新源忽略 Range，从 0 重发。first 的前 sent 字节是客户端已有的前缀，
 			// 超出部分必须走正常的写出路径（客户端、.part、哈希、计数），
@@ -1044,7 +1255,7 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 	// 完整下完才记：这是单流独占带宽下的持续吞吐，比探测那 4MB 准。
 	// 客户端中途断开不计，避免把「用户网速」记成「源站速度」。
 	if total < 0 || sent == total {
-		g.noteSpeed(tgt, plan.Kind, sent-win.base, win.at, win.blocked)
+		g.noteSpeedWithBucket(tgt, plan.Kind, sent-win.base, win.at, win.blocked, win.bucket)
 	}
 	if part == nil && !recoveryOwned {
 		if total >= 0 && sent != total {

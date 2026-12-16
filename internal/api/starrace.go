@@ -123,6 +123,9 @@ func (s *Server) starRace(w http.ResponseWriter, r *http.Request) {
 		}
 		// 开关必须立刻生效：调度器候选与 Gateway 快照都不能等 TTL。
 		s.gw.InvalidateStarRace()
+		if s.sch != nil {
+			s.sch.InvalidateLists()
+		}
 		s.audit(r, "star_race", host, "enabled="+boolText(*in.Enabled), true)
 		hosts, _ := s.raceHosts()
 		writeJSON(w, 200, map[string]any{"ok": true, "host": host, "enabled": *in.Enabled, "hosts": hosts})

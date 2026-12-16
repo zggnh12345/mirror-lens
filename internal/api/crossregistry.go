@@ -92,6 +92,9 @@ func (s *Server) crossRegistry(w http.ResponseWriter, r *http.Request) {
 		if s.gw != nil {
 			s.gw.InvalidateReplicaMode() // 切换即时生效
 		}
+		if s.sch != nil {
+			s.sch.InvalidateLists()
+		}
 		deployMode := ""
 		if s.gw != nil {
 			deployMode = s.gw.DeployReplicaMode()

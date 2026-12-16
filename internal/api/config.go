@@ -793,6 +793,9 @@ func (s *Server) saveConfig(values map[string]string) ([]string, string, error) 
 	}
 	// 到这里文件已替换（或本就不存在/为空），发布运行态；发布后 work 只读。
 	s.cfg.Store(work)
+	// W6：调度配置在 config.go 全表都标 Restart，改这些值不会改运行中
+	// Scheduler.cfg；日志等非调度项更不该伪装成立即发布。故本写口不递增
+	// schedEpoch、不清候选表（仅由 W1/W2/.../W11 已登记写口发布）。
 
 	var warn string
 	if err != nil {

@@ -1092,6 +1092,35 @@ func (g *Gateway) newRequestScope(r *http.Request) (*http.Request, func(), error
 	return r.WithContext(ctx), func() { sc.Close() }, nil
 }
 
+func (g *Gateway) refillTargets(plan *adapter.Plan, prev *store.CacheEntry, existing []fetchTarget, seen map[int64]bool, round int) []fetchTarget {
+	if g == nil || g.sched == nil || !g.sched.Enabled() {
+		return existing
+	}
+	base := plan.Upstream
+	if plan.LogicalUpstream != nil {
+		base = plan.LogicalUpstream
+	}
+	width := g.sched.MaxCandidates() * (round + 1)
+	if width > g.sched.MaxCandidates()*(scheduler.MaxRefill+1) {
+		width = g.sched.MaxCandidates() * (scheduler.MaxRefill + 1)
+	}
+	cands := g.sched.CandidatesN(plan.Sched(), width)
+	out := existing
+	for _, c := range cands {
+		if seen[c.ID] {
+			continue
+		}
+		cc := c
+		u, ok := g.sched.Rewrite(plan.Sched(), base, cc)
+		if !ok || strings.EqualFold(u.Host, base.Host) {
+			continue
+		}
+		seen[cc.ID] = true
+		out = append(out, fetchTarget{u: u, c: &cc})
+	}
+	return out
+}
+
 func (g *Gateway) targets(plan *adapter.Plan, prev *store.CacheEntry) []fetchTarget {
 	out := []fetchTarget{{u: plan.Upstream}}
 	base := plan.Upstream
@@ -2093,6 +2122,11 @@ func (g *Gateway) saveBody(ctx context.Context, plan *adapter.Plan, prev *store.
 		g.verifyFail.Add(1)
 		return nil, false, 0, fmt.Errorf("内容与上游声明的摘要不符：%s", plan.Upstream)
 	}
+	// B/D1：image manifest 完整且已校验后写入描述符内存索引。
+	// 只读本地临时文件，不新增上游请求；非 manifest 或解析异常一律层长未知。
+	if plan.ResourceKind == adapter.ResourceManifest {
+		observeDescriptorFromTemp(plan, resp, tmpName)
+	}
 	if sc := unified.FromContext(ctx); sc != nil && sc.Exhausted() {
 		// 不完整/未验证的缓存一律不提交。
 		cleanup()
@@ -2133,6 +2167,9 @@ func (g *Gateway) saveBody(ctx context.Context, plan *adapter.Plan, prev *store.
 		loggw(slog.LevelError, "写缓存索引失败", ctx, plan, logging.CacheCommitFailed, err)
 	}
 	g.st.RecordTraffic(store.TrafficFill, store.KindOfKey(plan.CacheKey), n)
+	// C 只读诊断钩子：整份落盘成功对象的字节对账。无本地前缀、单源全额贡献。
+	// 只读 n 与已校验缓存条目，不改派发/缓存/租约/校验语义。
+	diagRecordObject(0, map[string]int64{"single": n}, n, 0, 0, 0)
 	ftaskOK = true
 	return e, false, http.StatusOK, nil
 }

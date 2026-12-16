@@ -107,6 +107,14 @@ func (g *Gateway) leaseFor(ctx context.Context, t fetchTarget, kind scheduler.Le
 	return g.sched.AcquireLease(ctx, t.c.ID, kind)
 }
 
+// leaseForUntil 按整请求共享截止申请名额：剩余预算耗尽转非阻塞。
+func (g *Gateway) leaseForUntil(ctx context.Context, t fetchTarget, kind scheduler.LeaseKind, deadline time.Time) (*scheduler.Lease, error) {
+	if g == nil || g.sched == nil || t.c == nil {
+		return nil, nil
+	}
+	return g.sched.AcquireLeaseUntil(ctx, t.c.ID, kind, deadline)
+}
+
 // chunkLease 给分片请求同时记两笔账：Lease 名额（Body 进 bodies 账本）和
 // source_inflight（在途请求）。finish 是所有出口的唯一结算点，保证各只减一次。
 type chunkLease struct {

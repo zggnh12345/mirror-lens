@@ -20,7 +20,8 @@ func TestOrderPrefersPinnedSource(t *testing.T) {
 	}
 }
 
-// 优先源不能压过并发上限：占满名额时让位给空闲源，否则请求会全堆在一台上。
+// D2（decisions.md）：atCap 已移出 orderN 排名键；优先源满载仍排首位，
+// 容量只影响排名后的准入/等待/降级，不再把优先源后移。
 func TestOrderPinnedYieldsWhenAtCap(t *testing.T) {
 	s := New(nil, Config{Enabled: true, MaxCandidates: 5, MaxPerSource: 1})
 	s.now = func() time.Time { return time.Unix(1000, 0) }
@@ -35,7 +36,11 @@ func TestOrderPinnedYieldsWhenAtCap(t *testing.T) {
 		{ID: 1, Name: "free", Score: 0.10},
 		{ID: 2, Name: "pinned-full", Score: 0.90, Preferred: true},
 	})
-	if len(out) != 2 || out[0].ID != 1 {
-		t.Fatalf("占满名额的优先源应后移，实际 %v", out)
+	// G1 decisions.md D2：atCap 已移出 orderN 排名键，组内键序为
+	// groupKey → Preferred → Score → (Trust, InFlight, ID)；T23 排名差分已通过。
+	// 故满载不再让优先源后移，Preferred 仍居首位 => 新序 [2 1]（基线证据意图
+	// 保留：满载只影响排名后的准入/等待/降级，不再改变派发名次）。
+	if len(out) != 2 || out[0].ID != 2 {
+		t.Fatalf("期望 [2 1]（D2 新序：优先满载源仍排首位），实际 %v", out)
 	}
 }

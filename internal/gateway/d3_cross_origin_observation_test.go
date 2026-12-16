@@ -47,6 +47,7 @@ func TestD3CandidateCrossOriginDenialObservation(t *testing.T) {
 	slog.SetDefault(slog.New(slog.NewTextHandler(&logs, &slog.HandlerOptions{Level: slog.LevelDebug})))
 	t.Cleanup(func() { slog.SetDefault(old) })
 	metrics.Enable()
+	t.Cleanup(metrics.Disable)
 	before := metricCounter(t, "auth_redirect_cross_origin_denied_total")
 
 	req := httptest.NewRequest(http.MethodGet, to, nil)
@@ -183,6 +184,7 @@ func TestD3CandidateSameOriginNotCrossOriginDenied(t *testing.T) {
 	slog.SetDefault(slog.New(slog.NewTextHandler(&logs, &slog.HandlerOptions{Level: slog.LevelDebug})))
 	t.Cleanup(func() { slog.SetDefault(old) })
 	metrics.Enable()
+	t.Cleanup(metrics.Disable)
 	before := metricCounter(t, "auth_redirect_cross_origin_denied_total")
 
 	if err := applyRedirectPolicy(req, []*http.Request{prev}, true, d3SameOriginPolicy{}); err != nil {

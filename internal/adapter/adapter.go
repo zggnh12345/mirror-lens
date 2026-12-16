@@ -90,6 +90,11 @@ type Plan struct {
 	// Docker layer 动辄上 GB，不能和普通文件共用阈值。
 	MaxBytes int64
 
+	// LayerBytes 是 D-1 描述符索引验证得到的层长（字节，>0 表示已知）。
+	// 这是纯进程内数据字段：不是配置项、不持久化、不进 CacheKey，也不改变
+	// MaxBytes「落盘上限」的语义。未知（<=0）时自动段按缺值退化，不额外等待。
+	LayerBytes int64
+
 	// ExpectSHA 非空时，落盘前必须校验内容哈希等于它。
 	// Docker blob 的 digest 就是内容哈希，比 ETag 硬。
 	ExpectSHA string
