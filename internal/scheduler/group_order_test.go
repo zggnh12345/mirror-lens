@@ -62,3 +62,27 @@ func TestOrderAtCapWithinGroup(t *testing.T) {
 		t.Fatalf("期望 [2 3 1]（D2 新序：组1优先、组内按评分，容量只作排名后准入），实际 %v", got)
 	}
 }
+
+// D2 基线证据（独立保留，不与新序断言混写）：基线比较器含 capAt 时，
+// 满载的高分组源会降到同组之后，期望旧序 [3 2 1]。D2 批准把 atCap 移出
+// 排名键后该行为已废弃，故本用例默认跳过；基线原始断言见 git 历史
+// （c3f8f47a 时代 group_order_test.go）与 g2b/d2-conflict-decision.md。
+func TestOrderAtCapWithinGroupBaselineOldCapAt(t *testing.T) {
+	t.Skip("D2 批准变更前的基线旧序 [3 2 1]，证据保留于 git 历史与 g2b/d2-conflict-decision.md")
+	s := New(nil, Config{Enabled: true, MaxCandidates: 5, MaxPerSource: 2})
+	s.now = func() time.Time { return time.Unix(1000, 0) }
+	rel, err := s.Acquire(context.Background(), 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer rel()
+	out := s.order("docker", []Candidate{
+		{ID: 1, Name: "g2-free", Score: 0.90, GroupRank: 2},
+		{ID: 2, Name: "g1-full", Score: 0.90, GroupRank: 1},
+		{ID: 3, Name: "g1-free", Score: 0.10, GroupRank: 1},
+	})
+	got := []int64{out[0].ID, out[1].ID, out[2].ID}
+	if got[0] != 3 || got[1] != 2 || got[2] != 1 {
+		t.Fatalf("基线旧序应为 [3 2 1]，实际 %v", got)
+	}
+}

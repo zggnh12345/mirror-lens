@@ -50,6 +50,29 @@ func TestHalfOpenAllowsOneProbe(t *testing.T) {
 	}
 }
 
+// R0.4 基线证据（独立保留）：基线语义下第一次 Candidates 查询即消耗探测
+// 资格，探测在飞期间第二次查询返回 0 个候选。R0.4 §3.1/§3.5 改为查询只
+// 可见、资格由派发前 ReserveProbe 原子占用后，该行为已废弃，默认跳过；
+// 原始断言见 git 历史（c3f8f47a 时代 breaker_test.go）。
+func TestHalfOpenProbeConsumedAtQueryBaseline(t *testing.T) {
+	t.Skip("R0.4 前基线：查询即消耗探测资格、在飞时第二次查询为 0；证据保留于 git 历史")
+	st := newStore(t)
+	addSource(t, st, "https://mirror.example", true, 100, 1500)
+	sc := New(st, Config{Enabled: true, FailCooldown: time.Minute})
+	cur := time.Now()
+	sc.now = func() time.Time { return cur }
+	c := sc.Candidates("raw")[0]
+	sc.Report("raw", c, false, 0)
+	cur = cur.Add(61 * time.Second)
+	cs := sc.Candidates("raw")
+	if len(cs) != 1 || !cs[0].Probe {
+		t.Fatalf("冷却结束应放一个探测，实际 %+v", cs)
+	}
+	if n := len(sc.Candidates("raw")); n != 0 {
+		t.Fatalf("基线：探测在飞时不该再放第二个，实际 %d 个", n)
+	}
+}
+
 func TestBackoffDoubles(t *testing.T) {
 	st := newStore(t)
 	addSource(t, st, "https://mirror.example", true, 100, 1500)
