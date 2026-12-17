@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"path/filepath"
 	"strings"
 	"sync/atomic"
 	"testing"
@@ -15,6 +16,104 @@ import (
 	"github.com/zggnh12345/mirror-lens/internal/scheduler"
 	"github.com/zggnh12345/mirror-lens/internal/store"
 )
+
+// L1-D1 回归：对冲落败路在 KeepProbe 下必须由胜者出口排水归还半开探测资格，
+// 否则该源的 probing 永久为 true，之后一直 errProbeBusy。
+func TestHedgeLoserReleasesHalfOpenProbe(t *testing.T) {
+	dir := t.TempDir()
+	st, err := store.Open(filepath.Join(dir, "t.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer st.Close()
+	slow := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		time.Sleep(400 * time.Millisecond)
+		w.Header().Set("Content-Type", "text/plain")
+		_, _ = io.WriteString(w, "slow")
+	}))
+	defer slow.Close()
+	fast := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		time.Sleep(60 * time.Millisecond)
+		w.Header().Set("Content-Type", "text/plain")
+		_, _ = io.WriteString(w, "fast")
+	}))
+	defer fast.Close()
+	fastID := addSchedSource(t, st, "fast", fast.URL, 1, 1000)
+	slowID := addSchedSource(t, st, "slow", slow.URL, 100, 100)
+	g, sch := g1aGW(t, st, scheduler.Config{Enabled: true, FailCooldown: 10 * time.Millisecond})
+	g.hedge = HedgeOptions{Enabled: true, After: 20 * time.Millisecond, Grace: 10 * time.Millisecond}
+	_ = fastID
+	// 把慢源打进熔断半开态，让 ReserveProbe 真正占用探测资格。
+	cs := sch.Candidates("github")
+	if len(cs) < 2 {
+		t.Fatalf("候选不足: n=%d", len(cs))
+	}
+	var slowCand scheduler.Candidate
+	for _, c := range cs {
+		if c.ID == slowID {
+			slowCand = c
+		}
+	}
+	if slowCand.ID == 0 {
+		t.Fatal("未找到慢源候选")
+	}
+	sch.ReportOutcome("github", slowCand, scheduler.OutcomeFail, 0)
+	time.Sleep(20 * time.Millisecond)
+	// 半开候选按序在前：慢源先发，快源 20ms 后作为对冲补上。
+	cs = sch.Candidates("github")
+	slowCand = cs[0]
+	if slowCand.ID != slowID {
+		for _, c := range cs {
+			if c.ID == slowID {
+				slowCand = c
+			}
+		}
+	}
+	slowCand.KeepProbe = true
+	fastCand := cs[len(cs)-1]
+	if fastCand.ID != fastID {
+		for _, c := range cs {
+			if c.ID == fastID {
+				fastCand = c
+			}
+		}
+	}
+	fastCand.KeepProbe = true
+	mk := func(c scheduler.Candidate) fetchTarget {
+		u, _ := url.Parse(slow.URL + "/file")
+		if c.ID == fastID {
+			u, _ = url.Parse(fast.URL + "/file")
+		}
+		return fetchTarget{u: u, c: &c}
+	}
+	targets := []fetchTarget{mk(slowCand), mk(fastCand)}
+	plan := &adapter.Plan{Kind: "raw", SchedKey: "github", Upstream: mustParse(t, fast.URL), Header: http.Header{}}
+	up, win, _, err := g.pickUpstream(context.Background(), plan, nil, targets)
+	if err != nil || up == nil || win < 0 {
+		t.Fatalf("pickUpstream 失败: up=%v win=%d err=%v", up != nil, win, err)
+	}
+	up.cancel()
+	_ = up.resp.Body.Close()
+	// 落败路的 goroutine 在取消后回写 errHedgeCanceled；排水必须随后归还资格。
+	deadline := time.Now().Add(2 * time.Second)
+	for time.Now().Before(deadline) {
+		c := scheduler.Candidate{ID: slowID, KeepProbe: true}
+		if sch.ReserveProbe(context.Background(), "github", &c) {
+			return
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	t.Fatalf("对冲落败路未归还半开探测资格（b.probing 泄漏）: kind=github id=%d", slowID)
+}
+
+func mustParse(t *testing.T, raw string) *url.URL {
+	t.Helper()
+	u, err := url.Parse(raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return u
+}
 
 // hedgeTargets 把若干 httptest server 包成按顺序排列的候选。
 func hedgeTargets(srvs ...*httptest.Server) []fetchTarget {

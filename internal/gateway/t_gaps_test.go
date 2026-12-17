@@ -242,7 +242,7 @@ func TestRefillReachableBeforeOfficial(t *testing.T) {
 
 // L1-F1 残留回归钉子：settleTarget 的提交后终止分支（父取消 / 不可接力 /
 // 非源故障）既不 Report 也不 ReportOutcome，必须显式 ReleaseProbe 归还
-// 半开探测资格，不能让它挂到 probeStale 超时才失效。
+// 半开探测资格，不能让它一直占到源被 Forget/成功结算才失效。
 func TestSettleTerminalReleasesProbe(t *testing.T) {
 	g, st, _, _, tok := newConsensusFixture(t)
 	_, plan := stagePlan(t, g, tok, "/v2/library/alpine/manifests/latest")
@@ -265,7 +265,7 @@ func TestSettleTerminalReleasesProbe(t *testing.T) {
 	if action != settleAbort || err == nil {
 		t.Fatalf("取消应终止零后继: action=%v err=%v", action, err)
 	}
-	// 终止分支必须已归还探测资格：立刻能再次占用（否则要等 probeStale）。
+	// 终止分支必须已归还探测资格：立刻能再次占用（否则要等源 Forget/成功结算）。
 	if !g.sched.ReserveProbe(context.Background(), plan.Sched(), c) {
 		t.Fatalf("终止分支未归还探测资格（只能等 ctx 或超时）: kind=%s id=%d", plan.Sched(), c.ID)
 	}

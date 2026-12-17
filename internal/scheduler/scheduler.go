@@ -735,7 +735,8 @@ func (s *Scheduler) CandidatesN(kind string, limit int) []Candidate {
 	return s.candidatesN(kind, limit)
 }
 
-// candidatesN 是 CandidatesN 的内部实现。候选生成/排序/缓存命中一律只读：
+// candidatesN 是 CandidatesN 的内部实现。候选生成/排序/缓存命中不改探测
+// 资格与熔断在飞状态（老库一次性兜底除外）：
 // 半开探测资格只能在真正派发前由 ReserveProbe 取得（R0.4 §3.1/§3.2）。
 func (s *Scheduler) candidatesN(kind string, limit int) []Candidate {
 	if !s.Enabled() {
@@ -959,15 +960,16 @@ func (s *Scheduler) orderN(kind string, in []Candidate, limit int) []Candidate {
 	now := s.now()
 	out := make([]Candidate, 0, len(in))
 	for _, c := range in {
-		// 快照当前熔断版本（查询/排序只读，不加锁写状态）。派发期间版本
-		// 被改写后，晚到的普通结果不能凭旧资格清掉新熔断。
+		// 快照当前熔断版本（查询/排序不改探测资格与熔断在飞状态，不加锁
+		// 写状态；老库一次性兜底除外）。派发期间版本被改写后，晚到的普通
+		// 结果不能凭旧资格清掉新熔断。
 		c.Snapshot = true
 		c.BreakerRev = s.brev[pkey(kind, c.ID)]
 		if b := s.brk[pkey(kind, c.ID)]; b != nil && b.fails > 0 {
 			if now.Before(b.until) {
 				continue
 			}
-			// 查询/排序只读：探测资格由派发前 ReserveProbe 原子占用（§3.1/§3.5）。
+			// 查询/排序不改探测资格：资格由派发前 ReserveProbe 原子占用（§3.1/§3.5）。
 			c.Probe = true
 			c.Score = -1
 			if now.Sub(b.until) >= s.cfg.FailCooldown {

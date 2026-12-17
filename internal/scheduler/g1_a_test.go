@@ -446,7 +446,7 @@ func TestT32LongProbeNoSecond(t *testing.T) {
 	}
 	cur = cur.Add(2 * time.Minute) // 首个半开探测周期
 
-	// 探测在飞期间把时钟推过 probeStale(30s)，并发到来：查询都可见，
+	// 探测在飞期间把时钟推过半开冷却期，并发到来：查询都可见，
 	// 但真正派发前 ReserveProbe 只允许一路取得探测资格（§3.1/§3.5）。
 	for round := 0; round < 2; round++ {
 		cur = cur.Add(40 * time.Second)

@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"io"
 	"log/slog"
@@ -19,6 +20,7 @@ import (
 	"github.com/zggnh12345/mirror-lens/internal/scheduler"
 	"github.com/zggnh12345/mirror-lens/internal/store"
 	"github.com/zggnh12345/mirror-lens/internal/unified"
+	"github.com/zggnh12345/mirror-lens/internal/v2auth"
 )
 
 // 3.5.17 B 层网关入口：跨 Registry 可信副本。
@@ -472,10 +474,20 @@ func (g *Gateway) fetchReplicaArtifactCore(ctx context.Context, plan *adapter.Pl
 			switch {
 			case rerr == nil:
 				g.sched.SettleProbe(plan.Sched(), cand, true)
-			case IsNeutralEgressError(rerr):
+			case IsNeutralEgressError(rerr), IsLocalEgressError(rerr),
+				errors.Is(rerr, v2auth.ErrPolicyMissing),
+				errors.Is(rerr, errUnifiedSuppressed),
+				errors.Is(rerr, errProbeBusy),
+				errors.Is(rerr, errRaceLost):
+				// 本地/配置/抑制类错误不记源站账，只归还探测资格。
 				g.sched.ReleaseProbe(plan.Sched(), cand)
 			default:
-				g.sched.SettleProbe(plan.Sched(), cand, false)
+				var le *localError
+				if errors.As(rerr, &le) {
+					g.sched.ReleaseProbe(plan.Sched(), cand)
+				} else {
+					g.sched.SettleProbe(plan.Sched(), cand, false)
+				}
 			}
 		}
 		// 嵌套竞速中被同 Registry 胜者取消的尝试不计样本（F03）。
@@ -537,7 +549,7 @@ func (g *Gateway) fetchReplicaArtifactCore(ctx context.Context, plan *adapter.Pl
 	tmp, err := g.cache.CreateTemp()
 	if err != nil {
 		up.finishAttempt(0, err)
-		return art, 0, err
+		return art, 0, local(err)
 	}
 	name := tmp.Name()
 	fail := func(e error) (replicaArtifact, int, error) {
@@ -559,13 +571,13 @@ func (g *Gateway) fetchReplicaArtifactCore(ctx context.Context, plan *adapter.Pl
 		return fail(fmt.Errorf("长度不符：期望 %d，实际 %d", resp.ContentLength, n))
 	}
 	if err := tmp.Sync(); err != nil {
-		return fail(err)
+		return fail(local(err))
 	}
 	if err := tmp.Close(); err != nil {
 		removeFile(name)
 		g.cache.ForgetTemp(name)
 		up.finishAttempt(0, err)
-		return replicaArtifact{}, 0, err
+		return replicaArtifact{}, 0, local(err)
 	}
 	sum := hex.EncodeToString(h.Sum(nil))
 	// 内容寻址请求（/manifests/sha256:…）必须逐字节等于客户端指定的摘要。

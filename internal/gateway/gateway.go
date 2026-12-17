@@ -1461,7 +1461,8 @@ func (g *Gateway) settleTarget(ctx context.Context, plan *adapter.Plan, t fetchT
 		// 最高优先级终止守卫：父取消/parent deadline/scope 耗尽/budget/
 		// 本地出站错误/超大响应先于 generalPolicy 判定，立即终止零后继。
 		// 这些分支既不 Report 也不 ReportOutcome，须显式归还探测资格
-		// （否则只能等 probeStale 超时，阻塞同一源的下一次半开探测）。
+		// （否则该源的半开资格会一直占到源被 Forget/成功结算，阻塞下一次
+		// 半开探测）。
 		if isTerminalTargetError(ctx, err) {
 			if g.sched != nil && t.c != nil {
 				g.sched.ReleaseProbe(plan.Sched(), t.c)
@@ -1814,6 +1815,33 @@ func (g *Gateway) pickUpstream(ctx context.Context, plan *adapter.Plan, prev *st
 		return r.up
 	}
 
+	// 胜者确定后立刻 return，ch 中未被消费的落败结果再无人读取；KeepProbe
+	// 路径没有 ctx 兜底，不排水就会把该源的半开探测资格永久占死（b.probing
+	// 永久 true → 之后一直 errProbeBusy）。排水按令牌归还，重复归还为空操作。
+	drainLosers := func(winner int) {
+		remain := pending
+		if remain <= 0 {
+			return
+		}
+		go func() {
+			for remain > 0 {
+				r := <-ch
+				remain--
+				if r.idx == winner {
+					continue
+				}
+				if t := targets[r.idx]; t.c != nil && g.sched != nil {
+					g.sched.ReleaseProbe(plan.Sched(), t.c)
+				}
+			}
+		}()
+	}
+	finishWin := func(r hedgeRes) (*upstream, int, int, error) {
+		up := take(r)
+		drainLosers(r.idx)
+		return up, r.idx, started, nil
+	}
+
 	for pending > 0 || held != nil {
 		select {
 		case r := <-ch:
@@ -1852,7 +1880,7 @@ func (g *Gateway) pickUpstream(ctx context.Context, plan *adapter.Plan, prev *st
 					drop(*held)
 				}
 				win = r.idx
-				return take(r), r.idx, started, nil
+				return finishWin(r)
 			case http.StatusOK:
 				if prev != nil && started > 1 && held == nil {
 					// 备用源先回了 200：给首选源一个宽限窗口等它的 304。
@@ -1868,10 +1896,10 @@ func (g *Gateway) pickUpstream(ctx context.Context, plan *adapter.Plan, prev *st
 					// 用排名靠前的那个，后到的丢掉。
 					drop(r)
 					win = held.idx
-					return take(*held), held.idx, started, nil
+					return finishWin(*held)
 				}
 				win = r.idx
-				return take(r), r.idx, started, nil
+				return finishWin(r)
 			default:
 				code := r.up.resp.StatusCode
 				var hint scheduler.Hint
@@ -1916,7 +1944,7 @@ func (g *Gateway) pickUpstream(ctx context.Context, plan *adapter.Plan, prev *st
 			h := held
 			held = nil
 			win = h.idx
-			return take(*h), h.idx, started, nil
+			return finishWin(*h)
 		case <-ctx.Done():
 			if held != nil {
 				drop(*held)
@@ -1931,7 +1959,7 @@ func (g *Gateway) pickUpstream(ctx context.Context, plan *adapter.Plan, prev *st
 	}
 	if held != nil {
 		win = held.idx
-		return take(*held), held.idx, started, nil
+		return finishWin(*held)
 	}
 	// 没有任何成功响应时，策略缺失优先于官方上游状态：配置错误必须
 	// 以 503 + X-ML-Error 暴露，不能被官方 401/404 伪装（v1.6 §B/§E）。
