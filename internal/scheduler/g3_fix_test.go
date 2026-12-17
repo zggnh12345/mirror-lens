@@ -227,7 +227,31 @@ func TestG3ZeroWaitBudgetNoDefaultReset(t *testing.T) {
 	}
 }
 
-// G3 第2线 F2：手动段只认前三位且仅 manual 模式生效。
+// G3 第1线：无令牌普通请求在飞期间熔断被改写后，晚到成功/失败不得
+// 关闭或叠加新熔断；只有按当前版本生成的候选才能结算。
+func TestG3OrdinaryLateResultCannotOverrideOpenBreaker(t *testing.T) {
+	s := New(nil, Config{Enabled: true})
+	s.now = func() time.Time { return time.Unix(1000, 0) }
+	s.ReportOutcome("docker", Candidate{ID: 1}, OutcomeFail, time.Second)
+	if b := s.brk[pkey("docker", 1)]; b == nil || b.fails != 1 {
+		t.Fatalf("前置失败应打开熔断，实际 %+v", b)
+	}
+	old := Candidate{ID: 1, Snapshot: true, BreakerRev: 0}
+	s.ReportOutcome("docker", old, OutcomeOK, 10*time.Millisecond)
+	if b := s.brk[pkey("docker", 1)]; b == nil || b.fails != 1 {
+		t.Fatalf("旧普通成功不得关闭新熔断，实际 %+v", b)
+	}
+	s.ReportOutcome("docker", old, OutcomeFail, 10*time.Millisecond)
+	if b := s.brk[pkey("docker", 1)]; b == nil || b.fails != 1 {
+		t.Fatalf("旧普通失败不得叠加到新熔断，实际 %+v", b)
+	}
+	fresh := Candidate{ID: 1, Snapshot: true, BreakerRev: s.brev[pkey("docker", 1)]}
+	s.ReportOutcome("docker", fresh, OutcomeOK, 10*time.Millisecond)
+	if b := s.brk[pkey("docker", 1)]; b != nil {
+		t.Fatalf("当前版本候选成功后应删除熔断，实际 %+v", b)
+	}
+}
+
 func TestG3ManualSegmentFirstThreeOnly(t *testing.T) {
 	s := New(nil, Config{Enabled: true})
 	s.now = func() time.Time { return time.Unix(1000, 0) }

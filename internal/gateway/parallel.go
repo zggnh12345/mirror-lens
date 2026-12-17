@@ -1153,6 +1153,50 @@ func (g *Gateway) parChunk(ctx context.Context, plan *adapter.Plan, src parSourc
 	return last
 }
 
+// probeSettlingBody 把直连派发的探测结算延后到正文真正读完：
+// 头部 200/206 不等于成功，短读/协议错必须按失败结算；Close 时仍未读完
+// 视为失败，绝不提前删除熔断或延长冷却。
+type probeSettlingBody struct {
+	io.ReadCloser
+	sched  *scheduler.Scheduler
+	kind   string
+	cand   *scheduler.Candidate
+	remain int64
+	known  bool
+	done   bool
+}
+
+func (b *probeSettlingBody) settle(ok bool) {
+	if b.done {
+		return
+	}
+	b.done = true
+	b.sched.SettleProbe(b.kind, b.cand, ok)
+}
+
+func (b *probeSettlingBody) Read(p []byte) (int, error) {
+	n, err := b.ReadCloser.Read(p)
+	if b.remain > 0 {
+		b.remain -= int64(n)
+		if b.remain <= 0 {
+			b.settle(true)
+		}
+	}
+	if err == io.EOF && !b.done {
+		// 已知长度时提前 EOF 就是短读，必须按失败结算。
+		b.settle(!b.known || b.remain <= 0)
+	}
+	return n, err
+}
+
+func (b *probeSettlingBody) Close() error {
+	err := b.ReadCloser.Close()
+	if !b.done {
+		b.settle(false)
+	}
+	return err
+}
+
 // rangeReq 发一个带 Range 的上游请求。
 // 认证由 bearerTransport 使用 context 里的策略快照处理，不按 Host 重新查表。
 func (g *Gateway) rangeReq(ctx context.Context, plan *adapter.Plan, u *url.URL, from, to int64, sourceID int64, logicalHost string) (*http.Response, error) {
@@ -1184,15 +1228,24 @@ func (g *Gateway) rangeReq(ctx context.Context, plan *adapter.Plan, u *url.URL, 
 			return nil, errProbeBusy
 		}
 	}
+	kind := plan.Sched()
 	resp, err := g.cli.Do(req)
 	if cand != nil {
 		switch {
 		case err != nil:
-			g.sched.ReleaseProbe(plan.Sched(), cand)
+			g.sched.ReleaseProbe(kind, cand)
 		case resp.StatusCode == http.StatusOK || resp.StatusCode == http.StatusPartialContent:
-			g.sched.SettleProbe(plan.Sched(), cand, true)
+			// 头部成功只代表可以开始读；结算留到正文读完/短读/关闭。
+			resp.Body = &probeSettlingBody{
+				ReadCloser: resp.Body,
+				sched:      g.sched,
+				kind:       kind,
+				cand:       cand,
+				remain:     resp.ContentLength,
+				known:      resp.ContentLength >= 0,
+			}
 		default:
-			g.sched.ReleaseProbe(plan.Sched(), cand)
+			g.sched.ReleaseProbe(kind, cand)
 		}
 	}
 	return resp, err

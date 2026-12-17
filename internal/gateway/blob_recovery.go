@@ -1163,7 +1163,15 @@ func (g *Gateway) recoveryFetch(ctx context.Context, plan *adapter.Plan, t fetch
 		case err != nil:
 			g.sched.ReleaseProbe(plan.Sched(), cand)
 		case resp.StatusCode == http.StatusOK || resp.StatusCode == http.StatusPartialContent:
-			g.sched.SettleProbe(plan.Sched(), cand, true)
+			// 头成功不等于正文成功：结算延后到读完/短读/关闭。
+			resp.Body = &probeSettlingBody{
+				ReadCloser: resp.Body,
+				sched:      g.sched,
+				kind:       plan.Sched(),
+				cand:       cand,
+				remain:     resp.ContentLength,
+				known:      resp.ContentLength >= 0,
+			}
 		default:
 			g.sched.ReleaseProbe(plan.Sched(), cand)
 		}

@@ -494,11 +494,6 @@ func (g *Gateway) upstreamRequestFrom(ctx context.Context, plan *adapter.Plan, p
 				lastErr = err
 				continue
 			}
-			if t.c != nil && g.sched != nil {
-				// 终态错误同样归还：已提交后取消不会再有 ReportOutcome 清理，
-				// 继续挂着资格只会阻塞下一探测到 probeStale。
-				g.sched.ReleaseProbe(plan.Sched(), t.c)
-			}
 			releaseLease(l)
 			// 最高优先级终止守卫，与 generalPolicy 正交：父取消/parent deadline/
 			// scope 耗尽/budget/本地出站错误/超大响应先于一切配置错误判定，
@@ -509,6 +504,9 @@ func (g *Gateway) upstreamRequestFrom(ctx context.Context, plan *adapter.Plan, p
 				!errors.Is(err, ErrRedirectTargetDisabled) &&
 				!errors.Is(err, ErrRedirectTargetRetired)
 			if isTerminalTargetError(ctx, err) {
+				if t.c != nil && g.sched != nil {
+					g.sched.ReleaseProbe(plan.Sched(), t.c)
+				}
 				return nil, nil, 0, err // 最高优先级：终止错误不能被历史 policyErr 盖掉
 			}
 			if t.c == nil {
@@ -524,10 +522,18 @@ func (g *Gateway) upstreamRequestFrom(ctx context.Context, plan *adapter.Plan, p
 			// 只遍历请求开始时已组装的目标列表，不虚构目标、不跟随被拒 Location、
 			// 不加 CDN 信任、也不记源账（generalPolicy 分支）。
 			if !relay && !generalPolicy {
+				if t.c != nil && g.sched != nil {
+					g.sched.ReleaseProbe(plan.Sched(), t.c)
+				}
 				return nil, nil, 0, finish(err)
 			}
 			// 客户端自己取消（关页面/断网）不是这台源的问题。
-			if !generalPolicy {
+			if generalPolicy {
+				// 配置错误不记源账，但探测资格必须归还，不能挂到 ctx 结束。
+				if t.c != nil && g.sched != nil {
+					g.sched.ReleaseProbe(plan.Sched(), t.c)
+				}
+			} else {
 				g.reportSourceError(plan.Sched(), t, err, time.Since(start))
 			}
 			loggw(slog.LevelWarn, "源连不上，换下一个", ctx, plan, codeFor(err), err, "source", t.c.Name)
@@ -1631,14 +1637,15 @@ func (g *Gateway) passThrough(w http.ResponseWriter, r *http.Request, plan *adap
 				req.Header.Add(k, v)
 			}
 		}
-		gate, gerr := g.probeGate(rctx, plan, tt.c)
+		_, gerr := g.probeGate(rctx, plan, tt.c)
 		if gerr != nil {
 			err = gerr
 			continue
 		}
 		resp, err = g.cli.Do(req)
 		if err != nil {
-			gate()
+			// 失败也由 reportSourceError → ReportOutcome 结算探测资格：
+			// 先 gate() 释放会把令牌清零，随后的失败被当成无主结果丢弃。
 			g.reportSourceError(plan.Sched(), tt, err, time.Since(start), scheduler.Hint{Mode: "pass"})
 			continue
 		}

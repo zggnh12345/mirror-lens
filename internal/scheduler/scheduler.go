@@ -109,7 +109,12 @@ type Candidate struct {
 	Epoch uint64 `json:"-"`
 	// ProbeTok 是半开探测资格令牌（0 表示本次派发不在半开探测）。
 	// 结果与释放必须原样带回：旧请求晚到时令牌已不匹配，不得改新熔断状态。
-	ProbeTok uint64 `json:"-"`
+	// BreakerRev 是候选生成时看到的熔断状态版本：普通请求在飞期间
+	// 若熔断状态已被别的结果改写，本结果到达时只能记事件，不能关闭/
+	// 覆盖新熔断。Snapshot 标记候选来自真实候选生成（不是测试直接构造）。
+	BreakerRev int64  `json:"-"`
+	Snapshot   bool   `json:"-"`
+	ProbeTok   uint64 `json:"-"`
 }
 
 // StaleOutcomeEvent 是旧配置代次结果的进程内事件账条目。
@@ -943,6 +948,10 @@ func (s *Scheduler) orderN(kind string, in []Candidate, limit int) []Candidate {
 	now := s.now()
 	out := make([]Candidate, 0, len(in))
 	for _, c := range in {
+		// 快照当前熔断版本（查询/排序只读，不加锁写状态）。派发期间版本
+		// 被改写后，晚到的普通结果不能凭旧资格清掉新熔断。
+		c.Snapshot = true
+		c.BreakerRev = s.brev[pkey(kind, c.ID)]
 		if b := s.brk[pkey(kind, c.ID)]; b != nil && b.fails > 0 {
 			if now.Before(b.until) {
 				continue
@@ -1425,6 +1434,10 @@ func (s *Scheduler) ReportOutcome(kind string, c Candidate, o Outcome, d time.Du
 			(c.Epoch != 0 && b.probeEpoch != c.Epoch) {
 			stale = "token_mismatch"
 		}
+	} else if b != nil && b.fails > 0 && c.Snapshot && c.BreakerRev != s.brev[k] {
+		// 无令牌的普通请求在飞期间熔断已被别的结果改写：它是旧状态
+		// 下发出的，不能关闭/覆盖新熔断，也不能叠加失败。
+		stale = "unowned"
 	}
 	if stale == "" && c.Epoch != 0 && c.Epoch != s.schedEpoch {
 		// 旧配置代次的结果：只结算自身的计数账与事件账（append-only、
