@@ -114,6 +114,7 @@ type Candidate struct {
 	// 覆盖新熔断。Snapshot 标记候选来自真实候选生成（不是测试直接构造）。
 	// KeepProbe 表示调用方自行结算/释放探测资格（错误时不提前释放）。
 	KeepProbe  bool   `json:"-"`
+	ProbeReuse bool   `json:"-"`
 	BreakerRev int64  `json:"-"`
 	Snapshot   bool   `json:"-"`
 	ProbeTok   uint64 `json:"-"`
@@ -611,6 +612,12 @@ func (s *Scheduler) ReserveProbe(ctx context.Context, kind string, c *Candidate)
 		return true
 	}
 	now := s.now()
+	sameProbe := b.probing && c.ProbeTok != 0 && c.ProbeReuse &&
+		b.probeTok == c.ProbeTok && b.probeGen == c.Gen && b.probeEpoch == c.Epoch
+	if b.probing && sameProbe {
+		s.mu.Unlock()
+		return true
+	}
 	if now.Before(b.until) || b.probing {
 		s.mu.Unlock()
 		return false

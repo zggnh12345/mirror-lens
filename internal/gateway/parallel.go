@@ -1161,6 +1161,7 @@ type probeSettlingBody struct {
 	sched  *scheduler.Scheduler
 	kind   string
 	cand   *scheduler.Candidate
+	ctx    context.Context
 	remain int64
 	known  bool
 	done   bool
@@ -1171,6 +1172,11 @@ func (b *probeSettlingBody) settle(ok bool) {
 		return
 	}
 	b.done = true
+	if b.ctx != nil && b.ctx.Err() != nil {
+		// 取消/共享截止导致的短读不是源故障：只归还资格，不结算失败。
+		b.sched.ReleaseProbe(b.kind, b.cand)
+		return
+	}
 	b.sched.SettleProbe(b.kind, b.cand, ok)
 }
 
@@ -1241,6 +1247,7 @@ func (g *Gateway) rangeReq(ctx context.Context, plan *adapter.Plan, u *url.URL, 
 				sched:      g.sched,
 				kind:       kind,
 				cand:       cand,
+				ctx:        ctx,
 				remain:     resp.ContentLength,
 				known:      resp.ContentLength >= 0,
 			}

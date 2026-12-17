@@ -75,6 +75,13 @@ func TestG3SnapshotDoesNotConsumeProbe(t *testing.T) {
 	if !sc.ReserveProbe(context.Background(), "raw", &probe) {
 		t.Fatal("归还后应可再次取得探测资格")
 	}
+	if sc.ReserveProbe(context.Background(), "raw", &probe) {
+		t.Fatal("同一令牌非显式重试仍必须唯一")
+	}
+	probe.ProbeReuse = true
+	if !sc.ReserveProbe(context.Background(), "raw", &probe) {
+		t.Fatal("KeepProbe 显式换连接重试应沿用同一探测资格")
+	}
 	sc.ReleaseProbe("raw", &probe)
 }
 

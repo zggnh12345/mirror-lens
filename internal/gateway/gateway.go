@@ -1714,6 +1714,11 @@ func (g *Gateway) pickUpstream(ctx context.Context, plan *adapter.Plan, prev *st
 	if n > 2 {
 		n = 2
 	}
+	for i := 0; i < n; i++ {
+		if targets[i].c != nil {
+			targets[i].c.KeepProbe = true
+		}
+	}
 	// 每路请求各自一个 ctx。不能用共享 ctx + defer cancel：那会在函数
 	// 返回的瞬间掐断胜者的 Body（大文件必然读到一半报 context canceled）。
 	// 落败者由 drop 显式取消，胜者的 ictx 挂到 up.cancel 上，读完再释放。
@@ -1812,6 +1817,10 @@ func (g *Gateway) pickUpstream(ctx context.Context, plan *adapter.Plan, prev *st
 			pending--
 			if r.err != nil {
 				if !errors.Is(r.err, errHedgeCanceled) && ctx.Err() == nil {
+					if t := targets[r.idx]; t.c != nil && t.c.ProbeTok != 0 &&
+						!errors.Is(r.err, errProbeBusy) {
+						g.reportSourceError(plan.Sched(), t, r.err, time.Since(r.start), scheduler.Hint{Mode: "hedge"})
+					}
 					if errors.Is(r.err, v2auth.ErrPolicyMissing) && policyErr == nil {
 						policyErr = r.err
 					}
@@ -1860,9 +1869,8 @@ func (g *Gateway) pickUpstream(ctx context.Context, plan *adapter.Plan, prev *st
 				var hint scheduler.Hint
 				hint.Code = code
 				hint.RetryAfter = retryAfterHeader(r.up.resp.Header)
-				drop(r)
 				// 404/410、401/403 是中性结果：答得正常，只是没文件/没资格。
-				// 按成功记会让它们建立粘性；按失败记会误冷却好源——两者都不对。
+				// 先结算再取消释放，避免 AfterFunc 的令牌回收把本次结果变 stale。
 				o := scheduler.OutcomeFail
 				switch {
 				case isMiss(code):
@@ -1876,6 +1884,7 @@ func (g *Gateway) pickUpstream(ctx context.Context, plan *adapter.Plan, prev *st
 						g.sched.Observe(t.c.ID, 0, 0, false, code)
 					}
 				}
+				drop(r)
 				ue := &upstreamError{Code: code, RetryAfter: hint.RetryAfter}
 				if t := targets[r.idx]; t.c == nil && !t.fb {
 					ue.Challenge = r.up.resp.Header.Get("WWW-Authenticate")
@@ -2270,6 +2279,9 @@ func (g *Gateway) saveBody(ctx context.Context, plan *adapter.Plan, prev *store.
 
 // fetchURL 是「单源完整取」的薄包装：非对冲路径与旧行为完全一致。
 func (g *Gateway) fetchURL(ctx context.Context, plan *adapter.Plan, prev *store.CacheEntry, u *url.URL, t fetchTarget) (*store.CacheEntry, bool, int, error) {
+	if t.c != nil {
+		t.c.KeepProbe = true
+	}
 	up, err := g.openUpstream(ctx, plan, prev, u, sourceIDFor(t), logicalHostFor(t, plan), t.c)
 	if err != nil {
 		// B16：顺序路径遇到网络类失败（超时/连接失败/无回应）时，本站
@@ -2277,6 +2289,9 @@ func (g *Gateway) fetchURL(ctx context.Context, plan *adapter.Plan, prev *store.
 		// 不再重试。明确响应（4xx/5xx/无效正文）不重试，直接换下一站。
 		if isNetworkFault(err) && takeRetryToken(ctx, logicalHostFor(t, plan)) {
 			metrics.RegistryRetry()
+			if t.c != nil {
+				t.c.ProbeReuse = true
+			}
 			up, err = g.openUpstream(ctx, plan, prev, u, sourceIDFor(t), logicalHostFor(t, plan), t.c)
 		}
 		if err != nil {

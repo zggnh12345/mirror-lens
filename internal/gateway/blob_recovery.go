@@ -1169,6 +1169,7 @@ func (g *Gateway) recoveryFetch(ctx context.Context, plan *adapter.Plan, t fetch
 				sched:      g.sched,
 				kind:       plan.Sched(),
 				cand:       cand,
+				ctx:        rctx,
 				remain:     resp.ContentLength,
 				known:      resp.ContentLength >= 0,
 			}
