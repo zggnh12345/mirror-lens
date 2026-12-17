@@ -486,6 +486,11 @@ func (g *Gateway) upstreamRequestFrom(ctx context.Context, plan *adapter.Plan, p
 			}
 		}
 		start := time.Now()
+		if t.c != nil {
+			// 主派发错误由本循环统一分类：失败走 reportSourceError 结算，
+			// 中性/终止分支显式 ReleaseProbe；openUpstreamAs 不得先释放。
+			t.c.KeepProbe = true
+		}
 		resp, err := g.doUpstream(ctx, plan, pm, prev, t.u, sourceIDFor(t), logicalHostFor(t, plan), t.c, onCommit)
 		if err != nil {
 			if errors.Is(err, errProbeBusy) {

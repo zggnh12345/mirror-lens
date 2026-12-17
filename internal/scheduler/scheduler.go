@@ -112,6 +112,8 @@ type Candidate struct {
 	// BreakerRev 是候选生成时看到的熔断状态版本：普通请求在飞期间
 	// 若熔断状态已被别的结果改写，本结果到达时只能记事件，不能关闭/
 	// 覆盖新熔断。Snapshot 标记候选来自真实候选生成（不是测试直接构造）。
+	// KeepProbe 表示调用方自行结算/释放探测资格（错误时不提前释放）。
+	KeepProbe  bool   `json:"-"`
 	BreakerRev int64  `json:"-"`
 	Snapshot   bool   `json:"-"`
 	ProbeTok   uint64 `json:"-"`

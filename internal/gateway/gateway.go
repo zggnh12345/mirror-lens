@@ -2019,7 +2019,7 @@ func (g *Gateway) openUpstreamAs(ctx context.Context, plan *adapter.Plan, prev *
 		probeHeld = true
 	}
 	releaseProbe := func() {
-		if probeHeld && g.sched != nil && plan != nil {
+		if probeHeld && g.sched != nil && plan != nil && (cand == nil || !cand.KeepProbe) {
 			g.sched.ReleaseProbe(plan.Sched(), cand)
 			probeHeld = false
 		}
