@@ -1946,6 +1946,10 @@ func (g *Gateway) pickUpstream(ctx context.Context, plan *adapter.Plan, prev *st
 			win = h.idx
 			return finishWin(*h)
 		case <-ctx.Done():
+			// 与 finishWin 同理：父取消时仍有 goroutine 可能尚未走到
+			// ReserveProbe，时点扫描会漏掉这些迟到的 KeepProbe 占用。
+			// 先排空未消费结果（每个迟到占用的结果都带候选令牌），再扫描兜底。
+			drainLosers(-1)
 			if held != nil {
 				drop(*held)
 			}

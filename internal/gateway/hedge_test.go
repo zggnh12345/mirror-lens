@@ -106,6 +106,69 @@ func TestHedgeLoserReleasesHalfOpenProbe(t *testing.T) {
 	t.Fatalf("对冲落败路未归还半开探测资格（b.probing 泄漏）: kind=github id=%d", slowID)
 }
 
+// L1-D5 回归：父取消出口也必须排水——时点扫描可能早于迟到路 ReserveProbe。
+func TestHedgeClientCancelDrainsLateProbe(t *testing.T) {
+	dir := t.TempDir()
+	st, err := store.Open(filepath.Join(dir, "t.db"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer st.Close()
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		time.Sleep(500 * time.Millisecond)
+		w.Header().Set("Content-Type", "text/plain")
+		_, _ = io.WriteString(w, "slow")
+	}))
+	defer srv.Close()
+	id := addSchedSource(t, st, "slow", srv.URL, 10, 100)
+	g, sch := g1aGW(t, st, scheduler.Config{Enabled: true, FailCooldown: 10 * time.Millisecond})
+	g.hedge = HedgeOptions{Enabled: true, After: 20 * time.Millisecond, Grace: 10 * time.Millisecond}
+	cs := sch.Candidates("github")
+	var cand scheduler.Candidate
+	for _, c := range cs {
+		if c.ID == id {
+			cand = c
+		}
+	}
+	if cand.ID == 0 {
+		t.Fatal("未找到源候选")
+	}
+	sch.ReportOutcome("github", cand, scheduler.OutcomeFail, 0)
+	time.Sleep(20 * time.Millisecond)
+	cs = sch.Candidates("github")
+	for _, c := range cs {
+		if c.ID == id {
+			cand = c
+		}
+	}
+	cand.KeepProbe = true
+	u, _ := url.Parse(srv.URL + "/file")
+	targets := []fetchTarget{{u: u, c: &cand}}
+	plan := &adapter.Plan{Kind: "raw", SchedKey: "github", Upstream: mustParse(t, srv.URL), Header: http.Header{}}
+	ctx, cancel := context.WithCancel(context.Background())
+	go func() {
+		time.Sleep(60 * time.Millisecond)
+		cancel()
+	}()
+	up, _, _, err := g.pickUpstream(ctx, plan, nil, targets)
+	if err == nil {
+		if up != nil {
+			up.cancel()
+			_ = up.resp.Body.Close()
+		}
+		t.Fatal("取消后不应返回成功上游")
+	}
+	deadline := time.Now().Add(2 * time.Second)
+	for time.Now().Before(deadline) {
+		c := scheduler.Candidate{ID: id, KeepProbe: true}
+		if sch.ReserveProbe(context.Background(), "github", &c) {
+			return
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	t.Fatalf("取消出口未归还探测资格: kind=github id=%d", id)
+}
+
 func mustParse(t *testing.T, raw string) *url.URL {
 	t.Helper()
 	u, err := url.Parse(raw)
