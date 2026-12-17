@@ -460,14 +460,24 @@ func (g *Gateway) fetchReplicaArtifact(ctx context.Context, plan *adapter.Plan, 
 	return g.fetchReplicaArtifactCore(ctx, plan, t, identityHost, nil)
 }
 
-func (g *Gateway) fetchReplicaArtifactCore(ctx context.Context, plan *adapter.Plan, t replicaTarget, identityHost string, guard *replicaSampleGuard) (replicaArtifact, int, error) {
-	var art replicaArtifact
+func (g *Gateway) fetchReplicaArtifactCore(ctx context.Context, plan *adapter.Plan, t replicaTarget, identityHost string, guard *replicaSampleGuard) (art replicaArtifact, code int, rerr error) {
 	// 3.5.18 18c：每个真实回源尝试最多贡献一个样本。deferred 统一在返回时
 	// 按分类写入；成功须过 Manifest 校验（走到 art 提交才算 OK）。
 	sample := store.DynamicSampleInput{
 		RegistryHost: t.registry, SourceID: t.sourceID, TS: g.now().UnixNano(),
 	}
+	cand := &scheduler.Candidate{ID: t.sourceID, KeepProbe: true}
 	defer func() {
+		if g.sched != nil && t.sourceID > 0 {
+			switch {
+			case rerr == nil:
+				g.sched.SettleProbe(plan.Sched(), cand, true)
+			case IsNeutralEgressError(rerr):
+				g.sched.ReleaseProbe(plan.Sched(), cand)
+			default:
+				g.sched.SettleProbe(plan.Sched(), cand, false)
+			}
+		}
 		// 嵌套竞速中被同 Registry 胜者取消的尝试不计样本（F03）。
 		if guard.suppressed() {
 			return
@@ -476,7 +486,7 @@ func (g *Gateway) fetchReplicaArtifactCore(ctx context.Context, plan *adapter.Pl
 	}()
 
 	var dispatched bool
-	up, err := g.openUpstreamAs(ctx, plan, nil, t.u, t.sourceID, t.registry, identityHost, &scheduler.Candidate{ID: t.sourceID}, &dispatched)
+	up, err := g.openUpstreamAs(ctx, plan, nil, t.u, t.sourceID, t.registry, identityHost, cand, &dispatched)
 	if err != nil {
 		// 只有真实派发后的失败（超时/无响应头）才计失败样本；派发前的
 		// 策略/预算/认证拒绝不计（F03）。TTFB 不可测，不虚构。

@@ -644,7 +644,9 @@ func (s *Scheduler) ReserveProbe(ctx context.Context, kind string, c *Candidate)
 	tok, gen, epoch, id := b.probeTok, c.Gen, c.Epoch, c.ID
 	c.ProbeTok = tok
 	s.mu.Unlock()
-	if ctx != nil {
+	// KeepProbe 表示调用方自行结算/释放探测资格：不能把回收挂在尝试 ctx 上，
+	// 否则正文读完 up.cancel() 会先于 settleTarget 结算回收令牌，结果被判 stale。
+	if ctx != nil && !c.KeepProbe {
 		// ctx 终止即确认旧请求已结束：只回收本令牌，绝不按 id 无条件清理。
 		context.AfterFunc(ctx, func() {
 			s.releaseProbeToken(kind, id, tok, gen, epoch)

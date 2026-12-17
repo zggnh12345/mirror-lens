@@ -1793,6 +1793,9 @@ func (g *Gateway) pickUpstream(ctx context.Context, plan *adapter.Plan, prev *st
 		if c := cancels[r.idx]; c != nil {
 			c()
 		}
+		if t := targets[r.idx]; t.c != nil && g.sched != nil {
+			g.sched.ReleaseProbe(plan.Sched(), t.c)
+		}
 	}
 
 	// take 把这一路的 ictx 释放挂到 up.cancel 上：调用方读完 Body 再调，
@@ -1829,6 +1832,11 @@ func (g *Gateway) pickUpstream(ctx context.Context, plan *adapter.Plan, prev *st
 					} else {
 						lastErr = r.err
 					}
+				}
+				// KeepProbe 路径不会随尝试 ctx 自动回收；所有失败/取消出口
+				// 必须在此归还探测资格，已由 reportSourceError 结算的为空操作。
+				if t := targets[r.idx]; t.c != nil && g.sched != nil {
+					g.sched.ReleaseProbe(plan.Sched(), t.c)
 				}
 				// 快速失败（404/429/连不上）：不必等计时器，立刻补下一个。
 				if started < n {
@@ -1912,6 +1920,11 @@ func (g *Gateway) pickUpstream(ctx context.Context, plan *adapter.Plan, prev *st
 		case <-ctx.Done():
 			if held != nil {
 				drop(*held)
+			}
+			for j := 0; j < started && j < n; j++ {
+				if t := targets[j]; t.c != nil && g.sched != nil {
+					g.sched.ReleaseProbe(plan.Sched(), t.c)
+				}
 			}
 			return nil, 0, started, ctx.Err()
 		}

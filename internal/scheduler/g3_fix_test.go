@@ -85,6 +85,45 @@ func TestG3SnapshotDoesNotConsumeProbe(t *testing.T) {
 	sc.ReleaseProbe("raw", &probe)
 }
 
+// KeepProbe：尝试 ctx 取消不得先于调用方结算回收令牌；否则失败结果被判
+// token_mismatch，熔断不倒计时、下一次请求又能抢到探测。
+func TestKeepProbeCancelDefersToCallerSettlement(t *testing.T) {
+	st := newStore(t)
+	defer st.Close()
+	cur := time.Unix(1700000000, 0)
+	sc := New(st, Config{Enabled: true, FailCooldown: time.Minute})
+	sc.now = func() time.Time { return cur }
+	addSource(t, st, "https://kp.example", true, 100, 1000)
+	c := sc.Candidates("raw")[0]
+	sc.Report("raw", c, false, 0)
+	cur = cur.Add(61 * time.Second)
+
+	cs := sc.Candidates("raw")
+	if len(cs) != 1 || !cs[0].Probe {
+		t.Fatalf("应进入半开待探测: %+v", cs)
+	}
+	probe := cs[0]
+	probe.KeepProbe = true
+	ctx, cancel := context.WithCancel(context.Background())
+	if !sc.ReserveProbe(ctx, "raw", &probe) {
+		t.Fatal("首次派发应取得探测资格")
+	}
+	cancel()
+	time.Sleep(20 * time.Millisecond)
+
+	// 结算前资格仍归本 attempt 所有，并发派发不可抢占。
+	if sc.ReserveProbe(context.Background(), "raw", &Candidate{ID: probe.ID}) {
+		t.Fatal("KeepProbe 下尝试 ctx 取消不应提前释放探测资格")
+	}
+	sc.ReportOutcome("raw", probe, OutcomeFail, 0)
+	cur = cur.Add(time.Second)
+	for _, c := range sc.Candidates("raw") {
+		if c.Probe {
+			t.Fatalf("失败结算应使熔断进入冷却，不应再次获得探测: %+v", c)
+		}
+	}
+}
+
 // 旧普通结果晚到：新探测在飞时不得清资格/删熔断；旧令牌结果不得影响新探测。
 func TestProbeOwnershipLateResults(t *testing.T) {
 	st := newStore(t)

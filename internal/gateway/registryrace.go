@@ -338,6 +338,9 @@ func (g *Gateway) raceManifest(ctx context.Context, plan *adapter.Plan, prev *st
 			// 第二路才是竞速带来的额外上游请求；第一路本来就要发。
 			metrics.RegistryRaceExtra()
 		}
+		if t.c != nil {
+			t.c.KeepProbe = true
+		}
 		go func() {
 			st := time.Now()
 			// dialed 表示该 slot 真正进入 openUpstream 调用边界；必须在调用前
@@ -363,15 +366,22 @@ func (g *Gateway) raceManifest(ctx context.Context, plan *adapter.Plan, prev *st
 						up.att.abort()
 					}
 				}
+				if t.c != nil && g.sched != nil {
+					g.sched.ReleaseProbe(plan.Sched(), t.c)
+				}
 				ch <- raceResult{slot: slot, start: st, err: errHedgeCanceled, dialed: dialed}
 				return
+			}
+			if up == nil && err != nil && t.c != nil && g.sched != nil {
+				g.reportSourceError(plan.Sched(), t, err, time.Since(st), scheduler.Hint{Mode: "race"})
+				g.sched.ReleaseProbe(plan.Sched(), t.c)
 			}
 			ch <- raceResult{slot: slot, up: up, start: st, err: err, dialed: dialed}
 			if up == nil {
 				return
 			}
 			// 已经交出去就由调用方负责；没交出去（另一路先胜、请求被取消）
-			// 就自己把 Body 关掉，绝不留悬空响应体。
+			// 就自己把 Body 关掉，绝不留悬空响应体；KeepProbe 资格同时归还。
 			select {
 			case <-taken[slot]:
 			case <-done:
@@ -379,6 +389,9 @@ func (g *Gateway) raceManifest(ctx context.Context, plan *adapter.Plan, prev *st
 				up.cancel()
 				if up.att != nil {
 					up.att.abort()
+				}
+				if t.c != nil && g.sched != nil {
+					g.sched.ReleaseProbe(plan.Sched(), t.c)
 				}
 			}
 		}()
