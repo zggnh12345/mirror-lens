@@ -576,19 +576,56 @@ func (s *Scheduler) IsManualSegment(kind string, id int64) bool {
 	return false
 }
 
+// ReserveProbe 在真正派发前占用半开探测资格（R0.4 §3.2/§3.5）。
+// 非半开源直接返回 true（无需登记）；半开且已有在飞探测时返回 false，
+// 调用方应跳过该源并改派下一个候选。资格在提交前失败时用 ReleaseProbe 归还，
+// 终态由 ReportOutcome 清理（失败清 probing、成功删 breaker、中性释放）。
+func (s *Scheduler) ReserveProbe(kind string, id int64) bool {
+	if s == nil {
+		return true
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	b := s.brk[pkey(kind, id)]
+	if b == nil || b.fails == 0 {
+		return true
+	}
+	now := s.now()
+	if now.Before(b.until) {
+		return false
+	}
+	if b.probing && now.Sub(b.probeAt) < probeStale {
+		return false
+	}
+	b.probing, b.probeAt = true, now
+	return true
+}
+
+// ReleaseProbe 归还本次派发占用的半开探测资格（提交前失败/取消时调用）。
+func (s *Scheduler) ReleaseProbe(kind string, id int64) {
+	if s == nil {
+		return
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if b := s.brk[pkey(kind, id)]; b != nil && b.probing {
+		b.probing = false
+	}
+}
+
 // CandidatesN 取前 limit 个源。分片并行要按 Worker 数凑源，
 // 不该被回退链长度（max_candidates）卡住。
 func (s *Scheduler) CandidatesN(kind string, limit int) []Candidate {
-	return s.candidatesN(kind, limit, true)
+	return s.candidatesN(kind, limit)
 }
 
-// candidatesN 是 CandidatesN 的内部实现；consumeProbe=false 用于面板/诊断
-// 等只读查询，不得占用半开探测名额（R0.4 §3：查询不占探测）。
-func (s *Scheduler) candidatesN(kind string, limit int, consumeProbe bool) []Candidate {
+// candidatesN 是 CandidatesN 的内部实现。候选生成/排序/缓存命中一律只读：
+// 半开探测资格只能在真正派发前由 ReserveProbe 取得（R0.4 §3.1/§3.2）。
+func (s *Scheduler) candidatesN(kind string, limit int) []Candidate {
 	if !s.Enabled() {
 		return nil
 	}
-	if out, ok := s.cached(kind, limit, consumeProbe); ok {
+	if out, ok := s.cached(kind, limit); ok {
 		return out
 	}
 	// 重建期间配置代次可能连续变化：有界重试，避免递归无界增长/活锁。
@@ -604,7 +641,7 @@ func (s *Scheduler) candidatesN(kind string, limit int, consumeProbe bool) []Can
 				lk.Unlock()
 			}
 		}()
-		if out, ok := s.cached(kind, limit, consumeProbe); ok {
+		if out, ok := s.cached(kind, limit); ok {
 			return out
 		}
 		// 锁内取配置代次快照，锁外查库（不持 s.mu 做 I/O）。
@@ -706,11 +743,11 @@ func (s *Scheduler) candidatesN(kind string, limit int, consumeProbe bool) []Can
 			items = append(items, Candidate{ID: st.ID, Name: st.Name, BaseURL: st.BaseURL, Score: score(st, s.cfg.SpeedCapKBps), Trust: st.Trust, Preferred: st.Preferred, GroupRank: st.GroupRank, Gen: s.gen[st.ID] + 1, GhcrPrefix: st.GhcrPrefix, RangeCap: st.RangeCap, RangeAt: st.RangeAt, SpeedKBps: st.SpeedKBps, RegistryPath: st.RegistryPath, Epoch: epoch})
 		}
 		s.lists[kind] = listEntry{items: items, okAt: okAt, at: s.now(), epoch: epoch}
-		out := s.guardFilter(kind, s.orderN(kind, items, limit, consumeProbe))
+		out := s.guardFilter(kind, s.orderN(kind, items, limit))
 		if len(out) == 0 {
 			// 候选掉空是「换源没得换」的直接原因，必须能一眼看到是哪一层清空的。
 			log.Printf("调度：候选为空 kind=%s raw=%d 通过TTL=%d 出列表=%d（guard 之后 %d）",
-				kind, len(stats), len(items), len(s.orderN(kind, items, limit, false)), len(out))
+				kind, len(stats), len(items), len(s.orderN(kind, items, limit)), len(out))
 		}
 		s.mu.Unlock()
 		return out
@@ -727,7 +764,7 @@ func exhaustionCount(st *store.Store) uint64 {
 }
 
 // cached 返回仍在 TTL 内的候选列表。
-func (s *Scheduler) cached(kind string, limit int, consumeProbe bool) ([]Candidate, bool) {
+func (s *Scheduler) cached(kind string, limit int) ([]Candidate, bool) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	le, ok := s.lists[kind]
@@ -742,10 +779,10 @@ func (s *Scheduler) cached(kind string, limit int, consumeProbe bool) ([]Candida
 		cutoff := s.now().Unix() - int64(s.st.RecoveryTTL()/time.Second)
 		items = freshByLastSuccess(items, le.okAt, cutoff)
 	}
-	out := s.guardFilter(kind, s.orderN(kind, items, limit, consumeProbe))
+	out := s.guardFilter(kind, s.orderN(kind, items, limit))
 	if len(out) == 0 {
 		log.Printf("调度：候选为空(缓存) kind=%s 缓存=%d TTL后=%d 出列表=%d guard耗尽=%d",
-			kind, rawN, len(items), len(s.orderN(kind, items, limit, false)), exhaustionCount(s.st))
+			kind, rawN, len(items), len(s.orderN(kind, items, limit)), exhaustionCount(s.st))
 	}
 	return out, true
 }
@@ -799,10 +836,10 @@ func groupKey(rank int) int {
 // 打开的直接排除（降权仍会排前面，白等一次超时）；半开的排队尾，有健康源
 // 时不拿真实请求去赌；冷却逾期一个周期未探，则插队首只试一次。
 func (s *Scheduler) order(kind string, in []Candidate) []Candidate {
-	return s.orderN(kind, in, 0, true)
+	return s.orderN(kind, in, 0)
 }
 
-func (s *Scheduler) orderN(kind string, in []Candidate, limit int, consumeProbe bool) []Candidate {
+func (s *Scheduler) orderN(kind string, in []Candidate, limit int) []Candidate {
 	now := s.now()
 	out := make([]Candidate, 0, len(in))
 	for _, c := range in {
@@ -810,12 +847,7 @@ func (s *Scheduler) orderN(kind string, in []Candidate, limit int, consumeProbe 
 			if now.Before(b.until) {
 				continue
 			}
-			if b.probing && now.Sub(b.probeAt) < probeStale {
-				continue
-			}
-			if consumeProbe {
-				b.probing, b.probeAt = true, now
-			}
+			// 查询/排序只读：探测资格由派发前 ReserveProbe 原子占用（§3.1/§3.5）。
 			c.Probe = true
 			c.Score = -1
 			if now.Sub(b.until) >= s.cfg.FailCooldown {
@@ -1246,6 +1278,12 @@ func (s *Scheduler) ReportOutcome(kind string, c Candidate, o Outcome, d time.Du
 		rev, at := s.brev[k], s.now()
 		s.mu.Unlock()
 		s.staleMu.Lock()
+		// L1-F4：旧代次事件账有界（保留最近 256 条），避免长跑单调增长。
+		const staleEventMax = 256
+		if len(s.staleEvents) >= staleEventMax {
+			copy(s.staleEvents, s.staleEvents[len(s.staleEvents)-staleEventMax+1:])
+			s.staleEvents = s.staleEvents[:staleEventMax-1]
+		}
 		s.staleEvents = append(s.staleEvents, StaleOutcomeEvent{
 			SourceID: c.ID, Kind: kind, Epoch: c.Epoch, Gen: c.Gen,
 			Outcome: o, Code: code, Rev: rev, At: at,
@@ -1271,6 +1309,10 @@ func (s *Scheduler) ReportOutcome(kind string, c Candidate, o Outcome, d time.Du
 	case OutcomeMiss, OutcomeAuth, OutcomeLocalEgress:
 		// 中性结果：不建粘性、不清熔断、不进冷却，也不写状态行。
 		// 已有粘性也不动——它是这台源上一次「真拿到内容」的证明。
+		// 但本次若占用了半开探测资格，中性出口按 §3.3 释放本次资格。
+		if b := s.brk[k]; b != nil && b.probing {
+			b.probing = false
+		}
 	default:
 		b := s.brk[k]
 		if b == nil {
@@ -1566,7 +1608,7 @@ type SnapshotRow struct {
 func (s *Scheduler) Snapshot(kinds []string) []SnapshotRow {
 	var out []SnapshotRow
 	for _, k := range kinds {
-		cs := s.candidatesN(k, s.cfg.MaxCandidates, false)
+		cs := s.candidatesN(k, s.cfg.MaxCandidates)
 		if len(cs) == 0 {
 			continue
 		}

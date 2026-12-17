@@ -62,8 +62,8 @@ func TestT23RankDifferential(t *testing.T) {
 		{ID: 1, Name: "pinned", GroupRank: 1, Preferred: true, Score: 0.5, Trust: 2},
 		{ID: 2, Name: "other", GroupRank: 1, Preferred: false, Score: 0.5, Trust: 2},
 	}
-	a := sAtCap.orderN("docker", cands, 10, true)
-	b := sFree.orderN("docker", cands, 10, true)
+	a := sAtCap.orderN("docker", cands, 10)
+	b := sFree.orderN("docker", cands, 10)
 	if len(a) != len(b) {
 		t.Fatalf("长度不同: %d vs %d", len(a), len(b))
 	}

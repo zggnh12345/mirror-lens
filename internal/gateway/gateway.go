@@ -1333,6 +1333,9 @@ var errHedgeCanceled = errors.New("upstream canceled by hedge")
 // 但不能写缓存，也不能算作源站失败。
 var errRaceLost = errors.New("race lost: cache already committed")
 
+// errProbeBusy 表示该源的半开探测资格已被另一路派发占用（L1-F1）。
+var errProbeBusy = errors.New("half-open probe already in flight")
+
 // errNotCacheable 是保存路径的兜底：走到这里说明入口分流漏了，
 // 绝不能把内容写进公共缓存。
 var errNotCacheable = errors.New("plan is not cacheable")
@@ -1347,25 +1350,41 @@ type hedgeRes struct {
 
 // settleTarget 处理一次上游尝试的结果：记账，并决定结束、换源还是放弃。
 func (g *Gateway) settleTarget(ctx context.Context, plan *adapter.Plan, t fetchTarget, start time.Time, e *store.CacheEntry, notMod bool, code int, err error, mode relayMode) (settleAction, *store.CacheEntry, bool, error) {
+	if errors.Is(err, errProbeBusy) {
+		// 半开探测已被另一路派发占用：本路不拨号、不记源账，直接换下一个候选。
+		return settleNext, nil, false, err
+	}
 	if IsLocalEgressError(err) {
 		g.reportSourceError(plan.Sched(), t, err, time.Since(start))
 		return settleAbort, nil, false, err
 	}
 	if errors.Is(err, errHedgeCanceled) {
 		// 主动取消是中性事件，不能当成源站失败。
+		if g.sched != nil && t.c != nil {
+			g.sched.ReleaseProbe(plan.Sched(), t.c.ID)
+		}
 		return settleNext, nil, false, err
 	}
 	if errors.Is(err, errRaceLost) {
 		// 竞速输家：另一条链已经提交了同一份内容，本链直接收工。
+		if g.sched != nil && t.c != nil {
+			g.sched.ReleaseProbe(plan.Sched(), t.c.ID)
+		}
 		return settleAbort, nil, false, err
 	}
 	if errors.Is(err, errUnifiedSuppressed) {
 		// 同 Identity 已被另一条链占住：本链不发送，也不罚任何源。
+		if g.sched != nil && t.c != nil {
+			g.sched.ReleaseProbe(plan.Sched(), t.c.ID)
+		}
 		return settleAbort, nil, false, err
 	}
 	if unified.IsBudgetExhausted(err) {
 		// 预算是本服务自己的终止条件：不是源故障，不记失败、不进冷却，
 		// 也不能让 AIMD 把它当丢包。请求由上层回 503。
+		if g.sched != nil && t.c != nil {
+			g.sched.ReleaseProbe(plan.Sched(), t.c.ID)
+		}
 		return settleAbort, nil, false, err
 	}
 	if err == nil {
@@ -1386,6 +1405,9 @@ func (g *Gateway) settleTarget(ctx context.Context, plan *adapter.Plan, t fetchT
 	// 换源也一样超限，直接交给流式链路。
 	var tl *tooLargeError
 	if errors.As(err, &tl) {
+		if g.sched != nil && t.c != nil {
+			g.sched.ReleaseProbe(plan.Sched(), t.c.ID)
+		}
 		return settleAbort, nil, false, err
 	}
 	// 404/410 是缺文件不是源坏了：按故障处理会误伤冷却，记 Miss 后继续换源。
@@ -1421,7 +1443,12 @@ func (g *Gateway) settleTarget(ctx context.Context, plan *adapter.Plan, t fetchT
 	if mode == relaySequential {
 		// 最高优先级终止守卫：父取消/parent deadline/scope 耗尽/budget/
 		// 本地出站错误/超大响应先于 generalPolicy 判定，立即终止零后继。
+		// 这些分支既不 Report 也不 ReportOutcome，须显式归还探测资格
+		// （否则只能等 probeStale 超时，阻塞同一源的下一次半开探测）。
 		if isTerminalTargetError(ctx, err) {
+			if g.sched != nil && t.c != nil {
+				g.sched.ReleaseProbe(plan.Sched(), t.c.ID)
+			}
 			return settleAbort, nil, false, err
 		}
 		// 一般 policy missing 是配置错误，不是源故障：绝不记到源站账上。
@@ -1433,12 +1460,21 @@ func (g *Gateway) settleTarget(ctx context.Context, plan *adapter.Plan, t fetchT
 			!errors.Is(err, ErrRedirectTargetUntrusted) &&
 			!errors.Is(err, ErrRedirectTargetDisabled) &&
 			!errors.Is(err, ErrRedirectTargetRetired) {
+			if g.sched != nil && t.c != nil {
+				g.sched.ReleaseProbe(plan.Sched(), t.c.ID)
+			}
 			return settleNext, nil, false, err
 		}
 		if !isRelayableTargetError(ctx, err) {
+			if g.sched != nil && t.c != nil {
+				g.sched.ReleaseProbe(plan.Sched(), t.c.ID)
+			}
 			return settleAbort, nil, false, err
 		}
 	} else if !isSourceFault(err) {
+		if g.sched != nil && t.c != nil {
+			g.sched.ReleaseProbe(plan.Sched(), t.c.ID)
+		}
 		return settleAbort, nil, false, err
 	}
 	if t.c == nil {
@@ -1454,6 +1490,10 @@ func (g *Gateway) settleTarget(ctx context.Context, plan *adapter.Plan, t fetchT
 		g.sched.Report(plan.Sched(), *t.c, false, time.Since(start), hint)
 		// 带宽控制也要知道它刚失败：429 时照原并发打只会拖长冷却。
 		g.sched.Observe(t.c.ID, 0, 0, false, hint.Code)
+	}
+	// 无论客户端是否已取消，本次尝试都已结束，探测资格到此归还。
+	if g.sched != nil && t.c != nil {
+		g.sched.ReleaseProbe(plan.Sched(), t.c.ID)
 	}
 	loggw(slog.LevelWarn, "源不可用，换下一个", ctx, plan, codeFor(err), err, "source", t.c.Name)
 	return settleNext, nil, false, err
@@ -1935,8 +1975,23 @@ func (g *Gateway) openUpstreamAs(ctx context.Context, plan *adapter.Plan, prev *
 	if sc := unified.FromContext(ctx); sc != nil && sc.Exhausted() {
 		return nil, &unified.ExhaustedError{Kind: "P", Max: unified.PMax}
 	}
+	// L1-F1：半开探测资格只在真正派发前占用；并发派发仅一路成功。
+	probeHeld := false
+	if g.sched != nil && plan != nil && sourceID != 0 {
+		if !g.sched.ReserveProbe(plan.Sched(), sourceID) {
+			return nil, errProbeBusy
+		}
+		probeHeld = true
+	}
+	releaseProbe := func() {
+		if probeHeld && g.sched != nil && plan != nil {
+			g.sched.ReleaseProbe(plan.Sched(), sourceID)
+			probeHeld = false
+		}
+	}
 	ctx, err := g.withRegistryPolicy(ctx, plan, sourceID, policyHost, identityHost, u)
 	if err != nil {
+		releaseProbe()
 		return nil, err
 	}
 	uctx, cancel := context.WithCancel(ctx)
@@ -1957,6 +2012,7 @@ func (g *Gateway) openUpstreamAs(ctx context.Context, plan *adapter.Plan, prev *
 	req, err := http.NewRequestWithContext(uctx, http.MethodGet, u.String(), nil)
 	if err != nil {
 		cancel()
+		releaseProbe()
 		return nil, err
 	}
 	req.Header.Set("User-Agent", "mirror-lens/"+Version+" (+https://github.com/zggnh12345/mirror-lens)")
@@ -1981,11 +2037,13 @@ func (g *Gateway) openUpstreamAs(ctx context.Context, plan *adapter.Plan, prev *
 	att, aerr := g.beginUnifiedAttemptAs(ctx, plan, identityHost, sourceID)
 	if aerr != nil {
 		cancel()
+		releaseProbe()
 		return nil, aerr
 	}
 	if att != nil {
 		if derr := att.dispatch(); derr != nil {
 			cancel()
+			releaseProbe()
 			return nil, derr
 		}
 	}
@@ -2002,6 +2060,7 @@ func (g *Gateway) openUpstreamAs(ctx context.Context, plan *adapter.Plan, prev *
 			att.abort()
 		}
 		cancel()
+		releaseProbe()
 		return nil, err
 	}
 	return &upstream{

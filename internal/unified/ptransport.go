@@ -7,6 +7,24 @@ import (
 
 type scopeKey struct{}
 
+type commitHookKey struct{}
+
+// WithCommitHook 绑定「真正越过提交点」回调（PTransport.Commit 成功后调用）。
+func WithCommitHook(ctx context.Context, fn func()) context.Context {
+	if ctx == nil || fn == nil {
+		return ctx
+	}
+	return context.WithValue(ctx, commitHookKey{}, fn)
+}
+
+func commitHookFrom(ctx context.Context) func() {
+	if ctx == nil {
+		return nil
+	}
+	fn, _ := ctx.Value(commitHookKey{}).(func())
+	return fn
+}
+
 // WithScope 把 RequestScope 绑到请求 Context。所有 Registry 上游请求
 // （含 Token 获取与认证重发）必须携带它，P 才能被完整计量。
 func WithScope(ctx context.Context, s *Scope) context.Context {
@@ -66,6 +84,9 @@ func (t *PTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 	}
 	if !res.Commit() {
 		return nil, ErrBudgetExhausted
+	}
+	if fn := commitHookFrom(req.Context()); fn != nil {
+		fn()
 	}
 	if t.OnCommit != nil {
 		t.OnCommit()

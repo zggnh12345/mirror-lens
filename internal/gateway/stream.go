@@ -240,7 +240,7 @@ func (g *Gateway) fillStream(w http.ResponseWriter, r *http.Request, plan *adapt
 // 缺值/不可比/小层/零预算一律 fail-closed（evaluated=false 或 trigger=false），
 // 绝不改候选顺序、共享截止、404/503 提前 continue 或 epoch 语义，
 // 也不新增任何上游请求。
-func (g *Gateway) evaluateLayerWait(plan *adapter.Plan, targets []fetchTarget) (bool, bool, scheduler.DegradeReason) {
+func (g *Gateway) evaluateLayerWait(plan *adapter.Plan, targets []fetchTarget, deadline ...time.Time) (bool, bool, scheduler.DegradeReason) {
 	if g == nil || plan == nil || g.sched == nil || plan.ResourceKind != adapter.ResourceBlob {
 		return false, false, scheduler.DegradeEntry
 	}
@@ -292,11 +292,21 @@ func (g *Gateway) evaluateLayerWait(plan *adapter.Plan, targets []fetchTarget) (
 		}
 		return false, false, rb
 	}
+	// L1-F5：D-4 的等待预算取整请求共享截止的剩余，不用配置上限重开预算。
+	budget := g.sched.WaitTimeout()
+	if len(deadline) > 0 && !deadline[0].IsZero() {
+		if rem := time.Until(deadline[0]); rem < budget {
+			budget = rem
+		}
+	}
+	if budget <= 0 {
+		return false, false, scheduler.DegradeNoBudget
+	}
 	_, trigger, reason := scheduler.AutoWaitBenefit(scheduler.WaitInputs{
 		LayerBytes:          plan.LayerBytes,
 		VPreferred:          vp,
 		VBackup:             vb,
-		WaitBudgetRemaining: g.sched.WaitTimeout(),
+		WaitBudgetRemaining: budget,
 		EntryApplicable:     true,
 	})
 	// 已拿齐层长与两侧可比速度并跑完公式 ⇒ D-4 已完整评估。
@@ -329,22 +339,22 @@ func (g *Gateway) upstreamRequestFrom(ctx context.Context, plan *adapter.Plan, p
 	// B/D1+D5：首派前的判据入口。只把已校验描述符层长挂到 Plan 并评估
 	// 自动等待收益；缺值/不可比/小层一律 fail-closed（wait_triggered=0），
 	// 不改 A 的候选顺序、共享截止、404/503 提前 continue 与 epoch 校验。
-	waitTrigger, waitEvaluated, waitReason := g.evaluateLayerWait(plan, targets)
+	// 整请求共享等待截止：首候选取 min(now+wait_timeout, ctx.Deadline)，
+	// 后续候选只用剩余预算，耗尽转非阻塞。D-4 判定使用同一预算（L1-F5）。
+	var deadline time.Time
+	if g.sched != nil && g.sched.Enabled() {
+		deadline = time.Now().Add(g.sched.WaitTimeout())
+		if d, ok := ctx.Deadline(); ok && d.Before(deadline) {
+			deadline = d
+		}
+	}
+	waitTrigger, waitEvaluated, waitReason := g.evaluateLayerWait(plan, targets, deadline)
 	// C 只读诊断钩子：记录 D-5 退化原因（固定枚举），不参与任何派发判定。
 	diagObserveDegrade(plan, waitReason)
 	if pm != nil {
 		targets = targets[:1] // 续传只认官方源
 		if len(targets) == 1 {
 			targets[0] = fetchTarget{u: plan.Upstream}
-		}
-	}
-	// 整请求共享等待截止：首候选取 min(now+wait_timeout, ctx.Deadline)，
-	// 后续候选只用剩余预算，耗尽转非阻塞。
-	var deadline time.Time
-	if g.sched != nil && g.sched.Enabled() {
-		deadline = time.Now().Add(g.sched.WaitTimeout())
-		if d, ok := ctx.Deadline(); ok && d.Before(deadline) {
-			deadline = d
 		}
 	}
 	seen := map[int64]bool{}
@@ -363,7 +373,7 @@ func (g *Gateway) upstreamRequestFrom(ctx context.Context, plan *adapter.Plan, p
 		epoch = g.sched.Epoch()
 		next := g.targets(plan, prev)
 		// F2：新链的等待判定必须基于新代次候选重算，不能沿用旧判定。
-		waitTrigger, waitEvaluated, waitReason = g.evaluateLayerWait(plan, next)
+		waitTrigger, waitEvaluated, waitReason = g.evaluateLayerWait(plan, next, deadline)
 		diagObserveDegrade(plan, waitReason)
 		if pm != nil {
 			next = next[:1]
@@ -434,12 +444,25 @@ func (g *Gateway) upstreamRequestFrom(ctx context.Context, plan *adapter.Plan, p
 			}
 			continue
 		}
+		// L1-F1：探测资格只能在真正派发前占用；候选生成/排序/缓存命中一律只读。
+		if t.c != nil && g.sched != nil && !g.sched.ReserveProbe(plan.Sched(), t.c.ID) {
+			releaseLease(l)
+			continue
+		}
+		var onCommit func()
 		if t.c != nil {
-			attempts++
+			onCommit = func() {
+				attempts++
+			}
 		}
 		start := time.Now()
-		resp, err := g.doUpstream(ctx, plan, pm, prev, t.u, sourceIDFor(t), logicalHostFor(t, plan))
+		resp, err := g.doUpstream(ctx, plan, pm, prev, t.u, sourceIDFor(t), logicalHostFor(t, plan), onCommit)
 		if err != nil {
+			if t.c != nil && g.sched != nil {
+				// 终态错误同样归还：已提交后取消不会再有 ReportOutcome 清理，
+				// 继续挂着资格只会阻塞下一探测到 probeStale。
+				g.sched.ReleaseProbe(plan.Sched(), t.c.ID)
+			}
 			releaseLease(l)
 			// 最高优先级终止守卫，与 generalPolicy 正交：父取消/parent deadline/
 			// scope 耗尽/budget/本地出站错误/超大响应先于一切配置错误判定，
@@ -510,6 +533,9 @@ func (g *Gateway) upstreamRequestFrom(ctx context.Context, plan *adapter.Plan, p
 		if werr != nil {
 			resp.Body.Close()
 			releaseLease(l)
+			if t.c != nil && g.sched != nil {
+				g.sched.ReleaseProbe(plan.Sched(), t.c.ID)
+			}
 			lastErr = werr
 			continue
 		}
@@ -541,7 +567,7 @@ func retryableFromMirror(code int) bool {
 	return code >= 500
 }
 
-func (g *Gateway) doUpstream(ctx context.Context, plan *adapter.Plan, pm *cache.PartialMeta, prev *store.CacheEntry, u *url.URL, sourceID int64, logicalHost string) (*http.Response, error) {
+func (g *Gateway) doUpstream(ctx context.Context, plan *adapter.Plan, pm *cache.PartialMeta, prev *store.CacheEntry, u *url.URL, sourceID int64, logicalHost string, onCommit func()) (*http.Response, error) {
 	if sc := unified.FromContext(ctx); sc != nil && sc.Exhausted() {
 		return nil, &unified.ExhaustedError{Kind: "P", Max: unified.PMax}
 	}
@@ -575,6 +601,20 @@ func (g *Gateway) doUpstream(ctx context.Context, plan *adapter.Plan, pm *cache.
 		} else if prev.LastModified != "" {
 			req.Header.Set("If-Modified-Since", prev.LastModified)
 		}
+	}
+	var once sync.Once
+	mark := func() {
+		once.Do(func() {
+			if onCommit != nil {
+				onCommit()
+			}
+		})
+	}
+	ctx = unified.WithCommitHook(ctx, mark)
+	req = req.WithContext(ctx)
+	if !v2auth.IsRegistryRequest(ctx) {
+		// 非 Registry 路径无 PTransport 提交点：构造成功、即将发出即视为提交。
+		mark()
 	}
 	return g.cli.Do(req)
 }

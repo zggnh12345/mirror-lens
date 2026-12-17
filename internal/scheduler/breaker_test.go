@@ -25,8 +25,20 @@ func TestHalfOpenAllowsOneProbe(t *testing.T) {
 	if len(cs) != 1 || !cs[0].Probe {
 		t.Fatalf("冷却结束应放一个探测，实际 %+v", cs)
 	}
-	if n := len(sc.Candidates("raw")); n != 0 {
-		t.Fatalf("探测在飞时不该再放第二个，实际 %d 个", n)
+	// 重复查询/候选生成都可见，不占探测资格（R0.4 §3.1/§3.5）。
+	if n := sc.Candidates("raw"); len(n) != 1 || !n[0].Probe {
+		t.Fatalf("重复查询应仍可见半开候选，实际 %+v", n)
+	}
+	if !sc.ReserveProbe("raw", cs[0].ID) {
+		t.Fatal("首次派发应取得半开探测资格")
+	}
+	if sc.ReserveProbe("raw", cs[0].ID) {
+		t.Fatal("探测在飞时不应再放第二个")
+	}
+	// 提交前失败归还后，下一次派发可重新取得资格。
+	sc.ReleaseProbe("raw", cs[0].ID)
+	if !sc.ReserveProbe("raw", cs[0].ID) {
+		t.Fatal("归还后应可再次取得探测资格")
 	}
 
 	sc.Report("raw", cs[0], true, 0)

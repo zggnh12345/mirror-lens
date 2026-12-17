@@ -349,14 +349,17 @@ func TestT19HundredProbeBarrier(t *testing.T) {
 	cur = cur.Add(2 * time.Minute) // 冷却逾期，进入半开（缓存也随之过期重建）
 
 	var wg sync.WaitGroup
-	var probes, bSeen atomic.Int32
+	var grants, visible, bSeen atomic.Int32
 	for i := 0; i < 100; i++ {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
 			for _, c := range s.Candidates("raw") {
 				if c.ID == a && c.Probe {
-					probes.Add(1)
+					visible.Add(1)
+					if s.ReserveProbe("raw", a) {
+						grants.Add(1)
+					}
 				}
 				if c.ID == b && !c.Probe {
 					bSeen.Add(1)
@@ -365,8 +368,11 @@ func TestT19HundredProbeBarrier(t *testing.T) {
 		}()
 	}
 	wg.Wait()
-	if got := probes.Load(); got != 1 {
-		t.Fatalf("并发半开应恰有 1 个探测，实际 %d", got)
+	if got := visible.Load(); got != 100 {
+		t.Fatalf("重复查询都应可见半开候选，实际 %d/100", got)
+	}
+	if got := grants.Load(); got != 1 {
+		t.Fatalf("并发半开应恰有 1 个取得探测资格，实际 %d", got)
 	}
 	if got := bSeen.Load(); got != 100 {
 		t.Fatalf("健康源应每次都可派，实际 %d/100", got)
@@ -439,11 +445,12 @@ func TestT32LongProbeNoSecond(t *testing.T) {
 	}
 	cur = cur.Add(2 * time.Minute) // 首个半开探测周期
 
-	// 探测在飞期间把时钟推过 probeStale(30s)，并发到来：每批至多一个探测。
+	// 探测在飞期间把时钟推过 probeStale(30s)，并发到来：查询都可见，
+	// 但真正派发前 ReserveProbe 只允许一路取得探测资格（§3.1/§3.5）。
 	for round := 0; round < 2; round++ {
 		cur = cur.Add(40 * time.Second)
 		var wg sync.WaitGroup
-		var observers atomic.Int32
+		var visible, grants atomic.Int32
 		for i := 0; i < 100; i++ {
 			wg.Add(1)
 			go func() {
@@ -455,7 +462,10 @@ func TestT32LongProbeNoSecond(t *testing.T) {
 					}
 				}
 				if n > 0 {
-					observers.Add(1)
+					visible.Add(1)
+					if s.ReserveProbe("raw", a) {
+						grants.Add(1)
+					}
 				}
 				if n > 1 {
 					t.Errorf("单次快照出现 %d 个并行探测", n)
@@ -463,9 +473,13 @@ func TestT32LongProbeNoSecond(t *testing.T) {
 			}()
 		}
 		wg.Wait()
-		if got := observers.Load(); got != 1 {
-			t.Fatalf("第 %d 轮并发应恰有 1 个探测持有者，实际 %d", round+1, got)
+		if got := visible.Load(); got != 100 {
+			t.Fatalf("第 %d 轮查询都应可见半开候选，实际 %d", round+1, got)
 		}
+		if got := grants.Load(); got != 1 {
+			t.Fatalf("第 %d 轮并发应恰有 1 个取得探测资格，实际 %d", round+1, got)
+		}
+		s.ReleaseProbe("raw", a)
 	}
 }
 
@@ -533,23 +547,29 @@ func TestT43SharedBreakerAcrossEntries(t *testing.T) {
 			defer wg.Done()
 			for _, c := range s.Candidates("raw") {
 				if c.ID == a && c.Probe {
-					pRaw.Add(1)
+					if s.ReserveProbe("raw", a) {
+						pRaw.Add(1)
+					}
 				}
 			}
 			for _, c := range s.Candidates("release") {
 				if c.ID == a && c.Probe {
-					pRel.Add(1)
+					if s.ReserveProbe("release", a) {
+						pRel.Add(1)
+					}
 				}
 			}
 		}()
 	}
 	wg.Wait()
 	if got := pRaw.Load(); got != 1 {
-		t.Fatalf("raw 同轮应恰有 1 个探测，实际 %d", got)
+		t.Fatalf("raw 同轮应恰有 1 个取得探测资格，实际 %d", got)
 	}
 	if got := pRel.Load(); got != 1 {
 		t.Fatalf("release 是不同 breaker，应独立放行 1 个探测，实际 %d", got)
 	}
+	s.ReleaseProbe("raw", a)
+	s.ReleaseProbe("release", a)
 
 	// 旧配置代次结果只进事件账，不改新轮的熔断计数。
 	s.mu.Lock()

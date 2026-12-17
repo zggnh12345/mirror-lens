@@ -59,13 +59,21 @@ func TestG3SnapshotDoesNotConsumeProbe(t *testing.T) {
 			t.Fatalf("快照应展示待探测候选且不消费探测 (i=%d): %+v", i, rows)
 		}
 	}
-	// 查询后探测资格仍完整：第一次真实候选查询拿到探测并占用。
+	// 查询后探测资格仍完整：查询仍可见半开候选，但派发前 ReserveProbe 只放一路。
 	if cs := sc.Candidates("raw"); len(cs) != 1 || !cs[0].Probe {
-		t.Fatalf("快照后真实查询应拿到唯一探测: %+v", cs)
+		t.Fatalf("快照后真实查询应拿到半开候选: %+v", cs)
 	}
-	if cs := sc.Candidates("raw"); len(cs) != 0 {
-		t.Fatalf("探测占用后第二次查询应为空: %+v", cs)
+	if !sc.ReserveProbe("raw", 1) {
+		t.Fatal("首次派发应取得探测资格")
 	}
+	if sc.ReserveProbe("raw", 1) {
+		t.Fatal("探测占用后第二次派发不应再取得资格")
+	}
+	sc.ReleaseProbe("raw", 1)
+	if !sc.ReserveProbe("raw", 1) {
+		t.Fatal("归还后应可再次取得探测资格")
+	}
+	sc.ReleaseProbe("raw", 1)
 }
 
 // G3 第2线 F3/F10：零等待预算不得被重置成默认 2s。
