@@ -1,6 +1,7 @@
 package scheduler
 
 import (
+	"context"
 	"testing"
 	"time"
 
@@ -29,19 +30,20 @@ func TestHalfOpenAllowsOneProbe(t *testing.T) {
 	if n := sc.Candidates("raw"); len(n) != 1 || !n[0].Probe {
 		t.Fatalf("重复查询应仍可见半开候选，实际 %+v", n)
 	}
-	if !sc.ReserveProbe("raw", cs[0].ID) {
+	probe := cs[0]
+	if !sc.ReserveProbe(context.Background(), "raw", &probe) {
 		t.Fatal("首次派发应取得半开探测资格")
 	}
-	if sc.ReserveProbe("raw", cs[0].ID) {
+	if sc.ReserveProbe(context.Background(), "raw", &Candidate{ID: probe.ID}) {
 		t.Fatal("探测在飞时不应再放第二个")
 	}
 	// 提交前失败归还后，下一次派发可重新取得资格。
-	sc.ReleaseProbe("raw", cs[0].ID)
-	if !sc.ReserveProbe("raw", cs[0].ID) {
+	sc.ReleaseProbe("raw", &probe)
+	if !sc.ReserveProbe(context.Background(), "raw", &probe) {
 		t.Fatal("归还后应可再次取得探测资格")
 	}
 
-	sc.Report("raw", cs[0], true, 0)
+	sc.Report("raw", probe, true, 0)
 	cs = sc.Candidates("raw")
 	if len(cs) != 1 || cs[0].Probe {
 		t.Fatalf("探测成功后应恢复成正常候选，实际 %+v", cs)

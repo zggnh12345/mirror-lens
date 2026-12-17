@@ -197,7 +197,7 @@ func TestT24FastWaitPairedWallclock(t *testing.T) {
 }
 
 func TestT36UnknownLengthNoHead(t *testing.T) { TestT36LayerBytesUnknownNoProbe(t) }
-func TestT37StaleSpeedUnits(t *testing.T)    { TestT37ProductionSpeedSampleAndMismatch(t) }
+func TestT37StaleSpeedUnits(t *testing.T)     { TestT37ProductionSpeedSampleAndMismatch(t) }
 
 // T40：多源重叠——候选摘要一致性与第二源接管均保持既有断言。
 func TestT40MultiLayerOverlap(t *testing.T) {
@@ -205,7 +205,40 @@ func TestT40MultiLayerOverlap(t *testing.T) {
 	t.Run("second_source_failover", TestMultiOriginSecondSourceFailoverKeepsDigest)
 }
 
-func TestT42DynamicScoreUnchanged(t *testing.T) { TestB18DynamicBelowThresholdUsesFixed(t) }
+func TestT42DynamicScoreUnchanged(t *testing.T) {
+	t.Run("below_threshold_fixed", TestB18DynamicBelowThresholdUsesFixed)
+	t.Run("disabled_fixed", TestB18DynamicDisabledUsesFixed)
+	t.Run("ready_and_order", TestB18DynamicReadyAndOrder)
+	t.Run("sample_on_success", TestB18SampleCollectedOnSuccess)
+	t.Run("official_no_sample", TestB18OfficialNoSample)
+}
+
+// L2-1 回归钉子：新补候选必须插在官方目标之前，否则官方目标一处理就返回，
+// 尾链补位永远不可达。
+func TestRefillReachableBeforeOfficial(t *testing.T) {
+	st := testGapStore(t)
+	a := addSchedSource(t, st, "A", "https://a.example", 10, 9000)
+	addSchedSource(t, st, "B", "https://b.example", 20, 100)
+	g, _ := g1aGW(t, st, scheduler.Config{Enabled: true, MaxCandidates: 3, MaxPerSource: 1, Admission: "non_blocking"})
+	plan := g1aPlan(t, "https://upstream.example/v2/library/alpine/blobs/x", "github")
+	existing := []fetchTarget{{c: &scheduler.Candidate{ID: a, Name: "A"}}, {u: plan.Upstream}}
+	out := g.refillTargets(plan, nil, existing, map[int64]bool{a: true}, 0)
+	if len(out) != 3 {
+		t.Fatalf("应补入一个新候选: %+v", out)
+	}
+	if out[2].c != nil || out[2].u == nil || out[2].u.Host != plan.Upstream.Host {
+		t.Fatalf("官方目标必须仍在链尾: %+v", out)
+	}
+	if out[1].c == nil || out[1].c.Name != "B" {
+		t.Fatalf("新候选应插在官方之前: %+v", out)
+	}
+	// 已见候选不得重复补入。
+	if again := g.refillTargets(plan, nil, out, map[int64]bool{a: true, out[1].c.ID: true}, 1); len(again) != len(out) {
+		t.Fatalf("已见候选被重复补入: %+v", again)
+	}
+}
+
+// refill 可达性见 TestRefillReachableBeforeOfficial。
 
 // L1-F1 残留回归钉子：settleTarget 的提交后终止分支（父取消 / 不可接力 /
 // 非源故障）既不 Report 也不 ReportOutcome，必须显式 ReleaseProbe 归还
@@ -222,7 +255,7 @@ func TestSettleTerminalReleasesProbe(t *testing.T) {
 	g.SetScheduler(scheduler.New(st, scheduler.Config{Enabled: true, MaxCandidates: 3, FailCooldown: time.Nanosecond}))
 	g.sched.Report(plan.Sched(), *c, false, time.Millisecond, scheduler.Hint{})
 	time.Sleep(time.Millisecond)
-	if !g.sched.ReserveProbe(plan.Sched(), c.ID) {
+	if !g.sched.ReserveProbe(context.Background(), plan.Sched(), c) {
 		t.Fatalf("半开后应能占用探测资格: kind=%s id=%d", plan.Sched(), c.ID)
 	}
 	// 父 Context 已取消 → isTerminalTargetError 终止分支。
@@ -233,7 +266,7 @@ func TestSettleTerminalReleasesProbe(t *testing.T) {
 		t.Fatalf("取消应终止零后继: action=%v err=%v", action, err)
 	}
 	// 终止分支必须已归还探测资格：立刻能再次占用（否则要等 probeStale）。
-	if !g.sched.ReserveProbe(plan.Sched(), c.ID) {
-		t.Fatalf("终止分支未归还探测资格（只能等 probeStale 超时）: kind=%s id=%d", plan.Sched(), c.ID)
+	if !g.sched.ReserveProbe(context.Background(), plan.Sched(), c) {
+		t.Fatalf("终止分支未归还探测资格（只能等 ctx 或超时）: kind=%s id=%d", plan.Sched(), c.ID)
 	}
 }

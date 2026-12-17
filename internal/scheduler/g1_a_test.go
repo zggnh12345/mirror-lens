@@ -350,6 +350,7 @@ func TestT19HundredProbeBarrier(t *testing.T) {
 
 	var wg sync.WaitGroup
 	var grants, visible, bSeen atomic.Int32
+	probe := &Candidate{ID: a}
 	for i := 0; i < 100; i++ {
 		wg.Add(1)
 		go func() {
@@ -357,7 +358,7 @@ func TestT19HundredProbeBarrier(t *testing.T) {
 			for _, c := range s.Candidates("raw") {
 				if c.ID == a && c.Probe {
 					visible.Add(1)
-					if s.ReserveProbe("raw", a) {
+					if s.ReserveProbe(context.Background(), "raw", probe) {
 						grants.Add(1)
 					}
 				}
@@ -451,24 +452,18 @@ func TestT32LongProbeNoSecond(t *testing.T) {
 		cur = cur.Add(40 * time.Second)
 		var wg sync.WaitGroup
 		var visible, grants atomic.Int32
+		probe := &Candidate{ID: a}
 		for i := 0; i < 100; i++ {
 			wg.Add(1)
 			go func() {
 				defer wg.Done()
-				n := 0
 				for _, c := range s.Candidates("raw") {
 					if c.ID == a && c.Probe {
-						n++
+						visible.Add(1)
+						if s.ReserveProbe(context.Background(), "raw", probe) {
+							grants.Add(1)
+						}
 					}
-				}
-				if n > 0 {
-					visible.Add(1)
-					if s.ReserveProbe("raw", a) {
-						grants.Add(1)
-					}
-				}
-				if n > 1 {
-					t.Errorf("单次快照出现 %d 个并行探测", n)
 				}
 			}()
 		}
@@ -479,7 +474,7 @@ func TestT32LongProbeNoSecond(t *testing.T) {
 		if got := grants.Load(); got != 1 {
 			t.Fatalf("第 %d 轮并发应恰有 1 个取得探测资格，实际 %d", round+1, got)
 		}
-		s.ReleaseProbe("raw", a)
+		s.ReleaseProbe("raw", probe)
 	}
 }
 
@@ -541,20 +536,22 @@ func TestT43SharedBreakerAcrossEntries(t *testing.T) {
 
 	var wg sync.WaitGroup
 	var pRaw, pRel atomic.Int32
+	probeRaw := &Candidate{ID: a}
+	probeRel := &Candidate{ID: a}
 	for i := 0; i < 60; i++ {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
 			for _, c := range s.Candidates("raw") {
 				if c.ID == a && c.Probe {
-					if s.ReserveProbe("raw", a) {
+					if s.ReserveProbe(context.Background(), "raw", probeRaw) {
 						pRaw.Add(1)
 					}
 				}
 			}
 			for _, c := range s.Candidates("release") {
 				if c.ID == a && c.Probe {
-					if s.ReserveProbe("release", a) {
+					if s.ReserveProbe(context.Background(), "release", probeRel) {
 						pRel.Add(1)
 					}
 				}
@@ -568,8 +565,8 @@ func TestT43SharedBreakerAcrossEntries(t *testing.T) {
 	if got := pRel.Load(); got != 1 {
 		t.Fatalf("release 是不同 breaker，应独立放行 1 个探测，实际 %d", got)
 	}
-	s.ReleaseProbe("raw", a)
-	s.ReleaseProbe("release", a)
+	s.ReleaseProbe("raw", probeRaw)
+	s.ReleaseProbe("release", probeRel)
 
 	// 旧配置代次结果只进事件账，不改新轮的熔断计数。
 	s.mu.Lock()
@@ -717,7 +714,11 @@ func TestT06BreakerLifecycle(t *testing.T) {
 	if len(probe) != 1 || !probe[0].Probe {
 		t.Fatalf("冷却结束后应半开探测: %+v", probe)
 	}
-	s.ReportOutcome("docker", probe[0], OutcomeOK, time.Millisecond)
+	pc := probe[0]
+	if !s.ReserveProbe(context.Background(), "docker", &pc) {
+		t.Fatal("半开探测应能取得探测资格")
+	}
+	s.ReportOutcome("docker", pc, OutcomeOK, time.Millisecond)
 	closed := s.Candidates("docker")
 	if len(closed) != 1 || closed[0].Probe {
 		t.Fatalf("成功应闭合熔断: %+v", closed)

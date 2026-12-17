@@ -70,6 +70,89 @@ func TestPTransportPassthroughWithoutScope(t *testing.T) {
 	}
 }
 
+// 提交点语义：未取消才计数；无 Scope 路径也在真正发出前一刻触发 hook。
+func TestPTransportCommitHookBoundary(t *testing.T) {
+	t.Run("无Scope未取消计一次后发出", func(t *testing.T) {
+		var hooks, calls atomic.Int32
+		mt := &PTransport{Base: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+			if hooks.Load() != 1 {
+				t.Errorf("hook 必须在 base.RoundTrip 之前触发，got %d", hooks.Load())
+			}
+			calls.Add(1)
+			return okResponse(), nil
+		})}
+		ctx := WithCommitHook(context.Background(), func() { hooks.Add(1) })
+		req, _ := http.NewRequestWithContext(ctx, "GET", "https://example.com/x", nil)
+		resp, err := mt.RoundTrip(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		resp.Body.Close()
+		if hooks.Load() != 1 || calls.Load() != 1 {
+			t.Fatalf("hooks=%d calls=%d，want 1/1", hooks.Load(), calls.Load())
+		}
+	})
+	t.Run("无Scope已取消不计数也不发出", func(t *testing.T) {
+		var hooks, calls atomic.Int32
+		mt := &PTransport{Base: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+			calls.Add(1)
+			return okResponse(), nil
+		})}
+		ctx, cancel := context.WithCancel(context.Background())
+		cancel()
+		ctx = WithCommitHook(ctx, func() { hooks.Add(1) })
+		req, _ := http.NewRequestWithContext(ctx, "GET", "https://example.com/x", nil)
+		if _, err := mt.RoundTrip(req); !errors.Is(err, context.Canceled) {
+			t.Fatalf("want context.Canceled, got %v", err)
+		}
+		if hooks.Load() != 0 || calls.Load() != 0 {
+			t.Fatalf("取消后不得计数/发出: hooks=%d calls=%d", hooks.Load(), calls.Load())
+		}
+	})
+	t.Run("有Scope提交后连接错误只计一次", func(t *testing.T) {
+		s, err := NewScope(context.Background(), ScopeConfig{PMax: 2}, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer s.Close()
+		var hooks atomic.Int32
+		mt := &PTransport{Base: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+			return nil, errors.New("dial fail")
+		})}
+		ctx := WithScope(context.Background(), s)
+		ctx = WithCommitHook(ctx, func() { hooks.Add(1) })
+		req, _ := http.NewRequestWithContext(ctx, "GET", "https://ghcr.io/v2/a/blobs/x", nil)
+		if _, err := mt.RoundTrip(req); err == nil {
+			t.Fatal("want dial error")
+		}
+		if hooks.Load() != 1 || s.P().Committed() != 1 {
+			t.Fatalf("提交后连接失败应计一次: hooks=%d committed=%d", hooks.Load(), s.P().Committed())
+		}
+	})
+	t.Run("有Scope提交前取消不计数", func(t *testing.T) {
+		s, err := NewScope(context.Background(), ScopeConfig{PMax: 2}, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer s.Close()
+		var hooks atomic.Int32
+		mt := &PTransport{Base: roundTripFunc(func(r *http.Request) (*http.Response, error) {
+			return okResponse(), nil
+		})}
+		ctx, cancel := context.WithCancel(context.Background())
+		cancel()
+		ctx = WithScope(ctx, s)
+		ctx = WithCommitHook(ctx, func() { hooks.Add(1) })
+		req, _ := http.NewRequestWithContext(ctx, "GET", "https://ghcr.io/v2/a/blobs/x", nil)
+		if _, err := mt.RoundTrip(req); !errors.Is(err, context.Canceled) {
+			t.Fatalf("want context.Canceled, got %v", err)
+		}
+		if hooks.Load() != 0 || s.P().Committed() != 0 {
+			t.Fatalf("提交前取消不得计数: hooks=%d committed=%d", hooks.Load(), s.P().Committed())
+		}
+	})
+}
+
 // 预留后立即取消：预留归还，底层不派发。
 func TestPTransportCancelledBeforeCommitReleases(t *testing.T) {
 	s, err := NewScope(context.Background(), ScopeConfig{PMax: 1}, nil)

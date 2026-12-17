@@ -188,9 +188,17 @@ func (g *Gateway) fillStream(w http.ResponseWriter, r *http.Request, plan *adapt
 			return
 		}
 
+		releaseEarly := func() {
+			// 响应头已拿到但走早退/中性分支：本次探测资格立即归还，
+			// 不记源账也不让资格挂到 ctx 结束。
+			if tgt != nil && g.sched != nil {
+				g.sched.ReleaseProbe(plan.Sched(), tgt.c)
+			}
+		}
 		switch resp.StatusCode {
 		case http.StatusNotModified:
 			resp.Body.Close()
+			releaseEarly()
 			if prev != nil {
 				g.st.CacheRefresh(plan.CacheKey)
 				g.serveCached(w, r, plan, prev, "HIT-REVAL", true)
@@ -204,6 +212,7 @@ func (g *Gateway) fillStream(w http.ResponseWriter, r *http.Request, plan *adapt
 			if pm == nil || err != nil || start != pm.Have || end != total-1 || total != pm.Size {
 				// 上游给的片段和我们的续传点对不上，宁可从头下
 				resp.Body.Close()
+				releaseEarly()
 				g.cache.DropPartial(plan.CacheKey)
 				pm = nil
 				continue
@@ -211,6 +220,7 @@ func (g *Gateway) fillStream(w http.ResponseWriter, r *http.Request, plan *adapt
 
 		case http.StatusRequestedRangeNotSatisfiable:
 			resp.Body.Close()
+			releaseEarly()
 			g.cache.DropPartial(plan.CacheKey)
 			pm = nil
 			continue
@@ -220,6 +230,7 @@ func (g *Gateway) fillStream(w http.ResponseWriter, r *http.Request, plan *adapt
 
 		default:
 			resp.Body.Close()
+			releaseEarly()
 			g.fail(w, r, plan, prev, &upstreamError{
 				Code:       resp.StatusCode,
 				RetryAfter: retryAfterHeader(resp.Header),
@@ -410,6 +421,18 @@ func (g *Gateway) upstreamRequestFrom(ctx context.Context, plan *adapter.Plan, p
 			break
 		}
 		t := targets[i]
+		if t.c == nil && refills < scheduler.MaxRefill && pm == nil && prev == nil && !plan.OfficialOnly &&
+			g.sched != nil && g.sched.Enabled() && attempts < g.sched.MaxCandidates() {
+			// 官方目标之前先按需补一批镜像候选：A/B/C 都在提交前失格时，
+			// 仍应尝试 D、E，而不是直接落到官方兜底（§5 补位语义）。
+			refills++
+			nt := g.refillTargets(plan, prev, targets, seen, refills)
+			if len(nt) > len(targets) {
+				targets = nt
+				i--
+				continue
+			}
+		}
 		if t.c != nil && g.sched != nil && attempts >= g.sched.MaxCandidates() {
 			// 已提交尝试数达到普通候选上限：不再派发后续镜像候选，
 			// 官方兜底（t.c==nil）不受该名额限制。
@@ -425,8 +448,18 @@ func (g *Gateway) upstreamRequestFrom(ctx context.Context, plan *adapter.Plan, p
 		if t.c != nil {
 			seen[t.c.ID] = true
 		}
+		// 分段复算：手动段耗尽后进入自动后备时，不能再沿用首派的等待判定，
+		// 必须按当前候选与它的后继重新跑 F07/D-4。
+		curTrigger, curEval := waitTrigger, waitEvaluated
+		if i > 0 && t.c != nil {
+			if g.sched != nil && g.sched.IsManualSegment(plan.Sched(), t.c.ID) {
+				curTrigger, curEval = true, true
+			} else {
+				curTrigger, curEval, _ = g.evaluateLayerWait(plan, targets[i:], deadline)
+			}
+		}
 		// 名额必须在拨号之前拿到：否则限流保护不到建连和 TLS 握手阶段。
-		l, lerr := g.leaseForWaitDecision(ctx, t, scheduler.KindNormal, deadline, i, waitTrigger, waitEvaluated)
+		l, lerr := g.leaseForWaitDecision(ctx, t, scheduler.KindNormal, deadline, i, curTrigger, curEval)
 		if lerr != nil {
 			lastErr = lerr
 			continue
@@ -444,11 +477,8 @@ func (g *Gateway) upstreamRequestFrom(ctx context.Context, plan *adapter.Plan, p
 			}
 			continue
 		}
-		// L1-F1：探测资格只能在真正派发前占用；候选生成/排序/缓存命中一律只读。
-		if t.c != nil && g.sched != nil && !g.sched.ReserveProbe(plan.Sched(), t.c.ID) {
-			releaseLease(l)
-			continue
-		}
+		// L1-F1：探测资格在 doUpstream → openUpstreamAs 真正派发前占用；
+		// 这里只做预占可见性检查会与派发处重复占用，故不在此占用。
 		var onCommit func()
 		if t.c != nil {
 			onCommit = func() {
@@ -456,12 +486,18 @@ func (g *Gateway) upstreamRequestFrom(ctx context.Context, plan *adapter.Plan, p
 			}
 		}
 		start := time.Now()
-		resp, err := g.doUpstream(ctx, plan, pm, prev, t.u, sourceIDFor(t), logicalHostFor(t, plan), onCommit)
+		resp, err := g.doUpstream(ctx, plan, pm, prev, t.u, sourceIDFor(t), logicalHostFor(t, plan), t.c, onCommit)
 		if err != nil {
+			if errors.Is(err, errProbeBusy) {
+				// 半开探测已有在飞尝试：本次不派发、不罚源、不冷却，换下一个候选。
+				releaseLease(l)
+				lastErr = err
+				continue
+			}
 			if t.c != nil && g.sched != nil {
 				// 终态错误同样归还：已提交后取消不会再有 ReportOutcome 清理，
 				// 继续挂着资格只会阻塞下一探测到 probeStale。
-				g.sched.ReleaseProbe(plan.Sched(), t.c.ID)
+				g.sched.ReleaseProbe(plan.Sched(), t.c)
 			}
 			releaseLease(l)
 			// 最高优先级终止守卫，与 generalPolicy 正交：父取消/parent deadline/
@@ -534,7 +570,7 @@ func (g *Gateway) upstreamRequestFrom(ctx context.Context, plan *adapter.Plan, p
 			resp.Body.Close()
 			releaseLease(l)
 			if t.c != nil && g.sched != nil {
-				g.sched.ReleaseProbe(plan.Sched(), t.c.ID)
+				g.sched.ReleaseProbe(plan.Sched(), t.c)
 			}
 			lastErr = werr
 			continue
@@ -567,7 +603,7 @@ func retryableFromMirror(code int) bool {
 	return code >= 500
 }
 
-func (g *Gateway) doUpstream(ctx context.Context, plan *adapter.Plan, pm *cache.PartialMeta, prev *store.CacheEntry, u *url.URL, sourceID int64, logicalHost string, onCommit func()) (*http.Response, error) {
+func (g *Gateway) doUpstream(ctx context.Context, plan *adapter.Plan, pm *cache.PartialMeta, prev *store.CacheEntry, u *url.URL, sourceID int64, logicalHost string, cand *scheduler.Candidate, onCommit func()) (*http.Response, error) {
 	if sc := unified.FromContext(ctx); sc != nil && sc.Exhausted() {
 		return nil, &unified.ExhaustedError{Kind: "P", Max: unified.PMax}
 	}
@@ -612,9 +648,17 @@ func (g *Gateway) doUpstream(ctx context.Context, plan *adapter.Plan, pm *cache.
 	}
 	ctx = unified.WithCommitHook(ctx, mark)
 	req = req.WithContext(ctx)
-	if !v2auth.IsRegistryRequest(ctx) {
-		// 非 Registry 路径无 PTransport 提交点：构造成功、即将发出即视为提交。
-		mark()
+	// 提交点统一落在 PTransport 真正发出请求前的一瞬（有 Scope 时由
+	// res.Commit() 成功触发，无 Scope 时由 RoundTrip 入口触发）；
+	// 这里不再以「请求构造完成」代替提交。
+	// L1-F1：主流派发也必须在真正拨号前原子占用半开探测资格。
+	if g.sched != nil && plan != nil && sourceID != 0 {
+		if cand == nil {
+			cand = &scheduler.Candidate{ID: sourceID}
+		}
+		if !g.sched.ReserveProbe(ctx, plan.Sched(), cand) {
+			return nil, errProbeBusy
+		}
 	}
 	return g.cli.Do(req)
 }
@@ -729,7 +773,15 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 
 	outcome := outcomeNeutral
 	defer func() {
-		if tgt == nil || outcome == outcomeNeutral {
+		if tgt == nil {
+			return
+		}
+		if outcome == outcomeNeutral {
+			// 中性出口（客户端取消、预算耗尽、写盘/补前缀失败、304/416 等
+			// 早退）：不记源账，但本次探测资格必须立即归还，不能等 ctx 结束。
+			if g.sched != nil {
+				g.sched.ReleaseProbe(plan.Sched(), tgt.c)
+			}
 			return
 		}
 		// 只有整份传完才记成功，否则「握手快、传输慢」的源会一直粘着流量。
@@ -1579,8 +1631,14 @@ func (g *Gateway) passThrough(w http.ResponseWriter, r *http.Request, plan *adap
 				req.Header.Add(k, v)
 			}
 		}
+		gate, gerr := g.probeGate(rctx, plan, tt.c)
+		if gerr != nil {
+			err = gerr
+			continue
+		}
 		resp, err = g.cli.Do(req)
 		if err != nil {
+			gate()
 			g.reportSourceError(plan.Sched(), tt, err, time.Since(start), scheduler.Hint{Mode: "pass"})
 			continue
 		}
@@ -1673,7 +1731,11 @@ func (g *Gateway) passThrough(w http.ResponseWriter, r *http.Request, plan *adap
 	n, cerr := io.Copy(w, resp.Body)
 	g.st.RecordTraffic(store.TrafficBypass, store.KindOfKey(plan.CacheKey), n)
 	if sc := unified.FromContext(r.Context()); sc != nil && sc.Exhausted() {
-		// 预算耗尽中断了传输：这是本服务自己的终止条件，不能记成上游失败。
+		// 预算耗尽中断了传输：这是本服务自己的终止条件，不能记成上游失败；
+		// 已占用的探测资格是中性出口，显式归还。
+		if chosen != nil && g.sched != nil {
+			g.sched.ReleaseProbe(plan.Sched(), chosen.c)
+		}
 		return
 	}
 	if chosen != nil {

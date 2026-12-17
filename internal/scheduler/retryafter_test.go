@@ -1,6 +1,7 @@
 package scheduler
 
 import (
+	"context"
 	"testing"
 	"time"
 )
@@ -77,8 +78,12 @@ func TestReportSuccessClearsRetryAfterState(t *testing.T) {
 
 	c := Candidate{ID: id, Name: "m", BaseURL: "https://m.example"}
 	s.Report("raw", c, false, 0, Hint{RetryAfter: time.Hour})
-	now = now.Add(time.Minute)
-	s.Report("raw", c, true, 0, Hint{RetryAfter: time.Hour})
+	now = now.Add(2 * time.Hour)
+	pc := Candidate{ID: id, Name: "m", BaseURL: "https://m.example"}
+	if !s.ReserveProbe(context.Background(), "raw", &pc) {
+		t.Fatal("冷却后应能占用探测资格")
+	}
+	s.Report("raw", pc, true, 0, Hint{RetryAfter: time.Hour})
 
 	got := s.Candidates("raw")
 	if len(got) != 1 || got[0].Probe {

@@ -1049,54 +1049,228 @@ func TestT41LateCacheRebuild(t *testing.T) {
 	}
 }
 
-// T44：同源并发争用与提交前后取消——峰值不超额、账本守恒、预算非负。
+// T44：gateway 级并发补位与提交前后取消——逐步核 S（提交次数）/R（租约峰值）/
+// N（中性回滚），峰值不超额、账本守恒、预算非负、共享截止有界、持续失败有界终止。
 func TestT44ConcurrentRefillLedger(t *testing.T) {
-	s := scheduler.New(nil, scheduler.Config{
-		Enabled: true, MaxPerSource: 2, WaitTimeout: 10 * time.Millisecond, Admission: "non_blocking",
-	})
-	ctx := context.Background()
-	var wg sync.WaitGroup
-	var maxHeld int32
-	errCh := make(chan error, 64)
-	for i := 0; i < 60; i++ {
-		wg.Add(1)
-		go func(i int) {
-			defer wg.Done()
-			cctx := ctx
-			if i%5 == 0 {
-				c, cancel := context.WithCancel(ctx)
-				cancel() // 提交前取消
-				cctx = c
-			}
-			l, err := s.AcquireLease(cctx, 44, scheduler.KindNormal)
-			if l == nil {
-				if err != nil && !errors.Is(err, context.Canceled) && !errors.Is(err, scheduler.ErrLeaseAtCap) {
-					errCh <- err
-				}
-				return
-			}
-			held := int32(s.LeaseHeld(44))
+	t.Run("同源争用峰值与账本守恒", func(t *testing.T) {
+		st, err := store.Open(filepath.Join(t.TempDir(), "t.db"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer st.Close()
+		var hits, curHeld, peakHeld atomic.Int32
+		slow := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			hits.Add(1)
+			h := curHeld.Add(1)
 			for {
-				m := atomic.LoadInt32(&maxHeld)
-				if held <= m || atomic.CompareAndSwapInt32(&maxHeld, m, held) {
+				m := peakHeld.Load()
+				if h <= m || peakHeld.CompareAndSwap(m, h) {
 					break
 				}
 			}
-			time.Sleep(time.Millisecond)
-			l.Release(l.Token())
-		}(i)
-	}
-	wg.Wait()
-	close(errCh)
-	for err := range errCh {
-		t.Fatalf("并发争用出现非预期错误: %v", err)
-	}
-	if got := atomic.LoadInt32(&maxHeld); got > 2 {
-		t.Fatalf("并发峰值超额: %d > 2", got)
-	}
-	if held := s.LeaseHeld(44); held != 0 {
-		t.Fatalf("并发后账本未守恒: held=%d", held)
-	}
+			time.Sleep(15 * time.Millisecond)
+			curHeld.Add(-1)
+			w.Header().Set("ETag", `"A-body"`)
+			_, _ = io.WriteString(w, "A-body")
+		}))
+		defer slow.Close()
+		origin := srv(t, 0, "official-body")
+		idA := addSchedSource(t, st, "A", slow.URL, 10, 9000)
+		g, sch := g1aGW(t, st, scheduler.Config{
+			Enabled: true, MaxCandidates: 2, MaxPerSource: 1, WaitTimeout: 300 * time.Millisecond, Admission: "wait_then_fallback",
+		})
+		plan := g1aPlan(t, origin.URL+"/a.txt", "github")
+		var wg sync.WaitGroup
+		errs := make(chan error, 2)
+		bodies := make(chan string, 2)
+		for i := 0; i < 2; i++ {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				resp, _, _, err := g.upstreamRequestFrom(context.Background(), plan, nil, nil)
+				if err != nil {
+					errs <- err
+					return
+				}
+				bodies <- g1aBody(t, resp)
+			}()
+		}
+		wg.Wait()
+		close(errs)
+		close(bodies)
+		for err := range errs {
+			t.Fatalf("并发请求失败: %v", err)
+		}
+		served := 0
+		for b := range bodies {
+			if b != "A-body" {
+				t.Fatalf("应都经由 A 供数，got %q", b)
+			}
+			served++
+		}
+		if served != 2 {
+			t.Fatalf("成功完成数 S=%d，want 2", served)
+		}
+		if got := peakHeld.Load(); got > 1 {
+			t.Fatalf("同源租约峰值 R=%d 超额 (>1)", got)
+		}
+		if held := sch.LeaseHeld(idA); held != 0 {
+			t.Fatalf("并发后账本未守恒: held=%d", held)
+		}
+		if got := hits.Load(); got != 2 {
+			t.Fatalf("提交后派发次数 S=%d，want 2（取消/回滚不计）", got)
+		}
+	})
+
+	t.Run("提交前取消不计数不占名额", func(t *testing.T) {
+		st, err := store.Open(filepath.Join(t.TempDir(), "t.db"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer st.Close()
+		var hA int32
+		a := g1aSrv(t, "A-body", 0, &hA)
+		defer a.Close()
+		origin := srv(t, 0, "official-body")
+		idA := addSchedSource(t, st, "A", a.URL, 10, 9000)
+		g, sch := g1aGW(t, st, scheduler.Config{Enabled: true, MaxCandidates: 2, MaxPerSource: 1, Admission: "non_blocking"})
+		plan := g1aPlan(t, origin.URL+"/a.txt", "github")
+		ctx, cancel := context.WithCancel(context.Background())
+		cancel()
+		resp, _, _, err := g.upstreamRequestFrom(ctx, plan, nil, nil)
+		if err == nil {
+			if resp != nil {
+				resp.Body.Close()
+			}
+			t.Fatal("已取消请求不应成功")
+		}
+		if got := atomic.LoadInt32(&hA); got != 0 {
+			t.Fatalf("提交前取消仍派发到源: hits=%d", got)
+		}
+		if held := sch.LeaseHeld(idA); held != 0 {
+			t.Fatalf("提交前取消残留名额: held=%d", held)
+		}
+	})
+
+	t.Run("连接失败换下一候选并回滚预留", func(t *testing.T) {
+		st, err := store.Open(filepath.Join(t.TempDir(), "t.db"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer st.Close()
+		dead := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {}))
+		deadURL := dead.URL
+		dead.Close()
+		var hB int32
+		b := g1aSrv(t, "B-body", 0, &hB)
+		defer b.Close()
+		origin := srv(t, 0, "official-body")
+		idA := addSchedSource(t, st, "A", deadURL, 10, 9000)
+		idB := addSchedSource(t, st, "B", b.URL, 20, 100)
+		g, sch := g1aGW(t, st, scheduler.Config{Enabled: true, MaxCandidates: 2, MaxPerSource: 1, Admission: "non_blocking"})
+		plan := g1aPlan(t, origin.URL+"/a.txt", "github")
+		resp, _, _, err := g.upstreamRequestFrom(context.Background(), plan, nil, nil)
+		if err != nil {
+			t.Fatalf("A 连接失败后应回落 B: %v", err)
+		}
+		if body := g1aBody(t, resp); body != "B-body" {
+			t.Fatalf("应由 B 供数，got %q", body)
+		}
+		if got := atomic.LoadInt32(&hB); got != 1 {
+			t.Fatalf("B 提交派发次数=%d，want 1", got)
+		}
+		if sch.LeaseHeld(idA) != 0 || sch.LeaseHeld(idB) != 0 {
+			t.Fatalf("连接失败回滚后名额残留: A=%d B=%d", sch.LeaseHeld(idA), sch.LeaseHeld(idB))
+		}
+	})
+
+	t.Run("预留回滚后下一候选竞争与共享截止", func(t *testing.T) {
+		st, err := store.Open(filepath.Join(t.TempDir(), "t.db"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer st.Close()
+		var hA, hB int32
+		a := g1aSrv(t, "A-body", 0, &hA)
+		b := g1aSrv(t, "B-body", 0, &hB)
+		defer a.Close()
+		defer b.Close()
+		origin := srv(t, 0, "official-body")
+		idA := addSchedSource(t, st, "A", a.URL, 10, 9000)
+		idB := addSchedSource(t, st, "B", b.URL, 20, 100)
+		g, sch := g1aGW(t, st, scheduler.Config{
+			Enabled: true, MaxCandidates: 2, MaxPerSource: 1, WaitTimeout: 800 * time.Millisecond, Admission: "wait_then_fallback",
+		})
+		holdA, err := sch.AcquireLease(context.Background(), idA, scheduler.KindNormal)
+		if err != nil || holdA == nil {
+			t.Fatalf("占住 A 失败: %v", err)
+		}
+		holdB, err := sch.AcquireLease(context.Background(), idB, scheduler.KindNormal)
+		if err != nil || holdB == nil {
+			t.Fatalf("占住 B 失败: %v", err)
+		}
+		// A、B 都被外部占满：共享截止短于 WaitTimeout，必须按截止有界失败而不是等 800ms。
+		ctx, cancel := context.WithTimeout(context.Background(), 40*time.Millisecond)
+		defer cancel()
+		start := time.Now()
+		resp, _, _, err := g.upstreamRequestFrom(ctx, g1aPlan(t, origin.URL+"/a.txt", "github"), nil, nil)
+		elapsed := time.Since(start)
+		if err == nil {
+			if resp != nil {
+				resp.Body.Close()
+			}
+			t.Fatal("A/B 均满且截止极短，不应成功")
+		}
+		if elapsed > 400*time.Millisecond {
+			t.Fatalf("共享截止未生效：耗时 %v（WaitTimeout=800ms）", elapsed)
+		}
+		if sch.LeaseHeld(idA) != 1 || sch.LeaseHeld(idB) != 1 {
+			t.Fatalf("失败请求改坏了外部租约: A=%d B=%d", sch.LeaseHeld(idA), sch.LeaseHeld(idB))
+		}
+		holdA.Release(holdA.Token())
+		// A 释放后，下一候选竞争能拿到 A。
+		resp2, _, _, err := g.upstreamRequestFrom(context.Background(), g1aPlan(t, origin.URL+"/b.txt", "github"), nil, nil)
+		if err != nil {
+			t.Fatalf("回滚后应成功: %v", err)
+		}
+		if body := g1aBody(t, resp2); body != "A-body" {
+			t.Fatalf("释放 A 后应由 A 供数，got %q", body)
+		}
+		holdB.Release(holdB.Token())
+		if sch.LeaseHeld(idA) != 0 || sch.LeaseHeld(idB) != 0 {
+			t.Fatalf("收尾名额残留: A=%d B=%d", sch.LeaseHeld(idA), sch.LeaseHeld(idB))
+		}
+	})
+
+	t.Run("持续失败有界终止", func(t *testing.T) {
+		st, err := store.Open(filepath.Join(t.TempDir(), "t.db"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer st.Close()
+		var hA, hB int32
+		a := g1aSrv(t, "A-body", http.StatusInternalServerError, &hA)
+		b := g1aSrv(t, "B-body", http.StatusInternalServerError, &hB)
+		defer a.Close()
+		defer b.Close()
+		origin := srv(t, 0, "official-body")
+		addSchedSource(t, st, "A", a.URL, 10, 9000)
+		addSchedSource(t, st, "B", b.URL, 20, 100)
+		g, sch := g1aGW(t, st, scheduler.Config{Enabled: true, MaxCandidates: 2, MaxPerSource: 1, Admission: "non_blocking"})
+		resp, _, _, err := g.upstreamRequestFrom(context.Background(), g1aPlan(t, origin.URL+"/a.txt", "github"), nil, nil)
+		if err != nil {
+			t.Fatalf("官方兜底应成功: %v", err)
+		}
+		if body := g1aBody(t, resp); body != "official-body" {
+			t.Fatalf("应由官方兜底，got %q", body)
+		}
+		if gotA, gotB := atomic.LoadInt32(&hA), atomic.LoadInt32(&hB); gotA != 1 || gotB != 1 {
+			t.Fatalf("持续失败应有界终止（各试一次）: A=%d B=%d", gotA, gotB)
+		}
+		if sch.LeaseHeld(1) != 0 || sch.LeaseHeld(2) != 0 {
+			t.Fatalf("失败链名额残留")
+		}
+	})
 }
 
 // T45：配置发布/提交双序——发布后的新请求只用新顺序，旧代次不认领、不跨轮释放。
@@ -1115,7 +1289,7 @@ func TestT45ConfigPublishCommitOrder(t *testing.T) {
 	idA := addSchedSource(t, st, "A", a.URL, 10, 100)
 	idB := addSchedSource(t, st, "B", b.URL, 20, 9000)
 	g, sch := g1aGW(t, st, scheduler.Config{
-		Enabled: true, MaxCandidates: 3, MaxPerSource: 1, WaitTimeout: 20 * time.Millisecond, Admission: "non_blocking",
+		Enabled: true, MaxCandidates: 3, MaxPerSource: 2, WaitTimeout: 20 * time.Millisecond, Admission: "non_blocking",
 	})
 	// 发布前：按评分 B 优先。
 	resp, _, _, err := g.upstreamRequestFrom(context.Background(), g1aPlan(t, origin.URL+"/a.txt", "github"), nil, nil)
@@ -1148,5 +1322,65 @@ func TestT45ConfigPublishCommitOrder(t *testing.T) {
 	}
 	if sch.LeaseHeld(idA) != 0 || sch.LeaseHeld(idB) != 0 {
 		t.Fatal("双序后名额泄漏/跨轮释放")
+	}
+	// 旧轮结果晚到：只进事件账，不污染新轮顺序与状态。
+	sch.ReportOutcome("github", scheduler.Candidate{ID: idA, Name: "A", BaseURL: a.URL, Epoch: oldEpoch}, scheduler.OutcomeFail, time.Millisecond)
+	cs := sch.Candidates("github")
+	if len(cs) == 0 || cs[0].ID != idA {
+		t.Fatalf("旧代次失败结果污染了新轮顺序: %+v", cs)
+	}
+	if !sch.EpochValid(sch.Epoch()) || sch.EpochValid(oldEpoch) {
+		t.Fatal("代次有效性被旧结果破坏")
+	}
+	// 旧轮回滚晚于新轮认领：旧轮释放 B 不得跨轮释放新轮在 A 上的名额。
+	lOld, err := sch.AcquireLease(context.Background(), idB, scheduler.KindNormal)
+	if err != nil || lOld == nil {
+		t.Fatalf("旧轮占位失败: %v", err)
+	}
+	lNew, err := sch.AcquireLease(context.Background(), idA, scheduler.KindNormal)
+	if err != nil || lNew == nil {
+		t.Fatalf("新轮认领失败: %v", err)
+	}
+	lOld.Release(lOld.Token())
+	if sch.LeaseHeld(idA) != 1 {
+		t.Fatalf("旧轮回滚跨轮释放了新轮名额: heldA=%d", sch.LeaseHeld(idA))
+	}
+	if sch.LeaseHeld(idB) != 0 {
+		t.Fatalf("旧轮 B 未回收: heldB=%d", sch.LeaseHeld(idB))
+	}
+	lNew.Release(lNew.Token())
+	// 旧轮通知与取消同时就绪：发布与取消并发交错，不误报耗尽、不残留名额。
+	baseEpoch := sch.Epoch()
+	var raceWG sync.WaitGroup
+	raceWG.Add(2)
+	go func() {
+		defer raceWG.Done()
+		for i := 0; i < 20; i++ {
+			sch.InvalidateLists()
+		}
+	}()
+	go func() {
+		defer raceWG.Done()
+		for i := 0; i < 20; i++ {
+			ctx, cancel := context.WithCancel(context.Background())
+			cancel()
+			if l, _ := sch.AcquireLease(ctx, idA, scheduler.KindNormal); l != nil {
+				l.Release(l.Token())
+			}
+		}
+	}()
+	raceWG.Wait()
+	if sch.Epoch() <= baseEpoch {
+		t.Fatalf("并发发布未推进代次: %d -> %d", baseEpoch, sch.Epoch())
+	}
+	resp, _, _, err = g.upstreamRequestFrom(context.Background(), g1aPlan(t, origin.URL+"/a.txt", "github"), nil, nil)
+	if err != nil {
+		t.Fatalf("并发发布后请求失败: %v", err)
+	}
+	if body := g1aBody(t, resp); body != "A-body" {
+		t.Fatalf("旧轮通知/取消交错后顺序被污染: %q", body)
+	}
+	if sch.LeaseHeld(idA) != 0 || sch.LeaseHeld(idB) != 0 {
+		t.Fatalf("并发交错后名额残留: A=%d B=%d", sch.LeaseHeld(idA), sch.LeaseHeld(idB))
 	}
 }

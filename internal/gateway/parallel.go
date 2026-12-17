@@ -1176,7 +1176,26 @@ func (g *Gateway) rangeReq(ctx context.Context, plan *adapter.Plan, u *url.URL, 
 			req.Header.Add(k, v)
 		}
 	}
-	return g.cli.Do(req)
+	// L1-F1：分片/预检也是真实派发，必须走同一半开探测闸门。
+	var cand *scheduler.Candidate
+	if sourceID != 0 && g.sched != nil {
+		cand = &scheduler.Candidate{ID: sourceID}
+		if !g.sched.ReserveProbe(ctx, plan.Sched(), cand) {
+			return nil, errProbeBusy
+		}
+	}
+	resp, err := g.cli.Do(req)
+	if cand != nil {
+		switch {
+		case err != nil:
+			g.sched.ReleaseProbe(plan.Sched(), cand)
+		case resp.StatusCode == http.StatusOK || resp.StatusCode == http.StatusPartialContent:
+			g.sched.SettleProbe(plan.Sched(), cand, true)
+		default:
+			g.sched.ReleaseProbe(plan.Sched(), cand)
+		}
+	}
+	return resp, err
 }
 
 func parName(t fetchTarget) string {

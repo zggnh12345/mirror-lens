@@ -476,7 +476,7 @@ func (g *Gateway) fetchReplicaArtifactCore(ctx context.Context, plan *adapter.Pl
 	}()
 
 	var dispatched bool
-	up, err := g.openUpstreamAs(ctx, plan, nil, t.u, t.sourceID, t.registry, identityHost, &dispatched)
+	up, err := g.openUpstreamAs(ctx, plan, nil, t.u, t.sourceID, t.registry, identityHost, &scheduler.Candidate{ID: t.sourceID}, &dispatched)
 	if err != nil {
 		// 只有真实派发后的失败（超时/无响应头）才计失败样本；派发前的
 		// 策略/预算/认证拒绝不计（F03）。TTFB 不可测，不虚构。

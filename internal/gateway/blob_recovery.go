@@ -23,6 +23,7 @@ import (
 	"github.com/zggnh12345/mirror-lens/internal/cache"
 	"github.com/zggnh12345/mirror-lens/internal/logging"
 	"github.com/zggnh12345/mirror-lens/internal/metrics"
+	"github.com/zggnh12345/mirror-lens/internal/scheduler"
 	"github.com/zggnh12345/mirror-lens/internal/store"
 	"github.com/zggnh12345/mirror-lens/internal/unified"
 	"github.com/zggnh12345/mirror-lens/internal/v2auth"
@@ -1148,7 +1149,26 @@ func (g *Gateway) recoveryFetch(ctx context.Context, plan *adapter.Plan, t fetch
 	if have > 0 {
 		req.Header.Set("Range", "bytes="+strconv.FormatInt(have, 10)+"-")
 	}
-	return g.cli.Do(req)
+	// L1-F1：恢复回源是真实派发，必须走同一半开探测闸门。
+	var cand *scheduler.Candidate
+	if id := sourceIDFor(t); id != 0 && g.sched != nil {
+		cand = &scheduler.Candidate{ID: id}
+		if !g.sched.ReserveProbe(rctx, plan.Sched(), cand) {
+			return nil, errProbeBusy
+		}
+	}
+	resp, err := g.cli.Do(req)
+	if cand != nil {
+		switch {
+		case err != nil:
+			g.sched.ReleaseProbe(plan.Sched(), cand)
+		case resp.StatusCode == http.StatusOK || resp.StatusCode == http.StatusPartialContent:
+			g.sched.SettleProbe(plan.Sched(), cand, true)
+		default:
+			g.sched.ReleaseProbe(plan.Sched(), cand)
+		}
+	}
+	return resp, err
 }
 
 func recoverySourceKind(t fetchTarget) string {

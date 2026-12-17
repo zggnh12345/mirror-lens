@@ -290,18 +290,21 @@ func New(st *store.Store, o Options) *Gateway {
 	tokenGen := tokenAssemblyGeneration.Add(1)
 	tokens := newTokenCache(o.TokenCacheMax)
 	var privNeg *negCache
+	// P 计量点/提交点对所有真实拨号生效：有 Registry 时由认证层包裹 meter；
+	// 无 Registry（Git/Raw）时直接把 meter 包在底层 Transport 上，保证
+	// 未取消的请求在真正发出前触发一次 commit hook（attempts 计数）。
+	meter := o.PTransport
+	if meter == nil {
+		meter = &unified.PTransport{}
+	}
+	if meter.Base == nil {
+		meter.Base = cli.Transport
+	}
 	if o.Registry != nil {
 		privNeg = newNegCache()
 		// 3.5.17：P 计量点必须包裹 t.base（底层 Transport 之上、认证重试层之下），
 		// 这样 Token 获取/刷新、401 重发、重定向全部计入 P，而 Transport 内部
 		// 自动重试不会被多算。没有 RequestScope 的请求（Git/Raw）原样透传。
-		meter := o.PTransport
-		if meter == nil {
-			meter = &unified.PTransport{}
-		}
-		if meter.Base == nil {
-			meter.Base = cli.Transport
-		}
 		// 401 + Bearer 挑战时自动换 token 重发；私有认证在同一处执行
 		// 「匿名优先 → 401 后凭据」，不存在第二条认证路径。
 		baseCheck := cli.CheckRedirect
@@ -327,6 +330,10 @@ func New(st *store.Store, o Options) *Gateway {
 				return nil
 			},
 		}
+	} else {
+		cc := *cli
+		cc.Transport = meter
+		cli = &cc
 	}
 	disabledHosts := make(map[string]bool, len(o.DisabledHosts))
 	for _, raw := range o.DisabledHosts {
@@ -1105,7 +1112,17 @@ func (g *Gateway) refillTargets(plan *adapter.Plan, prev *store.CacheEntry, exis
 		width = g.sched.MaxCandidates() * (scheduler.MaxRefill + 1)
 	}
 	cands := g.sched.CandidatesN(plan.Sched(), width)
-	out := existing
+	// 新候选必须插在官方/备用目标之前：官方目标一旦被处理就会返回，
+	// 追加到链尾等于永远补不到（L2-1）。
+	insert := len(existing)
+	for idx, tg := range existing {
+		if tg.c == nil {
+			insert = idx
+			break
+		}
+	}
+	head := append([]fetchTarget{}, existing[:insert]...)
+	tail := existing[insert:]
 	for _, c := range cands {
 		if seen[c.ID] {
 			continue
@@ -1116,9 +1133,9 @@ func (g *Gateway) refillTargets(plan *adapter.Plan, prev *store.CacheEntry, exis
 			continue
 		}
 		seen[cc.ID] = true
-		out = append(out, fetchTarget{u: u, c: &cc})
+		head = append(head, fetchTarget{u: u, c: &cc})
 	}
-	return out
+	return append(head, tail...)
 }
 
 func (g *Gateway) targets(plan *adapter.Plan, prev *store.CacheEntry) []fetchTarget {
@@ -1361,21 +1378,21 @@ func (g *Gateway) settleTarget(ctx context.Context, plan *adapter.Plan, t fetchT
 	if errors.Is(err, errHedgeCanceled) {
 		// 主动取消是中性事件，不能当成源站失败。
 		if g.sched != nil && t.c != nil {
-			g.sched.ReleaseProbe(plan.Sched(), t.c.ID)
+			g.sched.ReleaseProbe(plan.Sched(), t.c)
 		}
 		return settleNext, nil, false, err
 	}
 	if errors.Is(err, errRaceLost) {
 		// 竞速输家：另一条链已经提交了同一份内容，本链直接收工。
 		if g.sched != nil && t.c != nil {
-			g.sched.ReleaseProbe(plan.Sched(), t.c.ID)
+			g.sched.ReleaseProbe(plan.Sched(), t.c)
 		}
 		return settleAbort, nil, false, err
 	}
 	if errors.Is(err, errUnifiedSuppressed) {
 		// 同 Identity 已被另一条链占住：本链不发送，也不罚任何源。
 		if g.sched != nil && t.c != nil {
-			g.sched.ReleaseProbe(plan.Sched(), t.c.ID)
+			g.sched.ReleaseProbe(plan.Sched(), t.c)
 		}
 		return settleAbort, nil, false, err
 	}
@@ -1383,7 +1400,7 @@ func (g *Gateway) settleTarget(ctx context.Context, plan *adapter.Plan, t fetchT
 		// 预算是本服务自己的终止条件：不是源故障，不记失败、不进冷却，
 		// 也不能让 AIMD 把它当丢包。请求由上层回 503。
 		if g.sched != nil && t.c != nil {
-			g.sched.ReleaseProbe(plan.Sched(), t.c.ID)
+			g.sched.ReleaseProbe(plan.Sched(), t.c)
 		}
 		return settleAbort, nil, false, err
 	}
@@ -1406,7 +1423,7 @@ func (g *Gateway) settleTarget(ctx context.Context, plan *adapter.Plan, t fetchT
 	var tl *tooLargeError
 	if errors.As(err, &tl) {
 		if g.sched != nil && t.c != nil {
-			g.sched.ReleaseProbe(plan.Sched(), t.c.ID)
+			g.sched.ReleaseProbe(plan.Sched(), t.c)
 		}
 		return settleAbort, nil, false, err
 	}
@@ -1447,7 +1464,7 @@ func (g *Gateway) settleTarget(ctx context.Context, plan *adapter.Plan, t fetchT
 		// （否则只能等 probeStale 超时，阻塞同一源的下一次半开探测）。
 		if isTerminalTargetError(ctx, err) {
 			if g.sched != nil && t.c != nil {
-				g.sched.ReleaseProbe(plan.Sched(), t.c.ID)
+				g.sched.ReleaseProbe(plan.Sched(), t.c)
 			}
 			return settleAbort, nil, false, err
 		}
@@ -1461,19 +1478,19 @@ func (g *Gateway) settleTarget(ctx context.Context, plan *adapter.Plan, t fetchT
 			!errors.Is(err, ErrRedirectTargetDisabled) &&
 			!errors.Is(err, ErrRedirectTargetRetired) {
 			if g.sched != nil && t.c != nil {
-				g.sched.ReleaseProbe(plan.Sched(), t.c.ID)
+				g.sched.ReleaseProbe(plan.Sched(), t.c)
 			}
 			return settleNext, nil, false, err
 		}
 		if !isRelayableTargetError(ctx, err) {
 			if g.sched != nil && t.c != nil {
-				g.sched.ReleaseProbe(plan.Sched(), t.c.ID)
+				g.sched.ReleaseProbe(plan.Sched(), t.c)
 			}
 			return settleAbort, nil, false, err
 		}
 	} else if !isSourceFault(err) {
 		if g.sched != nil && t.c != nil {
-			g.sched.ReleaseProbe(plan.Sched(), t.c.ID)
+			g.sched.ReleaseProbe(plan.Sched(), t.c)
 		}
 		return settleAbort, nil, false, err
 	}
@@ -1493,7 +1510,7 @@ func (g *Gateway) settleTarget(ctx context.Context, plan *adapter.Plan, t fetchT
 	}
 	// 无论客户端是否已取消，本次尝试都已结束，探测资格到此归还。
 	if g.sched != nil && t.c != nil {
-		g.sched.ReleaseProbe(plan.Sched(), t.c.ID)
+		g.sched.ReleaseProbe(plan.Sched(), t.c)
 	}
 	loggw(slog.LevelWarn, "源不可用，换下一个", ctx, plan, codeFor(err), err, "source", t.c.Name)
 	return settleNext, nil, false, err
@@ -1717,7 +1734,7 @@ func (g *Gateway) pickUpstream(ctx context.Context, plan *adapter.Plan, prev *st
 			if i > 0 {
 				metrics.HedgeExtraRequest()
 			}
-			up, err := g.openUpstream(ictx, plan, prev, targets[i].u, sourceIDFor(targets[i]), logicalHostFor(targets[i], plan))
+			up, err := g.openUpstream(ictx, plan, prev, targets[i].u, sourceIDFor(targets[i]), logicalHostFor(targets[i], plan), targets[i].c)
 			if ictx.Err() != nil {
 				if up != nil {
 					up.resp.Body.Close()
@@ -1935,10 +1952,24 @@ func (u *upstream) finishAttempt(code int, err error) {
 	u.att.finish(code, err)
 }
 
+// probeGate 是所有直连 cli.Do 的候选派发共用的闸门：在真正拨号前原子占用
+// 半开探测资格，返回的释放函数只归还本次令牌（ReportOutcome/SettleProbe
+// 已结算时是空操作）。官方源（c==nil 或 ID==0）直接放行。
+func (g *Gateway) probeGate(ctx context.Context, plan *adapter.Plan, c *scheduler.Candidate) (func(), error) {
+	if g.sched == nil || plan == nil || c == nil || c.ID == 0 {
+		return func() {}, nil
+	}
+	if !g.sched.ReserveProbe(ctx, plan.Sched(), c) {
+		return nil, errProbeBusy
+	}
+	k := plan.Sched()
+	return func() { g.sched.ReleaseProbe(k, c) }, nil
+}
+
 // openUpstream 只负责到响应头为止，不读 Body。
 // 返回的 cancel 必须由调用方在读完/关闭 Body 后调用，否则子 context 泄漏。
-func (g *Gateway) openUpstream(ctx context.Context, plan *adapter.Plan, prev *store.CacheEntry, u *url.URL, sourceID int64, logicalHost string) (*upstream, error) {
-	return g.openUpstreamAs(ctx, plan, prev, u, sourceID, logicalHost, logicalHost, nil)
+func (g *Gateway) openUpstream(ctx context.Context, plan *adapter.Plan, prev *store.CacheEntry, u *url.URL, sourceID int64, logicalHost string, cand *scheduler.Candidate) (*upstream, error) {
+	return g.openUpstreamAs(ctx, plan, prev, u, sourceID, logicalHost, logicalHost, cand, nil)
 }
 
 // withScopeCancel 让一次上游派发随 Scope 耗尽被取消（blob 主流、分片、换源
@@ -1967,7 +1998,7 @@ func withScopeCancel(ctx context.Context) context.Context {
 // openUpstreamAs 与 openUpstream 相同，但把「认证策略 Host」与「Claim 身份
 // Host」分开：跨 Registry 副本用权威仓库作为 Claim 身份（同一逻辑资源），
 // 认证仍按候选自己的逻辑 Registry 解析（B 层冻结边界）。
-func (g *Gateway) openUpstreamAs(ctx context.Context, plan *adapter.Plan, prev *store.CacheEntry, u *url.URL, sourceID int64, policyHost, identityHost string, dispatched *bool) (*upstream, error) {
+func (g *Gateway) openUpstreamAs(ctx context.Context, plan *adapter.Plan, prev *store.CacheEntry, u *url.URL, sourceID int64, policyHost, identityHost string, cand *scheduler.Candidate, dispatched *bool) (*upstream, error) {
 	if dispatched != nil {
 		*dispatched = false
 	}
@@ -1978,14 +2009,18 @@ func (g *Gateway) openUpstreamAs(ctx context.Context, plan *adapter.Plan, prev *
 	// L1-F1：半开探测资格只在真正派发前占用；并发派发仅一路成功。
 	probeHeld := false
 	if g.sched != nil && plan != nil && sourceID != 0 {
-		if !g.sched.ReserveProbe(plan.Sched(), sourceID) {
+		if cand == nil {
+			// 副本等无候选快照的入口：只带源 id 占位，ctx 结束自动回收。
+			cand = &scheduler.Candidate{ID: sourceID}
+		}
+		if !g.sched.ReserveProbe(ctx, plan.Sched(), cand) {
 			return nil, errProbeBusy
 		}
 		probeHeld = true
 	}
 	releaseProbe := func() {
 		if probeHeld && g.sched != nil && plan != nil {
-			g.sched.ReleaseProbe(plan.Sched(), sourceID)
+			g.sched.ReleaseProbe(plan.Sched(), cand)
 			probeHeld = false
 		}
 	}
@@ -2235,14 +2270,14 @@ func (g *Gateway) saveBody(ctx context.Context, plan *adapter.Plan, prev *store.
 
 // fetchURL 是「单源完整取」的薄包装：非对冲路径与旧行为完全一致。
 func (g *Gateway) fetchURL(ctx context.Context, plan *adapter.Plan, prev *store.CacheEntry, u *url.URL, t fetchTarget) (*store.CacheEntry, bool, int, error) {
-	up, err := g.openUpstream(ctx, plan, prev, u, sourceIDFor(t), logicalHostFor(t, plan))
+	up, err := g.openUpstream(ctx, plan, prev, u, sourceIDFor(t), logicalHostFor(t, plan), t.c)
 	if err != nil {
 		// B16：顺序路径遇到网络类失败（超时/连接失败/无回应）时，本站
 		// 立刻重试一次；每次重试必须持有该 Registry 的令牌，令牌耗尽就
 		// 不再重试。明确响应（4xx/5xx/无效正文）不重试，直接换下一站。
 		if isNetworkFault(err) && takeRetryToken(ctx, logicalHostFor(t, plan)) {
 			metrics.RegistryRetry()
-			up, err = g.openUpstream(ctx, plan, prev, u, sourceIDFor(t), logicalHostFor(t, plan))
+			up, err = g.openUpstream(ctx, plan, prev, u, sourceIDFor(t), logicalHostFor(t, plan), t.c)
 		}
 		if err != nil {
 			return nil, false, 0, err

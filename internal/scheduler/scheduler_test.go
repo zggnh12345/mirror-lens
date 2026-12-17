@@ -1,6 +1,7 @@
 package scheduler
 
 import (
+	"context"
 	"net/url"
 	"path/filepath"
 	"testing"
@@ -92,6 +93,8 @@ func TestFailureDemotesCandidate(t *testing.T) {
 	a := addSource(t, st, "https://a.example", true, 100, 1500)
 	b := addSource(t, st, "https://b.example", true, 300, 800)
 	s := New(st, Config{Enabled: true, MaxCandidates: 3})
+	now := time.Unix(1700000000, 0)
+	s.now = func() time.Time { return now }
 
 	if s.Candidates("raw")[0].ID != a {
 		t.Fatal("初始 a 应排第一")
@@ -100,8 +103,13 @@ func TestFailureDemotesCandidate(t *testing.T) {
 	if got := s.Candidates("raw")[0].ID; got != b {
 		t.Fatalf("a 失败一次后应让位给 b，实际 %d", got)
 	}
-	// 成功一次立刻恢复粘性
-	s.Report("raw", Candidate{ID: a, Name: "a", BaseURL: "https://a.example"}, true, time.Millisecond)
+	// 成功一次立刻恢复粘性（半开探测必须持令牌结算）
+	now = now.Add(6 * time.Minute)
+	pc := Candidate{ID: a, Name: "a", BaseURL: "https://a.example"}
+	if !s.ReserveProbe(context.Background(), "raw", &pc) {
+		t.Fatal("冷却后应能占用探测资格")
+	}
+	s.Report("raw", pc, true, time.Millisecond)
 	if got := s.Candidates("raw")[0].ID; got != a {
 		t.Fatalf("成功后应回到第一位，实际 %d", got)
 	}

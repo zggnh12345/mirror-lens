@@ -276,10 +276,65 @@ func TestT45ConfigPublishCommitOrder(t *testing.T) {
 	ly.Release(ly.Token())
 }
 
-// T26：G1 W6 显式登记不适用。saveConfig 写口对调度配置全表标 Restart，
-// 不递增 schedEpoch、不清候选表、不触发 P；本例的 schedEpoch 切换只能由
-// W1/W2/… 写口（/api/sched-order 等）产生，api.saveConfig 无法覆盖其成功条件。
-// 按任务说明登记不适用，不伪造 PASS。
+// T26：等待期间配置代次变化后废弃旧链、按新顺序重选；旧轮占用不跨轮释放、预算不重开。
 func TestT26ConfigDuringWaitReselect(t *testing.T) {
-	t.Skip("G1 W6 不适用：api.saveConfig 调度项全为 Restart，不触发 P；schedEpoch 切换由 /api/sched-order 等写口负责，saveConfig 写口无法自动化本例")
+	st, sch, _, h, ck := g1aServer(t)
+	var ids []int64
+	for i := 1; i <= 3; i++ {
+		id, err := st.AddSource(store.Source{
+			Name: fmt.Sprintf("s%d", i), BaseURL: fmt.Sprintf("http://127.0.0.1:%d", 8000+i),
+			Status: "usable", Enabled: true, DockerCap: store.CapYes,
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		ids = append(ids, id)
+	}
+	// 旧轮：手动顺序 A→B→C，旧链已拿到 A 的租约（等待中）。
+	first := fmt.Sprintf(`{"mode":"manual","orders":{"docker":[%d,%d,%d]}}`, ids[0], ids[1], ids[2])
+	if rec := postJSON(h, "/api/sched-order", first, ck); rec.Code != http.StatusOK {
+		t.Fatalf("旧顺序写入失败: %d %s", rec.Code, rec.Body.String())
+	}
+	oldEpoch := sch.Epoch()
+	oldCands := sch.Candidates("docker")
+	if len(oldCands) == 0 || oldCands[0].ID != ids[0] {
+		t.Fatalf("旧顺序未生效: %+v", oldCands)
+	}
+	oldLease, err := sch.AcquireLease(context.Background(), ids[0], scheduler.KindNormal)
+	if err != nil || oldLease == nil {
+		t.Fatalf("旧轮占位失败: %v", err)
+	}
+	// 等待期间通过真实写口发布新顺序 B→C→A。
+	second := fmt.Sprintf(`{"mode":"manual","orders":{"docker":[%d,%d,%d]}}`, ids[1], ids[2], ids[0])
+	if rec := postJSON(h, "/api/sched-order", second, ck); rec.Code != http.StatusOK {
+		t.Fatalf("新顺序发布失败: %d %s", rec.Code, rec.Body.String())
+	}
+	if sch.Epoch() <= oldEpoch {
+		t.Fatalf("写口未发布 schedEpoch: %d -> %d", oldEpoch, sch.Epoch())
+	}
+	if sch.EpochValid(oldEpoch) {
+		t.Fatal("旧配置代次仍有效，旧链未被废弃")
+	}
+	newCands := sch.Candidates("docker")
+	if len(newCands) == 0 || newCands[0].ID != ids[1] {
+		t.Fatalf("新请求未按新顺序重选: %+v", newCands)
+	}
+	for _, c := range newCands {
+		if c.Epoch != 0 && !sch.EpochValid(c.Epoch) {
+			t.Fatalf("新候选携带失效代次: %+v", c)
+		}
+	}
+	// 旧轮租约仍归旧轮：发布/重选不得跨轮释放或重开预算。
+	if held := sch.LeaseHeld(ids[0]); held != 1 {
+		t.Fatalf("旧轮占位被跨轮释放: held=%d", held)
+	}
+	newLease, err := sch.AcquireLease(context.Background(), ids[1], scheduler.KindNormal)
+	if err != nil || newLease == nil {
+		t.Fatalf("新轮获取 B 预算失败: %v", err)
+	}
+	oldLease.Release(oldLease.Token())
+	newLease.Release(newLease.Token())
+	if sch.LeaseHeld(ids[0]) != 0 || sch.LeaseHeld(ids[1]) != 0 {
+		t.Fatalf("收尾预算残留: A=%d B=%d", sch.LeaseHeld(ids[0]), sch.LeaseHeld(ids[1]))
+	}
 }

@@ -60,20 +60,152 @@ func TestG3SnapshotDoesNotConsumeProbe(t *testing.T) {
 		}
 	}
 	// 查询后探测资格仍完整：查询仍可见半开候选，但派发前 ReserveProbe 只放一路。
-	if cs := sc.Candidates("raw"); len(cs) != 1 || !cs[0].Probe {
+	cs := sc.Candidates("raw")
+	if len(cs) != 1 || !cs[0].Probe {
 		t.Fatalf("快照后真实查询应拿到半开候选: %+v", cs)
 	}
-	if !sc.ReserveProbe("raw", 1) {
+	probe := cs[0]
+	if !sc.ReserveProbe(context.Background(), "raw", &probe) {
 		t.Fatal("首次派发应取得探测资格")
 	}
-	if sc.ReserveProbe("raw", 1) {
+	if sc.ReserveProbe(context.Background(), "raw", &Candidate{ID: probe.ID}) {
 		t.Fatal("探测占用后第二次派发不应再取得资格")
 	}
-	sc.ReleaseProbe("raw", 1)
-	if !sc.ReserveProbe("raw", 1) {
+	sc.ReleaseProbe("raw", &probe)
+	if !sc.ReserveProbe(context.Background(), "raw", &probe) {
 		t.Fatal("归还后应可再次取得探测资格")
 	}
-	sc.ReleaseProbe("raw", 1)
+	sc.ReleaseProbe("raw", &probe)
+}
+
+// 旧普通结果晚到：新探测在飞时不得清资格/删熔断；旧令牌结果不得影响新探测。
+func TestProbeOwnershipLateResults(t *testing.T) {
+	st := newStore(t)
+	defer st.Close()
+	cur := time.Unix(1700000000, 0)
+	s := New(st, Config{Enabled: true, FailCooldown: 5 * time.Minute})
+	s.now = func() time.Time { return cur }
+	id := addSource(t, st, "https://a.example", true, 100, 1000)
+	c0 := Candidate{ID: id, Name: "a", BaseURL: "https://a.example", Gen: s.gen[id] + 1}
+	s.ReportOutcome("raw", c0, OutcomeFail, time.Second)
+	cur = cur.Add(6 * time.Minute)
+	p1 := Candidate{ID: id, Name: "a", BaseURL: "https://a.example", Gen: s.gen[id] + 1}
+	if !s.ReserveProbe(context.Background(), "raw", &p1) || p1.ProbeTok == 0 {
+		t.Fatal("应取得新探测令牌")
+	}
+	// 无令牌的普通成功晚到：不得删除熔断，也不得抢走 p1 的资格。
+	s.ReportOutcome("raw", Candidate{ID: id, Name: "a", BaseURL: "https://a.example", Gen: s.gen[id] + 1}, OutcomeOK, time.Millisecond)
+	if b := s.brk[pkey("raw", id)]; b == nil || b.fails == 0 || !b.probing || b.probeTok != p1.ProbeTok {
+		t.Fatalf("无令牌晚到结果污染了新探测: %+v", b)
+	}
+	// 活跃探测跨过旧 30s 阈值也不会被时间抢占。
+	cur = cur.Add(2 * time.Minute)
+	if s.ReserveProbe(context.Background(), "raw", &Candidate{ID: id}) {
+		t.Fatal("活跃探测不应被时间抢占")
+	}
+	// 持令牌结算成功：删除熔断。
+	s.ReportOutcome("raw", p1, OutcomeOK, time.Millisecond)
+	if b := s.brk[pkey("raw", id)]; b != nil && b.fails > 0 {
+		t.Fatalf("持令牌成功应清除熔断: %+v", b)
+	}
+}
+
+// 旧令牌结果（ctx 已回收、换轮）只进事件账，不得清掉新探测资格。
+func TestProbeStaleTokenCannotClearNewProbe(t *testing.T) {
+	st := newStore(t)
+	defer st.Close()
+	cur := time.Unix(1700000000, 0)
+	s := New(st, Config{Enabled: true, FailCooldown: 5 * time.Minute})
+	s.now = func() time.Time { return cur }
+	id := addSource(t, st, "https://a.example", true, 100, 1000)
+	g := s.gen[id] + 1
+	s.ReportOutcome("raw", Candidate{ID: id, Gen: g}, OutcomeFail, time.Second)
+	cur = cur.Add(6 * time.Minute)
+	ctx1, cancel1 := context.WithCancel(context.Background())
+	p1 := Candidate{ID: id, Gen: g}
+	if !s.ReserveProbe(ctx1, "raw", &p1) || p1.ProbeTok == 0 {
+		t.Fatal("p1 应取得令牌")
+	}
+	cancel1()
+	// AfterFunc 异步执行；轮询等待旧令牌按 ctx 回收。
+	deadline := time.Now().Add(time.Second)
+	for {
+		s.mu.Lock()
+		b := s.brk[pkey("raw", id)]
+		ok := b != nil && !b.probing
+		s.mu.Unlock()
+		if ok {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("ctx 结束后未回收探测资格")
+		}
+		time.Sleep(time.Millisecond)
+	}
+	p2 := Candidate{ID: id, Gen: g}
+	if !s.ReserveProbe(context.Background(), "raw", &p2) || p2.ProbeTok == p1.ProbeTok {
+		t.Fatal("新探测应取得新令牌")
+	}
+	// 旧令牌结果晚到：不得删熔断、不得清 p2 资格。
+	s.ReportOutcome("raw", p1, OutcomeOK, time.Millisecond)
+	if b := s.brk[pkey("raw", id)]; b == nil || b.fails == 0 || !b.probing || b.probeTok != p2.ProbeTok {
+		t.Fatalf("旧令牌结果污染了新探测: %+v", b)
+	}
+	s.ReleaseProbe("raw", &p2)
+}
+
+// 直连派发（分片/恢复/预检）用 SettleProbe 结算：失败计次并冷却，成功清熔断。
+func TestSettleProbeDirectDispatch(t *testing.T) {
+	st := newStore(t)
+	defer st.Close()
+	cur := time.Unix(1700000000, 0)
+	s := New(st, Config{Enabled: true, FailCooldown: 5 * time.Minute, MaxCooldown: time.Hour})
+	s.now = func() time.Time { return cur }
+	id := addSource(t, st, "https://a.example", true, 100, 1000)
+	g := s.gen[id] + 1
+	s.ReportOutcome("raw", Candidate{ID: id, Gen: g}, OutcomeFail, time.Second) // fails=1, until=+5m
+	cur = cur.Add(6 * time.Minute)
+	p := Candidate{ID: id, Gen: g}
+	if !s.ReserveProbe(context.Background(), "raw", &p) {
+		t.Fatal("应取得探测资格")
+	}
+	s.SettleProbe("raw", &p, false)
+	b := s.brk[pkey("raw", id)]
+	if b == nil || b.fails != 2 || b.probing || b.probeTok != 0 {
+		t.Fatalf("失败结算应累计并使资格失效: %+v", b)
+	}
+	if !cur.Before(b.until) {
+		t.Fatalf("失败结算应设置冷却: until=%v now=%v", b.until, cur)
+	}
+	if !s.ReserveProbe(context.Background(), "raw", &Candidate{ID: id, Gen: g}) {
+		// 冷却内必须拒绝；说明尚未冷却完
+	} else {
+		t.Fatal("冷却期内不应再放行探测")
+	}
+	cur = cur.Add(20 * time.Minute)
+	p2 := Candidate{ID: id, Gen: g}
+	if !s.ReserveProbe(context.Background(), "raw", &p2) {
+		t.Fatal("冷却后应可再探测")
+	}
+	s.SettleProbe("raw", &p2, true)
+	if b := s.brk[pkey("raw", id)]; b != nil && (b.fails > 0 || b.probing) {
+		t.Fatalf("成功结算应清熔断: %+v", b)
+	}
+}
+
+// 旧代次结果事件账有界，且保留最新事件。
+func TestStaleEventLedgerBounded(t *testing.T) {
+	s := New(nil, Config{Enabled: true, FailCooldown: time.Minute})
+	for i := 0; i < 300; i++ {
+		s.noteStaleOutcome("github", Candidate{ID: int64(i), Name: "x"}, OutcomeOK, i, int64(i), time.Unix(int64(i), 0))
+	}
+	ev := s.StaleOutcomeEvents()
+	if len(ev) > 256 || len(ev) == 0 {
+		t.Fatalf("事件账越界/为空: len=%d", len(ev))
+	}
+	if ev[len(ev)-1].Rev != 299 {
+		t.Fatalf("事件账未保留最新事件: %+v", ev[len(ev)-1])
+	}
 }
 
 // G3 第2线 F3/F10：零等待预算不得被重置成默认 2s。

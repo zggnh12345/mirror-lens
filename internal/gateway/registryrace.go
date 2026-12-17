@@ -343,7 +343,7 @@ func (g *Gateway) raceManifest(ctx context.Context, plan *adapter.Plan, prev *st
 			// dialed 表示该 slot 真正进入 openUpstream 调用边界；必须在调用前
 			// 置位。它与 started（仅表示 goroutine 已启动）严格区分。
 			dialed := true
-			up, err := g.openUpstream(actx, plan, prev, t.u, sourceIDFor(t), logicalHostFor(t, plan))
+			up, err := g.openUpstream(actx, plan, prev, t.u, sourceIDFor(t), logicalHostFor(t, plan), t.c)
 			if up != nil {
 				// Body 关闭后再还名额：名额要覆盖整个 attempt 的生命周期。
 				// attempt 自己的 ctx 也在这里释放，胜者的 Body 才不会被误取消。

@@ -47,7 +47,7 @@ func (g *Gateway) reportSourceError(kind string, t fetchTarget, err error, d tim
 	}
 	if IsNeutralEgressError(err) {
 		if g.sched != nil && t.c != nil {
-			g.sched.ReleaseProbe(kind, t.c.ID)
+			g.sched.ReleaseProbe(kind, t.c)
 		}
 		return
 	}

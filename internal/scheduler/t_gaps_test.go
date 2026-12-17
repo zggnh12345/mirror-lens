@@ -80,12 +80,12 @@ func TestT05StickyClockCurve(t *testing.T) {
 }
 
 // 中文别名（与英文共用断言体）。
-func TestT23上限与名次差异(t *testing.T) { TestT23CapAtRankDiff(t) }
+func TestT23上限与名次差异(t *testing.T)       { TestT23CapAtRankDiff(t) }
 func TestT23CapAtRankDiff(t *testing.T) { TestT23RankDifferential(t) }
 
-func TestT31迟到探测隔离(t *testing.T) { TestT31LateProbeIsolation(t) }
+func TestT31迟到探测隔离(t *testing.T)             { TestT31LateProbeIsolation(t) }
 func TestT31LateProbeIsolation(t *testing.T) { TestT31LateResultIsolation(t) }
 
 // 中文别名：手动调度顺序每协议最多 3 个固定源，第 4 个不晋升。
-func TestT04调度顺序最多3个(t *testing.T) { TestT04SchedOrderMax3(t) }
+func TestT04调度顺序最多3个(t *testing.T)       { TestT04SchedOrderMax3(t) }
 func TestT04SchedOrderMax3(t *testing.T) { TestT04ManualRankCap3(t) }

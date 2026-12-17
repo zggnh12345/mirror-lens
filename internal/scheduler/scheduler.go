@@ -107,6 +107,9 @@ type Candidate struct {
 	RegistryPath string `json:"registry_path_mode,omitempty"`
 	// Epoch 是候选快照所属的配置代次（不对外暴露）。
 	Epoch uint64 `json:"-"`
+	// ProbeTok 是半开探测资格令牌（0 表示本次派发不在半开探测）。
+	// 结果与释放必须原样带回：旧请求晚到时令牌已不匹配，不得改新熔断状态。
+	ProbeTok uint64 `json:"-"`
 }
 
 // StaleOutcomeEvent 是旧配置代次结果的进程内事件账条目。
@@ -118,7 +121,8 @@ type StaleOutcomeEvent struct {
 	Gen      uint64 // 候选的源生命周期代次
 	Outcome  Outcome
 	Code     int
-	Rev      int64 // 当时的 brev 快照，不递增
+	Rev      int64  // 当时的 brev 快照，不递增
+	Token    uint64 // 该结果携带的探测令牌（0=非探测派发）
 	At       time.Time
 }
 
@@ -146,11 +150,15 @@ type breaker struct {
 	until   time.Time
 	probing bool
 	probeAt time.Time
+	// 探测归属：令牌 + 源身份代次 + 配置代次 + 轮次。只有持有当前令牌的
+	// 尝试可以改熔断/资格；活跃探测不按时间抢占，只由令牌或 ctx 终止回收。
+	probeTok   uint64
+	probeGen   uint64
+	probeEpoch uint64
+	probeRound uint64
 }
 
 const (
-	// 半开探测在飞超过此时长视为卡死，允许再放一个。
-	probeStale = 30 * time.Second
 	// 冷却最长翻 8 倍（默认 5m → 40m），免得坏源每分钟被戳一次。
 	maxBackoffShift = 3
 )
@@ -174,7 +182,9 @@ type Scheduler struct {
 	// schedEpoch 是进程内单调配置代次（s.mu 保护）：Invalidate/InvalidateLists
 	// 在同一次 s.mu 临界区里递增并清 lists。
 	schedEpoch uint64
-	lists      map[string]listEntry
+	// probeSeq 是探测令牌的单调来源（s.mu 保护，0 保留为“无令牌”）。
+	probeSeq uint64
+	lists    map[string]listEntry
 	// staleMu/staleEvents 是旧代次结果的进程内 append-only 事件账：不落库、
 	// 不新增 Schema/持久化字段；仅让 T45 一类验收能观察 result_epoch 与
 	// 当时的 brk/brev 快照，且不递增当前配置的 brev、不写新熔断状态。
@@ -576,41 +586,131 @@ func (s *Scheduler) IsManualSegment(kind string, id int64) bool {
 	return false
 }
 
-// ReserveProbe 在真正派发前占用半开探测资格（R0.4 §3.2/§3.5）。
-// 非半开源直接返回 true（无需登记）；半开且已有在飞探测时返回 false，
-// 调用方应跳过该源并改派下一个候选。资格在提交前失败时用 ReleaseProbe 归还，
-// 终态由 ReportOutcome 清理（失败清 probing、成功删 breaker、中性释放）。
-func (s *Scheduler) ReserveProbe(kind string, id int64) bool {
-	if s == nil {
+// ReserveProbe 在真正派发前占用半开探测资格（R0.4 §3.1/§3.2/§3.4）。
+// 非半开源直接返回 true（c.ProbeTok=0，无需登记）；半开且已有在飞探测时
+// 返回 false，调用方应跳过该源并改派下一个候选。成功时把唯一令牌写回
+// c.ProbeTok；ctx 结束时自动按该令牌回收，活跃探测不会被时间抢占。
+// 终态由 ReportOutcome 结算（失败清 probing、成功删 breaker、中性释放）。
+func (s *Scheduler) ReserveProbe(ctx context.Context, kind string, c *Candidate) bool {
+	if s == nil || c == nil || c.ID == 0 {
 		return true
 	}
 	s.mu.Lock()
-	defer s.mu.Unlock()
-	b := s.brk[pkey(kind, id)]
+	k := pkey(kind, c.ID)
+	b := s.brk[k]
 	if b == nil || b.fails == 0 {
+		c.ProbeTok = 0
+		s.mu.Unlock()
 		return true
 	}
 	now := s.now()
-	if now.Before(b.until) {
+	if now.Before(b.until) || b.probing {
+		s.mu.Unlock()
 		return false
 	}
-	if b.probing && now.Sub(b.probeAt) < probeStale {
+	// 代次/配置代次过期：候选已不属于当前生命周期/配置，不再占用资格。
+	if c.Gen != 0 && s.gen[c.ID]+1 != c.Gen {
+		s.mu.Unlock()
 		return false
 	}
-	b.probing, b.probeAt = true, now
+	if c.Epoch != 0 && c.Epoch != s.schedEpoch {
+		s.mu.Unlock()
+		return false
+	}
+	s.probeSeq++
+	if s.probeSeq == 0 {
+		s.probeSeq++
+	}
+	b.probing = true
+	b.probeAt = now
+	b.probeTok = s.probeSeq
+	b.probeGen = c.Gen
+	b.probeEpoch = c.Epoch
+	b.probeRound++
+	tok, gen, epoch, id := b.probeTok, c.Gen, c.Epoch, c.ID
+	c.ProbeTok = tok
+	s.mu.Unlock()
+	if ctx != nil {
+		// ctx 终止即确认旧请求已结束：只回收本令牌，绝不按 id 无条件清理。
+		context.AfterFunc(ctx, func() {
+			s.releaseProbeToken(kind, id, tok, gen, epoch)
+		})
+	}
 	return true
 }
 
-// ReleaseProbe 归还本次派发占用的半开探测资格（提交前失败/取消时调用）。
-func (s *Scheduler) ReleaseProbe(kind string, id int64) {
-	if s == nil {
+// ReleaseProbe 归还本次派发占用的半开探测资格（提交前失败/取消/中性出口）。
+// 只有令牌、源代次、配置代次全部匹配时才清除资格；旧请求晚到不会清掉
+// 新探测，也不会删除熔断状态。
+func (s *Scheduler) ReleaseProbe(kind string, c *Candidate) {
+	if s == nil || c == nil || c.ID == 0 {
+		return
+	}
+	s.releaseProbeToken(kind, c.ID, c.ProbeTok, c.Gen, c.Epoch)
+}
+
+// SettleProbe 结算一条没有走 ReportOutcome 的候选派发（直连 cli.Do 的
+// 分片/恢复/预检路径）：调用方已另行记字节与指标，这里只按令牌改熔断态，
+// 不重复计指标。ok=true 删除熔断（fails 归零），false 保留打开并按冷却
+// 退避；非探测派发（令牌为 0）是空操作。
+func (s *Scheduler) SettleProbe(kind string, c *Candidate, ok bool) {
+	if s == nil || c == nil || c.ID == 0 || c.ProbeTok == 0 {
 		return
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if b := s.brk[pkey(kind, id)]; b != nil && b.probing {
-		b.probing = false
+	k := pkey(kind, c.ID)
+	b := s.brk[k]
+	if b == nil || !b.probing || b.probeTok != c.ProbeTok {
+		return
 	}
+	if c.Gen != 0 && b.probeGen != c.Gen {
+		return
+	}
+	if c.Epoch != 0 && b.probeEpoch != c.Epoch {
+		return
+	}
+	if ok {
+		delete(s.brk, k)
+		return
+	}
+	b.probing = false
+	b.probeTok, b.probeGen, b.probeEpoch = 0, 0, 0
+	b.fails++
+	shift := b.fails - 1
+	if shift > maxBackoffShift {
+		shift = maxBackoffShift
+	}
+	cool := s.cfg.FailCooldown << shift
+	if cool > s.cfg.MaxCooldown {
+		cool = s.cfg.MaxCooldown
+	}
+	if cool <= 0 {
+		cool = time.Minute
+	}
+	b.until = s.now().Add(cool)
+}
+
+func (s *Scheduler) releaseProbeToken(kind string, id int64, tok, gen, epoch uint64) {
+	if tok == 0 {
+		return
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	b := s.brk[pkey(kind, id)]
+	if b == nil || !b.probing || b.probeTok != tok {
+		return
+	}
+	if gen != 0 && b.probeGen != gen {
+		return
+	}
+	if epoch != 0 && b.probeEpoch != epoch {
+		return
+	}
+	b.probing = false
+	b.probeTok = 0
+	b.probeGen = 0
+	b.probeEpoch = 0
 }
 
 // CandidatesN 取前 limit 个源。分片并行要按 Worker 数凑源，
@@ -1071,6 +1171,8 @@ func (s *Scheduler) acquireLeaseModeWait(ctx context.Context, id int64, kind Lea
 
 // AcquireLeaseUntil 按整请求共享截止申请名额：首次入队只等待剩余预算，
 // 预算耗尽转非阻塞，绝不把非正等待交给会重置默认 2s 的等待入口。
+// blocking 模式不套用有限等待计时器：共享截止只约束 wait_then_fallback，
+// blocking 的等待由 ctx 生命周期决定，不因 rem<=0 被降级为非阻塞。
 func (s *Scheduler) AcquireLeaseUntil(ctx context.Context, id int64, kind LeaseKind, deadline time.Time) (*Lease, error) {
 	if s == nil || id == 0 || s.cfg.MaxPerSource <= 0 {
 		return nil, nil
@@ -1078,14 +1180,14 @@ func (s *Scheduler) AcquireLeaseUntil(ctx context.Context, id int64, kind LeaseK
 	if s.deleted(id) {
 		return nil, nil
 	}
-	if deadline.IsZero() {
-		return s.acquireLeaseMode(ctx, id, kind, s.cfg.Admission)
+	mode := s.cfg.Admission
+	if mode == "blocking" || deadline.IsZero() {
+		return s.acquireLeaseMode(ctx, id, kind, mode)
 	}
 	rem := time.Until(deadline)
 	if rem <= 0 {
 		return s.TryAcquireLease(ctx, id, kind)
 	}
-	mode := s.cfg.Admission
 	if mode == "wait_then_fallback" {
 		return s.acquireLeaseModeWait(ctx, id, kind, mode, rem)
 	}
@@ -1235,6 +1337,34 @@ func (s *Scheduler) Report(kind string, c Candidate, ok bool, d time.Duration, h
 	s.ReportOutcome(kind, c, o, d, hints...)
 }
 
+// noteStaleOutcome 记录一条不归属当前熔断态的结果：只进有界 append-only
+// 事件账，不改熔断/粘性/brev/持久化状态。
+func (s *Scheduler) noteStaleOutcome(kind string, c Candidate, o Outcome, code int, rev int64, at time.Time) {
+	s.staleMu.Lock()
+	// L1-F4：旧代次事件账有界（保留最近 256 条），避免长跑单调增长。
+	const staleEventMax = 256
+	if len(s.staleEvents) >= staleEventMax {
+		copy(s.staleEvents, s.staleEvents[len(s.staleEvents)-staleEventMax+1:])
+		s.staleEvents = s.staleEvents[:staleEventMax-1]
+	}
+	s.staleEvents = append(s.staleEvents, StaleOutcomeEvent{
+		SourceID: c.ID, Kind: kind, Epoch: c.Epoch, Gen: c.Gen,
+		Outcome: o, Code: code, Rev: rev, Token: c.ProbeTok, At: at,
+	})
+	s.staleMu.Unlock()
+}
+
+func (s *Scheduler) reportStaleMetrics(kind string, o Outcome, code int, mode string, d time.Duration) {
+	res := metrics.SourceNeutral
+	switch o {
+	case OutcomeOK:
+		res = metrics.SourceOK
+	case OutcomeFail:
+		res = metrics.SourceFail
+	}
+	metrics.SourceResult(kind, res, code, mode, d)
+}
+
 // ReportOutcome 记录一次实际回源结果。
 //
 //   - OutcomeOK：闭合熔断、刷新粘性、计成功样本；
@@ -1271,32 +1401,50 @@ func (s *Scheduler) ReportOutcome(kind string, c Candidate, o Outcome, d time.Du
 		s.mu.Unlock()
 		return
 	}
-	if c.Epoch != 0 && c.Epoch != s.schedEpoch {
+	b := s.brk[k]
+	// 归属校验（R0.4 §3.2/§3.4）：熔断进入打开/半开态后，只有当前探测
+	// 令牌的持有者可以改状态。无令牌的晚到结果（含提前发出的普通请求）
+	// 不得关闭/覆盖新熔断，也不得清掉新探测资格。
+	stale := ""
+	if b != nil && b.probing {
+		// 有探测在飞：只有当前令牌持有者可以结算，未持令牌的普通请求
+		// 晚到也不能关闭熔断或抢占资格。
+		switch {
+		case c.ProbeTok == 0:
+			stale = "unowned"
+		case b.probeTok != c.ProbeTok,
+			c.Gen != 0 && b.probeGen != c.Gen,
+			c.Epoch != 0 && b.probeEpoch != c.Epoch:
+			stale = "token_mismatch"
+		}
+	} else if c.ProbeTok != 0 {
+		// 带着旧令牌回来而当前没有这个探测（已结算/已回收/换轮）：
+		// 只记事件，不改新的熔断或资格。
+		if b == nil || b.probeTok != c.ProbeTok ||
+			(c.Gen != 0 && b.probeGen != c.Gen) ||
+			(c.Epoch != 0 && b.probeEpoch != c.Epoch) {
+			stale = "token_mismatch"
+		}
+	}
+	if stale == "" && c.Epoch != 0 && c.Epoch != s.schedEpoch {
 		// 旧配置代次的结果：只结算自身的计数账与事件账（append-only、
 		// 带旧 epoch/Gen 与当时 brev 快照），不改写新配置的熔断/粘性/
-		// brev/落库事件状态；租约与字节账由调用方自己收尾。
+		// brev/落库事件状态；本次若持探测资格，只按令牌释放它。
+		if b != nil && c.ProbeTok != 0 && b.probeTok == c.ProbeTok {
+			b.probing = false
+			b.probeTok, b.probeGen, b.probeEpoch = 0, 0, 0
+		}
 		rev, at := s.brev[k], s.now()
 		s.mu.Unlock()
-		s.staleMu.Lock()
-		// L1-F4：旧代次事件账有界（保留最近 256 条），避免长跑单调增长。
-		const staleEventMax = 256
-		if len(s.staleEvents) >= staleEventMax {
-			copy(s.staleEvents, s.staleEvents[len(s.staleEvents)-staleEventMax+1:])
-			s.staleEvents = s.staleEvents[:staleEventMax-1]
-		}
-		s.staleEvents = append(s.staleEvents, StaleOutcomeEvent{
-			SourceID: c.ID, Kind: kind, Epoch: c.Epoch, Gen: c.Gen,
-			Outcome: o, Code: code, Rev: rev, At: at,
-		})
-		s.staleMu.Unlock()
-		res := metrics.SourceNeutral
-		switch o {
-		case OutcomeOK:
-			res = metrics.SourceOK
-		case OutcomeFail:
-			res = metrics.SourceFail
-		}
-		metrics.SourceResult(kind, res, code, mode, d)
+		s.noteStaleOutcome(kind, c, o, code, rev, at)
+		s.reportStaleMetrics(kind, o, code, mode, d)
+		return
+	}
+	if stale != "" {
+		rev, at := s.brev[k], s.now()
+		s.mu.Unlock()
+		s.noteStaleOutcome(kind, c, o, code, rev, at)
+		s.reportStaleMetrics(kind, o, code, mode, d)
 		return
 	}
 	now = s.now()
@@ -1309,9 +1457,10 @@ func (s *Scheduler) ReportOutcome(kind string, c Candidate, o Outcome, d time.Du
 	case OutcomeMiss, OutcomeAuth, OutcomeLocalEgress:
 		// 中性结果：不建粘性、不清熔断、不进冷却，也不写状态行。
 		// 已有粘性也不动——它是这台源上一次「真拿到内容」的证明。
-		// 但本次若占用了半开探测资格，中性出口按 §3.3 释放本次资格。
+		// 本次若占用了半开探测资格（归属已校验），中性出口释放本次资格。
 		if b := s.brk[k]; b != nil && b.probing {
 			b.probing = false
+			b.probeTok, b.probeGen, b.probeEpoch = 0, 0, 0
 		}
 	default:
 		b := s.brk[k]
@@ -1320,6 +1469,7 @@ func (s *Scheduler) ReportOutcome(kind string, c Candidate, o Outcome, d time.Du
 		}
 		b.fails++
 		b.probing = false
+		b.probeTok, b.probeGen, b.probeEpoch = 0, 0, 0
 		shift := b.fails - 1
 		if shift > maxBackoffShift {
 			shift = maxBackoffShift

@@ -62,6 +62,17 @@ func (t *PTransport) RoundTrip(req *http.Request) (*http.Response, error) {
 	}
 	sc := FromContext(req.Context())
 	if sc == nil {
+		// 无 Scope（非 Registry 或 UnifiedOff）：提交点就是真正发出请求前
+		// 这一瞬。先查取消，未取消才算一次已提交尝试。
+		if cerr := req.Context().Err(); cerr != nil {
+			return nil, cerr
+		}
+		if fn := commitHookFrom(req.Context()); fn != nil {
+			fn()
+		}
+		if t.OnCommit != nil {
+			t.OnCommit()
+		}
 		return base.RoundTrip(req)
 	}
 	res, err := sc.ReserveP()

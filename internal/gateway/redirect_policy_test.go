@@ -309,7 +309,7 @@ func TestOpenUpstreamCDN302(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	up, err := g.openUpstreamAs(context.Background(), plan, nil, u, 0, "registry.example", "registry.example", nil)
+	up, err := g.openUpstreamAs(context.Background(), plan, nil, u, 0, "registry.example", "registry.example", nil, nil)
 	if err != nil {
 		t.Fatalf("openUpstream 失败: %v", err)
 	}
