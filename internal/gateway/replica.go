@@ -483,7 +483,9 @@ func (g *Gateway) fetchReplicaArtifactCore(ctx context.Context, plan *adapter.Pl
 				g.sched.ReleaseProbe(plan.Sched(), cand)
 			default:
 				var le *localError
-				if errors.As(rerr, &le) {
+				var tl *tooLargeError
+				if errors.As(rerr, &le) || errors.As(rerr, &tl) || unified.IsBudgetExhausted(rerr) {
+					// 本地临时文件/超大响应/预算耗尽都不是源站故障。
 					g.sched.ReleaseProbe(plan.Sched(), cand)
 				} else {
 					g.sched.SettleProbe(plan.Sched(), cand, false)
@@ -562,7 +564,7 @@ func (g *Gateway) fetchReplicaArtifactCore(ctx context.Context, plan *adapter.Pl
 	h := sha256.New()
 	n, err := io.Copy(io.MultiWriter(tmp, h), io.LimitReader(resp.Body, g.maxSize+1))
 	if err != nil {
-		return fail(fmt.Errorf("读取候选正文中断: %w", err))
+		return fail(local(fmt.Errorf("读取候选正文中断: %w", err)))
 	}
 	if n > g.maxSize {
 		return fail(&tooLargeError{Max: g.maxSize})

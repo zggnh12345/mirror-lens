@@ -1357,6 +1357,9 @@ var errProbeBusy = errors.New("half-open probe already in flight")
 // 绝不能把内容写进公共缓存。
 var errNotCacheable = errors.New("plan is not cacheable")
 
+// probeAcquireHook 仅用于测试注入“取消早于 ReserveProbe”的屏障；nil 时零开销、零行为变化。
+var probeAcquireHook func()
+
 // hedgeRes 是一路对冲请求的结果。
 type hedgeRes struct {
 	up    *upstream
@@ -1745,6 +1748,9 @@ func (g *Gateway) pickUpstream(ctx context.Context, plan *adapter.Plan, prev *st
 				if up != nil {
 					up.resp.Body.Close()
 					up.cancel()
+					if up.att != nil {
+						up.att.abort()
+					}
 				}
 				icancel()
 				ch <- hedgeRes{idx: i, start: st, err: errHedgeCanceled}
@@ -1828,6 +1834,12 @@ func (g *Gateway) pickUpstream(ctx context.Context, plan *adapter.Plan, prev *st
 				r := <-ch
 				remain--
 				if r.idx == winner {
+					continue
+				}
+				if r.up != nil {
+					// 与 drop 同口径：落败响应必须关 Body、断 ctx、收口 Attempt，
+					// 否则 unified 在途计数/R 预留永久挂着（T54）。
+					drop(r)
 					continue
 				}
 				if t := targets[r.idx]; t.c != nil && g.sched != nil {
@@ -2066,6 +2078,9 @@ func (g *Gateway) openUpstreamAs(ctx context.Context, plan *adapter.Plan, prev *
 		if cand == nil {
 			// 副本等无候选快照的入口：只带源 id 占位，ctx 结束自动回收。
 			cand = &scheduler.Candidate{ID: sourceID}
+		}
+		if probeAcquireHook != nil {
+			probeAcquireHook()
 		}
 		if !g.sched.ReserveProbe(ctx, plan.Sched(), cand) {
 			return nil, errProbeBusy

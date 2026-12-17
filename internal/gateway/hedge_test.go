@@ -8,6 +8,7 @@ import (
 	"net/url"
 	"path/filepath"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -106,7 +107,8 @@ func TestHedgeLoserReleasesHalfOpenProbe(t *testing.T) {
 	t.Fatalf("对冲落败路未归还半开探测资格（b.probing 泄漏）: kind=github id=%d", slowID)
 }
 
-// L1-D5 回归：父取消出口也必须排水——时点扫描可能早于迟到路 ReserveProbe。
+// L1-D5 回归：用屏障强制“取消早于 ReserveProbe”，证明 ctx.Done 的排水
+// 能归还时点扫描看不到的迟到 KeepProbe 占用；仅靠旧扫描必失败。
 func TestHedgeClientCancelDrainsLateProbe(t *testing.T) {
 	dir := t.TempDir()
 	st, err := store.Open(filepath.Join(dir, "t.db"))
@@ -115,9 +117,8 @@ func TestHedgeClientCancelDrainsLateProbe(t *testing.T) {
 	}
 	defer st.Close()
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		time.Sleep(500 * time.Millisecond)
 		w.Header().Set("Content-Type", "text/plain")
-		_, _ = io.WriteString(w, "slow")
+		_, _ = io.WriteString(w, "ok")
 	}))
 	defer srv.Close()
 	id := addSchedSource(t, st, "slow", srv.URL, 10, 100)
@@ -145,19 +146,33 @@ func TestHedgeClientCancelDrainsLateProbe(t *testing.T) {
 	u, _ := url.Parse(srv.URL + "/file")
 	targets := []fetchTarget{{u: u, c: &cand}}
 	plan := &adapter.Plan{Kind: "raw", SchedKey: "github", Upstream: mustParse(t, srv.URL), Header: http.Header{}}
+	entered := make(chan struct{})
+	release := make(chan struct{})
+	var once sync.Once
+	prevHook := probeAcquireHook
+	probeAcquireHook = func() {
+		once.Do(func() {
+			close(entered)
+			<-release
+		})
+	}
+	defer func() { probeAcquireHook = prevHook }()
 	ctx, cancel := context.WithCancel(context.Background())
+	ret := make(chan error, 1)
 	go func() {
-		time.Sleep(60 * time.Millisecond)
-		cancel()
-	}()
-	up, _, _, err := g.pickUpstream(ctx, plan, nil, targets)
-	if err == nil {
+		up, _, _, e := g.pickUpstream(ctx, plan, nil, targets)
 		if up != nil {
 			up.cancel()
 			_ = up.resp.Body.Close()
 		}
+		ret <- e
+	}()
+	<-entered
+	cancel()
+	if e := <-ret; e == nil {
 		t.Fatal("取消后不应返回成功上游")
 	}
+	close(release)
 	deadline := time.Now().Add(2 * time.Second)
 	for time.Now().Before(deadline) {
 		c := scheduler.Candidate{ID: id, KeepProbe: true}
@@ -166,7 +181,7 @@ func TestHedgeClientCancelDrainsLateProbe(t *testing.T) {
 		}
 		time.Sleep(10 * time.Millisecond)
 	}
-	t.Fatalf("取消出口未归还探测资格: kind=github id=%d", id)
+	t.Fatalf("取消出口未归还迟到占用: kind=github id=%d", id)
 }
 
 func mustParse(t *testing.T, raw string) *url.URL {
