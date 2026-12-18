@@ -144,8 +144,8 @@ func TestT37ProductionSpeedSampleAndMismatch(t *testing.T) {
 	}
 }
 
-// ③ D-4 判定接准入：evaluated && !trigger 时前两个候选非阻塞立即降级；
-// 判据未完整评估时仍按共享截止等待，预算不重开、截止不重置。
+// ③ D-4/D-5 判定接准入：未触发等待（含 evaluated && !trigger 与退化未评估）时
+// 前两个候选非阻塞立即降级；D-4 触发等待时按共享截止等待，预算不重开、截止不重置。
 func TestT25AdmissionNoExtraWaitAndBudgetNotReset(t *testing.T) {
 	s := scheduler.New(nil, scheduler.Config{
 		Enabled: true, MaxPerSource: 1, Admission: "wait_then_fallback", WaitTimeout: 2 * time.Second,
@@ -160,28 +160,79 @@ func TestT25AdmissionNoExtraWaitAndBudgetNotReset(t *testing.T) {
 	defer l.Release(l.Token())
 	full := fetchTarget{c: &scheduler.Candidate{ID: 1}}
 
-	// 已完整评估且不触发：index 0/1 走非阻塞，立即返回。
+	// 已完整评估且不触发：index 0/1 走非阻塞，立即返回（无后备也直接降级）。
 	t0 := time.Now()
-	l1, e1 := g.leaseForWaitDecision(ctx, full, scheduler.KindNormal, time.Time{}, 0, false, true)
+	l1, e1 := g.leaseForWaitDecision(ctx, full, scheduler.KindNormal, time.Time{}, 0, false, true, false)
 	fast := time.Since(t0)
 	if l1 != nil || e1 != nil || fast > 25*time.Millisecond {
 		t.Fatalf("已评估不等待应非阻塞立即降级: l=%v err=%v elapsed=%v", l1, e1, fast)
 	}
 
-	// 判据未完整评估：同一满载源按共享截止等待，不立即降级，也不重开预算。
+	// 判据退化（未完整评估）且无空闲后备：保持原准入有限等待语义（T44 同源争用），
+	// 按共享截止阻塞而非立即放弃。
 	deadline := time.Now().Add(80 * time.Millisecond)
 	t1 := time.Now()
-	l2, _ := g.leaseForWaitDecision(ctx, full, scheduler.KindNormal, deadline, 0, false, false)
-	slow := time.Since(t1)
-	if l2 != nil || slow < 40*time.Millisecond {
-		t.Fatalf("未完整评估应按共享截止等待且预算不重开: elapsed=%v", slow)
+	l2, e2 := g.leaseForWaitDecision(ctx, full, scheduler.KindNormal, deadline, 0, false, false, false)
+	degraded := time.Since(t1)
+	if l2 != nil || e2 == nil || degraded < 40*time.Millisecond {
+		t.Fatalf("退化且无空闲后备应按共享截止等待至超时: l=%v err=%v elapsed=%v", l2, e2, degraded)
 	}
-	// 第三个候选即便已评估也不走非阻塞（无空闲后备时走原等待链）。
+
+	// D-5 有空闲后备立即降级：退化时首选满载、后面有可派发的后备源 →
+	// 前两个候选非阻塞，不得空等首选（否则长首字节慢源把最早首字节推迟整段预算）。
+	deadline2 := time.Now().Add(80 * time.Millisecond)
 	t2 := time.Now()
-	_, _ = g.leaseForWaitDecision(ctx, full, scheduler.KindNormal, time.Now().Add(60*time.Millisecond), 2, false, true)
-	if time.Since(t2) < 30*time.Millisecond {
+	l4, e4 := g.leaseForWaitDecision(ctx, full, scheduler.KindNormal, deadline2, 0, false, false, true)
+	if l4 != nil || e4 != nil || time.Since(t2) > 25*time.Millisecond {
+		t.Fatalf("退化且有闲后备应非阻塞立即降级: l=%v err=%v elapsed=%v", l4, e4, time.Since(t2))
+	}
+
+	// D-4 触发等待：仍按共享截止阻塞，不重开预算。
+	t3 := time.Now()
+	l3, _ := g.leaseForWaitDecision(ctx, full, scheduler.KindNormal, deadline2, 0, true, true, true)
+	if l3 != nil || time.Since(t3) < 40*time.Millisecond {
+		t.Fatalf("D-4 触发等待应按共享截止阻塞: l=%v elapsed=%v", l3, time.Since(t3))
+	}
+
+	// 第三个候选即便未触发也不走非阻塞（无空闲后备时走原等待链）。
+	t4 := time.Now()
+	_, _ = g.leaseForWaitDecision(ctx, full, scheduler.KindNormal, time.Now().Add(60*time.Millisecond), 2, false, false, false)
+	if time.Since(t4) < 30*time.Millisecond {
 		t.Fatal("第三候选应走原等待链，不得当空闲后备处理")
 	}
+}
+
+// TestD5DegradedNoExtraWaitImmediateFallback：D-5「无合格数据不额外等待」的
+// 具名回归。退化（未评估/缺值）时首选满载且后备空闲必须立即降级，不得等满
+// 共享预算后再回退；否则首选释放时间超出预算的场景（如长首字节慢源）最早
+// 首字节被无收益地推迟一整个预算，构成首字节性能回退。
+func TestD5DegradedNoExtraWaitImmediateFallback(t *testing.T) {
+	s := scheduler.New(nil, scheduler.Config{
+		Enabled: true, MaxPerSource: 1, Admission: "wait_then_fallback", WaitTimeout: 160 * time.Millisecond,
+	})
+	g := &Gateway{sched: s}
+	ctx := context.Background()
+	held, err := s.AcquireLease(ctx, 1, scheduler.KindNormal)
+	if err != nil || held == nil {
+		t.Fatalf("夹具占满首选失败: %v", err)
+	}
+	defer held.Release(held.Token())
+	preferred := fetchTarget{c: &scheduler.Candidate{ID: 1}}
+	backup := fetchTarget{c: &scheduler.Candidate{ID: 2}}
+	deadline := time.Now().Add(160 * time.Millisecond)
+
+	start := time.Now()
+	if l, e := g.leaseForWaitDecision(ctx, preferred, scheduler.KindNormal, deadline, 0, false, false, true); l != nil || e != nil {
+		t.Fatalf("退化时首选满载必须非阻塞失败: l=%v err=%v", l, e)
+	}
+	if d := time.Since(start); d > 25*time.Millisecond {
+		t.Fatalf("退化且有空闲后备时不得空等首选预算: elapsed=%v", d)
+	}
+	lb, eb := g.leaseForWaitDecision(ctx, backup, scheduler.KindNormal, deadline, 1, false, false, false)
+	if lb == nil || eb != nil {
+		t.Fatalf("空闲后备应立即获位: l=%v err=%v", lb, eb)
+	}
+	lb.Release(lb.Token())
 }
 
 // T04/T13/T15/T40 等 G5/G6 项：本单元不具备真实多源 socket 时间线、

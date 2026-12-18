@@ -324,14 +324,18 @@ func (g *Gateway) evaluateLayerWait(plan *adapter.Plan, targets []fetchTarget, d
 	return trigger, true, reason
 }
 
-// leaseForWaitDecision 把 D-4 判定接到准入：已完整评估却不触发等待时，
-// 前两个候选走非阻塞 TryAcquireLease 立即降级；其余按既有共享截止等待。
-// 预算不重开、共享截止不重置；官方源/g.sched=nil 沿用 leaseForUntil 原行为。
-func (g *Gateway) leaseForWaitDecision(ctx context.Context, t fetchTarget, kind scheduler.LeaseKind, deadline time.Time, index int, trigger, evaluated bool) (*scheduler.Lease, error) {
+// leaseForWaitDecision 把 D-4/D-5 判定接到准入：
+//   - D-4/D-5 触发等待（或手动段）→ 按共享截止阻塞等首选；
+//   - 未触发等待且（已完整评估 或 后续有空闲后备源可立即降级）→ 前两个候选
+//     走非阻塞 TryAcquireLease 立即降级，不空等首选；
+//   - 判据退化（未完整评估/缺值/不可比/小层）且后续无空闲后备 → 仍按原准入
+//     规则有限等待首个合格源（T44 同源争用/预留回滚语义），预算不重开；
+//   - index≥2 始终走原共享截止等待链；官方源/无调度器沿用 leaseForUntil。
+func (g *Gateway) leaseForWaitDecision(ctx context.Context, t fetchTarget, kind scheduler.LeaseKind, deadline time.Time, index int, trigger, evaluated, idleBackup bool) (*scheduler.Lease, error) {
 	if g == nil || g.sched == nil || t.c == nil {
 		return g.leaseForUntil(ctx, t, kind, deadline)
 	}
-	if evaluated && !trigger && index < 2 {
+	if !trigger && index < 2 && (evaluated || idleBackup) {
 		return g.sched.TryAcquireLease(ctx, t.c.ID, kind)
 	}
 	return g.sched.AcquireLeaseUntil(ctx, t.c.ID, kind, deadline)
@@ -459,7 +463,17 @@ func (g *Gateway) upstreamRequestFrom(ctx context.Context, plan *adapter.Plan, p
 			}
 		}
 		// 名额必须在拨号之前拿到：否则限流保护不到建连和 TLS 握手阶段。
-		l, lerr := g.leaseForWaitDecision(ctx, t, scheduler.KindNormal, deadline, i, curTrigger, curEval)
+		// D-5：后续是否存在此刻有空闲派发名额的后备源（空闲后备才立即降级）。
+		idleBackup := false
+		if !curTrigger && i < 2 && g.sched != nil {
+			for j := i + 1; j < len(targets); j++ {
+				if targets[j].c != nil && g.sched.CanDispatch(targets[j].c.ID) {
+					idleBackup = true
+					break
+				}
+			}
+		}
+		l, lerr := g.leaseForWaitDecision(ctx, t, scheduler.KindNormal, deadline, i, curTrigger, curEval, idleBackup)
 		if lerr != nil {
 			lastErr = lerr
 			continue

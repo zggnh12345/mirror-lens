@@ -1253,6 +1253,18 @@ func (s *Scheduler) InFlight(id int64) int {
 	return s.LeaseHeld(id)
 }
 
+// CanDispatch 报告该源此刻是否还有可立即派发的名额（未达 dispatch 上限）。
+// 供 D-5「有空闲后备才立即降级、无空闲后备按原准入规则有限等首个合格源」判定。
+func (s *Scheduler) CanDispatch(id int64) bool {
+	if s == nil || id == 0 || s.cfg.MaxPerSource <= 0 {
+		return true
+	}
+	if s.deleted(id) {
+		return false
+	}
+	return !s.atCap(id)
+}
+
 // atCap 判断普通请求此刻是否会被拒绝；observe 阶段不把 80% 当上限。
 func (s *Scheduler) atCap(id int64) bool {
 	if s == nil || s.cfg.MaxPerSource <= 0 {
