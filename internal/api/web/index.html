@@ -84,6 +84,15 @@
     <div class="stat gc"><b id="sGhcr">–</b><span>支持 GHCR</span></div>
   </div>
 
+  <section id="liveSec" class="sec live" style="display:none">
+    <div class="lvhead">
+      <h2><span id="lvTitle">正在加速</span><span class="lvdot" id="lvDot"></span></h2>
+      <span class="lvthru" id="lvThru">–</span>
+    </div>
+    <div id="lvRows"></div>
+    <div class="lvrecent" id="lvRecent"></div>
+  </section>
+
   <section id="ovSec" class="sec" style="margin-top:14px;display:none">
     <h2>运行概览</h2>
     <div class="ovcards">
@@ -191,14 +200,24 @@
 
   <!-- 3.5.16 Manifest 竞速：Host 开关（人工启停）、星标（人工资格）、
        能力状态（探测结果）三个概念分开显示，绝不合并成「已授权竞速」。 -->
-  <section id="raceSec" class="sec feature-section race-section" style="margin-top:14px;display:none">
-    <h2>同站竞速 <span class="qi" data-tip="只对不可变 Digest 的 Manifest 生效，可变 tag 仍按原顺序回源。开关是必要条件：还要有两个已星标、且在该 Host 能力合格的源。">?</span></h2>
+  <section id="raceSec" class="race-section" style="display:none">
+    <div class="page-heading">
+      <div>
+        <div class="eyebrow">SAME-SITE RACE</div>
+        <h2>同站竞速<span class="qi" data-tip="只对不可变 Digest 的 Manifest 生效，可变 tag 仍按原顺序回源。开关是必要条件：还要有两个已星标、且在该 Host 能力合格的源。">?</span></h2>
+      </div>
+    </div>
     <div id="raceRows"></div>
   </section>
 
   <!-- 3.5.21 跨站竞速：只读展示跨站层状态，配置入口在设置页「跨站加速」 -->
-  <section id="crossSec" class="sec feature-section race-section" style="margin-top:14px;display:none">
-    <h2>跨站竞速 <span class="qi" data-tip="同一个镜像在多个源站都有副本时，并发问几个、取最快有效响应。这里是只读状态；模式、排序和候选源在本页配置弹窗修改。">?</span></h2>
+  <section id="crossSec" class="race-section" style="display:none">
+    <div class="page-heading">
+      <div>
+        <div class="eyebrow">CROSS-SITE RACE</div>
+        <h2>跨站竞速<span class="qi" data-tip="同一个镜像在多个源站都有副本时，并发问几个、取最快有效响应。这里是只读状态；模式、排序和候选源在本页配置弹窗修改。">?</span></h2>
+      </div>
+    </div>
     <div id="crossRows"></div>
 
   </section>
@@ -358,15 +377,7 @@
 
 <div class="sheet" id="sheetRaceCfg"><div class="panel"><div class="phead"><h2>同站竞速配置</h2><button class="btn" data-close>关闭</button></div><div id="raceCfgHosts"></div><label for="raceLimit">源请求上限</label><input type="number" min="1" id="raceLimit"><p class="hint">请求上限保存后需重启生效；Host 开关立即生效。</p><p id="raceCfgMsg" role="status"></p><button class="btn primary" id="raceSave">保存</button></div></div>
 <div class="sheet" id="sheetNode" role="dialog" aria-modal="true" aria-label="节点设置"><div class="panel node-panel"><div class="phead"><h2 id="nodeTitle">节点设置</h2><button class="btn" data-close>关闭</button></div><nav class="node-tabs" aria-label="节点设置标签"><button class="btn" data-node-tab="basic">基本</button><button class="btn" data-node-tab="addresses">地址</button><button class="btn" data-node-tab="capabilities">能力</button><button class="btn" data-node-tab="advanced">高级</button></nav><div id="nodeBody" class="node-body"></div><p id="nodeMsg" role="status" class="hint"></p><div class="node-footer"><button class="btn" data-close>取消</button><button class="btn primary" id="nodeSave">保存</button></div></div></div>
-<div class="sheet" id="sheetOverviewDetails"><div class="panel"><div class="phead"><h2>运行明细</h2><button class="btn" data-close>关闭</button></div>  <section id="liveSec" class="sec live" style="display:none">
-    <div class="lvhead">
-      <h2><span id="lvTitle">正在加速</span><span class="lvdot" id="lvDot"></span></h2>
-      <span class="lvthru" id="lvThru">–</span>
-    </div>
-    <div id="lvRows"></div>
-    <div class="lvrecent" id="lvRecent"></div>
-  </section>
-
+<div class="sheet" id="sheetOverviewDetails"><div class="panel"><div class="phead"><h2>运行明细</h2><button class="btn" data-close>关闭</button></div>
     <div class="ovblock">
       <div class="ovh">场景热度<small>各协议最近一个周期请求量</small></div>
       <div id="ovHeat"></div>
@@ -2051,7 +2062,7 @@ async function openNodeTrust(){
  $('#nodeTrustBody').innerHTML='<p>信任：'+(x.trusted?'已勾选':'未勾选')+' · '+esc(x.pin_state||'未确认')+'</p><p>历史 Host：'+esc(x.pin_host||'空 pin')+'</p><p>当前路由 Host：'+esc(request.host||'不可路由')+'</p><p class="hint">镜像 Host 变化或历史 pin 为空时需要重新确认；不可路由时禁止启用信任。</p><button class="btn" id="nodeTrustToggle" data-on="'+(!x.trusted)+'"'+(!x.trusted&&!routable?' disabled':'')+'>'+(x.trusted?'取消信任':'首次信任')+'</button>'+(x.trusted&&routable?'<button class="btn danger" id="nodeTrustConfirm" data-eid="'+request.endpoint_id+'" data-gen="'+request.endpoint_gen+'" data-host="'+esc(request.host)+'">重新确认 '+esc(request.host)+'</button>':'');
 }
 
-document.addEventListener('click',function(e){if(e.target.closest('#btnOverviewDetails')){openSheet('sheetOverviewDetails');loadLive();}var t=e.target.closest('[data-workspace-details]');if(t){var rows=t.dataset.workspaceDetails==='race'?RACE.map(function(h){return '<div class="workspace-line"><b>'+esc(h.host)+'</b><span>开关 '+(h.host_switch?'开':'关')+' · 星标 '+h.starred_sources+' · 能力 '+h.capable_sources+' · 合格 '+h.eligible_sources+'</span></div>';}).join(''):DATA.filter(function(s){return s.preferred;}).map(function(s){return '<p>'+esc(dispName(s))+'</p>';}).join('')+'<h3>最近调度</h3>'+CROSS_RUNS.map(function(r){return '<p>'+esc(r.at)+' · '+esc(r.registry)+' · '+esc(r.outcome)+'</p>';}).join('');$('#workspaceDetailsBody').innerHTML=rows||'<p>暂无数据</p>';$('#crossRuns').hidden=t.dataset.workspaceDetails!=='cross';openSheet('sheetWorkspaceDetails');}});
+document.addEventListener('click',function(e){if(e.target.closest('#btnOverviewDetails')){openSheet('sheetOverviewDetails');}var t=e.target.closest('[data-workspace-details]');if(t){var rows=t.dataset.workspaceDetails==='race'?RACE.map(function(h){return '<div class="workspace-line"><b>'+esc(h.host)+'</b><span>开关 '+(h.host_switch?'开':'关')+' · 星标 '+h.starred_sources+' · 能力 '+h.capable_sources+' · 合格 '+h.eligible_sources+'</span></div>';}).join(''):DATA.filter(function(s){return s.preferred;}).map(function(s){return '<p>'+esc(dispName(s))+'</p>';}).join('')+'<h3>最近调度</h3>'+CROSS_RUNS.map(function(r){return '<p>'+esc(r.at)+' · '+esc(r.registry)+' · '+esc(r.outcome)+'</p>';}).join('');$('#workspaceDetailsBody').innerHTML=rows||'<p>暂无数据</p>';$('#crossRuns').hidden=t.dataset.workspaceDetails!=='cross';openSheet('sheetWorkspaceDetails');}});
 
 /* ---- 启动 ---- */
 api('/api/me').then(function(d){

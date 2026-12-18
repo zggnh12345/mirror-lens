@@ -7,7 +7,7 @@ import (
 )
 
 func TestR4ProductionVersion(t *testing.T) {
-	if version.Version != "3.5.32" {
-		t.Fatalf("version=%q, want 3.5.32", version.Version)
+	if version.Version != "3.5.33" {
+		t.Fatalf("version=%q, want 3.5.33", version.Version)
 	}
 }

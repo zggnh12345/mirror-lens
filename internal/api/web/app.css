@@ -1184,7 +1184,6 @@ header {
 }
 .feature-section h2 { font-size: 14px; margin-bottom: 8px; }
 .feature-section > p.hint { max-width: 1000px; line-height: 1.7; }
-#raceSec { border-top: 3px solid var(--brand); }
 
 /* Modal and controls */
 .sheet { padding: 18px; align-items: center; }
