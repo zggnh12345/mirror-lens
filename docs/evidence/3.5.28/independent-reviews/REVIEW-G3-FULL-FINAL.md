@@ -3,9 +3,9 @@
 - 审查角色：独立 Reviewer（未参与实施）
 - 代码 SHA：`3afcb2ff3d60923297bfaa4103b4adad0ee48926`（UI 换址/触控修复）
 - 文档 HEAD：`c5bc4601228c08dc7150c4a9b9f8b324cbcfe774`（均为 docs）
-- 仓库：`/opt/data/cache/scratch/ml3528-delivery-candidate-r2`
-- G0 基线：`/opt/data/cache/scratch/ml3528-g0-baseline` @ `a5be2d4fe8858b0dad9ca3f40aaf9508b22327d8`
-- 原始日志目录：`/opt/data/cache/scratch/ml3528-g3-full-20261209/`
+- 仓库：`<workdir>/ml3528-delivery-candidate-r2`
+- G0 基线：`<workdir>/ml3528-g0-baseline` @ `a5be2d4fe8858b0dad9ca3f40aaf9508b22327d8`
+- 原始日志目录：`<workdir>/ml3528-g3-full-20261209/`
 - 审查时间：2026-12-09（UTC）；Go `go1.27.3 linux/amd64`
 
 ## 边界遵守
@@ -20,7 +20,7 @@
   - `docs/evidence/3.5.28/g2/G2-LEDGER.md`
 - 结论：代码树与 `3afcb2f` 等价（仅文档差异），前置校验通过，继续全范围 G3。
 
-环境：`GOROOT=/opt/data/cache/scratch/ml3528-followup-20261209/toolchain/go`，`GOTOOLCHAIN=local`，`GOPATH=/opt/data/cache/scratch/g0-gopath`，`GOCACHE=/opt/data/cache/scratch/g0-gocache`，`TMPDIR=/tmp`；非 race `CGO_ENABLED=0`，race `CGO_ENABLED=1`。
+环境：`GOROOT=<workdir>/ml3528-followup-20261209/toolchain/go`，`GOTOOLCHAIN=local`，`GOPATH=<workdir>/g0-gopath`，`GOCACHE=<workdir>/g0-gocache`，`TMPDIR=/tmp`；非 race `CGO_ENABLED=0`，race `CGO_ENABLED=1`。
 
 ## 2. 全范围命令逐项结果
 
@@ -34,7 +34,7 @@
 
 说明：`go test ./...` 共 42 个包条目 = 36 个含测试包 + 6 个 `[no test files]`。任务所述「36 包」即 36 个含测试包。第 5 项 35 ok + 1 FAIL = 36 个含测试包；失败包为 `internal/store`（非 race 下该包 ok）。
 
-汇总原始记录：`/opt/data/cache/scratch/ml3528-g3-full-20261209/00-summary.txt`。
+汇总原始记录：`<workdir>/ml3528-g3-full-20261209/00-summary.txt`。
 
 ## 3. 失败分析（逐项）
 
@@ -81,7 +81,7 @@ FAIL	github.com/zggnh12345/mirror-lens/internal/store	194.187s
 
 ## 6. 日志清单
 
-`00-summary.txt`、`run_g3_full.sh`、`gofmt-l.log`、`gobuild.log`、`govet.log`、`gotest.log`、`gotest-race.log`、`gotest-race-rerun.log`、`g0-gotest-race.log`、`race_target_compare.sh`、`race-target-candidate-{1,2,3}.log`、`race-target-g0baseline-{1,2}.log`、`g0_full_race.sh`、`candidate_race_rerun.sh`、`mutation_check.sh`、`mutation-baseline.log`、`mutation-1-test.log`、`mutation-2-test.log`、`mutation-restored.log`，均位于 `/opt/data/cache/scratch/ml3528-g3-full-20261209/`。
+`00-summary.txt`、`run_g3_full.sh`、`gofmt-l.log`、`gobuild.log`、`govet.log`、`gotest.log`、`gotest-race.log`、`gotest-race-rerun.log`、`g0-gotest-race.log`、`race_target_compare.sh`、`race-target-candidate-{1,2,3}.log`、`race-target-g0baseline-{1,2}.log`、`g0_full_race.sh`、`candidate_race_rerun.sh`、`mutation_check.sh`、`mutation-baseline.log`、`mutation-1-test.log`、`mutation-2-test.log`、`mutation-restored.log`，均位于 `<workdir>/ml3528-g3-full-20261209/`。
 
 ## 7. 阻断项
 - **阻断**：`go test -race ./... -count=1` 退出码 1；`internal/store` 的 `TestRegistryCandidateLatency` P99 稳定超 250ms 门禁（278.8ms / 284.5ms），候选相关、G0 基线不复现。

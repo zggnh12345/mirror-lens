@@ -2,7 +2,7 @@
 
 - 复核者标识：`FINAL-GAPCLOSE-REVIEWER / 独立终审 Reviewer`（未参与 3.5.28 R0.29 本轮任何代码修复、测试编写、证据整理、文档修订或补齐实施；全过程只读）
 - 复核时间：`2026-12-10T06:08:11+08:00`（`2026-12-09T22:08:11Z`）
-- 被测工作树：`/opt/data/cache/scratch/ml3528-delivery-candidate-r2`
+- 被测工作树：`<workdir>/ml3528-delivery-candidate-r2`
 - 分支：`local/3.5.28-delivery-candidate-r2`；入场/终检 HEAD：`e2e86f9e5f29edfb850bc0eac4ed3f08fbe1df68`
 - 最终代码 SHA（本裁定绑定锚点）：`c4955334cac0bfce49cd7df3326007815028a7d1`
 - 冻结任务书：`docs/drafts/3.5.28-r29/3.5.28-版本总任务书-R0.29.md`，`TASKBOOK_FILE_SHA256=e380adcab9634a6fcfcb7352090699e6026ec03135a0ecdfad4904925fed5e8f`（字节未改）

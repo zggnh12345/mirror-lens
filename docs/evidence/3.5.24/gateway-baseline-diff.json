@@ -1,8 +1,8 @@
 {
   "task": "3.5.24 gateway 34 基准失败差分",
   "baseline_commit": "e8a10e1",
-  "baseline_log": "/opt/data/cache/scratch/gateway-current2.log",
-  "after_fix_log": "/opt/data/cache/scratch/gw-after2.log",
+  "baseline_log": "<workdir>/gateway-current2.log",
+  "after_fix_log": "<workdir>/gw-after2.log",
   "baseline_failure_count": 34,
   "after_fix_failure_count": 0,
   "new_failures": [],

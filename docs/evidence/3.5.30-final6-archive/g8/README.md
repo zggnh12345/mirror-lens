@@ -1,6 +1,6 @@
 # G8 实机降级读回（3.5.30 → 3.5.29）
 
-脚本：`/opt/data/cache/scratch/ml3530-g6slots/scripts/g8_downgrade_e2e.py`
+脚本：`<workdir>/ml3530-g6slots/scripts/g8_downgrade_e2e.py`
 二进制：`ab-bin-final3`（3.5.30 候选，构建摘要 `8a1fa54…`）、同目录 `g6f-server-base`（3.5.29，与基线同摘要）
 
 ## 场景

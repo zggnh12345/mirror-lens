@@ -8,12 +8,12 @@
 
 | 对象 | 本次实算/查阅结果 |
 |---|---|
-| R4 | `/opt/data/cache/scratch/ml-fakeip-next/control/TASKBOOK-R4.md` |
+| R4 | `<workdir>/ml-fakeip-next/control/TASKBOOK-R4.md` |
 | R4 SHA-256 | `411995333dc01be1f440732c81f027775a26484534a9b514c5afca193e9e72d5` |
-| 固定 R3 | `/opt/data/cache/scratch/ml-fakeip-next/control/TASKBOOK-R3.md` |
+| 固定 R3 | `<workdir>/ml-fakeip-next/control/TASKBOOK-R3.md` |
 | R3 SHA-256 | `a5f608e80fa26f777ca6705b04dd474b5e0fc37d851980e4e87d14b9d5a37fae`；与 R4:3 指定值一致 |
-| 原 A 报告 | `/opt/data/cache/scratch/ml-fakeip-next/review-r3-a/REVIEW.md`，逐项复核 A-01 至 A-03 |
-| 唯一源码快照 | `/opt/data/cache/scratch/ml-fakeip-next/checkpoint-before-switch-r3` |
+| 原 A 报告 | `<workdir>/ml-fakeip-next/review-r3-a/REVIEW.md`，逐项复核 A-01 至 A-03 |
+| 唯一源码快照 | `<workdir>/ml-fakeip-next/checkpoint-before-switch-r3` |
 | 快照 Git HEAD | `ab5bdbfa0a910ca3615184dece1d12b6e6542db1`；实测存在 tracked 修改及 untracked 文件，HEAD 不代表完整受检内容 |
 | 文档指定产品基线 | `ee9afa9964e02e76f716dbf246ea2d5b907ba60f`；本次未验证其旧 G0 日志或产品字节对应关系 |
 
@@ -63,4 +63,4 @@ R4:9 的 Body 关闭/读完后的 `CloseIdleConnections` 是回收要求，不�
 
 ## 5. 副作用与限制
 
-仅新增本文件 `/opt/data/cache/scratch/ml-fakeip-next/review-r4-a/REVIEW.md`。未修改任务书、源码、原报告、技能或配置；未 commit/push/tag，未访问生产或凭据，未运行构建、测试、容器、网络探针或清理命令。只读代码检查只覆盖本报告列出的相关调用链，不冒称全仓实施审计完成。
+仅新增本文件 `<workdir>/ml-fakeip-next/review-r4-a/REVIEW.md`。未修改任务书、源码、原报告、技能或配置；未 commit/push/tag，未访问生产或凭据，未运行构建、测试、容器、网络探针或清理命令。只读代码检查只覆盖本报告列出的相关调用链，不冒称全仓实施审计完成。

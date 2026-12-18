@@ -1,8 +1,8 @@
 # 3.5.30 证据包（ms-tree 主流断点续传候选）
 
 - 日期：2026-12-12
-- 基线：`1ee450b69646d431ca5576302d59941d8a7ca963`（3.5.29，`/opt/data/cache/scratch/ml3529`）
-- 候选：`/opt/data/cache/scratch/ml3530-g6slots/ms-tree`（隔离副本，无 .git）
+- 基线：`1ee450b69646d431ca5576302d59941d8a7ca963`（3.5.29，`<workdir>/ml3529`）
+- 候选：`<workdir>/ml3530-g6slots/ms-tree`（隔离副本，无 .git）
 - 候选身份（§7 可重放 manifest，mode 固定 100644/100755）：
   - `candidate_code_digest = e1cd9ad12b98681cc115a7dab929077e8198331e79bba2eca8ac5519b7ebb20c`
   - 930 个受控文件、0 个删除项；两次生成逐字节一致

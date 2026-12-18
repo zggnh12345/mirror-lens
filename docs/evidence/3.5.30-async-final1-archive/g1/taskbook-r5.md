@@ -2,8 +2,8 @@
 
 **状态：R5 独立复核前 / 未冻结。** R5 是唯一当前设计稿；R4 及两份 R4 复核报告不可变保留。R4 终审安全 PASS、存储 4/5 PASS，唯一阻断 ST-04（候选摘要算法的删除项编码）在本稿关闭；两条非阻断建议（Commit 命名、build/vet 空日志台账）一并处理。只有本稿经双独立复核 PASS 才冻结进入实现。
 
-- 基线：`/opt/data/cache/scratch/ml3529` commit `1ee450b69646d431ca5576302d59941d8a7ca963`（3.5.29）。
-- 候选worktree：`/opt/data/cache/scratch/ml3530-code` detached 于基线，代码未改。
+- 基线：`<workdir>/ml3529` commit `1ee450b69646d431ca5576302d59941d8a7ca963`（3.5.29）。
+- 候选worktree：`<workdir>/ml3530-code` detached 于基线，代码未改。
 - 目标：P1 顺序链目标局部失败接力；P2 可信公开 Registry blob 跨源恢复；P3 连续 partial 跨请求保留。
 - 授权：用户明确启动 3.5.30 本地开发/验证；不含生产配置/容器/凭据改动、公开 push/tag/release、合并 main、部署。
 - 边界：不加 CDN 信任项、不改 FakeIP/代理/DNS/TLS/SSRF、不加依赖、不改 Schema/完整 CacheKey/Cache Epoch。
@@ -13,7 +13,7 @@
 - Go 1.27.3；`go build ./...` RC0，`go vet ./...` RC0。
 - `TMPDIR=/tmp go test -p 1 -timeout 60m ./...` RC0，全包通过（gateway 113.244s）。
 - `TMPDIR=/tmp CGO_ENABLED=1 go test -race -p 1 -timeout 120m ./...` RC0，无 DATA RACE，全包通过。
-- 默认 scratch/btrfs 下同一 test 命令仅两项配置权限测试 FAIL（`TestMigrateModePreservedDeterministic`、`TestMigrateModePreserved`：实测 700、期望 640）。这是文件系统语义差异，不改测试迎合。四组日志在 `/opt/data/cache/scratch/ml3530-g0/`，命令/环境/真实 RC 台账见同目录 `COMMANDS.md`（build/vet 成功时输出为空、日志 0 字节属预期，RC 以进程台账为准）。
+- 默认 scratch/btrfs 下同一 test 命令仅两项配置权限测试 FAIL（`TestMigrateModePreservedDeterministic`、`TestMigrateModePreserved`：实测 700、期望 640）。这是文件系统语义差异，不改测试迎合。四组日志在 `<workdir>/ml3530-g0/`，命令/环境/真实 RC 台账见同目录 `COMMANDS.md`（build/vet 成功时输出为空、日志 0 字节属预期，RC 以进程台账为准）。
 - 源码事实同 R3 §0：targets 镜像→官方→显式fallback；pm 裁官方；pickPartial 按初始URL丢弃；blob 无独立 GHCR fallback；可达 P1 路径是 Docker Hub 默认非 library Manifest 经 fetchSeq 的显式 GHCR fallback；冷 fetchRace 不改；已发 blob 响应须封 trySwitch 与 midFill。
 - R3 精确错误分类补正（已由安全复核确认关闭 SEC-R3-02）：只有 `isSourceFault` 剔除 localError/tooLarge/父ctx/budget/`v2auth.ErrPolicyMissing` 后的局部网络错误，以及 redirect 分类器的 `ErrRedirectTargetUntrusted/Disabled/Retired` 三个 sentinel 可接力；先匹配 redirect sentinel，再判一般 policy missing；父取消/budget 优先级最高。
 

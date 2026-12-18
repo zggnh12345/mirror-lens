@@ -8,7 +8,7 @@
 
 - 审查对象：`3afcb2ff3d60923297bfaa4103b4adad0ee48926`
 - 修复前基线：`22c22050be17b6ac9b8fcdb5080cc039d7592e93`
-- 仓库：`/opt/data/cache/scratch/ml3528-delivery-candidate-r2`
+- 仓库：`<workdir>/ml3528-delivery-candidate-r2`
 - 审查方式：只读 git diff + 独立重跑 Go 门禁 + 临时 store 契约测试（已删除，未改任何 git 跟踪文件）
 - 审查时间：2026-12-09
 
@@ -36,10 +36,10 @@
 环境：
 
 ```text
-GOROOT=/opt/data/cache/scratch/ml3528-followup-20261209/toolchain/go
+GOROOT=<workdir>/ml3528-followup-20261209/toolchain/go
 GOTOOLCHAIN=local
-GOPATH=/opt/data/cache/scratch/g0-gopath
-GOCACHE=/opt/data/cache/scratch/g0-gocache
+GOPATH=<workdir>/g0-gopath
+GOCACHE=<workdir>/g0-gocache
 TMPDIR=/tmp
 ```
 

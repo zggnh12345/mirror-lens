@@ -1,6 +1,6 @@
 # U3 批 5 独立复核报告（B5-REVIEW）
 
-- 复核对象：`/opt/data/cache/scratch/3.5.27-impl`，分支 `feat/3.5.28-g2`，**固定快照 `51493f62a80940758f705e3259db8078f0da6c98`**（tree `3120bd83f3924b5c2b91fa37d3dce970b6a7d460`，提交说明 `fix(3.5.28): U3 batch 5 registry hop state fail closed`）。
+- 复核对象：`<workdir>/3.5.27-impl`，分支 `feat/3.5.28-g2`，**固定快照 `51493f62a80940758f705e3259db8078f0da6c98`**（tree `3120bd83f3924b5c2b91fa37d3dce970b6a7d460`，提交说明 `fix(3.5.28): U3 batch 5 registry hop state fail closed`）。
 - 复核性质：只读。未提交、未推送、未改仓库代码；全部测试与变异在仓库外副本 `u3-review/snapshot-51493f6`、`u3-review/mutant-51493f6`、`u3-review/mutant-literal-51493f6` 中进行（由 `git archive 51493f6` 生成）。
 - 快照隔离：初始 `git status --short` 显示后续未提交改动 `M internal/store/{endpoint_batch,endpoints,host,hostcaps,merge,policy,store}.go`、`?? internal/store/realm_p2_05_test.go`。这些改动**未计入**本次复核；干净快照由 `git archive` 从指定提交导出，不受工作树污染。复核收尾时仓库 HEAD 被并发推进到 `0add1cf`（U3 批 6，以 `51493f6` 为父），工作树另有一批 `internal/api`/`internal/store` 未提交改动；本复核仍固定于 `51493f6` 的归档快照，未受影响。
 - 范围：GW-05（`registryAuthTransport.RoundTrip` 逐跳状态 fail-closed、Initial 空 Policy/Snapshot、no-reauth 短路）、25 处旧测试夹具迁移、台账状态与计数。
@@ -27,7 +27,7 @@
 
 ## 3. 核验 ②：整包与具名测试实跑
 
-环境：Go `go1.27.3 linux/amd64`，`GOMODCACHE=/opt/data/cache/scratch/g0-gopath/pkg/mod`，`GOFLAGS=-buildvcs=false`；全部在干净快照内执行。
+环境：Go `go1.27.3 linux/amd64`，`GOMODCACHE=<workdir>/g0-gopath/pkg/mod`，`GOFLAGS=-buildvcs=false`；全部在干净快照内执行。
 
 | 命令 | 结果 | 日志 SHA-256 |
 |---|---|---|

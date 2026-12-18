@@ -1,6 +1,6 @@
 # U3 批 1 独立复核报告（B1-REVIEW）
 
-- 复核对象：`/opt/data/cache/scratch/3.5.27-impl`，分支 `feat/3.5.28-g2`，HEAD `c8c5fa773df1ea79aa41226f1855c92bfbe7c171`（提交说明：`feat(3.5.28): U3 batch 1 docs alignment and R-11/EP-P2-05 evidence`）
+- 复核对象：`<workdir>/3.5.27-impl`，分支 `feat/3.5.28-g2`，HEAD `c8c5fa773df1ea79aa41226f1855c92bfbe7c171`（提交说明：`feat(3.5.28): U3 batch 1 docs alignment and R-11/EP-P2-05 evidence`）
 - 复核性质：只读；未提交、未推送、未改生产代码。反向变异在仓库外的临时副本中完成。
 - 范围：EP-P2-05、R-11、Resolver P2-1/P2-2/P2-3，以及配套台账状态/计数。
 - 证据基线：`u3-audit/AUDIT-ENDPOINT-BATCH.md` §5（SHA-256 `a72c635e28b2580bd81def810368c03a108a1f381163de7c2e88100d38ab9f56`）、`AUDIT-REDIRECT-BATCH.md` §5（`5bf16f3231483b3e2d65fc30e9781448d69fc193462c95b2d744aefe315a700e`）、`AUDIT-RESOLVER-BATCH.md` §1–3（`7b276f482c29b5505e1e8e7963f2f731269c182c53c8b1506f353c59dd748df1`）。
@@ -27,7 +27,7 @@
 
 ## 3. 核验 ②：具名测试实跑
 
-环境：`PATH=/opt/data/cache/tools/go/bin:$PATH GOPATH=/opt/data/cache/scratch/g0-gopath GOCACHE=/opt/data/cache/scratch/g0-gocache GOTOOLCHAIN=local TMPDIR=/tmp`，Go `go1.27.3 linux/amd64`。
+环境：`PATH=/opt/data/cache/tools/go/bin:$PATH GOPATH=<workdir>/g0-gopath GOCACHE=<workdir>/g0-gocache GOTOOLCHAIN=local TMPDIR=/tmp`，Go `go1.27.3 linux/amd64`。
 
 | 命令 | 结果 |
 |---|---|

@@ -1,4 +1,4 @@
-# 宿主 worktree: /opt/data/cache/scratch/mirror-lens-3.5.26-p0-3
+# 宿主 worktree: <workdir>/mirror-lens-3.5.26-p0-3
 # 口径: git status --porcelain (默认 untracked 目录折叠)
  M internal/api/api.go
  M internal/api/lifecycle_test.go

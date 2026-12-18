@@ -1,8 +1,8 @@
 # G1 事后独立审查线 B — UI §16 正式合并与身份链
 
 - Task ID / 审查线：G1POST-B / REVIEW-G1-B
-- Worktree：`/opt/data/cache/scratch/g1-postreview/line-b`
-- 派发前快照：`/opt/data/cache/scratch/g1-postreview/SNAPSHOT-B.md`
+- Worktree：`<workdir>/g1-postreview/line-b`
+- 派发前快照：`<workdir>/g1-postreview/SNAPSHOT-B.md`
 - 审查 HEAD（实测）：`d92f391fa98b5c85e8197cd69c74f6eb20a3c3ba`，与要求及 SNAPSHOT-B.md:6 一致
 - 工作树（实测）：`git status --porcelain` 为空，与 SNAPSHOT-B.md:7 一致
 - HEAD 提交：`d92f391 docs(3.5.28): lock G2 baseline and record execution-order deviation`

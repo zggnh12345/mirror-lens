@@ -74,8 +74,8 @@
 - `go build ./...`：通过。
 - `go test ./... -count=1`：全部包 ok（gateway 72.8s、api 15.9s、store 13.0s、db-migrate 19.1s）。
 - `go test -race ./... -count=1`：见下方「最终一轮」结果。
-- 环境：Go 在 `/opt/data/cache/scratch/toolchain/go`，构建前
-  `export PATH=/opt/data/cache/scratch/toolchain/go/bin:$PATH GOCACHE=/opt/data/cache/scratch/gocache GOMODCACHE=/opt/data/cache/scratch/gomod`。
+- 环境：Go 在 `<workdir>/toolchain/go`，构建前
+  `export PATH=<workdir>/toolchain/go/bin:$PATH GOCACHE=<workdir>/gocache GOMODCACHE=<workdir>/gomod`。
 
 ## 明确未完成
 
@@ -317,7 +317,7 @@ B17 的 UI 只做了静态接线与 API 验证，没有浏览器点击验收 →
 ## 第五轮（最终证据闭环）：真实进程 / 浏览器 / G0 流式
 
 本轮只做取证，不改产品语义。所有演练在隔离临时库
-（`/opt/data/cache/scratch/r5/run1|run3|run4`）与本地构建二进制上完成，未触碰生产库与容器。
+（`<workdir>/r5/run1|run3|run4`）与本地构建二进制上完成，未触碰生产库与容器。
 
 ### 1) 真实进程重启演练 — REAL_PASS
 
@@ -387,7 +387,7 @@ B17 的 UI 只做了静态接线与 API 验证，没有浏览器点击验收 →
 
 缺口仅第 3 项的两条：中途换源、206 长度不符（其余子场景已真实通过），
 以及「P 耗尽仍有 hedge/midfill」只能代码级覆盖。复现路径：
-`R5_CASES=switch_ab,switch_lenmismatch python3 /opt/data/cache/scratch/r5/drill3b.py`。
+`R5_CASES=switch_ab,switch_lenmismatch python3 <workdir>/r5/drill3b.py`。
 
 ---
 

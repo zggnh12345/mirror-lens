@@ -1,7 +1,7 @@
 # D1 独立顾问 B 报告：官方跨 Origin Redirect allowlist 策略
 
 - 顾问：B（独立只读）
-- 仓库：`/opt/data/cache/scratch/3.5.27-impl`
+- 仓库：`<workdir>/3.5.27-impl`
 - 分支 / HEAD：`feat/3.5.28-g2` / `e2bb9ed52b491888a836a7c5baba936855c9bdd9`
 - 代码快照：`f67fbe6`
 - 日期：2026-12-07

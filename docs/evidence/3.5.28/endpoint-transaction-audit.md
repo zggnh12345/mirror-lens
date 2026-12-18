@@ -4,7 +4,7 @@
 |---|---|
 | 代码基线 | `a5be2d4fe8858b0dad9ca3f40aaf9508b22327d8` |
 | 取证 HEAD | `d50bbcd7aada0b36bf49430a341a9ff9a5699a9e`（detached worktree，分支来源 `3.5.28`） |
-| 工作树 | `/opt/data/cache/scratch/g0-baseline` |
+| 工作树 | `<workdir>/g0-baseline` |
 | 活动任务书 | `docs/drafts/3.5.28-r26/3.5.28-版本总任务书-R0.26.md`；Git Blob `f3f89bfc08d5624dd5d0860ed2d77e0cebac15fb`；文件 SHA-256 `c166a5493b60f22ac4d0fcc4835f8aaa92c4189ad8797491a139c49f6950ce04` |
 | 身份清单 | `docs/drafts/3.5.28-r26/3.5.28-R0.26-身份清单.txt`；Blob `adf187055bbf8c127c64e2865a1cf26135cb2b26`；SHA-256 `c608807358b1f0ffc392d1987fa7cbb6b203c32ba4a787902980724b1e44d6c4` |
 | UI 修订稿 | Blob `e591090f2ded6bdb2c9e51752bfec74a8e1748c0`；SHA-256 `fd5e6accbe39aa3b30a5e5fb1daaf2177d730d3f5cbcd956ea6664a303094878` |

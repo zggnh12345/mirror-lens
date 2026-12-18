@@ -56,7 +56,7 @@ ok  	github.com/zggnh12345/mirror-lens/internal/discover	1.009s
 WARNING: DATA RACE
 Write at 0x00c00062a1d0 by goroutine 41257:
   github.com/zggnh12345/mirror-lens/internal/gateway.(*privUpstream).ServeHTTP()
-      /opt/data/cache/scratch/ml8/internal/gateway/privateauth_test.go:93 +0x769
+      <workdir>/ml8/internal/gateway/privateauth_test.go:93 +0x769
   net/http.serverHandler.ServeHTTP()
       /usr/local/go/src/net/http/server.go:3440 +0x2a1
   net/http.(*conn).serve()
@@ -66,7 +66,7 @@ Write at 0x00c00062a1d0 by goroutine 41257:
 
 Previous write at 0x00c00062a1d0 by goroutine 41269:
   github.com/zggnh12345/mirror-lens/internal/gateway.(*privUpstream).ServeHTTP()
-      /opt/data/cache/scratch/ml8/internal/gateway/privateauth_test.go:93 +0x769
+      <workdir>/ml8/internal/gateway/privateauth_test.go:93 +0x769
   net/http.serverHandler.ServeHTTP()
       /usr/local/go/src/net/http/server.go:3440 +0x2a1
   net/http.(*conn).serve()

@@ -32,4 +32,4 @@ CONFIRMED（P1）：`SetEndpointPreferred` / `SetEndpointEnabled` 在 `enabled`/
 - 退役行 disable：原逻辑会对 tombstone 再 bump 一次，修复后 no-op 返回 nil；退役行由 `RetireEndpoint` 已置 `enabled=0,preferred=0`，语义无损失。
 - 未覆盖：`BatchUpdateEndpoints` 的 SNI 变更 bump 与退役 bump 未改；EP-007 提到单项/批量统一，但本任务边界是 `SetEndpointPreferred`/`SetEndpointEnabled`，批量口径建议另案核对。
 
-报告文件：`/opt/data/cache/scratch/g2-phase3/advisors/A/EP-GEN.md`（唯一写入；未修改项目、未提交）。
+报告文件：`<workdir>/g2-phase3/advisors/A/EP-GEN.md`（唯一写入；未修改项目、未提交）。

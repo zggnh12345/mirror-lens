@@ -1,7 +1,7 @@
 {
   "tag": "3.5.30",
-  "tree": "/opt/data/cache/scratch/ml3530-g6slots/ms-tree",
-  "baseline": "/opt/data/cache/scratch/ml3529",
+  "tree": "<workdir>/ml3530-g6slots/ms-tree",
+  "baseline": "<workdir>/ml3529",
   "baseline_commit": "1ee450b69646d431ca5576302d59941d8a7ca963",
   "candidate_code_digest": "2d3b79d6e192e195084c3cef46a8b95a44b3cfe606d31b6712faa8a445e5b8bb",
   "files_in_manifest": 908,

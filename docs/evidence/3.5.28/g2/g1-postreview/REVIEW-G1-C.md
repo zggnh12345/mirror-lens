@@ -1,8 +1,8 @@
 # REVIEW-G1-C 独立只读审查报告（G1 事后审查线 C）
 
 - 审查范围：G0 findings → G2 门禁映射、当前实现缺口、G2 验收报告真实性
-- 审查工作树：`/opt/data/cache/scratch/g1-postreview/line-c`
-- 派发前快照：`/opt/data/cache/scratch/g1-postreview/SNAPSHOT-C.md`
+- 审查工作树：`<workdir>/g1-postreview/line-c`
+- 派发前快照：`<workdir>/g1-postreview/SNAPSHOT-C.md`
 - 约束遵守：只读项目文件；仅写本报告；未提交、未推送、未改决策状态、未自审关闭
 
 ## 0. 基线与身份实测（确认事实）
@@ -14,7 +14,7 @@
 
 ## 1. 门禁独立复现（确认事实，非采信自报）
 
-- 环境无系统 `go`；为独立复现，将官方 `go1.27.3.linux-amd64.tar.gz` 安装到工作树之外的 `/opt/data/cache/scratch/g1-c-go/`，`go version` = `go version go1.27.3 linux/amd64`。未修改项目文件。
+- 环境无系统 `go`；为独立复现，将官方 `go1.27.3.linux-amd64.tar.gz` 安装到工作树之外的 `<workdir>/g1-c-go/`，`go version` = `go version go1.27.3 linux/amd64`。未修改项目文件。
 - 在审查 HEAD、`TMPDIR=/tmp`、`GOTOOLCHAIN=local` 下实测：
   - `go vet ./...`：rc=0（日志 `/tmp/line-c-gates.log` 中 `VET_RC=0`）。
   - `go test ./... -count=1`：rc=0（`TEST_RC=0`；共 35 个包 `ok`，无 FAIL）。

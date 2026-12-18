@@ -1,9 +1,9 @@
 # 3.5.28 发布二进制冒烟（实施者运行，非独立 Reviewer 验收）
 date_start=2026-12-10T00:54:04+08:00
-binary=/opt/data/cache/scratch/ml3528-g3-delivery-20261209/bin/mirror-lens-3.5.28-final
-14894910805e76661108496a65f0eb338806715df1c280006a2a88f5eadafac7  /opt/data/cache/scratch/ml3528-g3-delivery-20261209/bin/mirror-lens-3.5.28-final
+binary=<workdir>/ml3528-g3-delivery-20261209/bin/mirror-lens-3.5.28-final
+14894910805e76661108496a65f0eb338806715df1c280006a2a88f5eadafac7  <workdir>/ml3528-g3-delivery-20261209/bin/mirror-lens-3.5.28-final
 goverm=go version go1.27.3 linux/amd64
-cmd=python3 /opt/data/cache/scratch/ml3528-release-smoke.py /opt/data/cache/scratch/ml3528-g3-delivery-20261209/bin/mirror-lens-3.5.28-final 18748
+cmd=python3 <workdir>/ml3528-release-smoke.py <workdir>/ml3528-g3-delivery-20261209/bin/mirror-lens-3.5.28-final 18748
 ---
 PASS  healthz 上线
 PASS  POST /api/setup -> 200  got 200 {"ok": true}

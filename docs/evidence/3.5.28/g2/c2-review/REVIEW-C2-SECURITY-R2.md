@@ -2,7 +2,7 @@
 
 - 复核对象：终态代码 `91573b7e1844886430e4d659648aae2663412d65`（`fix(3.5.28): close C2 review P1/P2 evidence gaps`）
 - 文档 HEAD：`388842d5dc124a4809e1817f918836ccb0a5d313`
-- 仓库/分支：`/opt/data/cache/scratch/3.5.27-impl` / `feat/3.5.28-g2`
+- 仓库/分支：`<workdir>/3.5.27-impl` / `feat/3.5.28-g2`
 - 复核方式：只读。未修改仓库文件，未 commit/push/merge/tag，未启动实现。
 - 结论：**verdict = PASS**
 - 计数：**P0 = 0，P1 = 0，P2 = 0**（首轮安全 P2=4、证据 P1=2/P2=4 全部逐项闭合）
@@ -146,7 +146,7 @@ HEAD=388842d5dc124a4809e1817f918836ccb0a5d313
 go test ./internal/store ./internal/v2auth ./internal/gateway -count=1
   RC=0, ELAPSED=119s
   ok internal/store 37.889s / ok internal/v2auth 0.005s / ok internal/gateway 118.573s
-日志：/opt/data/cache/scratch/c2-review-r2/security/evidence/r2-pkg-tests.log
+日志：<workdir>/c2-review-r2/security/evidence/r2-pkg-tests.log
 ```
 
 三个包测试二进制包含上述全部 21 项具名测试，因此本会话确实执行了它们；归档日志另给出逐项 `-run` 的 21/21 PASS 证据。

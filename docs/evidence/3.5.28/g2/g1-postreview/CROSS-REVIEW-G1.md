@@ -1,7 +1,7 @@
 # G1 事后三线独立复核交叉汇总（3.5.28）
 
 - 基线：`d92f391fa98b5c85e8197cd69c74f6eb20a3c3ba`
-- 派发回执：`/opt/data/cache/scratch/g1-postreview/DISPATCH-RECEIPT.md`，`deleg_7bb12b18`
+- 派发回执：`<workdir>/g1-postreview/DISPATCH-RECEIPT.md`，`deleg_7bb12b18`
 - 审查模型：三条线均由 `global:hy4flash-free` leaf subagent 执行；会话与工作区隔离，不冒称不同模型。
 - 结论：**G1 不可宣布 PASS；G2 不可宣布 PASS。** 三线均为 `CHANGES_REQUIRED`。
 

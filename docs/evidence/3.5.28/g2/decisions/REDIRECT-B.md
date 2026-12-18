@@ -1,6 +1,6 @@
 # REDIRECT 决策独立顾问 B 报告
 
-顾问 B（deleg_b17a70e3 / sa-1-7c393e2a）；HEAD beffcc24f34f0f4bbe508ef7505d9ffbac15d653；工作树 /opt/data/cache/scratch/3.5.27-impl。
+顾问 B（deleg_b17a70e3 / sa-1-7c393e2a）；HEAD beffcc24f34f0f4bbe508ef7505d9ffbac15d653；工作树 <workdir>/3.5.27-impl。
 范围：仅读代码/任务书/证据；未读顾问 A；唯一写入本文件；未改项目、未提交、未推进任何 DEC。
 依据：R-03/R-06/R-07/R-13（G2-FINDINGS-MATRIX 仍 OPEN_G2）；任务书 R0.28 §5.7/§5.7.1/§5.7.2（行 1407–1445、1583–1640）；G1 复核 REVIEW-G1-C（R-03/R-06/R-07/R-13 条目）；证据 docs/evidence/3.5.28/redirect-trust-allowlist.md。
 

@@ -34,8 +34,8 @@ document_head_at_start=edbd05b64bab0cf8652497507af833fa66f9223f
 
 ## removed
 
-- git worktree：/opt/data/cache/scratch/ml3528-g6-gapclose-20261210（含 G6 临时 harness，已先归档）
-- 脚本目录：/opt/data/cache/scratch/ml3528-gapclose-20261210（已先归档）
+- git worktree：<workdir>/ml3528-g6-gapclose-20261210（含 G6 临时 harness，已先归档）
+- 脚本目录：<workdir>/ml3528-gapclose-20261210（已先归档）
 - 临时数据：/tmp/ml-g6-ui-18752、/tmp/ml-g6-browser-18754/18755/18756、g5c-data
 - 过期包：mirror-lens-3.5.28-release-auth-20261209-final.tar.gz、mirror-lens-3.5.28-release-auth-20261209.tar.gz
 - 旧脚本：package_release_auth.py、package_release_auth_final.py
@@ -48,13 +48,13 @@ document_head_at_start=edbd05b64bab0cf8652497507af833fa66f9223f
 
 ## before_state
 
-worktree=/opt/data/cache/scratch/ml8                                 7a3985c [main]
-/opt/data/cache/scratch/ml3528-delivery-candidate-20261209  20eaff6 [local/3.5.28-delivery-candidate-20261209]
-/opt/data/cache/scratch/ml3528-delivery-candidate-r2        8ed1440 [local/3.5.28-delivery-candidate-r2]
-/opt/data/cache/scratch/ml3528-g0-baseline                  a5be2d4 (detached HEAD)
-/opt/data/cache/scratch/ml3528-g6-gapclose-20261210         c495533 (detached HEAD)
-/opt/data/cache/scratch/rv/g6-base                          7a3985c (detached HEAD)
-/opt/data/cache/scratch/rv/mig-inplace-wt                   70ba900 [feat/3.5.27-migrate-inplace]
+worktree=<workdir>/ml8                                 7a3985c [main]
+<workdir>/ml3528-delivery-candidate-20261209  20eaff6 [local/3.5.28-delivery-candidate-20261209]
+<workdir>/ml3528-delivery-candidate-r2        8ed1440 [local/3.5.28-delivery-candidate-r2]
+<workdir>/ml3528-g0-baseline                  a5be2d4 (detached HEAD)
+<workdir>/ml3528-g6-gapclose-20261210         c495533 (detached HEAD)
+<workdir>/rv/g6-base                          7a3985c (detached HEAD)
+<workdir>/rv/mig-inplace-wt                   70ba900 [feat/3.5.27-migrate-inplace]
 porcelain=M docs/3.5.28-acceptance.md
 ?? docs/evidence/3.5.28/final/gapclose-scripts/
 branches=3.5.24-doc-review
@@ -111,12 +111,12 @@ process=(no mirror-lens process)
 
 ## after_state
 
-worktree=/opt/data/cache/scratch/ml8                                 7a3985c [main]
-/opt/data/cache/scratch/ml3528-delivery-candidate-20261209  20eaff6 [local/3.5.28-delivery-candidate-20261209]
-/opt/data/cache/scratch/ml3528-delivery-candidate-r2        8ed1440 [local/3.5.28-delivery-candidate-r2]
-/opt/data/cache/scratch/ml3528-g0-baseline                  a5be2d4 (detached HEAD)
-/opt/data/cache/scratch/rv/g6-base                          7a3985c (detached HEAD)
-/opt/data/cache/scratch/rv/mig-inplace-wt                   70ba900 [feat/3.5.27-migrate-inplace]
+worktree=<workdir>/ml8                                 7a3985c [main]
+<workdir>/ml3528-delivery-candidate-20261209  20eaff6 [local/3.5.28-delivery-candidate-20261209]
+<workdir>/ml3528-delivery-candidate-r2        8ed1440 [local/3.5.28-delivery-candidate-r2]
+<workdir>/ml3528-g0-baseline                  a5be2d4 (detached HEAD)
+<workdir>/rv/g6-base                          7a3985c (detached HEAD)
+<workdir>/rv/mig-inplace-wt                   70ba900 [feat/3.5.27-migrate-inplace]
 porcelain=M docs/3.5.28-acceptance.md
 ?? docs/evidence/3.5.28/final/gapclose-scripts/
 branches=3.5.24-doc-review

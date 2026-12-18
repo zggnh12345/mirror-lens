@@ -1,6 +1,6 @@
 # REVIEW-G3B-A — P1-B 与 Endpoint/Realm/API 契约独立复核
 
-- 仓库：`/opt/data/cache/scratch/3.5.27-impl`
+- 仓库：`<workdir>/3.5.27-impl`
 - 分支：`feat/3.5.28-g2`
 - 复核基线（仅此提交）：`eff5241620bf5f7d5c8bcd2e798e682a7cf12fc1`
 - 方法：只读代码审查 + 现有测试 + 仓库外 overlay 探针（不修改工作树）；未读取其他复核线报告作为结论依据。

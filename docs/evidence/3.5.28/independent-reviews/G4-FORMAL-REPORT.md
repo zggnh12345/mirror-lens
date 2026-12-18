@@ -2,9 +2,9 @@
 
 - 报告版本：FORMAL-1（2026-12-09）
 - 审查者身份：未参与实施的独立 Reviewer；全部结论以本人亲手命令、原始日志与代码/文档阅读为准。
-- 被测树：`/opt/data/cache/scratch/ml3528-delivery-candidate-r2`
-- G0 基线树：`/opt/data/cache/scratch/ml3528-g0-baseline`（detached worktree）
-- 输出目录：`/opt/data/cache/scratch/ml3528-g4-formal-20261209/`（`candidate/`、`baseline/`）
+- 被测树：`<workdir>/ml3528-delivery-candidate-r2`
+- G0 基线树：`<workdir>/ml3528-g0-baseline`（detached worktree）
+- 输出目录：`<workdir>/ml3528-g4-formal-20261209/`（`candidate/`、`baseline/`）
 - 边界：只读复核；未修改任何 git 跟踪文件；未 commit/push/tag/release/deploy；未接触生产容器/DB/DNS/路由；未读凭据。
 
 ## 0. 裁定
@@ -25,13 +25,13 @@
 | 候选工作树（入场 / 终检） | `git status --porcelain` 均为 0 项，干净 |
 | G0 基线 HEAD | `a5be2d4fe8858b0dad9ca3f40aaf9508b22327d8` |
 | G0 基线工作树（入场 / 终检） | 0 项，干净 |
-| 工具链 | `GOROOT=/opt/data/cache/scratch/ml3528-followup-20261209/toolchain/go`，`GOTOOLCHAIN=local`，`GOPATH=/opt/data/cache/scratch/g0-gopath`，`GOCACHE=/opt/data/cache/scratch/g0-gocache`，`TMPDIR=/tmp`，go1.27.3 linux/amd64；build/vet/test `CGO_ENABLED=0`，race `CGO_ENABLED=1` |
+| 工具链 | `GOROOT=<workdir>/ml3528-followup-20261209/toolchain/go`，`GOTOOLCHAIN=local`，`GOPATH=<workdir>/g0-gopath`，`GOCACHE=<workdir>/g0-gocache`，`TMPDIR=/tmp`，go1.27.3 linux/amd64；build/vet/test `CGO_ENABLED=0`，race `CGO_ENABLED=1` |
 
 > 说明：候选 HEAD 是 docs-only 提交 `c5bc460`（修复 G1 事后终审的 DOC-01/DOC-02 并冻结），其代码树与 `3afcb2f` 逐字节等价；因此日志中 HEAD 记为 `c5bc460`，绑定代码 SHA 为 `3afcb2f`。
 
 ## 2. 命令、退出码与原始日志
 
-统一 runner：`/opt/data/cache/scratch/ml3528-g4-formal-20261209/run_gate.sh`；每份 `.log` 内含 CMD/CWD/HEAD/工作树项数/起止时间/GO 版本/RC。
+统一 runner：`<workdir>/ml3528-g4-formal-20261209/run_gate.sh`；每份 `.log` 内含 CMD/CWD/HEAD/工作树项数/起止时间/GO 版本/RC。
 
 ### 2.1 候选树（candidate/）
 
@@ -88,7 +88,7 @@
 
 ### 4.1 81 项终态台账
 
-- 文件：`/opt/data/cache/scratch/ml3528-g3-delivery-20261209/81-FINAL-LEDGER.csv`，81 数据行。
+- 文件：`<workdir>/ml3528-g3-delivery-20261209/81-FINAL-LEDGER.csv`，81 数据行。
 - 终态复算：63 行 disposition=`ACCEPTED`（note=`CLOSED`）+ 15 行 disposition=`CLOSED`（含 `FINAL_ACCEPTED`/`DELTA_ACCEPTED`/`new code+tests` 等说明）= **78 CLOSED**；3 行 `DEFERRED_BY_OWNER_SCOPE` = 3；合计 81。与发布授权申请所述「78 CLOSED + 3 DEFERRED_BY_OWNER_SCOPE」一致。
 - P0：EP-P0-01、EP-P0-02、G0-REALM-P0-01 全部 CLOSED。
 - P1：EP-P1-01…10、G0-REALM-P1-01…11、P1-1…6 全部 CLOSED（disposition 为 ACCEPTED 或 CLOSED，无一项 DEFERRED/OPEN）。**P0/P1 未关闭数 = 0。**
@@ -143,7 +143,7 @@
 ## 8. 审查边界声明
 
 - 未修改被测仓库任何 tracked 文件；未 commit/push/tag/release；未启动生产服务、未改 DNS/路由/DB/容器；未读取任何凭据。
-- 所有测试均在两个既有 worktree 内以只读方式执行；原始日志、退出码与本轮辅助脚本仅写入 `/opt/data/cache/scratch/ml3528-g4-formal-20261209/`。
+- 所有测试均在两个既有 worktree 内以只读方式执行；原始日志、退出码与本轮辅助脚本仅写入 `<workdir>/ml3528-g4-formal-20261209/`。
 - 未采信实施方自报结论；唯一失败（FLAKE-01）如实保留原始失败日志与重跑日志两份。
 
 ---

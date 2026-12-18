@@ -1,11 +1,11 @@
 import sys, os, hashlib
-sys.path.insert(0, '/opt/data/cache/scratch/ml3528-gapclose-20261210')
+sys.path.insert(0, '<workdir>/ml3528-gapclose-20261210')
 from ev import REPO, write_log, sha256_file
 
-BASE = '/opt/data/cache/scratch/ml3528-gapclose-20261210'
+BASE = '<workdir>/ml3528-gapclose-20261210'
 g6raw = open(BASE + '/g6-raw.txt', encoding='utf-8').read()
 ui = open(BASE + '/g6-ui-raw.txt', encoding='utf-8').read()
-testsrc = '/opt/data/cache/scratch/ml3528-g6-gapclose-20261210/internal/store/g6_3528_gapclose_test.go'
+testsrc = '<workdir>/ml3528-g6-gapclose-20261210/internal/store/g6_3528_gapclose_test.go'
 
 matrix = [l for l in g6raw.splitlines() if 'G6_MATRIX ' in l]
 cont = [l for l in g6raw.splitlines() if 'G6_CONTENTION' in l or 'G6_CORRECTNESS' in l]
@@ -22,9 +22,9 @@ sections = [
   '不得牺牲事务正确性换性能。FakeIP 只形成预期指标与基线计划，不做生产性能承诺。'),
  ('environment',
   'code_sha=c4955334cac0bfce49cd7df3326007815028a7d1\n'
-  'go=/opt/data/cache/scratch/ml3528-followup-20261209/toolchain/go/bin/go (go1.27.3 linux/amd64)\n'
+  'go=<workdir>/ml3528-followup-20261209/toolchain/go/bin/go (go1.27.3 linux/amd64)\n'
   'GOTOOLCHAIN=local CGO_ENABLED=0 TMPDIR=/tmp\n'
-  'harness=/opt/data/cache/scratch/ml3528-g6-gapclose-20261210/internal/store/g6_3528_gapclose_test.go\n'
+  'harness=<workdir>/ml3528-g6-gapclose-20261210/internal/store/g6_3528_gapclose_test.go\n'
   'harness_sha256=' + sha256_file(testsrc) + '\n'
   'harness 只存在于临时 detached worktree（HEAD=c495533），G8 清理时移除，不进入产品代码。'),
  ('command_store',
@@ -34,8 +34,8 @@ sections = [
  ('result_batch_matrix', '\n'.join(matrix)),
  ('result_contention_and_correctness', '\n'.join(cont)),
  ('command_ui',
-  '$ python3 /opt/data/cache/scratch/ml3528-gapclose-20261210/g6_ui_timing.py\nexit_code=0\n'
-  '发布二进制 /opt/data/cache/scratch/ml3528-g3-delivery-20261209/bin/mirror-lens-3.5.28-final，'
+  '$ python3 <workdir>/ml3528-gapclose-20261210/g6_ui_timing.py\nexit_code=0\n'
+  '发布二进制 <workdir>/ml3528-g3-delivery-20261209/bin/mirror-lens-3.5.28-final，'
   '端口 18752，3 个源，20 轮 × 6 个首屏请求。按入口默认 IP 5 req/s 令牌补充速度取样（间隔 0.22s）；'
   '首轮未节流时 120 请求中 64 个 429（IPBurst=60），属限流而非功能失败，已按令牌速度重测。'),
  ('result_ui_api', '\n'.join(ui_lines)),

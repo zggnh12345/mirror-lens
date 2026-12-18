@@ -1,13 +1,13 @@
 # 3.5.18 18c 实施命令记录
 
-工作目录：/opt/data/cache/scratch/ml8
+工作目录：<workdir>/ml8
 分支：feat/3.5.18
-Go：golang:1.27-alpine（docker run --rm --volumes-from hermes -w /opt/data/cache/scratch/ml8）
+Go：golang:1.27-alpine（docker run --rm --volumes-from hermes -w <workdir>/ml8）
 
 ## 阶段门禁（最终代码重跑）
 
 ```
-export GOCACHE=/tmp/gocache GOPATH=/opt/data/cache/scratch/gopath
+export GOCACHE=/tmp/gocache GOPATH=<workdir>/gopath
 gofmt -l .                       # 空
 go vet ./...                     # OK
 go build ./...                   # OK

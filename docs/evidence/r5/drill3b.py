@@ -19,12 +19,12 @@ import time
 import urllib.error
 import urllib.request
 
-sys.path.insert(0, "/opt/data/cache/scratch/r5")
+sys.path.insert(0, "<workdir>/r5")
 from fake_upstream import content  # noqa: E402
 
-BASE_ROOT = "/opt/data/cache/scratch/r5/run3"
-BIN = "/opt/data/cache/scratch/r5/mirror-lens"
-EVID = "/opt/data/cache/scratch/ml8/docs/evidence/r5"
+BASE_ROOT = "<workdir>/r5/run3"
+BIN = "<workdir>/r5/mirror-lens"
+EVID = "<workdir>/ml8/docs/evidence/r5"
 HOST = "gcr.io"
 USER, PASS = "r5admin", "R5-drill-pass-1"
 
@@ -278,7 +278,7 @@ def run_case(case):
             json.dump(beh, f)
         lf = open(f"{root}/logs/up{name}.log", "ab")
         ups.append(subprocess.Popen(
-            [sys.executable, "/opt/data/cache/scratch/r5/fake_upstream.py",
+            [sys.executable, "<workdir>/r5/fake_upstream.py",
              "--port", str(port), "--name", name, "--log", f"{root}/logs/up{name}.jsonl",
              "--behavior-map", behfile], stdout=lf, stderr=subprocess.STDOUT))
     time.sleep(0.6)
@@ -423,7 +423,7 @@ def run_case(case):
 
 
 def main():
-    subprocess.run([sys.executable, "/opt/data/cache/scratch/r5/clean.py"], capture_output=True)
+    subprocess.run([sys.executable, "<workdir>/r5/clean.py"], capture_output=True)
     shutil.rmtree(BASE_ROOT, ignore_errors=True)
     os.makedirs(BASE_ROOT, exist_ok=True)
     only = [x for x in os.environ.get("R5_CASES", "").split(",") if x]

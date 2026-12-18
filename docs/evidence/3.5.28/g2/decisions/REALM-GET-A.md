@@ -1,6 +1,6 @@
 # REALM-GET 独立顾问 A 报告（deleg_9bceae35）
 
-- 基线：HEAD `96753a4`，工作树 `/opt/data/cache/scratch/3.5.27-impl`（只读；本报告是唯一写入）
+- 基线：HEAD `96753a4`，工作树 `<workdir>/3.5.27-impl`（只读；本报告是唯一写入）
 - 回源文件：`internal/store/endpoint_realm.go`、`internal/v2auth/policy.go`；旁证 `internal/store/policy.go`、`internal/api/endpoints.go`、`docs/evidence/3.5.28/g1/DECISION-REGISTER.md`、`docs/3.5.24-design-freeze.md`
 
 ## 结论

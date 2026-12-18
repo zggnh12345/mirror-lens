@@ -1,7 +1,7 @@
 # R-07 Finding 定向关闭复核报告（Mirror Lens 3.5.28 G2-C1）
 
 - 日期：2026-12-07（CST）
-- 仓库：`/opt/data/cache/scratch/3.5.27-impl`
+- 仓库：`<workdir>/3.5.27-impl`
 - 分支：`feat/3.5.28-g2`
 - 代码/测试复核目标：`de1ba5922d803aaa09fa381941f567e8d57c929c`
 - 文档 HEAD：`38c0eed795fd07269e4f8c74253f0232ef4c0600`
@@ -108,9 +108,9 @@ R-07 的冻结定义与关闭口径见：
 环境：
 
 ```text
-PATH=/opt/data/cache/scratch/toolchains/go/bin:$PATH
-GOPATH=/opt/data/cache/scratch/g0-gopath
-GOCACHE=/opt/data/cache/scratch/g0-gocache
+PATH=<workdir>/toolchains/go/bin:$PATH
+GOPATH=<workdir>/g0-gopath
+GOCACHE=<workdir>/g0-gocache
 GOTOOLCHAIN=local GOFLAGS=-buildvcs=false TMPDIR=/tmp
 go version go1.27.3 linux/amd64
 ```
@@ -133,8 +133,8 @@ go test ./internal/v2auth ./internal/gateway -run '^(TestC1RegistryPlanRequiresI
 
 日志与 SHA-256：
 
-- `/opt/data/cache/scratch/c1-closure/security/r07-named-tests.log`：15 个顶层 `--- PASS`，SHA-256 `d8a79ffcbca5044dfcd6c1e8cf5f55ece9e6517eefc7a8aac4c07d39c677209a`；
-- `/opt/data/cache/scratch/c1-closure/security/r07-extra-tests.log`：2 个 `--- PASS`，SHA-256 `706621d611d6414b3f347f999441c8a5677ce0ca70c37a81176abc06156eb2e5`。
+- `<workdir>/c1-closure/security/r07-named-tests.log`：15 个顶层 `--- PASS`，SHA-256 `d8a79ffcbca5044dfcd6c1e8cf5f55ece9e6517eefc7a8aac4c07d39c677209a`；
+- `<workdir>/c1-closure/security/r07-extra-tests.log`：2 个 `--- PASS`，SHA-256 `706621d611d6414b3f347f999441c8a5677ce0ca70c37a81176abc06156eb2e5`。
 
 非空转说明：这些测试均含实际断言，不是“无测试可跑”。例如 `TestRegistryRequestIdentityAuthorityAndValidity` 覆盖官方/候选构造、Docker Hub 别名、负 `sourceID`、空 Host、非 ASCII、路径、候选携带 Origin、官方缺/坏/不匹配 Origin、official IP、official IP:port 与零值 `Valid()==false`；`TestC1IdentityRejectsInvalidHostAndOriginMismatch` 同时覆盖 Identity 的非法 Host、Origin 不一致、IP 与端口不一致；`TestCredentialTargetHostIsTheOnlyCredentialBinding` 覆盖合法通过、`CredentialTargetHost` 不一致、空/端口/路径/非 ASCII 全部 fail closed；两个 `TestRegistryCredentialView*` 覆盖实际 target 与禁止 `LogicalHost` 的正反断言。
 

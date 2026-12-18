@@ -14,9 +14,9 @@
 
 | 线 | Verdict | P0 | P1 | P2 | 报告 | 报告 SHA-256 |
 |---|---|---:|---:|---:|---|---|
-| A 证据链完整性 | CHANGES_REQUIRED | 0 | 1 | 8 | `/opt/data/cache/scratch/g0-review/line-a/G0-REVIEW-line-a.md` | `596e919a326ff3ee06b7aedaab0f041bbba57f5c6e6a99f944c6102417129fc1` |
-| B Endpoint/Realm/Config | CHANGES_REQUIRED | 0 | 1 | 4 | `/opt/data/cache/scratch/g0-review/line-b/G0-REVIEW-line-b.md` | `83ad4553655cf074f28dbad08baeafb47cda61b53da1875e2e5e67674d47070e` |
-| C Gateway/Redirect/Token | CHANGES_REQUIRED | 0 | 4 | 11 | `/opt/data/cache/scratch/g0-review/line-c/G0-REVIEW-line-c.md` | `be2112f70158592a7907407665b97badb293ff323519d0cae15bd2beb333ea0c` |
+| A 证据链完整性 | CHANGES_REQUIRED | 0 | 1 | 8 | `<workdir>/g0-review/line-a/G0-REVIEW-line-a.md` | `596e919a326ff3ee06b7aedaab0f041bbba57f5c6e6a99f944c6102417129fc1` |
+| B Endpoint/Realm/Config | CHANGES_REQUIRED | 0 | 1 | 4 | `<workdir>/g0-review/line-b/G0-REVIEW-line-b.md` | `83ad4553655cf074f28dbad08baeafb47cda61b53da1875e2e5e67674d47070e` |
+| C Gateway/Redirect/Token | CHANGES_REQUIRED | 0 | 4 | 11 | `<workdir>/g0-review/line-c/G0-REVIEW-line-c.md` | `be2112f70158592a7907407665b97badb293ff323519d0cae15bd2beb333ea0c` |
 
 三线均确认：核心 P0/P1 代码结论（EP-P0-01/02、G0-REALM-P0-01、GW-01～05、TP-01～06、SN-01～06、OB-01～03、R-01～R-11、R-13、G0-CANCEL-01/02）的关键代码/SQL/配置事实可回源；基线命令退出码、原始日志字节数与 SHA-256、source-file-inventory 的 577 个 Go 文件与行数均复算一致；未发现静态审查被写成运行时通过；UI 生效口径仍为 PENDING。
 
@@ -49,7 +49,7 @@ P1 全部为证据表述或锚点错误，不推翻底层生产缺陷判定：
 
 ## 4. 第二轮复核
 
-已在三套全新 detached worktree（`/opt/data/cache/scratch/g0-review2/line-a|line-b|line-c`）复制修正后证据，并派发第二批三个独立复核会话 `deleg_87a89f14`，逐条验证上述 P1/P2 闭环；原三线报告作为历史证据保留，不覆盖、不回写。
+已在三套全新 detached worktree（`<workdir>/g0-review2/line-a|line-b|line-c`）复制修正后证据，并派发第二批三个独立复核会话 `deleg_87a89f14`，逐条验证上述 P1/P2 闭环；原三线报告作为历史证据保留，不覆盖、不回写。
 
 第二轮结果返回后，本文件将追加最终裁决；在此之前，G0 状态保持 `G0_COMPLETED_WITH_FINDINGS`，不构成 G1/G2、冻结、生产实施或发布授权。
 
@@ -57,9 +57,9 @@ P1 全部为证据表述或锚点错误，不推翻底层生产缺陷判定：
 
 | 线 | Verdict | P0 | P1 | P2 | 报告 | 报告 SHA-256 |
 |---|---|---:|---:|---:|---|---|
-| A 证据链完整性 | PASS_WITH_P2 | 0 | 0 | 2 | `/opt/data/cache/scratch/g0-review2/line-a/G0-REVIEW2-line-a.md` | `ef59b09f4a5dd4f597dbebb096b524b5706eccbdf7580a995bce428bfd7b5df5` |
-| B Endpoint/Realm/Config | CONDITIONAL_PASS | 0 | 0 | 2 | `/opt/data/cache/scratch/g0-review2/line-b/G0-REVIEW2-line-b.md` | `f775d9b8dc75c956ecb5f7bd9702890178f7810341752fedca7d395f39cb53cd` |
-| C Gateway/Redirect/Token | PASS_WITH_MINOR_FINDING | 0 | 0 | 1 | `/opt/data/cache/scratch/g0-review2/line-c/G0-REVIEW2-line-c.md` | `0661989193607a2d710570413be25208421392d69e52d4457b69491a9fbf6e04` |
+| A 证据链完整性 | PASS_WITH_P2 | 0 | 0 | 2 | `<workdir>/g0-review2/line-a/G0-REVIEW2-line-a.md` | `ef59b09f4a5dd4f597dbebb096b524b5706eccbdf7580a995bce428bfd7b5df5` |
+| B Endpoint/Realm/Config | CONDITIONAL_PASS | 0 | 0 | 2 | `<workdir>/g0-review2/line-b/G0-REVIEW2-line-b.md` | `f775d9b8dc75c956ecb5f7bd9702890178f7810341752fedca7d395f39cb53cd` |
+| C Gateway/Redirect/Token | PASS_WITH_MINOR_FINDING | 0 | 0 | 1 | `<workdir>/g0-review2/line-c/G0-REVIEW2-line-c.md` | `0661989193607a2d710570413be25208421392d69e52d4457b69491a9fbf6e04` |
 
 第二轮确认：第一轮 6 个 P1 + 23 个 P2 中，除 5 个纯文档一致性 P2 外全部闭环；账本 25/25 哈希与字节数一致，版本身份锚点、UI PENDING、静态/运行时边界均一致；三项 P0 与所有核心 P1 的代码行号仍成立。新增 5 个 P2 已修正：
 
@@ -69,13 +69,13 @@ P1 全部为证据表述或锚点错误，不推翻底层生产缺陷判定：
 4. `gateway-cancellation-audit.md:66` 行号改为 `:773-774/:783-784`。
 5. 账本按最终文件复算，`g0-findings.md` SHA-256 更新为 `c4c3dea9b9ad2237ef6cfa4185e6e6b021647c6d8ddb67b601cde19f5490e675`。
 
-第三轮一次性最终确认 `deleg_5957768b` 已派发，在上套全新 worktree `/opt/data/cache/scratch/g0-review-final/line-final` 上核验上述 5 项及账本哈希。最终裁决待其返回；在此之前不构成 G1/G2、冻结、生产实施或发布授权。
+第三轮一次性最终确认 `deleg_5957768b` 已派发，在上套全新 worktree `<workdir>/g0-review-final/line-final` 上核验上述 5 项及账本哈希。最终裁决待其返回；在此之前不构成 G1/G2、冻结、生产实施或发布授权。
 
 ## 6. 第三轮最终确认（`deleg_5957768b`）
 
-- 工作树：`/opt/data/cache/scratch/g0-review-final/line-final`（detached HEAD `d50bbcd7aada0b36bf49430a341a9ff9a5699a9e`）
+- 工作树：`<workdir>/g0-review-final/line-final`（detached HEAD `d50bbcd7aada0b36bf49430a341a9ff9a5699a9e`）
 - Verdict：`CONFIRMED / P0=0 / P1=0 / P2=0`
-- 报告：`/opt/data/cache/scratch/g0-review-final/line-final/G0-FINAL-CONFIRM.md`
+- 报告：`<workdir>/g0-review-final/line-final/G0-FINAL-CONFIRM.md`
 - 报告 SHA-256：`f7bf65935dc43849f22f2d481b7f1ce0a9b0ccbc3a989ea84dd8c4525fecfc21`
 
 最终确认结果：第二轮 5 个 P2 全部闭环，未引入新 P0/P1/P2；账本 25 行字节数与 SHA-256 全量复算 25/25 一致；文件总数口径 `账本25 + 汇总1 + 交叉复核1 = 27` 与目录实有文件一致；`g0-findings.md` 自身 SHA-256 `c4c3dea9b9ad2237ef6cfa4185e6e6b021647c6d8ddb67b601cde19f5490e675` 与给定值一致。

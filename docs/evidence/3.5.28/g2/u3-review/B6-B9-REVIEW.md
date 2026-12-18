@@ -11,11 +11,11 @@
 
 ## 1. 冻结快照与只读纪律
 
-- 复核对象：`/opt/data/cache/scratch/3.5.27-impl`，分支 `feat/3.5.28-g2`，**固定 `2da43984683348f468ae8464332619b958f3d323`**（tree `e17d953876905f9fa8948900916e6ff53a4f32cf`，`fix(3.5.28): U3 batch 9 shared realm init in AddEndpoint`）。开始时 `git status` 干净、HEAD 即该提交。
+- 复核对象：`<workdir>/3.5.27-impl`，分支 `feat/3.5.28-g2`，**固定 `2da43984683348f468ae8464332619b958f3d323`**（tree `e17d953876905f9fa8948900916e6ff53a4f32cf`，`fix(3.5.28): U3 batch 9 shared realm init in AddEndpoint`）。开始时 `git status` 干净、HEAD 即该提交。
 - 隔离方式：`git archive 2da4398` 导出到 `u3-review/snap-2da4398`；全部测试、变异在仓库外副本进行。原仓库未写入、未提交、未推送。
 - 复核期间仓库 HEAD 被并发推进到 `55713d86cd74aa1fc5603fc9d114bac387cd102b`（`docs/evidence/3.5.28/g2/U3-BLOCKERS.md`，仅文档）。该提交**不是** `2da4398` 的祖先，按任务要求**未计入**本报告。
 - 证据基线 SHA-256：`u3-audit/AUDIT-REALM-BATCH.md` = `22b8fda09e00b70e9ffb11f6508614501442a5718cdfaf480dd69046ee95a43a`；快照内 `G2-FINDINGS-MATRIX.md` = `9924aa2957d48572603d073f638d6b68daaa67b83dae1d830b387282258a27cc`；`G2-CURRENT-STATE.md` = `21614f8e8ef160492801c1c69aee3ae5a305c8abdd67bf8c396aabff7b070505`；`G2-LEDGER.md` = `7327e59a43c7c25a8c9fbd84fd3e2fa0ef7ab0bc596ccc76a17cfbd955f19d12`。
-- 测试环境：`PATH=/opt/data/cache/tools/go/bin`、`GOPATH=/opt/data/cache/scratch/g0-gopath`、`GOCACHE=/opt/data/cache/scratch/g0-gocache`、`GOTOOLCHAIN=local`、`TMPDIR=/tmp`；`go version` = `go1.27.3 linux/amd64`。归档副本无 `.git`，额外加 `GOFLAGS=-buildvcs=false`。
+- 测试环境：`PATH=/opt/data/cache/tools/go/bin`、`GOPATH=<workdir>/g0-gopath`、`GOCACHE=<workdir>/g0-gocache`、`GOTOOLCHAIN=local`、`TMPDIR=/tmp`；`go version` = `go1.27.3 linux/amd64`。归档副本无 `.git`，额外加 `GOFLAGS=-buildvcs=false`。
 
 ## 2. 核验①：diff 范围、状态与计数
 

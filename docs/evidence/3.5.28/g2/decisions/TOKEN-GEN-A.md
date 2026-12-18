@@ -1,7 +1,7 @@
 # TOKEN-GEN 决策独立顾问 A 报告
 
 - 角色：只读顾问 A；本文件是唯一写入（不改项目、不提交）
-- 代码基线：`beffcc24f34f0f4bbe508ef7505d9ffbac15d653`（工作树 `/opt/data/cache/scratch/3.5.27-impl`，`git status --short` 无输出）
+- 代码基线：`beffcc24f34f0f4bbe508ef7505d9ffbac15d653`（工作树 `<workdir>/3.5.27-impl`，`git status --short` 无输出）
 - 方法：静态只读检索 + 逐行阅读；未运行 `go test`/`go vet`/`-race`，未启动服务，未做真实网络验证
 - 结论性质：静态代码事实，不代表运行时行为
 

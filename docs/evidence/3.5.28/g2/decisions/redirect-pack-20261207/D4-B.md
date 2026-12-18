@@ -1,6 +1,6 @@
 # D4 独立顾问 B 报告：完整 RedirectHopState 的范围与依赖
 
-- 仓库：`/opt/data/cache/scratch/3.5.27-impl`
+- 仓库：`<workdir>/3.5.27-impl`
 - 分支：`feat/3.5.28-g2`
 - HEAD：`e2bb9ed52b491888a836a7c5baba936855c9bdd9`
 - 代码快照：`f67fbe66153921bf587c5a9b3dc765b854f8af12`
@@ -342,4 +342,4 @@ IsRegistryRequest?
 - 本报告未裁决 D1/D2/D3/D4；D4 仍以 `REDIRECT-RULING.md` 的 BLOCKED 为准。
 - 本报告不主张修改冻结语义，不建议为通过测试虚构 allowlist 条目，不建议新增 `golang.org/x/net` 或扩大授权。
 - 本报告未运行真实 DNS/TLS/CDN 链路；只做了只读静态核验和定向单测：`go test ./internal/gateway ./internal/v2auth -run 'TestR01|TestR02|TestGW02|TestRecheckRedirectPolicy|TestApplyRedirectPolicy' -count=1`，两包均 `ok`（v2auth 无匹配测试）。该结果只证明基线行为，不证明 D4 任何目标已实现。
-- 仓库保持只读；本报告写入仓库外 `/opt/data/cache/scratch/redirect-decisions/d4-b/`。
+- 仓库保持只读；本报告写入仓库外 `<workdir>/redirect-decisions/d4-b/`。

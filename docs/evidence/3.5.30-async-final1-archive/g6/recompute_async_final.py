@@ -6,8 +6,8 @@ import json
 import math
 from pathlib import Path
 
-ROOT = Path('/opt/data/cache/scratch/ml3530-g6slots/ms-g6-async-final')
-OUT = Path('/opt/data/cache/scratch/ml3530-g6slots/ms-g6-async-final-independent.json')
+ROOT = Path('<workdir>/ml3530-g6slots/ms-g6-async-final')
+OUT = Path('<workdir>/ml3530-g6slots/ms-g6-async-final-independent.json')
 CELLS = {(31, 1): 24, (8 << 20, 1): 24, (8 << 20, 3): 24, (8 << 20, 8): 24,
          (64 << 20, 1): 24, (64 << 20, 3): 24, (64 << 20, 8): 24,
          (256 << 20, 1): 24, (256 << 20, 3): 24, (256 << 20, 8): 24}

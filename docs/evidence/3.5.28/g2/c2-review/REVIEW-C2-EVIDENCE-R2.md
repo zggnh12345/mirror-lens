@@ -1,10 +1,10 @@
 # REVIEW-C2-EVIDENCE-R2 — Mirror Lens 3.5.28 G2-C2 第二轮独立证据与验收复核
 
-- 仓库/分支：`/opt/data/cache/scratch/3.5.27-impl` / `feat/3.5.28-g2`
+- 仓库/分支：`<workdir>/3.5.27-impl` / `feat/3.5.28-g2`
 - 代码 SHA：`91573b7e1844886430e4d659648aae2663412d65`
 - 文档 HEAD：`388842d5dc124a4809e1817f918836ccb0a5d313`
-- 方式：只读；仓库零修改、无 commit/push/merge/tag；探针、日志、报告仅写在仓库外 `/opt/data/cache/scratch/c2-review-r2/`
-- 环境：`PATH=/opt/data/cache/scratch/toolchains/go/bin:$PATH`、`GOPATH=/opt/data/cache/scratch/g0-gopath`、`GOCACHE=/opt/data/cache/scratch/g0-gocache`、`GOTOOLCHAIN=local`、`TMPDIR=/tmp`
+- 方式：只读；仓库零修改、无 commit/push/merge/tag；探针、日志、报告仅写在仓库外 `<workdir>/c2-review-r2/`
+- 环境：`PATH=<workdir>/toolchains/go/bin:$PATH`、`GOPATH=<workdir>/g0-gopath`、`GOCACHE=<workdir>/g0-gocache`、`GOTOOLCHAIN=local`、`TMPDIR=/tmp`
 - 复核日期：2026-12-07（CST）
 
 ## 结论
@@ -25,7 +25,7 @@
 ## 1. HEAD / 代码 SHA / 日志 SHA 绑定与仓库清洁度
 
 ```text
-$ cd /opt/data/cache/scratch/3.5.27-impl
+$ cd <workdir>/3.5.27-impl
 $ git rev-parse HEAD
 388842d5dc124a4809e1817f918836ccb0a5d313
 $ git status --porcelain | wc -l
@@ -123,7 +123,7 @@ $ go test -overlay=.../overlay-r2-perhop-chain.json \
     -run '^(21 项具名测试)$'
 RUN=23 PASS=21 FAIL=0
 EXIT=0 ; STATUS=0
-日志 /opt/data/cache/scratch/c2-review-r2/evidence/local-r2-counterfactual-perhop-chain.log
+日志 <workdir>/c2-review-r2/evidence/local-r2-counterfactual-perhop-chain.log
 SHA-256 6b4212070347fd864fdec3448ff6fd85e453ca253a5a5880eceebec465c2b8d5
 ```
 

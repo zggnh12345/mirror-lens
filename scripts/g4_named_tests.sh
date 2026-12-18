@@ -2,12 +2,12 @@
 # g4_named_tests.sh — §8 测试矩阵核验：-list 落位检查 + R 集 -count=20 -v 实跑。
 # 用法: g4_named_tests.sh [OUTDIR]
 set -eu
-OUT=${1:-/opt/data/cache/scratch/ml3530-g6slots/g4-ms}
+OUT=${1:-<workdir>/ml3530-g6slots/g4-ms}
 cd "$(dirname "$0")/.."
-export PATH=/opt/data/cache/scratch/toolchain/go/bin:$PATH
-export GOTOOLCHAIN=local GOPATH=/opt/data/cache/scratch/g0-gopath \
-  GOCACHE=/opt/data/cache/scratch/g0-gocache \
-  GOMODCACHE=/opt/data/cache/scratch/g0-gomodcache \
+export PATH=<workdir>/toolchain/go/bin:$PATH
+export GOTOOLCHAIN=local GOPATH=<workdir>/g0-gopath \
+  GOCACHE=<workdir>/g0-gocache \
+  GOMODCACHE=<workdir>/g0-gomodcache \
   TMPDIR=/tmp GOFLAGS=-buildvcs=false CGO_ENABLED=1
 mkdir -p "$OUT"
 

@@ -3,7 +3,7 @@
 - 复核范围：REALM-GET、EP-TX、EP-BATCH、EP-GEN
 - 代码基线：`6e17cb41d2e882b5446978c58778a09ab19e1d16`（HEAD）
 - 任务书：`docs/3.5.28-gateway-fakeip-taskbook.md`，blob `ad3a97d9b51f2735044b4ff2266c7c5fbaeeca5b`，SHA-256 `f168d491eb2811c6e7f38908aeb22e55535fb19fefec4a7ef7f8674ac7adf6b8`
-- Worktree：`/opt/data/cache/scratch/g3-review/line-a`，复核前后 `git status --short` 均为空
+- Worktree：`<workdir>/g3-review/line-a`，复核前后 `git status --short` 均为空
 - 性质：只读复核。未修改、未提交、未推送；全部复现实验在独立副本 `../probe-a` 中完成
 - 方法：逐提交读 diff + 全函数上下文；`go build ./...`、`go vet ./internal/store ./internal/api`、`go test ./internal/store ./internal/api -count=1`；针对可疑分支写临时探针测试（不入库）
 

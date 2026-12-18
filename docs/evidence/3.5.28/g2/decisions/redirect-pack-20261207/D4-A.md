@@ -1,6 +1,6 @@
 # D4-A 独立顾问报告：RedirectHopState 的实施范围与批次建议
 
-- 仓库：`/opt/data/cache/scratch/3.5.27-impl`
+- 仓库：`<workdir>/3.5.27-impl`
 - 分支：`feat/3.5.28-g2`；HEAD：`e2bb9ed`；代码快照：`f67fbe6`
 - 方式：只读静态核验；未修改代码、测试、Schema 或配置；未运行 `go test`。
 - 输入：`REDIRECT-RULING.md`、`REVIEW-G3C-B.md`、冻结任务书 R0.28 §5.7.2、`internal/gateway` 与 `internal/v2auth` 现码。
@@ -364,7 +364,7 @@
 ## 15. 证据限制
 
 - 未运行 `go test`/`go vet`；未构造真实 302/CDN/TLS 链路。结论来自当前 HEAD 代码、冻结任务书与既有测试的静态核验。
-- 未修改仓库；未切换分支；报告写入仓库外 `/opt/data/cache/scratch/redirect-decisions/d4-a/`。
+- 未修改仓库；未切换分支；报告写入仓库外 `<workdir>/redirect-decisions/d4-a/`。
 - 生产调用点/测试调用点计数来自只读 grep；冻结任务书按 11+9 登记，当前实测 16+9，差异已注明，未据此改写任务书。
 - 未引用 `REDIRECT-A.md`/`REDIRECT-B.md` 或其他顾问报告结论；G3C-B 仅作为独立复核证据引用。
 - 本报告不构成对 D1/D2/D3/D4 的裁决，也不构成实施授权；R-03/R-07/R-13 仍为 `OPEN_G2`，关闭需独立复核。

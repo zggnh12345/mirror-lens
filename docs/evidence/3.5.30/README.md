@@ -1,8 +1,8 @@
 # 3.5.30 证据包（最终性能候选 async-final）
 
 - 日期：2026-12-13
-- 基线：`1ee450b69646d431ca5576302d59941d8a7ca963`（3.5.29，`/opt/data/cache/scratch/ml3529`）
-- 候选：`/opt/data/cache/scratch/ml3530-g6slots/ms-tree`（隔离副本，无 `.git`）
+- 基线：`1ee450b69646d431ca5576302d59941d8a7ca963`（3.5.29，`<workdir>/ml3529`）
+- 候选：`<workdir>/ml3530-g6slots/ms-tree`（隔离副本，无 `.git`）
 - §7 候选身份：`candidate_code_digest = 74cbaf2138ebc98f3eb34b20478c4eb13faebebdfd96b63aed7270da0c8da3ce`（931 文件、0 删除）
   - A/B 两次 manifest 逐字节一致；`docs/evidence/**` 不入摘要
   - 相对 async-final3 仅新增测试文件 mode 100755→100644；Go 内容未变，G6 结果沿用；G5/G8 已用与 G6 相同的最终二进制重跑，因此证据文档修订不改变身份

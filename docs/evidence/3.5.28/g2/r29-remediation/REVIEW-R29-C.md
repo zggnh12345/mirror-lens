@@ -3,7 +3,7 @@
 ## 身份与结论
 
 - Reviewer：Hermes 独立子会话，模型 gpt-6.1-sol；同模型独立会话/工作区，不冒称不同模型。
-- 工作区：`/opt/data/cache/scratch/r29-final-review/line-c`；派发快照：`/opt/data/cache/scratch/r29-final-review/SNAPSHOT-c.json`。
+- 工作区：`<workdir>/r29-final-review/line-c`；派发快照：`<workdir>/r29-final-review/SNAPSHOT-c.json`。
 - 实测 detached HEAD：`d324130e366c72c61665dddefdc02ac61ad1e506`。开始与中断续做时工作树均干净。
 - 本轮整改代码基线：`40a6e182cdbcc8cb21754d98a52ea70e14ec0f5f`；历史 G0 基线另为 `a5be2d4fe8858b0dad9ca3f40aaf9508b22327d8`，不混用。
 - 任务书：`docs/drafts/3.5.28-r29/3.5.28-版本总任务书-R0.29.md`，下称 T。

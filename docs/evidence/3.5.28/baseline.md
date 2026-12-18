@@ -6,7 +6,7 @@
 - 代码基线：`a5be2d4fe8858b0dad9ca3f40aaf9508b22327d8`
 - 取证 HEAD：`d50bbcd7aada0b36bf49430a341a9ff9a5699a9e`（detached worktree）
 - 分支来源：`3.5.28`
-- 取证工作树：`/opt/data/cache/scratch/g0-baseline`
+- 取证工作树：`<workdir>/g0-baseline`
 - 工作树状态：取证开始时 `git status --short` 为空
 - 方法：在 detached worktree 上按任务书 §6.4 执行基线命令并留存原始日志，另做只读代码分析。
 - 限制：未运行服务、未做真实网络/DNS/TLS/凭据测试；详细边界见本文“取证边界”节。
@@ -32,9 +32,9 @@
 - 内存：31 GiB（取证时可用约 21 GiB）
 - Go：`go1.27.3 linux/amd64`
 - `CGO_ENABLED=1`
-- 工具链路径：`/opt/data/cache/scratch/toolchains/go`
-- `GOPATH`：`/opt/data/cache/scratch/g0-gopath`
-- `GOCACHE`：`/opt/data/cache/scratch/g0-gocache`
+- 工具链路径：`<workdir>/toolchains/go`
+- `GOPATH`：`<workdir>/g0-gopath`
+- `GOCACHE`：`<workdir>/g0-gocache`
 - `GOTOOLCHAIN=local`
 
 ## 源码规模

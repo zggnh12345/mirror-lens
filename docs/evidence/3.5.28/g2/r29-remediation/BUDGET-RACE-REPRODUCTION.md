@@ -2,7 +2,7 @@
 
 - 被测 HEAD：`40a6e182cdbcc8cb21754d98a52ea70e14ec0f5f`。测试时生产代码与 HEAD 一致，仅有新增授权文档未跟踪。
 - 本轮诊断测试，不是 G4 阶段通过证据。
-- 环境：PATH=/opt/data/cache/tools/go/bin:$PATH；GOPATH=/opt/data/cache/scratch/g0-gopath；GOCACHE=/opt/data/cache/scratch/g0-gocache；GOTOOLCHAIN=local；GOFLAGS=-buildvcs=false；TMPDIR=/tmp。
+- 环境：PATH=/opt/data/cache/tools/go/bin:$PATH；GOPATH=<workdir>/g0-gopath；GOCACHE=<workdir>/g0-gocache；GOTOOLCHAIN=local；GOFLAGS=-buildvcs=false；TMPDIR=/tmp。
 - 命令：`go test -race ./internal/unified -run '^TestT52ReserveRCommitRace$' -count=20 -timeout=10m`
 - 退出码：1。
 - 实际输出含 8 次失败：成功预留数依次为 17、17、18、18、17、18、17、17，期望均为 16；包级 FAIL，耗时 0.018s。

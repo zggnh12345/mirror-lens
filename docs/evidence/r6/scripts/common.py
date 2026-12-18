@@ -13,8 +13,8 @@ import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 FAKE = os.path.join(HERE, "fake_upstream.py")
-ROOT = "/opt/data/cache/scratch/r6/run"
-BIN = "/opt/data/cache/scratch/r6/bin/mirror-lens"
+ROOT = "<workdir>/r6/run"
+BIN = "<workdir>/r6/bin/mirror-lens"
 USER, PASS = "r6admin", "R6-drill-pass-1"
 
 

@@ -3,8 +3,8 @@
 - 复核对象：`feat/3.5.28-g2`，C2「逐跳分类与 snapshot 写回」
 - 代码 SHA：`fe62e21526eed44cef0243d9535bec9ff17e6ef1`
 - 文档 HEAD：`26c221823f8ab645342091cc6b9e91658d139320`
-- 仓库：`/opt/data/cache/scratch/3.5.27-impl`
-- 复核方式：只读；仓库内文件零修改；复核探针与日志仅写在仓库外 `/opt/data/cache/scratch/c2-review/`
+- 仓库：`<workdir>/3.5.27-impl`
+- 复核方式：只读；仓库内文件零修改；复核探针与日志仅写在仓库外 `<workdir>/c2-review/`
 - 复核时间：2026-12-07（CST）
 
 ## 结论
@@ -31,7 +31,7 @@ R-03 可关闭范围（修复后建议）：
 命令与结果：
 
 ```text
-$ cd /opt/data/cache/scratch/3.5.27-impl
+$ cd <workdir>/3.5.27-impl
 $ git rev-parse HEAD
 26c221823f8ab645342091cc6b9e91658d139320
 $ git rev-parse fe62e21
@@ -160,7 +160,7 @@ go test ./internal/store ./internal/v2auth ./internal/gateway -count=1 -v \
 EXIT=0
 ```
 
-日志：`/opt/data/cache/scratch/c2-review/evidence/local-named-tests.log`
+日志：`<workdir>/c2-review/evidence/local-named-tests.log`
 SHA-256：`604b9d5c897d80371c9173f71aef9a4d39f5ca5c6f0a0459a31cb607d8284d5a`
 
 结论：17 项不是只写在文档里；源码存在，归档日志真实运行，本次也在 `26c2218` 全部通过。
@@ -180,7 +180,7 @@ ok internal/gateway 114.713s
 EXIT=0
 ```
 
-日志：`/opt/data/cache/scratch/c2-review/evidence/local-pkg-tests.log`
+日志：`<workdir>/c2-review/evidence/local-pkg-tests.log`
 SHA-256：`c7f1d2af1b54bd04ca7851003d780f9e1244548d9203c2c179044d665cd3631f`
 
 ### 4.2 全量测试
@@ -191,7 +191,7 @@ go test ./... -count=1
 全部包 ok；EXIT=0
 ```
 
-日志：`/opt/data/cache/scratch/c2-review/evidence/local-full-tests.log`
+日志：`<workdir>/c2-review/evidence/local-full-tests.log`
 SHA-256：`ce8ea6a99d242e9ffe7ee68a9313b7c733cb1fbd893633658dea273046a86859`
 
 ### 4.3 只读 overlay 探针（不修改仓库）
@@ -207,7 +207,7 @@ TestProbeC2TransportHopStateNoReauth      PASS  # hop-state B 状态：一次透
 EXIT=0
 ```
 
-日志：`/opt/data/cache/scratch/c2-review/evidence/local-probes.log`
+日志：`<workdir>/c2-review/evidence/local-probes.log`
 SHA-256：`988f93cbab56733e5e5356b4cfdd8ac8875d452879223a87c6d393961f01f76f`
 
 探针结论：当前代码行为正确；第 6 节的 P1/P2 是**已提交测试证据不足**，不是已证实生产缺陷。
@@ -223,7 +223,7 @@ FAIL github.com/zggnh12345/mirror-lens/internal/unified
 EXIT=1
 ```
 
-日志：`/opt/data/cache/scratch/c2-review/evidence/local-flake.log`
+日志：`<workdir>/c2-review/evidence/local-flake.log`
 SHA-256：`41c54e3c09db08b2928eac3da8834c22d211c9988f44f31f97193703cd2225f1`
 
 这是文档已登记的 `G2-GATE-FLAKE-01`，归属 `internal/unified/budget.go` 的既有竞态，不在 C2 范围；不得据此修改 R-03 状态。但它说明归档门禁是单次通过，不能当作全量稳定证明。
@@ -267,7 +267,7 @@ INFO 官方跨 Origin 按 legacy CDN 放行 ...
   `second := httptest.NewRequest(..., nil).WithContext(first.Context())`
 - `internal/gateway/redirect_c2_test.go:148-150`
   注释写“标准库构造下一跳时使用初始请求 context；这里只取共享链，不带当前跳本地状态”，但实际 `chainCtx := first.Context()`，而 `applyRedirectPolicy(first, ...)` 已把第一跳的本地 `RedirectHopState` 写进 `first` 的 context（`bindRedirectTarget` 执行 `*r = *r.WithContext(ctx)`）。
-- 标准库实际行为：`/opt/data/cache/scratch/toolchains/go/src/net/http/client.go:684` 对新重定向请求使用 `ctx: ireq.ctx`，即初始请求 context，不带上一跳本地状态。
+- 标准库实际行为：`<workdir>/toolchains/go/src/net/http/client.go:684` 对新重定向请求使用 `ctx: ireq.ctx`，即初始请求 context，不带上一跳本地状态。
 
 影响：
 

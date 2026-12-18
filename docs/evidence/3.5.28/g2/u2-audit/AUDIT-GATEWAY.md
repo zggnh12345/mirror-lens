@@ -1,6 +1,6 @@
 # G2-U2 Gateway / Trust / Token 六项审计（只读）
 
-- 仓库：`/opt/data/cache/scratch/3.5.27-impl`
+- 仓库：`<workdir>/3.5.27-impl`
 - 分支：`feat/3.5.28-g2`
 - HEAD：`dc42e6376211dcbf17c5ebd72f40e48dfaba86dc`（文档提交）
 - 生产代码基线：`ca97e608b0ab56bea3bd2ce36568d3366500d7ec`（`ca97e60`）

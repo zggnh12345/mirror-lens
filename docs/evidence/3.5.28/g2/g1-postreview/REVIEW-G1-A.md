@@ -1,9 +1,9 @@
 # G1 事后独立审查报告 — 线 A（REVIEW-G1-A）
 
 - 任务 ID：G1POST-A；范围：G1 设计与 DEC、R0.28 §25 门禁、G0 disposition、执行顺序偏差。
-- 审查对象工作树：`/opt/data/cache/scratch/g1-postreview/line-a`。
+- 审查对象工作树：`<workdir>/g1-postreview/line-a`。
 - 审查 HEAD（实测）：`d92f391fa98b5c85e8197cd69c74f6eb20a3c3ba`；`git status --porcelain` 为空；`git rev-parse HEAD origin/feat/3.5.28-g2` 均为该 SHA。
-- 派发快照：`/opt/data/cache/scratch/g1-postreview/SNAPSHOT-A.md`（HEAD、状态、身份值见其 :6-7、:11-28）。
+- 派发快照：`<workdir>/g1-postreview/SNAPSHOT-A.md`（HEAD、状态、身份值见其 :6-7、:11-28）。
 - 方法：只读取当前树与 Git 对象；所有 file:line 由本报告重新打开原文件核对，不采信实施者自报或任何其它审查线报告。报告本身之外未写项目文件、未提交、未推送、未改决策状态。
 
 ## 0. 实测身份与锚点（代码事实）

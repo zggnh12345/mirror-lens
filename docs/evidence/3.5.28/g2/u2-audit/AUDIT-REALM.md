@@ -1,6 +1,6 @@
 # G2-U2 Realm P1 逐项审计（只读）
 
-- 仓库：`/opt/data/cache/scratch/3.5.27-impl`
+- 仓库：`<workdir>/3.5.27-impl`
 - 分支：`feat/3.5.28-g2`；审计 HEAD：`dc42e63`（`dc42e6376211dcbf17c5ebd72f40e48dfaba86dc`）
 - 生产代码基线：`ca97e60`（C3 allowlist 关闭 R-06 后的基线；AUDIT 的“现状”以 HEAD 为准）
 - 方式：只读静态审计 + 两个包内定向测试；未修改仓库；未跑全量测试

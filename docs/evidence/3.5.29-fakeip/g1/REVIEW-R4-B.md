@@ -16,7 +16,7 @@ R4 与指定固定 R3 合读后，上一轮 B-R3-01、B-R3-02 均已形成可执
 | control/TASKBOOK-R3.md | `a5f608e80fa26f777ca6705b04dd474b5e0fc37d851980e4e87d14b9d5a37fae` |
 | review-r3-b/REVIEW.md | `9c591a1b7593c06f6db77e661ca69ce2fe1cb059955ccaf30dbb391555c1daab` |
 
-固定代码快照：`/opt/data/cache/scratch/ml-fakeip-next/checkpoint-before-switch-r3`。实读 Git HEAD 为 `ab5bdbfa0a910ca3615184dece1d12b6e6542db1`，不得冒称产品基线 `ee9afa9964e02e76f716dbf246ea2d5b907ba60f` 或完整候选身份。
+固定代码快照：`<workdir>/ml-fakeip-next/checkpoint-before-switch-r3`。实读 Git HEAD 为 `ab5bdbfa0a910ca3615184dece1d12b6e6542db1`，不得冒称产品基线 `ee9afa9964e02e76f716dbf246ea2d5b907ba60f` 或完整候选身份。
 
 另实算快照审阅指纹（不是 R4 正式候选摘要）：递归枚举快照中除顶层 `.git` 外的普通文件和符号链接，按 POSIX 相对路径排序，每项为 `[相对路径, 四位八进制权限, file或symlink, 内容SHA256]`；链接内容使用 `os.fsencode(os.readlink(path))`，不跟随链接。以 `json.dumps(rows, ensure_ascii=True, separators=(",", ":")) + "\n"` 的 UTF-8 字节计算 SHA-256。共 1779 项，摘要为 `6645407e13b40cf8f1bc8a9373abcd4304dd1924e0eba72d7792b04529ff5eee`。清单只在内存中生成，没有新增清单文件。
 
@@ -79,6 +79,6 @@ R4 所列 Git 枚举包含 tracked 与非忽略 untracked 文件，要求源码/
 
 ## 5. 副作用与问题记录
 
-本轮唯一新增交付文件为 `/opt/data/cache/scratch/ml-fakeip-next/review-r4-b/REVIEW.md`。没有改动任务书、快照、其他审核或技能文件，没有 commit/push/tag、清理实施成果或生产访问。
+本轮唯一新增交付文件为 `<workdir>/ml-fakeip-next/review-r4-b/REVIEW.md`。没有改动任务书、快照、其他审核或技能文件，没有 commit/push/tag、清理实施成果或生产访问。
 
 一次只读目录探查 Python 命令因多余括号报 SyntaxError；该调用中的 R4 哈希已输出，后续使用目录读取及独立哈希命令完成取证。此错误没有写入项目文件，不影响上述结论。未把任何未执行验收项记成 PASS。

@@ -9,7 +9,7 @@ import json, subprocess, sys, time, datetime, re
 GW_CLI = "ml318-p2-cli"
 GW_DB = "ml318-p2-db"
 GW = "ml318-p2-gw"
-OUTDIR = "/opt/data/cache/scratch/ml8/docs/evidence/3.5.18"
+OUTDIR = "<workdir>/ml8/docs/evidence/3.5.18"
 
 
 def sh(cmd):

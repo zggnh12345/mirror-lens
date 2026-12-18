@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 
-R = Path('/opt/data/cache/scratch/ml3530-g6slots')
+R = Path('<workdir>/ml3530-g6slots')
 OUT = R / 'ms-g6-relay-final-reconcile.json'
 FIELDS = {'n': 'n', 'throughput_bps': 'throughput_bps',
           'client_last_p50_us': 'client_last_p50_us', 'client_last_p95_us': 'client_last_p95_us',

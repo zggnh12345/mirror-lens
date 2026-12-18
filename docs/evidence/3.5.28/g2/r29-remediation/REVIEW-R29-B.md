@@ -3,9 +3,9 @@
 ## 身份与结论
 
 - Reviewer：B，独立会话；仅审核本工作树的文档身份链与提交纪律。
-- 工作树：`/opt/data/cache/scratch/r29-final-review/line-b`。
+- 工作树：`<workdir>/r29-final-review/line-b`。
 - 审核 HEAD（detached）：`d324130e366c72c61665dddefdc02ac61ad1e506`。
-- 派发前快照：`/opt/data/cache/scratch/r29-final-review/SNAPSHOT-b.json`，其 HEAD、任务书首提交、Blob、文件 SHA-256 和清单 SHA-256 与本次实算一致；初始工作树干净。
+- 派发前快照：`<workdir>/r29-final-review/SNAPSHOT-b.json`，其 HEAD、任务书首提交、Blob、文件 SHA-256 和清单 SHA-256 与本次实算一致；初始工作树干净。
 - 本轮整改现场/代码锚点：`40a6e182cdbcc8cb21754d98a52ea70e14ec0f5f`。历史 G0 基线 `a5be2d4fe8858b0dad9ca3f40aaf9508b22327d8` 不等于本轮代码锚点或未来最终代码。
 - **Verdict：PASS（仅身份链、两阶段提交和历史/当前状态隔离这一审查范围）。**
 - **本轮新发现：P0=0 / P1=0 / P2=0。**

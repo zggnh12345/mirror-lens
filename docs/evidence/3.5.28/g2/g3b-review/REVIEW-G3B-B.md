@@ -1,7 +1,7 @@
 # REVIEW-G3B-B — Gateway / Redirect / Token / Trust 安全边界独立复核（B 线）
 
 - 复核编号：`REVIEW-G3B-B`
-- 仓库：`/opt/data/cache/scratch/3.5.27-impl`
+- 仓库：`<workdir>/3.5.27-impl`
 - 分支：`feat/3.5.28-g2`
 - 被审 HEAD：`eff5241620bf5f7d5c8bcd2e798e682a7cf12fc1`
 - 基线说明：上一轮 G3 报告基线 `6e17cb4` 已过期，本轮全部结论只绑定 `eff52416`；`6e17cb4` 仅用于 diff 对照。
@@ -44,8 +44,8 @@ go build ./...: 通过
 
 ### 2.2 测试
 
-- `go test ./... -count=1`（当前 HEAD）：全部包 `ok`，退出码 `0`。完整日志：`/opt/data/cache/scratch/g3b-review-line-b-fulltest.log`。
-- `go test -race -count=1 ./internal/store ./internal/api ./internal/gateway`（当前 HEAD）：三包全部 `ok`，退出码 `0`。日志：`/opt/data/cache/scratch/g3b-review-line-b-race.log`。
+- `go test ./... -count=1`（当前 HEAD）：全部包 `ok`，退出码 `0`。完整日志：`<workdir>/g3b-review-line-b-fulltest.log`。
+- `go test -race -count=1 ./internal/store ./internal/api ./internal/gateway`（当前 HEAD）：三包全部 `ok`，退出码 `0`。日志：`<workdir>/g3b-review-line-b-race.log`。
 - 另运行：`go test -count=1 ./internal/v2auth ./internal/safehttp ./internal/endpoint ./internal/gateway`，全部 `ok`。
 - P1-B 定向：`go test -count=1 ./internal/store -run 'TestEP_BATCH|TestEP_P1|TestEP_P0|TestRetire|TestT13'` 与 `./internal/api -run TestT13`，全部 `ok`。
 

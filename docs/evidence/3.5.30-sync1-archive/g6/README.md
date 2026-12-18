@@ -3,7 +3,7 @@
 ## 最终候选 `sync1`（2026-12-13）
 
 - 标准：`CRITERIA-v4.md`，SHA-256 `eab5b32648eb450ff382ae9428a53dc1ecc480d5cbcc73a0acdd1bdb006854a6`（冻结口径，未移动）
-- 基线树：`/opt/data/cache/scratch/ml3529`（3.5.29，`1ee450b6`）
+- 基线树：`<workdir>/ml3529`（3.5.29，`1ee450b6`）
 - 候选：最终 `ms-tree`，§7 身份 `e67166f71843fa00552df26859f7093a27f91336e84333fe0f3728a601f17de0`
 - harness `code_digest.cand = 68d79b6f2715cb19682be950f59da66f4f9a7bdae2c0e1c6b4c8c96f97f40a07`
 - 对象：31B、8MiB、64MiB、256MiB；并发 1/3/8；两轮、每单元 24 样本/侧（每轮 240 样本/侧）

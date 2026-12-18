@@ -1,10 +1,10 @@
 # REVIEW-C3-EVIDENCE — Mirror Lens 3.5.28 G2-C3 独立证据与验收复核
 
-- 仓库/分支：`/opt/data/cache/scratch/3.5.27-impl` / `feat/3.5.28-g2`
+- 仓库/分支：`<workdir>/3.5.27-impl` / `feat/3.5.28-g2`
 - 代码 SHA：`ca97e608b0ab56bea3bd2ce36568d3366500d7ec`
 - 文档 HEAD：`aa161350c18b19ed48cae509a6fef57584cd1afa`
 - 方式：只读；仓库零修改、无 commit/push/tag；独立重跑与反事实只写 `/tmp`
-- 环境：`PATH=/opt/data/cache/scratch/toolchains/go/bin:$PATH`、`GOPATH=/opt/data/cache/scratch/g0-gopath`、`GOCACHE=/opt/data/cache/scratch/g0-gocache`、`GOTOOLCHAIN=local`、`GOFLAGS=-buildvcs=false`、`TMPDIR=/tmp`（Go 1.27.3 linux/amd64）
+- 环境：`PATH=<workdir>/toolchains/go/bin:$PATH`、`GOPATH=<workdir>/g0-gopath`、`GOCACHE=<workdir>/g0-gocache`、`GOTOOLCHAIN=local`、`GOFLAGS=-buildvcs=false`、`TMPDIR=/tmp`（Go 1.27.3 linux/amd64）
 - 复核日期：2026-12-07（CST）
 - 范围：C3 提交 `c516778` + `ca97e60` 与文档 `aa16135`；判定 R-06 是否可关闭（本报告只代表「证据/验收」一路）
 
@@ -87,7 +87,7 @@ A  docs/evidence/3.5.28/g2/logs/c3-static-guard.log
 
 ## 3. 独立重跑 31 项具名测试
 
-按 `/opt/data/cache/scratch/run-c3-named-tests.sh` 的同一 `go test` 行逐项重跑，输出写 `/tmp/c3-review-named-tests.log`（未覆盖仓库日志）：
+按 `<workdir>/run-c3-named-tests.sh` 的同一 `go test` 行逐项重跑，输出写 `/tmp/c3-review-named-tests.log`（未覆盖仓库日志）：
 
 ```text
 passcount=31  runs=31  fails=0  skips=0  unique-tests=31  EXIT: 0=31  EXIT: 非0=0
@@ -102,7 +102,7 @@ passcount=31  runs=31  fails=0  skips=0  unique-tests=31  EXIT: 0=31  EXIT: 非0
 用 `go test -overlay` 把 `internal/gateway/redirect_classify.go` 的非 O 分支改回旧行为（直接返回 `CDN + legacy_cdn`，不查表），overlay 与日志只写 `/tmp/c3-overlay/`，仓库未修改：
 
 ```json
-{"Replace":{"/opt/data/cache/scratch/3.5.27-impl/internal/gateway/redirect_classify.go":"/tmp/c3-overlay/redirect_classify.go"}}
+{"Replace":{"<workdir>/3.5.27-impl/internal/gateway/redirect_classify.go":"/tmp/c3-overlay/redirect_classify.go"}}
 ```
 
 ```text

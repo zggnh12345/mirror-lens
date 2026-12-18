@@ -1,8 +1,8 @@
 candidate_code_digest=2d3b79d6e192e195084c3cef46a8b95a44b3cfe606d31b6712faa8a445e5b8bb
 LIST_RC=0
 GATEWAY_RC=0 CACHE_RC=0
-/opt/data/cache/scratch/ml3530-g6slots/g4-ms/named-count20-gateway.log:1020
-/opt/data/cache/scratch/ml3530-g6slots/g4-ms/named-count20-cache.log:240
+<workdir>/ml3530-g6slots/g4-ms/named-count20-gateway.log:1020
+<workdir>/ml3530-g6slots/g4-ms/named-count20-cache.log:240
 NAMED_COUNT20_PASS
 == FINAL GATE ==
 == build ==

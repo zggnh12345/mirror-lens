@@ -1,12 +1,12 @@
 # REVIEW-U2-R3B-SECURITY — 3.5.28 G2 U2 第 3b 轮定向安全复核
 
-- 仓库：`/opt/data/cache/scratch/3.5.27-impl`；分支 `feat/3.5.28-g2`
+- 仓库：`<workdir>/3.5.27-impl`；分支 `feat/3.5.28-g2`
 - 代码 HEAD：`7214b5f`（`test(3.5.28): cover pending/stale pin recheck states`）
 - 文档 HEAD：`b741dbe`（`docs(3.5.28): record U2 round-3 fixes and evidence`）
-- 上轮报告：`/opt/data/cache/scratch/u2-review/r3-security/REVIEW-U2-R3-SECURITY.md`
+- 上轮报告：`<workdir>/u2-review/r3-security/REVIEW-U2-R3-SECURITY.md`
 - 方式：只读。主仓库零写入（复核前后 `git status --porcelain` 均为空）；
   变异在仓库外 `git clone --local` 副本
-  `/opt/data/cache/scratch/u2-review/r3b-security/work-mut/` 执行，输出写 `/tmp`。
+  `<workdir>/u2-review/r3b-security/work-mut/` 执行，输出写 `/tmp`。
 - 复核时间：2026-12-08（CST）
 
 ## 结论
@@ -67,7 +67,7 @@ for _, state := range []string{"pending", "stale", "needs_reconfirmation"} {
 
 ## 2. 变异验证
 
-副本：`/opt/data/cache/scratch/u2-review/r3b-security/work-mut`（HEAD `7214b5f`）。
+副本：`<workdir>/u2-review/r3b-security/work-mut`（HEAD `7214b5f`）。
 
 - 基线（未变异）：
   `go test ./internal/store -run '^TestSetSourceTrustedSameHostRecheckClearsPin$' -v`
@@ -89,7 +89,7 @@ for _, state := range []string{"pending", "stale", "needs_reconfirmation"} {
 
 - 还原：`git checkout -- internal/store/trusted.go`；副本
   `git status --porcelain` 为空，HEAD 仍为 `7214b5f`。
-- 主仓库 `/opt/data/cache/scratch/3.5.27-impl` 复核前后 `git status --porcelain`
+- 主仓库 `<workdir>/3.5.27-impl` 复核前后 `git status --porcelain`
   均为空（零写入）。
 
 ## 3. 日志与哈希
@@ -133,7 +133,7 @@ for _, state := range []string{"pending", "stale", "needs_reconfirmation"} {
 ## 5. 复现
 
 ```bash
-cd /opt/data/cache/scratch/3.5.27-impl
+cd <workdir>/3.5.27-impl
 git diff --name-status 1748804 7214b5f
 git diff --name-status 7214b5f b741dbe -- internal/   # 空
 sed -n '120,134p' internal/store/relay_pin_test.go
@@ -143,7 +143,7 @@ grep -c '^EXIT: 0' docs/evidence/3.5.28/g2/logs/u2-gate.log   # 6
 grep '^PASS_COUNT=' docs/evidence/3.5.28/g2/logs/u2-named-tests.log  # 18
 
 # 变异（仓库外副本）
-cd /opt/data/cache/scratch/u2-review/r3b-security/work-mut
+cd <workdir>/u2-review/r3b-security/work-mut
 go test ./internal/store -count=1 -run '^TestSetSourceTrustedSameHostRecheckClearsPin$' -v  # PASS
 # 删除 internal/store/trusted.go:172 的 ' && state == "confirmed" && confirmedAt != 0'
 go test ./internal/store -count=1 -run '^TestSetSourceTrustedSameHostRecheckClearsPin$' -v  # FAIL

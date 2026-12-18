@@ -1478,7 +1478,7 @@ RPO=0 只承诺到开放生产流量之前。开放后若要求 RPO=0，必须�
 - 候选 Source = `IdentityKind=Candidate`，永远不能读取或使用官方凭据、官方私有 Token。
 - 共享缓存 = 公共资源；私有/认证响应不得进入，也不得从缓存命中后绕过认证。
 - 面板管理员 = 可信操作者；但凭据 API 仍要 CSRF、HTTPS、no-store 和审计。
-- Gateway Access Token = 共享访问令牌，不是 per-user 身份；本版不提供 per-client 授权。
+- Gateway Access Token = <已脱敏> per-user 身份；本版不提供 per-client 授权。
 
 **必须成立的不变量：**
 

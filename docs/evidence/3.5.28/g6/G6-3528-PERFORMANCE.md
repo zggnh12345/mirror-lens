@@ -12,9 +12,9 @@ document_head_at_start=edbd05b64bab0cf8652497507af833fa66f9223f
 ## environment
 
 code_sha=c4955334cac0bfce49cd7df3326007815028a7d1
-go=/opt/data/cache/scratch/ml3528-followup-20261209/toolchain/go/bin/go (go1.27.3 linux/amd64)
+go=<workdir>/ml3528-followup-20261209/toolchain/go/bin/go (go1.27.3 linux/amd64)
 GOTOOLCHAIN=local CGO_ENABLED=0 TMPDIR=/tmp
-harness=/opt/data/cache/scratch/ml3528-g6-gapclose-20261210/internal/store/g6_3528_gapclose_test.go
+harness=<workdir>/ml3528-g6-gapclose-20261210/internal/store/g6_3528_gapclose_test.go
 harness_sha256=df5813c8ab75f188717df95e693207c48167eeccee7a861fd586df4a44faf743
 harness 只存在于临时 detached worktree（HEAD=c495533），G8 清理时移除，不进入产品代码。
 
@@ -43,9 +43,9 @@ exit_code=0
 
 ## command_ui
 
-$ python3 /opt/data/cache/scratch/ml3528-gapclose-20261210/g6_ui_timing.py
+$ python3 <workdir>/ml3528-gapclose-20261210/g6_ui_timing.py
 exit_code=0
-发布二进制 /opt/data/cache/scratch/ml3528-g3-delivery-20261209/bin/mirror-lens-3.5.28-final，端口 18752，3 个源，20 轮 × 6 个首屏请求。按入口默认 IP 5 req/s 令牌补充速度取样（间隔 0.22s）；首轮未节流时 120 请求中 64 个 429（IPBurst=60），属限流而非功能失败，已按令牌速度重测。
+发布二进制 <workdir>/ml3528-g3-delivery-20261209/bin/mirror-lens-3.5.28-final，端口 18752，3 个源，20 轮 × 6 个首屏请求。按入口默认 IP 5 req/s 令牌补充速度取样（间隔 0.22s）；首轮未节流时 120 请求中 64 个 429（IPBurst=60），属限流而非功能失败，已按令牌速度重测。
 
 ## result_ui_api
 

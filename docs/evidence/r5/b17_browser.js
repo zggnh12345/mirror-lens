@@ -1,7 +1,7 @@
 // B17 浏览器点击验收（Playwright + chromium headless shell）
 // 断言项：默认顺序回退 / 切入竞速并持久化 / 刷新恢复 / 参选为空退化顺序 /
 // 未星标不可参选 / 撤星后旧条目失效 / B 模式不影响 A 的 Host 开关与星标。
-const { chromium } = require('/opt/data/cache/scratch/pw/node_modules/playwright');
+const { chromium } = require('<workdir>/pw/node_modules/playwright');
 const fs = require('fs');
 
 const BASE = process.argv[2];

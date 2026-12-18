@@ -3,9 +3,9 @@
 只改临时 config/data，不改系统 DNS/路由/生产配置，不记录任何凭据。"""
 import http.cookiejar, json, os, secrets, shutil, subprocess, time, urllib.request, urllib.error
 
-BASECFG = '/opt/data/cache/scratch/ml3528-gapclose-20261210/config.yaml'
-WORK = '/opt/data/cache/scratch/ml3528-gapclose-20261210'
-BIN = '/opt/data/cache/scratch/ml3528-g3-delivery-20261209/bin/mirror-lens-3.5.28-final'
+BASECFG = '<workdir>/ml3528-gapclose-20261210/config.yaml'
+WORK = '<workdir>/ml3528-gapclose-20261210'
+BIN = '<workdir>/ml3528-g3-delivery-20261209/bin/mirror-lens-3.5.28-final'
 PORT = 18760
 BASE = f'http://127.0.0.1:{PORT}'
 CFG = WORK + '/g5c-config.yaml'

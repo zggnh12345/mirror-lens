@@ -1,8 +1,8 @@
 # T92 Host Ownership Matrix —— 实现修正版证据
 
 - 日期：2026-12-02
-- 原证据：`/opt/data/cache/scratch/3.5.27-evidence/G1-20261201/HOST-OWNERSHIP-MATRIX.md`（14449 bytes，保留不动）
-- 修正版：`/opt/data/cache/scratch/3.5.27-evidence/G1-20261201/HOST-OWNERSHIP-MATRIX-v2.md`（14492 bytes）
+- 原证据：`<workdir>/3.5.27-evidence/G1-20261201/HOST-OWNERSHIP-MATRIX.md`（14449 bytes，保留不动）
+- 修正版：`<workdir>/3.5.27-evidence/G1-20261201/HOST-OWNERSHIP-MATRIX-v2.md`（14492 bytes）
 - 代码内嵌副本：`internal/store/schema/t92_host_ownership_matrix.md`（14492 bytes）
 
 ## 为什么新增 v2
@@ -28,7 +28,7 @@
 ```bash
 docker run --rm \
   -v /path/to/workspace/3.5.27-impl:/src \
-  -v /path/to/workspace/3.5.27-evidence:/opt/data/cache/scratch/3.5.27-evidence:ro \
+  -v /path/to/workspace/3.5.27-evidence:<workdir>/3.5.27-evidence:ro \
   -w /src golang:1.27 \
   go test ./internal/store/schema -run TestT92_EmbeddedMatrixMatchesEvidenceDoc -count=1 -v
 ```

@@ -51,10 +51,10 @@
   ],
   "samples": 24,
   "trees": {
-    "base": "/opt/data/cache/scratch/ml3529",
-    "cand": "/opt/data/cache/scratch/ml3530-g6slots/ms-tree"
+    "base": "<workdir>/ml3529",
+    "cand": "<workdir>/ml3530-g6slots/ms-tree"
   },
-  "go": "/opt/data/cache/scratch/toolchain/go/bin/go",
+  "go": "<workdir>/toolchain/go/bin/go",
   "go_sha256": "5f5eb6d0b2fb6aa0bb5d5f8c5f1c944e0de955c925f0111af92a9d8f79680b5b",
   "machine_snapshots": [
     {

@@ -1,7 +1,7 @@
 # G2-C1 R-13 Finding 定向关闭复核报告
 
 - 复核对象：Mirror Lens 3.5.28 G2-C1 `R-13`（初始官方快照缺失）
-- 仓库：`/opt/data/cache/scratch/3.5.27-impl`
+- 仓库：`<workdir>/3.5.27-impl`
 - 分支：`feat/3.5.28-g2`
 - 代码/测试快照：`de1ba5922d803aaa09fa381941f567e8d57c929c`
 - 文档 HEAD：`38c0eed795fd07269e4f8c74253f0232ef4c0600`

@@ -10,7 +10,7 @@ DIGESTS = sys.argv[1].split(",")
 N = int(sys.argv[2]) if len(sys.argv) > 2 else 10
 LABEL = sys.argv[3] if len(sys.argv) > 3 else "run"
 GW = "ml318-perf-gw"
-OUT = f"/opt/data/cache/scratch/ml8/docs/evidence/3.5.18/{LABEL}.json"
+OUT = f"<workdir>/ml8/docs/evidence/3.5.18/{LABEL}.json"
 
 def clear_state():
     code = ("import sqlite3,glob,os;db=sqlite3.connect('/data/mirror-lens.db');"

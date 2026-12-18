@@ -1,10 +1,10 @@
 # 3.5.27 T92 — Host 维度归属矩阵（14 张 Host 相关表逐表归属结论）
 
-- 证据目录：`/opt/data/cache/scratch/3.5.27-evidence/G1-20261201/`
+- 证据目录：`<workdir>/3.5.27-evidence/G1-20261201/`
 - 冻结规格逐字（任务书 §13.8 / `G1-TEST-MATRIX.md:133`）：
   > 「T92：Host 维度归属矩阵完整性——每张 Host 相关表都有归属结论，缺一列即失败；」
 - 台账口径（`T01-T120-LEDGER.md:107`）：「需 14 张 Host 相关表归属结论测试」→ 本矩阵取 **14 张**。
-- 实现分支：`feat/3.5.27-impl`（worktree `/opt/data/cache/scratch/3.5.27-impl`）
+- 实现分支：`feat/3.5.27-impl`（worktree `<workdir>/3.5.27-impl`）
 - 唯一表清单权威：`internal/store/schema/canonical.sql`（任务书 §2.3 L545「本任务书正文中的表名列表只是索引，不得作为完整性依据」）
 
 ## 0. 「14 张 Host 相关表」的口径界定（重要，避免与 T105 混淆）

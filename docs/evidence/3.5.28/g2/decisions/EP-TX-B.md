@@ -1,7 +1,7 @@
 # EP-TX 独立顾问 B 报告（只读）
 
 - 基线 HEAD：`96753a43601f30251e076709de4054a60cb05041`（实测 `git rev-parse HEAD`）
-- 工作树：`/opt/data/cache/scratch/3.5.27-impl`，`git status --short` 为空
+- 工作树：`<workdir>/3.5.27-impl`，`git status --short` 为空
 - 独立性：未读顾问 A 的报告；只读项目文件；仅写本报告；未改项目、未提交
 - 契约依据：`docs/drafts/3.5.28-r28/3.5.28-版本总任务书-R0.28.md` §3.1、§3.3、§3.5
 - 触发来源：`docs/evidence/3.5.28/g2/g1-postreview/REVIEW-G1-C.md:51-56`

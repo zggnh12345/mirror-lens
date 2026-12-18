@@ -46,7 +46,7 @@ preferred=B 正常      -> B digest sha256:820724ab...
 
 ## 2026-12-02 二次反向注入（临时副本，已清理）
 
-- 临时副本：`/opt/data/cache/scratch/reverse-inj-20261202`（从当前实现工作树复制，未改生产树）。
+- 临时副本：`<workdir>/reverse-inj-20261202`（从当前实现工作树复制，未改生产树）。
 - 注入操作：删除 `internal/runner/round_lifecycle.go` 中 `rd.members[id]` 已存在时的 `return false`，保留其余代码。
 - 运行命令：`go test ./internal/runner -run "TestT95_RoundRegisterRejectsDuplicateNode|TestT98_EndpointsDoNotIncreaseRoundMembers" -count=1 -v`
 - 原始日志：`docs/evidence/3.5.27/reverse-injection-20261202-rerun.log`

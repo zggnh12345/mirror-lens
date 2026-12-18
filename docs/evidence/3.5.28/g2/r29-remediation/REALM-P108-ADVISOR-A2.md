@@ -1,7 +1,7 @@
 # R29 Realm HTTP 授权窄范围核实
 
 ## 身份与范围
-- 仓库：`/opt/data/cache/scratch/3.5.27-impl`。
+- 仓库：`<workdir>/3.5.27-impl`。
 - 实测 HEAD：`90fb51d0c7dae6bbf65ccf3849857a340f35ec41`。
 - 仅静态核实指定 Realm 策略写检查、运行期 Allows 与 R29 §26.5；未改仓库、未执行测试、未提交，未扩展审计全部 Endpoint 写入口。
 

@@ -10,9 +10,9 @@
 ## 0. 冻结快照与只读纪律
 
 - 固定代码快照：`4d8feb00171de2a0bff53d2654a80d8568ae21b9`（`fix(3.5.28): U3 batch 4 invalidate stale SN diagnostics`）。
-- 复核对象通过 `git archive 4d8feb0` 解包到 `/opt/data/cache/scratch/u3-review/snap-4d8feb0`；原仓库未写入。所有变异只发生在 `/opt/data/cache/scratch/u3-review/mutants/` 的独立副本中。
+- 复核对象通过 `git archive 4d8feb0` 解包到 `<workdir>/u3-review/snap-4d8feb0`；原仓库未写入。所有变异只发生在 `<workdir>/u3-review/mutants/` 的独立副本中。
 - 明确排除：`51493f6`（U3 批 5）及其后提交、未提交改动。复核期间观察到分支 HEAD 外部前移到 `0add1cf`（U3 批 6）；该提交同样未纳入。
-- 测试环境：`PATH=/opt/data/cache/tools/go/bin`，`GOPATH=/opt/data/cache/scratch/g0-gopath`，`GOCACHE=/opt/data/cache/scratch/g0-gocache`，`GOTOOLCHAIN=local`，`TMPDIR=/tmp`。
+- 测试环境：`PATH=/opt/data/cache/tools/go/bin`，`GOPATH=<workdir>/g0-gopath`，`GOCACHE=<workdir>/g0-gocache`，`GOTOOLCHAIN=local`，`TMPDIR=/tmp`。
 
 ## 1. Diff 范围核验
 

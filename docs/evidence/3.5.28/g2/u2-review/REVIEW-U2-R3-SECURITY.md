@@ -1,11 +1,11 @@
 # REVIEW-U2-R3-SECURITY — 3.5.28 G2 U2 第 3 轮安全与契约收尾复核
 
-- 仓库：`/opt/data/cache/scratch/3.5.27-impl`；分支 `feat/3.5.28-g2`
+- 仓库：`<workdir>/3.5.27-impl`；分支 `feat/3.5.28-g2`
 - 代码 HEAD：`1748804`（修复提交；父 `5104a03`）
 - 文档 HEAD：`c51f21c`（`git diff 1748804 c51f21c -- internal` 为空，代码与 1748804 一致）
-- 第 2 轮报告：`/opt/data/cache/scratch/u2-review/r2-security/REVIEW-U2-R2-SECURITY.md`
+- 第 2 轮报告：`<workdir>/u2-review/r2-security/REVIEW-U2-R2-SECURITY.md`
 - 方式：只读。主仓库零写入（`git status --porcelain` 为空）；变异/探针仅在仓库外副本
-  `/opt/data/cache/scratch/u2-review/r3-security/work-mut/` 执行
+  `<workdir>/u2-review/r3-security/work-mut/` 执行
 - 复核时间：2026-12-08 00:54 CST
 
 ## 结论
@@ -165,14 +165,14 @@ EXIT 0
 ## 6. 复现
 
 ```bash
-cd /opt/data/cache/scratch/3.5.27-impl
+cd <workdir>/3.5.27-impl
 git diff --name-status 5104a03 1748804
 git diff 5104a03 1748804 --check
 gofmt -l internal/ && go build ./... && go vet ./... && go test ./... -count=1
 go test ./internal/store -count=1 -run TestSetSourceTrustedSameHostRecheckClearsPin -v
 go test ./internal/gateway -count=1 -run TestTokenGuardNilUsesIndependentClone -v
 # 变异/探针副本：
-cd /opt/data/cache/scratch/u2-review/r3-security/work-mut
+cd <workdir>/u2-review/r3-security/work-mut
 # M1：删除 trusted.go:172 的 confirmed 条件
 # M1b：条件追加 || state=="pending" || state=="stale"
 # M7：gateway.go:288 改为 tokenGuard := guard

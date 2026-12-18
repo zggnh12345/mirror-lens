@@ -4,7 +4,7 @@
 
 双顾问独立只读核查一致：**缺陷成立，部分整改后仍有剩余缺口**。当前为安全拒绝，不是授权绕过；问题是取消/超时被误包装为 `ErrPolicyMissing` 并污染指标，以及官方 Resolve 成功后才发生的取消未在 Target 前短路。
 
-- 顾问 A：`/opt/data/cache/scratch/r29-cancel-advisor-a.md`，SHA-256 `03a37e90211bbc08b0037ce747016fd116eeb893f63a6d97c2c9fabaed6b2f7f`（已复算）。
+- 顾问 A：`<workdir>/r29-cancel-advisor-a.md`，SHA-256 `03a37e90211bbc08b0037ce747016fd116eeb893f63a6d97c2c9fabaed6b2f7f`（已复算）。
 - 顾问 B：`r29-cancel-advisor-b.md`，SHA-256 `a5274a6fb507759a54def0038de93f7b1f2288d0ef544b334cd062d11d75c7a2`（已复算）。
 - 两线同基础模型 gpt-6.1-sol、独立会话，均绑定 HEAD `57401e6`，未运行测试、未改代码、未提交；结论为静态判断，不关闭任何门禁。
 

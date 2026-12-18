@@ -12,10 +12,10 @@
 ## 下载耗时与 SHA256
 cold: 92378832 bytes, ELAPSED_MS=31380
 cache_hit: 92378832 bytes, HIT_MS=141
-d64c83132511ab5226f18a66abc03228a24fffcaf1ab1b4e9c9cdb64d16ad877  /opt/data/cache/scratch/mltest/golang123-final.tgz
-d64c83132511ab5226f18a66abc03228a24fffcaf1ab1b4e9c9cdb64d16ad877  /opt/data/cache/scratch/mltest/golang123-final-hit.tgz
+d64c83132511ab5226f18a66abc03228a24fffcaf1ab1b4e9c9cdb64d16ad877  <workdir>/mltest/golang123-final.tgz
+d64c83132511ab5226f18a66abc03228a24fffcaf1ab1b4e9c9cdb64d16ad877  <workdir>/mltest/golang123-final-hit.tgz
 
 ## 缓存文件
-92378832 /opt/data/cache/scratch/mltest/data/cache/blobs/d6/d64c83132511ab5226f18a66abc03228a24fffcaf1ab1b4e9c9cdb64d16ad877
+92378832 <workdir>/mltest/data/cache/blobs/d6/d64c83132511ab5226f18a66abc03228a24fffcaf1ab1b4e9c9cdb64d16ad877
 
 ## 残留 .part

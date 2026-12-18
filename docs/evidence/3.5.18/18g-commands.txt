@@ -1,8 +1,8 @@
 # 18g 命令记录
 
-工作目录：/opt/data/cache/scratch/ml8，分支：feat/3.5.18
+工作目录：<workdir>/ml8，分支：feat/3.5.18
 Go：golang:1.27-alpine，--volumes-from hermes，-v ml-gocache:/tmp/gocache
-GOCACHE=/tmp/gocache，GOPATH=/opt/data/cache/scratch/gopath
+GOCACHE=/tmp/gocache，GOPATH=<workdir>/gopath
 
 ## 全量门禁（18g-gate.log）
 gofmt -l .                                    -> 空

@@ -1,6 +1,6 @@
 # G8 实机降级读回（3.5.30 → 3.5.29，async-final 最终候选）
 
-脚本：`/opt/data/cache/scratch/ml3530-g6slots/scripts/g8_downgrade_e2e.py`
+脚本：`<workdir>/ml3530-g6slots/scripts/g8_downgrade_e2e.py`
 二进制：`ab-bin-async-g6-final3`（3.5.30 候选，`code_digest.cand=4d288a…`）、同目录 `g6f-server-base`（3.5.29）。
 - 二进制 SHA-256：见 `binary-identity.txt`（cand `5a3d4da9…`、base `1a327180…`），与 G6 campaign 的 `binary_sha256` 一致。
 

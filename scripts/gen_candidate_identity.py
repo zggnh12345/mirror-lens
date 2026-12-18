@@ -73,7 +73,7 @@ def sha256_file(path: str) -> str:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--tree", default=".")
-    ap.add_argument("--baseline", default="/opt/data/cache/scratch/ml3529")
+    ap.add_argument("--baseline", default="<workdir>/ml3529")
     ap.add_argument("--out", required=True)
     ap.add_argument("--tag", default="3.5.30")
     a = ap.parse_args()

@@ -5,7 +5,7 @@
 ## 0. 唯一入口和不可变正文
 
 R2由本补正全文与下列不可变R1正文构成单一版本，遇任何冲突以本补正为准；R1原件保留，不改写审计历史。实施者和Reviewer必须同时读两部分，不以R1独立执行。
-- 正文路径：/opt/data/cache/scratch/ml-fakeip-next/control/TASKBOOK-R1.md
+- 正文路径：<workdir>/ml-fakeip-next/control/TASKBOOK-R1.md
 - 正文SHA256：65f4ab311638668bb3190071866570ea0fdfc6b388e20876578db8542d019330。
 - 代码唯一基线：ee9afa9964e02e76f716dbf246ea2d5b907ba60f。
 - 两份独立起草、两份R1独立审核已落盘，不意味着任何阶段自动PASS。

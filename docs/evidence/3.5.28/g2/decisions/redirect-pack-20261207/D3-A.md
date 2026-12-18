@@ -1,6 +1,6 @@
 # D3 独立顾问 A — 候选 Endpoint 跨 Origin Redirect 决策分析
 
-- 仓库：`/opt/data/cache/scratch/3.5.27-impl`
+- 仓库：`<workdir>/3.5.27-impl`
 - 分支：`feat/3.5.28-g2`
 - HEAD：`e2bb9ed52b491888a836a7c5baba936855c9bdd9`
 - 代码快照：`f67fbe66153921bf587c5a9b3dc765b854f8af12`（HEAD^；`git diff --stat f67fbe6..HEAD -- internal/` 为空）

@@ -1,6 +1,6 @@
 # G1 事后补证独立终审意见的处置登记（3afcb2f / c5bc460）
 
-依据：`/opt/data/cache/scratch/ml3528-g1-postreview-20261209/REVIEW-G1-POSTREVIEW-FINAL.md`
+依据：`<workdir>/ml3528-g1-postreview-20261209/REVIEW-G1-POSTREVIEW-FINAL.md`
 （SHA-256 `a26b574bbbceb7a4a6245fc9a9495d01d0c80adb8ecc857b285ea185fbbdcb2c`，结论 `CHANGES_REQUIRED`）。
 本件只登记处置事实，不改写原报告的三态判定；原审查者未参与以下实施。
 

@@ -3,7 +3,7 @@
 - 复核对象（代码）：`e2789f655d8ef466ca41d01f8819953bca5075af`（`fix(3.5.28): bind C2 redirect chain tests to production initial hop`）
 - 复核对象（文档）：`77e31fae340e79d9367e09d8bea81cabd53c45ba`（`docs(3.5.28): record C2 second-review fix, r3 logs and R2 reports`）
 - 基线：第二轮安全/契约复核 PASS 的代码 `91573b7e1844886430e4d659648aae2663412d65`，报告 `c2-review/REVIEW-C2-SECURITY-R2.md`（SHA-256 `adde97dce6749654c010cfe34efbc6afad9f9264d90250163312de131f5e7844`）
-- 仓库/分支：`/opt/data/cache/scratch/3.5.27-impl` / `feat/3.5.28-g2`
+- 仓库/分支：`<workdir>/3.5.27-impl` / `feat/3.5.28-g2`
 - 复核方式：只读。未修改仓库、未 commit/push/merge/tag、未启动实现。
 - 结论：**verdict = PASS**
 - 计数：**P0 = 0，P1 = 0，P2 = 0**
@@ -150,7 +150,7 @@ internal/gateway/redirect_c2_test.go | 16 ++++++++++++++--
 
 ## 5. 运行验证（只读）
 
-在 `GOCACHE=/opt/data/cache/scratch/gocache-r3`、`GOFLAGS=-mod=readonly` 下重跑本轮相关具名测试：
+在 `GOCACHE=<workdir>/gocache-r3`、`GOFLAGS=-mod=readonly` 下重跑本轮相关具名测试：
 
 ```text
 === RUN   TestClassifyRedirectTargetDisabledAndRetired

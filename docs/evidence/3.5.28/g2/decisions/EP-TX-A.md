@@ -1,6 +1,6 @@
 # EP-TX 独立顾问 A 决策报告
 
-- 基线 HEAD：`96753a43601f30251e076709de4054a60cb05041`（工作树 `/opt/data/cache/scratch/3.5.27-impl`）
+- 基线 HEAD：`96753a43601f30251e076709de4054a60cb05041`（工作树 `<workdir>/3.5.27-impl`）
 - 依据：R0.28 任务书 `docs/drafts/3.5.28-r28/3.5.28-版本总任务书-R0.28.md` §3.3（:563-676）、§3.9（:718-722）、§2.4（:264、:416）；G0 取证 `docs/evidence/3.5.28/endpoint-entry-inventory.md:43-47`、`endpoint-transaction-audit.md:2`、`g2/g1-postreview/REVIEW-G1-C.md:52-56`
 - 立场：**三项缺口均成立，建议按“同一 `BEGIN IMMEDIATE` 连接 + 准入 + 顺序”一次性最小修补 AddSource**；不接受“MaxOpenConns(1) 已等价”“API 层 probe.CheckURL 已挡 FakeIP”“当前 caps 集合恰好等于 policyHosts 所以无影响”三种反驳。
 

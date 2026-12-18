@@ -5,7 +5,7 @@
 - G0 ID：`G0-3.5.28-20261206`
 - 代码基线：`a5be2d4fe8858b0dad9ca3f40aaf9508b22327d8`
 - G0 HEAD：`d50bbcd7aada0b36bf49430a341a9ff9a5699a9e`
-- 工作树：`/opt/data/cache/scratch/g0-baseline`
+- 工作树：`<workdir>/g0-baseline`
 - 任务书：`docs/drafts/3.5.28-r26/3.5.28-版本总任务书-R0.26.md`
 - 任务书 Blob：`f3f89bfc08d5624dd5d0860ed2d77e0cebac15fb`
 - 审查范围：任务书 §3.1、§3.3、§3.8、§6.5 中 Realm 读取、写入、继承、退役行、Endpoint 级副作用相关条目；代码范围 `internal/store/policy.go`、`internal/store/endpoints.go`、`internal/store/host.go`、`internal/store/hostcaps.go`、`internal/store/store.go`、`internal/store/merge.go`、`internal/api/policy.go`、`internal/api/endpoints.go`、`internal/api/api.go`、`internal/gateway/gateway.go`、`internal/gateway/registryprivate.go`、`internal/v2auth/auth.go`、`internal/probe/registryhost.go`。

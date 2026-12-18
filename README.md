@@ -181,7 +181,7 @@ auth:
 
 ```bash
 curl -H "Authorization: Bearer <token>" \
-  http://192.168.1.10:8080/raw/zggnh12345/mirror-lens/main/README.md
+  http://192.0.2.10:8080/raw/zggnh12345/mirror-lens/main/README.md
 ```
 
 - Token 只存 SHA-256，吊销立即失效

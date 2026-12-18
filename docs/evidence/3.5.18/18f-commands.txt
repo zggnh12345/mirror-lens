@@ -1,9 +1,9 @@
 # 18f 命令记录
 
-工作目录：/opt/data/cache/scratch/ml8
+工作目录：<workdir>/ml8
 分支：feat/3.5.18
-Go：golang:1.27-alpine，--volumes-from hermes，-w /opt/data/cache/scratch/ml8
-GOCACHE=/tmp/gocache，GOPATH=/opt/data/cache/scratch/gopath
+Go：golang:1.27-alpine，--volumes-from hermes，-w <workdir>/ml8
+GOCACHE=/tmp/gocache，GOPATH=<workdir>/gopath
 race：apk add --no-cache gcc musl-dev；CGO_ENABLED=1；-v ml-gocache:/tmp/gocache
 
 ## 定向测试（RED 前置检查）

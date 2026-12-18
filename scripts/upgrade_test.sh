@@ -5,7 +5,7 @@
 set -uo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd)
 TOOL=${TOOL:-$HERE/../db-migrate}
-REAL_346=${REAL_346:-/opt/data/cache/scratch/ml-355/in/3.4.6.db}
+REAL_346=${REAL_346:-<workdir>/ml-355/in/3.4.6.db}
 UP="$HERE/upgrade-db.sh"
 PASS=0; FAIL=0; SKIP=0
 ok() { PASS=$((PASS+1)); echo "ok   - $1"; }

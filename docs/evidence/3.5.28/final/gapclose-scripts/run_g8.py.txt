@@ -1,9 +1,9 @@
 import sys, os, shutil, hashlib, subprocess, socket, datetime
-sys.path.insert(0, '/opt/data/cache/scratch/ml3528-gapclose-20261210')
+sys.path.insert(0, '<workdir>/ml3528-gapclose-20261210')
 from ev import REPO, write_log, sha256_file
 
-WORK = '/opt/data/cache/scratch/ml3528-gapclose-20261210'
-WT = '/opt/data/cache/scratch/ml3528-g6-gapclose-20261210'
+WORK = '<workdir>/ml3528-gapclose-20261210'
+WT = '<workdir>/ml3528-g6-gapclose-20261210'
 ARCH = REPO + '/docs/evidence/3.5.28/final/gapclose-scripts'
 os.makedirs(ARCH, exist_ok=True)
 
@@ -56,12 +56,12 @@ for d in ['/tmp/ml-g6-ui-18752', '/tmp/ml-g6-browser-18754', '/tmp/ml-g6-browser
           '/tmp/ml-g6-browser-18756', WORK + '/g5c-data']:
     shutil.rmtree(d, ignore_errors=True)
 for f in [
- '/opt/data/cache/scratch/mirror-lens-3.5.28-release-auth-20261209-final.tar.gz',
- '/opt/data/cache/scratch/mirror-lens-3.5.28-release-auth-20261209.tar.gz',
- '/opt/data/cache/scratch/package_release_auth.py',
- '/opt/data/cache/scratch/package_release_auth_final.py',
- '/opt/data/cache/scratch/ml3528-g3-delivery-20261209/RELEASE-AUTHORIZATION.md',
- '/opt/data/cache/scratch/g5c-config.yaml',
+ '<workdir>/mirror-lens-3.5.28-release-auth-20261209-final.tar.gz',
+ '<workdir>/mirror-lens-3.5.28-release-auth-20261209.tar.gz',
+ '<workdir>/package_release_auth.py',
+ '<workdir>/package_release_auth_final.py',
+ '<workdir>/ml3528-g3-delivery-20261209/RELEASE-AUTHORIZATION.md',
+ '<workdir>/g5c-config.yaml',
 ]:
     try: os.remove(f)
     except FileNotFoundError: pass
@@ -85,8 +85,8 @@ sections = [
   '临时 harness/脚本在删除 scratch 副本前已归档到 `docs/evidence/3.5.28/final/gapclose-scripts/`：\n\n'
   '| 文件 | SHA-256 |\n|---|---|\n' + '\n'.join(arch_rows)),
  ('removed',
-  '- git worktree：/opt/data/cache/scratch/ml3528-g6-gapclose-20261210（含 G6 临时 harness，已先归档）\n'
-  '- 脚本目录：/opt/data/cache/scratch/ml3528-gapclose-20261210（已先归档）\n'
+  '- git worktree：<workdir>/ml3528-g6-gapclose-20261210（含 G6 临时 harness，已先归档）\n'
+  '- 脚本目录：<workdir>/ml3528-gapclose-20261210（已先归档）\n'
   '- 临时数据：/tmp/ml-g6-ui-18752、/tmp/ml-g6-browser-18754/18755/18756、g5c-data\n'
   '- 过期包：mirror-lens-3.5.28-release-auth-20261209-final.tar.gz、mirror-lens-3.5.28-release-auth-20261209.tar.gz\n'
   '- 旧脚本：package_release_auth.py、package_release_auth_final.py\n'

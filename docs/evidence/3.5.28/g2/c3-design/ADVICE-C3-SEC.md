@@ -1,7 +1,7 @@
 # Mirror Lens 3.5.28 G2-C3（R-06）安全与契约设计建议
 
 - 报告性质：独立【安全与契约】设计建议；只读取证，不实施、不 commit、不关闭 Finding。
-- 仓库：`/opt/data/cache/scratch/3.5.27-impl`
+- 仓库：`<workdir>/3.5.27-impl`
 - 分支：`feat/3.5.28-g2`
 - 取证 HEAD：`7116a4799bb1392989bd9da5fe45f527f64a4fea`
 - 生产代码等价基线：`e2789f6`（其后仅 docs）

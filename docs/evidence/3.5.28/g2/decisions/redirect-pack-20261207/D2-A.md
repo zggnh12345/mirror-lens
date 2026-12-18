@@ -2,7 +2,7 @@
 
 | 项目 | 值 |
 |---|---|
-| 仓库 | `/opt/data/cache/scratch/3.5.27-impl` |
+| 仓库 | `<workdir>/3.5.27-impl` |
 | 分支 | `feat/3.5.28-g2` |
 | HEAD | `e2bb9ed52b491888a836a7c5baba936855c9bdd9` |
 | 代码快照 | `f67fbe66153921bf587c5a9b3dc765b854f8af12` |
@@ -374,7 +374,7 @@ TLS 线路与证书体系不认 U-label：
 
 - 只读静态审查 + 两个隔离探针：
   - `go1.27.3` 下 `net/url` 行为（U-label 原样保留、A-label 为 ASCII）；
-  - `golang.org/x/net v0.63.0` 的 `idna` profile 行为（仅在 `/opt/data/cache/scratch/redirect-decisions/d2-a/probe`，未写入仓库）。
+  - `golang.org/x/net v0.63.0` 的 `idna` profile 行为（仅在 `<workdir>/redirect-decisions/d2-a/probe`，未写入仓库）。
 - 已运行 `go test ./internal/endpoint/ ./internal/v2auth/`（均 `ok`），未修改生产代码/测试。
 - 未做真实 Registry/CDN 抓包；未验证真实 IDN Registry 的 CDN Location 形态；未评估 `x/net/idna` 的 CVE 历史与具体版本锁定（需依赖审批时单独做）。
 - 未读取 `REDIRECT-B.md` 或任何另一顾问报告；本报告结论仅基于仓库代码、任务书与上述探针。

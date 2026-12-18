@@ -1,7 +1,7 @@
 # REVIEW-G3C-B — Gateway / Redirect / Token / Trust 独立复核（B 线）
 
 - 复核编号：`REVIEW-G3C-B`
-- 仓库：`/opt/data/cache/scratch/3.5.27-impl`
+- 仓库：`<workdir>/3.5.27-impl`
 - 分支：`feat/3.5.28-g2`
 - 被审 HEAD：`7b5f5d03cfa55a42df011e1be7dcc9fb522dc404`（代码提交 `40b838a3e6f061971636b0307d7d2f21bab49593`）
 - 复核方式：只读；未修改仓库、未提交、未切换分支；未读取 A/C 两线报告。

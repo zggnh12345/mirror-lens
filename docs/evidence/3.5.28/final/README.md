@@ -10,7 +10,7 @@
 |---|---|
 | `FINAL_CODE_SHA` | `c4955334cac0bfce49cd7df3326007815028a7d1` |
 | 文档 HEAD（登记时点） | `de0b2aad98ce8bd243c627503500fdc55c93dd82`（其后仅 docs/证据提交，非 docs 差异 0；打包时的最终 HEAD 见包内 `HEAD.txt`） |
-| 发布二进制 | `/opt/data/cache/scratch/ml3528-g3-delivery-20261209/bin/mirror-lens-3.5.28-final` → SHA-256 `14894910805e76661108496a65f0eb338806715df1c280006a2a88f5eadafac7` |
+| 发布二进制 | `<workdir>/ml3528-g3-delivery-20261209/bin/mirror-lens-3.5.28-final` → SHA-256 `14894910805e76661108496a65f0eb338806715df1c280006a2a88f5eadafac7` |
 | 独立终审 | `ACCEPTED` / `G4_PASS`（`independent-reviews/FINAL-G3G4-REVIEW.md`） |
 | `G1_POSTREVIEW` | `ACCEPTED` |
 | 81 项终态 | `78 CLOSED + 3 DEFERRED_BY_OWNER_SCOPE`（R-10、P2-4、P2-6，均 P2） |

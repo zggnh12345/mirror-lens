@@ -1,6 +1,6 @@
 # 3.5.28 发布二进制可复现性取证（实施者运行）
 date_start=2026-12-10T01:13:21+08:00
-worktree=/opt/data/cache/scratch/ml3528-verify-c495
+worktree=<workdir>/ml3528-verify-c495
 head=c4955334cac0bfce49cd7df3326007815028a7d1
 porcelain_lines=0
 goverm=go version go1.27.3 linux/amd64

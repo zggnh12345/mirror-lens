@@ -4,7 +4,7 @@
 
 - 代码基线：`a5be2d4fe8858b0dad9ca3f40aaf9508b22327d8`
 - 取证 HEAD：`d50bbcd7aada0b36bf49430a341a9ff9a5699a9e`
-- 工作树：`/opt/data/cache/scratch/g0-baseline`
+- 工作树：`<workdir>/g0-baseline`
 - 活动任务书：`docs/drafts/3.5.28-r26/3.5.28-版本总任务书-R0.26.md`，Git Blob `f3f89bfc08d5624dd5d0860ed2d77e0cebac15fb`
 - UI 修订稿：`docs/drafts/3.5.28-r14/3.5.28-UI-Spec-§16-修订稿-R0.14.md`，Blob `e591090f2ded6bdb2c9e51752bfec74a8e1748c0`
 

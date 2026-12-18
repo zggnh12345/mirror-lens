@@ -11,7 +11,7 @@
 | 硬杀前 | `Status=running`，`Up 8 hours`；生产 `mirror-lens`/`ml-fakeip` 仍为 3.5.29 |
 | `docker kill -s KILL mirror-lens-staging` | 退出码 `137`，`OOM=false`，`Status=exited` |
 | `docker start mirror-lens-staging` | `Status=running`，`RestartCount=0` |
-| 重启后健康检查 | `172.17.0.1:18081/healthz -> 200`、`/readyz -> 200`；`10.1.1.9:18081` 同结果 |
+| 重启后健康检查 | `192.0.2.1:18081/healthz -> 200`、`/readyz -> 200`；`192.0.2.10:18081` 同结果 |
 | 生产影响 | 无；`mirror-lens`、`ml-fakeip` 状态和镜像未变 |
 
 ## 边界说明

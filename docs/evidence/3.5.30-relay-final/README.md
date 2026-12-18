@@ -1,8 +1,8 @@
 # 3.5.30 证据包（最终 relay 候选）
 
 - 日期：2026-12-13
-- 基线：`1ee450b69646d431ca5576302d59941d8a7ca963`（3.5.29，`/opt/data/cache/scratch/ml3529`）
-- 候选：`/opt/data/cache/scratch/ml3530-g6slots/ms-tree`（隔离副本，无 `.git`）
+- 基线：`1ee450b69646d431ca5576302d59941d8a7ca963`（3.5.29，`<workdir>/ml3529`）
+- 候选：`<workdir>/ml3530-g6slots/ms-tree`（隔离副本，无 `.git`）
 - §7 候选身份：`candidate_code_digest = c1f199363462ddd60651f81857a62474ffdcc4c9a8a1627dea9d4f757e5b5d47`
   - 930 个受控文件、0 删除项；A/B 两次 manifest 逐字节一致
   - 相对旧冻结 `e1cd9ad1…` 恰好三文件变化：`blob_recovery.go`、`blob_recovery_performance_test.go`、`scripts/g4_named_tests.sh`

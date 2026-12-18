@@ -1,7 +1,7 @@
 # G6 正式性能证据（最终 campaign `msv2e`）
 
 - 标准：`CRITERIA-v4.md`，SHA-256 `eab5b32648eb450ff382ae9428a53dc1ecc480d5cbcc73a0acdd1bdb006854a6`（冻结口径，未移动）
-- 基线树：`/opt/data/cache/scratch/ml3529`（3.5.29，`1ee450b6`）
+- 基线树：`<workdir>/ml3529`（3.5.29，`1ee450b6`）
 - 候选：`ms-tree`，构建摘要（Go/mod/sum）`8a1fa5412aa3d7a95b944dab365b65daeba2523e44370ec4b5de733cd988a9ae`
 - 对象：31B、8MiB、64MiB、256MiB；并发 1/3/8；两轮、每单元 24 样本/侧（每轮 240 样本/侧）
 - 判定：**PASS**，`campaign_sha256=94cfabacbcee113f319f80d902b064adb81edbe6c2c8b6a110c2a0c8a35198f8`，两轮 0 failure / 0 warning；独立复算 `msv2e-independent.json` 为 PASS 且一致

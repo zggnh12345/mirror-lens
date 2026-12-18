@@ -37,7 +37,7 @@
     }
   ],
   "go_gates": {
-    "environment": "golang:1.27.4 linux/amd64 via /opt/data/cache/scratch/go-run.sh; 8 cores; worktree /opt/data/cache/scratch/review-wt",
+    "environment": "golang:1.27.4 linux/amd64 via <workdir>/go-run.sh; 8 cores; worktree <workdir>/review-wt",
     "basis": "9a87d25..HEAD 生产代码零差异，故门禁结果适用于冻结 commit 9a87d25；归档 gate-release-*.log 在 9a87d25 本体的复测结果与此一致。",
     "gofmt_l": "PASS (exit 0, 0 lines)",
     "go_vet": "PASS (exit 0, 0 output)",

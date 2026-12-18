@@ -1,5 +1,5 @@
 {
-  "base": "http://172.17.0.1:18081",
+  "base": "http://192.0.2.1:18081",
   "abort_seconds": 8.0,
   "cold_manifest": {
     "tag": "1.36",

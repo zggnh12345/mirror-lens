@@ -1,6 +1,6 @@
 {
   "run": "r5-restart",
-  "config": "addr: \"127.0.0.1:18080\"\ndata: \"/opt/data/cache/scratch/r5/run1/data\"\nno_seed: true\nregistry:\n  enabled: true\n  docker_enabled: true\n  ghcr_enabled: true\n  upstream: \"registry-1.docker.io\"\n  multi_origin_hosts:\n    - gcr.io\n    - quay.io\n    - registry.k8s.io\n  max_file_mb: 64\n  tag_ttl: 5m\nsources:\n  enabled: true\nprobe:\n  allow_private: true\n  interval_sec: 30\n  concurrency: 2\n  timeout_sec: 10\nlogging:\n  level: debug\n",
+  "config": "addr: \"127.0.0.1:18080\"\ndata: \"<workdir>/r5/run1/data\"\nno_seed: true\nregistry:\n  enabled: true\n  docker_enabled: true\n  ghcr_enabled: true\n  upstream: \"registry-1.docker.io\"\n  multi_origin_hosts:\n    - gcr.io\n    - quay.io\n    - registry.k8s.io\n  max_file_mb: 64\n  tag_ttl: 5m\nsources:\n  enabled: true\nprobe:\n  allow_private: true\n  interval_sec: 30\n  concurrency: 2\n  timeout_sec: 10\nlogging:\n  level: debug\n",
   "api": [
     {
       "call": "GET /api/me (anon)",

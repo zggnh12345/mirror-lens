@@ -21,7 +21,7 @@ $ git diff --name-only 22c22050be17b6ac9b8fcdb5080cc039d7592e93..HEAD -- . ':(ex
 
 - `22c2205..HEAD` 非 docs 差异 0 行，符合 docs-only 提交。
 - `22c2205..HEAD` 的 docs 变更：`test-manifest-3.5.28.txt` + 本目录 3 份裁决/关闭包。
-- 环境已显式 export：`GOROOT=/opt/data/cache/scratch/ml3528-followup-20261209/toolchain/go`、`GOTOOLCHAIN=local`、`GOPATH=/opt/data/cache/scratch/g0-gopath`、`GOCACHE=/opt/data/cache/scratch/g0-gocache`、`CGO_ENABLED=0`、`TMPDIR=/tmp`；`go version go1.27.3 linux/amd64`。
+- 环境已显式 export：`GOROOT=<workdir>/ml3528-followup-20261209/toolchain/go`、`GOTOOLCHAIN=local`、`GOPATH=<workdir>/g0-gopath`、`GOCACHE=<workdir>/g0-gocache`、`CGO_ENABLED=0`、`TMPDIR=/tmp`；`go version go1.27.3 linux/amd64`。
 - 说明：主控在审查期间曾于同工作树做短窗变异（删 `DeleteRealmPolicy` 失效调用）并已还原。本报告以 17:34 之后（窗口后）的 `internal/store` 具名重跑与 `-race` 补跑为准（均 rc=0）；窗口前的 `gofmt/vet/build/九包` 也均 rc=0。formal race 的 rc=2 属 ENV-01（`CGO_ENABLED=0` 与 `-race` 冲突），与变异无关。工作树最终无 tracked 改动。
 
 ## 1. 六项 P1 逐项 verdict

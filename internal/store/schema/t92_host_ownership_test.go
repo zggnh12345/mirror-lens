@@ -6,7 +6,7 @@
 //
 // 台账口径（T01-T120-LEDGER.md:107）：「需 14 张 Host 相关表归属结论测试」。
 //
-// 证据文档：/opt/data/cache/scratch/3.5.27-evidence/G1-20261201/HOST-OWNERSHIP-MATRIX.md
+// 证据文档：<workdir>/3.5.27-evidence/G1-20261201/HOST-OWNERSHIP-MATRIX.md
 //
 //	（逐表结论矩阵 + 回源锚点 + 冻结裁定来源 + 差异 D1/D2/D3 + 范围外表说明）
 //
@@ -39,7 +39,7 @@ import (
 
 // t92EmbeddedMatrixDoc 把 T92 证据文档以 go:embed 编入测试，使容器
 // （仅挂载 /src）也能读到权威矩阵。该文件是证据目录
-// /opt/data/cache/scratch/3.5.27-evidence/G1-20261201/HOST-OWNERSHIP-MATRIX.md
+// <workdir>/3.5.27-evidence/G1-20261201/HOST-OWNERSHIP-MATRIX.md
 // 的逐字节副本；TestT92_EmbeddedMatrixMatchesEvidenceDoc 在宿主能读到证据目录
 // 时校验两者一致（容器内无该目录则跳过外部读取，embed 已保证自洽）。
 //
@@ -327,7 +327,7 @@ func TestT92_DesignVsImplDivergencesRecorded(t *testing.T) {
 // 断言 embed 的矩阵副本与证据目录权威文档逐字节一致；容器内（仅 /src）
 // 读不到证据目录时跳过外部读取并明确记录，不把「未读到」当成 PASS。
 func TestT92_EmbeddedMatrixMatchesEvidenceDoc(t *testing.T) {
-	const docPath = "/opt/data/cache/scratch/3.5.27-evidence/G1-20261201/HOST-OWNERSHIP-MATRIX-v2.md"
+	const docPath = "<workdir>/3.5.27-evidence/G1-20261201/HOST-OWNERSHIP-MATRIX-v2.md"
 	raw, err := os.ReadFile(docPath)
 	if err != nil {
 		t.Logf("外部证据目录不可读（容器内预期），跳过字节比对；embed 自洽: %v", err)

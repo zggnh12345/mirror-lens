@@ -4,10 +4,10 @@
 
 | 项 | 值 |
 |---|---|
-| 产品二进制 | `/opt/data/cache/scratch/ml3528-g3-delivery-20261209/bin/mirror-lens`，SHA-256 `06d6b198aec135766d4ef93fbe7af1c92f21a1293205349e1a9dfaae1b86bcef` |
+| 产品二进制 | `<workdir>/ml3528-g3-delivery-20261209/bin/mirror-lens`，SHA-256 `06d6b198aec135766d4ef93fbe7af1c92f21a1293205349e1a9dfaae1b86bcef` |
 | 代码 SHA | `22c22050be17b6ac9b8fcdb5080cc039d7592e93` |
 | 运行期版本读回 | `/api/me` → `"version":"3.5.28"` |
-| 数据 | 真实 SQLite 文件 `/opt/data/cache/scratch/ml3528-g5-real-20261209/data/mirror-lens.db`（WAL） |
+| 数据 | 真实 SQLite 文件 `<workdir>/ml3528-g5-real-20261209/data/mirror-lens.db`（WAL） |
 | 执行时间 | 2026-12-09 19:00–19:36 CST |
 | 边界 | 仅本机回环 `127.0.0.1:18747`、临时数据目录；无生产凭据、无生产库/DNS/路由/容器改动；未 push/tag |
 

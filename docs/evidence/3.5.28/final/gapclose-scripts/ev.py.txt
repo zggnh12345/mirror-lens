@@ -9,11 +9,11 @@ import os
 import subprocess
 import datetime
 
-REPO = "/opt/data/cache/scratch/ml3528-delivery-candidate-r2"
+REPO = "<workdir>/ml3528-delivery-candidate-r2"
 FINAL_CODE_SHA = "c4955334cac0bfce49cd7df3326007815028a7d1"
 DOC_HEAD_AT_START = "edbd05b64bab0cf8652497507af833fa66f9223f"
 EXECUTOR = "implementation agent (gap-closing pass, 2026-12-10)"
-GO = "/opt/data/cache/scratch/ml3528-followup-20261209/toolchain/go/bin/go"
+GO = "<workdir>/ml3528-followup-20261209/toolchain/go/bin/go"
 TASKBOOK = "docs/drafts/3.5.28-r29/3.5.28-版本总任务书-R0.29.md"
 IDENTITY = "docs/drafts/3.5.28-r29/3.5.28-R0.29-身份清单.txt"
 

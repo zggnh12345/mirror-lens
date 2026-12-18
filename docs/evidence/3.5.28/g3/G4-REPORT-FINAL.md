@@ -5,7 +5,7 @@
 - 最终 HEAD：`06336f2cbd7a623924951d01232209a931e11f02`
 - 绑定代码 SHA：`22c22050be17b6ac9b8fcdb5080cc039d7592e93`
 - 非 docs 差异：`git diff --name-only 22c2205..HEAD -- . ':(exclude)docs' | wc -l` = **0**
-- 环境：`GOROOT=/opt/data/cache/scratch/ml3528-followup-20261209/toolchain/go`、`GOTOOLCHAIN=local`、`GOPATH=/opt/data/cache/scratch/g0-gopath`、`GOCACHE=/opt/data/cache/scratch/g0-gocache`、`TMPDIR=/tmp`；build/vet/test 用 `CGO_ENABLED=0`，race 用 `CGO_ENABLED=1`；`go1.27.3 linux/amd64`
+- 环境：`GOROOT=<workdir>/ml3528-followup-20261209/toolchain/go`、`GOTOOLCHAIN=local`、`GOPATH=<workdir>/g0-gopath`、`GOCACHE=<workdir>/g0-gocache`、`TMPDIR=/tmp`；build/vet/test 用 `CGO_ENABLED=0`，race 用 `CGO_ENABLED=1`；`go1.27.3 linux/amd64`
 - **总体结论：G4_PASS**
 
 > 首轮 ENV-01（`CGO_ENABLED=0` 与 `-race` 冲突）已由关闭包 §4 修正为 race 行单独 `CGO_ENABLED=1`。本轮在新 HEAD 重跑 gofmt/vet/build 与全部具名关闭集；9 包串行与 race 使用首轮同代码树日志，经“代码 SHA 一致 + docs 外差异 0”重绑定。

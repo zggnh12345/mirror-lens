@@ -1,7 +1,7 @@
 # 3.5.28 G1 决策登记（decision-register）
 
 - 登记日期：2026-12-06
-- 批准者：项目所有者 Alex mason
+- 批准者：项目所有者 <项目所有者> mason
 - 设计基线：R0.26，Blob `f3f89bfc08d5624dd5d0860ed2d77e0cebac15fb`，文件 SHA-256 `c166a5493b60f22ac4d0fcc4835f8aaa92c4189ad8797491a139c49f6950ce04`
 - 代码基线：`a5be2d4fe8858b0dad9ca3f40aaf9508b22327d8`
 - G0 证据：`docs/evidence/3.5.28/`，27 份，裁决 `G0_COMPLETED_WITH_FINDINGS`，静态发现 `7 P0 / 49 P1 / 25 P2`

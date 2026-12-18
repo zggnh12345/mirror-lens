@@ -1,9 +1,9 @@
 # 3.5.27 发布就绪复核（重新审核，2026-12-02）
 
-- 复核对象：`/opt/data/cache/scratch/3.5.27-impl`，分支 `feat/3.5.27-impl`
+- 复核对象：`<workdir>/3.5.27-impl`，分支 `feat/3.5.27-impl`
 - 代码基线：`7a3985cae60f6a3ff9374d0ddcc32224c007e88a`
 - 当前发布 HEAD：`0f5aad11cda67123a65c9308903eb5fce09ea913`（tag `v3.5.27` / 生产镜像同一提交；`main` 之上另有发布后文档修正提交，不改变发布制品）
-- 权威依据：`/opt/data/cache/scratch/taskbook-9f54.md`（commit `9f54e9a1`，blob `a13ff547`，R2.3-20），§14–§19、§23
+- 权威依据：`<workdir>/taskbook-9f54.md`（commit `9f54e9a1`，blob `a13ff547`，R2.3-20），§14–§19、§23
 - 历史版本：旧 `af2ae52` 终审为历史时点，不继承为当前结论
 
 ## 结论

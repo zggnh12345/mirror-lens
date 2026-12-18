@@ -1,7 +1,7 @@
 # REVIEW-U1 — G3C-A P2 独立只读复核
 
 - 复核对象：U1（G3C-A-P2-01/02/03/04）
-- 仓库：`/opt/data/cache/scratch/3.5.27-impl`
+- 仓库：`<workdir>/3.5.27-impl`
 - 分支：`feat/3.5.28-g2`
 - 代码提交：`f67fbe66153921bf587c5a9b3dc765b854f8af12`
 - 文档提交 / HEAD：`e2bb9ed52b491888a836a7c5baba936855c9bdd9`

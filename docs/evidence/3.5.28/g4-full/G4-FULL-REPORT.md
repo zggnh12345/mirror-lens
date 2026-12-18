@@ -13,8 +13,8 @@
 | `UI_REVISION_BLOB_SHA` | `e591090f2ded6bdb2c9e51752bfec74a8e1748c0` |
 | `UI_EFFECTIVE_SPEC_BLOB_SHA` | `257091837625f3b87cc329ad9373056afcb3a400` |
 | `UI_SPEC_BLOB_SHA`（§13.1 必填；UI 走正式合并路径） | `257091837625f3b87cc329ad9373056afcb3a400`（与 `UI_EFFECTIVE_SPEC_BLOB_SHA` 同值；另见 `../g1/UI-MERGE-RECORD.md:14-16`） |
-| 工具链 | `go1.27.3 linux/amd64`，`GOTOOLCHAIN=local`，`GOROOT=/opt/data/cache/scratch/ml3528-followup-20261209/toolchain/go` |
-| 环境 | `GOPATH=/opt/data/cache/scratch/g0-gopath`，`GOCACHE=/opt/data/cache/scratch/g0-gocache`，`TMPDIR=/tmp`；test 用 `CGO_ENABLED=0`，race 用 `CGO_ENABLED=1` |
+| 工具链 | `go1.27.3 linux/amd64`，`GOTOOLCHAIN=local`，`GOROOT=<workdir>/ml3528-followup-20261209/toolchain/go` |
+| 环境 | `GOPATH=<workdir>/g0-gopath`，`GOCACHE=<workdir>/g0-gocache`，`TMPDIR=/tmp`；test 用 `CGO_ENABLED=0`，race 用 `CGO_ENABLED=1` |
 | 执行者 | Hermes 主控（实施者）；独立 Reviewer 判定见 `../g3/G3-REPORT-FINAL.md`、`../g3/G4-REPORT-FINAL.md` |
 | 工作树 | `git status --short` 为空（本报告提交前）；`git diff --name-only 22c2205..HEAD -- . ':(exclude)docs'` 为 0 行 |
 
@@ -24,7 +24,7 @@
 
 ## 2. 最终代码 SHA 全仓命令与结果
 
-执行目录：`/opt/data/cache/scratch/ml3528-delivery-candidate-r2`，时间 2026-12-09（CST）。
+执行目录：`<workdir>/ml3528-delivery-candidate-r2`，时间 2026-12-09（CST）。
 
 | # | 命令 | 退出码 | 时间 | 原始日志（SHA-256） |
 |---|---|---|---|---|
@@ -39,7 +39,7 @@
 
 ## 3. G0 基线对照（§10.4 要求）
 
-基线 worktree：`/opt/data/cache/scratch/ml3528-g0-baseline`，`HEAD=a5be2d4fe8858b0dad9ca3f40aaf9508b22327d8`（`CODE_BASELINE_SHA`，detached）。
+基线 worktree：`<workdir>/ml3528-g0-baseline`，`HEAD=a5be2d4fe8858b0dad9ca3f40aaf9508b22327d8`（`CODE_BASELINE_SHA`，detached）。
 
 | 命令 | 退出码 | 结果 |
 |---|---|---|

@@ -4,7 +4,7 @@
 
 **STATIC_ACCEPT_WITH_TEST_GAPS：本次窄范围生产修复静态可接受，未发现阻断性代码缺陷；有非阻断性测试覆盖缺口。** 这不是动态测试通过、不是全范围 G3/G4 PASS，也不是产品项最终 CLOSED。
 
-- 审查树：`/opt/data/cache/scratch/3.5.27-impl`。
+- 审查树：`<workdir>/3.5.27-impl`。
 - 实测 HEAD：`90fb51d0c7dae6bbf65ccf3849857a340f35ec41`。
 - 审查对象：未提交 `internal/store/endpoint_realm.go`（7 行新增、2 行删除）及新增 `internal/store/r29_realm_http_test.go`。
 - 方法：只读源代码、Git 差异与 HEAD 基线、R29 任务书指定条款；未运行测试、构建、变异注入或数据库操作，未修改仓库、提交或推送。未读取归档顾问报告及红绿日志；用户给出的“先红后绿”不作为已独立验证的事实。

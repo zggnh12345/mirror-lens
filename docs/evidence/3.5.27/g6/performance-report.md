@@ -4,7 +4,7 @@
 - 基线：`7a3985cae60f6a3ff9374d0ddcc32224c007e88a`（3.5.26）
 - 对比：`feat/3.5.27-impl` @ `00358a2`（3.5.27，含单 Endpoint 快路径优化、IPv6 Realm 修复）
 - 环境：Linux amd64，12th Gen Intel(R) Core(TM) i3-12300T，容器 `golang:1.27`，`CGO_ENABLED=0`（modernc sqlite）
-- 原始日志：`/opt/data/cache/scratch/rv/g6-impl-common10.txt`、`g6-base-common10.txt`、`g6-impl-10.txt`、`g6-base-10.txt`、`g6-impl-3527.txt`、`g6-impl-gw.txt`、`g6-base-gw.txt`、`g6-impl-top.txt`、`g6-base-top.txt`；补充证据 `3.5.27-evidence/G1-20261201/g4/g4-{final,race}-00358a2.log`、`g6-round-00358a2.log`、`g6-goroutines-{steady,load}-00358a2.log`
+- 原始日志：`<workdir>/rv/g6-impl-common10.txt`、`g6-base-common10.txt`、`g6-impl-10.txt`、`g6-base-10.txt`、`g6-impl-3527.txt`、`g6-impl-gw.txt`、`g6-base-gw.txt`、`g6-impl-top.txt`、`g6-base-top.txt`；补充证据 `3.5.27-evidence/G1-20261201/g4/g4-{final,race}-00358a2.log`、`g6-round-00358a2.log`、`g6-goroutines-{steady,load}-00358a2.log`
 - 结论摘要：**PASS**。单 Endpoint 正常路径退化已修复；Endpoint 管理/探测开销已量化；故障切换、缓存命中率、RSS/goroutine、100 成员 Round 完成时间、真实外部 TTFB 已补齐，详见第 5 节。所有数据来自 3.5.27 实机；3.5.26 基线对比仅适用于同代码基准。
 
 ## 1. 方法

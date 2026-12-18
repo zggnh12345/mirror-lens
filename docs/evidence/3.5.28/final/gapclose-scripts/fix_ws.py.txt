@@ -1,5 +1,5 @@
 import sys, hashlib
-sys.path.insert(0, '/opt/data/cache/scratch/ml3528-gapclose-20261210')
+sys.path.insert(0, '<workdir>/ml3528-gapclose-20261210')
 from ev import REPO, run, sha256_file
 
 p = REPO + '/docs/evidence/3.5.28/final/release-binary-smoke.log'

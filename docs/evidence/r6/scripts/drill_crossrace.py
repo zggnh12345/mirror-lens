@@ -19,7 +19,7 @@ from fake_upstream import manifest_for  # noqa
 ROOT = f"{C.ROOT}/crossrace"
 ADDR = "127.0.0.1:18430"
 BASE = "http://" + ADDR
-EVID = "/opt/data/cache/scratch/ml8/docs/evidence/r6/crossrace-runtime"
+EVID = "<workdir>/ml8/docs/evidence/r6/crossrace-runtime"
 REPO = "team/app"          # 竞速用例（有副本映射）
 SEQ_REPO = "seq/app"       # 空参选用例（独立仓库，避免命中竞速写下的缓存）
 MAN_SIZE = 4096

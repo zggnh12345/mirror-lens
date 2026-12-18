@@ -1,6 +1,6 @@
 # R29 Realm HTTP 持久化授权窄核（B2）
 
-- 仓库：`/opt/data/cache/scratch/3.5.27-impl`
+- 仓库：`<workdir>/3.5.27-impl`
 - 实际 HEAD：`90fb51d0c7dae6bbf65ccf3849857a340f35ec41`
 - 性质：静态只读顾问；仅输出本报告，不测试、不改代码、不提交、不读取其他审查线报告。工作树与 HEAD 的逐文件等价性：UNVERIFIED。
 

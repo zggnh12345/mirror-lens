@@ -1,9 +1,9 @@
 # 最终独立终审报告 — UI 增量复核 + 全范围 G3 + 带 G0 对照的正式 G4
 
 - 审查者：未参与实施的独立终审 Reviewer（本轮唯一执行者，未与其他任务并发跑 race）。
-- 被测树：`/opt/data/cache/scratch/ml3528-delivery-candidate-r2`
-- G0 基线树：`/opt/data/cache/scratch/ml3528-g0-baseline`
-- 日志目录：`/opt/data/cache/scratch/ml3528-final-g3g4-20261209/`
+- 被测树：`<workdir>/ml3528-delivery-candidate-r2`
+- G0 基线树：`<workdir>/ml3528-g0-baseline`
+- 日志目录：`<workdir>/ml3528-final-g3g4-20261209/`
 - 时间：2026-12-09（CST）
 - 边界遵守：只读复核；未 commit/push/tag/release/deploy；未动生产容器/DB/DNS/路由；未读凭据；临时变异与临时 parity 测试均已还原，`git status --porcelain` 终检为空。
 
@@ -22,7 +22,7 @@
 | 终检 HEAD | `c4955334cac0bfce49cd7df3326007815028a7d1` | 变异/parity 还原后复验 |
 | G0 基线 HEAD | `a5be2d4fe8858b0dad9ca3f40aaf9508b22327d8`（干净） | `b*.log` |
 | `git diff 3afcb2f..c495533` | 10 文件：3 代码/测试（`internal/api/web/index.html`、`internal/api/web/app.css`、`internal/api/endpoint_ui_edit_batch_test.go`）+ 7 docs（含 ERRATA、G5-UI-FIX-REPORT）+ 2 张重拍 PNG | `git diff --stat` |
-| 工具链 | `go1.27.3 linux/amd64`；`GOROOT=/opt/data/cache/scratch/ml3528-followup-20261209/toolchain/go`，`GOTOOLCHAIN=local`，`GOPATH=/opt/data/cache/scratch/g0-gopath`，`GOCACHE=/opt/data/cache/scratch/g0-gocache`，`TMPDIR=/tmp`；非 race `CGO_ENABLED=0`，race `CGO_ENABLED=1` | 各日志头部 `ENV:` 行 |
+| 工具链 | `go1.27.3 linux/amd64`；`GOROOT=<workdir>/ml3528-followup-20261209/toolchain/go`，`GOTOOLCHAIN=local`，`GOPATH=<workdir>/g0-gopath`，`GOCACHE=<workdir>/g0-gocache`，`TMPDIR=/tmp`；非 race `CGO_ENABLED=0`，race `CGO_ENABLED=1` | 各日志头部 `ENV:` 行 |
 
 ## 2. UI 增量复核（逐项证据）
 
@@ -80,7 +80,7 @@
 | `screenshots/ui-mobile-390x844-source.png` | 780×1688（PNG IHDR 直读） | `G5-UI-FIX-REPORT.md:52` 390×844 @DPR2 | 一致 |
 
 - 内容（vision 实看）：桌面图为源管理列表，`g5v2-src` 展开且显示 `quay.io:443`，无弹窗遮挡，报告 `:51` 描述成立；移动图为源列表，`g5v2-src` 行及其展开区可见，无横向溢出、无弹窗遮挡，报告 `:53` 描述成立。
-- 终版二进制 SHA：实测 `sha256sum /opt/data/cache/scratch/ml3528-g5fix-20261209/bin/mirror-lens-v5` = `f552a852f4bb33bde4276c2ea2233c57166f5bc59dc3468b0eb471dfe94933fc`，与报告 `:6` 逐字一致。
+- 终版二进制 SHA：实测 `sha256sum <workdir>/ml3528-g5fix-20261209/bin/mirror-lens-v5` = `f552a852f4bb33bde4276c2ea2233c57166f5bc59dc3468b0eb471dfe94933fc`，与报告 `:6` 逐字一致。
 - 中文显示为方框系取证容器字体缺失，报告 `:66` 已注明，非产品缺陷。
 
 ## 3. 候选树独立门禁（严格顺序执行，无并发）

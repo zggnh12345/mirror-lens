@@ -6,15 +6,15 @@ RV2-01..04 全部设计闭合，无剩余阻塞设计 finding。本结论不等�
 
 ## 审核输入与身份绑定
 
-- 唯一入口：`/opt/data/cache/scratch/ml-fakeip-next/control/TASKBOOK-R2.md`
+- 唯一入口：`<workdir>/ml-fakeip-next/control/TASKBOOK-R2.md`
   - 实测 SHA256：`8e5b17f25a968fbeb72ee43d0a6b76d3b2aa05e2c34a41fd2a26fa0ca6047ab4`
-- 纳入的不可变正文：`/opt/data/cache/scratch/ml-fakeip-next/control/TASKBOOK-R1.md`
+- 纳入的不可变正文：`<workdir>/ml-fakeip-next/control/TASKBOOK-R1.md`
   - 实测 SHA256：`65f4ab311638668bb3190071866570ea0fdfc6b388e20876578db8542d019330`
   - 与 R2 L8–9 引用一致。已重新阅读两部分；冲突按 R2 L7、L12 的优先级处理，不将 R1 独立执行。
-- 基线仓库：`/opt/data/cache/scratch/ml3528-completion-r3/candidate`
+- 基线仓库：`<workdir>/ml3528-completion-r3/candidate`
   - 本次只读 `git rev-parse HEAD` 实测：`ee9afa9964e02e76f716dbf246ea2d5b907ba60f`。
   - `git status --short` 输出为空。未改源码、任务书、配置或分支；未参与实现、未读另一线报告。
-- 旧独立报告：`/opt/data/cache/scratch/ml-fakeip-next/review-2/REVIEW-R1.md`
+- 旧独立报告：`<workdir>/ml-fakeip-next/review-2/REVIEW-R1.md`
   - 本次实测 SHA256：`4367a5363c7c6893169ef6a9cdb2bc37acb2d1de9bd95b15d65cc753af8afcf1`。
   - 旧报告保留不改；本报告仅更新设计复核结论。上轮最终消息未给出实测报告哈希，本次补记，不倒填历史。
 

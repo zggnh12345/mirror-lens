@@ -7,7 +7,7 @@ time=2026-11-20T06:55:52.382+08:00 level=INFO msg=私有分片内存窗口 并�
 time=2026-11-20T06:55:52.382+08:00 level=INFO msg="代理路径匿名放行（auth.require_token=false），面板仍需登录"
 time=2026-11-20T06:55:52.382+08:00 level=INFO msg="成功结论有效期 24h0m0s（ML_RECOVERY_TTL）"
 time=2026-11-20T06:55:52.382+08:00 level=INFO msg="多源调度已开：每个协议最多试 3 个源，速度饱和点 12000 KB/s"
-time=2026-11-20T06:55:52.382+08:00 level=INFO msg="数据库每日快照: /opt/data/cache/scratch/r5/run3/multibody/data/backup（保留 7 份）"
+time=2026-11-20T06:55:52.382+08:00 level=INFO msg="数据库每日快照: <workdir>/r5/run3/multibody/data/backup（保留 7 份）"
 time=2026-11-20T06:55:52.382+08:00 level=INFO msg="缓存上限 100 GB"
 time=2026-11-20T06:55:52.382+08:00 level=INFO msg="入口限流已开: 全局 20/s 并发 200 | 每 IP 300/分 并发 8 | 每 Token 1200/分 并发 32 | 可信代理 [172.16.0.0/12 fd00::/8 127.0.0.1/32 ::1/128]"
 time=2026-11-20T06:55:52.383+08:00 level=INFO msg="Mirror Lens 已启动: http://127.0.0.1:18206"

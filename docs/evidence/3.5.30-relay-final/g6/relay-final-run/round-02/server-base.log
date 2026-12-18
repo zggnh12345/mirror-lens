@@ -1,4 +1,4 @@
-2026/12/13 07:59:00 g6f-server label=base addr=127.0.0.1:34877 cache=/opt/data/cache/scratch/ml3530-g6slots/ms-g6-relay-final/round-02/data-base/cache
+2026/12/13 07:59:00 g6f-server label=base addr=127.0.0.1:34877 cache=<workdir>/ml3530-g6slots/ms-g6-relay-final/round-02/data-base/cache
 2026/12/13 07:59:07 测速样本丢弃：下游阻塞 44.835858ms / 总耗时 95.958273ms（源 1）
 2026/12/13 07:59:07 测速样本丢弃：下游阻塞 44.495179ms / 总耗时 96.309034ms（源 1）
 2026/12/13 07:59:07 测速样本丢弃：下游阻塞 44.702105ms / 总耗时 96.576557ms（源 1）

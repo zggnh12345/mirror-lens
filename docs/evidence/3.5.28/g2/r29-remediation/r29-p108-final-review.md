@@ -12,7 +12,7 @@
 
 ## 身份、规范、工作树
 
-- 仓库：`/opt/data/cache/scratch/3.5.27-impl`。
+- 仓库：`<workdir>/3.5.27-impl`。
 - DOCUMENT_HEAD_SHA / 实际运行 HEAD：`7d2a95efa47512f86fdbfe57ff447d1936588ffb`。
 - FINAL_CODE_SHA：`a23f28e76e0aaf9207fdc70e877df7d7866b4ca1`。
 - Realm 修复：`b517c916d5f117691df9a5857d284627eac9b87c`；父基线 `90fb51d0c7dae6bbf65ccf3849857a340f35ec41`。
@@ -43,12 +43,12 @@
 ## 本轮独立执行（先 Realm 后 EP，严格串行）
 
 工具链：`go version go1.27.3 linux/amd64`。
-环境：PATH 前缀 `/opt/data/cache/tools/go/bin`；GOPATH=`/opt/data/cache/scratch/g0-gopath`；GOCACHE=`/opt/data/cache/scratch/g0-gocache`；GOTOOLCHAIN=local；GOFLAGS=-buildvcs=false；TMPDIR=/tmp（按委派指定）。
+环境：PATH 前缀 `/opt/data/cache/tools/go/bin`；GOPATH=`<workdir>/g0-gopath`；GOCACHE=`<workdir>/g0-gocache`；GOTOOLCHAIN=local；GOFLAGS=-buildvcs=false；TMPDIR=/tmp（按委派指定）。
 
 | 命令 | 起止（UTC+08:00） | 真实退出码 | 原始日志 | 结果 |
 |---|---|---|---|---|
-| `go test ./internal/store -run '^TestREALM_P1_08_' -count=1 -v` | 2026-12-08 14:42:35–14:42:36 | 0 | `/opt/data/cache/scratch/r29-p108-final-review-realm.log` | 5 顶层 PASS、2 子测试 PASS、0 FAIL，包耗时 0.237s |
-| `go test ./internal/api -run '^TestEP_P1_07_|^TestEP_P0_02_' -count=1 -v` | 2026-12-08 14:42:36–14:42:37 | 0 | `/opt/data/cache/scratch/r29-p108-final-review-ep.log` | 5 顶层 PASS、0 FAIL，包耗时 1.000s |
+| `go test ./internal/store -run '^TestREALM_P1_08_' -count=1 -v` | 2026-12-08 14:42:35–14:42:36 | 0 | `<workdir>/r29-p108-final-review-realm.log` | 5 顶层 PASS、2 子测试 PASS、0 FAIL，包耗时 0.237s |
+| `go test ./internal/api -run '^TestEP_P1_07_|^TestEP_P0_02_' -count=1 -v` | 2026-12-08 14:42:36–14:42:37 | 0 | `<workdir>/r29-p108-final-review-ep.log` | 5 顶层 PASS、0 FAIL，包耗时 1.000s |
 
 原始输出仅写上述仓库外具名日志，含实际 HEAD、命令、起止及 EXIT；计数由程序解析日志确认。
 

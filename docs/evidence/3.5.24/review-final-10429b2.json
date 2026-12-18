@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "review_type": "independent_full_review",
   "reviewer": "independent-subagent (not implementer; no self-signoff)",
-  "repository": "/opt/data/cache/scratch/review-wt",
+  "repository": "<workdir>/review-wt",
   "branch": "3.5.24-impl",
   "head": "10429b229bf58d1d7b5d724dfea29ed5476d1542",
   "baseline_task_doc": "docs/3.5.24-unattended-delivery-task.md",
@@ -32,7 +32,7 @@
       "id": "G14-4",
       "title": "最终提交复测（发布 Commit 重跑关键测试）",
       "result": "PASS",
-      "evidence": "在 10429b2 上实测：gofmt -l . 无输出 exit 0；go vet ./... exit 0；go build ./... exit 0；go test ./... -count=1 exit 0（35 包 ok、0 FAIL、0 个 --- FAIL）；go test -race ./... -count=1 exit 0（35 包 ok、0 个 DATA RACE）；日志 /opt/data/cache/scratch/review-final-{test,race}.log。"
+      "evidence": "在 10429b2 上实测：gofmt -l . 无输出 exit 0；go vet ./... exit 0；go build ./... exit 0；go test ./... -count=1 exit 0（35 包 ok、0 FAIL、0 个 --- FAIL）；go test -race ./... -count=1 exit 0（35 包 ok、0 个 DATA RACE）；日志 <workdir>/review-final-{test,race}.log。"
     },
     {
       "id": "G14-5",
@@ -46,8 +46,8 @@
     {"command": "gofmt -l .", "exit": 0, "summary": "无输出（0 个未格式化文件）"},
     {"command": "go vet ./...", "exit": 0, "summary": "无输出，exit 0"},
     {"command": "go build ./...", "exit": 0, "summary": "无输出，exit 0"},
-    {"command": "go test ./... -count=1", "exit": 0, "summary": "35 个包 ok，0 个 FAIL，0 个 --- FAIL；关键包：internal/gateway、internal/store、internal/safehttp、internal/v2auth、internal/probe、internal/api 均 ok；日志 /opt/data/cache/scratch/review-final-test.log"},
-    {"command": "go test -race ./... -count=1", "exit": 0, "summary": "35 个包 ok，0 个 FAIL，grep 'DATA RACE' 计数 0；日志 /opt/data/cache/scratch/review-final-race.log"}
+    {"command": "go test ./... -count=1", "exit": 0, "summary": "35 个包 ok，0 个 FAIL，0 个 --- FAIL；关键包：internal/gateway、internal/store、internal/safehttp、internal/v2auth、internal/probe、internal/api 均 ok；日志 <workdir>/review-final-test.log"},
+    {"command": "go test -race ./... -count=1", "exit": 0, "summary": "35 个包 ok，0 个 FAIL，grep 'DATA RACE' 计数 0；日志 <workdir>/review-final-race.log"}
   ],
 
   "checks_17": [
@@ -109,10 +109,10 @@
   ],
   "new_failures": [],
   "data_races": 0,
-  "evidence_file": "/opt/data/cache/scratch/review-wt/docs/evidence/3.5.24/review-final-10429b2.json",
+  "evidence_file": "<workdir>/review-wt/docs/evidence/3.5.24/review-final-10429b2.json",
   "artifacts": [
-    "/opt/data/cache/scratch/review-final-test.log",
-    "/opt/data/cache/scratch/review-final-race.log"
+    "<workdir>/review-final-test.log",
+    "<workdir>/review-final-race.log"
   ],
   "residual_risks_not_blocking_this_verdict": [
     "真实环境 §4.4 B TLS SAN 矩阵（DNS SAN/IP SAN/错误 SAN/非默认端口握手失败）未执行，保持 UNVERIFIED/NOT_RUN。",

@@ -37,13 +37,13 @@
       "item": "race 检测",
       "result": "PASS",
       "severity": "none",
-      "evidence": "实测 go test -race ./internal/probe ./internal/api ./internal/runner：ok internal/probe 1.825s、ok internal/api 114.395s、ok internal/runner 10.279s，race_exit=0，无 DATA RACE 报告（日志 /opt/data/cache/scratch/race-review.log）。data_races=0。"
+      "evidence": "实测 go test -race ./internal/probe ./internal/api ./internal/runner：ok internal/probe 1.825s、ok internal/api 114.395s、ok internal/runner 10.279s，race_exit=0，无 DATA RACE 报告（日志 <workdir>/race-review.log）。data_races=0。"
     },
     {
       "item": "gateway 失败集合回归",
       "result": "PASS",
       "severity": "none",
-      "evidence": "实测 go test ./internal/gateway -count=1（日志 /opt/data/cache/scratch/gateway-review-current.log）共 34 个 --- FAIL。与 /opt/data/cache/scratch/baseline-fails.txt（37 行，含 3 个 P2-2 RED：TestPinnedClientRejectsLoopbackPin、TestPinnedClientRejectsSameHostDifferentPortRedirect、TestPinnedClientRejectsOtherHostRedirect，排除后 34）做集合比较：current == baseline_excl 为 True，new failures=[]，removed=[]，当前集合不含 3 个 RED。提供的 /opt/data/cache/scratch/gateway-current2.log 同样为 34 且与 baseline_excl 集合相等。"
+      "evidence": "实测 go test ./internal/gateway -count=1（日志 <workdir>/gateway-review-current.log）共 34 个 --- FAIL。与 <workdir>/baseline-fails.txt（37 行，含 3 个 P2-2 RED：TestPinnedClientRejectsLoopbackPin、TestPinnedClientRejectsSameHostDifferentPortRedirect、TestPinnedClientRejectsOtherHostRedirect，排除后 34）做集合比较：current == baseline_excl 为 True，new failures=[]，removed=[]，当前集合不含 3 个 RED。提供的 <workdir>/gateway-current2.log 同样为 34 且与 baseline_excl 集合相等。"
     }
   ],
   "new_failures": [],

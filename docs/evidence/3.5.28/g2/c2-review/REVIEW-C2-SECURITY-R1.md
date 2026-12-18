@@ -3,7 +3,7 @@
 - 复核对象：`feat(3.5.28): implement C2 hop classification and snapshot writeback`
 - 代码 SHA：`fe62e21526eed44cef0243d9535bec9ff17e6ef1`
 - 文档 HEAD（绑定）：`26c221823f8ab645342091cc6b9e91658d139320`
-- 仓库/分支：`/opt/data/cache/scratch/3.5.27-impl` / `feat/3.5.28-g2`
+- 仓库/分支：`<workdir>/3.5.27-impl` / `feat/3.5.28-g2`
 - 复核日期：2026-12-07
 - 方式：只读（`git status --short` 为空；未 checkout、未修改仓库文件、未 commit/push/merge/tag、未启动实现）
 - 结论：**verdict = CHANGES_REQUIRED**

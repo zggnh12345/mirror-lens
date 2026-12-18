@@ -1,6 +1,6 @@
 # Mirror Lens 3.5.29 FakeIP 无人值守任务书 R3
 
-本文件为当前唯一入口。代码产品基线 ee9afa9964e02e76f716dbf246ea2d5b907ba60f；实施树 /opt/data/cache/scratch/ml-fakeip-next/implementation；修改前完整断点 checkpoint-before-switch-r3。旧 R1/R2 与既有审核保持历史原件，不继承其 PASS。R1/R2 中不冲突的 G0–G8 证据、独立复核、发布权限及清理要求继续适用；本文件明确列举的替代语义优先。RELEASE_READY=false，当前待独立设计审核。
+本文件为当前唯一入口。代码产品基线 ee9afa9964e02e76f716dbf246ea2d5b907ba60f；实施树 <workdir>/ml-fakeip-next/implementation；修改前完整断点 checkpoint-before-switch-r3。旧 R1/R2 与既有审核保持历史原件，不继承其 PASS。R1/R2 中不冲突的 G0–G8 证据、独立复核、发布权限及清理要求继续适用；本文件明确列举的替代语义优先。RELEASE_READY=false，当前待独立设计审核。
 
 ## 1. 已确认需求与主控技术取值
 

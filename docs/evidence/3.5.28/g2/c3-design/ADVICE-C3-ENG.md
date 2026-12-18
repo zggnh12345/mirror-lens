@@ -1,6 +1,6 @@
 # Mirror Lens 3.5.28 G2-C3（R-06）工程实现建议
 
-- 仓库：`/opt/data/cache/scratch/3.5.27-impl`
+- 仓库：`<workdir>/3.5.27-impl`
 - 分支：`feat/3.5.28-g2`
 - HEAD：`7116a47`（生产代码口径等价 `e2789f6`）
 - 审查方式：只读；未修改仓库、未写代码、未提交、未运行测试
@@ -416,7 +416,7 @@ func classifyOfficialRedirect(
 ### 6.5 建议门禁命令
 
 ```bash
-cd /opt/data/cache/scratch/3.5.27-impl
+cd <workdir>/3.5.27-impl
 
 gofmt -l internal/redirecttrust internal/gateway internal/v2auth internal/metrics
 go vet ./internal/redirecttrust ./internal/gateway ./internal/v2auth

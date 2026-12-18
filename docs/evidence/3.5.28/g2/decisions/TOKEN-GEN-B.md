@@ -2,7 +2,7 @@
 
 - 身份：顾问 B（deleg_d6fcb0b6 / sa-1-7bf08cc6）
 - 基线：HEAD `beffcc24f34f0f4bbe508ef7505d9ffbac15d653`（`git rev-parse HEAD` 实测；`git status --short` 为空）
-- 工作树：`/opt/data/cache/scratch/3.5.27-impl`
+- 工作树：`<workdir>/3.5.27-impl`
 - 独立性：未读顾问 A 报告，未读任何 A 产物；只读项目代码/任务书/G0/G2 证据；唯一写入本文件；未改项目、未提交
 - 问题口径（与 A 同题，独立重述）：FIP-011 / R-10 要求 Token cache 绑定 Endpoint / Policy / **Guard / Transport generation**；当前 `tokenKey` 只有 Endpoint/Policy/Cred 代际，没有 Guard/Transport 代际。需判定该缺口在 HEAD 是否真实、是否可达，并给出最小修复、测试与风险。
 
@@ -223,4 +223,4 @@ go vet ./...
 
 > TOKEN-GEN 缺口成立但当前不可达（P2/latent）。最小修复为：`tokenKey` 增加 `GuardGen`/`TransportGen`；`registryAuthTransport` 携带这两个值；`gateway.New()` 用进程内原子计数器分配 Token 装配代际（`Options.TokenGeneration` 可覆盖）；新增 key 与共享 cache 跨代隔离测试。完整 §5.9 配置代际切换不在本批实施，登记 residual。实施后状态 `FIXED_PENDING_REVIEW`，不写 `CLOSED`。
 
-报告文件：`/opt/data/cache/scratch/g2-phase3/advisors/B/TOKEN-GEN.md`（唯一写入；未修改项目、未提交）。
+报告文件：`<workdir>/g2-phase3/advisors/B/TOKEN-GEN.md`（唯一写入；未修改项目、未提交）。

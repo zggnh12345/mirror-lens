@@ -1,6 +1,6 @@
 # REVIEW-G3-C — G2 证据/台账/验收真实性只读复核
 
-- 复核对象：HEAD `6e17cb4`（`feat/3.5.28-g2`），工作树 `/opt/data/cache/scratch/g3-review/line-c`
+- 复核对象：HEAD `6e17cb4`（`feat/3.5.28-g2`），工作树 `<workdir>/g3-review/line-c`
 - 复核范围：`G2-FINDINGS-MATRIX.md`、`G2-LEDGER.md`、`G2-ACCEPTANCE.md`、`decisions/*` 与 27 个提交的实际内容
 - 约束：只读；唯一写入本文件；未提交、未推送、未改任何状态
 - 裁决：**CHANGES_REQUIRED**（P0=0，P1=4，P2=5）

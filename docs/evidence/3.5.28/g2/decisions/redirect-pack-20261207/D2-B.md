@@ -1,6 +1,6 @@
 # D2 独立顾问 B 报告：Redirect Host 规范化与 IDNA
 
-- 仓库：`/opt/data/cache/scratch/3.5.27-impl`
+- 仓库：`<workdir>/3.5.27-impl`
 - 分支：`feat/3.5.28-g2`
 - HEAD：`e2bb9ed`
 - 代码快照：`f67fbe6`

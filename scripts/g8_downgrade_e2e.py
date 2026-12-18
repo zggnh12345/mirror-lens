@@ -7,7 +7,7 @@ B. 崩溃残留：只下了 96MiB 的 blob，留下 .part/.json（3.5.29 不认�
 """
 from pathlib import Path
 import hashlib, http.client, json, os, shutil, sqlite3, sys, time
-R = Path('/opt/data/cache/scratch/ml3530-g6slots')
+R = Path('<workdir>/ml3530-g6slots')
 sys.path.insert(0, str(R/'harness/formal'))
 import g6f_run_v4 as run
 

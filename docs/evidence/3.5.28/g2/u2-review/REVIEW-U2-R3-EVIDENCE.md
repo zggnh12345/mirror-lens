@@ -1,6 +1,6 @@
 # U2 第 3 轮独立【证据与验收】收尾复核（1748804 / c51f21c）
 
-- 仓库：`/opt/data/cache/scratch/3.5.27-impl`
+- 仓库：`<workdir>/3.5.27-impl`
 - 分支：`feat/3.5.28-g2`
 - 代码 HEAD：`1748804e2bea3a2bd27c6ed69f3efdb1cc9cc35e`
 - 文档 HEAD：`c51f21cd07d258f4e4c81db9377f6650327e9fc6`（父提交 `1748804`）
@@ -83,9 +83,9 @@
 ## 6. 附录：复现命令
 
 ```bash
-cd /opt/data/cache/scratch/3.5.27-impl
-export PATH=/opt/data/cache/scratch/toolchains/go/bin:$PATH
-export GOPATH=/opt/data/cache/scratch/g0-gopath GOCACHE=/opt/data/cache/scratch/g0-gocache
+cd <workdir>/3.5.27-impl
+export PATH=<workdir>/toolchains/go/bin:$PATH
+export GOPATH=<workdir>/g0-gopath GOCACHE=<workdir>/g0-gocache
 export GOTOOLCHAIN=local GOFLAGS=-buildvcs=false
 
 sha256sum docs/evidence/3.5.28/g2/logs/u2-{gate,named-tests}.log

@@ -1,11 +1,11 @@
 Traceback (most recent call last):
-  File "/opt/data/cache/scratch/ml-evidence/accept_blob.py", line 152, in <module>
+  File "<workdir>/ml-evidence/accept_blob.py", line 152, in <module>
     main()
     ~~~~^^
-  File "/opt/data/cache/scratch/ml-evidence/accept_blob.py", line 88, in main
+  File "<workdir>/ml-evidence/accept_blob.py", line 88, in main
     st, hdr, body, dt = get("/v2/" + REPO + "/blobs/" + layer["digest"], timeout=300)
                         ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/opt/data/cache/scratch/ml-evidence/accept_blob.py", line 36, in get
+  File "<workdir>/ml-evidence/accept_blob.py", line 36, in get
     with urllib.request.urlopen(req, timeout=timeout) as r:
          ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
   File "/opt/hermes/tools/python-3.14.9+20261021-linux-x64/lib/python3.14/urllib/request.py", line 187, in urlopen

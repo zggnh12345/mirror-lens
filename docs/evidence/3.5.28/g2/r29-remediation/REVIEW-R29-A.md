@@ -8,9 +8,9 @@
 
 ## 受检身份与隔离
 
-- 工作区：`/opt/data/cache/scratch/r29-final-review/line-a`。
+- 工作区：`<workdir>/r29-final-review/line-a`。
 - detached HEAD：`d324130e366c72c61665dddefdc02ac61ad1e506`；审核开始及恢复写报告前均核对，原受检工作树干净。
-- 派发快照：`/opt/data/cache/scratch/r29-final-review/SNAPSHOT-a.json`，与受检 HEAD、任务书 Blob/文件摘要及清单摘要一致。
+- 派发快照：`<workdir>/r29-final-review/SNAPSHOT-a.json`，与受检 HEAD、任务书 Blob/文件摘要及清单摘要一致。
 - 本轮整改代码锚点：`40a6e182cdbcc8cb21754d98a52ea70e14ec0f5f`。该锚点至受检 HEAD 的差异仅为 docs 内新增文档，没有生产/测试代码增量；这不证明该锚点代码正确。
 - 任务书：`docs/drafts/3.5.28-r29/3.5.28-版本总任务书-R0.29.md`。
   - Blob：`1272ab8e098c4ef637ddfafcebd9dec1e42a9b9a`。

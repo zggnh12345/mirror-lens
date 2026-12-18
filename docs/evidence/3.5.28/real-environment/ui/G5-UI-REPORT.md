@@ -3,7 +3,7 @@
 - 任务：任务书 §10.5 G5「真实环境 UI/浏览器」实机验收（桌面 + 移动）
 - 执行时间：2026-12-09 18:45 – 20:00 (UTC+8)
 - 执行方式：真实产品二进制 + 真实 Chromium 浏览器（Browser Use CLI，CDP 视口/UA 模拟）
-- 报告目录：`/opt/data/cache/scratch/ml3528-g5-ui-20261209/`
+- 报告目录：`<workdir>/ml3528-g5-ui-20261209/`
 
 ---
 
@@ -27,11 +27,11 @@
 
 | 项 | 值 |
 |---|---|
-| 产品二进制 | `/opt/data/cache/scratch/ml3528-g3-delivery-20261209/bin/mirror-lens`（日志 `mirror-lens 3.5.28 commit=unknown built=unknown`） |
+| 产品二进制 | `<workdir>/ml3528-g3-delivery-20261209/bin/mirror-lens`（日志 `mirror-lens 3.5.28 commit=unknown built=unknown`） |
 | 配置 | 由 `smoke-config.yaml` 复制到 `run/config.yaml`，`addr: "127.0.0.1:18741"` |
 | 配置改动 | 仅一处：第 252 行 `allow_private: false → true`（精确 `sed -i`，用于放开 RFC1918 探测）；未改生产容器/数据库/DNS/路由 |
 | 数据目录 | `run/`（临时 SQLite + 日志），验收后删除 |
-| 进程 | PID **83310**（`/opt/data/cache/scratch/ml3528-g3-delivery-20261209/bin/mirror-lens -config ./config.yaml`），由本任务启动 |
+| 进程 | PID **83310**（`<workdir>/ml3528-g3-delivery-20261209/bin/mirror-lens -config ./config.yaml`），由本任务启动 |
 | 健康检查 | `GET /healthz` → `{"busy":false,"ok":true,...}` |
 | 首次 setup | `POST /api/setup` → 200（18:47:18），日志 `初始账号已设置: user=g***(4)`；启动期日志 `当前仍是默认密码 admin：登录后必须先设置新的账号和密码，其它接口一律拒绝` |
 | 登录 | 临时账号 `g5ui`（临时口令仅存于 `/tmp/g5ui_pw.txt`，本报告不含明文；结束时删除）→ 登录后进入 `/#` 仪表盘 |
@@ -151,7 +151,7 @@
 4. 探测失败原因以原始 JSON 塞在状态 `title` 中（如 `dial tcp: lookup g5-ui-a.test ... no such host`），可读性差。
 5. 自动发现源（5 个 GitHub 源）在本机 DNS 下抓取失败（`198.18.0.9 属于保留网段` 拦截），属环境限制，非 UI 缺陷。
 
-## 8. 截图清单（`/opt/data/cache/scratch/ml3528-g5-ui-20261209/screenshots/`，命名 `页面-视口-主题.png`）
+## 8. 截图清单（`<workdir>/ml3528-g5-ui-20261209/screenshots/`，命名 `页面-视口-主题.png`）
 
 桌面 1440×900：`dashboard`、`sources`、`endpoints`、`realm-policy` 各 ×(light/dark)；`endpoints-after-flow`、`realm-policy-created`、`realm-policy-deleted`、`node-merge-dialog`、`node-merge-result`、`node-delete-confirm`、`source-readdress`、`login`（均 light）。
 移动 390×844（PNG 实际 780×1688，DPR2）：`dashboard`、`sources`、`endpoints`、`realm-policy` ×(light/dark)；`login`(dark)、`sources-created`(dark)、`sources-deleted`(dark)。

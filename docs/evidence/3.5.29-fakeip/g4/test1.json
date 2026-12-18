@@ -1,16 +1,16 @@
 {
   "argv": [
-    "/opt/data/cache/scratch/ml-fakeip-next/toolchain/go/bin/go",
+    "<workdir>/ml-fakeip-next/toolchain/go/bin/go",
     "test",
     "./...",
     "-count=1",
     "-timeout=40m"
   ],
-  "cwd": "/opt/data/cache/scratch/ml-fakeip-next/candidate-resume5",
+  "cwd": "<workdir>/ml-fakeip-next/candidate-resume5",
   "candidate_tree_sha256": "51b5c300ce8c5e47566dd46782d2da96214bffebf0d71b0752ae048e8225dfdb",
   "environment": {
-    "GOPATH": "/opt/data/cache/scratch/g0-gopath",
-    "GOCACHE": "/opt/data/cache/scratch/g0-gocache",
+    "GOPATH": "<workdir>/g0-gopath",
+    "GOCACHE": "<workdir>/g0-gocache",
     "GOMODCACHE": null,
     "GOTOOLCHAIN": "local",
     "TMPDIR": "/tmp",

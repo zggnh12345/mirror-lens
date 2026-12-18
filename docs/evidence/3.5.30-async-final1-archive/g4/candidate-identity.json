@@ -1,7 +1,7 @@
 {
   "tag": "async-final",
-  "tree": "/opt/data/cache/scratch/ml3530-g6slots/ms-tree",
-  "baseline": "/opt/data/cache/scratch/ml3529",
+  "tree": "<workdir>/ml3530-g6slots/ms-tree",
+  "baseline": "<workdir>/ml3529",
   "baseline_commit": "1ee450b69646d431ca5576302d59941d8a7ca963",
   "candidate_code_digest": "df4715500c320d9cc27f4eb297fb91bad922699f46d59add8298a9c5ebc296f7",
   "files_in_manifest": 930,

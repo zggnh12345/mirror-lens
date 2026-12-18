@@ -1,6 +1,6 @@
 # 阶段0 基线取证实际命令
 分支: git checkout -b feat/3.5.18 6770711
-Go 工具链: golang:1.27-alpine via `docker run --rm --volumes-from hermes -w /opt/data/cache/scratch/ml8`
+Go 工具链: golang:1.27-alpine via `docker run --rm --volumes-from hermes -w <workdir>/ml8`
 全量门禁:
   gofmt -l .
   go vet ./...

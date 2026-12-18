@@ -86,7 +86,7 @@
 - `gofmt -l .`、`git diff --check`、`go build ./...`、`go vet ./...`：全部 rc=0。
 - `TMPDIR=/tmp`：`go test ./... -count=1`、`go test -race ./... -count=1` 全部 rc=0。
 - 默认 `/opt/data`（btrfs）：唯一失败 `TestMigrateModePreserved`，`迁移后权限 = 700，期望 640`；已作为环境差异记录，不在 G0 修改测试或生产代码。
-- 原始日志位于 `/opt/data/cache/scratch/g0-baseline-evidence/`。
+- 原始日志位于 `<workdir>/g0-baseline-evidence/`。
 
 ## 7. G0 裁决
 

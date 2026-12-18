@@ -3,7 +3,7 @@
 > 本文为 G0 基线取证时点（2026-12-02）快照，属历史记录；最终发布提交为 `0f5aad11cda67123a65c9308903eb5fce09ea913`，当前发布状态见 `release-readiness-audit.md`。
 
 - 证据编号：G7-BASELINE-20261202
-- 来源：`/opt/data/cache/scratch/3.5.27-impl` 工作树；任务书与设计冻结副本
+- 来源：`<workdir>/3.5.27-impl` 工作树；任务书与设计冻结副本
 - 生成时间：2026-12-02T10:42:45Z
 - 复核人：主控（Hermes）
 

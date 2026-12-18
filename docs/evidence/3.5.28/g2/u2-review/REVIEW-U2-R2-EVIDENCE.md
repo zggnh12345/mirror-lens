@@ -1,6 +1,6 @@
 # U2 第 2 轮独立【证据与验收】复核（5104a03 / cdc1955）
 
-- 仓库：`/opt/data/cache/scratch/3.5.27-impl`
+- 仓库：`<workdir>/3.5.27-impl`
 - 分支：`feat/3.5.28-g2`
 - 代码 HEAD（被审）：`5104a03882e968192024a514b8d0a9ee5a0fb3bc`
 - 文档 HEAD（被审）：`cdc1955be08a44b64630e3d6ffe07e216c991ed6`（父提交 `5104a03`）
@@ -143,9 +143,9 @@
 ### 8.1 复现命令
 
 ```bash
-cd /opt/data/cache/scratch/3.5.27-impl
-export PATH=/opt/data/cache/scratch/toolchains/go/bin:$PATH
-export GOPATH=/opt/data/cache/scratch/g0-gopath GOCACHE=/opt/data/cache/scratch/g0-gocache
+cd <workdir>/3.5.27-impl
+export PATH=<workdir>/toolchains/go/bin:$PATH
+export GOPATH=<workdir>/g0-gopath GOCACHE=<workdir>/g0-gocache
 export GOTOOLCHAIN=local GOFLAGS=-buildvcs=false
 
 sha256sum docs/evidence/3.5.28/g2/logs/u2-{gate,named-tests}.log

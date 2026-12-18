@@ -1,6 +1,6 @@
 # REDIRECT 决策 · 独立顾问 A
 
-- 基线：`beffcc24`（工作树 `/opt/data/cache/scratch/3.5.27-impl`，只读）
+- 基线：`beffcc24`（工作树 `<workdir>/3.5.27-impl`，只读）
 - 范围：R-06 运行时 allowlist、R-03 逐跳分类、R-07 RegistryRequestIdentity、R-13 initialOfficialSnapshot
 - 回源：`internal/gateway/gateway.go`、`internal/v2auth/identity.go`、`internal/v2auth/policy.go`、`internal/gateway/registryprivate.go`、`internal/store/{policy,endpoints}.go`、`docs/evidence/3.5.28/redirect-trust-allowlist.md`、任务书 §5.7.2/§9.4
 - 基线事实：下列符号在仓库中均 0 命中（`initialOfficialSnapshot` / `RegistryRequestIdentity` / `RedirectHopState` / `ClassifyRedirectTarget` / `RedirectTargetClass` / `RedirectAllowlist`）

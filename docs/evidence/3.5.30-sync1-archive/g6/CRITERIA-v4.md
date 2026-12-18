@@ -4,8 +4,8 @@
 
 - 本轮运行前冻结；数值门槛逐项沿用 `ml3530-g6f/CRITERIA-r2.md`，不得根据结果移动。
 - r1 因恢复 meta 键形态错误作废；r2 保留为性能失败证据。r3 纠正执行方式描述、落实原规定 getrusage 与 120 秒总请求期限、修正原始吞吐字段；不将 r2 改判 PASS。
-- 基线：`/opt/data/cache/scratch/ml3529`，HEAD `1ee450b69646d431ca5576302d59941d8a7ca963`。
-- 候选：`/opt/data/cache/scratch/ml3530-g6opt/candidate`；运行记录绑定全部 Go/mod/sum 内容摘要和二进制摘要。
+- 基线：`<workdir>/ml3529`，HEAD `1ee450b69646d431ca5576302d59941d8a7ca963`。
+- 候选：`<workdir>/ml3530-g6opt/candidate`；运行记录绑定全部 Go/mod/sum 内容摘要和二进制摘要。
 - 两树使用同一 server 源码，`go build -overlay` 注入独立程序；`net.Listen` + `http.Server` 监听真实 TCP；Python http.client 流式读取，非 ResponseRecorder。
 - 上游维持 r2 的相同确定性稀疏对象；冷缓存指网关逻辑冷缓存，不声称驱逐操作系统页缓存或物理磁盘冷态。
 - 运行过程中不并行执行构建、测试、race；记录运行前后及各 cell 的进程/负载快照。两树请求逐 cell 交替顺序，不能同时压测。

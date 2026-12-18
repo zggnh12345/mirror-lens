@@ -1,7 +1,7 @@
 # G3 复核 B — Gateway / Token 批次
 
 - 复核对象：`6e17cb4`（HEAD，`fix(gateway): bind token cache key to assembly generations (TOKEN-GEN)`）
-- 工作树：`/opt/data/cache/scratch/g3-review/line-b`（只读）
+- 工作树：`<workdir>/g3-review/line-b`（只读）
 - 范围：GW-01 / GW-02 / R-01 / R-02、TOKEN-GEN、REDIRECT BLOCKED 裁定
 - 方法：逐行静态审查 + 现有具名测试 + 全仓测试/race/vet；未改生产代码，未提交、未推送
 - 结论：**CHANGES_REQUIRED**。无 P0；2 项 P1（1 项台账失实、1 项 R-02 具名测试不能证明其结论）；5 项 P2。REDIRECT 的 **BLOCKED 裁定本身成立且如实保留**。

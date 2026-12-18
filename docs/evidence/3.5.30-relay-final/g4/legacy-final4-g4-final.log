@@ -101,7 +101,7 @@ ok  	github.com/zggnh12345/mirror-lens/internal/version	1.008s
 RACE_RC=0
 LIST_RC=0
 GATEWAY_RC=0 CACHE_RC=0 DELTA_RC=0
-/opt/data/cache/scratch/ml3530-g6slots/g4-final4/named-count20-gateway.log:1020
-/opt/data/cache/scratch/ml3530-g6slots/g4-final4/named-count20-cache.log:420
-/opt/data/cache/scratch/ml3530-g6slots/g4-final4/named-count20-gateway-delta.log:60
+<workdir>/ml3530-g6slots/g4-final4/named-count20-gateway.log:1020
+<workdir>/ml3530-g6slots/g4-final4/named-count20-cache.log:420
+<workdir>/ml3530-g6slots/g4-final4/named-count20-gateway-delta.log:60
 NAMED_COUNT20_PASS

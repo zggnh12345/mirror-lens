@@ -7,7 +7,7 @@
 - 判定口径：**PASS** 仅当具名测试或真实运行证据直接证明该条语义；**COVERED** 有相关测试但只间接/部分覆盖，缺口列明；**UNVERIFIED** 无可信证据。NOT_RUN 一律不得写成 PASS。
 - 当前汇总（回源逐条更新，2026-12-03，最终工作树）：**PASS 120 / COVERED 0 / N/A 0 / UNVERIFIED 0 = 120**。原 27 项 COVERED 已由具名 Store/Runner/API 测试与浏览器实机证据补齐；T94 增补 M2 每 Node K_node=2 并发上限测试，T116 增补 integrity_check 失败注入测试。
 
-- 代码基线：`/opt/data/cache/scratch/3.5.27-impl`（只读）。测试名均来自 `testlist.txt` 并回查测试体；未编造测试名。
+- 代码基线：`<workdir>/3.5.27-impl`（只读）。测试名均来自 `testlist.txt` 并回查测试体；未编造测试名。
 
 
 ## 逐条台账

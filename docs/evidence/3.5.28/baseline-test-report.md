@@ -2,9 +2,9 @@
 
 - 代码基线：`a5be2d4fe8858b0dad9ca3f40aaf9508b22327d8`
 - 取证 HEAD：`d50bbcd7aada0b36bf49430a341a9ff9a5699a9e`
-- 工作树：`/opt/data/cache/scratch/g0-baseline`
+- 工作树：`<workdir>/g0-baseline`
 - Go：`go1.27.3 linux/amd64`
-- 原始日志目录：`/opt/data/cache/scratch/g0-baseline-evidence`
+- 原始日志目录：`<workdir>/g0-baseline-evidence`
 - 任务书 Blob：`f3f89bfc08d5624dd5d0860ed2d77e0cebac15fb`
 - 日期：2026-12-06
 - 作者：Hermes Agent（无人值守 G0 基线）

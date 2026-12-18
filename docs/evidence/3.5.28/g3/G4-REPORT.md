@@ -5,7 +5,7 @@
 - 绑定 HEAD：`5d20d037e77d6005c3a0c878f036f2898587c3fb`
 - 绑定代码 SHA：`22c22050be17b6ac9b8fcdb5080cc039d7592e93`
 - 非 docs 差异：`git diff --name-only 22c2205..HEAD -- . ':(exclude)docs' | wc -l` = **0**
-- 环境：`GOROOT=/opt/data/cache/scratch/ml3528-followup-20261209/toolchain/go`、`GOTOOLCHAIN=local`、`GOPATH=/opt/data/cache/scratch/g0-gopath`、`GOCACHE=/opt/data/cache/scratch/g0-gocache`、`CGO_ENABLED=0`、`TMPDIR=/tmp`；`go1.27.3 linux/amd64`
+- 环境：`GOROOT=<workdir>/ml3528-followup-20261209/toolchain/go`、`GOTOOLCHAIN=local`、`GOPATH=<workdir>/g0-gopath`、`GOCACHE=<workdir>/g0-gocache`、`CGO_ENABLED=0`、`TMPDIR=/tmp`；`go1.27.3 linux/amd64`
 - 总体结论：**G4_FAIL**（唯一阻断为 ENV-01：关闭包同时要求 `CGO_ENABLED=0` 与 `go test -race`，后者硬依赖 cgo，形式命令 rc=2。代码门禁以 CGO=1 补跑 race 四包 rc=0，其余全部 rc=0。）
 
 > 若主控把 §4 的 `-race` 行改为 `CGO_ENABLED=1` 后重跑，按本报告其余结果，G4 可转 PASS；本轮不把补跑结果冒充为形式命令通过。

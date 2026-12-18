@@ -1,6 +1,6 @@
 # Mirror Lens 3.5.28 G2-C3（R-06）安全与契约独立复核
 
-- 仓库：`/opt/data/cache/scratch/3.5.27-impl`（只读；复核前后 `git status --porcelain` 均为 0 行）
+- 仓库：`<workdir>/3.5.27-impl`（只读；复核前后 `git status --porcelain` 均为 0 行）
 - 分支：`feat/3.5.28-g2`
 - 代码 HEAD：`ca97e608b0ab56bea3bd2ce36568d3366500d7ec`
 - 文档 HEAD：`aa161350c18b19ed48cae509a6fef57584cd1afa`

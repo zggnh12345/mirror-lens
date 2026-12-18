@@ -1,6 +1,6 @@
 # 3.5.30 G0 基线命令台账（不可变基线 1ee450b69646d431ca5576302d59941d8a7ca963）
 
-全部命令在 `/opt/data/cache/scratch/ml3529` 执行，Go 工具 `/opt/data/cache/scratch/ml-fakeip-next/toolchain/go/bin/go`（go1.27.3 linux/amd64），GOMODCACHE=/opt/data/home/go/pkg/mod，GOCACHE=/opt/data/home/.cache/go-build。
+全部命令在 `<workdir>/ml3529` 执行，Go 工具 `<workdir>/ml-fakeip-next/toolchain/go/bin/go`（go1.27.3 linux/amd64），GOMODCACHE=/opt/data/home/go/pkg/mod，GOCACHE=/opt/data/home/.cache/go-build。
 
 |ID|命令|环境|stdout 日志|真实 RC|说明|
 |---|---|---|---|---|---|

@@ -1,7 +1,7 @@
 # EP-GEN 独立顾问 B — 决策意见
 
 - 决策: EP-GEN（EP-007 幂等代际：`preferred` / `enabled` 与 gen）
-- 基线 HEAD: `96753a43601f30251e076709de4054a60cb05041`（工作树 `/opt/data/cache/scratch/3.5.27-impl`，干净）
+- 基线 HEAD: `96753a43601f30251e076709de4054a60cb05041`（工作树 `<workdir>/3.5.27-impl`，干净）
 - 立场: 独立只读复核。未读顾问 A 报告；未读 task-0.log；未改任何项目文件；未提交。
 
 ## 问题陈述（同 A 独立重述）

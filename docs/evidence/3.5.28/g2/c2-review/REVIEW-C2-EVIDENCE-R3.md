@@ -1,10 +1,10 @@
 # REVIEW-C2-EVIDENCE-R3 — Mirror Lens 3.5.28 G2-C2 第三轮独立证据与验收复核
 
-- 仓库/分支：`/opt/data/cache/scratch/3.5.27-impl` / `feat/3.5.28-g2`
+- 仓库/分支：`<workdir>/3.5.27-impl` / `feat/3.5.28-g2`
 - 代码 SHA：`e2789f655d8ef466ca41d01f8819953bca5075af`（R2-P1-01 修复提交）
 - 文档 HEAD：`77e31fae340e79d9367e09d8bea81cabd53c45ba`（仅 docs；工作区实测 HEAD）
-- 方式：只读；仓库零修改、无 commit/push/tag；独立复跑日志与报告只写仓库外 `/opt/data/cache/scratch/c2-review-r3/`
-- 环境：`PATH=/opt/data/cache/scratch/toolchains/go/bin:$PATH`、`GOPATH=/opt/data/cache/scratch/g0-gopath`、`GOCACHE=/opt/data/cache/scratch/g0-gocache`、`GOTOOLCHAIN=local`、`GOFLAGS=-buildvcs=false`、`TMPDIR=/tmp`
+- 方式：只读；仓库零修改、无 commit/push/tag；独立复跑日志与报告只写仓库外 `<workdir>/c2-review-r3/`
+- 环境：`PATH=<workdir>/toolchains/go/bin:$PATH`、`GOPATH=<workdir>/g0-gopath`、`GOCACHE=<workdir>/g0-gocache`、`GOTOOLCHAIN=local`、`GOFLAGS=-buildvcs=false`、`TMPDIR=/tmp`
 - 复核日期：2026-12-07（CST）
 - 复核对象：仅 R2-P1-01（链测试夹具未按生产形态预置 Initial hop，导致“每跳新建链”退化仍全 PASS）；不扩大到 C3/C/External allowlist
 
@@ -87,7 +87,7 @@ func withInitialRedirectHop(ctx context.Context, p v2auth.PolicySnapshot) contex
 
 ## 3. 21 项具名测试独立重跑：21/21 PASS，非空转
 
-按 `/opt/data/cache/scratch/run-c2-r3-named-tests.sh:20-40` 的 21 条 `go test` 命令逐条独立重跑；为遵守只读，未使用脚本内的仓库内 `LOG=`，输出写到 `/tmp/c2-r3-named-tests.log`（另存证据副本）。
+按 `<workdir>/run-c2-r3-named-tests.sh:20-40` 的 21 条 `go test` 命令逐条独立重跑；为遵守只读，未使用脚本内的仓库内 `LOG=`，输出写到 `/tmp/c2-r3-named-tests.log`（另存证据副本）。
 
 ```text
 HEAD=77e31fae340e79d9367e09d8bea81cabd53c45ba   # 代码等价 e2789f6（非 docs 差异=0）
@@ -100,13 +100,13 @@ FAIL_COUNT=0
 DONE HEAD=77e31fae340e79d9367e09d8bea81cabd53c45ba
 ```
 
-- 独立日志：`/opt/data/cache/scratch/c2-review-r3/evidence/c2-r3-named-tests.log`
+- 独立日志：`<workdir>/c2-review-r3/evidence/c2-r3-named-tests.log`
 - SHA-256：`7f84d6808c33052d648f9f6b86023f3acb1ac55c4db045f3c85db657b7e8c814`（因 HEAD/日期行不同，与仓库归档值不同属预期）
 - 结论：21/21 PASS，所有命令 `EXIT: 0`，无 SKIP/空转；非仅引用归档日志。
 
 ## 4. 独立反事实：每跳新建链 → 两项测试 FAIL，进程非零
 
-按 `/opt/data/cache/scratch/run-c2-r3-counterfactual.sh:19-38` 的变异逻辑，在仓库外 `/tmp/c2-r3-cf/` 生成 overlay（替换 `internal/v2auth/redirect_state.go` 中“复用已有链”分支，使 `WithRedirectHopState` 每跳新建链），仓库文件未改。
+按 `<workdir>/run-c2-r3-counterfactual.sh:19-38` 的变异逻辑，在仓库外 `/tmp/c2-r3-cf/` 生成 overlay（替换 `internal/v2auth/redirect_state.go` 中“复用已有链”分支，使 `WithRedirectHopState` 每跳新建链），仓库文件未改。
 
 ```text
 ANCHOR_PRESENT= True
@@ -122,7 +122,7 @@ repo status count = 0
 
 - 变异锚点（`redirect_state.go:242-246` 的 `if ch, ok := ...; ok { ch.setState(s); return ctx }` 段）在 `e2789f6` 仍存在，脚本 `assert old in src` 通过。
 - 两项测试均 FAIL，`go test` 退出码 1；符合 `COUNTERFACTUAL_RESULT=EXPECTED_FAIL` 语义。若仍全 PASS，脚本会以 `UNEXPECTED_PASS` 退出 1（本次未触发）。
-- 独立日志：`/opt/data/cache/scratch/c2-review-r3/evidence/c2-r3-counterfactual-perhop-chain.log`
+- 独立日志：`<workdir>/c2-review-r3/evidence/c2-r3-counterfactual-perhop-chain.log`
 - SHA-256：`42b1109ecb1dad8776b13da0b339ce52245b85ff55528e868b94a87f4891a996`
 - 复跑前后 `git status --porcelain | wc -l` 均为 0，未覆盖仓库内日志。
 

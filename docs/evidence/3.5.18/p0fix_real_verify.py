@@ -10,7 +10,7 @@ import json, subprocess, sys, time, datetime, re
 GW_CLI = "p0fix-cli"
 GW_DB = "p0fix-db"
 GW = "p0fix-gw"
-OUT = "/opt/data/cache/scratch/ml8/docs/evidence/3.5.18/p0fix-real-verify-clean.json"
+OUT = "<workdir>/ml8/docs/evidence/3.5.18/p0fix-real-verify-clean.json"
 NET = "ml318-p0fix"
 
 REQ = r'''
@@ -49,8 +49,8 @@ def setup():
     for c in [GW, GW_CLI, "ml318-src-fast", "ml318-src-slow", GW_DB]:
         sh("docker rm -f %s >/dev/null 2>&1" % c)
     sh("docker volume rm ml318-p0fix-data >/dev/null 2>&1")
-    cfg = "/opt/data/cache/scratch/ml8/docs/evidence/3.5.18/nest-config.yaml"
-    srcpy = "/opt/data/cache/scratch/ml8/docs/evidence/3.5.18/race_source.py"
+    cfg = "<workdir>/ml8/docs/evidence/3.5.18/nest-config.yaml"
+    srcpy = "<workdir>/ml8/docs/evidence/3.5.18/race_source.py"
     specs = [
         ("ml318-src-fast", "0", "0.2", "300"),
         ("ml318-src-slow", "20", "0", "0"),
@@ -72,7 +72,7 @@ def setup():
 
 def seed():
     # 复用已验证的 race-fixture.sql（两源 caps/recovery/mapping 齐全）
-    sql = open("/opt/data/cache/scratch/ml8/docs/evidence/3.5.18/race-fixture.sql").read()
+    sql = open("<workdir>/ml8/docs/evidence/3.5.18/race-fixture.sql").read()
     # sqlite3 没有 CLI，包成 Python 执行；executescript 兼容 PRAGMA/BEGIN/COMMIT
     pycode = "import sqlite3;db=sqlite3.connect('/data/mirror-lens.db');db.executescript(%r);db.commit()" % sql
     pr = dexec(GW_DB, pycode)

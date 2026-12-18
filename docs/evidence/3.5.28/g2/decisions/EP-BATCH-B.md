@@ -1,6 +1,6 @@
 # EP-BATCH 独立顾问 B 报告（只读，不构成批准/实施授权）
 
-- 身份：顾问 B（deleg_a2555738 / sa-1-4671c3af）；HEAD `96753a43601f30251e076709de4054a60cb05041`；工作树 `/opt/data/cache/scratch/3.5.27-impl`
+- 身份：顾问 B（deleg_a2555738 / sa-1-4671c3af）；HEAD `96753a43601f30251e076709de4054a60cb05041`；工作树 `<workdir>/3.5.27-impl`
 - 范围：仅读代码/任务书/证据；未读顾问 A；唯一写入本文件；未改项目、未提交、未推进任何 DEC
 - 问题口径（A 题）：`EndpointUpdate` 缺 `enabled/preferred`；批量 Realm 种子未按 preferred、未覆盖全部 `source_host_caps`、未 `DefaultRealmsFor`、未保留 `policy_gen`；API 响应缺 `routable/base_url_mirror/policy_initialization`
 - 权威依据：`docs/drafts/3.5.28-r28/3.5.28-版本总任务书-R0.28.md:433-502,504-556,642-676`；`docs/evidence/3.5.28/g1/DECISION-REGISTER.md:26-29`（EP-002/003/006/007/008/009 均 APPROVED）；`docs/3.5.28-ui-fixes.md:515-563,590-604`

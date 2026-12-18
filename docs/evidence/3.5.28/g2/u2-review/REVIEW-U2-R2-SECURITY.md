@@ -1,11 +1,11 @@
 # REVIEW-U2-R2-SECURITY — 3.5.28 G2 U2 修复提交第 2 轮安全与契约独立复核
 
-- 仓库：`/opt/data/cache/scratch/3.5.27-impl`；分支 `feat/3.5.28-g2`
+- 仓库：`<workdir>/3.5.27-impl`；分支 `feat/3.5.28-g2`
 - 代码提交：`5104a03`（修复提交；其父 `3c4de45` 为文档）
 - 文档 HEAD：`cdc1955`（`git diff 5104a03 cdc1955 -- internal` 为空，代码与 5104a03 一致）
-- 第 1 轮报告：`/opt/data/cache/scratch/u2-review/security/REVIEW-U2-SECURITY.md`（P1=2 / P2=4）
+- 第 1 轮报告：`<workdir>/u2-review/security/REVIEW-U2-SECURITY.md`（P1=2 / P2=4）
 - 方式：只读。仓库内零写入、零 commit/push；变异与探针仅在仓库外副本
-  `/opt/data/cache/scratch/u2-review/r2-security/work-mut/` 执行
+  `<workdir>/u2-review/r2-security/work-mut/` 执行
 - 复核日期：2026-12-07（CST）
 
 ## 结论
@@ -184,10 +184,10 @@ EXIT 0
 ## 7. 复现
 
 ```bash
-cd /opt/data/cache/scratch/3.5.27-impl
+cd <workdir>/3.5.27-impl
 git diff --stat 86d47fc 5104a03
 gofmt -l internal/ && go build ./... && go vet ./... && go test ./... -count=1
 go test -race ./internal/store -run 'TestEP_BATCH_RejectsHistoricalMultiplePreferred|TestSetSourceTrustedSameHostRecheckClearsPin'
-# 变异：python3 /opt/data/cache/scratch/u2-review/r2-security/mutate.py
-# 探针：python3 /opt/data/cache/scratch/u2-review/r2-security/probe_pending.py
+# 变异：python3 <workdir>/u2-review/r2-security/mutate.py
+# 探针：python3 <workdir>/u2-review/r2-security/probe_pending.py
 ```

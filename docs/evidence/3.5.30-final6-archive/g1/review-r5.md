@@ -4,10 +4,10 @@
 
 ## 1. 身份、范围与证据等级
 
-- 审查对象：`/opt/data/cache/scratch/ml3530-planning/taskbook-r5.md`，实测 SHA-256 `c1c300f38e133c1ac1575f0058425eb3005d97a1aefc692eda6058c4a2102261`，与派发值一致；本文所有 `taskbook-r5.md:Lxx`／`R5:Lxx` 指该字节版本。
+- 审查对象：`<workdir>/ml3530-planning/taskbook-r5.md`，实测 SHA-256 `c1c300f38e133c1ac1575f0058425eb3005d97a1aefc692eda6058c4a2102261`，与派发值一致；本文所有 `taskbook-r5.md:Lxx`／`R5:Lxx` 指该字节版本。
 - 对照（只读）：`taskbook-r4.md`（SHA `c40a58ca7bda582b20adf764f08b644884f914ef80aa9eabdab6032426a738b7`）、`review-r4-security.md`、`review-r4-storage.md`。
-- 只读源码：`/opt/data/cache/scratch/ml3529`，实测 HEAD `1ee450b69646d431ca5576302d59941d8a7ca963`（与派发值一致），核验起始 `git status --short` 空输出。
-- 另只读核验 `/opt/data/cache/scratch/ml3530-g0/COMMANDS.md` 及目录内五份日志、源码 `internal/cache/cache.go:149–172`、`Dockerfile:8/19/24/28`。
+- 只读源码：`<workdir>/ml3529`，实测 HEAD `1ee450b69646d431ca5576302d59941d8a7ca963`（与派发值一致），核验起始 `git status --short` 空输出。
+- 另只读核验 `<workdir>/ml3530-g0/COMMANDS.md` 及目录内五份日志、源码 `internal/cache/cache.go:149–172`、`Dockerfile:8/19/24/28`。
 - R4→R5 全文 `diff -u` 已逐行比对：仅 5 处变化（状态头、§0 L16、§4 L45、§7 L61、§12 标题+映射表），其余字节相同。
 - 本轮未运行测试／探针／构建／服务；未改源码、任务书或其他任何文件；未 commit／push。唯一新增产物为本报告。
 

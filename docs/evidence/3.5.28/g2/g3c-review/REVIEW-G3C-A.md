@@ -1,6 +1,6 @@
 # REVIEW-G3C-A — P1-B 最终修复独立复核（只读）
 
-- 仓库：`/opt/data/cache/scratch/3.5.27-impl`
+- 仓库：`<workdir>/3.5.27-impl`
 - 分支：`feat/3.5.28-g2`
 - 最终基线 HEAD：`7b5f5d03cfa55a42df011e1be7dcc9fb522dc404`
 - 生产代码快照：`40b838a3e6f061971636b0307d7d2f21bab49593`

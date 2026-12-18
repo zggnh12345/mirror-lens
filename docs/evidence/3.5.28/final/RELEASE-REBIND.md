@@ -3,7 +3,7 @@
 - 最终代码 SHA：`c4955334cac0bfce49cd7df3326007815028a7d1`
 - 文档 HEAD：`de0b2aad98ce8bd243c627503500fdc55c93dd82`（其后仅 docs/证据提交；
   `git diff c495533..HEAD -- . ':(exclude)docs'` 实测 0 行，工作树干净）
-- 发布二进制：`/opt/data/cache/scratch/ml3528-g3-delivery-20261209/bin/mirror-lens-3.5.28-final`
+- 发布二进制：`<workdir>/ml3528-g3-delivery-20261209/bin/mirror-lens-3.5.28-final`
   SHA-256 `14894910805e76661108496a65f0eb338806715df1c280006a2a88f5eadafac7`
   —— 由 FINAL_CODE_SHA 干净树 `CGO_ENABLED=0 go build -trimpath` 生成，
   `go version -m` 实测 `vcs.revision=c4955334…`、`vcs.modified=false`，同源两次构建逐字节一致

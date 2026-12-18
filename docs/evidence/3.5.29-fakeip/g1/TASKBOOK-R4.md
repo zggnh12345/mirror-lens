@@ -1,6 +1,6 @@
 # Mirror Lens 3.5.29 FakeIP 任务书 R4 修订入口
 
-R4由本文件与固定R3正文共同组成；必须同时读取。R3路径 /opt/data/cache/scratch/ml-fakeip-next/control/TASKBOOK-R3.md，SHA256 a5f608e80fa26f777ca6705b04dd474b5e0fc37d851980e4e87d14b9d5a37fae。冲突以R4为准。R3中的产品语义、配置、来源证明、literal永拒和文件所有权保持；撤销对R1/R2的所有规范性隐式继承。R1/R2仅历史材料。下面完整定义门禁与身份，无需从旧文档猜取值。R3审核原件不改，本轮未宣称设计或实现PASS。
+R4由本文件与固定R3正文共同组成；必须同时读取。R3路径 <workdir>/ml-fakeip-next/control/TASKBOOK-R3.md，SHA256 a5f608e80fa26f777ca6705b04dd474b5e0fc37d851980e4e87d14b9d5a37fae。冲突以R4为准。R3中的产品语义、配置、来源证明、literal永拒和文件所有权保持；撤销对R1/R2的所有规范性隐式继承。R1/R2仅历史材料。下面完整定义门禁与身份，无需从旧文档猜取值。R3审核原件不改，本轮未宣称设计或实现PASS。
 
 ## 1. 修复 A-01：有效TLS身份与连接复用
 

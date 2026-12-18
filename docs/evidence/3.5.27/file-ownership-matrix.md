@@ -64,6 +64,6 @@
 | `internal/store` | 是 | Schema/Endpoint/健康聚合/合并事务/锁等待 | T86/T112、T92、T106/T110、G6 锁等待测试 |
 | `internal/api`、`internal/api/web` | 是 | diagnostics API、`endpoint_aggregate`、UI 双轨展示 | `t86_endpoint_diagnostics_test.go`、`ui/endpoint-health.md` |
 | `internal/gateway`、`internal/v2auth` | 是（回归范围） | IPv6 Realm、跨 Endpoint token 隔离、TLS/DNS 防护；生产逻辑本轮仅在 `00358a2` 修 Realm | G5 隔离/真实外部证据、T65、Realm 测试 |
-| 审计 worktree / 任务书 repo | 否（只读） | 不提交、不创建测试文件、不改权威任务书 | `G0-1-20261201/worktree-state.md`；任务书只读快照 `/opt/data/cache/scratch/taskbook-9f54.md` |
+| 审计 worktree / 任务书 repo | 否（只读） | 不提交、不创建测试文件、不改权威任务书 | `G0-1-20261201/worktree-state.md`；任务书只读快照 `<workdir>/taskbook-9f54.md` |
 
 说明：本表是 G3 #26 要求的单文档边界声明；不扩大 §12.2 的文件所有权规则，也不把“纳入审计”解释为“已授权修改”。

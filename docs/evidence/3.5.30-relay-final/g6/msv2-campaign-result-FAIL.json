@@ -331,7 +331,7 @@
       "failures": [
         {
           "gate": "collection-error",
-          "actual": "RuntimeError(\"invalid state inventory: {'recovery_errors': ['9c7252623de4d2f507308ca5392576df4f16b7a712b47591a957bb8dd8075d79.json: read=open /opt/data/cache/scratch/ml3530-g6slots/msv2-g6-run/round-01/data-cand/cache/blob-recovery-v1/9c7252623de4d2f507308ca5392576df4f16b7a712b47591a957bb8dd8075d79.json: no such file or directory']}\")",
+          "actual": "RuntimeError(\"invalid state inventory: {'recovery_errors': ['9c7252623de4d2f507308ca5392576df4f16b7a712b47591a957bb8dd8075d79.json: read=open <workdir>/ml3530-g6slots/msv2-g6-run/round-01/data-cand/cache/blob-recovery-v1/9c7252623de4d2f507308ca5392576df4f16b7a712b47591a957bb8dd8075d79.json: no such file or directory']}\")",
           "limit": "no collector error"
         },
         {

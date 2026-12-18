@@ -1,4 +1,4 @@
-2026/12/13 07:59:00 g6f-server label=cand addr=127.0.0.1:44045 cache=/opt/data/cache/scratch/ml3530-g6slots/ms-g6-relay-final/round-02/data-cand/cache
+2026/12/13 07:59:00 g6f-server label=cand addr=127.0.0.1:44045 cache=<workdir>/ml3530-g6slots/ms-g6-relay-final/round-02/data-cand/cache
 2026/12/13 07:59:07 测速样本丢弃：下游阻塞 83.064832ms / 总耗时 85.230095ms（源 1）
 2026/12/13 07:59:07 测速样本丢弃：下游阻塞 77.278429ms / 总耗时 79.01629ms（源 1）
 2026/12/13 07:59:07 测速样本丢弃：下游阻塞 82.352715ms / 总耗时 84.076955ms（源 1）

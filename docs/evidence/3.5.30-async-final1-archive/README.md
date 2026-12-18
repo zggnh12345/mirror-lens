@@ -1,8 +1,8 @@
 # 3.5.30 证据包（最终性能候选 async-final）
 
 - 日期：2026-12-13
-- 基线：`1ee450b69646d431ca5576302d59941d8a7ca963`（3.5.29，`/opt/data/cache/scratch/ml3529`）
-- 候选：`/opt/data/cache/scratch/ml3530-g6slots/ms-tree`（隔离副本，无 `.git`）
+- 基线：`1ee450b69646d431ca5576302d59941d8a7ca963`（3.5.29，`<workdir>/ml3529`）
+- 候选：`<workdir>/ml3530-g6slots/ms-tree`（隔离副本，无 `.git`）
 - §7 候选身份：`candidate_code_digest = df4715500c320d9cc27f4eb297fb91bad922699f46d59add8298a9c5ebc296f7`（930 文件、0 删除）
   - A/B 两次 manifest 逐字节一致；`docs/evidence/**` 不入摘要，因此证据文档修订不改变身份
 - 构建身份（G6 harness，仅 `.go/.mod/.sum`）：`c8cebc6830cf512d5a115a6f7845fd80f060e51fcff47968fe6ede2655201fcf`

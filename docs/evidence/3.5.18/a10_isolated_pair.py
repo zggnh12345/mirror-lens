@@ -15,10 +15,10 @@ import json, subprocess, sys, time, datetime, re
 
 GW_CLI="a10iso-cli"; GW_DB="a10iso-db"; GW="a10iso-gw"
 NET="ml318-a10iso"; VOL="a10iso-data"
-OUTDIR="/opt/data/cache/scratch/ml8/docs/evidence/3.5.18"
-CFG="/opt/data/cache/scratch/ml8/docs/evidence/3.5.18/nest-config.yaml"
-SRC="/opt/data/cache/scratch/ml8/docs/evidence/3.5.18/race_source.py"
-FIX="/opt/data/cache/scratch/ml8/docs/evidence/3.5.18/race-fixture.sql"
+OUTDIR="<workdir>/ml8/docs/evidence/3.5.18"
+CFG="<workdir>/ml8/docs/evidence/3.5.18/nest-config.yaml"
+SRC="<workdir>/ml8/docs/evidence/3.5.18/race_source.py"
+FIX="<workdir>/ml8/docs/evidence/3.5.18/race-fixture.sql"
 IMG="mirror-lens:3.5.18-final"
 
 REQ = r'''

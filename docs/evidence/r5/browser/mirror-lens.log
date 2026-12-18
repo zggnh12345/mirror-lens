@@ -1,4 +1,4 @@
-2026/11/20 07:12:03 配置警告: /opt/data/cache/scratch/r5/run4/config.yaml 中的 "replicas" 不是已知配置项，已忽略；若是拼写错误请修正
+2026/11/20 07:12:03 配置警告: <workdir>/r5/run4/config.yaml 中的 "replicas" 不是已知配置项，已忽略；若是拼写错误请修正
 time=2026-11-20T07:12:03.770+08:00 level=INFO msg="探测已允许内网地址（probe.allow_private=true），仅限自建源场景"
 time=2026-11-20T07:12:03.876+08:00 level=INFO msg="当前仍是默认密码 admin：登录后必须先设置新的账号和密码，其它接口一律拒绝"
 time=2026-11-20T07:12:03.877+08:00 level=INFO msg="Registry 加速已开: /v2/ → registry-1.docker.io（docker=true ghcr=true 多源范围=2 禁用Host=0）"
@@ -8,7 +8,7 @@ time=2026-11-20T07:12:03.877+08:00 level=INFO msg=私有分片内存窗口 并�
 time=2026-11-20T07:12:03.877+08:00 level=INFO msg="代理路径匿名放行（auth.require_token=false），面板仍需登录"
 time=2026-11-20T07:12:03.877+08:00 level=INFO msg="成功结论有效期 24h0m0s（ML_RECOVERY_TTL）"
 time=2026-11-20T07:12:03.877+08:00 level=INFO msg="多源调度已开：每个协议最多试 3 个源，速度饱和点 12000 KB/s"
-time=2026-11-20T07:12:03.877+08:00 level=INFO msg="数据库每日快照: /opt/data/cache/scratch/r5/run4/data/backup（保留 7 份）"
+time=2026-11-20T07:12:03.877+08:00 level=INFO msg="数据库每日快照: <workdir>/r5/run4/data/backup（保留 7 份）"
 time=2026-11-20T07:12:03.877+08:00 level=INFO msg="缓存上限 100 GB"
 time=2026-11-20T07:12:03.877+08:00 level=INFO msg="入口限流已开: 全局 20/s 并发 200 | 每 IP 300/分 并发 8 | 每 Token 1200/分 并发 32 | 可信代理 [172.16.0.0/12 fd00::/8 127.0.0.1/32 ::1/128]"
 time=2026-11-20T07:12:03.878+08:00 level=INFO msg="Mirror Lens 已启动: http://127.0.0.1:18380"

@@ -1,6 +1,6 @@
 # G0 基线门（3.5.29 基线重跑）
 
-- 基线树：`/opt/data/cache/scratch/ml3529`，commit `1ee450b69646d431ca5576302d59941d8a7ca963`
+- 基线树：`<workdir>/ml3529`，commit `1ee450b69646d431ca5576302d59941d8a7ca963`
 - 日期：2026-12-12
 - 环境：Go 1.27.3，`TMPDIR=/tmp`，`CGO_ENABLED=1`，`GOFLAGS=-buildvcs=false`
 - 日志：`g0-rerun.log`

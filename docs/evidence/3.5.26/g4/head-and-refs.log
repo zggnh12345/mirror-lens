@@ -1,14 +1,14 @@
 # E4 本地可证原始输出（远端/生产状态需用户侧确认）
 
-$ git -C /opt/data/cache/scratch/mirror-lens-3.5.26-p0-3 rev-parse HEAD
+$ git -C <workdir>/mirror-lens-3.5.26-p0-3 rev-parse HEAD
 acba74b70b1f1caa90da3ae295c063449b9ea42b
 
 
-$ git -C /opt/data/cache/scratch/mirror-lens-3.5.26-p0-3 log -1 --format=%H %s
+$ git -C <workdir>/mirror-lens-3.5.26-p0-3 log -1 --format=%H %s
 acba74b70b1f1caa90da3ae295c063449b9ea42b docs(3.5.26): G1 设计冻结（DESIGN_FREEZE=FROZEN）
 
 
-$ git -C /opt/data/cache/scratch/mirror-lens-3.5.26-p0-3 show-ref --heads
+$ git -C <workdir>/mirror-lens-3.5.26-p0-3 show-ref --heads
 dce87f6c64a23c3df21f74e8091799de57ffb5b4 refs/heads/3.5.24-doc-review
 84b013d23f0c11eaf86de9d5e776789467cb4192 refs/heads/3.5.24-impl
 5020ec557300a0dbdc4e6a1a2834d2b938da0f90 refs/heads/3.5.25
@@ -44,6 +44,6 @@ c49a7a03e86a2137a09a8f310d1e24ebf242b487 refs/heads/release/3.5.12
 2f0cfb4441a86e3a03aa2cc417739760f15763a5 refs/heads/ui-final
 
 
-$ git -C /opt/data/cache/scratch/mirror-lens-3.5.26-p0-3 reflog -5
+$ git -C <workdir>/mirror-lens-3.5.26-p0-3 reflog -5
 acba74b HEAD@{0}: checkout: moving from acba74b70b1f1caa90da3ae295c063449b9ea42b to feat/3.5.26-maintenance-fix
 acba74b HEAD@{1}: 

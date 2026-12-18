@@ -1,6 +1,6 @@
 import hashlib, os, sys
-src = '/opt/data/cache/scratch/ml3528-gapclose-20261210/compat-findings.md'
-dst = '/opt/data/cache/scratch/ml3528-delivery-candidate-r2/docs/evidence/3.5.28/compatibility/3.5.29-FORWARD-COMPATIBILITY.md'
+src = '<workdir>/ml3528-gapclose-20261210/compat-findings.md'
+dst = '<workdir>/ml3528-delivery-candidate-r2/docs/evidence/3.5.28/compatibility/3.5.29-FORWARD-COMPATIBILITY.md'
 body = open(src, encoding='utf-8').read()
 src_sha = hashlib.sha256(body.encode()).hexdigest()
 decision = '''

@@ -2,7 +2,7 @@
 
 执行时间：2026-12-09 20:15–21:52 CST
 修复前代码 SHA：`22c22050be17b6ac9b8fcdb5080cc039d7592e93`
-终版二进制：`/opt/data/cache/scratch/ml3528-g5fix-20261209/bin/mirror-lens-v5`
+终版二进制：`<workdir>/ml3528-g5fix-20261209/bin/mirror-lens-v5`
 终版二进制 SHA-256：`f552a852f4bb33bde4276c2ea2233c57166f5bc59dc3468b0eb471dfe94933fc`
 环境：本机回环 `127.0.0.1:18743`，独立临时数据目录（验收后删除）；无生产凭据、无生产 DB/DNS/路由/容器改动。
 

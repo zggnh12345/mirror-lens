@@ -1,6 +1,6 @@
 # 3.5.24 P2-2 阶段实施记录（AllowPrivate 收窄 + Pin 三层严格）
 
-- 分支：`3.5.24-impl`（worktree `/opt/data/cache/scratch/review-wt`）
+- 分支：`3.5.24-impl`（worktree `<workdir>/review-wt`）
 - 基准提交：`e8a10e1`（P2-2 RED 规格、兼容性基线、失败用例）
 - 本阶段提交范围：8 个代码文件 + 5 个门禁日志
 - 生产授权：`PRODUCTION_DEPLOYMENT=NOT_AUTHORIZED`；未推送、未合并 main、未发布、未部署

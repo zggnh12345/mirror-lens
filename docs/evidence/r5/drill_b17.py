@@ -14,16 +14,16 @@ import time
 import urllib.error
 import urllib.request
 
-sys.path.insert(0, "/opt/data/cache/scratch/r5")
+sys.path.insert(0, "<workdir>/r5")
 from fake_upstream import content  # noqa
 import hashlib  # noqa
 
-ROOT = "/opt/data/cache/scratch/r5/run4"
+ROOT = "<workdir>/r5/run4"
 ADDR = "127.0.0.1:18380"
 BASE = "http://" + ADDR
-BIN = "/opt/data/cache/scratch/r5/mirror-lens"
-EVID = "/opt/data/cache/scratch/ml8/docs/evidence/r5/browser"
-EXE = "/opt/data/cache/scratch/pwbrowsers/chromium_headless_shell-1148/chrome-linux/headless_shell"
+BIN = "<workdir>/r5/mirror-lens"
+EVID = "<workdir>/ml8/docs/evidence/r5/browser"
+EXE = "<workdir>/pwbrowsers/chromium_headless_shell-1148/chrome-linux/headless_shell"
 USER, PASS = "r5admin", "R5-drill-pass-1"
 
 CONFIG = f"""\
@@ -76,7 +76,7 @@ def http(method, path, body=None, csrf=None, timeout=20):
 
 
 def main():
-    subprocess.run([sys.executable, "/opt/data/cache/scratch/r5/clean.py"], capture_output=True)
+    subprocess.run([sys.executable, "<workdir>/r5/clean.py"], capture_output=True)
     shutil.rmtree(ROOT, ignore_errors=True)
     os.makedirs(f"{ROOT}/data", exist_ok=True)
     os.makedirs(f"{ROOT}/logs", exist_ok=True)
@@ -93,7 +93,7 @@ def main():
         p = f"{ROOT}/beh{name}.json"
         json.dump(beh, open(p, "w"))
         lf = open(f"{ROOT}/logs/up{name}.log", "ab")
-        ups.append(subprocess.Popen([sys.executable, "/opt/data/cache/scratch/r5/fake_upstream.py",
+        ups.append(subprocess.Popen([sys.executable, "<workdir>/r5/fake_upstream.py",
                                      "--port", str(port), "--name", name, "--log", f"{ROOT}/logs/up{name}.jsonl",
                                      "--behavior-map", p], stdout=lf, stderr=subprocess.STDOUT))
     time.sleep(0.6)
@@ -180,7 +180,7 @@ def main():
     out["steps"]["caps_ready"] = len(caps)
 
     # 浏览器 7 项
-    node = subprocess.run(["node", "/opt/data/cache/scratch/r5/b17_browser.js", BASE, EXE, EVID],
+    node = subprocess.run(["node", "<workdir>/r5/b17_browser.js", BASE, EXE, EVID],
                           capture_output=True, text=True, timeout=300,
                           env={**os.environ, "UNSTARRED_PORT": "19203"})
     out["browser"] = {"exit": node.returncode, "stdout": node.stdout[-8000:], "stderr": node.stderr[-4000:]}

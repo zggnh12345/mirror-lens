@@ -2,10 +2,10 @@
 
 - 报告版本：FINAL-1（2026-12-09 20:25 CST）
 - 审查者身份：独立 Reviewer，未参与本项目任何代码修复、测试编写、证据整理或文档修订；本报告全部判定以本人亲手命令、代码阅读与原始日志为准，不采信实施方自报结论。
-- 被测工作树：`/opt/data/cache/scratch/ml3528-delivery-candidate-r2`
+- 被测工作树：`<workdir>/ml3528-delivery-candidate-r2`
 - 预期最终代码 SHA：`22c22050be17b6ac9b8fcdb5080cc039d7592e93`
 - 审查锚定 HEAD：`e264f0ae3ffb5dd040112f1519d4b69f698351b0`
-- 输出目录：`/opt/data/cache/scratch/ml3528-g1-postreview-20261209/`
+- 输出目录：`<workdir>/ml3528-g1-postreview-20261209/`
 - 约束遵守：未修改被测仓库任何 tracked 文件；未 push/tag/release；未接触生产；未使用 `pkill -f`；变异测试只在 scratch 副本 `mut/` 执行。
 
 ---
@@ -36,10 +36,10 @@
 ### 1.1 工具链
 
 ```
-GOROOT=/opt/data/cache/scratch/ml3528-followup-20261209/toolchain/go
+GOROOT=<workdir>/ml3528-followup-20261209/toolchain/go
 GOTOOLCHAIN=local
-GOPATH=/opt/data/cache/scratch/g0-gopath
-GOCACHE=/opt/data/cache/scratch/g0-gocache
+GOPATH=<workdir>/g0-gopath
+GOCACHE=<workdir>/g0-gocache
 TMPDIR=/tmp
 go version go1.27.3 linux/amd64
 CGO_ENABLED=0（build/vet/test）；CGO_ENABLED=1（race）
@@ -349,7 +349,7 @@ CGO_ENABLED=0（build/vet/test）；CGO_ENABLED=1（race）
 ## 13. 审查边界与限制
 
 - 本次仅对上述提交/工作树做只读复核；未做任何源码、测试、配置、证据原件的修改。
-- 变异测试全部在 `/opt/data/cache/scratch/ml3528-g1-postreview-20261209/mut/` 副本进行；结束后 7 个关键文件与 `e264f0a` 树逐字节一致（曾验证 `SAME`），并已复核 `internal/api/endpoints.go`、`internal/store/endpoint_realm.go` 恢复。
+- 变异测试全部在 `<workdir>/ml3528-g1-postreview-20261209/mut/` 副本进行；结束后 7 个关键文件与 `e264f0a` 树逐字节一致（曾验证 `SAME`），并已复核 `internal/api/endpoints.go`、`internal/store/endpoint_realm.go` 恢复。
 - 未启动或停止任何服务；未使用宽泛 `pkill`；未 push/tag/release；未访问生产。
 - 未采信实施方“已修复/已通过”自述；每条结论均有命令输出或 `file:line` 代码依据。
 - 本轮未裁决 `TMPDIR=/opt/data` 的 700/640 权限语义、真实 Registry 公网验收、CI/branch protection；这些保持 `unverified`，不写成 PASS。

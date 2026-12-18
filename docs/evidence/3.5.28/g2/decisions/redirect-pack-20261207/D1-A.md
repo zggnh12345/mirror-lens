@@ -1,7 +1,7 @@
 # D1 独立顾问 A 报告：官方跨 Origin Redirect 的 Allowlist 策略
 
 - 顾问：D1-A（独立只读）
-- 仓库：`/opt/data/cache/scratch/3.5.27-impl`
+- 仓库：`<workdir>/3.5.27-impl`
 - 分支/HEAD：`feat/3.5.28-g2` / `e2bb9ed`（代码快照 `f67fbe6`）
 - 分析对象：`REDIRECT-RULING.md` 的 D1；官方（`SourceID=0`）跨 Origin Redirect 的运行时 allowlist 策略
 - 方法：只读代码/文档核对；未修改生产代码、Schema、配置或测试；未读取另一位顾问的 D1 报告；未改动 `REDIRECT-RULING.md` 的 BLOCKED 状态

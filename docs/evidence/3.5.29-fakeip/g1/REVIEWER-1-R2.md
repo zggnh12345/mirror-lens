@@ -6,9 +6,9 @@
 
 ## 审核对象与实际身份
 
-- 唯一入口：`/opt/data/cache/scratch/ml-fakeip-next/control/TASKBOOK-R2.md`
+- 唯一入口：`<workdir>/ml-fakeip-next/control/TASKBOOK-R2.md`
 - R2 实际 SHA256：`8e5b17f25a968fbeb72ee43d0a6b76d3b2aa05e2c34a41fd2a26fa0ca6047ab4`
-- 纳入正文：`/opt/data/cache/scratch/ml-fakeip-next/control/TASKBOOK-R1.md`
+- 纳入正文：`<workdir>/ml-fakeip-next/control/TASKBOOK-R1.md`
 - R1 实际 SHA256：`65f4ab311638668bb3190071866570ea0fdfc6b388e20876578db8542d019330`，与 R2:9 完全一致。
 - 实际代码基线：`ee9afa9964e02e76f716dbf246ea2d5b907ba60f`，与 R2:10 一致；candidate 的 `git status --short` 无输出。
 - R2:7–12 明确合成关系、冲突优先级及不继承阶段 PASS；不是同时存在两份互相竞争的实施入口。R1 原件未被改写。
