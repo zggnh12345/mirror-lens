@@ -71,8 +71,7 @@ type Engine struct {
 	officialDigest string
 	officialAt     time.Time
 
-	onChange       func()
-	onConfigChange func()
+	callbacks *engineCallbacks
 
 	// F9 Engine 协调层（C1/C4/C8/C9/C11）。
 	slots       *sourceSlots // per-Source 线性化槽位（代次/inflight/rerun）
@@ -119,18 +118,35 @@ const (
 	engineClosed
 )
 
+// engineCallbacks 把运行期与配置回调收在一个指针里：避免 Engine 结构体
+// 因多一个 func 字段而跨尺寸类，进而给每个 New/轮次多算内存分配。
+type engineCallbacks struct {
+	runtime func()
+	config  func()
+}
+
 // OnChange 注册运行期状态变更回调（探测/统计写回）：只让调度器丢掉候选
 // 缓存，不推进配置代次，不打断在途请求。
-func (e *Engine) OnChange(fn func()) { e.onChange = fn }
+func (e *Engine) OnChange(fn func()) {
+	if e.callbacks == nil {
+		e.callbacks = &engineCallbacks{}
+	}
+	e.callbacks.runtime = fn
+}
 
 // OnConfigChange 注册配置/生命周期变更回调：管理写口除了丢缓存，还必须
 // 让调度器推进配置代次，使在途请求按新配置重选。
-func (e *Engine) OnConfigChange(fn func()) { e.onConfigChange = fn }
+func (e *Engine) OnConfigChange(fn func()) {
+	if e.callbacks == nil {
+		e.callbacks = &engineCallbacks{}
+	}
+	e.callbacks.config = fn
+}
 
 // Changed 通知运行期状态已变（探测提交、探测结果写回）。
 func (e *Engine) Changed() {
-	if e.onChange != nil {
-		e.onChange()
+	if e.callbacks != nil && e.callbacks.runtime != nil {
+		e.callbacks.runtime()
 	}
 }
 
@@ -138,9 +154,14 @@ func (e *Engine) Changed() {
 // 同时触发运行期回调，保证只监听 OnChange 的既有调用方仍收到通知。
 // 仅管理写口使用；运行期探测/统计写回走 Changed（只清缓存，不动代次）。
 func (e *Engine) ConfigChanged() {
-	e.Changed()
-	if e.onConfigChange != nil {
-		e.onConfigChange()
+	if e.callbacks == nil {
+		return
+	}
+	if e.callbacks.runtime != nil {
+		e.callbacks.runtime()
+	}
+	if e.callbacks.config != nil {
+		e.callbacks.config()
 	}
 }
 
