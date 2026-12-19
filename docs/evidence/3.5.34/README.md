@@ -59,3 +59,10 @@
 - 12-18 16:22 那条 HTTP/2 连接最初为何静默（中转边缘或网络路径）尚未证实；本版关闭的是
   「静默后被 Go 1.27.3 持续复用」这一放大路径与降级能力。
 - 未进行生产部署、未推送、未打 tag、未合并 main（超出本次授权）。
+
+## 独立复核记录
+
+- `reviews/REVIEW-1.md`：首轮只读复核（CHANGES_REQUIRED），发现 WARN 级别、真实 socket 测试、启动漂移巡检、G5 证据等缺口。
+- `reviews/REVIEW-2.md`：二轮只读复核（CHANGES_REQUIRED），指出 `stream.go` 重选验收测试误走 `/raw/` 路径未覆盖 `upstreamRequestFrom`。
+- `reviews/REVIEW-3-PASS.md`：三轮只读复核（VERDICT: PASS，无 P0/P1 发布阻断）；确认 R1 关闭、无回归、证据与 114847b 绑定一致，残余 P2/P3 列为非阻断。
+- 评审基线 HEAD 574fc5d（仅 docs/evidence 变更；代码 HEAD 114847b）；其后本目录新增 reviews/ 与上述说明均为 docs-only 变更，代码摘要不变。
