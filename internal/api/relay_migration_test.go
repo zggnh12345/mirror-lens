@@ -1,8 +1,10 @@
 package api
 
 import (
+	"bytes"
 	"encoding/json"
 	"errors"
+	"log/slog"
 	"strings"
 	"testing"
 	"time"
@@ -162,4 +164,69 @@ func containsAll(s string, subs ...string) bool {
 		}
 	}
 	return true
+}
+
+// 旧 IP 非公网但解析成功：不沿用旧 IP，清空并按当前解析写 pending 并告警。
+func TestLegacyEmptyPinHostNonPublicOldIPBecomesPending(t *testing.T) {
+	st, _ := newTestServer(t)
+	stubLookup(t, []string{"8.8.8.8"}, nil)
+	s, _ := newPinServer(t, st)
+	id := addRelay(t, st, "https://relay.example:443")
+	makeLegacyEmptyPin(t, st, id, "10.0.0.5", "")
+
+	if err := s.syncTrusted(); err != nil {
+		t.Fatal(err)
+	}
+	host, state, v4, v6, confirmedAt, _ := readPinRow(t, st, id)
+	if host != "relay.example:443" || state != "pending" || v4 != "8.8.8.8" || v6 != "" || confirmedAt != 0 {
+		t.Fatalf("非公网旧 IP 应被清空并转 pending: host=%q state=%q v4=%q v6=%q conf=%d", host, state, v4, v6, confirmedAt)
+	}
+}
+
+// 迁移失败路径必须输出 WARN 级日志（不是被标准库 log 映射成 INFO）。
+func TestLegacyMigrationEmitsWarnOnMismatch(t *testing.T) {
+	oldDefault := slog.Default()
+	var buf bytes.Buffer
+	slog.SetDefault(slog.New(slog.NewTextHandler(&buf, &slog.HandlerOptions{Level: slog.LevelWarn})))
+	t.Cleanup(func() { slog.SetDefault(oldDefault) })
+
+	st, _ := newTestServer(t)
+	stubLookup(t, []string{"8.8.8.8"}, nil)
+	s, _ := newPinServer(t, st)
+	id := addRelay(t, st, "https://relay.example:443")
+	makeLegacyEmptyPin(t, st, id, "1.1.1.1", "")
+	if err := s.syncTrusted(); err != nil {
+		t.Fatal(err)
+	}
+	out := buf.String()
+	if !strings.Contains(out, "level=WARN") || !strings.Contains(out, "pending") {
+		t.Fatalf("迁移不一致应写 WARN 日志，实际: %q", out)
+	}
+}
+
+// 迁移窗口内的 unresolved 仍是 warning（沿用系统解析），不能标成 paused 已暂停。
+func TestUnresolvedGraceWindowIsWarningNotPaused(t *testing.T) {
+	st, h := newTestServer(t)
+	ck := setupPanel(t, h)
+	id := addRelay(t, st, "https://relay.example:443")
+	if err := st.SetRelayPin(id, "unresolved", "", "", time.Now().Add(time.Hour).Unix()); err != nil {
+		t.Fatal(err)
+	}
+	rec := get(h, "/api/trusted", nil, ck)
+	if rec.Code != 200 {
+		t.Fatalf("状态码 %d: %s", rec.Code, rec.Body.String())
+	}
+	var out struct {
+		Alerts []struct {
+			ID     int64  `json:"id"`
+			Level  string `json:"level"`
+			Reason string `json:"reason"`
+		} `json:"alerts"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &out); err != nil {
+		t.Fatal(err)
+	}
+	if len(out.Alerts) != 1 || out.Alerts[0].Level != "warning" || !strings.Contains(out.Alerts[0].Reason, "迁移窗口") {
+		t.Fatalf("窗口内 unresolved 应为 warning 语义: %+v", out.Alerts)
+	}
 }

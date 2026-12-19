@@ -48,6 +48,9 @@ func (t *GuardedTransport) RoundTrip(req *http.Request) (*http.Response, error) 
 
 // UnderlyingTransport exposes the owned pool for trusted TLS/SNI configuration.
 func (t *GuardedTransport) UnderlyingTransport() *http.Transport { return t.transport }
+
+// UnderlyingFallbackTransport 暴露降级用的 HTTP/1.1 连接池（与外层共用拨号/校验配置）。
+func (t *GuardedTransport) UnderlyingFallbackTransport() *http.Transport { return t.fallback }
 func (t *GuardedTransport) CloseIdleConnections() {
 	t.transport.CloseIdleConnections()
 	if t.fallback != nil {
@@ -98,7 +101,7 @@ func http1FallbackEligible(req *http.Request) bool {
 		return false
 	}
 	// GET/HEAD 正常无 body；带 body 时必须可重放，否则不重试。
-	return req.Body == nil || req.GetBody != nil
+	return req.Body == nil || req.Body == http.NoBody || req.GetBody != nil
 }
 
 func retryHTTP1(req *http.Request, resp *http.Response, err error, fallback http.RoundTripper) (*http.Response, error) {

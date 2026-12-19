@@ -97,6 +97,10 @@ func (s *Server) trusted(w http.ResponseWriter, r *http.Request) {
 				alerts = append(alerts, map[string]any{
 					"id": pin.ID, "name": pin.Name, "reason": reason, "level": "paused",
 				})
+			} else if pin.PinState == "unresolved" {
+				alerts = append(alerts, map[string]any{
+					"id": pin.ID, "name": pin.Name, "reason": "未钉住，迁移窗口内沿用系统解析", "level": "warning",
+				})
 			} else if pin.PinState == "pending" {
 				alerts = append(alerts, map[string]any{
 					"id": pin.ID, "name": pin.Name, "reason": "已按当前解析钉住新地址，待确认", "level": "pending",

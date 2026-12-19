@@ -378,8 +378,8 @@ func (g *Gateway) upstreamRequestFrom(ctx context.Context, plan *adapter.Plan, p
 	attempts := 0
 	var lastErr error
 	var i int
-	// reselect：代次失效时丢弃整条旧链并按新快照重建；但已尝试过的源
-	// 跨代保留在 seen 里，新快照不得把刚失败/超时的源再派发一次。
+	// reselect：代次失效时丢弃整条旧链并按新快照重建；但已实际派发过的源
+	// 跨代保留在 tried 里，新快照不得把刚失败/超时的源再派发一次。
 	// 次数受 MaxReselect 约束，等待预算不重开。
 	reselect := func() bool {
 		reselects++
@@ -457,7 +457,6 @@ func (g *Gateway) upstreamRequestFrom(ctx context.Context, plan *adapter.Plan, p
 		}
 		if t.c != nil {
 			seen[t.c.ID] = true
-			tried[t.c.ID] = true
 		}
 		// 分段复算：手动段耗尽后进入自动后备时，不能再沿用首派的等待判定，
 		// 必须按当前候选与它的后继重新跑 F07/D-4。
@@ -497,6 +496,11 @@ func (g *Gateway) upstreamRequestFrom(ctx context.Context, plan *adapter.Plan, p
 				break
 			}
 			continue
+		}
+		// 拿到租约且通过代次预占后才算真正派发：租约失败/代次失效重选时
+		// 该候选没有拨过号，仍允许后续重新派发。
+		if t.c != nil {
+			tried[t.c.ID] = true
 		}
 		// L1-F1：探测资格在 doUpstream → openUpstreamAs 真正派发前占用；
 		// 这里只做预占可见性检查会与派发处重复占用，故不在此占用。

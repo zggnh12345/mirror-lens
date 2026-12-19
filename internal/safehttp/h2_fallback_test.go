@@ -89,6 +89,18 @@ func TestHTTP1FallbackNotUsedForPostOrNonIdempotent(t *testing.T) {
 	if primaryCalls != 1 || fallbackCalls != 0 {
 		t.Fatalf("POST 不得调用降级 Transport: primary=%d fallback=%d", primaryCalls, fallbackCalls)
 	}
+
+	// GET 带 http.NoBody 仍是幂等请求，应允许降级重试。
+	primaryCalls, fallbackCalls = 0, 0
+	noBodyReq, _ := http.NewRequest(http.MethodGet, "https://example.test/a", http.NoBody)
+	resp, err = tr.RoundTrip(noBodyReq)
+	if err != nil || resp == nil || resp.StatusCode != 200 {
+		t.Fatalf("GET http.NoBody 应降级成功: resp=%v err=%v", resp, err)
+	}
+	resp.Body.Close()
+	if primaryCalls != 1 || fallbackCalls != 1 {
+		t.Fatalf("GET http.NoBody 应各调用一次: primary=%d fallback=%d", primaryCalls, fallbackCalls)
+	}
 }
 
 // silentHTTP2Proxy 把已建立的连接变成黑洞（读写都不再转发），新连接仍正常。
@@ -138,10 +150,6 @@ func silentHTTP2Proxy(t *testing.T, backend string) (addr string, silent *atomic
 // 静默失效的 HTTP/2 连接应被健康检查发现并关闭，随后同一请求由 HTTP/1.1
 // 降级重试成功（不会无限复用死连接）。
 func TestSilentHTTP2ConnectionDetectedWithinPingBudget(t *testing.T) {
-	oldSend, oldPing := http2SendPingTimeout, http2PingTimeout
-	http2SendPingTimeout, http2PingTimeout = 150*time.Millisecond, 150*time.Millisecond
-	t.Cleanup(func() { http2SendPingTimeout, http2PingTimeout = oldSend, oldPing })
-
 	var buf bytes.Buffer
 	oldLog := log.Writer()
 	log.SetOutput(&buf)
@@ -160,6 +168,8 @@ func TestSilentHTTP2ConnectionDetectedWithinPingBudget(t *testing.T) {
 	g := New(Options{AllowLoopback: true})
 	cli := g.Client()
 	gt := cli.Transport.(*GuardedTransport)
+	// 用短健康检查参数加速测试；产品默认仍是 5s/3s 常量。
+	gt.UnderlyingTransport().HTTP2 = &http.HTTP2Config{SendPingTimeout: 150 * time.Millisecond, PingTimeout: 150 * time.Millisecond}
 	gt.SetTLSClientConfigForTest(&tls.Config{InsecureSkipVerify: true})
 
 	url := "https://" + addr + "/"

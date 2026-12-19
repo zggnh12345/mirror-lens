@@ -22,7 +22,7 @@ import (
 // SendPingTimeout 无帧后发 PING，PingTimeout 内无 ACK 即关闭摘除。
 // 见 golang/go#82770：Go 1.27.3 的 RST_STREAM 附带 PING 没有超时，默认会
 // 一直复用死连接直到内核放弃 TCP。
-var (
+const (
 	http2SendPingTimeout = 5 * time.Second
 	http2PingTimeout     = 3 * time.Second
 )

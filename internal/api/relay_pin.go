@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"github.com/zggnh12345/mirror-lens/internal/logging"
 	"log"
+	"log/slog"
 	"net"
 	"net/netip"
 	"strings"
@@ -171,7 +172,7 @@ func (s *Server) migrateLegacyPinHosts() error {
 				return err
 			}
 			if ok {
-				log.Printf("信任中转 %s 旧 pin_host 已补全为 %s，但旧钉住 IP 未通过一致校验，已清空旧 IP 并按当前解析转 pending（待确认）", r.Name, want)
+				slog.Warn("信任中转旧 pin_host 已补全，但旧钉住 IP 未通过一致校验，已清空旧 IP 并按当前解析转 pending（待确认）", "source", r.Name, "pin_host", want)
 			}
 			continue
 		}
@@ -181,8 +182,8 @@ func (s *Server) migrateLegacyPinHosts() error {
 			return err
 		}
 		if migrated {
-			log.Printf("信任中转 %s 旧 pin_host 已补全为 %s，但解析失败：%v；进入迁移窗口至 %s",
-				r.Name, want, rerr, until.Format("2006-01-02 15:04"))
+			slog.Warn("信任中转旧 pin_host 已补全，但解析失败，进入迁移窗口",
+				"source", r.Name, "pin_host", want, "error", rerr, "until", until.Format("2006-01-02 15:04"))
 		}
 	}
 	return nil
@@ -196,7 +197,7 @@ func (s *Server) checkConfirmedPinDriftOnce() {
 	}
 	list, err := s.st.ListTrustedRelays()
 	if err != nil {
-		log.Printf("信任中转 DNS 漂移巡检读取失败：%v", err)
+		slog.Warn("信任中转 DNS 漂移巡检读取失败", "error", err)
 		return
 	}
 	timeout := s.relayResolverTimeout()
@@ -206,7 +207,7 @@ func (s *Server) checkConfirmedPinDriftOnce() {
 		}
 		v4, v6, err := resolveRelayHost(t.PinHost, timeout)
 		if err != nil {
-			log.Printf("信任中转 %s DNS 漂移巡检解析失败（保持原 pin）：%v", t.Name, err)
+			slog.Warn("信任中转 DNS 漂移巡检解析失败（保持原 pin）", "source", t.Name, "error", err)
 			continue
 		}
 		pinned := append(store.RelayPinIPs(t.PinIPv4), store.RelayPinIPs(t.PinIPv6)...)
@@ -233,7 +234,7 @@ func (s *Server) checkConfirmedPinDriftOnce() {
 		}
 		detail := fmt.Sprintf("钉住 %s，当前 DNS %s", strings.Join(pinned, ","), strings.Join(resolved, ","))
 		s.setPinDrift(t.ID, detail)
-		log.Printf("信任中转 %s 的 DNS 与已确认钉住地址不一致（保持原 pin，不自动切换）：%s", t.Name, detail)
+		slog.Warn("信任中转 DNS 与已确认钉住地址不一致（保持原 pin，不自动切换）", "source", t.Name, "pinned", strings.Join(pinned, ","), "resolved", strings.Join(resolved, ","))
 	}
 }
 
@@ -258,7 +259,7 @@ func (s *Server) pinDriftDetail(id int64) string {
 	return s.pinDrift[id]
 }
 
-// relayPausedReason 返回信任中转当前被暂停使用的可读原因；可拨号返回空串。
+// relayPausedReason 返回信任中转被暂停使用的可读原因；可拨号/迁移窗口内返回空串。
 func relayPausedReason(t store.TrustedRelay) string {
 	switch t.PinState {
 	case "expired":
@@ -269,6 +270,9 @@ func relayPausedReason(t store.TrustedRelay) string {
 		return "无可路由 Endpoint，需重新确认"
 	case "":
 		return "尚未确认钉住地址"
+	case "unresolved":
+		// 迁移窗口内仍按系统解析拨号，不是暂停；窗口过后会先转成 expired。
+		return ""
 	}
 	if strings.TrimSpace(t.PinHost) == "" {
 		return "缺少钉住的主机名"

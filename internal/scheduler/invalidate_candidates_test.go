@@ -60,7 +60,7 @@ func TestConfigWriteBumpsEpochAndInvalidatesInflight(t *testing.T) {
 }
 
 // 候选全空时仍返回空集，不凭空伪造候选；缓存失效不改变代次有效性。
-func TestMissingAllCandidatesStillFailsClosed(t *testing.T) {
+func TestEmptySchedulerCandidatesDoNotFabricate(t *testing.T) {
 	st, err := store.Open(filepath.Join(t.TempDir(), "t.db"))
 	if err != nil {
 		t.Fatal(err)
