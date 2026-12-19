@@ -5,7 +5,8 @@
 - 实现提交：`8d3564e`（调度代次/缓存）、`fd49dba`（信任中转 pin 迁移/可见性）、`f311179`（HTTP/2 健康检查/降级）、`b588933`（版本 3.5.34）；
   独立复核修正：`009d2d9`（WARN 告警、真实 socket 测试、启动漂移巡检、fail-closed 覆盖）、`910c61c`（GET http.NoBody 降级）、`37d2455`（G5 运行日志输出）
 - 复核二轮修正：`114847b`（stream 重选测试直达 upstreamRequestFrom、并发迁移、漂移 goroutine 仅 WithConfig 生产启动）
-- 门禁绑定 HEAD：`114847bce4876df03da7d782adeba461b4b485d9`
+- G6 性能补齐：补充任务书 `docs/3.5.34-unattended-delivery-R0.2-G6.md`/`R0.3-G6.md`/`R0.4-G6.md`；性能修复 `9dd1e18`（`tried` map 按需分配）、`1f63e61`（回调合并为单指针保持 Engine 尺寸类）
+- 门禁绑定 HEAD：`1f63f705de048d411f6fa9cfbeccd64bd6f7980d`（代码 HEAD `1f63e610fe370ccf5124eb44568760d76479f728`）
 - 工具链：`go1.27.3 linux/amd64`；门禁运行 `TMPDIR=/tmp`
 
 ## G0 取证
@@ -17,7 +18,7 @@
   只设 `PingTimeout` 无效；HTTP/1.1 下一次请求即可新开连接。
 - `g0/http2-wedge-probe.go.txt`：复现探针源码（说明性副本，不参与编译）。
 
-## G4 门禁（HEAD 114847b，日志见 g4/）
+## G4 门禁（HEAD 1f63f70，代码 HEAD 1f63e61，日志见 g4/）
 
 - `gofmt.log`：`gofmt -l .` 无输出，RC=0
 - `vet.log`：`go vet ./...` RC=0
@@ -28,7 +29,7 @@
   说明：`-count=20` 按本次新增与关键回归测试具名执行；全套 gateway 单轮约 126s、api 约 32s，
   整包 20 轮不现实，未伪称整包 20 轮。
 - `binary.log`：`CGO_ENABLED=0` 静态构建成功；`readelf -l` 无 interpreter；`--version` 输出
-  `mirror-lens 3.5.34`；二进制 SHA-256 `2884210fe6d9e2900942440fee97f609a1e14ef2b239ab2ed4c8695a0cceb16a`（构建产物不入库/不入交付包）。
+  `mirror-lens 3.5.34`；二进制 SHA-256 `0ca3db9133725af8a985da065edc8f4a10513fbf166bfed93b3c683a528f7946`（构建产物不入库/不入交付包）。
 - `version-assertions.log`：Go 文件中无 `3.5.33` 残留；版本常量与断言为 `3.5.34`。
 - `callsite-classification.txt`：写口分类与 ArchiveSource/Wake 既有语义确认。
 - 注：`count20_*.log` 为受影响具名测试子集（非整包 20 轮），每份日志头部保留完整 CMD；整包网关单轮约 126s、API 约 32s，本环境不伪造整包 20 轮。
@@ -48,6 +49,12 @@
   `rollback-old-store-read.go.txt`。
 - `stream-reselect-counterfactual.log`：临时禁用 `stream.go` 跨代 `tried` 跳过后两用例均失败
   （`hitsA=2`、`origin-body`），证明测试覆盖的是 `stream.go` 重选路径而非 `/raw/` mock 路径。
+
+## G6 性能对照（`g6/PERFORMANCE.md`）
+
+- R0.2 试跑同版 A/A 噪声超门限，判无效留痕 `g6/r02-invalid/`；R0.3 正式对照因 `BenchmarkG6RoundLifecycle100` B/op +16（p_adj=0.007）判 FAIL 并留痕 `g6/r03-attempt1-fail/`；修复 `9dd1e18`、`1f63e61` 后 R0.4 重跑：24 项单侧检验 Holm 校正无显著变慢（最小 p_adj=0.905），`PASS`。
+- 基线/候选 7 轮交错原始日志 `g6/r03-aa.log`、`g6/r04-formal.log`，解析脚本/结果 `g6/analyze_r03.py`、`g6/r04-analysis.json`，二进制 SHA `g6/BINARIES-SHA256.txt`，冻结记录 `g6/R04-FREEZE.txt`。
+- 硬门槛：只允许提升或持平、任何指标不允许降低、不设固定百分比容忍带；点估计波动不写成提升。
 
 ## 范围与回滚
 

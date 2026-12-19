@@ -1,0 +1,20 @@
+verdict PASS
+missing []
+AA fail []
+AA BenchmarkAddSourceHostG6 dp50=-0.09% dp95=11.12% Bdelta=-0.006% allocEq=True p=0.8048
+AA BenchmarkDockerCandidates300 dp50=0.65% dp95=2.09% Bdelta=0.000% allocEq=True p=0.3829
+AA BenchmarkG6RoundLifecycle100 dp50=-0.31% dp95=-0.51% Bdelta=0.000% allocEq=True p=0.9015
+AA BenchmarkLegacyPerSourceSamples300 dp50=-0.66% dp95=-1.12% Bdelta=0.000% allocEq=True p=0.3176
+AA BenchmarkRegistryAnonymousCacheHit dp50=-0.12% dp95=11.96% Bdelta=0.000% allocEq=True p=1.0000
+AA BenchmarkRegistryCandidates300 dp50=0.02% dp95=0.25% Bdelta=0.000% allocEq=True p=1.0000
+AA BenchmarkRegistryPrivateBypass dp50=1.27% dp95=-13.87% Bdelta=0.000% allocEq=True p=0.3829
+AA BenchmarkReplicaTargetsFourReplicas dp50=-0.35% dp95=-0.35% Bdelta=0.000% allocEq=True p=0.1282
+FORMAL fail []
+F BenchmarkAddSourceHostG6 ns 963186->959101 (-0.42%) pslow=0.5492 adj=1.000 | B 17208->17209 adj=1.000 | alloc 457->457 adj=1.000
+F BenchmarkDockerCandidates300 ns 2594217->2594164 (-0.00%) pslow=0.8086 adj=1.000 | B 470753->470753 adj=1.000 | alloc 4552->4552 adj=1.000
+F BenchmarkG6RoundLifecycle100 ns 17251->17315 (0.37%) pslow=0.0393 adj=0.905 | B 17584->17584 adj=1.000 | alloc 123->123 adj=1.000
+F BenchmarkLegacyPerSourceSamples300 ns 21482100->21622028 (0.65%) pslow=0.1588 adj=1.000 | B 1157520->1157520 adj=1.000 | alloc 28080->28080 adj=1.000
+F BenchmarkRegistryAnonymousCacheHit ns 143565->145041 (1.03%) pslow=0.0087 adj=0.210 | B 47364->47364 adj=1.000 | alloc 195->195 adj=1.000
+F BenchmarkRegistryCandidates300 ns 3007654->3002697 (-0.16%) pslow=0.7325 adj=1.000 | B 473680->473680 adj=1.000 | alloc 4854->4854 adj=1.000
+F BenchmarkRegistryPrivateBypass ns 169195->170557 (0.80%) pslow=0.2675 adj=1.000 | B 65939->65939 adj=1.000 | alloc 391->391 adj=1.000
+F BenchmarkReplicaTargetsFourReplicas ns 1835586->1819562 (-0.87%) pslow=0.9913 adj=1.000 | B 61292->61293 adj=1.000 | alloc 1100->1100 adj=1.000

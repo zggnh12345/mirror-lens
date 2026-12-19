@@ -1,13 +1,13 @@
-HEAD=114847bce4876df03da7d782adeba461b4b485d9
+HEAD=1f63f705de048d411f6fa9cfbeccd64bd6f7980d
 CMD=go test ./internal/gateway -run 'TestG5ProbeCacheInvalidateDoesNotInterruptInflight|TestMissingAllCandidatesStillFailsClosed|TestReselectPreservesSeenAcrossEpochChange' -count=1 -v
 === RUN   TestMissingAllCandidatesStillFailsClosed
-2026/12/19 09:25:28 INFO 源未命中，换下一个 request_id="" kind=raw cache_key="" source=A status=404
---- PASS: TestMissingAllCandidatesStillFailsClosed (0.04s)
+2026/12/19 10:16:21 INFO 源未命中，换下一个 request_id="" kind=raw cache_key="" source=A status=404
+--- PASS: TestMissingAllCandidatesStillFailsClosed (0.05s)
 === RUN   TestG5ProbeCacheInvalidateDoesNotInterruptInflight
---- PASS: TestG5ProbeCacheInvalidateDoesNotInterruptInflight (0.08s)
+--- PASS: TestG5ProbeCacheInvalidateDoesNotInterruptInflight (0.05s)
 === RUN   TestReselectPreservesSeenAcrossEpochChange
-2026/12/19 09:25:28 INFO 源未命中，换下一个 request_id="" kind=raw cache_key="" source=a status=404
---- PASS: TestReselectPreservesSeenAcrossEpochChange (0.07s)
+2026/12/19 10:16:21 INFO 源未命中，换下一个 request_id="" kind=raw cache_key="" source=a status=404
+--- PASS: TestReselectPreservesSeenAcrossEpochChange (0.04s)
 PASS
-ok  	github.com/zggnh12345/mirror-lens/internal/gateway	0.212s
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	0.154s
 RC=0

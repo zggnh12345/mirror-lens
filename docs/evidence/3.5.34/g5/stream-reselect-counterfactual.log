@@ -1,15 +1,15 @@
-HEAD=114847bce4876df03da7d782adeba461b4b485d9
+HEAD=1f63f705de048d411f6fa9cfbeccd64bd6f7980d
 COUNTERFACTUAL: 临时禁用 stream.go 跨代 tried 跳过（未提交）后跑两用例，验证测试可捕获旧回归
 CMD=go test ./internal/gateway -run 'TestMissingAllCandidatesStillFailsClosed|TestReselectPreservesSeenAcrossEpochChange' -count=1
-2026/12/19 09:25:36 INFO 源未命中，换下一个 request_id="" kind=raw cache_key="" source=A status=404
-2026/12/19 09:25:36 INFO 源未命中，换下一个 request_id="" kind=raw cache_key="" source=A status=404
+2026/12/19 10:16:39 INFO 源未命中，换下一个 request_id="" kind=raw cache_key="" source=A status=404
+2026/12/19 10:16:39 INFO 源未命中，换下一个 request_id="" kind=raw cache_key="" source=A status=404
 --- FAIL: TestMissingAllCandidatesStillFailsClosed (0.04s)
     failclosed_test.go:75: 已派发过的 A 不得在重选中再次派发: hitsA=2
-2026/12/19 09:25:36 INFO 源未命中，换下一个 request_id="" kind=raw cache_key="" source=a status=404
-2026/12/19 09:25:36 INFO 源未命中，换下一个 request_id="" kind=raw cache_key="" source=a status=404
---- FAIL: TestReselectPreservesSeenAcrossEpochChange (0.04s)
+2026/12/19 10:16:40 INFO 源未命中，换下一个 request_id="" kind=raw cache_key="" source=a status=404
+2026/12/19 10:16:40 INFO 源未命中，换下一个 request_id="" kind=raw cache_key="" source=a status=404
+--- FAIL: TestReselectPreservesSeenAcrossEpochChange (0.05s)
     reselect_seen_test.go:71: 应由 B 供货，实际 "origin-body"
 FAIL
-FAIL	github.com/zggnh12345/mirror-lens/internal/gateway	0.088s
+FAIL	github.com/zggnh12345/mirror-lens/internal/gateway	0.101s
 FAIL
 RC=1

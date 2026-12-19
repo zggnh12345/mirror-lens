@@ -1,0 +1,6 @@
+da58e65955b7c3a8e0413636e91380bb28a7f10c7b83f99adc9e790b7dcaef8b  .bench/gateway.test
+7a140631c3b2e1e9140bc3e4a5edbaeb3d212f7068b944f5978bc3218ba6cdf0  .bench/runner.test
+9ffa3e82eecc9307b67e7b814f6031c4b846474d539fc45ac3003463736d980e  .bench/store.test
+379e29839452ed28b2d2de3f79c7621edc1159cdbc19a955caceb3087865220f  ../perf-base/.bench/gateway.test
+1cd78c9dffa9002be0f9b515214d8cc966c05570d65272960f75447ba4074127  ../perf-base/.bench/runner.test
+c0bfe4c142ffade69901da9fb80d716e8d0c6337ea4db2e1ce6ec6a8cabfeb76  ../perf-base/.bench/store.test

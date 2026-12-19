@@ -1,0 +1,395 @@
+{
+  "missing_samples": [],
+  "benchmarks": [
+    "BenchmarkAddSourceHostG6",
+    "BenchmarkDockerCandidates300",
+    "BenchmarkG6RoundLifecycle100",
+    "BenchmarkLegacyPerSourceSamples300",
+    "BenchmarkRegistryAnonymousCacheHit",
+    "BenchmarkRegistryCandidates300",
+    "BenchmarkRegistryPrivateBypass",
+    "BenchmarkReplicaTargetsFourReplicas"
+  ],
+  "AA": {
+    "fail": [
+      "BenchmarkAddSourceHostG6",
+      "BenchmarkDockerCandidates300",
+      "BenchmarkLegacyPerSourceSamples300",
+      "BenchmarkRegistryAnonymousCacheHit",
+      "BenchmarkRegistryCandidates300",
+      "BenchmarkRegistryPrivateBypass",
+      "BenchmarkReplicaTargetsFourReplicas"
+    ],
+    "details": {
+      "BenchmarkAddSourceHostG6": {
+        "p_two": 0.9015151515151515,
+        "det_equal": false,
+        "A_p50": 870107.0,
+        "A_p95": 1045880.2999999999,
+        "A2_p50": 866822.0,
+        "A2_p95": 1131261.0999999999,
+        "delta_p50_pct": -0.3775397738439046,
+        "delta_p95_pct": 8.163534584215792
+      },
+      "BenchmarkDockerCandidates300": {
+        "p_two": 0.7103729603729604,
+        "det_equal": false,
+        "A_p50": 2624340.0,
+        "A_p95": 2750221.3,
+        "A2_p50": 2607472.0,
+        "A2_p95": 2648500.9,
+        "delta_p50_pct": -0.6427520824283439,
+        "delta_p95_pct": -3.6986259978424196
+      },
+      "BenchmarkG6RoundLifecycle100": {
+        "p_two": 0.62004662004662,
+        "det_equal": true,
+        "A_p50": 17348.0,
+        "A_p95": 20877.399999999998,
+        "A2_p50": 16833.0,
+        "A2_p95": 28618.59999999999,
+        "delta_p50_pct": -2.9686419183767576,
+        "delta_p95_pct": 37.07932980160362
+      },
+      "BenchmarkLegacyPerSourceSamples300": {
+        "p_two": 0.25932400932400934,
+        "det_equal": false,
+        "A_p50": 21232829.0,
+        "A_p95": 21605513.0,
+        "A2_p50": 21403963.0,
+        "A2_p95": 21601836.2,
+        "delta_p50_pct": 0.8059877466163323,
+        "delta_p95_pct": -0.017017878723823987
+      },
+      "BenchmarkRegistryAnonymousCacheHit": {
+        "p_two": 1.0,
+        "det_equal": false,
+        "A_p50": 202675.0,
+        "A_p95": 281429.39999999997,
+        "A2_p50": 177613.0,
+        "A2_p95": 288274.79999999993,
+        "delta_p50_pct": -12.365609966695445,
+        "delta_p95_pct": 2.4323684732298734
+      },
+      "BenchmarkRegistryCandidates300": {
+        "p_two": 0.7103729603729604,
+        "det_equal": false,
+        "A_p50": 2999785.0,
+        "A_p95": 3218428.5,
+        "A2_p50": 3045077.0,
+        "A2_p95": 3198838.7,
+        "delta_p50_pct": 1.509841538643597,
+        "delta_p95_pct": -0.6086759423115873
+      },
+      "BenchmarkRegistryPrivateBypass": {
+        "p_two": 0.09731934731934731,
+        "det_equal": false,
+        "A_p50": 458273.0,
+        "A_p95": 805215.3999999998,
+        "A2_p50": 241564.0,
+        "A2_p95": 524036.1999999997,
+        "delta_p50_pct": -47.2881884815383,
+        "delta_p95_pct": -34.91974942357041
+      },
+      "BenchmarkReplicaTargetsFourReplicas": {
+        "p_two": 0.7103729603729604,
+        "det_equal": false,
+        "A_p50": 1843470.0,
+        "A_p95": 1882167.8,
+        "A2_p50": 1839695.0,
+        "A2_p95": 1913463.0999999999,
+        "delta_p50_pct": -0.20477686102838843,
+        "delta_p95_pct": 1.6627263520287539
+      }
+    },
+    "holm_adj_p": {
+      "BenchmarkAddSourceHostG6": 1.0,
+      "BenchmarkDockerCandidates300": 1.0,
+      "BenchmarkG6RoundLifecycle100": 1.0,
+      "BenchmarkLegacyPerSourceSamples300": 1.0,
+      "BenchmarkRegistryAnonymousCacheHit": 1.0,
+      "BenchmarkRegistryCandidates300": 1.0,
+      "BenchmarkRegistryPrivateBypass": 0.7785547785547785,
+      "BenchmarkReplicaTargetsFourReplicas": 1.0
+    },
+    "rejected": {
+      "BenchmarkAddSourceHostG6": false,
+      "BenchmarkDockerCandidates300": false,
+      "BenchmarkG6RoundLifecycle100": false,
+      "BenchmarkLegacyPerSourceSamples300": false,
+      "BenchmarkRegistryAnonymousCacheHit": false,
+      "BenchmarkRegistryCandidates300": false,
+      "BenchmarkRegistryPrivateBypass": false,
+      "BenchmarkReplicaTargetsFourReplicas": false
+    }
+  },
+  "FORMAL": {
+    "fail": [
+      "BenchmarkAddSourceHostG6",
+      "BenchmarkG6RoundLifecycle100",
+      "BenchmarkRegistryPrivateBypass"
+    ],
+    "details": {
+      "BenchmarkAddSourceHostG6": {
+        "base_p50": 887126.0,
+        "cand_p50": 952904.0,
+        "base_p95": 939094.6,
+        "cand_p95": 1670973.4999999993,
+        "p_cand_slower": 0.9635780885780886,
+        "base_B": 17068,
+        "cand_B": 17125,
+        "base_alloc": 437,
+        "cand_alloc": 437,
+        "det_increase": true,
+        "base_samples": [
+          887126.0,
+          945946.0,
+          856149.0,
+          837980.0,
+          923108.0,
+          859773.0,
+          897250.0
+        ],
+        "cand_samples": [
+          1003639.0,
+          952904.0,
+          986509.0,
+          851705.0,
+          1956974.0,
+          937946.0,
+          878609.0
+        ]
+      },
+      "BenchmarkDockerCandidates300": {
+        "base_p50": 2653677.0,
+        "cand_p50": 2593236.0,
+        "base_p95": 2982488.0999999996,
+        "cand_p95": 2701944.1,
+        "p_cand_slower": 0.19143356643356643,
+        "base_B": 470755,
+        "cand_B": 470754,
+        "base_alloc": 4552,
+        "cand_alloc": 4552,
+        "det_increase": false,
+        "base_samples": [
+          2653677.0,
+          2512503.0,
+          2545120.0,
+          2727570.0,
+          2540867.0,
+          3069177.0,
+          2780214.0
+        ],
+        "cand_samples": [
+          2721205.0,
+          2618087.0,
+          2534409.0,
+          2593236.0,
+          2511770.0,
+          2657002.0,
+          2543868.0
+        ]
+      },
+      "BenchmarkG6RoundLifecycle100": {
+        "base_p50": 16786.0,
+        "cand_p50": 19179.0,
+        "base_p95": 18471.9,
+        "cand_p95": 21726.299999999996,
+        "p_cand_slower": 0.8773310023310024,
+        "base_B": 17584,
+        "cand_B": 17600,
+        "base_alloc": 123,
+        "cand_alloc": 123,
+        "det_increase": true,
+        "base_samples": [
+          17192.0,
+          18453.0,
+          18480.0,
+          16373.0,
+          16422.0,
+          15264.0,
+          16786.0
+        ],
+        "cand_samples": [
+          15617.0,
+          16786.0,
+          15473.0,
+          22803.0,
+          19179.0,
+          19182.0,
+          19214.0
+        ]
+      },
+      "BenchmarkLegacyPerSourceSamples300": {
+        "base_p50": 21180620.0,
+        "cand_p50": 21346655.0,
+        "base_p95": 21531743.8,
+        "cand_p95": 21474427.1,
+        "p_cand_slower": 0.9868881118881119,
+        "base_B": 1157523,
+        "cand_B": 1157523,
+        "base_alloc": 28080,
+        "cand_alloc": 28080,
+        "det_increase": false,
+        "base_samples": [
+          21291956.0,
+          21100838.0,
+          21248275.0,
+          21162008.0,
+          21180620.0,
+          21634510.0,
+          21179910.0
+        ],
+        "cand_samples": [
+          21389795.0,
+          21314727.0,
+          21346655.0,
+          21376246.0,
+          21293804.0,
+          21510698.0,
+          21249228.0
+        ]
+      },
+      "BenchmarkRegistryAnonymousCacheHit": {
+        "base_p50": 210261.0,
+        "cand_p50": 135041.0,
+        "base_p95": 259257.0,
+        "cand_p95": 267204.0999999999,
+        "p_cand_slower": 0.0641025641025641,
+        "base_B": 47427,
+        "cand_B": 47427,
+        "base_alloc": 194,
+        "cand_alloc": 194,
+        "det_increase": false,
+        "base_samples": [
+          166295.0,
+          210261.0,
+          259530.0,
+          258620.0,
+          249438.0,
+          186724.0,
+          132792.0
+        ],
+        "cand_samples": [
+          157281.0,
+          124440.0,
+          114667.0,
+          128806.0,
+          202753.0,
+          135041.0,
+          294826.0
+        ]
+      },
+      "BenchmarkRegistryCandidates300": {
+        "base_p50": 2998363.0,
+        "cand_p50": 2977496.0,
+        "base_p95": 3062686.9,
+        "cand_p95": 3129345.1,
+        "p_cand_slower": 0.45075757575757575,
+        "base_B": 473683,
+        "cand_B": 473683,
+        "base_alloc": 4854,
+        "cand_alloc": 4854,
+        "det_increase": false,
+        "base_samples": [
+          2998363.0,
+          3070738.0,
+          3017086.0,
+          2961114.0,
+          2992555.0,
+          2924539.0,
+          3043901.0
+        ],
+        "cand_samples": [
+          3108539.0,
+          2899917.0,
+          3138262.0,
+          2919118.0,
+          2923725.0,
+          2977496.0,
+          3071875.0
+        ]
+      },
+      "BenchmarkRegistryPrivateBypass": {
+        "base_p50": 278540.0,
+        "cand_p50": 292489.0,
+        "base_p95": 517725.4999999999,
+        "cand_p95": 418948.79999999993,
+        "p_cand_slower": 0.6899766899766899,
+        "base_B": 67362,
+        "cand_B": 67504,
+        "base_alloc": 393,
+        "cand_alloc": 394,
+        "det_increase": true,
+        "base_samples": [
+          226792.0,
+          232732.0,
+          278540.0,
+          412414.0,
+          233372.0,
+          306218.0,
+          562859.0
+        ],
+        "cand_samples": [
+          437958.0,
+          292489.0,
+          227544.0,
+          289525.0,
+          334183.0,
+          374594.0,
+          273948.0
+        ]
+      },
+      "BenchmarkReplicaTargetsFourReplicas": {
+        "base_p50": 1853277.0,
+        "cand_p50": 1821144.0,
+        "base_p95": 1901186.4,
+        "cand_p95": 1864967.0,
+        "p_cand_slower": 0.01893939393939394,
+        "base_B": 61725,
+        "cand_B": 61722,
+        "base_alloc": 1107,
+        "cand_alloc": 1107,
+        "det_increase": false,
+        "base_samples": [
+          1833359.0,
+          1836884.0,
+          1877557.0,
+          1882019.0,
+          1831035.0,
+          1909401.0,
+          1853277.0
+        ],
+        "cand_samples": [
+          1821144.0,
+          1812623.0,
+          1853746.0,
+          1806999.0,
+          1791582.0,
+          1830978.0,
+          1869776.0
+        ]
+      }
+    },
+    "rejected": {
+      "BenchmarkAddSourceHostG6": false,
+      "BenchmarkDockerCandidates300": false,
+      "BenchmarkG6RoundLifecycle100": false,
+      "BenchmarkLegacyPerSourceSamples300": false,
+      "BenchmarkRegistryAnonymousCacheHit": false,
+      "BenchmarkRegistryCandidates300": false,
+      "BenchmarkRegistryPrivateBypass": false,
+      "BenchmarkReplicaTargetsFourReplicas": false
+    },
+    "holm_adj_p": {
+      "BenchmarkAddSourceHostG6": 1.0,
+      "BenchmarkDockerCandidates300": 1.0,
+      "BenchmarkG6RoundLifecycle100": 1.0,
+      "BenchmarkLegacyPerSourceSamples300": 1.0,
+      "BenchmarkRegistryAnonymousCacheHit": 0.4487179487179487,
+      "BenchmarkRegistryCandidates300": 1.0,
+      "BenchmarkRegistryPrivateBypass": 1.0,
+      "BenchmarkReplicaTargetsFourReplicas": 0.15151515151515152
+    }
+  }
+}

@@ -1,0 +1,406 @@
+=== ROUND=1 SIDE=BASE TAG=formal BIN=store.test
+CMD=/opt/data/cache/scratch/ml-3.5.34/perf-base/.bench/store.test -test.run ^$ -test.bench ^(BenchmarkAddSourceHostG6|BenchmarkDockerCandidates300|BenchmarkLegacyPerSourceSamples300|BenchmarkRegistryCandidates300)$ -test.benchtime=1s -test.benchmem -test.count=1 -test.cpu=1
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/store
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkAddSourceHostG6           	    1168	    950302 ns/op	   17204 B/op	     456 allocs/op
+BenchmarkRegistryCandidates300     	     397	   3013898 ns/op	  473680 B/op	    4854 allocs/op
+BenchmarkDockerCandidates300       	     464	   2594217 ns/op	  470753 B/op	    4552 allocs/op
+BenchmarkLegacyPerSourceSamples300 	      55	  21577832 ns/op	 1157520 B/op	   28080 allocs/op
+PASS
+=== ROUND=1 SIDE=BASE TAG=formal BIN=gateway.test
+CMD=/opt/data/cache/scratch/ml-3.5.34/perf-base/.bench/gateway.test -test.run ^$ -test.bench ^(BenchmarkRegistryAnonymousCacheHit|BenchmarkRegistryPrivateBypass|BenchmarkReplicaTargetsFourReplicas)$ -test.benchtime=1s -test.benchmem -test.count=1 -test.cpu=1
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkRegistryAnonymousCacheHit  	    9620	    143565 ns/op	   47364 B/op	     195 allocs/op
+BenchmarkRegistryPrivateBypass      	    6651	    166660 ns/op	   65939 B/op	     391 allocs/op
+BenchmarkReplicaTargetsFourReplicas 	     660	   1848106 ns/op	   61291 B/op	    1100 allocs/op
+PASS
+=== ROUND=1 SIDE=BASE TAG=formal BIN=runner.test
+CMD=/opt/data/cache/scratch/ml-3.5.34/perf-base/.bench/runner.test -test.run ^$ -test.bench ^BenchmarkG6RoundLifecycle100$ -test.benchtime=1s -test.benchmem -test.count=1 -test.cpu=1
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/runner
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkG6RoundLifecycle100 	   69567	     17251 ns/op	   17584 B/op	     123 allocs/op
+PASS
+=== ROUND=1 SIDE=CAND TAG=formal BIN=store.test
+CMD=/opt/data/cache/scratch/ml-3.5.34/perf-cand/.bench/store.test -test.run ^$ -test.bench ^(BenchmarkAddSourceHostG6|BenchmarkDockerCandidates300|BenchmarkLegacyPerSourceSamples300|BenchmarkRegistryCandidates300)$ -test.benchtime=1s -test.benchmem -test.count=1 -test.cpu=1
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/store
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkAddSourceHostG6           	    1320	    959101 ns/op	   17211 B/op	     457 allocs/op
+BenchmarkRegistryCandidates300     	     357	   3009506 ns/op	  473680 B/op	    4854 allocs/op
+BenchmarkDockerCandidates300       	     453	   2587898 ns/op	  470753 B/op	    4552 allocs/op
+BenchmarkLegacyPerSourceSamples300 	      55	  21406138 ns/op	 1157520 B/op	   28080 allocs/op
+PASS
+=== ROUND=1 SIDE=CAND TAG=formal BIN=gateway.test
+CMD=/opt/data/cache/scratch/ml-3.5.34/perf-cand/.bench/gateway.test -test.run ^$ -test.bench ^(BenchmarkRegistryAnonymousCacheHit|BenchmarkRegistryPrivateBypass|BenchmarkReplicaTargetsFourReplicas)$ -test.benchtime=1s -test.benchmem -test.count=1 -test.cpu=1
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkRegistryAnonymousCacheHit  	    9931	    145289 ns/op	   47364 B/op	     195 allocs/op
+BenchmarkRegistryPrivateBypass      	    6603	    170900 ns/op	   65939 B/op	     391 allocs/op
+BenchmarkReplicaTargetsFourReplicas 	     646	   1833917 ns/op	   61293 B/op	    1100 allocs/op
+PASS
+=== ROUND=1 SIDE=CAND TAG=formal BIN=runner.test
+CMD=/opt/data/cache/scratch/ml-3.5.34/perf-cand/.bench/runner.test -test.run ^$ -test.bench ^BenchmarkG6RoundLifecycle100$ -test.benchtime=1s -test.benchmem -test.count=1 -test.cpu=1
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/runner
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkG6RoundLifecycle100 	   69110	     17465 ns/op	   17584 B/op	     123 allocs/op
+PASS
+=== ROUND=2 SIDE=CAND TAG=formal BIN=store.test
+CMD=/opt/data/cache/scratch/ml-3.5.34/perf-cand/.bench/store.test -test.run ^$ -test.bench ^(BenchmarkAddSourceHostG6|BenchmarkDockerCandidates300|BenchmarkLegacyPerSourceSamples300|BenchmarkRegistryCandidates300)$ -test.benchtime=1s -test.benchmem -test.count=1 -test.cpu=1
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/store
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkAddSourceHostG6           	    1160	   1042001 ns/op	   17205 B/op	     456 allocs/op
+BenchmarkRegistryCandidates300     	     404	   2996866 ns/op	  473680 B/op	    4854 allocs/op
+BenchmarkDockerCandidates300       	     454	   2567983 ns/op	  470753 B/op	    4552 allocs/op
+BenchmarkLegacyPerSourceSamples300 	      55	  21678939 ns/op	 1157520 B/op	   28080 allocs/op
+PASS
+=== ROUND=2 SIDE=CAND TAG=formal BIN=gateway.test
+CMD=/opt/data/cache/scratch/ml-3.5.34/perf-cand/.bench/gateway.test -test.run ^$ -test.bench ^(BenchmarkRegistryAnonymousCacheHit|BenchmarkRegistryPrivateBypass|BenchmarkReplicaTargetsFourReplicas)$ -test.benchtime=1s -test.benchmem -test.count=1 -test.cpu=1
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkRegistryAnonymousCacheHit  	    9400	    145041 ns/op	   47364 B/op	     195 allocs/op
+BenchmarkRegistryPrivateBypass      	    7022	    170557 ns/op	   65939 B/op	     391 allocs/op
+BenchmarkReplicaTargetsFourReplicas 	     636	   1819562 ns/op	   61293 B/op	    1100 allocs/op
+PASS
+=== ROUND=2 SIDE=CAND TAG=formal BIN=runner.test
+CMD=/opt/data/cache/scratch/ml-3.5.34/perf-cand/.bench/runner.test -test.run ^$ -test.bench ^BenchmarkG6RoundLifecycle100$ -test.benchtime=1s -test.benchmem -test.count=1 -test.cpu=1
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/runner
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkG6RoundLifecycle100 	   69993	     17540 ns/op	   17584 B/op	     123 allocs/op
+PASS
+=== ROUND=2 SIDE=BASE TAG=formal BIN=store.test
+CMD=/opt/data/cache/scratch/ml-3.5.34/perf-base/.bench/store.test -test.run ^$ -test.bench ^(BenchmarkAddSourceHostG6|BenchmarkDockerCandidates300|BenchmarkLegacyPerSourceSamples300|BenchmarkRegistryCandidates300)$ -test.benchtime=1s -test.benchmem -test.count=1 -test.cpu=1
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/store
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkAddSourceHostG6           	    1171	    994576 ns/op	   17204 B/op	     456 allocs/op
+BenchmarkRegistryCandidates300     	     394	   3007654 ns/op	  473680 B/op	    4854 allocs/op
+BenchmarkDockerCandidates300       	     459	   2571779 ns/op	  470753 B/op	    4552 allocs/op
+BenchmarkLegacyPerSourceSamples300 	      55	  21424034 ns/op	 1157521 B/op	   28080 allocs/op
+PASS
+=== ROUND=2 SIDE=BASE TAG=formal BIN=gateway.test
+CMD=/opt/data/cache/scratch/ml-3.5.34/perf-base/.bench/gateway.test -test.run ^$ -test.bench ^(BenchmarkRegistryAnonymousCacheHit|BenchmarkRegistryPrivateBypass|BenchmarkReplicaTargetsFourReplicas)$ -test.benchtime=1s -test.benchmem -test.count=1 -test.cpu=1
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkRegistryAnonymousCacheHit  	    9993	    155205 ns/op	   47364 B/op	     195 allocs/op
+BenchmarkRegistryPrivateBypass      	    6432	    170164 ns/op	   65939 B/op	     391 allocs/op
+BenchmarkReplicaTargetsFourReplicas 	     650	   1835586 ns/op	   61292 B/op	    1100 allocs/op
+PASS
+=== ROUND=2 SIDE=BASE TAG=formal BIN=runner.test
+CMD=/opt/data/cache/scratch/ml-3.5.34/perf-base/.bench/runner.test -test.run ^$ -test.bench ^BenchmarkG6RoundLifecycle100$ -test.benchtime=1s -test.benchmem -test.count=1 -test.cpu=1
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/runner
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkG6RoundLifecycle100 	   68875	     17254 ns/op	   17584 B/op	     123 allocs/op
+PASS
+=== ROUND=3 SIDE=BASE TAG=formal BIN=store.test
+CMD=/opt/data/cache/scratch/ml-3.5.34/perf-base/.bench/store.test -test.run ^$ -test.bench ^(BenchmarkAddSourceHostG6|BenchmarkDockerCandidates300|BenchmarkLegacyPerSourceSamples300|BenchmarkRegistryCandidates300)$ -test.benchtime=1s -test.benchmem -test.count=1 -test.cpu=1
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/store
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkAddSourceHostG6           	    1261	    984204 ns/op	   17208 B/op	     457 allocs/op
+BenchmarkRegistryCandidates300     	     398	   3019351 ns/op	  473680 B/op	    4854 allocs/op
+BenchmarkDockerCandidates300       	     466	   2586197 ns/op	  470753 B/op	    4552 allocs/op
+BenchmarkLegacyPerSourceSamples300 	      56	  21482031 ns/op	 1157520 B/op	   28080 allocs/op
+PASS
+=== ROUND=3 SIDE=BASE TAG=formal BIN=gateway.test
+CMD=/opt/data/cache/scratch/ml-3.5.34/perf-base/.bench/gateway.test -test.run ^$ -test.bench ^(BenchmarkRegistryAnonymousCacheHit|BenchmarkRegistryPrivateBypass|BenchmarkReplicaTargetsFourReplicas)$ -test.benchtime=1s -test.benchmem -test.count=1 -test.cpu=1
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkRegistryAnonymousCacheHit  	    9985	    143876 ns/op	   47364 B/op	     195 allocs/op
+BenchmarkRegistryPrivateBypass      	    6532	    168461 ns/op	   65939 B/op	     391 allocs/op
+BenchmarkReplicaTargetsFourReplicas 	     645	   1839812 ns/op	   61298 B/op	    1100 allocs/op
+PASS
+=== ROUND=3 SIDE=BASE TAG=formal BIN=runner.test
+CMD=/opt/data/cache/scratch/ml-3.5.34/perf-base/.bench/runner.test -test.run ^$ -test.bench ^BenchmarkG6RoundLifecycle100$ -test.benchtime=1s -test.benchmem -test.count=1 -test.cpu=1
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/runner
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkG6RoundLifecycle100 	   69718	     17197 ns/op	   17584 B/op	     123 allocs/op
+PASS
+=== ROUND=3 SIDE=CAND TAG=formal BIN=store.test
+CMD=/opt/data/cache/scratch/ml-3.5.34/perf-cand/.bench/store.test -test.run ^$ -test.bench ^(BenchmarkAddSourceHostG6|BenchmarkDockerCandidates300|BenchmarkLegacyPerSourceSamples300|BenchmarkRegistryCandidates300)$ -test.benchtime=1s -test.benchmem -test.count=1 -test.cpu=1
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/store
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkAddSourceHostG6           	    1420	    936429 ns/op	   17210 B/op	     457 allocs/op
+BenchmarkRegistryCandidates300     	     402	   3010877 ns/op	  473680 B/op	    4854 allocs/op
+BenchmarkDockerCandidates300       	     459	   2596178 ns/op	  470753 B/op	    4552 allocs/op
+BenchmarkLegacyPerSourceSamples300 	      55	  21633469 ns/op	 1157520 B/op	   28080 allocs/op
+PASS
+=== ROUND=3 SIDE=CAND TAG=formal BIN=gateway.test
+CMD=/opt/data/cache/scratch/ml-3.5.34/perf-cand/.bench/gateway.test -test.run ^$ -test.bench ^(BenchmarkRegistryAnonymousCacheHit|BenchmarkRegistryPrivateBypass|BenchmarkReplicaTargetsFourReplicas)$ -test.benchtime=1s -test.benchmem -test.count=1 -test.cpu=1
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkRegistryAnonymousCacheHit  	    8274	    148943 ns/op	   47364 B/op	     195 allocs/op
+BenchmarkRegistryPrivateBypass      	    6591	    166126 ns/op	   65939 B/op	     391 allocs/op
+BenchmarkReplicaTargetsFourReplicas 	     645	   1803235 ns/op	   61292 B/op	    1100 allocs/op
+PASS
+=== ROUND=3 SIDE=CAND TAG=formal BIN=runner.test
+CMD=/opt/data/cache/scratch/ml-3.5.34/perf-cand/.bench/runner.test -test.run ^$ -test.bench ^BenchmarkG6RoundLifecycle100$ -test.benchtime=1s -test.benchmem -test.count=1 -test.cpu=1
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/runner
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkG6RoundLifecycle100 	   69844	     17251 ns/op	   17584 B/op	     123 allocs/op
+PASS
+=== ROUND=4 SIDE=CAND TAG=formal BIN=store.test
+CMD=/opt/data/cache/scratch/ml-3.5.34/perf-cand/.bench/store.test -test.run ^$ -test.bench ^(BenchmarkAddSourceHostG6|BenchmarkDockerCandidates300|BenchmarkLegacyPerSourceSamples300|BenchmarkRegistryCandidates300)$ -test.benchtime=1s -test.benchmem -test.count=1 -test.cpu=1
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/store
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkAddSourceHostG6           	    1312	   1070708 ns/op	   17208 B/op	     457 allocs/op
+BenchmarkRegistryCandidates300     	     400	   2991586 ns/op	  473680 B/op	    4854 allocs/op
+BenchmarkDockerCandidates300       	     469	   2597586 ns/op	  470753 B/op	    4552 allocs/op
+BenchmarkLegacyPerSourceSamples300 	      55	  21300531 ns/op	 1157521 B/op	   28080 allocs/op
+PASS
+=== ROUND=4 SIDE=CAND TAG=formal BIN=gateway.test
+CMD=/opt/data/cache/scratch/ml-3.5.34/perf-cand/.bench/gateway.test -test.run ^$ -test.bench ^(BenchmarkRegistryAnonymousCacheHit|BenchmarkRegistryPrivateBypass|BenchmarkReplicaTargetsFourReplicas)$ -test.benchtime=1s -test.benchmem -test.count=1 -test.cpu=1
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkRegistryAnonymousCacheHit  	    9175	    144335 ns/op	   47364 B/op	     195 allocs/op
+BenchmarkRegistryPrivateBypass      	    6751	    167392 ns/op	   65939 B/op	     391 allocs/op
+BenchmarkReplicaTargetsFourReplicas 	     604	   1813231 ns/op	   61298 B/op	    1100 allocs/op
+PASS
+=== ROUND=4 SIDE=CAND TAG=formal BIN=runner.test
+CMD=/opt/data/cache/scratch/ml-3.5.34/perf-cand/.bench/runner.test -test.run ^$ -test.bench ^BenchmarkG6RoundLifecycle100$ -test.benchtime=1s -test.benchmem -test.count=1 -test.cpu=1
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/runner
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkG6RoundLifecycle100 	   69892	     17315 ns/op	   17584 B/op	     123 allocs/op
+PASS
+=== ROUND=4 SIDE=BASE TAG=formal BIN=store.test
+CMD=/opt/data/cache/scratch/ml-3.5.34/perf-base/.bench/store.test -test.run ^$ -test.bench ^(BenchmarkAddSourceHostG6|BenchmarkDockerCandidates300|BenchmarkLegacyPerSourceSamples300|BenchmarkRegistryCandidates300)$ -test.benchtime=1s -test.benchmem -test.count=1 -test.cpu=1
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/store
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkAddSourceHostG6           	    1179	    952014 ns/op	   17204 B/op	     456 allocs/op
+BenchmarkRegistryCandidates300     	     404	   2992925 ns/op	  473680 B/op	    4854 allocs/op
+BenchmarkDockerCandidates300       	     470	   2616542 ns/op	  470753 B/op	    4552 allocs/op
+BenchmarkLegacyPerSourceSamples300 	      54	  21623513 ns/op	 1157520 B/op	   28080 allocs/op
+PASS
+=== ROUND=4 SIDE=BASE TAG=formal BIN=gateway.test
+CMD=/opt/data/cache/scratch/ml-3.5.34/perf-base/.bench/gateway.test -test.run ^$ -test.bench ^(BenchmarkRegistryAnonymousCacheHit|BenchmarkRegistryPrivateBypass|BenchmarkReplicaTargetsFourReplicas)$ -test.benchtime=1s -test.benchmem -test.count=1 -test.cpu=1
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkRegistryAnonymousCacheHit  	    9910	    143750 ns/op	   47364 B/op	     195 allocs/op
+BenchmarkRegistryPrivateBypass      	    6594	    169909 ns/op	   65939 B/op	     391 allocs/op
+BenchmarkReplicaTargetsFourReplicas 	     636	   1846724 ns/op	   61293 B/op	    1100 allocs/op
+PASS
+=== ROUND=4 SIDE=BASE TAG=formal BIN=runner.test
+CMD=/opt/data/cache/scratch/ml-3.5.34/perf-base/.bench/runner.test -test.run ^$ -test.bench ^BenchmarkG6RoundLifecycle100$ -test.benchtime=1s -test.benchmem -test.count=1 -test.cpu=1
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/runner
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkG6RoundLifecycle100 	   70185	     17241 ns/op	   17584 B/op	     123 allocs/op
+PASS
+=== ROUND=5 SIDE=BASE TAG=formal BIN=store.test
+CMD=/opt/data/cache/scratch/ml-3.5.34/perf-base/.bench/store.test -test.run ^$ -test.bench ^(BenchmarkAddSourceHostG6|BenchmarkDockerCandidates300|BenchmarkLegacyPerSourceSamples300|BenchmarkRegistryCandidates300)$ -test.benchtime=1s -test.benchmem -test.count=1 -test.cpu=1
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/store
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkAddSourceHostG6           	    1352	    963186 ns/op	   17210 B/op	     457 allocs/op
+BenchmarkRegistryCandidates300     	     391	   2997697 ns/op	  473680 B/op	    4854 allocs/op
+BenchmarkDockerCandidates300       	     469	   2592513 ns/op	  470753 B/op	    4552 allocs/op
+BenchmarkLegacyPerSourceSamples300 	      55	  21533500 ns/op	 1157520 B/op	   28080 allocs/op
+PASS
+=== ROUND=5 SIDE=BASE TAG=formal BIN=gateway.test
+CMD=/opt/data/cache/scratch/ml-3.5.34/perf-base/.bench/gateway.test -test.run ^$ -test.bench ^(BenchmarkRegistryAnonymousCacheHit|BenchmarkRegistryPrivateBypass|BenchmarkReplicaTargetsFourReplicas)$ -test.benchtime=1s -test.benchmem -test.count=1 -test.cpu=1
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkRegistryAnonymousCacheHit  	    8218	    142949 ns/op	   47364 B/op	     195 allocs/op
+BenchmarkRegistryPrivateBypass      	    7142	    169195 ns/op	   65938 B/op	     391 allocs/op
+BenchmarkReplicaTargetsFourReplicas 	     654	   1831788 ns/op	   61292 B/op	    1100 allocs/op
+PASS
+=== ROUND=5 SIDE=BASE TAG=formal BIN=runner.test
+CMD=/opt/data/cache/scratch/ml-3.5.34/perf-base/.bench/runner.test -test.run ^$ -test.bench ^BenchmarkG6RoundLifecycle100$ -test.benchtime=1s -test.benchmem -test.count=1 -test.cpu=1
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/runner
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkG6RoundLifecycle100 	   70578	     17168 ns/op	   17584 B/op	     123 allocs/op
+PASS
+=== ROUND=5 SIDE=CAND TAG=formal BIN=store.test
+CMD=/opt/data/cache/scratch/ml-3.5.34/perf-cand/.bench/store.test -test.run ^$ -test.bench ^(BenchmarkAddSourceHostG6|BenchmarkDockerCandidates300|BenchmarkLegacyPerSourceSamples300|BenchmarkRegistryCandidates300)$ -test.benchtime=1s -test.benchmem -test.count=1 -test.cpu=1
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/store
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkAddSourceHostG6           	    1358	   1032908 ns/op	   17209 B/op	     457 allocs/op
+BenchmarkRegistryCandidates300     	     403	   3002697 ns/op	  473680 B/op	    4854 allocs/op
+BenchmarkDockerCandidates300       	     468	   2594164 ns/op	  470753 B/op	    4552 allocs/op
+BenchmarkLegacyPerSourceSamples300 	      56	  21622028 ns/op	 1157520 B/op	   28080 allocs/op
+PASS
+=== ROUND=5 SIDE=CAND TAG=formal BIN=gateway.test
+CMD=/opt/data/cache/scratch/ml-3.5.34/perf-cand/.bench/gateway.test -test.run ^$ -test.bench ^(BenchmarkRegistryAnonymousCacheHit|BenchmarkRegistryPrivateBypass|BenchmarkReplicaTargetsFourReplicas)$ -test.benchtime=1s -test.benchmem -test.count=1 -test.cpu=1
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkRegistryAnonymousCacheHit  	    9390	    144993 ns/op	   47364 B/op	     195 allocs/op
+BenchmarkRegistryPrivateBypass      	    6603	    167182 ns/op	   65939 B/op	     391 allocs/op
+BenchmarkReplicaTargetsFourReplicas 	     651	   1837376 ns/op	   61292 B/op	    1100 allocs/op
+PASS
+=== ROUND=5 SIDE=CAND TAG=formal BIN=runner.test
+CMD=/opt/data/cache/scratch/ml-3.5.34/perf-cand/.bench/runner.test -test.run ^$ -test.bench ^BenchmarkG6RoundLifecycle100$ -test.benchtime=1s -test.benchmem -test.count=1 -test.cpu=1
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/runner
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkG6RoundLifecycle100 	   69945	     17287 ns/op	   17584 B/op	     123 allocs/op
+PASS
+=== ROUND=6 SIDE=CAND TAG=formal BIN=store.test
+CMD=/opt/data/cache/scratch/ml-3.5.34/perf-cand/.bench/store.test -test.run ^$ -test.bench ^(BenchmarkAddSourceHostG6|BenchmarkDockerCandidates300|BenchmarkLegacyPerSourceSamples300|BenchmarkRegistryCandidates300)$ -test.benchtime=1s -test.benchmem -test.count=1 -test.cpu=1
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/store
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkAddSourceHostG6           	    1406	    947573 ns/op	   17213 B/op	     457 allocs/op
+BenchmarkRegistryCandidates300     	     397	   3009097 ns/op	  473680 B/op	    4854 allocs/op
+BenchmarkDockerCandidates300       	     466	   2579573 ns/op	  470753 B/op	    4552 allocs/op
+BenchmarkLegacyPerSourceSamples300 	      54	  21703161 ns/op	 1157520 B/op	   28080 allocs/op
+PASS
+=== ROUND=6 SIDE=CAND TAG=formal BIN=gateway.test
+CMD=/opt/data/cache/scratch/ml-3.5.34/perf-cand/.bench/gateway.test -test.run ^$ -test.bench ^(BenchmarkRegistryAnonymousCacheHit|BenchmarkRegistryPrivateBypass|BenchmarkReplicaTargetsFourReplicas)$ -test.benchtime=1s -test.benchmem -test.count=1 -test.cpu=1
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkRegistryAnonymousCacheHit  	    9409	    144909 ns/op	   47364 B/op	     195 allocs/op
+BenchmarkRegistryPrivateBypass      	    6330	    185247 ns/op	   65939 B/op	     391 allocs/op
+BenchmarkReplicaTargetsFourReplicas 	     648	   1819817 ns/op	   61292 B/op	    1100 allocs/op
+PASS
+=== ROUND=6 SIDE=CAND TAG=formal BIN=runner.test
+CMD=/opt/data/cache/scratch/ml-3.5.34/perf-cand/.bench/runner.test -test.run ^$ -test.bench ^BenchmarkG6RoundLifecycle100$ -test.benchtime=1s -test.benchmem -test.count=1 -test.cpu=1
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/runner
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkG6RoundLifecycle100 	   70094	     17236 ns/op	   17584 B/op	     123 allocs/op
+PASS
+=== ROUND=6 SIDE=BASE TAG=formal BIN=store.test
+CMD=/opt/data/cache/scratch/ml-3.5.34/perf-base/.bench/store.test -test.run ^$ -test.bench ^(BenchmarkAddSourceHostG6|BenchmarkDockerCandidates300|BenchmarkLegacyPerSourceSamples300|BenchmarkRegistryCandidates300)$ -test.benchtime=1s -test.benchmem -test.count=1 -test.cpu=1
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/store
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkAddSourceHostG6           	    1436	   1038111 ns/op	   17212 B/op	     457 allocs/op
+BenchmarkRegistryCandidates300     	     393	   2990298 ns/op	  473680 B/op	    4854 allocs/op
+BenchmarkDockerCandidates300       	     456	   2613088 ns/op	  470753 B/op	    4552 allocs/op
+BenchmarkLegacyPerSourceSamples300 	      56	  21401489 ns/op	 1157520 B/op	   28080 allocs/op
+PASS
+=== ROUND=6 SIDE=BASE TAG=formal BIN=gateway.test
+CMD=/opt/data/cache/scratch/ml-3.5.34/perf-base/.bench/gateway.test -test.run ^$ -test.bench ^(BenchmarkRegistryAnonymousCacheHit|BenchmarkRegistryPrivateBypass|BenchmarkReplicaTargetsFourReplicas)$ -test.benchtime=1s -test.benchmem -test.count=1 -test.cpu=1
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkRegistryAnonymousCacheHit  	    9242	    142804 ns/op	   47364 B/op	     195 allocs/op
+BenchmarkRegistryPrivateBypass      	    6711	    175080 ns/op	   65939 B/op	     391 allocs/op
+BenchmarkReplicaTargetsFourReplicas 	     646	   1829410 ns/op	   61292 B/op	    1100 allocs/op
+PASS
+=== ROUND=6 SIDE=BASE TAG=formal BIN=runner.test
+CMD=/opt/data/cache/scratch/ml-3.5.34/perf-base/.bench/runner.test -test.run ^$ -test.bench ^BenchmarkG6RoundLifecycle100$ -test.benchtime=1s -test.benchmem -test.count=1 -test.cpu=1
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/runner
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkG6RoundLifecycle100 	   69404	     17409 ns/op	   17584 B/op	     123 allocs/op
+PASS
+=== ROUND=7 SIDE=BASE TAG=formal BIN=store.test
+CMD=/opt/data/cache/scratch/ml-3.5.34/perf-base/.bench/store.test -test.run ^$ -test.bench ^(BenchmarkAddSourceHostG6|BenchmarkDockerCandidates300|BenchmarkLegacyPerSourceSamples300|BenchmarkRegistryCandidates300)$ -test.benchtime=1s -test.benchmem -test.count=1 -test.cpu=1
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/store
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkAddSourceHostG6           	    1224	    940219 ns/op	   17208 B/op	     457 allocs/op
+BenchmarkRegistryCandidates300     	     398	   3044842 ns/op	  473680 B/op	    4854 allocs/op
+BenchmarkDockerCandidates300       	     469	   2673544 ns/op	  470753 B/op	    4552 allocs/op
+BenchmarkLegacyPerSourceSamples300 	      55	  21482100 ns/op	 1157521 B/op	   28080 allocs/op
+PASS
+=== ROUND=7 SIDE=BASE TAG=formal BIN=gateway.test
+CMD=/opt/data/cache/scratch/ml-3.5.34/perf-base/.bench/gateway.test -test.run ^$ -test.bench ^(BenchmarkRegistryAnonymousCacheHit|BenchmarkRegistryPrivateBypass|BenchmarkReplicaTargetsFourReplicas)$ -test.benchtime=1s -test.benchmem -test.count=1 -test.cpu=1
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkRegistryAnonymousCacheHit  	    7455	    141546 ns/op	   47364 B/op	     195 allocs/op
+BenchmarkRegistryPrivateBypass      	    6532	    166777 ns/op	   65939 B/op	     391 allocs/op
+BenchmarkReplicaTargetsFourReplicas 	     638	   1830226 ns/op	   61296 B/op	    1100 allocs/op
+PASS
+=== ROUND=7 SIDE=BASE TAG=formal BIN=runner.test
+CMD=/opt/data/cache/scratch/ml-3.5.34/perf-base/.bench/runner.test -test.run ^$ -test.bench ^BenchmarkG6RoundLifecycle100$ -test.benchtime=1s -test.benchmem -test.count=1 -test.cpu=1
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/runner
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkG6RoundLifecycle100 	   69867	     17278 ns/op	   17584 B/op	     123 allocs/op
+PASS
+=== ROUND=7 SIDE=CAND TAG=formal BIN=store.test
+CMD=/opt/data/cache/scratch/ml-3.5.34/perf-cand/.bench/store.test -test.run ^$ -test.bench ^(BenchmarkAddSourceHostG6|BenchmarkDockerCandidates300|BenchmarkLegacyPerSourceSamples300|BenchmarkRegistryCandidates300)$ -test.benchtime=1s -test.benchmem -test.count=1 -test.cpu=1
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/store
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkAddSourceHostG6           	    1279	    939790 ns/op	   17207 B/op	     457 allocs/op
+BenchmarkRegistryCandidates300     	     400	   2996819 ns/op	  473680 B/op	    4854 allocs/op
+BenchmarkDockerCandidates300       	     459	   2605822 ns/op	  470753 B/op	    4552 allocs/op
+BenchmarkLegacyPerSourceSamples300 	      55	  21571689 ns/op	 1157520 B/op	   28080 allocs/op
+PASS
+=== ROUND=7 SIDE=CAND TAG=formal BIN=gateway.test
+CMD=/opt/data/cache/scratch/ml-3.5.34/perf-cand/.bench/gateway.test -test.run ^$ -test.bench ^(BenchmarkRegistryAnonymousCacheHit|BenchmarkRegistryPrivateBypass|BenchmarkReplicaTargetsFourReplicas)$ -test.benchtime=1s -test.benchmem -test.count=1 -test.cpu=1
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkRegistryAnonymousCacheHit  	   10000	    155236 ns/op	   47364 B/op	     195 allocs/op
+BenchmarkRegistryPrivateBypass      	    7113	    200940 ns/op	   65938 B/op	     391 allocs/op
+BenchmarkReplicaTargetsFourReplicas 	     633	   1814034 ns/op	   61298 B/op	    1100 allocs/op
+PASS
+=== ROUND=7 SIDE=CAND TAG=formal BIN=runner.test
+CMD=/opt/data/cache/scratch/ml-3.5.34/perf-cand/.bench/runner.test -test.run ^$ -test.bench ^BenchmarkG6RoundLifecycle100$ -test.benchtime=1s -test.benchmem -test.count=1 -test.cpu=1
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/runner
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkG6RoundLifecycle100 	   69958	     17461 ns/op	   17584 B/op	     123 allocs/op
+PASS

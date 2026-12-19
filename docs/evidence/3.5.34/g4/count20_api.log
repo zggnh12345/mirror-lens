@@ -1,4 +1,4 @@
-HEAD=114847bce4876df03da7d782adeba461b4b485d9
+HEAD=1f63f705de048d411f6fa9cfbeccd64bd6f7980d
 CMD=go test ./internal/api -count=20 -timeout 10m -run TestLegacy|TestConfirmedPinNotAutoReparsedOnDNSDrift|TestConfirmedPinDriftCheckedAtStartup|TestUnresolvedGraceWindowIsWarningNotPaused|TestRelayPausedVisibleInOverviewAPI|TestEnsurePins|TestTrustedListShowsEffectiveExpired
-ok  	github.com/zggnh12345/mirror-lens/internal/api	39.747s
+ok  	github.com/zggnh12345/mirror-lens/internal/api	39.472s
 RC=0
