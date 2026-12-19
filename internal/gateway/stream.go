@@ -373,7 +373,7 @@ func (g *Gateway) upstreamRequestFrom(ctx context.Context, plan *adapter.Plan, p
 		}
 	}
 	seen := map[int64]bool{}
-	tried := map[int64]bool{}
+	var tried map[int64]bool // 仅在实际派发候选时按需分配，避免无候选请求多一次 map 分配
 	refills, reselects := 0, 0
 	attempts := 0
 	var lastErr error
@@ -521,6 +521,9 @@ func (g *Gateway) upstreamRequestFrom(ctx context.Context, plan *adapter.Plan, p
 			continue
 		}
 		if t.c != nil {
+			if tried == nil {
+				tried = map[int64]bool{}
+			}
 			tried[t.c.ID] = true
 		}
 		if err != nil {
