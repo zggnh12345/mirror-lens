@@ -1,0 +1,58 @@
+HEAD=b588933710dc585cd501ea7495b7ef4e9abd765c
+GO=go version go1.27.3 linux/amd64
+=== mode=base
+request 0: 0.0s, conns=1, err=<nil>
+request 1: 2.0s, conns=1, err=Get "https://127.0.0.1:43303/": http2: timeout awaiting response headers
+  (elapsed since drop 2s)
+request 2: 2.0s, conns=1, err=Get "https://127.0.0.1:43303/": http2: timeout awaiting response headers
+  (elapsed since drop 4s)
+request 3: 2.0s, conns=1, err=Get "https://127.0.0.1:43303/": http2: timeout awaiting response headers
+  (elapsed since drop 6s)
+request 4: 2.0s, conns=1, err=Get "https://127.0.0.1:43303/": http2: timeout awaiting response headers
+  (elapsed since drop 8s)
+request 5: 2.0s, conns=1, err=Get "https://127.0.0.1:43303/": http2: timeout awaiting response headers
+  (elapsed since drop 10s)
+request 6: 2.0s, conns=1, err=Get "https://127.0.0.1:43303/": http2: timeout awaiting response headers
+  (elapsed since drop 12s)
+=== mode=ping
+request 0: 0.0s, conns=1, err=<nil>
+request 1: 1.5s, conns=1, err=Get "https://127.0.0.1:39713/": http2: client connection lost
+  (elapsed since drop 1.5s)
+request 2: 0.0s, conns=2, err=<nil>
+  (elapsed since drop 1.5s)
+request 3: 0.0s, conns=2, err=<nil>
+  (elapsed since drop 1.5s)
+request 4: 0.0s, conns=2, err=<nil>
+  (elapsed since drop 1.5s)
+request 5: 0.0s, conns=2, err=<nil>
+  (elapsed since drop 1.5s)
+request 6: 0.0s, conns=2, err=<nil>
+  (elapsed since drop 1.5s)
+=== mode=pingonly
+request 0: 0.0s, conns=1, err=<nil>
+request 1: 2.0s, conns=1, err=Get "https://127.0.0.1:32853/": http2: timeout awaiting response headers
+  (elapsed since drop 2s)
+request 2: 2.0s, conns=1, err=Get "https://127.0.0.1:32853/": http2: timeout awaiting response headers
+  (elapsed since drop 4s)
+request 3: 2.0s, conns=1, err=Get "https://127.0.0.1:32853/": http2: timeout awaiting response headers
+  (elapsed since drop 6s)
+request 4: 2.0s, conns=1, err=Get "https://127.0.0.1:32853/": http2: timeout awaiting response headers
+  (elapsed since drop 8s)
+request 5: 2.0s, conns=1, err=Get "https://127.0.0.1:32853/": http2: timeout awaiting response headers
+  (elapsed since drop 10s)
+request 6: 2.0s, conns=1, err=Get "https://127.0.0.1:32853/": http2: timeout awaiting response headers
+  (elapsed since drop 12s)
+=== mode=h1
+request 0: 0.0s, conns=1, err=<nil>
+request 1: 2.0s, conns=1, err=Get "https://127.0.0.1:36211/": net/http: timeout awaiting response headers
+  (elapsed since drop 2s)
+request 2: 0.0s, conns=2, err=<nil>
+  (elapsed since drop 2s)
+request 3: 0.0s, conns=2, err=<nil>
+  (elapsed since drop 2s)
+request 4: 0.0s, conns=2, err=<nil>
+  (elapsed since drop 2s)
+request 5: 0.0s, conns=2, err=<nil>
+  (elapsed since drop 2s)
+request 6: 0.0s, conns=2, err=<nil>
+  (elapsed since drop 2s)

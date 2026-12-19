@@ -1,0 +1,4 @@
+HEAD=b588933710dc585cd501ea7495b7ef4e9abd765c
+CMD=go test ./internal/safehttp -count=20 -timeout 10m -run TestSafeHTTPClientConfiguresHTTP2HealthCheck|TestHTTP1FallbackNotUsedForPostOrNonIdempotent|TestSilentHTTP2ConnectionDetectedWithinPingBudget|TestResponseHeaderTimeoutRemains20s
+ok  	github.com/zggnh12345/mirror-lens/internal/safehttp	6.305s
+RC=0

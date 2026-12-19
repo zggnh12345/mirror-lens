@@ -1,0 +1,10 @@
+HEAD=b588933710dc585cd501ea7495b7ef4e9abd765c
+CMD=CGO_ENABLED=0 go build -o /opt/data/cache/scratch/ml-3.5.34/bin/mirror-lens .
+BUILD_RC=0
+CMD=readelf -l /opt/data/cache/scratch/ml-3.5.34/bin/mirror-lens | grep interpreter
+GREP_RC=1
+CMD=/opt/data/cache/scratch/ml-3.5.34/bin/mirror-lens --version
+mirror-lens 3.5.34 commit=unknown built=unknown
+VERSION_RC=0
+CMD=sha256sum
+5f3c5612b0115767b63e7a87a9f0fa33548947580bbfaa983c2d098d180f5829  /opt/data/cache/scratch/ml-3.5.34/bin/mirror-lens

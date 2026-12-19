@@ -1,0 +1,6 @@
+HEAD=b588933710dc585cd501ea7495b7ef4e9abd765c
+GO=go version go1.27.3 linux/amd64
+CWD=/opt/data/cache/scratch/ml-3.5.34/repo
+TMPDIR=/tmp
+CMD=gofmt -l .
+RC=0

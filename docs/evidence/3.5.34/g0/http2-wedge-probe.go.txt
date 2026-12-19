@@ -1,0 +1,92 @@
+package main
+
+import (
+	"context"
+	"crypto/tls"
+	"fmt"
+	"io"
+	"net"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"sync/atomic"
+	"time"
+)
+
+func main() {
+	mode := os.Args[1]
+	srv := httptest.NewUnstartedServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		io.WriteString(w, "ok")
+	}))
+	srv.EnableHTTP2 = true
+	srv.StartTLS()
+	defer srv.Close()
+
+	ln, _ := net.Listen("tcp", "127.0.0.1:0")
+	defer ln.Close()
+	var silent atomic.Bool
+	var conns atomic.Int32
+	pipe := func(dst, src net.Conn, old bool) {
+		buf := make([]byte, 32*1024)
+		for {
+			n, err := src.Read(buf)
+			if err != nil {
+				return
+			}
+			if old && silent.Load() {
+				select {} // blackhole only connections accepted before drop
+			}
+			if _, err := dst.Write(buf[:n]); err != nil {
+				return
+			}
+		}
+	}
+	go func() {
+		for {
+			c, err := ln.Accept()
+			if err != nil {
+				return
+			}
+			conns.Add(1)
+			old := !silent.Load()
+			u, _ := net.Dial("tcp", srv.Listener.Addr().String())
+			go pipe(u, c, old)
+			go pipe(c, u, old)
+		}
+	}()
+
+	tr := &http.Transport{
+		TLSClientConfig:       &tls.Config{InsecureSkipVerify: true},
+		ResponseHeaderTimeout: 2 * time.Second,
+		ForceAttemptHTTP2:     mode != "h1",
+	}
+	switch mode {
+	case "ping":
+		tr.HTTP2 = &http.HTTP2Config{SendPingTimeout: 500 * time.Millisecond, PingTimeout: 1 * time.Second}
+	case "pingonly":
+		tr.HTTP2 = &http.HTTP2Config{PingTimeout: 1 * time.Second}
+	case "h1":
+		tr.TLSNextProto = map[string]func(string, *tls.Conn) http.RoundTripper{}
+	}
+	client := &http.Client{Transport: tr}
+
+	get := func(i int) {
+		ctx, cancel := context.WithTimeout(context.Background(), 4*time.Second)
+		defer cancel()
+		req, _ := http.NewRequestWithContext(ctx, "GET", "https://"+ln.Addr().String()+"/", nil)
+		start := time.Now()
+		resp, err := client.Do(req)
+		if err == nil {
+			resp.Body.Close()
+		}
+		fmt.Printf("request %d: %.1fs, conns=%d, err=%v\n", i, time.Since(start).Seconds(), conns.Load(), err)
+	}
+	get(0)
+	time.Sleep(50 * time.Millisecond)
+	silent.Store(true)
+	silentSince := time.Now()
+	for i := 1; i <= 6; i++ {
+		get(i)
+		fmt.Printf("  (elapsed since drop %v)\n", time.Since(silentSince).Round(100*time.Millisecond))
+	}
+}

@@ -1,0 +1,4 @@
+HEAD=b588933710dc585cd501ea7495b7ef4e9abd765c
+CMD=go test ./internal/scheduler -count=20 -timeout 10m -run TestProbeCacheInvalidateKeepsConfigEpochValid|TestConfigWriteBumpsEpochAndInvalidatesInflight|TestMissingAllCandidatesStillFailsClosed|TestInvalidateDropsCandidateCache
+ok  	github.com/zggnh12345/mirror-lens/internal/scheduler	3.470s
+RC=0
