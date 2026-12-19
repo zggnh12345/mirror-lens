@@ -1177,6 +1177,21 @@ async function loadTrusted(){
       acts.appendChild(confirmBtn);
     }
 
+    if (x.pin_state === 'pending' && (x.pin_ipv4 || x.pin_ipv6)){
+      var confirmPending = document.createElement('button');
+      confirmPending.className = 'btn primary';
+      confirmPending.textContent = '确认新地址';
+      confirmPending.addEventListener('click', async function(){
+        try{
+          await api('/api/trusted/' + x.id, {method:'PATCH',
+            body: JSON.stringify({pin_ipv4:x.pin_ipv4 || '', pin_ipv6:x.pin_ipv6 || ''})});
+          toast('已确认当前钉住地址');
+          loadTrusted();
+        }catch(e){ say($('#trMsg'), e.message, 'bad'); }
+      });
+      acts.appendChild(confirmPending);
+    }
+
     acts.appendChild(edit); acts.appendChild(del);
     row.appendChild(info); row.appendChild(acts);
     wrap.appendChild(row);
@@ -1635,6 +1650,7 @@ var openManagement, closeManagement;
         loadCross();
         open(byId('crossPanel'), '跨站竞速');
       } else if (id === 'trust'){
+        if (typeof trFillGroups === 'function'){ trFillGroups(); $('#trGroup').value = ''; trFillPick(); }
         open(byId('trustPanel'), '信任加速站');
       } else if (id === 'schedule'){
         open(byId('schedPanel'), '调度方式');
@@ -1776,6 +1792,17 @@ var openManagement, closeManagement;
     renderSched();
   })();
   window.__schedState = function(){ return {mode: SORDER.mode, orders: SORDER.orders, sheetOn: byId('schedSheet').classList.contains('on')}; };
+})();
+
+/* 总览告警「去处理」：自动切到加速器并打开信任加速站管理弹窗 */
+(async function openTrustFromQuery(){
+  if (!/[?&]open=trust(&|$)/.test(location.search)) return;
+  var tab = document.querySelector('#tabs button[data-tab="accel"]');
+  if (tab) tab.click();
+  try{ await loadTrusted(); }catch(e){}
+  var btn = document.querySelector('[data-scroll="trust"]');
+  if (btn) btn.click();
+  if (history.replaceState) history.replaceState(null, '', '/settings');
 })();
 
 

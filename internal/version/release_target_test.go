@@ -6,11 +6,11 @@ import (
 )
 
 // 候选必须标识目标版本，而不是其基线。
-func TestReleaseTarget3534(t *testing.T) {
-	if Version != "3.5.34" {
-		t.Fatalf("candidate version=%q, want 3.5.34", Version)
+func TestReleaseTarget3535(t *testing.T) {
+	if Version != "3.5.35" {
+		t.Fatalf("candidate version=%q, want 3.5.35", Version)
 	}
-	if !strings.HasPrefix(Info(), "mirror-lens 3.5.34 ") {
+	if !strings.HasPrefix(Info(), "mirror-lens 3.5.35 ") {
 		t.Fatalf("runtime identity=%q", Info())
 	}
 }

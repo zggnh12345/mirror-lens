@@ -64,9 +64,9 @@
     </div>
   </div>
 
-  <div id="relayAlert" class="sec" style="display:none;align-items:center;gap:10px;border-color:color-mix(in srgb,var(--bad) 45%,transparent);background:var(--bad-soft);margin-top:12px">
+  <div id="relayAlert" class="sec" style="display:none;align-items:center;gap:10px;border-color:color-mix(in srgb,var(--bad) 45%,transparent);background:var(--bad-soft);margin-top:12px;cursor:pointer">
     <div style="flex:1;font-size:12.5px" id="relayAlertText"></div>
-    <a class="btn" href="/settings">去处理</a>
+    <a class="btn" href="/settings?open=trust">去处理</a>
   </div>
 
   <section id="dashboardHome" class="dashboard-page">
@@ -465,6 +465,11 @@ async function loadRelayAlerts(){
   } catch(e) {}
 }
 document.addEventListener('DOMContentLoaded', function(){
+  var box = document.getElementById('relayAlert');
+  if (box) box.addEventListener('click', function(e){
+    if (e.target.closest('a,button')) return;
+    location.href = '/settings?open=trust';
+  });
   loadRelayAlerts();
   setInterval(function(){ if (!document.hidden) loadRelayAlerts(); }, 60000);
 });
