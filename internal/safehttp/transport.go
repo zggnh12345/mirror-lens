@@ -112,9 +112,9 @@ func retryHTTP1(req *http.Request, resp *http.Response, err error, fallback http
 		resp.Body.Close()
 	}
 	req2 := req.Clone(req.Context())
-	if req.Body != nil {
+	if req.Body != nil && req.Body != http.NoBody {
 		body, gerr := req.GetBody()
-		if gerr != nil {
+		if gerr != nil || body == nil {
 			return nil, err
 		}
 		req2.Body = body
