@@ -240,6 +240,7 @@ func TestGatewayHTTP2SilentConnFallsBackToHTTP1Once(t *testing.T) {
 	if !strings.Contains(logs.String(), "降级 HTTP/1.1 重试一次") {
 		t.Fatalf("日志应记录降级原因，实际: %s", logs.String())
 	}
+	t.Logf("gateway 静默连接降级运行日志: %s", strings.TrimSpace(logs.String()))
 }
 
 // 钉住客户端同样经真实 socket 验证静默 HTTP/2 连接的 HTTP/1.1 降级重试。
@@ -304,4 +305,5 @@ func TestPinnedClientHTTPSilentFallbackToHTTP1(t *testing.T) {
 	if !strings.Contains(logs.String(), "降级 HTTP/1.1 重试一次") {
 		t.Fatalf("日志应记录降级原因，实际: %s", logs.String())
 	}
+	t.Logf("钉住客户端静默连接降级运行日志: %s", strings.TrimSpace(logs.String()))
 }
