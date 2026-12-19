@@ -64,6 +64,11 @@
     </div>
   </div>
 
+  <div id="relayAlert" class="sec" style="display:none;align-items:center;gap:10px;border-color:color-mix(in srgb,var(--bad) 45%,transparent);background:var(--bad-soft);margin-top:12px">
+    <div style="flex:1;font-size:12.5px" id="relayAlertText"></div>
+    <a class="btn" href="/settings">去处理</a>
+  </div>
+
   <section id="dashboardHome" class="dashboard-page">
     <div class="page-heading">
       <div>
@@ -442,6 +447,27 @@ async function api(path, opt){
   if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
   return d;
 }
+
+/* 信任中转被暂停时在运行总览显示告警，不再只在日志里出现。 */
+async function loadRelayAlerts(){
+  var box = document.getElementById('relayAlert');
+  if (!box) return;
+  try {
+    var d = await api('/api/trusted');
+    var als = d.alerts || [];
+    if (als.length) {
+      var hasPaused = als.some(function(a){ return a.level === 'paused'; });
+      document.getElementById('relayAlertText').textContent = (hasPaused ? '信任中转已暂停：' : '信任中转需处理：') + als.map(function(a){ return (a.name || a.id) + '（' + a.reason + '）'; }).join('；');
+      box.style.display = 'flex';
+    } else {
+      box.style.display = 'none';
+    }
+  } catch(e) {}
+}
+document.addEventListener('DOMContentLoaded', function(){
+  loadRelayAlerts();
+  setInterval(function(){ if (!document.hidden) loadRelayAlerts(); }, 60000);
+});
 
 /* 告警铃铛：30 秒轮询未读数；点开只展示，已读/清空各自按钮。 */
 document.addEventListener('DOMContentLoaded', function(){

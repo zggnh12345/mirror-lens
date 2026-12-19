@@ -87,6 +87,68 @@ func RelayHost(raw string) string {
 	return strings.ToLower(u.Host)
 }
 
+// LegacyConfirmedEmptyPinRelay 是旧版遗留的「已确认但没记 Host」的信任源行。
+type LegacyConfirmedEmptyPinRelay struct {
+	ID      int64
+	Name    string
+	PinIPv4 string
+	PinIPv6 string
+}
+
+// LegacyConfirmedEmptyPinRelays 列出需要自动迁移的遗留行：已信任、启用、
+// pin_host 为空且状态仍为 confirmed。只读，不改变任何字段。
+func (s *Store) LegacyConfirmedEmptyPinRelays() ([]LegacyConfirmedEmptyPinRelay, error) {
+	rows, err := s.db.Query(`SELECT id, name, pin_ipv4, pin_ipv6
+		FROM sources
+		WHERE trusted = 1 AND enabled = 1 AND pin_host = '' AND pin_state = 'confirmed'
+		ORDER BY id`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []LegacyConfirmedEmptyPinRelay
+	for rows.Next() {
+		var r LegacyConfirmedEmptyPinRelay
+		if err := rows.Scan(&r.ID, &r.Name, &r.PinIPv4, &r.PinIPv6); err != nil {
+			return nil, err
+		}
+		out = append(out, r)
+	}
+	if err := rows.Err(); err != nil {
+		return nil, err
+	}
+	return out, nil
+}
+
+// BackfillRelayPinHost 只补写 legacy 空 pin_host，保留 confirmed 与旧 IP。
+// 条件带上 pin_host=” 与 pin_state='confirmed'，并发变化时安全 no-op。
+func (s *Store) BackfillRelayPinHost(id int64, host string) (bool, error) {
+	res, err := s.db.Exec(`UPDATE sources SET pin_host=?
+		WHERE id=? AND trusted=1 AND enabled=1 AND pin_host='' AND pin_state='confirmed'`,
+		host, id)
+	if err != nil {
+		return false, err
+	}
+	n, _ := res.RowsAffected()
+	return n > 0, nil
+}
+
+// MigrateLegacyRelayPin 把 legacy 空 pin_host 行迁移到已重新解析的状态：
+// 写 host/state/新 IP/迁移窗口，并清 pin_confirmed_at（仍需管理员确认）。
+func (s *Store) MigrateLegacyRelayPin(id int64, host, state, ipv4, ipv6 string, graceUntil int64) (bool, error) {
+	now := time.Now().Unix()
+	res, err := s.db.Exec(`UPDATE sources SET pin_host=?, pin_state=?, pin_ipv4=?, pin_ipv6=?,
+		pin_at=CASE WHEN pin_at=0 AND ?<>'' THEN ? ELSE pin_at END,
+		pin_confirmed_at=0, pin_grace_until=?
+		WHERE id=? AND trusted=1 AND enabled=1 AND pin_host='' AND pin_state='confirmed'`,
+		host, state, strings.TrimSpace(ipv4), strings.TrimSpace(ipv6), state, now, graceUntil, id)
+	if err != nil {
+		return false, err
+	}
+	n, _ := res.RowsAffected()
+	return n > 0, nil
+}
+
 // UpdateRelayPin 由管理员显式写入钉住的 IP 集合，直接进入 confirmed。
 // 传空串表示清掉该家族的钉住地址。
 func (s *Store) UpdateRelayPin(id int64, ipv4, ipv6 string) (bool, error) {

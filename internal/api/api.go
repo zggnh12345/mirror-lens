@@ -68,6 +68,9 @@ type Server struct {
 
 	root    http.Handler
 	cfgPath string // 配置文件路径；空则改动只存内存
+
+	pinDriftMu sync.Mutex
+	pinDrift   map[int64]string // 只读巡检发现的 confirmed pin DNS 漂移（仅告警，不改 pin）
 }
 
 // Option 是 New 的可选开关，避免改所有调用点签名。
@@ -104,6 +107,15 @@ func New(st *store.Store, eng *runner.Engine, gw *gateway.Gateway, j *janitor.Ja
 			logging.Errorf("api: 载入信任中转白名单失败: %v", err)
 		}
 	}
+	// 已确认 pin 的 DNS 漂移只做只读巡检并告警，不自动改 pin、不切地址。
+	// 固定 24h，不引入新配置项。
+	go func() {
+		t := time.NewTicker(24 * time.Hour)
+		defer t.Stop()
+		for range t.C {
+			s.checkConfirmedPinDriftOnce()
+		}
+	}()
 	sub, _ := fs.Sub(webFS, "web")
 	mux := http.NewServeMux()
 

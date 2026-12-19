@@ -202,6 +202,7 @@
             <button type="button" class="btn primary" id="trAdd" disabled>加入所选</button>
           </div>
           <div class="trpick" id="trPick"></div>
+          <div class="hint bad" id="trAlert" hidden style="margin:0 0 8px"></div>
           <div class="hint" id="trMsg"></div>
           <div class="tklist" id="trList"></div>
         </div>
@@ -1098,6 +1099,18 @@ async function loadTrusted(){
 
   TR.sources = d.sources || [];
   TR.groups = d.groups || [];
+  var alBox = document.getElementById('trAlert');
+  if (alBox) {
+    var als = d.alerts || [];
+    if (als.length) {
+      alBox.hidden = false;
+      var hasPaused = als.some(function(a){ return a.level === 'paused'; });
+      alBox.textContent = (hasPaused ? '信任中转已暂停：' : '信任中转需处理：') + als.map(function(a){ return (a.name || a.id) + '（' + a.reason + '）'; }).join('；');
+    } else {
+      alBox.hidden = true;
+      alBox.textContent = '';
+    }
+  }
   trFillGroups();
   trFillPick();
 
@@ -1120,8 +1133,9 @@ async function loadTrusted(){
     if (!dns) dns = (x.pin_state === 'unresolved') ? '未钉住，沿用系统解析' : '暂无地址';
     var line = badge + ' · ' + dns;
     if (x.pin_state === 'unresolved' && x.pin_grace_until) line += ' · ' + fmtLeft(x.pin_grace_until);
+    if (x.pin_drift) line += ' · DNS 已漂移（未切换）：' + x.pin_drift;
     info.innerHTML = '<b>' + esc(x.name || x.base_url) + '</b>' +
-      '<div class="' + (x.pin_state === 'expired' || x.pin_state === 'unresolved' ? 'hint bad' : 'hint') + '">' + esc(line) + '</div>' +
+      '<div class="' + (x.pin_state === 'expired' || x.pin_state === 'unresolved' || x.pin_state === 'pending' || x.pin_drift ? 'hint bad' : 'hint') + '">' + esc(line) + '</div>' +
       '<div class="hint">' + esc(x.base_url) + '</div>';
 
     var acts = document.createElement('div');

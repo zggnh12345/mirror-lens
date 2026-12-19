@@ -144,18 +144,28 @@ func (g *Gateway) tryTrusted(w http.ResponseWriter, r *http.Request, plan *adapt
 		return false
 	}
 	alive := make([]TrustedRelay, 0, len(list))
+	paused := make([]string, 0, len(list))
 	for _, t := range list {
-		if t.URL == "" || g.privBroken(t.Name) {
+		if t.URL == "" {
+			paused = append(paused, t.Name+"：缺少中转地址")
+			continue
+		}
+		if g.privBroken(t.Name) {
+			paused = append(paused, t.Name+"：连续失败熔断中")
 			continue
 		}
 		if _, err := g.pinUsable(t); err != nil {
 			g.pinWarn(t.ID, "信任中转 %s 暂停使用：%v", t.Name, err)
 			metrics.RelayFallback("expired")
+			paused = append(paused, t.Name+"："+err.Error())
 			continue
 		}
 		alive = append(alive, t)
 	}
 	if len(alive) == 0 {
+		if len(paused) > 0 {
+			g.pinWarn(0, "私有请求退回官方：信任中转不可用（%s）", strings.Join(paused, "；"))
+		}
 		return false
 	}
 	// 按排名截断参与竞速的站数；这是上限不是排队，超出的直接不参与。

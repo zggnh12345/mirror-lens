@@ -16,6 +16,9 @@ import (
 // 推之前先推进钉住状态机：没有解析结果的源在这里补一次解析，
 // 失败进入 24h 过渡窗口，而不是直接断掉私有下载。
 func (s *Server) syncTrusted() error {
+	if err := s.migrateLegacyPinHosts(); err != nil {
+		return err
+	}
 	list, err := s.st.ListTrustedRelays()
 	if err != nil {
 		return err
@@ -72,6 +75,7 @@ func (s *Server) trusted(w http.ResponseWriter, r *http.Request) {
 		byID[p.ID] = p
 	}
 	out := make([]map[string]any, 0, len(list))
+	alerts := make([]map[string]any, 0)
 	for _, x := range list {
 		pin := byID[x.ID]
 		confirm := map[string]any{}
@@ -88,6 +92,22 @@ func (s *Server) trusted(w http.ResponseWriter, r *http.Request) {
 		if pin.PinState == "unresolved" && pin.PinGraceUntil > 0 && time.Now().Unix() >= pin.PinGraceUntil {
 			pin.PinState = "expired"
 		}
+		if pin.ID != 0 {
+			if reason := relayPausedReason(pin); reason != "" {
+				alerts = append(alerts, map[string]any{
+					"id": pin.ID, "name": pin.Name, "reason": reason, "level": "paused",
+				})
+			} else if pin.PinState == "pending" {
+				alerts = append(alerts, map[string]any{
+					"id": pin.ID, "name": pin.Name, "reason": "已按当前解析钉住新地址，待确认", "level": "pending",
+				})
+			}
+			if drift := s.pinDriftDetail(x.ID); drift != "" {
+				alerts = append(alerts, map[string]any{
+					"id": pin.ID, "name": pin.Name, "reason": "DNS 已漂移（保持原 pin，不自动切换）：" + drift, "level": "warning",
+				})
+			}
+		}
 		out = append(out, map[string]any{
 			"id":                   x.ID,
 			"name":                 x.Name,
@@ -103,10 +123,11 @@ func (s *Server) trusted(w http.ResponseWriter, r *http.Request) {
 			"pin_at":               pin.PinAt,
 			"pin_confirmed_at":     pin.PinConfirmedAt,
 			"pin_grace_until":      pin.PinGraceUntil,
+			"pin_drift":            s.pinDriftDetail(x.ID),
 			"confirm_host_request": confirm,
 		})
 	}
-	writeJSON(w, 200, map[string]any{"sources": out, "groups": gs})
+	writeJSON(w, 200, map[string]any{"sources": out, "groups": gs, "alerts": alerts})
 }
 
 // trustedItem 只改一个源的信任标记：PATCH {"trusted": true|false}。
