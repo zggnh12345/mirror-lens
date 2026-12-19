@@ -1,4 +1,4 @@
-HEAD=37d24550a4674d1f11a241bd12d191e53c9f5eff
+HEAD=114847bce4876df03da7d782adeba461b4b485d9
 CMD=go test ./internal/runner -count=20 -timeout 10m -run TestProbeCommitNotifiesRuntimeNotConfig|TestManagementWriteNotifiesConfigCallback|TestRunnerInvalidatesCacheOnCommitSuccess
-ok  	github.com/zggnh12345/mirror-lens/internal/runner	3.046s
+ok  	github.com/zggnh12345/mirror-lens/internal/runner	2.568s
 RC=0

@@ -1,35 +1,35 @@
-HEAD=37d24550a4674d1f11a241bd12d191e53c9f5eff
+HEAD=114847bce4876df03da7d782adeba461b4b485d9
 CMD=go test ./internal/api -run 'TestLegacy|TestConfirmedPinNotAutoReparsedOnDNSDrift|TestConfirmedPinDriftCheckedAtStartup|TestUnresolvedGraceWindowIsWarningNotPaused|TestRelayPausedVisibleInOverviewAPI' -count=1 -v
 === RUN   TestConfirmedPinDriftCheckedAtStartup
-2026/12/19 09:04:53 WARN 信任中转 DNS 与已确认钉住地址不一致（保持原 pin，不自动切换） source=relay pinned=1.1.1.1 resolved=8.8.8.8
+2026/12/19 09:25:29 WARN 信任中转 DNS 与已确认钉住地址不一致（保持原 pin，不自动切换） source=relay pinned=1.1.1.1 resolved=8.8.8.8
 --- PASS: TestConfirmedPinDriftCheckedAtStartup (0.09s)
 === RUN   TestLegacyEmptyPinHostMigratesWhenIPVerified
-2026/12/19 09:04:53 信任中转 relay 旧 pin_host 已自动补全为 relay.example:443：旧钉住 IP 与当前解析一致，保持 confirmed
---- PASS: TestLegacyEmptyPinHostMigratesWhenIPVerified (0.12s)
+2026/12/19 09:25:29 信任中转 relay 旧 pin_host 已自动补全为 relay.example:443：旧钉住 IP 与当前解析一致，保持 confirmed
+--- PASS: TestLegacyEmptyPinHostMigratesWhenIPVerified (0.11s)
 === RUN   TestLegacyEmptyPinHostMigrationFailsClosedOnMismatch
-2026/12/19 09:04:54 WARN 信任中转旧 pin_host 已补全，但旧钉住 IP 未通过一致校验，已清空旧 IP 并按当前解析转 pending（待确认） source=relay pin_host=relay.example:443
---- PASS: TestLegacyEmptyPinHostMigrationFailsClosedOnMismatch (0.10s)
+2026/12/19 09:25:29 WARN 信任中转旧 pin_host 已补全，但旧钉住 IP 未通过一致校验，已清空旧 IP 并按当前解析转 pending（待确认） source=relay pin_host=relay.example:443
+--- PASS: TestLegacyEmptyPinHostMigrationFailsClosedOnMismatch (0.13s)
 === RUN   TestLegacyEmptyPinHostMigrationEntersGraceWindowOnResolveFailure
-2026/12/19 09:04:54 WARN 信任中转旧 pin_host 已补全，但解析失败，进入迁移窗口 source=relay pin_host=relay.example:443 error="dns down" until="2026-12-20 09:04"
-2026/12/19 09:04:54 ERROR 信任中转 relay 仍解析失败：dns down；继续沿用系统解析至 2026-12-20 09:04
+2026/12/19 09:25:29 WARN 信任中转旧 pin_host 已补全，但解析失败，进入迁移窗口 source=relay pin_host=relay.example:443 error="dns down" until="2026-12-20 09:25"
+2026/12/19 09:25:29 ERROR 信任中转 relay 仍解析失败：dns down；继续沿用系统解析至 2026-12-20 09:25
 --- PASS: TestLegacyEmptyPinHostMigrationEntersGraceWindowOnResolveFailure (0.09s)
 === RUN   TestConfirmedPinNotAutoReparsedOnDNSDrift
-2026/12/19 09:04:54 WARN 信任中转 DNS 与已确认钉住地址不一致（保持原 pin，不自动切换） source=relay pinned=1.1.1.1 resolved=8.8.8.8
---- PASS: TestConfirmedPinNotAutoReparsedOnDNSDrift (0.10s)
+2026/12/19 09:25:29 WARN 信任中转 DNS 与已确认钉住地址不一致（保持原 pin，不自动切换） source=relay pinned=1.1.1.1 resolved=8.8.8.8
+--- PASS: TestConfirmedPinNotAutoReparsedOnDNSDrift (0.09s)
 === RUN   TestRelayPausedVisibleInOverviewAPI
-2026/12/19 09:04:54 INFO 面板请求 request_id=8c5537e9adbaec6f method=POST path=/api/login status=200 duration_ms=55
-2026/12/19 09:04:54 初始账号已设置: user=a***(4)
-2026/12/19 09:04:54 INFO 面板请求 request_id=7b0ed79c8c81318f method=POST path=/api/setup status=200 duration_ms=54
-2026/12/19 09:04:54 INFO 面板请求 request_id=37ce76505fa6165c method=GET path=/api/me status=200 duration_ms=0
-2026/12/19 09:04:54 INFO 面板请求 request_id=0f9c72e9c4fc018e method=GET path=/api/trusted status=200 duration_ms=0
+2026/12/19 09:25:29 INFO 面板请求 request_id=d405eee1763e59c6 method=POST path=/api/login status=200 duration_ms=54
+2026/12/19 09:25:29 初始账号已设置: user=a***(4)
+2026/12/19 09:25:29 INFO 面板请求 request_id=f40d1b068c953446 method=POST path=/api/setup status=200 duration_ms=54
+2026/12/19 09:25:29 INFO 面板请求 request_id=585dd6e604265b32 method=GET path=/api/me status=200 duration_ms=0
+2026/12/19 09:25:29 INFO 面板请求 request_id=39e3e1f9da7a9961 method=GET path=/api/trusted status=200 duration_ms=0
 --- PASS: TestRelayPausedVisibleInOverviewAPI (0.21s)
 === RUN   TestLegacyEmptyPinHostNonPublicOldIPBecomesPending
-2026/12/19 09:04:54 WARN 信任中转旧 pin_host 已补全，但旧钉住 IP 未通过一致校验，已清空旧 IP 并按当前解析转 pending（待确认） source=relay pin_host=relay.example:443
+2026/12/19 09:25:29 WARN 信任中转旧 pin_host 已补全，但旧钉住 IP 未通过一致校验，已清空旧 IP 并按当前解析转 pending（待确认） source=relay pin_host=relay.example:443
 --- PASS: TestLegacyEmptyPinHostNonPublicOldIPBecomesPending (0.09s)
 === RUN   TestLegacyMigrationEmitsWarnOnMismatch
 --- PASS: TestLegacyMigrationEmitsWarnOnMismatch (0.09s)
 === RUN   TestUnresolvedGraceWindowIsWarningNotPaused
---- PASS: TestUnresolvedGraceWindowIsWarningNotPaused (0.21s)
+--- PASS: TestUnresolvedGraceWindowIsWarningNotPaused (0.22s)
 PASS
-ok  	github.com/zggnh12345/mirror-lens/internal/api	1.097s
+ok  	github.com/zggnh12345/mirror-lens/internal/api	1.121s
 RC=0

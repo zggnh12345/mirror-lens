@@ -4,7 +4,8 @@
 - 代码基线：`34967317b7fbf80b76ba2f1904e9b82bff119562`（main）
 - 实现提交：`8d3564e`（调度代次/缓存）、`fd49dba`（信任中转 pin 迁移/可见性）、`f311179`（HTTP/2 健康检查/降级）、`b588933`（版本 3.5.34）；
   独立复核修正：`009d2d9`（WARN 告警、真实 socket 测试、启动漂移巡检、fail-closed 覆盖）、`910c61c`（GET http.NoBody 降级）、`37d2455`（G5 运行日志输出）
-- 门禁绑定 HEAD：`37d24550a4674d1f11a241bd12d191e53c9f5eff`
+- 复核二轮修正：`114847b`（stream 重选测试直达 upstreamRequestFrom、并发迁移、漂移 goroutine 仅 WithConfig 生产启动）
+- 门禁绑定 HEAD：`114847bce4876df03da7d782adeba461b4b485d9`
 - 工具链：`go1.27.3 linux/amd64`；门禁运行 `TMPDIR=/tmp`
 
 ## G0 取证
@@ -16,7 +17,7 @@
   只设 `PingTimeout` 无效；HTTP/1.1 下一次请求即可新开连接。
 - `g0/http2-wedge-probe.go.txt`：复现探针源码（说明性副本，不参与编译）。
 
-## G4 门禁（HEAD 37d2455，日志见 g4/）
+## G4 门禁（HEAD 114847b，日志见 g4/）
 
 - `gofmt.log`：`gofmt -l .` 无输出，RC=0
 - `vet.log`：`go vet ./...` RC=0
@@ -27,9 +28,10 @@
   说明：`-count=20` 按本次新增与关键回归测试具名执行；全套 gateway 单轮约 126s、api 约 32s，
   整包 20 轮不现实，未伪称整包 20 轮。
 - `binary.log`：`CGO_ENABLED=0` 静态构建成功；`readelf -l` 无 interpreter；`--version` 输出
-  `mirror-lens 3.5.34`；二进制 SHA-256 `572348263376211a0b4c77f036b45c527e0dbe093871f20bc26669e6184fc80e`（构建产物不入库/不入交付包）。
+  `mirror-lens 3.5.34`；二进制 SHA-256 `2884210fe6d9e2900942440fee97f609a1e14ef2b239ab2ed4c8695a0cceb16a`（构建产物不入库/不入交付包）。
 - `version-assertions.log`：Go 文件中无 `3.5.33` 残留；版本常量与断言为 `3.5.34`。
 - `callsite-classification.txt`：写口分类与 ArchiveSource/Wake 既有语义确认。
+- 注：`count20_*.log` 为受影响具名测试子集（非整包 20 轮），每份日志头部保留完整 CMD；整包网关单轮约 126s、API 约 32s，本环境不伪造整包 20 轮。
 
 ## G5 受控验收证据（标题见 g5/）
 
@@ -42,7 +44,10 @@
   不一致/非公网转 pending（WARN），解析失败进迁移窗口（WARN），confirmed 不因 DNS 漂移自动改 pin；
   窗口内 unresolved 为 warning 语义而非 paused。
 - `rollback-old-store-read.log`：在基线 `34967317...` 工作树用旧版 `store.ListTrustedRelays` 读取含
-  confirmed/pending 迁移行的库，状态与 IP 均可读（回滚兼容验证）。
+  confirmed/pending 迁移行的库，状态与 IP 均可读（回滚兼容验证）；注入测试源码与命令归档在
+  `rollback-old-store-read.go.txt`。
+- `stream-reselect-counterfactual.log`：临时禁用 `stream.go` 跨代 `tried` 跳过后两用例均失败
+  （`hitsA=2`、`origin-body`），证明测试覆盖的是 `stream.go` 重选路径而非 `/raw/` mock 路径。
 
 ## 范围与回滚
 

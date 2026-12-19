@@ -1,8 +1,11 @@
-写口分类（HEAD 37d2455 复核确认）
+写口分类（HEAD 114847b 复核确认）
 - 管理配置写口（启停/排序/改地址/删除/恢复/跨注册表/星竞速/调度顺序）：
   调 ConfigChanged() / sched.InvalidateLists() → 推进 schedEpoch、清候选缓存与 sticky。
-- 运行期写口（探测/健康/统计/唤醒缓存失效）：
+- 运行期写口（探测/健康/统计/缓存失效）：
   调 Changed() / sched.InvalidateCandidates() → 只清候选缓存，不推进 schedEpoch、不清 sticky。
-- Wake(AddSource)：沿用既有语义，Revive 清缓存 + Changed 只清候选；新增源不使旧在途候选失效。
-- ArchiveSource：保留既有 notify=false 语义（TestP1_T42 明确断言被拒票据 changed=0），不在本版扩大改动。
-- DNS 漂移巡检：启动后立即执行一次只读检查，之后每 24h；只 slog.Warn，不改 pin。
+- Wake(id, kind)：既有行为是触发探测/Revive + 只清候选；不是配置写口。AddSource 后新增源
+  不在在途请求的旧快照里，故不打断旧请求。
+- ArchiveSource：保留既有 notify=false 语义（内部测试 TestP1_T42 明确断言该路径 changed=0）；
+  归档由 source/round 代次与 Store status 过滤生效，不在本版改为配置写口，避免改变既有行为。
+- DNS 漂移巡检：仅当 WithConfig(c) 配置持久化（生产）时启动 goroutine，启动立即一次，之后 24h；
+  只 slog.Warn，不改 pin。

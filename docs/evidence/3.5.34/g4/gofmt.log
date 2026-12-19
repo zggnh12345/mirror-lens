@@ -1,4 +1,4 @@
-HEAD=37d24550a4674d1f11a241bd12d191e53c9f5eff
+HEAD=114847bce4876df03da7d782adeba461b4b485d9
 GO=go version go1.27.3 linux/amd64
 TMPDIR=/tmp
 CMD=gofmt -l .
