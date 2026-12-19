@@ -373,12 +373,14 @@ func (g *Gateway) upstreamRequestFrom(ctx context.Context, plan *adapter.Plan, p
 		}
 	}
 	seen := map[int64]bool{}
+	tried := map[int64]bool{}
 	refills, reselects := 0, 0
 	attempts := 0
 	var lastErr error
 	var i int
-	// reselect：代次失效时丢弃整条旧链并按新快照重建，重置已处理集合，
-	// 防止补位重复派发；次数受 MaxReselect 约束，等待预算不重开。
+	// reselect：代次失效时丢弃整条旧链并按新快照重建；但已尝试过的源
+	// 跨代保留在 seen 里，新快照不得把刚失败/超时的源再派发一次。
+	// 次数受 MaxReselect 约束，等待预算不重开。
 	reselect := func() bool {
 		reselects++
 		if reselects > scheduler.MaxReselect {
@@ -397,7 +399,6 @@ func (g *Gateway) upstreamRequestFrom(ctx context.Context, plan *adapter.Plan, p
 			}
 		}
 		targets = next
-		seen = map[int64]bool{}
 		i = -1
 		return true
 	}
@@ -425,6 +426,11 @@ func (g *Gateway) upstreamRequestFrom(ctx context.Context, plan *adapter.Plan, p
 			break
 		}
 		t := targets[i]
+		if t.c != nil && tried[t.c.ID] {
+			// 重选后的新快照可能仍以刚失败/超时的源开头：跨代不重复派发。
+			// 注意不能复用 seen：refillTargets 会把新补位源记进 seen 做去重。
+			continue
+		}
 		if t.c == nil && refills < scheduler.MaxRefill && pm == nil && prev == nil && !plan.OfficialOnly &&
 			g.sched != nil && g.sched.Enabled() && attempts < g.sched.MaxCandidates() {
 			// 官方目标之前先按需补一批镜像候选：A/B/C 都在提交前失格时，
@@ -451,6 +457,7 @@ func (g *Gateway) upstreamRequestFrom(ctx context.Context, plan *adapter.Plan, p
 		}
 		if t.c != nil {
 			seen[t.c.ID] = true
+			tried[t.c.ID] = true
 		}
 		// 分段复算：手动段耗尽后进入自动后备时，不能再沿用首派的等待判定，
 		// 必须按当前候选与它的后继重新跑 F07/D-4。

@@ -360,8 +360,9 @@ func (s *Scheduler) LeaseEnforced() bool {
 	return s != nil && s.cfg.Enabled && s.cfg.MaxPerSource > 0
 }
 
-// Invalidate 丢掉候选缓存。状态、开关、协议健康一变就调用，
-// 否则刚判死的源还能在 ListTTL 内被选中。
+// Invalidate 丢掉候选缓存并推进配置代次。只在配置/生命周期写口调用：
+// 在途请求看到旧代次后会按新快照重选；探测、健康、统计写回禁止调用它，
+// 应使用 InvalidateCandidates，否则会打断在途请求并放大成重试风暴。
 func (s *Scheduler) Invalidate() {
 	if s == nil {
 		return
@@ -370,6 +371,18 @@ func (s *Scheduler) Invalidate() {
 	s.schedEpoch++
 	s.lists = map[string]listEntry{}
 	s.sticky = map[string]stickyPick{}
+	s.mu.Unlock()
+}
+
+// InvalidateCandidates 只丢候选缓存，不推进配置代次。
+// 探测提交、Host 探测、并行填充写回 Range 结论等运行期状态更新走这里：
+// 新请求立刻看到新排序，在途请求的候选链与代次保持有效、不被中途打断。
+func (s *Scheduler) InvalidateCandidates() {
+	if s == nil {
+		return
+	}
+	s.mu.Lock()
+	s.lists = map[string]listEntry{}
 	s.mu.Unlock()
 }
 
@@ -1849,7 +1862,8 @@ func (s *Scheduler) SpeedCapKBps() float64 {
 	return s.cfg.SpeedCapKBps
 }
 
-// InvalidateLists 丢掉候选缓存，改完调度设置后立刻生效。
+// InvalidateLists 丢掉候选缓存并推进配置代次，改完调度设置后立刻生效。
+// 只用于配置写口；运行期探测/统计写回用 InvalidateCandidates。
 func (s *Scheduler) InvalidateLists() {
 	if s == nil {
 		return

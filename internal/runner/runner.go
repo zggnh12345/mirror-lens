@@ -71,7 +71,8 @@ type Engine struct {
 	officialDigest string
 	officialAt     time.Time
 
-	onChange func()
+	onChange       func()
+	onConfigChange func()
 
 	// F9 Engine 协调层（C1/C4/C8/C9/C11）。
 	slots       *sourceSlots // per-Source 线性化槽位（代次/inflight/rerun）
@@ -118,20 +119,34 @@ const (
 	engineClosed
 )
 
-// OnChange 注册状态变更回调，调度器据此丢掉候选缓存，
-// 否则刚判死的源还能在 ListTTL 内被选中。
+// OnChange 注册运行期状态变更回调（探测/统计写回）：只让调度器丢掉候选
+// 缓存，不推进配置代次，不打断在途请求。
 func (e *Engine) OnChange(fn func()) { e.onChange = fn }
 
-// Changed 通知外部状态已变（面板改状态、启用/停用时调用）。
+// OnConfigChange 注册配置/生命周期变更回调：管理写口除了丢缓存，还必须
+// 让调度器推进配置代次，使在途请求按新配置重选。
+func (e *Engine) OnConfigChange(fn func()) { e.onConfigChange = fn }
+
+// Changed 通知运行期状态已变（探测提交、探测结果写回）。
 func (e *Engine) Changed() {
 	if e.onChange != nil {
 		e.onChange()
 	}
 }
 
+// ConfigChanged 通知配置/生命周期已变（面板改状态、启停、改址等）。
+// 同时触发运行期回调，保证只监听 OnChange 的既有调用方仍收到通知。
+// 仅管理写口使用；运行期探测/统计写回走 Changed（只清缓存，不动代次）。
+func (e *Engine) ConfigChanged() {
+	e.Changed()
+	if e.onConfigChange != nil {
+		e.onConfigChange()
+	}
+}
+
 // InvalidateSource 使某 Node 的在途任务与当前 active Round 全部失效。
 // Endpoint 增删/启停/改址、Node 合并等管理变更必须走这里，而不是只
-// Changed() 清缓存：否则已禁用/退役 Endpoint 的在途票据仍能提交（G3 P0）。
+// 清缓存：否则已禁用/退役 Endpoint 的在途票据仍能提交（G3 P0）。
 func (e *Engine) InvalidateSource(id int64) {
 	if sl := e.slots.get(id); sl != nil {
 		sl.invalidate()
@@ -141,7 +156,7 @@ func (e *Engine) InvalidateSource(id int64) {
 		rd.invalidate()
 	}
 	e.roundGate.Unlock()
-	e.Changed()
+	e.ConfigChanged()
 }
 
 func New(st *store.Store, opts ...Options) *Engine {

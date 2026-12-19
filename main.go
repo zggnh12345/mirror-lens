@@ -541,8 +541,9 @@ func main() {
 		Timeout:       time.Duration(cfg.Probe.TimeoutSec) * time.Second,
 	})
 	if sched != nil {
-		// 源状态变化时立刻作废候选缓存。
-		eng.OnChange(sched.Invalidate)
+		// 探测/统计写回只作废候选缓存；配置/生命周期写口才推进配置代次。
+		eng.OnChange(sched.InvalidateCandidates)
+		eng.OnConfigChange(sched.Invalidate)
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), syscall.SIGINT, syscall.SIGTERM)
 	// Pending 记录自愈：每分钟对账一次，不依赖人工点按钮或重启。
@@ -572,10 +573,10 @@ func main() {
 			// 3.5.27：启用 Endpoint 级探测，使 source_health_scope/checks 具备
 			// endpoint_id 维度；T61 健康切换与 T64 TLS 排除据此在生产生效。
 			EndpointProbe: true,
-			// 事务提交不会刷新调度器内存缓存，失败与成功都必须显式失效。
+			// 事务提交只刷新候选缓存，不推进配置代次，避免打断在途请求。
 			Invalidate: func() {
 				if sched != nil {
-					sched.Invalidate()
+					sched.InvalidateCandidates()
 				}
 			},
 		}).Run(ctx)

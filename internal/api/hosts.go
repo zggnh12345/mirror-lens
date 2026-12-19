@@ -93,7 +93,7 @@ func (s *Server) sourceHosts(w http.ResponseWriter, r *http.Request, rest string
 				writeJSON(w, status, map[string]string{"error": err.Error()})
 				return
 			}
-			s.eng.Changed()
+			s.eng.ConfigChanged()
 			s.audit(r, "source_host_add", strconv.FormatInt(id, 10), in.Host, true)
 			writeJSON(w, 200, map[string]any{"ok": true})
 		default:
@@ -120,7 +120,7 @@ func (s *Server) sourceHosts(w http.ResponseWriter, r *http.Request, rest string
 			writeJSON(w, status, map[string]string{"error": err.Error()})
 			return
 		}
-		s.eng.Changed()
+		s.eng.ConfigChanged()
 		s.audit(r, "source_host_remove", strconv.FormatInt(id, 10), host, true)
 		writeJSON(w, 200, map[string]any{"ok": true})
 		return
@@ -150,7 +150,7 @@ func (s *Server) sourceHosts(w http.ResponseWriter, r *http.Request, rest string
 			writeJSON(w, status, map[string]string{"error": err.Error()})
 			return
 		}
-		s.eng.Changed()
+		s.eng.ConfigChanged()
 		action := "source_host_disable"
 		if in.Enabled {
 			action = "source_host_enable"
@@ -170,7 +170,7 @@ func (s *Server) sourceHosts(w http.ResponseWriter, r *http.Request, rest string
 			writeJSON(w, status, map[string]string{"error": err.Error()})
 			return
 		}
-		s.eng.Changed()
+		s.eng.ConfigChanged()
 		s.audit(r, "source_host_reset", strconv.FormatInt(id, 10), host, true)
 		writeJSON(w, 200, map[string]any{"ok": true})
 	default:

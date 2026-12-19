@@ -768,7 +768,7 @@ harvested:
 	for i := range out {
 		if out[i].wrote {
 			if g.sched != nil {
-				g.sched.InvalidateLists()
+				g.sched.InvalidateCandidates()
 			}
 			break
 		}

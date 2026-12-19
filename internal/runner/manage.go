@@ -81,7 +81,7 @@ func (e *Engine) coordinateSource(
 		e.slots.forget(id)
 	}
 	if notify {
-		e.Changed()
+		e.ConfigChanged()
 	}
 	return true, nil
 }
@@ -106,7 +106,7 @@ func (e *Engine) ChangeEndpoint(id int64, baseURL string) (store.EndpointChangeR
 	}
 	// 保持原语义：仅 PersistedPending 时通知；blocked 保留封禁不唤醒。
 	if res.PersistedPending {
-		e.Changed()
+		e.ConfigChanged()
 	}
 	return res, nil
 }
@@ -217,7 +217,7 @@ func (e *Engine) UpdateSource(id int64, enabled *bool, name, note *string, prefe
 		return err
 	}
 	if enabled != nil && *enabled {
-		e.Changed()
+		e.ConfigChanged()
 	}
 	return nil
 }

@@ -800,7 +800,7 @@ func (s *Server) groups(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, 500, map[string]string{"error": err.Error()})
 			return
 		}
-		s.eng.Changed()
+		s.eng.ConfigChanged()
 		s.audit(r, "group_create", strconv.FormatInt(id, 10), name, true)
 		writeJSON(w, 200, map[string]any{"ok": true, "id": id})
 	default:
@@ -831,7 +831,7 @@ func (s *Server) groupMembers(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, 400, map[string]string{"error": err.Error()})
 		return
 	}
-	s.eng.Changed()
+	s.eng.ConfigChanged()
 	s.audit(r, "group_members", strconv.FormatInt(in.GroupID, 10), "", true)
 	writeJSON(w, 200, map[string]any{"ok": true, "n": moved, "skipped": len(in.IDs) - moved})
 }
@@ -852,7 +852,7 @@ func (s *Server) reorderGroups(w http.ResponseWriter, r *http.Request) {
 		writeJSON(w, 500, map[string]string{"error": err.Error()})
 		return
 	}
-	s.eng.Changed()
+	s.eng.ConfigChanged()
 	s.audit(r, "group_reorder", "", "", true)
 	writeJSON(w, 200, map[string]any{"ok": true})
 }
@@ -885,7 +885,7 @@ func (s *Server) groupItem(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, 500, map[string]string{"error": err.Error()})
 			return
 		}
-		s.eng.Changed()
+		s.eng.ConfigChanged()
 		s.audit(r, "group_update", strconv.FormatInt(id, 10), "", true)
 		writeJSON(w, 200, map[string]any{"ok": true})
 	case http.MethodDelete:
@@ -893,7 +893,7 @@ func (s *Server) groupItem(w http.ResponseWriter, r *http.Request) {
 			writeJSON(w, 500, map[string]string{"error": err.Error()})
 			return
 		}
-		s.eng.Changed()
+		s.eng.ConfigChanged()
 		s.audit(r, "group_delete", strconv.FormatInt(id, 10), "", true)
 		writeJSON(w, 200, map[string]any{"ok": true})
 	default:
@@ -1091,7 +1091,7 @@ func (s *Server) sourceItem(w http.ResponseWriter, r *http.Request) {
 		// 统一调度器在 Engine 协调入口内已登记唤醒；PATCH 不再直接起探测 goroutine。
 		cur, _ := s.st.GetSource(id)
 		if in.Status == nil && cur != nil && cur.Status != "archived" {
-			s.eng.Changed()
+			s.eng.ConfigChanged()
 		}
 		s.audit(r, "source_update", strconv.FormatInt(id, 10), "", true)
 		writeJSON(w, 200, map[string]any{"ok": true, "endpoint_changed": endpointChanged})
