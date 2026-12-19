@@ -497,11 +497,8 @@ func (g *Gateway) upstreamRequestFrom(ctx context.Context, plan *adapter.Plan, p
 			}
 			continue
 		}
-		// 拿到租约且通过代次预占后才算真正派发：租约失败/代次失效重选时
-		// 该候选没有拨过号，仍允许后续重新派发。
-		if t.c != nil {
-			tried[t.c.ID] = true
-		}
+		// 拿到租约且通过代次预占后进入派发；真正发生拨号（非 errProbeBusy 短路）
+		// 才记入 tried，后续跨代重选不得再派发同一源。
 		// L1-F1：探测资格在 doUpstream → openUpstreamAs 真正派发前占用；
 		// 这里只做预占可见性检查会与派发处重复占用，故不在此占用。
 		var onCommit func()
@@ -517,13 +514,16 @@ func (g *Gateway) upstreamRequestFrom(ctx context.Context, plan *adapter.Plan, p
 			t.c.KeepProbe = true
 		}
 		resp, err := g.doUpstream(ctx, plan, pm, prev, t.u, sourceIDFor(t), logicalHostFor(t, plan), t.c, onCommit)
+		if err != nil && errors.Is(err, errProbeBusy) {
+			// 半开探测已有在飞尝试：本次未拨号，不罚源、不冷却，换下一个候选。
+			releaseLease(l)
+			lastErr = err
+			continue
+		}
+		if t.c != nil {
+			tried[t.c.ID] = true
+		}
 		if err != nil {
-			if errors.Is(err, errProbeBusy) {
-				// 半开探测已有在飞尝试：本次不派发、不罚源、不冷却，换下一个候选。
-				releaseLease(l)
-				lastErr = err
-				continue
-			}
 			releaseLease(l)
 			// 最高优先级终止守卫，与 generalPolicy 正交：父取消/parent deadline/
 			// scope 耗尽/budget/本地出站错误/超大响应先于一切配置错误判定，

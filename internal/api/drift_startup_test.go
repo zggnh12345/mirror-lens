@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/zggnh12345/mirror-lens/internal/config"
 	"github.com/zggnh12345/mirror-lens/internal/gateway"
 	"github.com/zggnh12345/mirror-lens/internal/runner"
 	"github.com/zggnh12345/mirror-lens/internal/store"
@@ -38,7 +39,7 @@ func TestConfirmedPinDriftCheckedAtStartup(t *testing.T) {
 	t.Cleanup(func() { relayLookup = old })
 
 	gw := gateway.New(st, gateway.Options{})
-	_ = New(st, runner.New(st), gw, nil, nil)
+	_ = New(st, runner.New(st), gw, nil, nil, WithConfig(config.Default(), filepath.Join(t.TempDir(), "config.yaml")))
 
 	select {
 	case <-called:

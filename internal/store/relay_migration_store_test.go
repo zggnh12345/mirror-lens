@@ -1,6 +1,12 @@
 package store
 
-import "testing"
+import (
+	"fmt"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"testing"
+)
 
 // BackfillRelayPinHost 只补 legacy 空 pin_host；重复调用或行已被迁移/非 confirmed 时 no-op。
 func TestBackfillRelayPinHostConditionalNoop(t *testing.T) {
@@ -82,4 +88,50 @@ func migrationReadHostState(t *testing.T, st *Store, id int64) (host, state, v4 
 		t.Fatal(err)
 	}
 	return
+}
+
+// 并发回填/迁移同一 legacy 行：SQL 条件更新保证只有第一个成功，其它 no-op 且不覆盖结果。
+func TestRelayPinMigrationConcurrentSingleWinner(t *testing.T) {
+	st := migrationTestStore(t)
+	st.db.SetMaxOpenConns(1)
+	id := migrationTestSource(t, st, "https://race.example")
+	if _, err := st.DB().Exec(`UPDATE sources SET pin_host='', pin_state='confirmed', pin_ipv4='1.1.1.1' WHERE id=?`, id); err != nil {
+		t.Fatal(err)
+	}
+	const n = 8
+	var wg sync.WaitGroup
+	var wins int64
+	errs := make(chan error, n)
+	for i := 0; i < n; i++ {
+		wg.Add(1)
+		go func(i int) {
+			defer wg.Done()
+			var ok bool
+			var err error
+			if i%2 == 0 {
+				ok, err = st.BackfillRelayPinHost(id, fmt.Sprintf("host%d.example:443", i))
+			} else {
+				ok, err = st.MigrateLegacyRelayPin(id, fmt.Sprintf("host%d.example:443", i), "pending", fmt.Sprintf("8.8.8.%d", i+1), "", 0)
+			}
+			if err != nil {
+				errs <- err
+				return
+			}
+			if ok {
+				atomic.AddInt64(&wins, 1)
+			}
+		}(i)
+	}
+	wg.Wait()
+	close(errs)
+	for err := range errs {
+		t.Fatalf("并发迁移不应报错: %v", err)
+	}
+	if wins != 1 {
+		t.Fatalf("并发迁移必须恰好一个成功，实际 wins=%d", wins)
+	}
+	host, state, v4 := migrationReadHostState(t, st, id)
+	if !strings.HasPrefix(host, "host") || state == "" || (state == "confirmed" && v4 != "1.1.1.1") || (state == "pending" && !strings.HasPrefix(v4, "8.8.8.")) {
+		t.Fatalf("并发结果不一致: host=%q state=%q v4=%q", host, state, v4)
+	}
 }

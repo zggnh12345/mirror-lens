@@ -1,12 +1,12 @@
 package gateway
 
 import (
+	"context"
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
 	"sync/atomic"
 	"testing"
-	"time"
 
 	"github.com/zggnh12345/mirror-lens/internal/cache"
 	"github.com/zggnh12345/mirror-lens/internal/safehttp"
@@ -14,8 +14,8 @@ import (
 	"github.com/zggnh12345/mirror-lens/internal/store"
 )
 
-// 代次变化触发重选时，已尝试过的源必须留在 seen 里：
-// 否则新快照仍把同一源排在首位时会再次派发它，循环消耗 MaxReselect。
+// 直接经 stream.go 的 upstreamRequestFrom：代次变化触发重选时，已派发过的源
+// 必须留在 tried 里；否则新快照仍把它排首位时会再次派发，循环消耗 MaxReselect。
 func TestReselectPreservesSeenAcrossEpochChange(t *testing.T) {
 	dir := t.TempDir()
 	st, err := store.Open(filepath.Join(dir, "t.db"))
@@ -52,8 +52,6 @@ func TestReselectPreservesSeenAcrossEpochChange(t *testing.T) {
 	g := New(st, Options{
 		Policies: testGatewayPolicy,
 		Cache:    cs,
-		RawBase:  origin.URL,
-		RawTTL:   time.Minute,
 		Guard:    safehttp.New(safehttp.Options{AllowLoopback: true}),
 	})
 	sch = scheduler.New(st, scheduler.Config{Enabled: true, MaxCandidates: 2})
@@ -62,13 +60,14 @@ func TestReselectPreservesSeenAcrossEpochChange(t *testing.T) {
 	if first := sch.Candidates("github"); len(first) < 2 || first[0].Name != "a" {
 		t.Fatalf("预热排序期望 A 优先: %+v", first)
 	}
+	epochBefore := sch.Epoch()
 
-	g.requireToken = true
-	rec := do(g, token(t, st), "http://gw/raw/o/r/main/a.txt", nil)
-	if rec.Code != http.StatusOK {
-		t.Fatalf("应 200，得到 %d: %s", rec.Code, rec.Body.String())
+	plan := g1aPlan(t, origin.URL+"/a.txt", "github")
+	resp, _, _, err := g.upstreamRequestFrom(context.Background(), plan, nil, nil)
+	if err != nil {
+		t.Fatalf("应有 B 供货，得到错误: %v", err)
 	}
-	if got := rec.Body.String(); got != "b-body" {
+	if got := g1aBody(t, resp); got != "b-body" {
 		t.Fatalf("应由 B 供货，实际 %q", got)
 	}
 	if got := atomic.LoadInt32(&hitsA); got != 1 {
@@ -76,5 +75,8 @@ func TestReselectPreservesSeenAcrossEpochChange(t *testing.T) {
 	}
 	if got := atomic.LoadInt32(&hitsB); got != 1 {
 		t.Fatalf("B 应被尝试一次: hitsB=%d", got)
+	}
+	if sch.Epoch() == epochBefore {
+		t.Fatal("A 回调中的 InvalidateLists 应已推进代次并触发 stream.go 重选")
 	}
 }

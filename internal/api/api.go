@@ -109,15 +109,18 @@ func New(st *store.Store, eng *runner.Engine, gw *gateway.Gateway, j *janitor.Ja
 	}
 	// 已确认 pin 的 DNS 漂移只做只读巡检并告警，不自动改 pin、不切地址。
 	// 固定 24h，不引入新配置项。
-	go func() {
-		// 启动后先做一次只读巡检（频繁重启也能发现漂移），之后每 24h 一次。
-		s.checkConfirmedPinDriftOnce()
-		t := time.NewTicker(24 * time.Hour)
-		defer t.Stop()
-		for range t.C {
+	if s.cfgPath != "" {
+		go func() {
+			// 生产配置模式：启动后先做一次只读巡检（频繁重启也能发现漂移），之后每 24h 一次。
+			// 无持久化配置的嵌入/测试 Server 不启动长期 ticker。
 			s.checkConfirmedPinDriftOnce()
-		}
-	}()
+			t := time.NewTicker(24 * time.Hour)
+			defer t.Stop()
+			for range t.C {
+				s.checkConfirmedPinDriftOnce()
+			}
+		}()
+	}
 	sub, _ := fs.Sub(webFS, "web")
 	mux := http.NewServeMux()
 
