@@ -7,6 +7,7 @@ package safehttp
 
 import (
 	"context"
+	"crypto/tls"
 	"errors"
 	"fmt"
 	"net"
@@ -16,6 +17,42 @@ import (
 	"syscall"
 	"time"
 )
+
+// HTTP/2 连接健康检查参数：静默失效的连接（NAT 丢状态/中转不回包）在
+// SendPingTimeout 无帧后发 PING，PingTimeout 内无 ACK 即关闭摘除。
+// 见 golang/go#82770：Go 1.27.3 的 RST_STREAM 附带 PING 没有超时，默认会
+// 一直复用死连接直到内核放弃 TCP。
+var (
+	http2SendPingTimeout = 5 * time.Second
+	http2PingTimeout     = 3 * time.Second
+)
+
+// HTTP2HealthConfig 返回统一的上游 HTTP/2 健康检查配置，供各 Transport 复用。
+func HTTP2HealthConfig() *http.HTTP2Config {
+	return &http.HTTP2Config{
+		SendPingTimeout: http2SendPingTimeout,
+		PingTimeout:     http2PingTimeout,
+	}
+}
+
+// newHTTPTransport 构造上游 Transport；h2=false 时强制 HTTP/1.1（用于
+// 连接级失败后的同目标降级重试）。参数与 clientFor 保持完全一致。
+func newHTTPTransport(dial func(context.Context, string, string) (net.Conn, error), headerTimeout time.Duration, h2 bool) *http.Transport {
+	tr := &http.Transport{
+		DialContext:           dial,
+		ForceAttemptHTTP2:     h2,
+		TLSHandshakeTimeout:   10 * time.Second,
+		ResponseHeaderTimeout: headerTimeout,
+		IdleConnTimeout:       60 * time.Second,
+		MaxIdleConnsPerHost:   8,
+	}
+	if h2 {
+		tr.HTTP2 = HTTP2HealthConfig()
+	} else {
+		tr.TLSNextProto = map[string]func(string, *tls.Conn) http.RoundTripper{}
+	}
+	return tr
+}
 
 // Options 控制超时与例外。
 // AllowLoopback 只给测试；AllowPrivate 只放行 RFC1918 与 IPv6 ULA。
@@ -313,16 +350,10 @@ func (g *Guard) StrictClient() *http.Client {
 }
 
 func (g *Guard) clientFor(dial func(context.Context, string, string) (net.Conn, error), check func(*url.URL) error) *http.Client {
-	tr := &http.Transport{
-		DialContext:           dial,
-		ForceAttemptHTTP2:     true,
-		TLSHandshakeTimeout:   10 * time.Second,
-		ResponseHeaderTimeout: g.o.HeaderTimeout,
-		IdleConnTimeout:       60 * time.Second,
-		MaxIdleConnsPerHost:   8,
-	}
+	tr := newHTTPTransport(dial, g.o.HeaderTimeout, true)
+	fallback := newHTTPTransport(dial, g.o.HeaderTimeout, false)
 	return &http.Client{
-		Transport: &GuardedTransport{transport: tr, check: check},
+		Transport: &GuardedTransport{transport: tr, fallback: fallback, check: check},
 		CheckRedirect: func(req *http.Request, via []*http.Request) error {
 			if err := CheckOuterHopLimit(via); err != nil {
 				return err

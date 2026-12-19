@@ -2,6 +2,7 @@ package gateway
 
 import (
 	"context"
+	"crypto/tls"
 	"errors"
 	"fmt"
 	"log"
@@ -232,6 +233,18 @@ func pinnedClient(t TrustedRelay) *http.Client {
 	tr := &http.Transport{
 		DialContext:           dial,
 		ForceAttemptHTTP2:     true,
+		HTTP2:                 safehttp.HTTP2HealthConfig(),
+		MaxIdleConns:          32,
+		MaxIdleConnsPerHost:   8,
+		IdleConnTimeout:       90 * time.Second,
+		TLSHandshakeTimeout:   8 * time.Second,
+		ResponseHeaderTimeout: 8 * time.Second,
+		ExpectContinueTimeout: time.Second,
+	}
+	fallback := &http.Transport{
+		DialContext:           dial,
+		ForceAttemptHTTP2:     false,
+		TLSNextProto:          map[string]func(string, *tls.Conn) http.RoundTripper{},
 		MaxIdleConns:          32,
 		MaxIdleConnsPerHost:   8,
 		IdleConnTimeout:       90 * time.Second,
@@ -240,7 +253,7 @@ func pinnedClient(t TrustedRelay) *http.Client {
 		ExpectContinueTimeout: time.Second,
 	}
 	cli := &http.Client{
-		Transport: tr,
+		Transport: &safehttp.HTTP1FallbackTransport{Primary: tr, Fallback: fallback},
 		CheckRedirect: func(req *http.Request, via []*http.Request) error {
 			if err := safehttp.CheckOuterHopLimit(via); err != nil {
 				return err
