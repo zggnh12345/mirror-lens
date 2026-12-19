@@ -1,0 +1,76 @@
+=== real proxy manifest (staging 3.5.34 on NAS docker host)
+CMD=curl -sS -m 30 -D - -o body -H Accept:... http://172.17.0.1:18080/v2/library/alpine/manifests/latest
+HTTP/1.1 200 OK
+Content-Length: 9218
+Content-Type: application/vnd.oci.image.index.v1+json
+Docker-Content-Digest: sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
+Etag: "deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e"
+X-Ml-Cache: MISS
+X-Ml-Source: 凤凰城
+X-Request-Id: a727a2f363cb712b
+Date: Sat, 19 Dec 2026 02:51:32 GMT
+
+body_bytes=9218 body_digest_sha256=deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
+
+=== real proxy amd64 manifest
+HTTP/1.1 200 OK
+Content-Length: 1022
+Content-Type: application/vnd.oci.image.manifest.v1+json
+Docker-Content-Digest: sha256:4982316723c1242097cdb63f1362899011d8f95168da8a619a774453b7d9e1c1
+Etag: "4982316723c1242097cdb63f1362899011d8f95168da8a619a774453b7d9e1c1"
+X-Ml-Cache: MISS
+X-Ml-Source: 凤凰城
+X-Request-Id: 1f025edd7d6c7a0c
+Date: Sat, 19 Dec 2026 02:51:42 GMT
+
+body_bytes=1022 body_digest_sha256=4982316723c1242097cdb63f1362899011d8f95168da8a619a774453b7d9e1c1
+
+=== real proxy layer (3.87MB) first fetch
+HTTP/1.1 200 OK
+Accept-Ranges: bytes
+Cache-Control: public, max-age=31536000, immutable
+Content-Length: 3873817
+Content-Type: application/octet-stream
+X-Ml-Cache: MISS
+X-Ml-Source: 凤凰城
+X-Request-Id: 63ca8fff6e26f371
+Date: Sat, 19 Dec 2026 02:51:54 GMT
+
+layer_bytes=3873817 layer_sha256=da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1
+expected_layer_sha256=da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1
+
+=== second fetch (cache hit)
+HTTP/1.1 200 OK
+Accept-Ranges: bytes
+Content-Length: 3873817
+Content-Type: application/octet-stream
+Docker-Content-Digest: sha256:da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1
+Last-Modified: Sat, 19 Dec 2026 02:52:06 GMT
+X-Ml-Cache: HIT
+X-Request-Id: b1345e873e05ada4
+Date: Sat, 19 Dec 2026 02:52:06 GMT
+
+layer2_sha256=da0a1c98e295b19bf90c5840431e659b00b7b814a34fb0f154b38040131cf2a1
+
+=== raw github proxy
+HTTP=200 body=Hello World!
+
+=== 8 serial manifest requests during live probe/discover window
+req1=200
+req2=200
+req3=200
+req4=200
+req5=200
+req6=200
+req7=200
+req8=200
+OK=8 BAD=0
+
+=== runtime fallback and migration log excerpts
+{"time":"2026-12-19T10:50:13.467729296+08:00","level":"INFO","msg":"信任中转 凤凰城 旧 pin_host 已自动补全为 gp.zzgg.eu.org:443：旧钉住 IP 与当前解析一致，保持 confirmed"}
+{"time":"2026-12-19T10:50:13.476749881+08:00","level":"WARN","msg":"信任中转旧 pin_host 已补全，但旧钉住 IP 未通过一致校验，已清空旧 IP 并按当前解析转 pending（待确认）","source":"春川","pin_host":"gp.suwa.eu.org:443"}
+{"time":"2026-12-19T10:50:13.506189328+08:00","level":"INFO","msg":"Mirror Lens 已启动: http://:8080"}
+{"time":"2026-12-19T10:50:45.406942853+08:00","level":"INFO","msg":"上游 HTTP/2 连接失效（GET ghproxy.net），已降级 HTTP/1.1 重试一次"}
+{"time":"2026-12-19T10:50:46.989744924+08:00","level":"INFO","msg":"上游 HTTP/2 连接失效（GET ghproxy.net），已降级 HTTP/1.1 重试一次"}
+{"time":"2026-12-19T10:50:47.44880753+08:00","level":"INFO","msg":"上游 HTTP/2 连接失效（GET ghproxy.net），已降级 HTTP/1.1 重试一次"}
+{"time":"2026-12-19T10:50:56.246327505+08:00","level":"INFO","msg":"上游 HTTP/2 连接失效（GET docker.mybacc.com），已降级 HTTP/1.1 重试一次"}

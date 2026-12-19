@@ -1,0 +1,10 @@
+CMD=docker exec ml-accept-3.5.34 /usr/local/bin/mirror-lens --version
+mirror-lens 3.5.34 commit=1f63e610fe370ccf5124eb44568760d76479f728 built=2026-12-19T02:50:07Z
+CMD=docker exec ml-accept-3.5.34 wget -qO- http://127.0.0.1:8080/healthz
+{"busy":true,"ok":true,"ts":1797648795}
+
+--- startup logs
+{"time":"2026-12-19T10:50:12.108060509+08:00","level":"INFO","msg":"mirror-lens 3.5.34 commit=1f63e610fe370ccf5124eb44568760d76479f728 built=2026-12-19T02:50:07Z"}
+{"time":"2026-12-19T10:50:13.467729296+08:00","level":"INFO","msg":"信任中转 凤凰城 旧 pin_host 已自动补全为 gp.zzgg.eu.org:443：旧钉住 IP 与当前解析一致，保持 confirmed"}
+{"time":"2026-12-19T10:50:13.476749881+08:00","level":"WARN","msg":"信任中转旧 pin_host 已补全，但旧钉住 IP 未通过一致校验，已清空旧 IP 并按当前解析转 pending（待确认）","source":"春川","pin_host":"gp.suwa.eu.org:443"}
+{"time":"2026-12-19T10:50:13.506189328+08:00","level":"INFO","msg":"Mirror Lens 已启动: http://:8080"}

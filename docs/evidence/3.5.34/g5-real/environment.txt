@@ -1,0 +1,10 @@
+DATE=2026-12-19T10:53:15+08:00
+HOST=Linux 2a1d741158c9 6.18.18.c1274-trim #1274 SMP PREEMPT_DYNAMIC Fri Nov 27 10:43:21 UTC 2026 x86_64 GNU/Linux
+CPU=12th Gen Intel(R) Core(TM) i3-12300T
+DOCKER_CLIENT=26.1.5+dfsg1 DOCKER_SERVER=28.5.2
+--- candidate image
+ID=sha256:57ae885e6d825eed9849b13d94e2c490b2fb85dbc2eedc2aedc9abf24c0158a8 LABELS={"org.opencontainers.image.created":"2026-12-18T08:04:38.309Z","org.opencontainers.image.description":"Docker Hub / GitHub 镜像加速源监测：自动发现、可用性、测速与内容校验，带 Web 面板","org.opencontainers.image.licenses":"MIT","org.opencontainers.image.revision":"1f63e610fe370ccf5124eb44568760d76479f728","org.opencontainers.image.source":"https://github.com/zggnh12345/mirror-lens","org.opencontainers.image.title":"mirror-lens","org.opencontainers.image.url":"https://github.com/zggnh12345/mirror-lens","org.opencontainers.image.version":"3.5.34"}
+--- staging container
+Image=mirror-lens:3.5.34-acceptance User=1000:1000 Mounts=[{"Type":"volume","Name":"ml-accept-3.5.34-data","Source":"/vol1/docker/volumes/ml-accept-3.5.34-data/_data","Destination":"/data","Driver":"local","Mode":"z","RW":true,"Propagation":""},{"Type":"volume","Name":"ml-accept-3.5.34-config","Source":"/vol1/docker/volumes/ml-accept-3.5.34-config/_data","Destination":"/config","Driver":"local","Mode":"z","RW":true,"Propagation":""}] Ports={"8080/tcp":[{"HostIp":"0.0.0.0","HostPort":"18080"}]}
+--- production container (untouched)
+Image=ghcr.io/zggnh12345/mirror-lens:3.5.33 Status=running StartedAt=2026-12-18T08:20:42.626627925Z

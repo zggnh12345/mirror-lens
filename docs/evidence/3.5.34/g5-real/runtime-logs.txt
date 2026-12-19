@@ -1,0 +1,123 @@
+{"time":"2026-12-19T10:50:12.108060509+08:00","level":"INFO","msg":"mirror-lens 3.5.34 commit=1f63e610fe370ccf5124eb44568760d76479f728 built=2026-12-19T02:50:07Z"}
+{"time":"2026-12-19T10:50:12.110499508+08:00","level":"INFO","msg":"已加载设置页保存的 GitHub Token（Release 摘要 API 可用）"}
+{"time":"2026-12-19T10:50:13.450073355+08:00","level":"INFO","msg":"已补 53 个源的站点名"}
+{"time":"2026-12-19T10:50:13.450088605+08:00","level":"INFO","msg":"Registry 加速已开: /v2/ → registry-1.docker.io（docker=true ghcr=true 多源范围=8 禁用Host=0）"}
+{"time":"2026-12-19T10:50:13.450370044+08:00","level":"INFO","msg":"仓库凭据对账完成：变更 0 条，隔离 0 个 Host"}
+{"time":"2026-12-19T10:50:13.4504853+08:00","level":"INFO","msg":"私有分片内存窗口","并发文件":2,"worker":4,"段大小MB":4,"最坏MB":32}
+{"time":"2026-12-19T10:50:13.450492188+08:00","level":"INFO","msg":"代理路径匿名放行（auth.require_token=false），面板仍需登录"}
+{"time":"2026-12-19T10:50:13.450500957+08:00","level":"INFO","msg":"成功结论有效期 24h0m0s（ML_RECOVERY_TTL）"}
+{"time":"2026-12-19T10:50:13.450503465+08:00","level":"INFO","msg":"sources.dynamic 在 3.0 已失效（容量改由 headroom 决定），本实例按固定配额运行"}
+{"time":"2026-12-19T10:50:13.450605788+08:00","level":"INFO","msg":"多源调度已开：每个协议最多试 3 个源，速度饱和点 12000 KB/s"}
+{"time":"2026-12-19T10:50:13.450750259+08:00","level":"INFO","msg":"缓存上限 10 GB"}
+{"time":"2026-12-19T10:50:13.450802035+08:00","level":"INFO","msg":"入口限流已开: 全局 20/s 并发 200 | 每 IP 600/分 并发 32 | 每 Token 1200/分 并发 32 | 可信代理 [172.16.0.0/12]"}
+{"time":"2026-12-19T10:50:13.467729296+08:00","level":"INFO","msg":"信任中转 凤凰城 旧 pin_host 已自动补全为 gp.zzgg.eu.org:443：旧钉住 IP 与当前解析一致，保持 confirmed"}
+{"time":"2026-12-19T10:50:13.476749881+08:00","level":"WARN","msg":"信任中转旧 pin_host 已补全，但旧钉住 IP 未通过一致校验，已清空旧 IP 并按当前解析转 pending（待确认）","source":"春川","pin_host":"gp.suwa.eu.org:443"}
+{"time":"2026-12-19T10:50:13.506189328+08:00","level":"INFO","msg":"Mirror Lens 已启动: http://:8080"}
+{"time":"2026-12-19T10:50:13.520810247+08:00","level":"INFO","msg":"janitor: 231 条索引指向的文件已不存在，已删索引"}
+{"time":"2026-12-19T10:50:14.183995098+08:00","level":"INFO","msg":"janitor: 过期 0、缺文件 231、孤儿 0、半截 0、临时 0，释放 0 MB"}
+{"time":"2026-12-19T10:50:22.92266874+08:00","level":"INFO","msg":"面板请求","request_id":"8f3cc05460414114","method":"POST","path":"/api/login","status":200,"duration_ms":56}
+{"time":"2026-12-19T10:50:22.929148921+08:00","level":"INFO","msg":"面板请求","request_id":"ed54112a18abfc45","method":"GET","path":"/api/me","status":200,"duration_ms":0}
+{"time":"2026-12-19T10:50:24.759222448+08:00","level":"INFO","msg":"面板请求","request_id":"0fb66d1e6f52414e","method":"GET","path":"/api/trusted","status":200,"duration_ms":1825}
+{"time":"2026-12-19T10:50:34.946340564+08:00","level":"INFO","msg":"面板请求","request_id":"a22f2a6c93694f2c","method":"GET","path":"/api/me","status":200,"duration_ms":0}
+{"time":"2026-12-19T10:50:35.053274573+08:00","level":"INFO","msg":"面板请求","request_id":"49cfbdc2157675e0","method":"GET","path":"/api/alerts","status":200,"duration_ms":104}
+{"time":"2026-12-19T10:50:35.407721822+08:00","level":"INFO","msg":"调度：SourceCandidates(release) 耗时 240.269234ms（锁外）"}
+{"time":"2026-12-19T10:50:35.500334695+08:00","level":"INFO","msg":"调度：候选为空 kind=git raw=0 通过TTL=0 出列表=0（guard 之后 0）"}
+{"time":"2026-12-19T10:50:35.736965038+08:00","level":"INFO","msg":"调度：SourceCandidates(docker) 耗时 236.607514ms（锁外）"}
+{"time":"2026-12-19T10:50:35.745992335+08:00","level":"INFO","msg":"面板请求","request_id":"02ab000258502382","method":"GET","path":"/api/accel/stats","status":200,"duration_ms":799}
+{"time":"2026-12-19T10:50:37.855524159+08:00","level":"INFO","msg":"面板请求","request_id":"bd8fe742ed7e328d","method":"GET","path":"/api/metrics","status":200,"duration_ms":2908}
+{"time":"2026-12-19T10:50:37.858029262+08:00","level":"INFO","msg":"面板请求","request_id":"fed6f9b777e00201","method":"GET","path":"/api/sources","status":200,"duration_ms":2910}
+{"time":"2026-12-19T10:50:37.987393556+08:00","level":"INFO","msg":"面板请求","request_id":"9c6d0bbac0f5553f","method":"GET","path":"/api/groups","status":200,"duration_ms":126}
+{"time":"2026-12-19T10:50:38.083139024+08:00","level":"INFO","msg":"面板请求","request_id":"12d82619794b21f7","method":"GET","path":"/api/cross-registry","status":200,"duration_ms":77}
+{"time":"2026-12-19T10:50:38.168763643+08:00","level":"INFO","msg":"面板请求","request_id":"9e2acc5153d16ab2","method":"GET","path":"/api/cross-runs","status":200,"duration_ms":84}
+{"time":"2026-12-19T10:50:39.383100073+08:00","level":"INFO","msg":"面板请求","request_id":"31af0ff5959e5780","method":"GET","path":"/api/trusted","status":200,"duration_ms":4434}
+{"time":"2026-12-19T10:50:39.753803055+08:00","level":"INFO","msg":"面板请求","request_id":"37d0734e5e630f77","method":"GET","path":"/api/star-race","status":200,"duration_ms":1748}
+{"time":"2026-12-19T10:50:39.755536103+08:00","level":"INFO","msg":"面板请求","request_id":"e33c76ef5cb801aa","method":"GET","path":"/api/config","status":200,"duration_ms":0}
+{"time":"2026-12-19T10:50:43.297738482+08:00","level":"INFO","msg":"面板请求","request_id":"7174f8ad9993e13f","method":"GET","path":"/api/me","status":200,"duration_ms":0}
+{"time":"2026-12-19T10:50:43.313225793+08:00","level":"INFO","msg":"面板请求","request_id":"a9d632ad378f81d7","method":"GET","path":"/api/credentials","status":200,"duration_ms":13}
+{"time":"2026-12-19T10:50:43.313436328+08:00","level":"INFO","msg":"面板请求","request_id":"9ee2a02204c86720","method":"GET","path":"/api/sched-order","status":200,"duration_ms":11}
+{"time":"2026-12-19T10:50:43.314010532+08:00","level":"INFO","msg":"面板请求","request_id":"e7265e97d2a4177d","method":"GET","path":"/api/config","status":200,"duration_ms":13}
+{"time":"2026-12-19T10:50:43.487566799+08:00","level":"INFO","msg":"面板请求","request_id":"9b05063cdff34905","method":"GET","path":"/api/settings","status":200,"duration_ms":175}
+{"time":"2026-12-19T10:50:43.49102577+08:00","level":"INFO","msg":"调度：候选为空(缓存) kind=git 缓存=0 TTL后=0 出列表=0 guard耗尽=0"}
+{"time":"2026-12-19T10:50:43.491123922+08:00","level":"INFO","msg":"面板请求","request_id":"f6db4312c3eeb5d1","method":"GET","path":"/api/accel/stats","status":200,"duration_ms":1}
+{"time":"2026-12-19T10:50:43.496338809+08:00","level":"INFO","msg":"面板请求","request_id":"89af527f9fafb71c","method":"GET","path":"/api/tokens","status":200,"duration_ms":1}
+{"time":"2026-12-19T10:50:43.49702812+08:00","level":"INFO","msg":"面板请求","request_id":"4e461ea31a6f2910","method":"GET","path":"/api/config","status":200,"duration_ms":4}
+{"time":"2026-12-19T10:50:43.588819539+08:00","level":"INFO","msg":"面板请求","request_id":"a61cb33df81c43a5","method":"GET","path":"/api/cross-registry","status":200,"duration_ms":93}
+{"time":"2026-12-19T10:50:45.406942853+08:00","level":"INFO","msg":"上游 HTTP/2 连接失效（GET ghproxy.net），已降级 HTTP/1.1 重试一次"}
+{"time":"2026-12-19T10:50:46.918325745+08:00","level":"INFO","msg":"面板请求","request_id":"339fab1ae5e4aebd","method":"GET","path":"/api/sources","status":200,"duration_ms":3602}
+{"time":"2026-12-19T10:50:46.989744924+08:00","level":"INFO","msg":"上游 HTTP/2 连接失效（GET ghproxy.net），已降级 HTTP/1.1 重试一次"}
+{"time":"2026-12-19T10:50:47.410090657+08:00","level":"INFO","msg":"面板请求","request_id":"f495743788e1cd39","method":"GET","path":"/api/star-race","status":200,"duration_ms":3915}
+{"time":"2026-12-19T10:50:47.44880753+08:00","level":"INFO","msg":"上游 HTTP/2 连接失效（GET ghproxy.net），已降级 HTTP/1.1 重试一次"}
+{"time":"2026-12-19T10:50:48.188633683+08:00","level":"INFO","msg":"面板请求","request_id":"f2e3e3ad25b925e9","method":"GET","path":"/api/sources","status":200,"duration_ms":4598}
+{"time":"2026-12-19T10:50:48.192725688+08:00","level":"INFO","msg":"面板请求","request_id":"f2d6d7cc3e685a77","method":"GET","path":"/api/trusted","status":200,"duration_ms":4894}
+{"time":"2026-12-19T10:50:56.246327505+08:00","level":"INFO","msg":"上游 HTTP/2 连接失效（GET docker.mybacc.com），已降级 HTTP/1.1 重试一次"}
+{"time":"2026-12-19T10:51:00.00682803+08:00","level":"INFO","msg":"discover: hunshcn/gh-proxy 2 条候选"}
+{"time":"2026-12-19T10:51:00.009504875+08:00","level":"INFO","msg":"discover: dongyubin/DockerHub 48 条候选"}
+{"time":"2026-12-19T10:51:00.310288211+08:00","level":"INFO","msg":"discover: AnyE 状态页 17 条候选"}
+{"time":"2026-12-19T10:51:00.513463874+08:00","level":"INFO","msg":"discover: kubesre/docker-registry-mirrors 3 条候选"}
+{"time":"2026-12-19T10:51:00.652082917+08:00","level":"INFO","msg":"discover: eryajf/Thanks-Mirror 4 条候选"}
+{"time":"2026-12-19T10:51:00.830919825+08:00","level":"INFO","msg":"discover: DaoCloud/public-image-mirror 1 条候选"}
+{"time":"2026-12-19T10:51:03.925747853+08:00","level":"INFO","msg":"discover: 1Panel 状态页 18 条候选"}
+{"time":"2026-12-19T10:51:08.746614914+08:00","level":"INFO","msg":"runner: tier2 done, 0 checks over 30 sources"}
+{"time":"2026-12-19T10:51:32.351210964+08:00","level":"INFO","msg":"调度：SourceCandidates(docker) 耗时 223.504115ms（锁外）"}
+{"time":"2026-12-19T10:51:42.190967655+08:00","level":"INFO","msg":"调度：SourceCandidates(docker) 耗时 229.537456ms（锁外）"}
+{"time":"2026-12-19T10:51:48.965860153+08:00","level":"WARN","msg":"候选源跨 Origin 重定向拒绝","request_id":"63ca8fff6e26f371","source_registry":"docker.io","source_id":54,"current_origin":"https://docker.sparkcr.cn:443","candidate_origin":"https://cache-esa.cr.tongritech.com:443","deny_reason":"candidate_cross_origin","matched_rule":"GW-02.candidate_cross_origin_deny","target_class":"unknown"}
+{"time":"2026-12-19T10:51:50.192554804+08:00","level":"INFO","msg":"并行填充：[2a14:67c4:11::8]:5000 不参与分片（HTTP 200，Content-Range=\"\"）"}
+{"time":"2026-12-19T10:51:50.290072871+08:00","level":"INFO","msg":"并行填充：gp.suwa.eu.org:443 不参与分片（HTTP 200，Content-Range=\"\"）"}
+{"time":"2026-12-19T10:51:53.663226329+08:00","level":"INFO","msg":"并行填充：退回单流（5 台源里只有 0 台支持分片）"}
+{"time":"2026-12-19T10:51:53.893783252+08:00","level":"INFO","msg":"调度：SourceCandidates(docker) 耗时 230.503957ms（锁外）"}
+{"time":"2026-12-19T10:52:06.831933784+08:00","level":"INFO","msg":"面板请求","request_id":"af1c29d58c8ffb0b","method":"GET","path":"/api/me","status":200,"duration_ms":0}
+{"time":"2026-12-19T10:52:13.296765002+08:00","level":"INFO","msg":"调度：SourceCandidates(docker) 耗时 219.756587ms（锁外）"}
+{"time":"2026-12-19T10:52:24.603441104+08:00","level":"INFO","msg":"面板请求","request_id":"89327a262aabbf2f","method":"GET","path":"/api/me","status":200,"duration_ms":0}
+{"time":"2026-12-19T10:52:24.605816906+08:00","level":"INFO","msg":"面板请求","request_id":"c5a8ba814e9dbe4c","method":"GET","path":"/api/alerts","status":200,"duration_ms":1}
+{"time":"2026-12-19T10:52:25.113984368+08:00","level":"INFO","msg":"调度：候选为空 kind=git raw=0 通过TTL=0 出列表=0（guard 之后 0）"}
+{"time":"2026-12-19T10:52:25.330543413+08:00","level":"INFO","msg":"调度：SourceCandidates(docker) 耗时 216.539823ms（锁外）"}
+{"time":"2026-12-19T10:52:25.330918803+08:00","level":"INFO","msg":"面板请求","request_id":"fb2af1ee991c1da8","method":"GET","path":"/api/accel/stats","status":200,"duration_ms":726}
+{"time":"2026-12-19T10:52:26.969614474+08:00","level":"INFO","msg":"面板请求","request_id":"0140c0b7f738f967","method":"GET","path":"/api/metrics","status":200,"duration_ms":2365}
+{"time":"2026-12-19T10:52:27.281162341+08:00","level":"INFO","msg":"面板请求","request_id":"795367ce8e2bc1e7","method":"GET","path":"/api/config","status":200,"duration_ms":171}
+{"time":"2026-12-19T10:52:27.436811785+08:00","level":"INFO","msg":"面板请求","request_id":"605fbc4865485449","method":"GET","path":"/api/credentials","status":200,"duration_ms":326}
+{"time":"2026-12-19T10:52:27.560854054+08:00","level":"INFO","msg":"面板请求","request_id":"5dfed0c46913bc8d","method":"GET","path":"/api/sched-order","status":200,"duration_ms":450}
+{"time":"2026-12-19T10:52:27.681750625+08:00","level":"INFO","msg":"面板请求","request_id":"f1b955f29238fe65","method":"GET","path":"/api/me","status":200,"duration_ms":572}
+{"time":"2026-12-19T10:52:27.714376972+08:00","level":"INFO","msg":"面板请求","request_id":"23dd63cfe3070fae","method":"GET","path":"/api/sources","status":200,"duration_ms":3110}
+{"time":"2026-12-19T10:52:27.834021722+08:00","level":"INFO","msg":"面板请求","request_id":"5e82031f22ffd461","method":"GET","path":"/api/settings","status":200,"duration_ms":151}
+{"time":"2026-12-19T10:52:28.325220957+08:00","level":"INFO","msg":"调度：SourceCandidates(release) 耗时 214.435211ms（锁外）"}
+{"time":"2026-12-19T10:52:28.444148506+08:00","level":"INFO","msg":"调度：候选为空 kind=git raw=0 通过TTL=0 出列表=0（guard 之后 0）"}
+{"time":"2026-12-19T10:52:28.816597267+08:00","level":"INFO","msg":"调度：SourceCandidates(docker) 耗时 372.429199ms（锁外）"}
+{"time":"2026-12-19T10:52:28.844502905+08:00","level":"INFO","msg":"面板请求","request_id":"de94dd81de72fbec","method":"GET","path":"/api/accel/stats","status":200,"duration_ms":1009}
+{"time":"2026-12-19T10:52:29.048576753+08:00","level":"INFO","msg":"面板请求","request_id":"61482a57199e68c4","method":"GET","path":"/api/tokens","status":200,"duration_ms":202}
+{"time":"2026-12-19T10:52:29.049660833+08:00","level":"INFO","msg":"面板请求","request_id":"0e0e8dcbd86d43b0","method":"GET","path":"/api/config","status":200,"duration_ms":203}
+{"time":"2026-12-19T10:52:29.349662307+08:00","level":"INFO","msg":"面板请求","request_id":"574ea66627feee15","method":"GET","path":"/api/cross-registry","status":200,"duration_ms":503}
+{"time":"2026-12-19T10:52:29.982722327+08:00","level":"INFO","msg":"面板请求","request_id":"09a605748fb26991","method":"GET","path":"/api/trusted","status":200,"duration_ms":5378}
+{"time":"2026-12-19T10:52:31.976539816+08:00","level":"INFO","msg":"面板请求","request_id":"8602c56961d92950","method":"GET","path":"/api/sources","status":200,"duration_ms":4414}
+{"time":"2026-12-19T10:52:32.174767549+08:00","level":"INFO","msg":"面板请求","request_id":"683b8f74fc57e96c","method":"GET","path":"/api/star-race","status":200,"duration_ms":3328}
+{"time":"2026-12-19T10:52:33.833941064+08:00","level":"INFO","msg":"面板请求","request_id":"a6afa37fe601251e","method":"GET","path":"/api/sources","status":200,"duration_ms":4483}
+{"time":"2026-12-19T10:52:33.909347212+08:00","level":"INFO","msg":"面板请求","request_id":"c429096b970537b8","method":"GET","path":"/api/trusted","status":200,"duration_ms":6799}
+{"time":"2026-12-19T10:52:34.12996434+08:00","level":"INFO","msg":"runner: tier3 done, 0 checks over 37 sources"}
+{"time":"2026-12-19T10:52:34.232005567+08:00","level":"INFO","msg":"面板请求","request_id":"fd391561dd246c14","method":"GET","path":"/api/alerts","status":200,"duration_ms":19}
+{"time":"2026-12-19T10:52:34.265659156+08:00","level":"INFO","msg":"面板请求","request_id":"258a02e40d97a182","method":"GET","path":"/api/me","status":200,"duration_ms":54}
+{"time":"2026-12-19T10:52:34.800074184+08:00","level":"INFO","msg":"调度：SourceCandidates(raw) 耗时 498.401504ms（锁外）"}
+{"time":"2026-12-19T10:52:35.141857378+08:00","level":"INFO","msg":"调度：候选为空 kind=git raw=0 通过TTL=0 出列表=0（guard 之后 0）"}
+{"time":"2026-12-19T10:52:35.375862094+08:00","level":"INFO","msg":"调度：SourceCandidates(docker) 耗时 233.986949ms（锁外）"}
+{"time":"2026-12-19T10:52:35.413519932+08:00","level":"INFO","msg":"面板请求","request_id":"38a3e8eed413c73d","method":"GET","path":"/api/accel/stats","status":200,"duration_ms":1201}
+{"time":"2026-12-19T10:52:39.492415718+08:00","level":"INFO","msg":"面板请求","request_id":"63c1491a256af4a9","method":"GET","path":"/api/metrics","status":200,"duration_ms":5280}
+{"time":"2026-12-19T10:52:40.393773802+08:00","level":"INFO","msg":"面板请求","request_id":"200071a25dde31b4","method":"GET","path":"/api/sources","status":200,"duration_ms":6182}
+{"time":"2026-12-19T10:52:40.410827386+08:00","level":"INFO","msg":"面板请求","request_id":"5327672b3622d423","method":"GET","path":"/api/groups","status":200,"duration_ms":14}
+{"time":"2026-12-19T10:52:40.624413454+08:00","level":"INFO","msg":"面板请求","request_id":"b74befe7a8bace63","method":"GET","path":"/api/cross-registry","status":200,"duration_ms":205}
+{"time":"2026-12-19T10:52:40.712630515+08:00","level":"INFO","msg":"面板请求","request_id":"41180556385e0155","method":"GET","path":"/api/cross-runs","status":200,"duration_ms":86}
+{"time":"2026-12-19T10:52:41.632047598+08:00","level":"INFO","msg":"面板请求","request_id":"adfa3ee9c4c61825","method":"GET","path":"/api/trusted","status":200,"duration_ms":7419}
+{"time":"2026-12-19T10:52:42.0971687+08:00","level":"INFO","msg":"面板请求","request_id":"37bd65a1bdb4a57f","method":"GET","path":"/api/star-race","status":200,"duration_ms":1677}
+{"time":"2026-12-19T10:52:42.098947177+08:00","level":"INFO","msg":"面板请求","request_id":"27da47bb285402f5","method":"GET","path":"/api/config","status":200,"duration_ms":0}
+{"time":"2026-12-19T10:52:52.18959563+08:00","level":"INFO","msg":"面板请求","request_id":"7b7f0468c51e1824","method":"GET","path":"/api/me","status":200,"duration_ms":0}
+{"time":"2026-12-19T10:52:52.190964288+08:00","level":"INFO","msg":"面板请求","request_id":"c8cc196f77bef634","method":"GET","path":"/api/config","status":200,"duration_ms":0}
+{"time":"2026-12-19T10:52:52.198785818+08:00","level":"INFO","msg":"面板请求","request_id":"8873b7177f443b5e","method":"GET","path":"/api/sched-order","status":200,"duration_ms":8}
+{"time":"2026-12-19T10:52:52.372031471+08:00","level":"INFO","msg":"面板请求","request_id":"f4548f78b81ac5ff","method":"GET","path":"/api/credentials","status":200,"duration_ms":181}
+{"time":"2026-12-19T10:52:52.372231+08:00","level":"INFO","msg":"面板请求","request_id":"cd60eac50a098361","method":"GET","path":"/api/settings","status":200,"duration_ms":176}
+{"time":"2026-12-19T10:52:52.374696313+08:00","level":"INFO","msg":"调度：候选为空(缓存) kind=git 缓存=0 TTL后=0 出列表=0 guard耗尽=0"}
+{"time":"2026-12-19T10:52:52.374824322+08:00","level":"INFO","msg":"面板请求","request_id":"7a4e3583594adeab","method":"GET","path":"/api/accel/stats","status":200,"duration_ms":1}
+{"time":"2026-12-19T10:52:52.376631905+08:00","level":"INFO","msg":"面板请求","request_id":"a1a42123600699e4","method":"GET","path":"/api/config","status":200,"duration_ms":0}
+{"time":"2026-12-19T10:52:52.377091034+08:00","level":"INFO","msg":"面板请求","request_id":"220fa02bc0ec8ca7","method":"GET","path":"/api/tokens","status":200,"duration_ms":0}
+{"time":"2026-12-19T10:52:52.467171715+08:00","level":"INFO","msg":"面板请求","request_id":"50c51517502a8b84","method":"GET","path":"/api/cross-registry","status":200,"duration_ms":90}
+{"time":"2026-12-19T10:52:55.169492873+08:00","level":"INFO","msg":"面板请求","request_id":"58357240f5aea57f","method":"GET","path":"/api/sources","status":200,"duration_ms":2969}
+{"time":"2026-12-19T10:52:55.867475674+08:00","level":"INFO","msg":"面板请求","request_id":"20de73dcdd165d62","method":"GET","path":"/api/star-race","status":200,"duration_ms":3491}
+{"time":"2026-12-19T10:52:56.946004635+08:00","level":"INFO","msg":"面板请求","request_id":"8b06a9526fc3b24e","method":"GET","path":"/api/sources","status":200,"duration_ms":4477}
+{"time":"2026-12-19T10:52:57.012406243+08:00","level":"INFO","msg":"面板请求","request_id":"15ae969ba2b45473","method":"GET","path":"/api/trusted","status":200,"duration_ms":4822}
+{"time":"2026-12-19T10:53:17.475867744+08:00","level":"INFO","msg":"面板请求","request_id":"a0c9400b5be00023","method":"GET","path":"/api/trusted","status":200,"duration_ms":1793}

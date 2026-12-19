@@ -56,6 +56,14 @@
 - 基线/候选 7 轮交错原始日志 `g6/r03-aa.log`、`g6/r04-formal.log`，解析脚本/结果 `g6/analyze_r03.py`、`g6/r04-analysis.json`，二进制 SHA `g6/BINARIES-SHA256.txt`，冻结记录 `g6/R04-FREEZE.txt`。
 - 硬门槛：只允许提升或持平、任何指标不允许降低、不设固定百分比容忍带；点估计波动不写成提升。
 
+
+## G5 全量实机验收（`g5-real/README.md`，所有者 2026-12-19「授权」）
+
+- 真实 NAS Docker 宿主机上的隔离 staging 容器 `ml-accept-3.5.34`（镜像 `mirror-lens:3.5.34-acceptance`，代码 HEAD `1f63e61`，label revision/version 匹配），无宿主 bind mount；生产容器保持 `3.5.33` 未动，未做生产切换/部署。
+- 数据：生产 `mirror-lens.db`/`secret.key`/`config.yaml` 流式复制到 staging 卷（副本 integrity_check=ok）；仅在 staging 副本重置管理员密码（值不记录）并造两条 legacy 空 `pin_host` confirmed 行验证迁移两条分支。
+- 结果：容器 `--version`=3.5.34 commit 1f63e61、`/healthz` ok；凤凰城 INFO 保持 confirmed、春川 WARN 转 pending，API/DB/真实浏览器面板告警一致；真实网络 Docker Hub manifest + 3.87MB layer 由 `X-Ml-Source: 凤凰城` 供货且 SHA-256 匹配，第二次 `X-Ml-Cache: HIT`；真实运行日志出现 HTTP/2 静默失效后 HTTP/1.1 降级重试；探测活跃期间 8/8 manifest 200，无 UPSTREAM_TIMEOUT/panic；面板总览/设置/加速器真实浏览器加载。
+- 证据：`g5-real/environment.txt`、`startup-version-health.log`、`migration-and-trusted.txt`、`browser-ui.txt`、`browser-settings-trusted.png`、`real-network-proxy.log`、`runtime-logs.txt`。验收后 staging 容器/卷与临时副本已清理。
+
 ## 范围与回滚
 
 - 无 Schema 变更、无新配置键；`ResponseHeaderTimeout` 保持 20s；HTTP/2 全局开启、无按源例外。

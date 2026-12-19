@@ -1,0 +1,6 @@
+alerts= [{"id": 638, "level": "pending", "name": "春川", "reason": "已按当前解析钉住新地址，待确认"}]
+source {'id': 88, 'name': '凤凰城', 'base_url': 'https://gp.zzgg.eu.org', 'trusted': True, 'pin_state': 'confirmed', 'pin_host': 'gp.zzgg.eu.org:443', 'pin_ipv4': '129.153.90.135', 'pin_ipv6': '', 'pin_confirmed_at': 123}
+source {'id': 638, 'name': '春川', 'base_url': 'https://gp.suwa.eu.org', 'trusted': True, 'pin_state': 'pending', 'pin_host': 'gp.suwa.eu.org:443', 'pin_ipv4': '140.245.70.117', 'pin_ipv6': '2603:c024:10:d9ee:0:3982:3cdf:d2e9', 'pin_confirmed_at': 0}
+db integrity= ok
+db_row= (88, '凤凰城', 'confirmed', 'gp.zzgg.eu.org:443', '129.153.90.135', '', 123)
+db_row= (638, '春川', 'pending', 'gp.suwa.eu.org:443', '140.245.70.117', '2603:c024:10:d9ee:0:3982:3cdf:d2e9', 0)

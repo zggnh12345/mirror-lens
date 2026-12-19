@@ -1,4 +1,4 @@
-c35c69525c0408e2c3c27d495b49184183cdfd2819ef062432a9d2a99c8eed2c  ./README.md
+7a37e3f5ac2f4babcd58fe4044bdd8c8817157ccd5b27803855c65641860758b  ./README.md
 157c2e68afa3a2ed2b84d8d90154b41cd0c78f689c15f9c4d6c0712b62b2e238  ./g0/http2-production-log-analysis.txt
 1e59a9aeb877a61efff8f9c1f8fae1c34bdd4cc8fccce23507aa8f7240e26169  ./g0/http2-wedge-probe.go.txt
 d13c17f95a3f45e21665215f6d5ab439e9cccb3bc531a67dd7e1f9f2bac871d2  ./g0/http2-wedge-repro.log
@@ -16,6 +16,14 @@ d9a7f4bc288d4f0250d1ea271bf97b186baebecffee7df3313761b32ed9692f2  ./g4/count20_s
 f85b4011b7aebfd889e0866da16012f0fcd48de49cef6da0a66aea6eadfa4640  ./g4/test.log
 c478956892ca37e066232b34a95580326e7d3ab025218cb1232402f28f7e8ac4  ./g4/version-assertions.log
 8ff9e072ab00538bcd19c9abdafb56a9b71fc9167c059c81bebe06fd5e12e831  ./g4/vet.log
+d7682f70fc0479e860b8607eac4238879776d59da59a21ce4647de9fa3a019e8  ./g5-real/README.md
+9110e08dead5757ce07a7e279854c54ef67dd3faec33fac47097060298ff29b4  ./g5-real/browser-settings-trusted.png
+f437e7ede39574eefa2cfbf2852ee24e15c9bcc0acff4ae0c7d662e296e59378  ./g5-real/browser-ui.txt
+f0d451c58bdb465276dc6574dd4a9f8c6d18ab70525b8fe8ea97314112d5bc87  ./g5-real/environment.txt
+119e142b1900d82a6b8a7ad814b03d3e1354a309d53cbe1bf1d55524e7852219  ./g5-real/migration-and-trusted.txt
+7a38d1848ca2976f8a8b5d183fa0ecb50ce0c9192099c56289badb32d17f0029  ./g5-real/real-network-proxy.log
+51bda800eeee49d00b499f5503aa9a3f7a98a730da6c1068f62b65b5e7db6f35  ./g5-real/runtime-logs.txt
+1f08117d812f30380a7c92ec121a56af5016c50f2b3c7847b1b21e6a4634b735  ./g5-real/startup-version-health.log
 5b4efa2406185f500646315ebffa6e4c6539f51f48a485a6f6bc9fd877d1dde3  ./g5/h2-silent-fallback.log
 446d27e02141704f6d076fe94aabddf753ef1f855055bd224b94bde11140fed5  ./g5/legacy-pin-migration.log
 f28824dc85db7d2e0ee353a56b4b78db980eab25579e4ebbda63a3d06e271c0c  ./g5/probe-health-inflight.log
