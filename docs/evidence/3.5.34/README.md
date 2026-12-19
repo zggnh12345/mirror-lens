@@ -23,8 +23,8 @@
 - `gofmt.log`：`gofmt -l .` 无输出，RC=0
 - `vet.log`：`go vet ./...` RC=0
 - `build.log`：`go build ./...` RC=0
-- `test.log`：`go test ./... -count=1` RC=0（36 个包 ok，3 个无测试工具包）
-- `race.log`：`go test -race ./... -count=1` RC=0（36 个包 ok）
+- `test.log`：`go test ./... -count=1` RC=0（36 个包 ok，8 个无测试包，含 3 个 tools）
+- `race.log`：`go test -race ./... -count=1` RC=0（36 个包 ok，8 个无测试包）
 - `count20_*.log`：受影响具名测试 `-count=20` 全 RC=0（scheduler/runner/gateway/api/store/safehttp）。
   说明：`-count=20` 按本次新增与关键回归测试具名执行；全套 gateway 单轮约 126s、api 约 32s，
   整包 20 轮不现实，未伪称整包 20 轮。
@@ -52,7 +52,7 @@
 
 ## G6 性能对照（`g6/PERFORMANCE.md`）
 
-- R0.2 试跑同版 A/A 噪声超门限，判无效留痕 `g6/r02-invalid/`；R0.3 正式对照因 `BenchmarkG6RoundLifecycle100` B/op +16（p_adj=0.007）判 FAIL 并留痕 `g6/r03-attempt1-fail/`；修复 `9dd1e18`、`1f63e61` 后 R0.4 重跑：24 项单侧检验 Holm 校正无显著变慢（最小 p_adj=0.905），`PASS`。
+- R0.2 试跑同版 A/A 噪声超门限，判无效留痕 `g6/r02-invalid/`；R0.3 正式对照因 `BenchmarkG6RoundLifecycle100` B/op +16（p_adj=0.007）判 FAIL 并留痕 `g6/r03-attempt1-fail/`；修复 `9dd1e18`、`1f63e61` 后 R0.4 重跑：24 项单侧检验 Holm 校正无显著变慢（最小 p_adj=0.210，其次 0.905），`PASS`。
 - 基线/候选 7 轮交错原始日志 `g6/r03-aa.log`、`g6/r04-formal.log`，解析脚本/结果 `g6/analyze_r03.py`、`g6/r04-analysis.json`，二进制 SHA `g6/BINARIES-SHA256.txt`，冻结记录 `g6/R04-FREEZE.txt`。
 - 硬门槛：只允许提升或持平、任何指标不允许降低、不设固定百分比容忍带；点估计波动不写成提升。
 
@@ -72,4 +72,5 @@
 - `reviews/REVIEW-1.md`：首轮只读复核（CHANGES_REQUIRED），发现 WARN 级别、真实 socket 测试、启动漂移巡检、G5 证据等缺口。
 - `reviews/REVIEW-2.md`：二轮只读复核（CHANGES_REQUIRED），指出 `stream.go` 重选验收测试误走 `/raw/` 路径未覆盖 `upstreamRequestFrom`。
 - `reviews/REVIEW-3-PASS.md`：三轮只读复核（VERDICT: PASS，无 P0/P1 发布阻断）；确认 R1 关闭、无回归、证据与 114847b 绑定一致，残余 P2/P3 列为非阻断。
-- 评审基线 HEAD 574fc5d（仅 docs/evidence 变更；代码 HEAD 114847b）；其后本目录新增 reviews/ 与上述说明均为 docs-only 变更，代码摘要不变。
+- `reviews/REVIEW-4-PASS.md`：四轮只读复核（VERDICT: PASS，无 P0/P1 阻断）；复核 G6 性能补齐（R0.2 无效/R0.3 FAIL/R0.4 PASS）、两处性能修复、G4/G5 重跑与证据哈希；P2/P3 文档性建议已在复核后修正（恢复 callsite/rollback 源码、修正 p_adj 数值与包数表述、补充口径修订说明）。
+- 评审基线 HEAD 620b097（仅 docs/evidence 变更；代码 HEAD 1f63e61）；其后本目录新增 REVIEW-4 与文档修正均为 docs-only 变更，代码摘要不变。

@@ -29,7 +29,7 @@
 | BenchmarkRegistryPrivateBypass | 169195 | 170557 | +0.80% | 173605 | 196232 | +13.03% | 65939→65939 | 391→391 | 持平（未检出可辨识变差） |
 | BenchmarkReplicaTargetsFourReplicas | 1835586 | 1819562 | -0.87% | 1847691 | 1836338 | -0.61% | 61292→61293 | 1100→1100 | 持平（未检出可辨识变差） |
 
-- 24 个单侧检验 Holm 校正后 `p_adj` 最小 0.905（其余 1.0），无显著变慢；无显著变快项，因此全部记「持平」，不把点估计写成提升。
+- 24 个单侧检验 Holm 校正后最小 `p_adj=0.210`（`BenchmarkRegistryAnonymousCacheHit` ns/op），其次 `0.905`（`BenchmarkG6RoundLifecycle100` ns/op），其余 1.0；均 >0.05，无显著变慢；无显著变快项，因此全部记「持平」，不把点估计写成提升。
 - P50/P95 为 7 个原始样本线性插值；P95 点估计受 7 样本分位噪声影响（A/A 自身 P95 最大差 13.87%），`RegistryPrivateBypass` +13.03% 与 A/A 噪声同量级且 Mann-Whitney 不显著；B/op 个别 ±1 byte 属同版 A/A 噪声范围；allocs/op 无增加。
 
 ## 过程中被硬门槛拦下并修复的真实回归（留痕）
@@ -37,6 +37,7 @@
 - **R0.2 无效尝试**（`r02-invalid/`）：`-benchtime=100x` 无 CPU 绑定，同版 A/A 噪声过大且 B/op 非确定（要求“完全一致”过严），按 R0.2 第 4 条判该轮测量无效，未用于结论。
 - **R0.3 正式 FAIL**（`r03-attempt1-fail/`）：`BenchmarkG6RoundLifecycle100` 的 `B/op` 17584→17600（+16，p_adj=0.007）为真实回归，根因是新增 `onConfigChange` 字段使 `Engine` 跨尺寸类；另 `BenchmarkRegistryPrivateBypass` 曾因 `upstreamRequestFrom` 无条件分配 `tried` map 多 1 次 alloc（已由 R0.2 诊断发现）。
 - 修复提交：`9dd1e18`（`tried` map 改为按需分配）、`1f63e61`（回调合并为单指针 `callbacks *engineCallbacks`，保持 Engine 尺寸类）；修复后 R0.4 重跑 7 轮正式对照 PASS，且 R0.4 二进制与代码提交已归档。
+- 口径修订说明（请所有者知悉）：R0.2 原写 B/op「完全一致/任一上升即 FAIL」，同版 A/A 已证明 B/op 本身非确定（同字节二进制副本波动 ±1 byte 级），该字面规则不可达；R0.3 在 R0.2 判无效之后、正式采样之前改为 24 项单侧显著性检验并冻结，且随后真实拦下 R0.3 的 +16 B/op 回归；R0.4 中 `AddSourceHostG6`、`ReplicaTargetsFourReplicas` 的 B/op 中位数 +1 byte 属同版 A/A 噪声量级（A/A 中位差 -0.006%），统计不显著，按冻结口径记持平。
 
 ## 残余与声明
 
