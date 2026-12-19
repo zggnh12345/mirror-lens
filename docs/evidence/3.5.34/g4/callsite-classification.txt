@@ -1,0 +1,8 @@
+写口分类（HEAD 37d2455 复核确认）
+- 管理配置写口（启停/排序/改地址/删除/恢复/跨注册表/星竞速/调度顺序）：
+  调 ConfigChanged() / sched.InvalidateLists() → 推进 schedEpoch、清候选缓存与 sticky。
+- 运行期写口（探测/健康/统计/唤醒缓存失效）：
+  调 Changed() / sched.InvalidateCandidates() → 只清候选缓存，不推进 schedEpoch、不清 sticky。
+- Wake(AddSource)：沿用既有语义，Revive 清缓存 + Changed 只清候选；新增源不使旧在途候选失效。
+- ArchiveSource：保留既有 notify=false 语义（TestP1_T42 明确断言被拒票据 changed=0），不在本版扩大改动。
+- DNS 漂移巡检：启动后立即执行一次只读检查，之后每 24h；只 slog.Warn，不改 pin。

@@ -1,0 +1,11 @@
+HEAD=37d24550a4674d1f11a241bd12d191e53c9f5eff
+CMD=go test ./internal/gateway -run 'TestGatewayHTTP2SilentConnFallsBackToHTTP1Once|TestPinnedClientHTTPSilentFallbackToHTTP1' -count=1 -v
+=== RUN   TestGatewayHTTP2SilentConnFallsBackToHTTP1Once
+    h2_health_test.go:243: gateway 静默连接降级运行日志: 2026/12/19 09:04:52 上游 HTTP/2 连接失效（GET 127.0.0.1:38405），已降级 HTTP/1.1 重试一次
+--- PASS: TestGatewayHTTP2SilentConnFallsBackToHTTP1Once (0.37s)
+=== RUN   TestPinnedClientHTTPSilentFallbackToHTTP1
+    h2_health_test.go:308: 钉住客户端静默连接降级运行日志: 2026/12/19 09:04:52 上游 HTTP/2 连接失效（GET 127.0.0.1:45011），已降级 HTTP/1.1 重试一次
+--- PASS: TestPinnedClientHTTPSilentFallbackToHTTP1 (0.31s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	0.709s
+RC=0

@@ -1,0 +1,12 @@
+HEAD=37d24550a4674d1f11a241bd12d191e53c9f5eff
+CMD=grep -rn '3\.5\.33' --include='*.go' .
+RC=1
+CMD=grep -n 'const Version' internal/version/version.go
+13:const Version = "3.5.34"
+CMD=grep -rn '3\.5\.34' --include='*.go' internal/version main_r4_test.go
+internal/version/version.go:13:const Version = "3.5.34"
+internal/version/release_target_test.go:10:	if Version != "3.5.34" {
+internal/version/release_target_test.go:11:		t.Fatalf("candidate version=%q, want 3.5.34", Version)
+internal/version/release_target_test.go:13:	if !strings.HasPrefix(Info(), "mirror-lens 3.5.34 ") {
+main_r4_test.go:10:	if version.Version != "3.5.34" {
+main_r4_test.go:11:		t.Fatalf("version=%q, want 3.5.34", version.Version)

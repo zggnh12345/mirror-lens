@@ -1,0 +1,7 @@
+BASE=34967317b7fbf80b76ba2f1904e9b82bff119562
+CMD=go test ./internal/store -run TestG5RollbackReadsMigratedPinRows -count=1 -v
+=== RUN   TestG5RollbackReadsMigratedPinRows
+--- PASS: TestG5RollbackReadsMigratedPinRows (0.06s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/store	0.059s
+RC=0

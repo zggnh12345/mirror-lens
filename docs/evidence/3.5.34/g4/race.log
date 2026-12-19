@@ -1,46 +1,46 @@
-HEAD=b588933710dc585cd501ea7495b7ef4e9abd765c
+HEAD=37d24550a4674d1f11a241bd12d191e53c9f5eff
 CMD=go test -race ./... -count=1
-ok  	github.com/zggnh12345/mirror-lens	1.051s
-ok  	github.com/zggnh12345/mirror-lens/cmd/db-migrate	120.254s
+ok  	github.com/zggnh12345/mirror-lens	1.046s
+ok  	github.com/zggnh12345/mirror-lens/cmd/db-migrate	118.273s
 ?   	github.com/zggnh12345/mirror-lens/internal/adapter	[no test files]
-ok  	github.com/zggnh12345/mirror-lens/internal/adapter/ghadapter	1.011s
-ok  	github.com/zggnh12345/mirror-lens/internal/adapter/gitadapter	1.011s
-ok  	github.com/zggnh12345/mirror-lens/internal/adapter/httpadapter	1.011s
-ok  	github.com/zggnh12345/mirror-lens/internal/adapter/raw	1.009s
-ok  	github.com/zggnh12345/mirror-lens/internal/adapter/registryadapter	1.013s
-ok  	github.com/zggnh12345/mirror-lens/internal/alert	1.009s
-ok  	github.com/zggnh12345/mirror-lens/internal/api	302.567s
-ok  	github.com/zggnh12345/mirror-lens/internal/auth	17.823s
-ok  	github.com/zggnh12345/mirror-lens/internal/cache	5.271s
-ok  	github.com/zggnh12345/mirror-lens/internal/config	1.436s
-ok  	github.com/zggnh12345/mirror-lens/internal/dblock	1.026s
-ok  	github.com/zggnh12345/mirror-lens/internal/discover	2.288s
-ok  	github.com/zggnh12345/mirror-lens/internal/endpoint	1.011s
+ok  	github.com/zggnh12345/mirror-lens/internal/adapter/ghadapter	1.010s
+ok  	github.com/zggnh12345/mirror-lens/internal/adapter/gitadapter	1.015s
+ok  	github.com/zggnh12345/mirror-lens/internal/adapter/httpadapter	1.008s
+ok  	github.com/zggnh12345/mirror-lens/internal/adapter/raw	1.014s
+ok  	github.com/zggnh12345/mirror-lens/internal/adapter/registryadapter	1.010s
+ok  	github.com/zggnh12345/mirror-lens/internal/alert	1.010s
+ok  	github.com/zggnh12345/mirror-lens/internal/api	305.103s
+ok  	github.com/zggnh12345/mirror-lens/internal/auth	18.014s
+ok  	github.com/zggnh12345/mirror-lens/internal/cache	5.379s
+ok  	github.com/zggnh12345/mirror-lens/internal/config	1.484s
+ok  	github.com/zggnh12345/mirror-lens/internal/dblock	1.029s
+ok  	github.com/zggnh12345/mirror-lens/internal/discover	2.153s
+ok  	github.com/zggnh12345/mirror-lens/internal/endpoint	1.014s
 ?   	github.com/zggnh12345/mirror-lens/internal/g6fserver	[no test files]
-ok  	github.com/zggnh12345/mirror-lens/internal/gateway	216.489s
-ok  	github.com/zggnh12345/mirror-lens/internal/gc	1.921s
-ok  	github.com/zggnh12345/mirror-lens/internal/ghapi	1.357s
-ok  	github.com/zggnh12345/mirror-lens/internal/janitor	5.648s
-ok  	github.com/zggnh12345/mirror-lens/internal/keymutex	1.093s
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	216.414s
+ok  	github.com/zggnh12345/mirror-lens/internal/gc	2.509s
+ok  	github.com/zggnh12345/mirror-lens/internal/ghapi	1.397s
+ok  	github.com/zggnh12345/mirror-lens/internal/janitor	5.324s
+ok  	github.com/zggnh12345/mirror-lens/internal/keymutex	1.106s
 ok  	github.com/zggnh12345/mirror-lens/internal/limits	1.044s
-ok  	github.com/zggnh12345/mirror-lens/internal/logging	1.051s
-ok  	github.com/zggnh12345/mirror-lens/internal/metrics	1.579s
-ok  	github.com/zggnh12345/mirror-lens/internal/probe	2.112s
-ok  	github.com/zggnh12345/mirror-lens/internal/redirecttrust	1.020s
-ok  	github.com/zggnh12345/mirror-lens/internal/registryhost	1.015s
-ok  	github.com/zggnh12345/mirror-lens/internal/runner	44.330s
-ok  	github.com/zggnh12345/mirror-lens/internal/safehttp	1.628s
-ok  	github.com/zggnh12345/mirror-lens/internal/scheduler	32.245s
-ok  	github.com/zggnh12345/mirror-lens/internal/secret	8.077s
-ok  	github.com/zggnh12345/mirror-lens/internal/store	128.780s
-ok  	github.com/zggnh12345/mirror-lens/internal/store/schema	3.562s
+ok  	github.com/zggnh12345/mirror-lens/internal/logging	1.010s
+ok  	github.com/zggnh12345/mirror-lens/internal/metrics	1.270s
+ok  	github.com/zggnh12345/mirror-lens/internal/probe	1.946s
+ok  	github.com/zggnh12345/mirror-lens/internal/redirecttrust	1.023s
+ok  	github.com/zggnh12345/mirror-lens/internal/registryhost	1.008s
+ok  	github.com/zggnh12345/mirror-lens/internal/runner	45.109s
+ok  	github.com/zggnh12345/mirror-lens/internal/safehttp	1.627s
+ok  	github.com/zggnh12345/mirror-lens/internal/scheduler	32.687s
+ok  	github.com/zggnh12345/mirror-lens/internal/secret	7.779s
+ok  	github.com/zggnh12345/mirror-lens/internal/store	129.911s
+ok  	github.com/zggnh12345/mirror-lens/internal/store/schema	3.572s
 ok  	github.com/zggnh12345/mirror-lens/internal/sums	1.011s
 ?   	github.com/zggnh12345/mirror-lens/internal/testdns	[no test files]
 ?   	github.com/zggnh12345/mirror-lens/internal/tuning	[no test files]
-ok  	github.com/zggnh12345/mirror-lens/internal/unified	1.571s
-ok  	github.com/zggnh12345/mirror-lens/internal/v2auth	1.066s
+ok  	github.com/zggnh12345/mirror-lens/internal/unified	1.543s
+ok  	github.com/zggnh12345/mirror-lens/internal/v2auth	1.060s
 ?   	github.com/zggnh12345/mirror-lens/internal/v2auth/v2authtest	[no test files]
-ok  	github.com/zggnh12345/mirror-lens/internal/version	1.009s
+ok  	github.com/zggnh12345/mirror-lens/internal/version	1.008s
 ?   	github.com/zggnh12345/mirror-lens/tools/baseline	[no test files]
 ?   	github.com/zggnh12345/mirror-lens/tools/migcheck	[no test files]
 ?   	github.com/zggnh12345/mirror-lens/tools/mkunit	[no test files]

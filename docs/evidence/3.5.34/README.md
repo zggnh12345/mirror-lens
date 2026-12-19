@@ -2,8 +2,9 @@
 
 - 任务书：`docs/3.5.34-unattended-delivery-R0.1.md`（提交 `cebd96d`，SHA-256 `537c8886ce143210b40de053fa70d2e59f9abaa7be66c2d95fff8b7e30ea88bc`）
 - 代码基线：`34967317b7fbf80b76ba2f1904e9b82bff119562`（main）
-- 实现提交：`8d3564e`（调度代次/缓存）、`fd49dba`（信任中转 pin 迁移/可见性）、`f311179`（HTTP/2 健康检查/降级）、`b588933`（版本 3.5.34）
-- 门禁绑定 HEAD：`b588933710dc585cd501ea7495b7ef4e9abd765c`
+- 实现提交：`8d3564e`（调度代次/缓存）、`fd49dba`（信任中转 pin 迁移/可见性）、`f311179`（HTTP/2 健康检查/降级）、`b588933`（版本 3.5.34）；
+  独立复核修正：`009d2d9`（WARN 告警、真实 socket 测试、启动漂移巡检、fail-closed 覆盖）、`910c61c`（GET http.NoBody 降级）、`37d2455`（G5 运行日志输出）
+- 门禁绑定 HEAD：`37d24550a4674d1f11a241bd12d191e53c9f5eff`
 - 工具链：`go1.27.3 linux/amd64`；门禁运行 `TMPDIR=/tmp`
 
 ## G0 取证
@@ -15,18 +16,33 @@
   只设 `PingTimeout` 无效；HTTP/1.1 下一次请求即可新开连接。
 - `g0/http2-wedge-probe.go.txt`：复现探针源码（说明性副本，不参与编译）。
 
-## G4 门禁（HEAD b588933，日志见 g4/）
+## G4 门禁（HEAD 37d2455，日志见 g4/）
 
 - `gofmt.log`：`gofmt -l .` 无输出，RC=0
 - `vet.log`：`go vet ./...` RC=0
 - `build.log`：`go build ./...` RC=0
-- `test.log`：`go test ./... -count=1` RC=0
-- `race.log`：`go test -race ./... -count=1` RC=0
+- `test.log`：`go test ./... -count=1` RC=0（36 个包 ok，3 个无测试工具包）
+- `race.log`：`go test -race ./... -count=1` RC=0（36 个包 ok）
 - `count20_*.log`：受影响具名测试 `-count=20` 全 RC=0（scheduler/runner/gateway/api/store/safehttp）。
   说明：`-count=20` 按本次新增与关键回归测试具名执行；全套 gateway 单轮约 126s、api 约 32s，
   整包 20 轮不现实，未伪称整包 20 轮。
 - `binary.log`：`CGO_ENABLED=0` 静态构建成功；`readelf -l` 无 interpreter；`--version` 输出
-  `mirror-lens 3.5.34`；二进制 SHA-256 已记录（构建产物不入库/不入交付包）。
+  `mirror-lens 3.5.34`；二进制 SHA-256 `572348263376211a0b4c77f036b45c527e0dbe093871f20bc26669e6184fc80e`（构建产物不入库/不入交付包）。
+- `version-assertions.log`：Go 文件中无 `3.5.33` 残留；版本常量与断言为 `3.5.34`。
+- `callsite-classification.txt`：写口分类与 ArchiveSource/Wake 既有语义确认。
+
+## G5 受控验收证据（标题见 g5/）
+
+- `h2-silent-fallback.log`：真实 `ServeRaw` gateway 入口（Guard + PTransport + SNI router）与钉住客户端，
+  经真实 TLS/HTTP2 socket + 静默代理；日志记录 `上游 HTTP/2 连接失效（GET 127.0.0.1:...），已降级 HTTP/1.1 重试一次`，
+  同一请求成功且不落官方源。
+- `probe-health-inflight.log`：运行期 `InvalidateCandidates` 不推进 epoch，在途请求拿到完整响应；
+  同时验证全部候选失败时 fail-closed、不重复派发已尝试源。
+- `legacy-pin-migration.log`：空 `pin_host` confirmed 旧行仅 IP 一致才保持 confirmed（INFO），
+  不一致/非公网转 pending（WARN），解析失败进迁移窗口（WARN），confirmed 不因 DNS 漂移自动改 pin；
+  窗口内 unresolved 为 warning 语义而非 paused。
+- `rollback-old-store-read.log`：在基线 `34967317...` 工作树用旧版 `store.ListTrustedRelays` 读取含
+  confirmed/pending 迁移行的库，状态与 IP 均可读（回滚兼容验证）。
 
 ## 范围与回滚
 

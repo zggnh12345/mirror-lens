@@ -1,4 +1,4 @@
-HEAD=b588933710dc585cd501ea7495b7ef4e9abd765c
-CMD=go test ./internal/store -count=20 -timeout 10m -run TestTP01LegacyEmptyPinHostNeedsReconfirmation|TestSetSourceTrusted|TestUpdateRelayPinConfirmed|TestRelayPinIPsDropsGarbage|TestListTrustedRelaysBackfillsHost|TestConfirmTrustedHostBindsEndpointAndClearsPin
-ok  	github.com/zggnh12345/mirror-lens/internal/store	4.910s
+HEAD=37d24550a4674d1f11a241bd12d191e53c9f5eff
+CMD=go test ./internal/store -count=20 -timeout 10m -run TestTP01LegacyEmptyPinHostNeedsReconfirmation|TestSetSourceTrusted|TestUpdateRelayPinConfirmed|TestRelayPinIPsDropsGarbage|TestListTrustedRelaysBackfillsHost|TestConfirmTrustedHostBindsEndpointAndClearsPin|TestBackfillRelayPinHostConditionalNoop|TestMigrateLegacyRelayPinConditionalNoop
+ok  	github.com/zggnh12345/mirror-lens/internal/store	7.046s
 RC=0
