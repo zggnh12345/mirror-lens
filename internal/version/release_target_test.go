@@ -7,10 +7,10 @@ import (
 
 // 候选必须标识目标版本，而不是其基线。
 func TestReleaseTarget3533(t *testing.T) {
-	if Version != "3.5.33" {
-		t.Fatalf("candidate version=%q, want 3.5.33", Version)
+	if Version != "3.5.34" {
+		t.Fatalf("candidate version=%q, want 3.5.34", Version)
 	}
-	if !strings.HasPrefix(Info(), "mirror-lens 3.5.33 ") {
+	if !strings.HasPrefix(Info(), "mirror-lens 3.5.34 ") {
 		t.Fatalf("runtime identity=%q", Info())
 	}
 }
