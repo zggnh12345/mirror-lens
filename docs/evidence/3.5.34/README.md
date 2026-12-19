@@ -80,5 +80,6 @@
 - `reviews/REVIEW-1.md`：首轮只读复核（CHANGES_REQUIRED），发现 WARN 级别、真实 socket 测试、启动漂移巡检、G5 证据等缺口。
 - `reviews/REVIEW-2.md`：二轮只读复核（CHANGES_REQUIRED），指出 `stream.go` 重选验收测试误走 `/raw/` 路径未覆盖 `upstreamRequestFrom`。
 - `reviews/REVIEW-3-PASS.md`：三轮只读复核（VERDICT: PASS，无 P0/P1 发布阻断）；确认 R1 关闭、无回归、证据与 114847b 绑定一致，残余 P2/P3 列为非阻断。
+- `reviews/REVIEW-5-PASS.md`：五轮只读复核（VERDICT: PASS，无 P0/P1 阻断）；独立核对实机证据来自真实 NAS 环境、生产容器未动、真实 Docker Hub 摘要/层哈希与日志一致、真实浏览器/迁移/降级证据自洽；P2/P3 为证据完善建议（派生镜像来源说明、截图字体/面板、宿主信息、8/8 逐请求对齐、未覆盖边界登记），不阻断。
 - `reviews/REVIEW-4-PASS.md`：四轮只读复核（VERDICT: PASS，无 P0/P1 阻断）；复核 G6 性能补齐（R0.2 无效/R0.3 FAIL/R0.4 PASS）、两处性能修复、G4/G5 重跑与证据哈希；P2/P3 文档性建议已在复核后修正（恢复 callsite/rollback 源码、修正 p_adj 数值与包数表述、补充口径修订说明）。
 - 评审基线 HEAD 620b097（仅 docs/evidence 变更；代码 HEAD 1f63e61）；其后本目录新增 REVIEW-4 与文档修正均为 docs-only 变更，代码摘要不变。
