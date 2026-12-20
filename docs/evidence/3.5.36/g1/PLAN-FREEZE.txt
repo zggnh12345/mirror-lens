@@ -1,0 +1,58 @@
+Mirror Lens 3.5.36 G1 PLAN-FREEZE
+=================================
+
+任务书文件: docs/3.5.36-unattended-delivery-R0.5.md
+任务书 SHA-256: 08c27405f2cf324dad66c34c5484e4c3245753b0213cb440fa5720e3faaa8252
+冻结时间 (CST, UTC+8): 2026-12-20T10:50:00+08:00
+冻结时仓库 HEAD: 926e0a0a40f0df8a8893bfbaabb67625e092ea9c (仅 docs 提交)
+代码基线 commit: 89b077a31f0a483de9c39e6dd25c10cf2ebc8786
+版本常量: internal/version/version.go:13 = "3.5.35" (目标 3.5.36)
+Go 工具链: go1.27.3 linux/amd64 (/opt/data/cache/scratch/toolchain/go/bin/go)
+go.mod: go 1.27.3
+
+关键文件 blob SHA (基线 89b077a3)
+  100644 blob 5515870480977264130455242f1be83106c12c69  internal/adapter/registryadapter/registry.go
+  100644 blob cc8fb7b37c03531815a7ed2e9245ffcdc423ded4  internal/cache/recovery.go
+  100644 blob 20810238f6b35f2b74ea255bd68d9df073a27774  internal/gateway/blob_recovery.go
+  100644 blob 88c20cb4411bdabab58c6bd8f29024413bb8860d  internal/gateway/digest.go
+  100644 blob 5d64bad2e4b1524627892cd0e240b02c8edd6657  internal/gateway/parallel.go
+  100644 blob c2404c3beb9a59735ab427b65c03b60ffdf1f638  internal/gateway/stream.go
+  100644 blob 0c3d5f61e56be34bbe3f860aead40f4153155c0e  internal/gateway/watch.go
+  100644 blob 5d526a51bcf7acde6ff0257247b0ff89e54a8f2e  internal/scheduler/scheduler.go
+  100644 blob 25896f132a7aa17c0896ff7d371ca9233a8e2451  internal/store/sources.go
+
+外部授权边界 (任务书 §20)
+  - git push 任意分支; 创建 tag / Release / 发布产物; 镜像发布; 合并 main / 改写远端历史
+  - 生产部署 / 实例升级重启切换; 生产数据库与凭据 / 认证策略 / DNS / 真实源配置
+  - 对真实生产源站探测/测速/下载 (含 §11.7); 修改 .github/workflows; 对外 PR/Issue/Release note
+  - 变更 go.mod/go.sum 依赖; 扩大任务书授权文件范围
+  - 将 ZeroStallBlobHandoverEnabled 生产默认值改为 true (候选交付必须 false)
+
+D-1 裁定 (任务书 §10.0)
+  裁定: 接受 P1 前置修复 (短写检查、reader generation 与退出屏障、probeSettlingBody 结算、slow() 结构拆分),
+        继续 A1, 不缩回 A2。
+  理由: G0 门禁 4 的缺口是基线既有实现缺陷 (stream.go:974 丢弃 waitReaderDone 返回值、屏障早于 Body.Close、
+        只追踪当前一代、共享 resp), 不是 A1 设计不可行; 修复面明确且可用具名测试钉死。
+  本冻结稿显式取代 R0.1 §10 G0 硬门禁的 A2 回退条款; 不涉及 §20 外部授权。
+  对应 P1 提交 SHA: 提交后登记于 docs/evidence/3.5.36/MANIFEST.txt 与 final/candidate-manifest.txt
+  (G1 冻结时点尚无提交)。
+
+G1 审核结论
+  - R0.2 审核: review-taskbook-r02-a.md (CHANGES_REQUIRED), review-taskbook-r02-b.md (CHANGES_REQUIRED)
+  - R0.3 复审: review-taskbook-r03-a.md (CHANGES_REQUIRED), review-taskbook-r03-b.md (CHANGES_REQUIRED)
+  - R0.4 复审: review-taskbook-r04-a.md (PASS), review-taskbook-r04-b.md (CHANGES_REQUIRED)
+  - R0.5 终审: review-taskbook-r05-a.md (PASS, 0 P0/P1), review-taskbook-r05-b.md (PASS, 0 P0/P1)
+  - 冻结稿 §11 具名测试冻结计数: 135 (去重后; 与 §13.1 提取命令实跑一致)
+
+已登记但不改动冻结字节的 P2 措辞勘误 (r05-a / r05-b 非阻断项)
+  1. 任务书头部 :4 写 "R0.4 经第三轮审核后关闭全部 P1 与遗留 P2"; 事实为 R0.2/R0.3/R0.4 三轮均
+     CHANGES_REQUIRED, 由 R0.5 关闭后冻结。以本记录为准。
+  2. :20 将 R0.4 描述为"第三轮审核"修订稿; 实际 R0.4 为按 R0.3 第二轮复审发现修订。
+  3. §13.1 开关默认值 grep 为人工判读 + 具名测试 TestZeroStallBlobHandoverDisabledByDefault 机械断言;
+     以测试为准。
+  以上三项仅措辞, 不影响任何契约、门槛或交付判据; 冻结字节保持不变。
+
+冻结后规则
+  - 本任务书字节冻结, 任何实质变更另起 R0.6 且不得覆盖本文件。
+  - 正式测试绑定本任务书 SHA-256 与候选代码 SHA; 候选代码变化时受影响门禁重跑。
+  - 提交序列 (SHA 在 MANIFEST.txt 登记): P0 -> P1a -> P1b -> P2 -> P3 -> G6F -> bump。
