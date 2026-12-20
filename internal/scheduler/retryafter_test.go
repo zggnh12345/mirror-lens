@@ -72,6 +72,13 @@ func TestReportWithoutHintKeepsBackoff(t *testing.T) {
 func TestReportSuccessClearsRetryAfterState(t *testing.T) {
 	st := newStore(t)
 	id := addSource(t, st, "https://m.example", true, 100, 900)
+	// P0 语义变更：Sticky 奖励需要新鲜完整的 proxy_speed 样本（≥3 条、≥1MiB/s）。
+	// 本测试只验证粘性过期后分数下降，补 3 条快速样本保持原断言语义。
+	for i := 0; i < 3; i++ {
+		if err := st.AddProxySpeed(id, "raw", 16<<20, 1000); err != nil {
+			t.Fatalf("加速率样本: %v", err)
+		}
+	}
 	now := time.Unix(1700000000, 0)
 	s := New(st, Config{Enabled: true, MaxCandidates: 3})
 	s.now = func() time.Time { return now }

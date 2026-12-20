@@ -107,6 +107,10 @@ type Candidate struct {
 	RegistryPath string `json:"registry_path_mode,omitempty"`
 	// Epoch 是候选快照所属的配置代次（不对外暴露）。
 	Epoch uint64 `json:"-"`
+	// StickyEligible / SpeedDegraded 是 3.5.36 P0 排序层输入，构造候选时按同 kind
+	// 完整 proxy_speed 新鲜样本计算。未知速度时两者同为 false（不奖励、不判慢）。
+	StickyEligible bool `json:"-"`
+	SpeedDegraded  bool `json:"-"`
 	// ProbeTok 是半开探测资格令牌（0 表示本次派发不在半开探测）。
 	// 结果与释放必须原样带回：旧请求晚到时令牌已不匹配，不得改新熔断状态。
 	// BreakerRev 是候选生成时看到的熔断状态版本：普通请求在飞期间
@@ -870,7 +874,10 @@ func (s *Scheduler) candidatesN(kind string, limit int) []Candidate {
 					continue
 				}
 			}
-			items = append(items, Candidate{ID: st.ID, Name: st.Name, BaseURL: st.BaseURL, Score: score(st, s.cfg.SpeedCapKBps), Trust: st.Trust, Preferred: st.Preferred, GroupRank: st.GroupRank, Gen: s.gen[st.ID] + 1, GhcrPrefix: st.GhcrPrefix, RangeCap: st.RangeCap, RangeAt: st.RangeAt, SpeedKBps: st.SpeedKBps, RegistryPath: st.RegistryPath, Epoch: epoch})
+			{
+			stickyEligible, degraded := speedTierFlags(st, kind)
+			items = append(items, Candidate{ID: st.ID, Name: st.Name, BaseURL: st.BaseURL, Score: score(st, s.cfg.SpeedCapKBps), Trust: st.Trust, Preferred: st.Preferred, GroupRank: st.GroupRank, Gen: s.gen[st.ID] + 1, GhcrPrefix: st.GhcrPrefix, RangeCap: st.RangeCap, RangeAt: st.RangeAt, SpeedKBps: st.SpeedKBps, RegistryPath: st.RegistryPath, Epoch: epoch, StickyEligible: stickyEligible, SpeedDegraded: degraded})
+		}
 		}
 		s.lists[kind] = listEntry{items: items, okAt: okAt, at: s.now(), epoch: epoch}
 		out := s.guardFilter(kind, s.orderN(kind, items, limit))
@@ -989,8 +996,8 @@ func (s *Scheduler) orderN(kind string, in []Candidate, limit int) []Candidate {
 				c.Score = 2 // 逾期未探，插队首只试一次
 			}
 		}
-		if sp, ok := s.sticky[kind]; ok && sp.cand.ID == c.ID && now.Sub(sp.at) < s.cfg.StickyTTL {
-			c.Score += 0.5 // 刚成功的源优先复用，省一次试错
+		if sp, ok := s.sticky[kind]; ok && sp.cand.ID == c.ID && now.Sub(sp.at) < s.cfg.StickyTTL && c.StickyEligible {
+			c.Score += 0.5 // 刚成功且近期实测够快才复用，省一次试错
 		}
 		out = append(out, c)
 	}
@@ -1016,6 +1023,11 @@ func (s *Scheduler) orderN(kind string, in []Candidate, limit int) []Candidate {
 	sort.SliceStable(out, func(i, j int) bool {
 		if mi, mj := mrank(out[i].ID), mrank(out[j].ID); mi != mj {
 			return mi < mj
+		}
+		// 3.5.36 P0：有充分新鲜完整速度样本证实为慢的源进入 degraded 层，
+		// 排在正常候选之后；同层内继续执行既有 GroupRank/Preferred/Score 顺序。
+		if ti, tj := perfTier(out[i]), perfTier(out[j]); ti != tj {
+			return ti < tj
 		}
 		if gi, gj := groupKey(out[i].GroupRank), groupKey(out[j].GroupRank); gi != gj {
 			return gi < gj
@@ -1820,6 +1832,33 @@ func (s *Scheduler) Snapshot(kinds []string) []SnapshotRow {
 
 func pkey(kind string, id int64) string {
 	return kind + "|" + strconv.FormatInt(id, 10)
+}
+
+// blobFloorP0Bps 是 P0 排序层的慢源阈值（固定 1 MiB/s，不读配置键）。
+const blobFloorP0Bps int64 = 1 << 20
+
+// speedTierFlags 按同 kind 的新鲜完整 proxy_speed 样本判定 Sticky 奖励资格与
+// 已证实慢源。样本不足时两者均为 false：未知速度既不奖励，也不自动判慢。
+func speedTierFlags(st store.SourceStat, kind string) (stickyEligible, degraded bool) {
+	minN := 3
+	if kind == "ghcr" {
+		minN = 2
+	}
+	if st.SpeedRecentN < minN {
+		return false, false
+	}
+	if st.SpeedRecentKBps*1000 >= blobFloorP0Bps {
+		return true, false
+	}
+	return false, true
+}
+
+// perfTier 返回性能层：0 正常/未知，1 已证实慢源。
+func perfTier(c Candidate) int {
+	if c.SpeedDegraded {
+		return 1
+	}
+	return 0
 }
 
 // score 把三个指标压到 0..1 再加权。

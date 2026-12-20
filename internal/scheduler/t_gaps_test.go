@@ -13,6 +13,13 @@ func TestT05StickyClockCurve(t *testing.T) {
 	st := newStore(t)
 	a := addSource(t, st, "https://a.example", true, 100, 1000)
 	b := addSource(t, st, "https://b.example", true, 100, 1000)
+	// P0 语义变更：Sticky 奖励需要新鲜完整的 proxy_speed 样本（≥3 条、≥1MiB/s）。
+	// 本测试只验证 TTL 时钟曲线，补 3 条快速样本保持原断言语义。
+	for i := 0; i < 3; i++ {
+		if err := st.AddProxySpeed(a, "raw", 16<<20, 1000); err != nil {
+			t.Fatalf("加速率样本: %v", err)
+		}
+	}
 	const ttl = 600 * time.Second
 	s := New(st, Config{Enabled: true, StickyTTL: ttl, ListTTL: time.Nanosecond})
 	cur := time.Unix(1700000000, 0)
