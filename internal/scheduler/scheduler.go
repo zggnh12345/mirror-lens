@@ -875,9 +875,9 @@ func (s *Scheduler) candidatesN(kind string, limit int) []Candidate {
 				}
 			}
 			{
-			stickyEligible, degraded := speedTierFlags(st, kind)
-			items = append(items, Candidate{ID: st.ID, Name: st.Name, BaseURL: st.BaseURL, Score: score(st, s.cfg.SpeedCapKBps), Trust: st.Trust, Preferred: st.Preferred, GroupRank: st.GroupRank, Gen: s.gen[st.ID] + 1, GhcrPrefix: st.GhcrPrefix, RangeCap: st.RangeCap, RangeAt: st.RangeAt, SpeedKBps: st.SpeedKBps, RegistryPath: st.RegistryPath, Epoch: epoch, StickyEligible: stickyEligible, SpeedDegraded: degraded})
-		}
+				stickyEligible, degraded := speedTierFlags(st, kind)
+				items = append(items, Candidate{ID: st.ID, Name: st.Name, BaseURL: st.BaseURL, Score: score(st, s.cfg.SpeedCapKBps), Trust: st.Trust, Preferred: st.Preferred, GroupRank: st.GroupRank, Gen: s.gen[st.ID] + 1, GhcrPrefix: st.GhcrPrefix, RangeCap: st.RangeCap, RangeAt: st.RangeAt, SpeedKBps: st.SpeedKBps, RegistryPath: st.RegistryPath, Epoch: epoch, StickyEligible: stickyEligible, SpeedDegraded: degraded})
+			}
 		}
 		s.lists[kind] = listEntry{items: items, okAt: okAt, at: s.now(), epoch: epoch}
 		out := s.guardFilter(kind, s.orderN(kind, items, limit))

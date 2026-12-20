@@ -1,0 +1,9 @@
+HEAD=de8e68cf2b15d037fd9260f9ce56291586509c82
+TOOLCHAIN=go version go1.27.3 linux/amd64
+=== gofmt
+internal/scheduler/scheduler.go
+RC=0
+=== vet
+RC=0
+=== build
+RC=0
