@@ -102,6 +102,7 @@ type Gateway struct {
 	scopeCfg           unified.ScopeConfig                        // 测试夹具可注入；生产保持零值（冻结默认）
 	unifiedOff         bool                                       // 3.5.17 部署期全局回退（T62）
 	replica            string                                     // 3.5.17 跨 Registry 副本模式：""/off/sequential/race（部署期基线）
+	zeroStallHandover  bool                                       // 3.5.36 Blob 零停顿交接内部测试开关（默认 false）
 	replicaCfg         atomic.Value                               // *replicaModeSnapshot（UI 跨站模式快照，10s TTL）
 	githubOff          bool                                       // /gh/ /raw/ /git/ 关闭
 	priv               PrivateOptions                             // 私有请求的中转与回退策略
@@ -232,6 +233,9 @@ type Options struct {
 	// ReplicaMode 是跨 Registry 副本模式："sequential" 按 priority 顺序尝试，
 	// "race" 首轮两路竞速 + 200ms Digest 投票；空/off 表示关闭（默认）。
 	ReplicaMode string
+	// ZeroStallBlobHandoverEnabled 是 3.5.36 内部测试注入开关：默认 false，
+	// 不写入用户配置/DB/UI。生产默认值改为 true 属外部授权边界。
+	ZeroStallBlobHandoverEnabled bool
 
 	// 三类加速的独立开关（默认全开，零值即开启）。
 	// Off 而不是 On：老调用方不传这几个字段时行为不变。
@@ -345,44 +349,45 @@ func New(st *store.Store, o Options) *Gateway {
 		disabledHosts[h] = true
 	}
 	gw := &Gateway{
-		ghMeta:        o.GHMetadata,
-		dockerOff:     o.DockerOff,
-		ghcrOff:       o.GHCROff,
-		disabledHosts: disabledHosts,
-		scopePool:     o.Pool,
-		scopeCfg:      o.ScopeConfig,
-		unifiedOff:    o.UnifiedOff,
-		replica:       strings.ToLower(strings.TrimSpace(o.ReplicaMode)),
-		githubOff:     o.GitHubOff,
-		locks:         keymutex.New(),
-		st:            st,
-		cache:         o.Cache,
-		cli:           cli,
-		guard:         guard,
-		tokenGuard:    tokenGuard,
-		raw:           raw.New(o.RawBase),
-		ghAd:          ghadapter.New(),
-		httpAd:        httpadapter.New(o.MaxBytes),
-		gitAd:         gitadapter.New(o.GitTTL),
-		regAd:         o.Registry,
-		policies:      policies,
-		maxSize:       o.MaxBytes,
-		cacheMaxBytes: o.CacheMaxBytes,
-		cacheMinFree:  o.CacheMinFreeBytes,
-		gc:            gc.New(st, o.Cache),
-		now:           time.Now,
-		par:           o.Parallel,
-		hedge:         o.Hedge,
-		race:          o.Race,
-		tasks:         newTaskReg(),
-		crossRuns:     newCrossRunRing(128), // 18f：运行时状态有界环形缓冲
-		degradeAt:     map[int64]time.Time{},
-		probeAt:       map[int64]time.Time{},
-		requireToken:  o.RequireToken,
-		cdn:           o.CDN,
-		priv:          o.Private,
-		privAuth:      o.PrivateAuth,
-		privNeg:       privNeg,
+		ghMeta:            o.GHMetadata,
+		dockerOff:         o.DockerOff,
+		ghcrOff:           o.GHCROff,
+		disabledHosts:     disabledHosts,
+		scopePool:         o.Pool,
+		scopeCfg:          o.ScopeConfig,
+		unifiedOff:        o.UnifiedOff,
+		replica:           strings.ToLower(strings.TrimSpace(o.ReplicaMode)),
+		zeroStallHandover: o.ZeroStallBlobHandoverEnabled,
+		githubOff:         o.GitHubOff,
+		locks:             keymutex.New(),
+		st:                st,
+		cache:             o.Cache,
+		cli:               cli,
+		guard:             guard,
+		tokenGuard:        tokenGuard,
+		raw:               raw.New(o.RawBase),
+		ghAd:              ghadapter.New(),
+		httpAd:            httpadapter.New(o.MaxBytes),
+		gitAd:             gitadapter.New(o.GitTTL),
+		regAd:             o.Registry,
+		policies:          policies,
+		maxSize:           o.MaxBytes,
+		cacheMaxBytes:     o.CacheMaxBytes,
+		cacheMinFree:      o.CacheMinFreeBytes,
+		gc:                gc.New(st, o.Cache),
+		now:               time.Now,
+		par:               o.Parallel,
+		hedge:             o.Hedge,
+		race:              o.Race,
+		tasks:             newTaskReg(),
+		crossRuns:         newCrossRunRing(128), // 18f：运行时状态有界环形缓冲
+		degradeAt:         map[int64]time.Time{},
+		probeAt:           map[int64]time.Time{},
+		requireToken:      o.RequireToken,
+		cdn:               o.CDN,
+		priv:              o.Private,
+		privAuth:          o.PrivateAuth,
+		privNeg:           privNeg,
 	}
 	gw.bufs.New = func() any { b := make([]byte, 64<<10); return &b }
 	if n := o.Private.FallbackSem; n > 0 {

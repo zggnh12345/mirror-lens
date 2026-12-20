@@ -913,9 +913,9 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 	sealed := plan.ResourceKind == adapter.ResourceBlob
 
 	// 3.5.36：sealed 承载的语义拆为四个独立概念，互不影响。
-	blobIntegrity := sealed                       // Blob 完整性/异常终止
-	blobLegacySwitchForbidden := sealed           // 发头后禁旧 trySwitch/midFill
-	coldRecoveryEligible := sealed                // 冷恢复建会话资格（原合取式见下）
+	blobIntegrity := sealed             // Blob 完整性/异常终止
+	blobLegacySwitchForbidden := sealed // 发头后禁旧 trySwitch/midFill
+	coldRecoveryEligible := sealed      // 冷恢复建会话资格（原合取式见下）
 	_ = blobIntegrity
 	_ = blobLegacySwitchForbidden
 
@@ -925,10 +925,6 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 	var rec *coldRecovery
 	// 3.5.36 P1：reader generation 注册表。每一代固定捕获自己的 Body，
 	// 退出时先 cancel/Close 全部 Body，再等待全部 Done，最后才 Release 恢复会话。
-	type upChunk struct {
-		b   []byte
-		err error
-	}
 	type readerGen struct {
 		id     uint64
 		body   io.ReadCloser
@@ -1096,6 +1092,28 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 	// 换源必须整体重启窗口，否则旧源的阻塞时间会被算到新源头上。
 	win := &sampleWindow{at: time.Now(), base: sent, bucket: g.streamBucket(tgt)}
 	sw := newStreamWatch(g.par)
+
+	// 3.5.36：零停顿交接运行态（默认关闭，仅内部测试开关打开时启用）。
+	var ho *handoverProbe
+	var hoTried bool
+	var pendingHO []byte
+	var up chan upChunk
+	blobHandoverEligible := func() bool {
+		return blobIntegrity && recoveryOwned && rec != nil && !rec.failed && !rec.completed &&
+			plan.ResourceKind == adapter.ResourceBlob && have == 0 && total > 0 &&
+			cacheable && !recoveryCacheControlForbidden(resp.Header) && pm == nil &&
+			!g.lowDisk() && r.Method == http.MethodGet && r.Header.Get("Range") == ""
+	}
+	maybeStartHO := func() {
+		if !g.zeroStallHandover || hoTried || ho != nil || !blobHandoverEligible() || exhausted() {
+			return
+		}
+		if !sw.slowMeasured() || !sw.handoverProgressAllowed(sent, total) {
+			return
+		}
+		hoTried = true
+		ho = g.startHandover(r.Context(), plan, tgt, sent, total, sw)
+	}
 	tried := map[int64]bool{}
 	if tgt != nil && tgt.c != nil {
 		tried[tgt.c.ID] = true
@@ -1177,8 +1195,9 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 	// onSlow 处理一次判慢：先试换源，换不了再试中途并行。
 	onSlow := func() {
 		// 3.5.30：blob 响应头已提交后封 trySwitch 与 midFill；
-		// 慢而未断继续当前连接，不在同一次已发响应中跨源接手。
-		if sealed {
+		// 3.5.36：A1 后台探测在此独立求值，不受旧换源禁用影响。
+		if blobLegacySwitchForbidden {
+			maybeStartHO()
 			return
 		}
 		if exhausted() {
@@ -1276,9 +1295,58 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 		restartReader()
 	}
 
+	// tryCompleteHO 只能在主事件循环、完整 writeChunk 返回后的安全边界调用。
+	tryCompleteHO := func() bool {
+		if ho == nil || ho.state.Load() != 0 || !ho.ready.Load() {
+			return false
+		}
+		if rec == nil || rec.failed || rec.completed || rec.have != sent || crossSource || tgt == nil {
+			return false
+		}
+		curKB, _ := sw.sample()
+		handoverOffset := rec.have
+		if !ho.readyFor(ho.ring, handoverOffset, curKB*1024) {
+			return false
+		}
+		pending, err := ho.activate(handoverOffset)
+		if err != nil {
+			ho.abandon("activate_failed")
+			return false
+		}
+		// 旧 generation 立即失效；队列中的预读块一律丢弃，不进入写入链。
+		if currentGen != nil {
+			close(currentGen.stop)
+			currentGen.cancel()
+			_ = currentGen.body.Close()
+			currentGen = nil
+		}
+		// 账务：目标候选携带探测令牌，收尾 reportSource 才能结算一次。
+		tgt = &ho.target
+		if ho.cand != nil {
+			tgt.c = ho.cand
+		}
+		if tgt.c != nil {
+			plan.Upstream = tgt.u
+			plan.Source = tgt.c.Name
+		}
+		win.restart(handoverOffset)
+		win.bucket = g.streamBucket(tgt)
+		sw.afterSwitch()
+		// 首个目标正文块进入 writeChunk 前更新恢复来源元数据。
+		if rec != nil {
+			rec.meta.Mixed = true
+			rec.meta.LastSourceKind = recoverySourceKind(*tgt)
+			rec.meta.LastSourceID = sourceIDFor(*tgt)
+			rec.meta.LastEndpointID = sourceIDFor(*tgt)
+		}
+		pendingHO = pending
+		up = ho.ch
+		log.Printf("后台交接接管 source=%s offset=%d lead=%d", logging.SanitizeKey(tgt.c.Name), handoverOffset, ho.buffer.end()-handoverOffset)
+		return true
+	}
+
 	// 读上游放到独立 goroutine：主循环用 ticker 推进测速窗口，
 	// 这样源站卡住时窗口照样前进，判慢不会因为「没有 add 调用」而失效。
-	var up chan upChunk
 	restartReader = func() {
 		if currentGen != nil {
 			close(currentGen.stop)
@@ -1330,6 +1398,25 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 	defer tick.Stop()
 
 	for !finished {
+		// 接管后的目标缓冲字节优先喂入原 writeChunk 链，每块 ≤64KiB。
+		if len(pendingHO) > 0 {
+			n := len(pendingHO)
+			if n > hoChunk {
+				n = hoChunk
+			}
+			pending := pendingHO[:n]
+			pendingHO = pendingHO[n:]
+			tw := time.Now()
+			werr := writeChunk(pending)
+			sw.addWrite(time.Since(tw))
+			if werr != nil && !errors.Is(werr, errOverrun) {
+				return
+			}
+			if werr == nil {
+				sw.add(int64(len(pending)))
+			}
+			continue
+		}
 		select {
 		case ck, ok := <-up:
 			if !ok {
@@ -1339,8 +1426,15 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 			}
 			if len(ck.b) > 0 {
 				ln := len(ck.b)
+				before := sent
 				tw := time.Now()
 				werr := writeChunk(ck.b)
+				// 3.5.36：ring 只在完整成功写完后追加，且早于 putBuf。
+				if ho != nil && ho.state.Load() == 0 && werr == nil {
+					if rerr := ho.ring.append(before, ck.b); rerr != nil {
+						ho.abandon("ring_discontinuity")
+					}
+				}
 				// writeChunk 同步写完才返回，此刻归还缓冲是安全的。
 				g.putBuf(ck.b)
 				// 写客户端/落盘的阻塞不是源站慢，从测速窗口里扣掉。
@@ -1350,10 +1444,16 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 				}
 				keep := werr == nil
 				sw.add(int64(ln))
-				if keep && sw.slow(sent, total) {
-					onSlow()
-					if finished {
-						break
+				if keep {
+					maybeStartHO()
+					if tryCompleteHO() {
+						continue
+					}
+					if sw.slow(sent, total) {
+						onSlow()
+						if finished {
+							break
+						}
 					}
 				}
 				if exhausted() {
@@ -1397,10 +1497,17 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 			}
 		case <-tick.C:
 			sw.tick()
+			maybeStartHO()
+			if tryCompleteHO() {
+				continue
+			}
 			if sw.slow(sent, total) {
 				onSlow()
 			}
 		case <-r.Context().Done():
+			if ho != nil && ho.state.Load() == 0 {
+				ho.abandon("client_cancel")
+			}
 			// 客户端走了。可续传的进度要落成元信息；不能再续的
 			// （无强验证器、长度对不上）由 savePartialOrDrop 当场删掉，
 			// 否则 .part 会以「无元数据的孤儿」形式一直躺在 partial 目录，
@@ -1408,6 +1515,9 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 			savePartial()
 			return
 		}
+	}
+	if ho != nil && ho.state.Load() == 0 {
+		ho.abandon("old_source_completed")
 	}
 	if finished && tgt == nil {
 		// 中途并行已接管，收尾由它负责。
