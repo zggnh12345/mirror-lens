@@ -206,7 +206,9 @@ type handoverProbe struct {
 	expectSHA   string
 	buffer      *probeBuffer
 	ring        *overlapRing
-	body        *probeSettlingBody
+	body        atomic.Pointer[probeSettlingBody]
+	timer       *time.Timer
+	retryAfter  time.Duration
 	ch          chan handoverChunk
 	done        chan struct{}
 	state       atomic.Int32
@@ -219,7 +221,7 @@ type handoverProbe struct {
 	failCode    atomic.Value
 	slotOnce    sync.Once
 	memOnce     sync.Once
-	releaseOnce sync.Once
+	leaseOnce   sync.Once
 }
 
 func (h *handoverProbe) releaseSlot() {
@@ -230,20 +232,44 @@ func (h *handoverProbe) releaseMemory() {
 	h.memOnce.Do(func() { globalHandoverBudget.releaseMemory(2 * hoProbeBufferBytes) })
 }
 
+func (h *handoverProbe) releaseLeaseOnce() {
+	h.leaseOnce.Do(func() {
+		if h.lease != nil {
+			releaseLease(h.lease)
+		}
+	})
+}
+
+// stopAndWait 供主循环退出路径调用：无论 PROBING/ACTIVE 都 cancel/Close 并等待
+// worker Done，最后归还租约。Done 是唯一退出证明，超时不作为许可。
+func (h *handoverProbe) stopAndWait() {
+	if h.state.Load() == 1 {
+		h.cancel()
+		if b := h.body.Load(); b != nil {
+			_ = b.Close()
+		}
+	} else {
+		h.abandon("request_exit")
+	}
+	<-h.done
+	h.releaseLeaseOnce()
+}
+
 // abandon 是中性放弃：先 cancel child ctx，再 Close Body，then ReleaseProbe。
 // 不记源失败，不污染 Sticky/样本。
 func (h *handoverProbe) abandon(reason string) {
 	if !h.state.CompareAndSwap(0, 2) {
 		return
 	}
+	if h.timer != nil {
+		h.timer.Stop()
+	}
 	h.cancel()
-	if h.body != nil {
-		_ = h.body.Close() // DEFERRED 模式不会自动结算
-		h.body.settle(false, true)
+	if b := h.body.Load(); b != nil {
+		_ = b.Close() // DEFERRED 模式不会自动结算
+		b.settle(false, true)
 	}
-	if h.lease != nil {
-		releaseLease(h.lease)
-	}
+	h.releaseLeaseOnce()
 	h.buffer.close()
 	h.releaseSlot()
 	h.releaseMemory()
@@ -256,18 +282,33 @@ func (h *handoverProbe) fail(reason string, code int) {
 		return
 	}
 	h.failCode.Store(reason)
+	if h.timer != nil {
+		h.timer.Stop()
+	}
+	// 先完成故障结算，再 cancel/Close：禁止先 cancel 使错误变中性释放。
+	// 用携带 ProbeTok 的候选上报（rangeReqCand 注入的同一个对象）。
+	tgt := h.target
+	if h.cand != nil {
+		tgt.c = h.cand
+	}
+	h.g.reportSource(planSched(h.plan), tgt, false, time.Since(h.start),
+		scheduler.Hint{Code: code, Mode: "handover_probe", RetryAfter: h.retryAfter})
 	h.cancel()
-	if h.body != nil {
-		_ = h.body.Close()
+	if b := h.body.Load(); b != nil {
+		_ = b.Close()
 	}
-	h.g.reportSource(planSched(h.plan), h.target, false, time.Since(h.start), scheduler.Hint{Code: code, Mode: "handover_probe"})
-	if h.lease != nil {
-		releaseLease(h.lease)
-	}
+	h.releaseLeaseOnce()
 	h.buffer.close()
 	h.releaseSlot()
 	h.releaseMemory()
 	log.Printf("后台交接故障 source=%s reason=%s code=%d", logging.SanitizeKey(h.cand.Name), reason, code)
+}
+
+func maxBps(a, b int64) int64 {
+	if b > a {
+		return b
+	}
+	return a
 }
 
 func planSched(p *adapter.Plan) string {
@@ -324,11 +365,13 @@ func (h *handoverProbe) activate(handoverOffset int64) ([]byte, error) {
 	if !h.state.CompareAndSwap(0, 1) {
 		return nil, errProbeStopped
 	}
+	if h.timer != nil {
+		h.timer.Stop()
+	}
 	h.releaseSlot() // ACTIVE 后不再是探测
 	out, err := h.buffer.activate(handoverOffset)
-	if err == nil {
-		h.releaseMemory()
-	}
+	// 无论成功失败都归还未排空的预算；失败时 worker 由 stopAndWait 收尾。
+	h.releaseMemory()
 	return out, err
 }
 
@@ -351,13 +394,24 @@ func (g *Gateway) startHandover(ctx context.Context, plan *adapter.Plan, cur *fe
 	}
 	targets := g.switchCandidates(plan)
 	var picked *fetchTarget
+	var fallback *fetchTarget
 	for i := range targets {
 		t := targets[i]
 		if !handoverCandidateEligible(t, cur) {
 			continue
 		}
-		picked = &t
-		break
+		if fallback == nil {
+			fallback = &t
+		}
+		// 有新鲜完整样本且达标的候选优先；被豁免的无样本候选排在其后。
+		sp := g.recentProxySpeeds(t.c.ID, plan.Kind, 5)
+		if len(sp) >= 3 && medianInt64(sp)*1000 >= maxBps(hoFloorBps, g.peerMedianBps(plan, cur, t.c.ID, nil)) {
+			picked = &t
+			break
+		}
+	}
+	if picked == nil {
+		picked = fallback
 	}
 	if picked == nil {
 		globalHandoverBudget.releaseSlot()
@@ -370,7 +424,7 @@ func (g *Gateway) startHandover(ctx context.Context, plan *adapter.Plan, cur *fe
 		globalHandoverBudget.releaseMemory(2 * hoProbeBufferBytes)
 		return nil
 	}
-	reqCtx, cancel := context.WithTimeout(ctx, hoDeadline)
+	reqCtx, cancel := context.WithCancel(ctx)
 	cand := *picked.c
 	cand.KeepProbe = true
 	h := &handoverProbe{
@@ -380,6 +434,12 @@ func (g *Gateway) startHandover(ctx context.Context, plan *adapter.Plan, cur *fe
 		ring: newOverlapRing(probeOffset), ch: make(chan handoverChunk, 4),
 		done: make(chan struct{}), start: time.Now(),
 	}
+	// 8s 只约束探测阶段；接管成功后 timer 不再生效，同一 Body 继续供数。
+	h.timer = time.AfterFunc(hoDeadline, func() {
+		if h.state.Load() == 0 {
+			h.fail("probe_timeout", 0)
+		}
+	})
 	peer := g.peerMedianBps(plan, cur, cand.ID, nil)
 	if peer < hoFloorBps {
 		peer = hoFloorBps
@@ -402,7 +462,7 @@ func (h *handoverProbe) run(parent context.Context) {
 	}
 	hdrCh := make(chan hdr, 1)
 	go func() {
-		resp, err := h.g.rangeReq(h.reqCtx, h.plan, targetURL, h.probeOffset, h.total-1, h.cand.ID, logical)
+		resp, err := h.g.rangeReqCand(h.reqCtx, h.plan, targetURL, h.probeOffset, h.total-1, h.cand.ID, logical, h.cand)
 		hdrCh <- hdr{resp: resp, err: err}
 	}()
 	var resp *http.Response
@@ -414,9 +474,19 @@ func (h *handoverProbe) run(parent context.Context) {
 		}
 		resp = got.resp
 	case <-time.After(hoTTFB):
+		go func() {
+			if late := <-hdrCh; late.resp != nil && late.resp.Body != nil {
+				_ = late.resp.Body.Close()
+			}
+		}()
 		h.fail("ttfb_timeout", 0)
 		return
 	case <-parent.Done():
+		go func() {
+			if late := <-hdrCh; late.resp != nil && late.resp.Body != nil {
+				_ = late.resp.Body.Close()
+			}
+		}()
 		h.abandon("client_cancel")
 		return
 	}
@@ -424,13 +494,15 @@ func (h *handoverProbe) run(parent context.Context) {
 		if resp != nil && resp.Body != nil {
 			_ = resp.Body.Close()
 		}
+		if respStatus(resp) == http.StatusTooManyRequests {
+			h.retryAfter = retryAfterHeader(resp.Header)
+		}
 		h.fail("bad_response", respStatus(resp))
 		return
 	}
 	if psb, ok := resp.Body.(*probeSettlingBody); ok {
 		psb.mode = probeSettleDeferred
-		h.cand = psb.cand
-		h.body = psb
+		h.body.Store(psb)
 	}
 	buf := make([]byte, hoChunk)
 	var off int64
@@ -455,17 +527,32 @@ func (h *handoverProbe) run(parent context.Context) {
 					return
 				}
 			} else if aerr := h.buffer.append(h.probeOffset+off-int64(n), buf[:n]); aerr != nil {
-				h.abandon("buffer_stopped")
-				return
+				// 激活边界竞态：主循环已把 buffer 切换为 ACTIVE 并拷贝了当时
+				// 的字节，这块已读但没进缓冲的字节必须转交同一 Body 的通道。
+				if h.state.Load() == 1 {
+					c := append([]byte(nil), buf[:n]...)
+					select {
+					case h.ch <- handoverChunk{b: c}:
+					case <-h.reqCtx.Done():
+						return
+					}
+				} else if h.state.Load() == 0 {
+					h.abandon("buffer_stopped")
+					return
+				} else {
+					return
+				}
 			}
 			if h.speedBps.Load() >= h.baseBps && off >= hoMinSpeedSample && h.buffer.end() >= h.probeOffset+hoLeadBytes {
 				h.ready.Store(true)
 			}
 		}
 		if err != nil {
-			if errors.Is(err, io.EOF) && h.state.Load() == 1 {
+			if h.state.Load() == 1 {
+				// ACTIVE 后任何 Read 退出（含 8s 到期、非 EOF 错误）都必须
+				// 向主循环投递错误，不能静默退出导致主循环挂起。
 				select {
-				case h.ch <- handoverChunk{err: io.EOF}:
+				case h.ch <- handoverChunk{err: err}:
 				case <-h.reqCtx.Done():
 				}
 				return
@@ -506,6 +593,10 @@ func validateHandoverResponse(resp *http.Response, probeOffset, total int64, exp
 		return false
 	}
 	if start != probeOffset || end != total-1 || size != total {
+		return false
+	}
+	// Sscanf 不要求吃完整串；用重建字符串拒绝尾随/逗号多值等歧义头。
+	if cr[0] != fmt.Sprintf("bytes %d-%d/%d", start, end, size) {
 		return false
 	}
 	cl := resp.Header.Values("Content-Length")

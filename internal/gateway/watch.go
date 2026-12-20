@@ -167,7 +167,8 @@ func (w *streamWatch) switchAllowed(sent, total int64) bool {
 // handoverProgressAllowed 是 A1 的进度闸门：不受 switch_max/switches/gap/
 // maxSent/giveUp 约束，但保留 minFile、sent>0 与 0.8×total 进度上限。
 func (w *streamWatch) handoverProgressAllowed(sent, total int64) bool {
-	if w.giveUp || total < w.minFile || sent <= 0 {
+	// A1 不受 giveUp 约束；giveUp 只属于旧换源策略。
+	if total < w.minFile || sent <= 0 {
 		return false
 	}
 	return sent <= total/10*8+(total%10)*8/10

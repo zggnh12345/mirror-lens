@@ -85,8 +85,12 @@ func TestProbeSettlingBodyDeferredModeDoesNotAutoSucceedOnFullRead(t *testing.T)
 	if _, err := b.Read(buf); err != nil {
 		t.Fatalf("读满: %v", err)
 	}
+	// 必须再读到 EOF：DEFERRED 模式下 EOF 也不得自动成功结算。
+	if _, err := b.Read(buf); err != io.EOF {
+		t.Fatalf("第二次读应 EOF，实际 %v", err)
+	}
 	if len(f.settles) != 0 || len(f.releases) != 0 {
-		t.Fatalf("DEFERRED 模式读满探测段不得自动结算: %+v", f)
+		t.Fatalf("DEFERRED 模式读满探测段（含 EOF）不得自动结算: %+v", f)
 	}
 	b.settle(true, false)
 	if len(f.settles) != 1 || !f.settles[0] {

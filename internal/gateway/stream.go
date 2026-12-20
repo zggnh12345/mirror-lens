@@ -939,7 +939,9 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 	closeAllReaderGens := func() {
 		for _, g := range gens {
 			g.cancel()
-			_ = g.body.Close()
+			if g.body != nil {
+				_ = g.body.Close()
+			}
 		}
 	}
 	waitAllReaderGens := func() {
@@ -1310,7 +1312,7 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 		}
 		pending, err := ho.activate(handoverOffset)
 		if err != nil {
-			ho.abandon("activate_failed")
+			ho.stopAndWait()
 			return false
 		}
 		// 旧 generation 立即失效；队列中的预读块一律丢弃，不进入写入链。
@@ -1341,6 +1343,14 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 		}
 		pendingHO = pending
 		up = ho.ch
+		// 接管后的目标 reader 必须纳入同一 generation 注册表，退出屏障才能
+		// cancel/Close 并等待它，避免 Release 早于 worker 退出。
+		genSeq++
+		gens = append(gens, &readerGen{
+			id: genSeq, body: ho.body.Load(), cancel: ho.cancel,
+			stop: make(chan struct{}), done: ho.done, ch: ho.ch,
+		})
+		currentGen = gens[len(gens)-1]
 		log.Printf("后台交接接管 source=%s offset=%d lead=%d", logging.SanitizeKey(tgt.c.Name), handoverOffset, ho.buffer.end()-handoverOffset)
 		return true
 	}
@@ -1351,7 +1361,9 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 		if currentGen != nil {
 			close(currentGen.stop)
 			currentGen.cancel()
-			_ = currentGen.body.Close()
+			if currentGen.body != nil {
+				_ = currentGen.body.Close()
+			}
 		}
 		st := make(chan struct{})
 		ch := make(chan upChunk, 4)
@@ -1392,7 +1404,6 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 		}(st, body)
 	}
 	restartReader()
-	defer closeAllReaderGens()
 
 	tick := time.NewTicker(time.Second)
 	defer tick.Stop()
@@ -1432,7 +1443,7 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 				// 3.5.36：ring 只在完整成功写完后追加，且早于 putBuf。
 				if ho != nil && ho.state.Load() == 0 && werr == nil {
 					if rerr := ho.ring.append(before, ck.b); rerr != nil {
-						ho.abandon("ring_discontinuity")
+						ho.stopAndWait()
 					}
 				}
 				// writeChunk 同步写完才返回，此刻归还缓冲是安全的。
@@ -1505,8 +1516,8 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 				onSlow()
 			}
 		case <-r.Context().Done():
-			if ho != nil && ho.state.Load() == 0 {
-				ho.abandon("client_cancel")
+			if ho != nil {
+				ho.stopAndWait()
 			}
 			// 客户端走了。可续传的进度要落成元信息；不能再续的
 			// （无强验证器、长度对不上）由 savePartialOrDrop 当场删掉，
@@ -1516,8 +1527,8 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 			return
 		}
 	}
-	if ho != nil && ho.state.Load() == 0 {
-		ho.abandon("old_source_completed")
+	if ho != nil {
+		ho.stopAndWait()
 	}
 	if finished && tgt == nil {
 		// 中途并行已接管，收尾由它负责。

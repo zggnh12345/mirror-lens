@@ -1215,7 +1215,9 @@ func (b *probeSettlingBody) Read(p []byte) (int, error) {
 			b.mu.Lock()
 		}
 	}
-	short := err == io.EOF && !b.done
+	// DEFERRED 模式下读满探测段（含 EOF）不得自动成功结算；
+	// 成功只在全文完成后的显式结算点发生。
+	short := err == io.EOF && !b.done && b.mode == probeSettleAuto
 	b.mu.Unlock()
 	if short {
 		// 已知长度时提前 EOF 就是短读，必须按失败结算。
@@ -1243,6 +1245,12 @@ func (b *probeSettlingBody) Close() error {
 // rangeReq 发一个带 Range 的上游请求。
 // 认证由 bearerTransport 使用 context 里的策略快照处理，不按 Host 重新查表。
 func (g *Gateway) rangeReq(ctx context.Context, plan *adapter.Plan, u *url.URL, from, to int64, sourceID int64, logicalHost string) (*http.Response, error) {
+	return g.rangeReqCand(ctx, plan, u, from, to, sourceID, logicalHost, nil)
+}
+
+// rangeReqCand 允许调用方注入自己的候选（如 A1 的 KeepProbe 候选），
+// 使 ReserveProbe 与结算使用同一个 Candidate 对象，避免探测令牌泄漏。
+func (g *Gateway) rangeReqCand(ctx context.Context, plan *adapter.Plan, u *url.URL, from, to int64, sourceID int64, logicalHost string, injected *scheduler.Candidate) (*http.Response, error) {
 	if sc := unified.FromContext(ctx); sc != nil && sc.Exhausted() {
 		return nil, &unified.ExhaustedError{Kind: "P", Max: unified.PMax}
 	}
@@ -1264,9 +1272,11 @@ func (g *Gateway) rangeReq(ctx context.Context, plan *adapter.Plan, u *url.URL, 
 		}
 	}
 	// L1-F1：分片/预检也是真实派发，必须走同一半开探测闸门。
-	var cand *scheduler.Candidate
-	if sourceID != 0 && g.sched != nil {
+	cand := injected
+	if cand == nil && sourceID != 0 && g.sched != nil {
 		cand = &scheduler.Candidate{ID: sourceID}
+	}
+	if cand != nil && sourceID != 0 && g.sched != nil {
 		if !g.sched.ReserveProbe(ctx, plan.Sched(), cand) {
 			return nil, errProbeBusy
 		}
