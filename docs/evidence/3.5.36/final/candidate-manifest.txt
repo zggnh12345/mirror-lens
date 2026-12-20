@@ -1,0 +1,24 @@
+# 3.5.36 candidate manifest
+
+candidate_head: e967e1dd57f6dbf865f5b19762a8b2bb9b2bd7f9
+baseline_head: 89b077a31f0a483de9c39e6dd25c10cf2ebc8786
+taskbook_sha256: 08c27405f2cf324dad66c34c5484e4c3245753b0213cb440fa5720e3faaa8252
+version_constant: 3.5.36
+toolchain: go1.27.3 linux/amd64
+static_binary_sha256: 631335ef75de2eca98626ecb56e23c53263ca8213edfe88a8c37d0b7cd661dab
+static_binary_path: /tmp/mirror-lens-3.5.36 (构建产物，未发布)
+go_code_commits:
+  - 39f6bd2  P0 调度修正
+  - aa91401  P1a 前置修复
+  - de8e68c  P1b/P2 引擎与接入
+  - 6e44060  G3-A/B/C P1 修复
+  - bcdd523  G3-D/E P1 修复
+  - e967e1d  gofmt 修正 + 版本 bump（最终代码提交）
+docs_only_commits:
+  - 3e0bab7  G1 冻结
+  - 48caa85  G4 首轮证据
+  - 7a7cb31 / 0e6b774  G4 日志归档
+zero_stall_blob_handover_enabled_default: false
+image_identity: 未绑定（本版不要求镜像身份，发布授权前不做）
+evidence_sha256sums: docs/evidence/3.5.36/SHA256SUMS
+verdict: NOT CANDIDATE_READY（具名测试 74/135，G5/G6 未执行）
