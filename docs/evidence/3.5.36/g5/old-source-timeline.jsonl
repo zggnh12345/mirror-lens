@@ -1,0 +1,4 @@
+{"test": "120MiB-real-tcp", "event": "old_source_before_handover", "old_bytes_written": 720896, "target_range_start": "bytes=655360-125829119", "client_bytes_at_first_target_hit": 655360, "first_target_hit_ms": 1136, "note": "真实 TCP 测试结束后的实际累计值；未记录的中间时刻不填造"}
+{"test": "120MiB-real-tcp", "event": "old_source_bytes_retained", "old_bytes": 720896}
+{"test": "185MiB-four-concurrent-real-tcp", "event": "old_source_before_handover", "old_bytes_written": 3145728, "target_range_start": "bytes=655360-193986559", "client_bytes_at_first_target_hit": 0, "first_target_hit_ms": 0, "note": "真实 TCP 测试结束后的实际累计值；未记录的中间时刻不填造"}
+{"test": "185MiB-four-concurrent-real-tcp", "event": "old_source_bytes_retained", "old_bytes": 3145728}

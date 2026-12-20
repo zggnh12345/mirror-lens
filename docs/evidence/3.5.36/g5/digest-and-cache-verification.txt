@@ -1,0 +1,12 @@
+test=120MiB-real-tcp
+want_sha256=e1a0596a55456f73b0daee7d4600f6fb284256b4d04b0e2942ad35ffc970e157
+blob_sha256=e1a0596a55456f73b0daee7d4600f6fb284256b4d04b0e2942ad35ffc970e157
+cache_entry=True cache_verify=verified cache_size=125829120
+recovery_parts_left=0 recovery_metas_left=0
+
+test=185MiB-four-concurrent-real-tcp
+want_sha256=1a2712b5308a3630e103660c2de87be10d71f935358a5c0fdee4ea4aa5b491e4
+blob_sha256=1a2712b5308a3630e103660c2de87be10d71f935358a5c0fdee4ea4aa5b491e4
+cache_entry=True cache_verify=verified cache_size=193986560
+recovery_parts_left=0 recovery_metas_left=0
+

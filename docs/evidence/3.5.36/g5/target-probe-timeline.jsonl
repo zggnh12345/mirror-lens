@@ -1,0 +1,5 @@
+{"test": "120MiB-real-tcp", "target_index": 0, "event": "target_range_served", "range": "bytes=655360-125829119", "target_hits": 1, "target_bytes": 125173760}
+{"test": "185MiB-four-concurrent-real-tcp", "target_index": 0, "event": "target_range_served", "range": "bytes=655360-193986559", "target_hits": 4, "target_bytes": 773324800}
+{"test": "185MiB-four-concurrent-real-tcp", "target_index": 1, "event": "target_range_served", "range": "bytes=655360-193986559", "target_hits": 4, "target_bytes": 773324800}
+{"test": "185MiB-four-concurrent-real-tcp", "target_index": 2, "event": "target_range_served", "range": "bytes=655360-193986559", "target_hits": 4, "target_bytes": 773324800}
+{"test": "185MiB-four-concurrent-real-tcp", "target_index": 3, "event": "target_range_served", "range": "bytes=655360-193986559", "target_hits": 4, "target_bytes": 773324800}
