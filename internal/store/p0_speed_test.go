@@ -42,15 +42,15 @@ func TestSpeedRecentMedianAndCountFromProxySpeedBatch(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	stats, err := st.sampleStatsBatch([]SourceStat{{ID: id}}, "docker")
+	stats, err := st.RecentSpeedBatch("docker")
 	if err != nil {
 		t.Fatalf("批量统计: %v", err)
 	}
 	got := stats[id]
-	if got.spdN != 5 {
-		t.Fatalf("新鲜完整样本条数 want=5 got=%d", got.spdN)
+	if got.N != 5 {
+		t.Fatalf("新鲜完整样本条数 want=5 got=%d", got.N)
 	}
-	if got.spdMed != 2000 {
-		t.Fatalf("最近 5 条中位速度 want=2000 got=%d", got.spdMed)
+	if got.KBps != 2000 {
+		t.Fatalf("最近 5 条中位速度 want=2000 got=%d", got.KBps)
 	}
 }

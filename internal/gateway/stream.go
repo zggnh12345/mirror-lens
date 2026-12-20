@@ -926,19 +926,28 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 	// 3.5.36 P1：reader generation 注册表。每一代固定捕获自己的 Body，
 	// 退出时先 cancel/Close 全部 Body，再等待全部 Done，最后才 Release 恢复会话。
 	type readerGen struct {
-		id     uint64
-		body   io.ReadCloser
-		cancel context.CancelFunc
-		stop   chan struct{}
-		done   chan struct{}
-		ch     chan upChunk
+		id       uint64
+		body     io.ReadCloser
+		cancel   context.CancelFunc
+		stop     chan struct{}
+		stopOnce sync.Once
+		done     chan struct{}
+		ch       chan upChunk
 	}
 	var gens []*readerGen
 	var currentGen *readerGen
+	var currentBody io.ReadCloser
+	var currentStop chan struct{}
 	var genSeq uint64
+	closeGenStop := func(g *readerGen) {
+		g.stopOnce.Do(func() { close(g.stop) })
+	}
 	closeAllReaderGens := func() {
 		for _, g := range gens {
-			g.cancel()
+			closeGenStop(g)
+			if g.cancel != nil {
+				g.cancel()
+			}
 			if g.body != nil {
 				_ = g.body.Close()
 			}
@@ -1303,7 +1312,14 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 
 	// tryCompleteHO 只能在主事件循环、完整 writeChunk 返回后的安全边界调用。
 	tryCompleteHO := func() bool {
-		if ho == nil || ho.state.Load() != 0 || !ho.ready.Load() {
+		if ho == nil {
+			return false
+		}
+		if ho.state.Load() == 0 && sent-ho.probeOffset > hoMaxOverlap {
+			ho.abandon("overlap_cap")
+			return false
+		}
+		if ho.state.Load() != 0 || !ho.ready.Load() {
 			return false
 		}
 		if rec == nil || rec.failed || rec.completed || rec.have != sent || crossSource || tgt == nil {
@@ -1321,8 +1337,10 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 		}
 		// 旧 generation 立即失效；队列中的预读块一律丢弃，不进入写入链。
 		if currentGen != nil {
-			close(currentGen.stop)
-			currentGen.cancel()
+			closeGenStop(currentGen)
+			if currentGen.cancel != nil {
+				currentGen.cancel()
+			}
 			_ = currentGen.body.Close()
 			currentGen = nil
 		}
@@ -1363,23 +1381,38 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 	// 这样源站卡住时窗口照样前进，判慢不会因为「没有 add 调用」而失效。
 	restartReader = func() {
 		if currentGen != nil {
-			close(currentGen.stop)
-			currentGen.cancel()
+			closeGenStop(currentGen)
+			if currentGen.cancel != nil {
+				currentGen.cancel()
+			}
 			if currentGen.body != nil {
 				_ = currentGen.body.Close()
 			}
+			currentGen = nil
+		}
+		if currentStop != nil {
+			close(currentStop)
+			currentStop = nil
+		}
+		if currentBody != nil {
+			_ = currentBody.Close()
+			currentBody = nil
 		}
 		st := make(chan struct{})
 		ch := make(chan upChunk, 4)
 		up = ch
 		done := make(chan struct{})
-		_, cancel := context.WithCancel(r.Context())
-		genSeq++
-		gen := &readerGen{id: genSeq, body: resp.Body, cancel: cancel, stop: st, done: done, ch: ch}
-		gens = append(gens, gen)
-		currentGen = gen
-		// 3.5.36 P1：Body 按值捕获，goroutine 内不得读会被换源改写的 resp。
 		body := resp.Body
+		if rec != nil || g.zeroStallHandover {
+			genSeq++
+			gen := &readerGen{id: genSeq, body: body, stop: st, done: done, ch: ch}
+			gens = append(gens, gen)
+			currentGen = gen
+		} else {
+			currentStop = st
+			currentBody = body
+		}
+		// 3.5.36 P1：Body 按值捕获，goroutine 内不得读会被换源改写的 resp。
 		go func(stop <-chan struct{}, body io.ReadCloser) {
 			defer close(done)
 			defer close(ch)

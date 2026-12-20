@@ -71,11 +71,6 @@ type SourceStat struct {
 	// RegistryPath 是该源对 RepoHost 已验证的路径模式（native | host_prefix）。
 	// 只有 registry:<host> 查询会填；调度时与 RegistryCap 一起作为不可拆分的选路依据。
 	RegistryPath string `json:"registry_path_mode,omitempty"`
-	// SpeedRecentKBps / SpeedRecentN 是同 kind、16MiB 门槛、7 天内最近至多 5 条
-	// 完整回源样本的中位速度（b/ms）与条数，供调度做 Sticky 与慢源判定（3.5.36 P0）。
-	// 不对外暴露，不改变 API 契约。
-	SpeedRecentKBps int64 `json:"-"`
-	SpeedRecentN    int   `json:"-"`
 	// LastSuccess 是 recovery 行记录的成功结论时间（Unix 秒）。只给调度
 	// 缓存的 TTL 实时检查用，不对外暴露。
 	LastSuccess int64 `json:"-"`
@@ -322,7 +317,6 @@ func (s *Store) SourceCandidates(kind string) ([]SourceStat, error) {
 	for i := range out {
 		st := stats[out[i].ID]
 		out[i].Samples, out[i].OK, out[i].LatencyMS, out[i].SpeedKBps, out[i].LastTS = st.n, st.ok, st.lat, st.spd, st.last
-		out[i].SpeedRecentKBps, out[i].SpeedRecentN = st.spdMed, st.spdN
 		out[i].Trust = tm[out[i].ID].Level
 	}
 	return out, nil
@@ -382,7 +376,6 @@ func (s *Store) capsCandidates(kind string) ([]SourceStat, error) {
 	for i := range out {
 		st := stats[out[i].ID]
 		out[i].Samples, out[i].OK, out[i].LatencyMS, out[i].SpeedKBps, out[i].LastTS = st.n, st.ok, st.lat, st.spd, st.last
-		out[i].SpeedRecentKBps, out[i].SpeedRecentN = st.spdMed, st.spdN
 		out[i].Trust = tm[out[i].ID].Level
 	}
 	return out, nil
@@ -467,7 +460,6 @@ func (s *Store) registryCandidatesRaw(host string) ([]SourceStat, error) {
 	for i := range out {
 		st := stats[out[i].ID]
 		out[i].Samples, out[i].OK, out[i].LatencyMS, out[i].SpeedKBps, out[i].LastTS = st.n, st.ok, st.lat, st.spd, st.last
-		out[i].SpeedRecentKBps, out[i].SpeedRecentN = st.spdMed, st.spdN
 		out[i].Trust = tm[out[i].ID].Level
 	}
 	return out, nil
@@ -496,10 +488,6 @@ type sampleStat struct {
 	n, ok    int
 	lat, spd int64
 	last     int64
-	// spdN / spdMed：同 kind、16MiB、7 天内完整 proxy_speed 样本的条数与最近至多
-	// 5 条的中位速度（b/ms）。样本不足时由调度侧按 minN 判为未知。
-	spdN   int
-	spdMed int64
 }
 
 // sampleStatsBatch 一次取完候选源的样本与真实回源速度，避免候选查询
@@ -636,8 +624,6 @@ func (s *Store) proxySpeedBatch(ids []int64, kind string, stats map[int64]sample
 	type ps struct {
 		sv, sw float64
 		n      int
-		// recent 保存按 ts 降序的最近至多 5 条样本速度（b/ms），用于 P0 中位数判定。
-		recent []psSample
 	}
 	m := map[int64]*ps{}
 	now := time.Now().Unix()
@@ -662,7 +648,66 @@ func (s *Store) proxySpeedBatch(ids []int64, kind string, stats map[int64]sample
 		x.sv += float64(b) / float64(ms) * w
 		x.sw += w
 		x.n++
-		// 最近 5 条按 ts 降序维护（行顺序不保证，不能只取前几个）。
+	}
+	if err := rows.Err(); err != nil {
+		return err
+	}
+	minN := 3
+	if kind == "ghcr" {
+		minN = 2
+	}
+	for id, x := range m {
+		y := stats[id]
+		if x.n >= minN && x.sw != 0 {
+			y.spd = int64(x.sv / x.sw)
+		}
+		stats[id] = y
+	}
+	return nil
+}
+
+// RecentSpeed 是单源最近完整回源样本的中位速度（b/ms）与条数。
+type RecentSpeed struct {
+	KBps int64
+	N    int
+}
+
+// RecentSpeedBatch 返回某协议族各源最近至多 5 条完整回源样本的中位速度与条数。
+func (s *Store) RecentSpeedBatch(kind string) (map[int64]RecentSpeed, error) {
+	sk := sampleKind(kind)
+	if sk == "" {
+		return nil, nil
+	}
+	q := `SELECT source_id, bytes, ms, ts FROM (
+		SELECT source_id, bytes, ms, ts,
+		       ROW_NUMBER() OVER (PARTITION BY source_id ORDER BY ts DESC) AS rn
+		FROM proxy_speed
+		WHERE kind = ? AND ms > 0 AND bytes >= ? AND ts >= ?
+	) WHERE rn <= 20`
+	rows, err := s.db.Query(q, sk, minProxySpeedBytes, time.Now().Unix()-proxySpeedMaxAgeSec)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	type ps struct {
+		n      int
+		recent []psSample
+	}
+	m := map[int64]*ps{}
+	for rows.Next() {
+		var id, b, ms, ts int64
+		if err := rows.Scan(&id, &b, &ms, &ts); err != nil {
+			return nil, err
+		}
+		if ms <= 0 {
+			continue
+		}
+		x := m[id]
+		if x == nil {
+			x = &ps{}
+			m[id] = x
+		}
+		x.n++
 		sp := b / ms
 		ins := 0
 		for ins < len(x.recent) && x.recent[ins].ts >= ts {
@@ -678,25 +723,16 @@ func (s *Store) proxySpeedBatch(ids []int64, kind string, stats map[int64]sample
 		}
 	}
 	if err := rows.Err(); err != nil {
-		return err
+		return nil, err
 	}
-	minN := 3
-	if kind == "ghcr" {
-		minN = 2
+	if len(m) == 0 {
+		return nil, nil
 	}
+	out := make(map[int64]RecentSpeed, len(m))
 	for id, x := range m {
-		y := stats[id]
-		// P0：条数与最近中位数始终回填；样本不足由调度侧按 minN 判为未知。
-		y.spdN = x.n
-		if len(x.recent) > 0 {
-			y.spdMed = medianInt64Store(x.recent)
-		}
-		if x.n >= minN && x.sw != 0 {
-			y.spd = int64(x.sv / x.sw)
-		}
-		stats[id] = y
+		out[id] = RecentSpeed{KBps: medianInt64Store(x.recent), N: x.n}
 	}
-	return nil
+	return out, nil
 }
 
 // psSample 是 proxy_speed 单条样本的时间戳与速度（b/ms）。

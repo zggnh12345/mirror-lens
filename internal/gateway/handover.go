@@ -520,20 +520,24 @@ func (h *handoverProbe) run(parent context.Context) {
 				h.speedBps.Store(int64(float64(off) / elapsed))
 			}
 			if h.state.Load() == 1 { // ACTIVE：直接把后续字节交给主循环通道
-				c := append([]byte(nil), buf[:n]...)
+				c := h.g.getBuf()[:n]
+				copy(c, buf[:n])
 				select {
 				case h.ch <- handoverChunk{b: c}:
 				case <-h.reqCtx.Done():
+					h.g.putBuf(c)
 					return
 				}
 			} else if aerr := h.buffer.append(h.probeOffset+off-int64(n), buf[:n]); aerr != nil {
 				// 激活边界竞态：主循环已把 buffer 切换为 ACTIVE 并拷贝了当时
 				// 的字节，这块已读但没进缓冲的字节必须转交同一 Body 的通道。
 				if h.state.Load() == 1 {
-					c := append([]byte(nil), buf[:n]...)
+					c := h.g.getBuf()[:n]
+					copy(c, buf[:n])
 					select {
 					case h.ch <- handoverChunk{b: c}:
 					case <-h.reqCtx.Done():
+						h.g.putBuf(c)
 						return
 					}
 				} else if h.state.Load() == 0 {

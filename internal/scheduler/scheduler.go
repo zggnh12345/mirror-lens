@@ -804,7 +804,7 @@ func (s *Scheduler) candidatesN(kind string, limit int) []Candidate {
 		if err != nil {
 			return nil
 		}
-		// 老库兜底只在真正重建列表时做，且每协议一次；失败不置位，下次刷新再试。
+		recentSpeeds, _ := s.st.RecentSpeedBatch(kind)
 		s.mu.Lock()
 		needFallback := s.st != nil && !s.legacyDone[kind]
 		s.mu.Unlock()
@@ -875,7 +875,7 @@ func (s *Scheduler) candidatesN(kind string, limit int) []Candidate {
 				}
 			}
 			{
-				stickyEligible, degraded := speedTierFlags(st, kind)
+				stickyEligible, degraded := speedTierFlags(st, kind, recentSpeeds)
 				items = append(items, Candidate{ID: st.ID, Name: st.Name, BaseURL: st.BaseURL, Score: score(st, s.cfg.SpeedCapKBps), Trust: st.Trust, Preferred: st.Preferred, GroupRank: st.GroupRank, Gen: s.gen[st.ID] + 1, GhcrPrefix: st.GhcrPrefix, RangeCap: st.RangeCap, RangeAt: st.RangeAt, SpeedKBps: st.SpeedKBps, RegistryPath: st.RegistryPath, Epoch: epoch, StickyEligible: stickyEligible, SpeedDegraded: degraded})
 			}
 		}
@@ -1839,15 +1839,16 @@ const blobFloorP0Bps int64 = 1 << 20
 
 // speedTierFlags 按同 kind 的新鲜完整 proxy_speed 样本判定 Sticky 奖励资格与
 // 已证实慢源。样本不足时两者均为 false：未知速度既不奖励，也不自动判慢。
-func speedTierFlags(st store.SourceStat, kind string) (stickyEligible, degraded bool) {
+func speedTierFlags(st store.SourceStat, kind string, recent map[int64]store.RecentSpeed) (stickyEligible, degraded bool) {
 	minN := 3
 	if kind == "ghcr" {
 		minN = 2
 	}
-	if st.SpeedRecentN < minN {
+	rs := recent[st.ID]
+	if rs.N < minN {
 		return false, false
 	}
-	if st.SpeedRecentKBps*1000 >= blobFloorP0Bps {
+	if rs.KBps*1000 >= blobFloorP0Bps {
 		return true, false
 	}
 	return false, true

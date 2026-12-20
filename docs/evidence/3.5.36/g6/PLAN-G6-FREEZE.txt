@@ -1,0 +1,52 @@
+# G6 性能对照冻结记录（3.5.36 R0.6）
+
+冻结时间：2026-12-20（CST）
+候选 HEAD：a4a22f63643432850bd0bb63b28b917a70e2bd9e（工作树另含本轮未提交修复，G6 只测性能相关生产路径；最终候选提交另记）
+基线 HEAD：89b077a31f0a483de9c39e6dd25c10cf2ebc8786
+Go：go1.27.3 linux/amd64
+宿主：Linux 6.18.18.c1274-trim x86_64，8 vCPU，12th Gen Intel(R) Core(TM) i3-12300T
+环境：TMPDIR=/tmp、GOTOOLCHAIN=local、GOFLAGS=-buildvcs=false；串行执行，不与其它测试/构建并发。
+
+## 共享 fixture（跨版本）
+
+文件：internal/gateway/stream_g6_bench_test.go
+SHA-256：6fd7b8d60f3be08c7a9afcc8526fe7e12d3b1d82166f968e05e8e6b401f0ffff
+基线树副本与候选树字节一致（cmp 通过），副本在 g6/fixture/。
+该文件只引用基线 89b077a 已有生产符号，包含唯一跨版本流式 benchmark：
+BenchmarkStreamBodySingleSourceNoHandover。
+
+## 正式对照集（9 项，跨版本）
+
+- BenchmarkAddSourceHostG6
+- BenchmarkDockerCandidates300
+- BenchmarkLegacyPerSourceSamples300
+- BenchmarkRegistryCandidates300
+- BenchmarkRegistryAnonymousCacheHit
+- BenchmarkRegistryPrivateBypass
+- BenchmarkReplicaTargetsFourReplicas
+- BenchmarkG6RoundLifecycle100
+- BenchmarkStreamBodySingleSourceNoHandover
+
+按包拆分：
+- internal/gateway：BenchmarkRegistryAnonymousCacheHit、BenchmarkRegistryPrivateBypass、BenchmarkReplicaTargetsFourReplicas、BenchmarkStreamBodySingleSourceNoHandover
+- internal/store：BenchmarkAddSourceHostG6、BenchmarkDockerCandidates300、BenchmarkLegacyPerSourceSamples300、BenchmarkRegistryCandidates300
+- internal/runner：BenchmarkG6RoundLifecycle100
+
+## 候选专属诊断集（3 项，仅候选树，A/A + 绝对预算）
+
+- BenchmarkRecoveryOwnedWriteChunk
+- BenchmarkHandoverRingAppendAndCompare
+- BenchmarkProbeBufferAppendAndDrain
+
+绝对预算（按 benchtime=1s 的 A/A 样本中位数判定，任一超出即 FAIL）：
+- BenchmarkRecoveryOwnedWriteChunk：ns/op ≤ 120000，B/op ≤ 1024，allocs/op ≤ 2
+- BenchmarkHandoverRingAppendAndCompare：ns/op ≤ 10000，B/op ≤ 1024，allocs/op ≤ 2
+- BenchmarkProbeBufferAppendAndDrain：ns/op ≤ 20000，B/op ≤ 131072，allocs/op ≤ 2
+
+## 采样与统计
+
+1. 工具链 go1.27.3 linux/amd64；-test.cpu=1 -test.benchtime=1s -test.benchmem -test.count=1。
+2. A/A：同一侧测试二进制两份同字节副本，交错 7 轮；ns/op 做双侧 Mann–Whitney 精确检验并 Holm 校正 α=0.05；P50 相对差 ≤5%、B/op 中位差 ≤1%、allocs/op 中位相同。不通过重跑一次，仍不通过则 INCONCLUSIVE。
+3. 正式对照：基线/候选交错 7 轮，奇偶轮交换先后顺序；ns/op、B/op、allocs/op 做候选更慢方向单侧 Mann–Whitney 精确检验，Holm 校正 α=0.05。
+4. 数值门槛（与统计检验取或）：ns/op P50 相对差 ≤5%、B/op 中位差 ≤1%、allocs/op 中位相同；分配指标高于基线即 FAIL。
+5. 结论只能写“未检出可辨识变差/持平”，不得称全局性能提升。
