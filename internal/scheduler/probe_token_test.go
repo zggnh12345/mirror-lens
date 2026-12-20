@@ -13,7 +13,7 @@ func TestReportAfterProbeReleaseClearsToken(t *testing.T) {
 	base := time.Unix(1700000000, 0)
 	s.now = func() time.Time { return base }
 	c := Candidate{ID: 1, Name: "degraded"}
-	s.Report("docker", c, false, 0) // 打开熔断，冷却 5 分钟
+	s.Report("docker", c, false, 0)  // 打开熔断，冷却 5 分钟
 	base = base.Add(6 * time.Minute) // 进入半开
 	p := Candidate{ID: 1, Name: "degraded"}
 	if !s.ReserveProbe(context.Background(), "docker", &p) {
@@ -27,7 +27,7 @@ func TestReportAfterProbeReleaseClearsToken(t *testing.T) {
 
 	s.ReportOutcome("docker", p, OutcomeFail, 0, Hint{Code: 429, RetryAfter: 2 * time.Minute})
 	// 失败若被判 stale 则不会延长冷却；此时 2 分钟后再探测仍应被挡住。
-	base = base.Add(2 * time.Minute - time.Second)
+	base = base.Add(2*time.Minute - time.Second)
 	again := Candidate{ID: 1, Name: "degraded"}
 	if s.ReserveProbe(context.Background(), "docker", &again) {
 		t.Fatal("429 失败必须真正记入冷却，不得因失效令牌变 stale")
