@@ -995,6 +995,8 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 		}
 	}
 	// 一旦建立 session，本次绝不创建 legacy writer；写盘失败也不能中段零起。
+	// ho 在此声明，供退出 defer 无条件归还交接租约（含 ACTIVE 提前 return 路径）。
+	var ho *handoverProbe
 	recoveryOwned := rec != nil
 	if rec != nil {
 		// 固定捕获恢复对象：后续 failAndDrop 会把 rec 置 nil，但退出清理仍要
@@ -1006,6 +1008,9 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 			// 等待全部 Done → 最后 checkpoint → Release。2 秒超时不作为许可。
 			closeAllReaderGens()
 			waitAllReaderGens()
+			if ho != nil {
+				ho.releaseLeaseOnce()
+			}
 			finalRec.release()
 		}()
 	}
@@ -1096,7 +1101,6 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 	sw := newStreamWatch(g.par)
 
 	// 3.5.36：零停顿交接运行态（默认关闭，仅内部测试开关打开时启用）。
-	var ho *handoverProbe
 	var hoTried bool
 	var pendingHO []byte
 	var up chan upChunk

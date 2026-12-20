@@ -1287,6 +1287,9 @@ func (g *Gateway) rangeReqCand(ctx context.Context, plan *adapter.Plan, u *url.U
 		switch {
 		case err != nil:
 			g.sched.ReleaseProbe(kind, cand)
+			// 令牌已归还：必须同步清除候选上的副本，避免后续以失效令牌
+			// 上报被判 token_mismatch 而丢失真实故障记账。
+			cand.ProbeTok = 0
 		case resp.StatusCode == http.StatusOK || resp.StatusCode == http.StatusPartialContent:
 			// 头部成功只代表可以开始读；结算留到正文读完/短读/关闭。
 			resp.Body = &probeSettlingBody{
@@ -1300,6 +1303,7 @@ func (g *Gateway) rangeReqCand(ctx context.Context, plan *adapter.Plan, u *url.U
 			}
 		default:
 			g.sched.ReleaseProbe(kind, cand)
+			cand.ProbeTok = 0
 		}
 	}
 	return resp, err
