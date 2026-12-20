@@ -1,0 +1,52 @@
+# 3.5.36 G0 任务 A · 基线快照（只读取证）
+
+取证对象：`/opt/data/cache/scratch/ml-3.5.36/repo`
+取证方式：只读 `git rev-parse` / `git status` / `git ls-tree` / `read_file` / 指定 Go 工具链 `go version`。未修改 repo、未执行 git 写操作、未联网。
+
+## 1. HEAD / 工作树
+
+```
+$ cd /opt/data/cache/scratch/ml-3.5.36/repo && git rev-parse HEAD
+89b077a31f0a483de9c39e6dd25c10cf2ebc8786
+```
+
+- HEAD = `89b077a31f0a483de9c39e6dd25c10cf2ebc8786`（与 BRIEF.md:4 / taskbook §2.1:69 一致）。
+- 当前分支：`git rev-parse --abbrev-ref HEAD` → `feat/3.5.36-blob-handover`（**注意**：任务书 §2.1:68 写的是 `main`，本 worktree 实际 checkout 的是 `feat/3.5.36-blob-handover`；基线 commit 一致，分支名不一致，标为已核实差异，非错误）。
+- `git status --short` → **空输出**（工作树干净）。
+- `git status --porcelain=v1` → 空；`git diff --stat` → 空（附加复核）。
+
+## 2. 版本常量
+
+`internal/version/version.go:13`：
+
+```go
+const Version = "3.5.35"
+```
+
+与目标版本 `3.5.36`（taskbook:6）尚未同步，符合基线预期。
+
+## 3. Go 工具链与 go.mod
+
+- `$ /opt/data/cache/scratch/toolchain/go/bin/go version` → `go version go1.27.3 linux/amd64`（与 BRIEF.md:6 一致）。
+- `go.mod:3` → `go 1.27.3`（与工具链一致）。
+
+## 4. 关键文件 blob SHA（`git ls-tree HEAD <path>` 原始输出）
+
+```
+100644 blob 5515870480977264130455242f1be83106c12c69	internal/adapter/registryadapter/registry.go
+100644 blob cc8fb7b37c03531815a7ed2e9245ffcdc423ded4	internal/cache/recovery.go
+100644 blob 20810238f6b35f2b74ea255bd68d9df073a27774	internal/gateway/blob_recovery.go
+100644 blob 88c20cb4411bdabab58c6bd8f29024413bb8860d	internal/gateway/digest.go
+100644 blob 5d64bad2e4b1524627892cd0e240b02c8edd6657	internal/gateway/parallel.go
+100644 blob c2404c3beb9a59735ab427b65c03b60ffdf1f638	internal/gateway/stream.go
+100644 blob 0c3d5f61e56be34bbe3f860aead40f4153155c0e	internal/gateway/watch.go
+100644 blob 5d526a51bcf7acde6ff0257247b0ff89e54a8f2e	internal/scheduler/scheduler.go
+100644 blob 25896f132a7aa17c0896ff7d371ca9233a8e2451	internal/store/sources.go
+```
+
+以上 9 个 SHA 与 HEAD `89b077a3` 绑定；后续 G1 冻结与 G4 候选核对需逐项复算。
+
+## 5. 取证边界
+
+- 未访问生产源站/生产数据库/生产容器；未外发网络请求。
+- 未修改任何文件；所有结论均来自上述只读命令或带行号的 `read_file` 结果。
