@@ -130,8 +130,18 @@ func (w *streamWatch) windowStats() (int64, time.Duration) {
 	return sum, dur
 }
 
-// slow 判断是否该换源。窗口必须覆盖满真实时长，并且这次请求还有资格换。
-func (w *streamWatch) slow(sent, total int64) bool {
+// slowMeasured 只做窗口测量：窗口覆盖满真实时长，且平均吞吐低于阈值。
+// 与旧策略（熔断/换源次数/进度上限/giveUp）解耦，供 3.5.36 A1 触发使用。
+func (w *streamWatch) slowMeasured() bool {
+	sum, dur := w.windowStats()
+	if dur < w.window {
+		return false
+	}
+	return rateKB(sum, dur) < w.limitKB
+}
+
+// switchAllowed 保留旧换源的全部策略闸门，语义逐条不变。
+func (w *streamWatch) switchAllowed(sent, total int64) bool {
 	if w.giveUp || w.maxSwitch == 0 || total < w.minFile || sent <= 0 {
 		return false
 	}
@@ -151,12 +161,21 @@ func (w *streamWatch) slow(sent, total int64) bool {
 	if !w.lastSwitch.IsZero() && time.Since(w.lastSwitch) < w.gap {
 		return false
 	}
-	sum, dur := w.windowStats()
-	if dur < w.window {
+	return true
+}
+
+// handoverProgressAllowed 是 A1 的进度闸门：不受 switch_max/switches/gap/
+// maxSent/giveUp 约束，但保留 minFile、sent>0 与 0.8×total 进度上限。
+func (w *streamWatch) handoverProgressAllowed(sent, total int64) bool {
+	if w.giveUp || total < w.minFile || sent <= 0 {
 		return false
 	}
-	avgKB := rateKB(sum, dur)
-	return avgKB < w.limitKB
+	return sent <= total/10*8+(total%10)*8/10
+}
+
+// slow 判断是否该换源。窗口必须覆盖满真实时长，并且这次请求还有资格换。
+func (w *streamWatch) slow(sent, total int64) bool {
+	return w.switchAllowed(sent, total) && w.slowMeasured()
 }
 
 // rateKB 用真实时长（纳秒精度）算平均吞吐，不截断整秒。

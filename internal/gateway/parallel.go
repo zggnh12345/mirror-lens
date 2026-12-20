@@ -1153,26 +1153,47 @@ func (g *Gateway) parChunk(ctx context.Context, plan *adapter.Plan, src parSourc
 	return last
 }
 
+// probeSettlementMode 区分结算语义：AUTO 保留既有 Parallel/恢复/预检路径的
+// “读满即成功”行为；DEFERRED 供 3.5.36 A1 显式延迟结算（读满不等于内容验证通过）。
+type probeSettlementMode int
+
+const (
+	probeSettleAuto probeSettlementMode = iota
+	probeSettleDeferred
+)
+
+type probeSettlementScheduler interface {
+	ReleaseProbe(kind string, c *scheduler.Candidate)
+	SettleProbe(kind string, c *scheduler.Candidate, ok bool)
+}
+
 // probeSettlingBody 把直连派发的探测结算延后到正文真正读完：
 // 头部 200/206 不等于成功，短读/协议错必须按失败结算；Close 时仍未读完
 // 视为失败，绝不提前删除熔断或延长冷却。
 type probeSettlingBody struct {
 	io.ReadCloser
-	sched  *scheduler.Scheduler
+	sched  probeSettlementScheduler
 	kind   string
 	cand   *scheduler.Candidate
 	ctx    context.Context
 	remain int64
 	known  bool
+	mode   probeSettlementMode
+	mu     sync.Mutex // 保护 done/remain：Read 与 Close 并发时结算 exactly-once
 	done   bool
 }
 
-func (b *probeSettlingBody) settle(ok bool) {
+// settle 是唯一的结算入口，mutex 保护检查—置位，保证 exactly-once。
+// neutral=true 表示调用方已判定为主动放弃/客户端取消，按中性释放，不记失败。
+func (b *probeSettlingBody) settle(ok, neutral bool) {
+	b.mu.Lock()
 	if b.done {
+		b.mu.Unlock()
 		return
 	}
 	b.done = true
-	if b.ctx != nil && b.ctx.Err() != nil {
+	b.mu.Unlock()
+	if neutral || (b.mode == probeSettleAuto && b.ctx != nil && b.ctx.Err() != nil) {
 		// 取消/共享截止导致的短读不是源故障：只归还资格，不结算失败。
 		b.sched.ReleaseProbe(b.kind, b.cand)
 		return
@@ -1180,25 +1201,41 @@ func (b *probeSettlingBody) settle(ok bool) {
 	b.sched.SettleProbe(b.kind, b.cand, ok)
 }
 
+// settleLegacy 保留旧调用点（AUTO 模式）的行为。
+func (b *probeSettlingBody) settleLegacy(ok bool) { b.settle(ok, false) }
+
 func (b *probeSettlingBody) Read(p []byte) (int, error) {
 	n, err := b.ReadCloser.Read(p)
+	b.mu.Lock()
 	if b.remain > 0 {
 		b.remain -= int64(n)
-		if b.remain <= 0 {
-			b.settle(true)
+		if b.remain <= 0 && b.mode == probeSettleAuto {
+			b.mu.Unlock()
+			b.settleLegacy(true)
+			b.mu.Lock()
 		}
 	}
-	if err == io.EOF && !b.done {
+	short := err == io.EOF && !b.done
+	b.mu.Unlock()
+	if short {
 		// 已知长度时提前 EOF 就是短读，必须按失败结算。
-		b.settle(!b.known || b.remain <= 0)
+		b.mu.Lock()
+		remain := b.remain
+		b.mu.Unlock()
+		b.settleLegacy(!b.known || remain <= 0)
 	}
 	return n, err
 }
 
 func (b *probeSettlingBody) Close() error {
 	err := b.ReadCloser.Close()
-	if !b.done {
-		b.settle(false)
+	if b.mode == probeSettleAuto {
+		b.mu.Lock()
+		done := b.done
+		b.mu.Unlock()
+		if !done {
+			b.settleLegacy(false)
+		}
 	}
 	return err
 }

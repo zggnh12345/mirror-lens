@@ -912,12 +912,46 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 	// 3.5.30：blob 首个响应头一旦提交，整个响应期间不再跨源 trySwitch/midFill。
 	sealed := plan.ResourceKind == adapter.ResourceBlob
 
+	// 3.5.36：sealed 承载的语义拆为四个独立概念，互不影响。
+	blobIntegrity := sealed                       // Blob 完整性/异常终止
+	blobLegacySwitchForbidden := sealed           // 发头后禁旧 trySwitch/midFill
+	coldRecoveryEligible := sealed                // 冷恢复建会话资格（原合取式见下）
+	_ = blobIntegrity
+	_ = blobLegacySwitchForbidden
+
 	// 3.5.30：冷单源 blob 在响应头提交前建立恢复点。并行/private/no-store/
 	// 客户端 Range/HEAD/未知长度/低盘都不建；session 或 Begin 失败只记录原因，
 	// 原普通单源流式继续（本次不承诺 P3）。
 	var rec *coldRecovery
-	var currentReaderDone chan struct{}
-	if sealed && cacheable && !recoveryCacheControlForbidden(resp.Header) && pm == nil && have == 0 && total > 0 && !g.lowDisk() {
+	// 3.5.36 P1：reader generation 注册表。每一代固定捕获自己的 Body，
+	// 退出时先 cancel/Close 全部 Body，再等待全部 Done，最后才 Release 恢复会话。
+	type upChunk struct {
+		b   []byte
+		err error
+	}
+	type readerGen struct {
+		id     uint64
+		body   io.ReadCloser
+		cancel context.CancelFunc
+		stop   chan struct{}
+		done   chan struct{}
+		ch     chan upChunk
+	}
+	var gens []*readerGen
+	var currentGen *readerGen
+	var genSeq uint64
+	closeAllReaderGens := func() {
+		for _, g := range gens {
+			g.cancel()
+			_ = g.body.Close()
+		}
+	}
+	waitAllReaderGens := func() {
+		for _, g := range gens {
+			<-g.done // 阻塞等待；超时不是 goroutine 已退出的证明
+		}
+	}
+	if coldRecoveryEligible && cacheable && !recoveryCacheControlForbidden(resp.Header) && pm == nil && have == 0 && total > 0 && !g.lowDisk() {
 		if q, qok := g.qualifyRecovery(r, plan); qok && total <= q.maxBytes {
 			if sess, aerr := g.cache.AcquireRecovery(r.Context(), q.identity); aerr == nil {
 				// 持锁后必须再确认一次：另一个请求可能已经 checkpoint 了有效
@@ -970,8 +1004,10 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 		// currentReaderDone 仍在退出时读当前变量，不能把最初的 nil 一并捕获。
 		finalRec := rec
 		defer func() {
-			// reader done 屏障：等读取 goroutine 真正退出后再最后 checkpoint。
-			waitReaderDone(currentReaderDone, 2*time.Second)
+			// 3.5.36 P1：屏障顺序固定为 cancel/Close 全部 generation →
+			// 等待全部 Done → 最后 checkpoint → Release。2 秒超时不作为许可。
+			closeAllReaderGens()
+			waitAllReaderGens()
 			finalRec.release()
 		}()
 	}
@@ -1096,7 +1132,7 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 				rec = nil
 			}
 		}
-		_, werr := out.Write(b)
+		_, werr := checkedWrite(out, b)
 		win.blocked += time.Since(tw)
 		if werr != nil {
 			savePartial()
@@ -1104,7 +1140,7 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 		}
 		if part != nil {
 			tp := time.Now()
-			_, werr := part.Write(b)
+			_, werr := checkedWrite(part, b)
 			win.blocked += time.Since(tp)
 			if werr != nil {
 				savePartial()
@@ -1242,31 +1278,30 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 
 	// 读上游放到独立 goroutine：主循环用 ticker 推进测速窗口，
 	// 这样源站卡住时窗口照样前进，判慢不会因为「没有 add 调用」而失效。
-	type upChunk struct {
-		b   []byte
-		err error
-	}
-	var (
-		up   chan upChunk
-		stop chan struct{}
-	)
+	var up chan upChunk
 	restartReader = func() {
-		if stop != nil {
-			close(stop)
+		if currentGen != nil {
+			close(currentGen.stop)
+			currentGen.cancel()
+			_ = currentGen.body.Close()
 		}
-		// 必须按值捕获：stop 会被下一次换源覆盖，闭包读变量会监听错通道。
 		st := make(chan struct{})
-		stop = st
 		ch := make(chan upChunk, 4)
 		up = ch
 		done := make(chan struct{})
-		currentReaderDone = done
-		go func(stop <-chan struct{}) {
+		_, cancel := context.WithCancel(r.Context())
+		genSeq++
+		gen := &readerGen{id: genSeq, body: resp.Body, cancel: cancel, stop: st, done: done, ch: ch}
+		gens = append(gens, gen)
+		currentGen = gen
+		// 3.5.36 P1：Body 按值捕获，goroutine 内不得读会被换源改写的 resp。
+		body := resp.Body
+		go func(stop <-chan struct{}, body io.ReadCloser) {
 			defer close(done)
 			defer close(ch)
 			b := make([]byte, 64<<10)
 			for {
-				n, err := resp.Body.Read(b)
+				n, err := body.Read(b)
 				if n > 0 {
 					// 4GB 的层按 64KB 切是 6.5 万次分配，每块都新申请会把
 					// GC 推得很勤；从池里取，写完立刻归还。
@@ -1286,14 +1321,10 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 					return
 				}
 			}
-		}(st)
+		}(st, body)
 	}
 	restartReader()
-	defer func() {
-		if stop != nil {
-			close(stop)
-		}
-	}()
+	defer closeAllReaderGens()
 
 	tick := time.NewTicker(time.Second)
 	defer tick.Stop()
