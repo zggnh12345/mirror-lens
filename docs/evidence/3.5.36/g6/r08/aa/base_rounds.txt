@@ -1,0 +1,630 @@
+
+=== AA-base R1 gateway a ===
+time: 2026-12-21T16:50:29
+env: TMPDIR=/dev/shm GOTOOLCHAIN=local GOFLAGS=-buildvcs=false | df -h /dev/shm: | Filesystem      Size  Used Avail Use% Mounted on | shm              64M  272K   64M   1% /dev/shm | 
+cmd: /opt/data/cache/scratch/ml-3.5.36/g6/r08bin/base-gateway.test -test.run ^$ -test.bench ^(BenchmarkRegistryAnonymousCacheHit|BenchmarkRegistryPrivateBypass|BenchmarkReplicaTargetsFourReplicas|BenchmarkStreamBodySingleSourceNoHandover)$ -test.benchtime=1s -test.benchmem -test.cpu=1 -test.count=1
+rc: 0 duration_s: 6.817
+--- stdout ---
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkRegistryAnonymousCacheHit        	   12308	     96615 ns/op	   47365 B/op	     195 allocs/op
+BenchmarkRegistryPrivateBypass            	    8096	    148381 ns/op	   65947 B/op	     391 allocs/op
+BenchmarkReplicaTargetsFourReplicas       	     651	   1864580 ns/op	   61299 B/op	    1100 allocs/op
+BenchmarkStreamBodySingleSourceNoHandover 	   10000	    102973 ns/op	10183.01 MB/s	   70870 B/op	      78 allocs/op
+PASS
+
+=== AA-base R1 gateway b ===
+time: 2026-12-21T16:50:36
+env: TMPDIR=/dev/shm GOTOOLCHAIN=local GOFLAGS=-buildvcs=false | df -h /dev/shm: | Filesystem      Size  Used Avail Use% Mounted on | shm              64M  272K   64M   1% /dev/shm | 
+cmd: /opt/data/cache/scratch/ml-3.5.36/g6/r08bin/base-b-gateway.test -test.run ^$ -test.bench ^(BenchmarkRegistryAnonymousCacheHit|BenchmarkRegistryPrivateBypass|BenchmarkReplicaTargetsFourReplicas|BenchmarkStreamBodySingleSourceNoHandover)$ -test.benchtime=1s -test.benchmem -test.cpu=1 -test.count=1
+rc: 0 duration_s: 6.962
+--- stdout ---
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkRegistryAnonymousCacheHit        	   12439	     95576 ns/op	   47364 B/op	     195 allocs/op
+BenchmarkRegistryPrivateBypass            	    7228	    147848 ns/op	   65947 B/op	     391 allocs/op
+BenchmarkReplicaTargetsFourReplicas       	     657	   1832104 ns/op	   61298 B/op	    1100 allocs/op
+BenchmarkStreamBodySingleSourceNoHandover 	   12052	    100178 ns/op	10467.15 MB/s	   70865 B/op	      78 allocs/op
+PASS
+
+=== AA-base R1 store a ===
+time: 2026-12-21T16:50:42
+env: TMPDIR=/dev/shm GOTOOLCHAIN=local GOFLAGS=-buildvcs=false | df -h /dev/shm: | Filesystem      Size  Used Avail Use% Mounted on | shm              64M  272K   64M   1% /dev/shm | 
+cmd: /opt/data/cache/scratch/ml-3.5.36/g6/r08bin/base-store.test -test.run ^$ -test.bench ^(BenchmarkAddSourceHostG6|BenchmarkDockerCandidates300|BenchmarkLegacyPerSourceSamples300|BenchmarkRegistryCandidates300)$ -test.benchtime=1s -test.benchmem -test.cpu=1 -test.count=1
+rc: 0 duration_s: 6.423
+--- stdout ---
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/store
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkAddSourceHostG6           	    2520	    474197 ns/op	   17226 B/op	     459 allocs/op
+BenchmarkRegistryCandidates300     	     403	   3062978 ns/op	  473680 B/op	    4854 allocs/op
+BenchmarkDockerCandidates300       	     462	   2590292 ns/op	  470753 B/op	    4552 allocs/op
+BenchmarkLegacyPerSourceSamples300 	      55	  21548186 ns/op	 1157520 B/op	   28080 allocs/op
+PASS
+
+=== AA-base R1 store b ===
+time: 2026-12-21T16:50:49
+env: TMPDIR=/dev/shm GOTOOLCHAIN=local GOFLAGS=-buildvcs=false | df -h /dev/shm: | Filesystem      Size  Used Avail Use% Mounted on | shm              64M  272K   64M   1% /dev/shm | 
+cmd: /opt/data/cache/scratch/ml-3.5.36/g6/r08bin/base-b-store.test -test.run ^$ -test.bench ^(BenchmarkAddSourceHostG6|BenchmarkDockerCandidates300|BenchmarkLegacyPerSourceSamples300|BenchmarkRegistryCandidates300)$ -test.benchtime=1s -test.benchmem -test.cpu=1 -test.count=1
+rc: 0 duration_s: 6.399
+--- stdout ---
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/store
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkAddSourceHostG6           	    2458	    480884 ns/op	   17225 B/op	     459 allocs/op
+BenchmarkRegistryCandidates300     	     388	   3009378 ns/op	  473680 B/op	    4854 allocs/op
+BenchmarkDockerCandidates300       	     462	   2608541 ns/op	  470753 B/op	    4552 allocs/op
+BenchmarkLegacyPerSourceSamples300 	      56	  21842991 ns/op	 1157520 B/op	   28080 allocs/op
+PASS
+
+=== AA-base R1 runner a ===
+time: 2026-12-21T16:50:50
+env: TMPDIR=/dev/shm GOTOOLCHAIN=local GOFLAGS=-buildvcs=false | df -h /dev/shm: | Filesystem      Size  Used Avail Use% Mounted on | shm              64M  272K   64M   1% /dev/shm | 
+cmd: /opt/data/cache/scratch/ml-3.5.36/g6/r08bin/base-runner.test -test.run ^$ -test.bench ^BenchmarkG6RoundLifecycle100$ -test.benchtime=1s -test.benchmem -test.cpu=1 -test.count=1
+rc: 0 duration_s: 1.382
+--- stdout ---
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/runner
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkG6RoundLifecycle100 	   69639	     17270 ns/op	   17584 B/op	     123 allocs/op
+PASS
+
+=== AA-base R1 runner b ===
+time: 2026-12-21T16:50:52
+env: TMPDIR=/dev/shm GOTOOLCHAIN=local GOFLAGS=-buildvcs=false | df -h /dev/shm: | Filesystem      Size  Used Avail Use% Mounted on | shm              64M  272K   64M   1% /dev/shm | 
+cmd: /opt/data/cache/scratch/ml-3.5.36/g6/r08bin/base-b-runner.test -test.run ^$ -test.bench ^BenchmarkG6RoundLifecycle100$ -test.benchtime=1s -test.benchmem -test.cpu=1 -test.count=1
+rc: 0 duration_s: 1.387
+--- stdout ---
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/runner
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkG6RoundLifecycle100 	   69712	     17349 ns/op	   17584 B/op	     123 allocs/op
+PASS
+
+=== AA-base R2 gateway b ===
+time: 2026-12-21T16:50:58
+env: TMPDIR=/dev/shm GOTOOLCHAIN=local GOFLAGS=-buildvcs=false | df -h /dev/shm: | Filesystem      Size  Used Avail Use% Mounted on | shm              64M  272K   64M   1% /dev/shm | 
+cmd: /opt/data/cache/scratch/ml-3.5.36/g6/r08bin/base-b-gateway.test -test.run ^$ -test.bench ^(BenchmarkRegistryAnonymousCacheHit|BenchmarkRegistryPrivateBypass|BenchmarkReplicaTargetsFourReplicas|BenchmarkStreamBodySingleSourceNoHandover)$ -test.benchtime=1s -test.benchmem -test.cpu=1 -test.count=1
+rc: 0 duration_s: 6.944
+--- stdout ---
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkRegistryAnonymousCacheHit        	   12614	     95518 ns/op	   47364 B/op	     195 allocs/op
+BenchmarkRegistryPrivateBypass            	    7261	    148524 ns/op	   65947 B/op	     391 allocs/op
+BenchmarkReplicaTargetsFourReplicas       	     652	   1813540 ns/op	   61300 B/op	    1100 allocs/op
+BenchmarkStreamBodySingleSourceNoHandover 	   12199	     99138 ns/op	10576.89 MB/s	   70864 B/op	      78 allocs/op
+PASS
+
+=== AA-base R2 gateway a ===
+time: 2026-12-21T16:51:05
+env: TMPDIR=/dev/shm GOTOOLCHAIN=local GOFLAGS=-buildvcs=false | df -h /dev/shm: | Filesystem      Size  Used Avail Use% Mounted on | shm              64M  272K   64M   1% /dev/shm | 
+cmd: /opt/data/cache/scratch/ml-3.5.36/g6/r08bin/base-gateway.test -test.run ^$ -test.bench ^(BenchmarkRegistryAnonymousCacheHit|BenchmarkRegistryPrivateBypass|BenchmarkReplicaTargetsFourReplicas|BenchmarkStreamBodySingleSourceNoHandover)$ -test.benchtime=1s -test.benchmem -test.cpu=1 -test.count=1
+rc: 0 duration_s: 6.941
+--- stdout ---
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkRegistryAnonymousCacheHit        	   12394	     97956 ns/op	   47364 B/op	     195 allocs/op
+BenchmarkRegistryPrivateBypass            	    7155	    146988 ns/op	   65947 B/op	     391 allocs/op
+BenchmarkReplicaTargetsFourReplicas       	     638	   1833444 ns/op	   61301 B/op	    1100 allocs/op
+BenchmarkStreamBodySingleSourceNoHandover 	   12075	     99604 ns/op	10527.48 MB/s	   70865 B/op	      78 allocs/op
+PASS
+
+=== AA-base R2 store b ===
+time: 2026-12-21T16:51:12
+env: TMPDIR=/dev/shm GOTOOLCHAIN=local GOFLAGS=-buildvcs=false | df -h /dev/shm: | Filesystem      Size  Used Avail Use% Mounted on | shm              64M  272K   64M   1% /dev/shm | 
+cmd: /opt/data/cache/scratch/ml-3.5.36/g6/r08bin/base-b-store.test -test.run ^$ -test.bench ^(BenchmarkAddSourceHostG6|BenchmarkDockerCandidates300|BenchmarkLegacyPerSourceSamples300|BenchmarkRegistryCandidates300)$ -test.benchtime=1s -test.benchmem -test.cpu=1 -test.count=1
+rc: 0 duration_s: 6.420
+--- stdout ---
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/store
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkAddSourceHostG6           	    2559	    474222 ns/op	   17226 B/op	     459 allocs/op
+BenchmarkRegistryCandidates300     	     408	   2991496 ns/op	  473680 B/op	    4854 allocs/op
+BenchmarkDockerCandidates300       	     463	   2573678 ns/op	  470753 B/op	    4552 allocs/op
+BenchmarkLegacyPerSourceSamples300 	      55	  21772827 ns/op	 1157521 B/op	   28080 allocs/op
+PASS
+
+=== AA-base R2 store a ===
+time: 2026-12-21T16:51:18
+env: TMPDIR=/dev/shm GOTOOLCHAIN=local GOFLAGS=-buildvcs=false | df -h /dev/shm: | Filesystem      Size  Used Avail Use% Mounted on | shm              64M  272K   64M   1% /dev/shm | 
+cmd: /opt/data/cache/scratch/ml-3.5.36/g6/r08bin/base-store.test -test.run ^$ -test.bench ^(BenchmarkAddSourceHostG6|BenchmarkDockerCandidates300|BenchmarkLegacyPerSourceSamples300|BenchmarkRegistryCandidates300)$ -test.benchtime=1s -test.benchmem -test.cpu=1 -test.count=1
+rc: 0 duration_s: 6.430
+--- stdout ---
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/store
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkAddSourceHostG6           	    2533	    479072 ns/op	   17226 B/op	     459 allocs/op
+BenchmarkRegistryCandidates300     	     399	   3040120 ns/op	  473680 B/op	    4854 allocs/op
+BenchmarkDockerCandidates300       	     470	   2587188 ns/op	  470753 B/op	    4552 allocs/op
+BenchmarkLegacyPerSourceSamples300 	      55	  21603881 ns/op	 1157521 B/op	   28080 allocs/op
+PASS
+
+=== AA-base R2 runner b ===
+time: 2026-12-21T16:51:20
+env: TMPDIR=/dev/shm GOTOOLCHAIN=local GOFLAGS=-buildvcs=false | df -h /dev/shm: | Filesystem      Size  Used Avail Use% Mounted on | shm              64M  272K   64M   1% /dev/shm | 
+cmd: /opt/data/cache/scratch/ml-3.5.36/g6/r08bin/base-b-runner.test -test.run ^$ -test.bench ^BenchmarkG6RoundLifecycle100$ -test.benchtime=1s -test.benchmem -test.cpu=1 -test.count=1
+rc: 0 duration_s: 1.401
+--- stdout ---
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/runner
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkG6RoundLifecycle100 	   69440	     17605 ns/op	   17584 B/op	     123 allocs/op
+PASS
+
+=== AA-base R2 runner a ===
+time: 2026-12-21T16:51:21
+env: TMPDIR=/dev/shm GOTOOLCHAIN=local GOFLAGS=-buildvcs=false | df -h /dev/shm: | Filesystem      Size  Used Avail Use% Mounted on | shm              64M  272K   64M   1% /dev/shm | 
+cmd: /opt/data/cache/scratch/ml-3.5.36/g6/r08bin/base-runner.test -test.run ^$ -test.bench ^BenchmarkG6RoundLifecycle100$ -test.benchtime=1s -test.benchmem -test.cpu=1 -test.count=1
+rc: 0 duration_s: 1.389
+--- stdout ---
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/runner
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkG6RoundLifecycle100 	   69993	     17310 ns/op	   17584 B/op	     123 allocs/op
+PASS
+
+=== AA-base R3 gateway a ===
+time: 2026-12-21T16:51:28
+env: TMPDIR=/dev/shm GOTOOLCHAIN=local GOFLAGS=-buildvcs=false | df -h /dev/shm: | Filesystem      Size  Used Avail Use% Mounted on | shm              64M  272K   64M   1% /dev/shm | 
+cmd: /opt/data/cache/scratch/ml-3.5.36/g6/r08bin/base-gateway.test -test.run ^$ -test.bench ^(BenchmarkRegistryAnonymousCacheHit|BenchmarkRegistryPrivateBypass|BenchmarkReplicaTargetsFourReplicas|BenchmarkStreamBodySingleSourceNoHandover)$ -test.benchtime=1s -test.benchmem -test.cpu=1 -test.count=1
+rc: 0 duration_s: 6.911
+--- stdout ---
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkRegistryAnonymousCacheHit        	   12584	     96799 ns/op	   47365 B/op	     195 allocs/op
+BenchmarkRegistryPrivateBypass            	    6993	    148296 ns/op	   65947 B/op	     391 allocs/op
+BenchmarkReplicaTargetsFourReplicas       	     642	   1841087 ns/op	   61301 B/op	    1100 allocs/op
+BenchmarkStreamBodySingleSourceNoHandover 	   12108	     98353 ns/op	10661.40 MB/s	   70864 B/op	      78 allocs/op
+PASS
+
+=== AA-base R3 gateway b ===
+time: 2026-12-21T16:51:35
+env: TMPDIR=/dev/shm GOTOOLCHAIN=local GOFLAGS=-buildvcs=false | df -h /dev/shm: | Filesystem      Size  Used Avail Use% Mounted on | shm              64M  272K   64M   1% /dev/shm | 
+cmd: /opt/data/cache/scratch/ml-3.5.36/g6/r08bin/base-b-gateway.test -test.run ^$ -test.bench ^(BenchmarkRegistryAnonymousCacheHit|BenchmarkRegistryPrivateBypass|BenchmarkReplicaTargetsFourReplicas|BenchmarkStreamBodySingleSourceNoHandover)$ -test.benchtime=1s -test.benchmem -test.cpu=1 -test.count=1
+rc: 0 duration_s: 6.895
+--- stdout ---
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkRegistryAnonymousCacheHit        	   12498	     95774 ns/op	   47364 B/op	     195 allocs/op
+BenchmarkRegistryPrivateBypass            	    7064	    147467 ns/op	   65947 B/op	     391 allocs/op
+BenchmarkReplicaTargetsFourReplicas       	     636	   1841430 ns/op	   61301 B/op	    1100 allocs/op
+BenchmarkStreamBodySingleSourceNoHandover 	   12048	     98759 ns/op	10617.53 MB/s	   70865 B/op	      78 allocs/op
+PASS
+
+=== AA-base R3 store a ===
+time: 2026-12-21T16:51:41
+env: TMPDIR=/dev/shm GOTOOLCHAIN=local GOFLAGS=-buildvcs=false | df -h /dev/shm: | Filesystem      Size  Used Avail Use% Mounted on | shm              64M  272K   64M   1% /dev/shm | 
+cmd: /opt/data/cache/scratch/ml-3.5.36/g6/r08bin/base-store.test -test.run ^$ -test.bench ^(BenchmarkAddSourceHostG6|BenchmarkDockerCandidates300|BenchmarkLegacyPerSourceSamples300|BenchmarkRegistryCandidates300)$ -test.benchtime=1s -test.benchmem -test.cpu=1 -test.count=1
+rc: 0 duration_s: 6.285
+--- stdout ---
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/store
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkAddSourceHostG6           	    2316	    467264 ns/op	   17224 B/op	     459 allocs/op
+BenchmarkRegistryCandidates300     	     404	   2969759 ns/op	  473680 B/op	    4854 allocs/op
+BenchmarkDockerCandidates300       	     464	   2579966 ns/op	  470752 B/op	    4552 allocs/op
+BenchmarkLegacyPerSourceSamples300 	      56	  21617376 ns/op	 1157520 B/op	   28080 allocs/op
+PASS
+
+=== AA-base R3 store b ===
+time: 2026-12-21T16:51:48
+env: TMPDIR=/dev/shm GOTOOLCHAIN=local GOFLAGS=-buildvcs=false | df -h /dev/shm: | Filesystem      Size  Used Avail Use% Mounted on | shm              64M  272K   64M   1% /dev/shm | 
+cmd: /opt/data/cache/scratch/ml-3.5.36/g6/r08bin/base-b-store.test -test.run ^$ -test.bench ^(BenchmarkAddSourceHostG6|BenchmarkDockerCandidates300|BenchmarkLegacyPerSourceSamples300|BenchmarkRegistryCandidates300)$ -test.benchtime=1s -test.benchmem -test.cpu=1 -test.count=1
+rc: 0 duration_s: 6.459
+--- stdout ---
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/store
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkAddSourceHostG6           	    2588	    475109 ns/op	   17226 B/op	     459 allocs/op
+BenchmarkRegistryCandidates300     	     402	   3037383 ns/op	  473680 B/op	    4854 allocs/op
+BenchmarkDockerCandidates300       	     462	   2583986 ns/op	  470753 B/op	    4552 allocs/op
+BenchmarkLegacyPerSourceSamples300 	      56	  21564898 ns/op	 1157520 B/op	   28080 allocs/op
+PASS
+
+=== AA-base R3 runner a ===
+time: 2026-12-21T16:51:49
+env: TMPDIR=/dev/shm GOTOOLCHAIN=local GOFLAGS=-buildvcs=false | df -h /dev/shm: | Filesystem      Size  Used Avail Use% Mounted on | shm              64M  272K   64M   1% /dev/shm | 
+cmd: /opt/data/cache/scratch/ml-3.5.36/g6/r08bin/base-runner.test -test.run ^$ -test.bench ^BenchmarkG6RoundLifecycle100$ -test.benchtime=1s -test.benchmem -test.cpu=1 -test.count=1
+rc: 0 duration_s: 1.396
+--- stdout ---
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/runner
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkG6RoundLifecycle100 	   70064	     17398 ns/op	   17584 B/op	     123 allocs/op
+PASS
+
+=== AA-base R3 runner b ===
+time: 2026-12-21T16:51:50
+env: TMPDIR=/dev/shm GOTOOLCHAIN=local GOFLAGS=-buildvcs=false | df -h /dev/shm: | Filesystem      Size  Used Avail Use% Mounted on | shm              64M  272K   64M   1% /dev/shm | 
+cmd: /opt/data/cache/scratch/ml-3.5.36/g6/r08bin/base-b-runner.test -test.run ^$ -test.bench ^BenchmarkG6RoundLifecycle100$ -test.benchtime=1s -test.benchmem -test.cpu=1 -test.count=1
+rc: 0 duration_s: 1.391
+--- stdout ---
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/runner
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkG6RoundLifecycle100 	   68983	     17536 ns/op	   17584 B/op	     123 allocs/op
+PASS
+
+=== AA-base R4 gateway b ===
+time: 2026-12-21T16:51:57
+env: TMPDIR=/dev/shm GOTOOLCHAIN=local GOFLAGS=-buildvcs=false | df -h /dev/shm: | Filesystem      Size  Used Avail Use% Mounted on | shm              64M  272K   64M   1% /dev/shm | 
+cmd: /opt/data/cache/scratch/ml-3.5.36/g6/r08bin/base-b-gateway.test -test.run ^$ -test.bench ^(BenchmarkRegistryAnonymousCacheHit|BenchmarkRegistryPrivateBypass|BenchmarkReplicaTargetsFourReplicas|BenchmarkStreamBodySingleSourceNoHandover)$ -test.benchtime=1s -test.benchmem -test.cpu=1 -test.count=1
+rc: 0 duration_s: 6.951
+--- stdout ---
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkRegistryAnonymousCacheHit        	   12585	     96456 ns/op	   47364 B/op	     195 allocs/op
+BenchmarkRegistryPrivateBypass            	    7164	    148803 ns/op	   65947 B/op	     391 allocs/op
+BenchmarkReplicaTargetsFourReplicas       	     660	   1821940 ns/op	   61298 B/op	    1100 allocs/op
+BenchmarkStreamBodySingleSourceNoHandover 	   12114	     98402 ns/op	10656.00 MB/s	   70865 B/op	      78 allocs/op
+PASS
+
+=== AA-base R4 gateway a ===
+time: 2026-12-21T16:52:04
+env: TMPDIR=/dev/shm GOTOOLCHAIN=local GOFLAGS=-buildvcs=false | df -h /dev/shm: | Filesystem      Size  Used Avail Use% Mounted on | shm              64M  272K   64M   1% /dev/shm | 
+cmd: /opt/data/cache/scratch/ml-3.5.36/g6/r08bin/base-gateway.test -test.run ^$ -test.bench ^(BenchmarkRegistryAnonymousCacheHit|BenchmarkRegistryPrivateBypass|BenchmarkReplicaTargetsFourReplicas|BenchmarkStreamBodySingleSourceNoHandover)$ -test.benchtime=1s -test.benchmem -test.cpu=1 -test.count=1
+rc: 0 duration_s: 6.967
+--- stdout ---
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkRegistryAnonymousCacheHit        	   12589	     96231 ns/op	   47364 B/op	     195 allocs/op
+BenchmarkRegistryPrivateBypass            	    7332	    147229 ns/op	   65947 B/op	     391 allocs/op
+BenchmarkReplicaTargetsFourReplicas       	     654	   1828002 ns/op	   61299 B/op	    1100 allocs/op
+BenchmarkStreamBodySingleSourceNoHandover 	   12123	     99279 ns/op	10561.92 MB/s	   70864 B/op	      78 allocs/op
+PASS
+
+=== AA-base R4 store b ===
+time: 2026-12-21T16:52:11
+env: TMPDIR=/dev/shm GOTOOLCHAIN=local GOFLAGS=-buildvcs=false | df -h /dev/shm: | Filesystem      Size  Used Avail Use% Mounted on | shm              64M  272K   64M   1% /dev/shm | 
+cmd: /opt/data/cache/scratch/ml-3.5.36/g6/r08bin/base-b-store.test -test.run ^$ -test.bench ^(BenchmarkAddSourceHostG6|BenchmarkDockerCandidates300|BenchmarkLegacyPerSourceSamples300|BenchmarkRegistryCandidates300)$ -test.benchtime=1s -test.benchmem -test.cpu=1 -test.count=1
+rc: 0 duration_s: 6.366
+--- stdout ---
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/store
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkAddSourceHostG6           	    2589	    477536 ns/op	   17226 B/op	     459 allocs/op
+BenchmarkRegistryCandidates300     	     403	   2978329 ns/op	  473680 B/op	    4854 allocs/op
+BenchmarkDockerCandidates300       	     444	   2580804 ns/op	  470753 B/op	    4552 allocs/op
+BenchmarkLegacyPerSourceSamples300 	      55	  21239812 ns/op	 1157520 B/op	   28080 allocs/op
+PASS
+
+=== AA-base R4 store a ===
+time: 2026-12-21T16:52:17
+env: TMPDIR=/dev/shm GOTOOLCHAIN=local GOFLAGS=-buildvcs=false | df -h /dev/shm: | Filesystem      Size  Used Avail Use% Mounted on | shm              64M  272K   64M   1% /dev/shm | 
+cmd: /opt/data/cache/scratch/ml-3.5.36/g6/r08bin/base-store.test -test.run ^$ -test.bench ^(BenchmarkAddSourceHostG6|BenchmarkDockerCandidates300|BenchmarkLegacyPerSourceSamples300|BenchmarkRegistryCandidates300)$ -test.benchtime=1s -test.benchmem -test.cpu=1 -test.count=1
+rc: 0 duration_s: 6.276
+--- stdout ---
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/store
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkAddSourceHostG6           	    2293	    479446 ns/op	   17224 B/op	     459 allocs/op
+BenchmarkRegistryCandidates300     	     408	   2971090 ns/op	  473680 B/op	    4854 allocs/op
+BenchmarkDockerCandidates300       	     458	   2577996 ns/op	  470753 B/op	    4552 allocs/op
+BenchmarkLegacyPerSourceSamples300 	      55	  21420682 ns/op	 1157520 B/op	   28080 allocs/op
+PASS
+
+=== AA-base R4 runner b ===
+time: 2026-12-21T16:52:18
+env: TMPDIR=/dev/shm GOTOOLCHAIN=local GOFLAGS=-buildvcs=false | df -h /dev/shm: | Filesystem      Size  Used Avail Use% Mounted on | shm              64M  272K   64M   1% /dev/shm | 
+cmd: /opt/data/cache/scratch/ml-3.5.36/g6/r08bin/base-b-runner.test -test.run ^$ -test.bench ^BenchmarkG6RoundLifecycle100$ -test.benchtime=1s -test.benchmem -test.cpu=1 -test.count=1
+rc: 0 duration_s: 1.390
+--- stdout ---
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/runner
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkG6RoundLifecycle100 	   69930	     17342 ns/op	   17584 B/op	     123 allocs/op
+PASS
+
+=== AA-base R4 runner a ===
+time: 2026-12-21T16:52:20
+env: TMPDIR=/dev/shm GOTOOLCHAIN=local GOFLAGS=-buildvcs=false | df -h /dev/shm: | Filesystem      Size  Used Avail Use% Mounted on | shm              64M  272K   64M   1% /dev/shm | 
+cmd: /opt/data/cache/scratch/ml-3.5.36/g6/r08bin/base-runner.test -test.run ^$ -test.bench ^BenchmarkG6RoundLifecycle100$ -test.benchtime=1s -test.benchmem -test.cpu=1 -test.count=1
+rc: 0 duration_s: 1.386
+--- stdout ---
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/runner
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkG6RoundLifecycle100 	   69703	     17336 ns/op	   17584 B/op	     123 allocs/op
+PASS
+
+=== AA-base R5 gateway a ===
+time: 2026-12-21T16:52:27
+env: TMPDIR=/dev/shm GOTOOLCHAIN=local GOFLAGS=-buildvcs=false | df -h /dev/shm: | Filesystem      Size  Used Avail Use% Mounted on | shm              64M  272K   64M   1% /dev/shm | 
+cmd: /opt/data/cache/scratch/ml-3.5.36/g6/r08bin/base-gateway.test -test.run ^$ -test.bench ^(BenchmarkRegistryAnonymousCacheHit|BenchmarkRegistryPrivateBypass|BenchmarkReplicaTargetsFourReplicas|BenchmarkStreamBodySingleSourceNoHandover)$ -test.benchtime=1s -test.benchmem -test.cpu=1 -test.count=1
+rc: 0 duration_s: 6.928
+--- stdout ---
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkRegistryAnonymousCacheHit        	   12259	     95054 ns/op	   47364 B/op	     195 allocs/op
+BenchmarkRegistryPrivateBypass            	    7320	    147785 ns/op	   65947 B/op	     391 allocs/op
+BenchmarkReplicaTargetsFourReplicas       	     651	   1809970 ns/op	   61299 B/op	    1100 allocs/op
+BenchmarkStreamBodySingleSourceNoHandover 	   12067	     98997 ns/op	10591.95 MB/s	   70865 B/op	      78 allocs/op
+PASS
+
+=== AA-base R5 gateway b ===
+time: 2026-12-21T16:52:34
+env: TMPDIR=/dev/shm GOTOOLCHAIN=local GOFLAGS=-buildvcs=false | df -h /dev/shm: | Filesystem      Size  Used Avail Use% Mounted on | shm              64M  272K   64M   1% /dev/shm | 
+cmd: /opt/data/cache/scratch/ml-3.5.36/g6/r08bin/base-b-gateway.test -test.run ^$ -test.bench ^(BenchmarkRegistryAnonymousCacheHit|BenchmarkRegistryPrivateBypass|BenchmarkReplicaTargetsFourReplicas|BenchmarkStreamBodySingleSourceNoHandover)$ -test.benchtime=1s -test.benchmem -test.cpu=1 -test.count=1
+rc: 0 duration_s: 6.859
+--- stdout ---
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkRegistryAnonymousCacheHit        	   12037	     95869 ns/op	   47364 B/op	     195 allocs/op
+BenchmarkRegistryPrivateBypass            	    8085	    146806 ns/op	   65947 B/op	     391 allocs/op
+BenchmarkReplicaTargetsFourReplicas       	     651	   1835326 ns/op	   61299 B/op	    1100 allocs/op
+BenchmarkStreamBodySingleSourceNoHandover 	   10000	    100482 ns/op	10435.45 MB/s	   70871 B/op	      78 allocs/op
+PASS
+
+=== AA-base R5 store a ===
+time: 2026-12-21T16:52:40
+env: TMPDIR=/dev/shm GOTOOLCHAIN=local GOFLAGS=-buildvcs=false | df -h /dev/shm: | Filesystem      Size  Used Avail Use% Mounted on | shm              64M  272K   64M   1% /dev/shm | 
+cmd: /opt/data/cache/scratch/ml-3.5.36/g6/r08bin/base-store.test -test.run ^$ -test.bench ^(BenchmarkAddSourceHostG6|BenchmarkDockerCandidates300|BenchmarkLegacyPerSourceSamples300|BenchmarkRegistryCandidates300)$ -test.benchtime=1s -test.benchmem -test.cpu=1 -test.count=1
+rc: 0 duration_s: 6.407
+--- stdout ---
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/store
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkAddSourceHostG6           	    2557	    478359 ns/op	   17226 B/op	     459 allocs/op
+BenchmarkRegistryCandidates300     	     399	   2969431 ns/op	  473680 B/op	    4854 allocs/op
+BenchmarkDockerCandidates300       	     456	   2570062 ns/op	  470753 B/op	    4552 allocs/op
+BenchmarkLegacyPerSourceSamples300 	      56	  21683451 ns/op	 1157520 B/op	   28080 allocs/op
+PASS
+
+=== AA-base R5 store b ===
+time: 2026-12-21T16:52:46
+env: TMPDIR=/dev/shm GOTOOLCHAIN=local GOFLAGS=-buildvcs=false | df -h /dev/shm: | Filesystem      Size  Used Avail Use% Mounted on | shm              64M  272K   64M   1% /dev/shm | 
+cmd: /opt/data/cache/scratch/ml-3.5.36/g6/r08bin/base-b-store.test -test.run ^$ -test.bench ^(BenchmarkAddSourceHostG6|BenchmarkDockerCandidates300|BenchmarkLegacyPerSourceSamples300|BenchmarkRegistryCandidates300)$ -test.benchtime=1s -test.benchmem -test.cpu=1 -test.count=1
+rc: 0 duration_s: 6.513
+--- stdout ---
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/store
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkAddSourceHostG6           	    2577	    485841 ns/op	   17226 B/op	     459 allocs/op
+BenchmarkRegistryCandidates300     	     414	   2977516 ns/op	  473680 B/op	    4854 allocs/op
+BenchmarkDockerCandidates300       	     463	   2606754 ns/op	  470753 B/op	    4552 allocs/op
+BenchmarkLegacyPerSourceSamples300 	      56	  21499086 ns/op	 1157520 B/op	   28080 allocs/op
+PASS
+
+=== AA-base R5 runner a ===
+time: 2026-12-21T16:52:48
+env: TMPDIR=/dev/shm GOTOOLCHAIN=local GOFLAGS=-buildvcs=false | df -h /dev/shm: | Filesystem      Size  Used Avail Use% Mounted on | shm              64M  272K   64M   1% /dev/shm | 
+cmd: /opt/data/cache/scratch/ml-3.5.36/g6/r08bin/base-runner.test -test.run ^$ -test.bench ^BenchmarkG6RoundLifecycle100$ -test.benchtime=1s -test.benchmem -test.cpu=1 -test.count=1
+rc: 0 duration_s: 1.382
+--- stdout ---
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/runner
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkG6RoundLifecycle100 	   69469	     17308 ns/op	   17584 B/op	     123 allocs/op
+PASS
+
+=== AA-base R5 runner b ===
+time: 2026-12-21T16:52:49
+env: TMPDIR=/dev/shm GOTOOLCHAIN=local GOFLAGS=-buildvcs=false | df -h /dev/shm: | Filesystem      Size  Used Avail Use% Mounted on | shm              64M  272K   64M   1% /dev/shm | 
+cmd: /opt/data/cache/scratch/ml-3.5.36/g6/r08bin/base-b-runner.test -test.run ^$ -test.bench ^BenchmarkG6RoundLifecycle100$ -test.benchtime=1s -test.benchmem -test.cpu=1 -test.count=1
+rc: 0 duration_s: 1.379
+--- stdout ---
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/runner
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkG6RoundLifecycle100 	   69602	     17256 ns/op	   17584 B/op	     123 allocs/op
+PASS
+
+=== AA-base R6 gateway b ===
+time: 2026-12-21T16:52:55
+env: TMPDIR=/dev/shm GOTOOLCHAIN=local GOFLAGS=-buildvcs=false | df -h /dev/shm: | Filesystem      Size  Used Avail Use% Mounted on | shm              64M  272K   64M   1% /dev/shm | 
+cmd: /opt/data/cache/scratch/ml-3.5.36/g6/r08bin/base-b-gateway.test -test.run ^$ -test.bench ^(BenchmarkRegistryAnonymousCacheHit|BenchmarkRegistryPrivateBypass|BenchmarkReplicaTargetsFourReplicas|BenchmarkStreamBodySingleSourceNoHandover)$ -test.benchtime=1s -test.benchmem -test.cpu=1 -test.count=1
+rc: 0 duration_s: 5.714
+--- stdout ---
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkRegistryAnonymousCacheHit        	   12434	     96192 ns/op	   47364 B/op	     195 allocs/op
+BenchmarkRegistryPrivateBypass            	    6956	    146686 ns/op	   65947 B/op	     391 allocs/op
+BenchmarkReplicaTargetsFourReplicas       	     656	   1830301 ns/op	   61299 B/op	    1100 allocs/op
+BenchmarkStreamBodySingleSourceNoHandover 	   10000	    100401 ns/op	10443.91 MB/s	   70870 B/op	      78 allocs/op
+PASS
+
+=== AA-base R6 gateway a ===
+time: 2026-12-21T16:53:03
+env: TMPDIR=/dev/shm GOTOOLCHAIN=local GOFLAGS=-buildvcs=false | df -h /dev/shm: | Filesystem      Size  Used Avail Use% Mounted on | shm              64M  272K   64M   1% /dev/shm | 
+cmd: /opt/data/cache/scratch/ml-3.5.36/g6/r08bin/base-gateway.test -test.run ^$ -test.bench ^(BenchmarkRegistryAnonymousCacheHit|BenchmarkRegistryPrivateBypass|BenchmarkReplicaTargetsFourReplicas|BenchmarkStreamBodySingleSourceNoHandover)$ -test.benchtime=1s -test.benchmem -test.cpu=1 -test.count=1
+rc: 0 duration_s: 8.066
+--- stdout ---
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkRegistryAnonymousCacheHit        	   12055	     97437 ns/op	   47365 B/op	     195 allocs/op
+BenchmarkRegistryPrivateBypass            	    7622	    154379 ns/op	   65947 B/op	     391 allocs/op
+BenchmarkReplicaTargetsFourReplicas       	     631	   1916353 ns/op	   61302 B/op	    1100 allocs/op
+BenchmarkStreamBodySingleSourceNoHandover 	   11764	    100955 ns/op	10386.54 MB/s	   70864 B/op	      78 allocs/op
+PASS
+
+=== AA-base R6 store b ===
+time: 2026-12-21T16:53:09
+env: TMPDIR=/dev/shm GOTOOLCHAIN=local GOFLAGS=-buildvcs=false | df -h /dev/shm: | Filesystem      Size  Used Avail Use% Mounted on | shm              64M  272K   64M   1% /dev/shm | 
+cmd: /opt/data/cache/scratch/ml-3.5.36/g6/r08bin/base-b-store.test -test.run ^$ -test.bench ^(BenchmarkAddSourceHostG6|BenchmarkDockerCandidates300|BenchmarkLegacyPerSourceSamples300|BenchmarkRegistryCandidates300)$ -test.benchtime=1s -test.benchmem -test.cpu=1 -test.count=1
+rc: 0 duration_s: 6.428
+--- stdout ---
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/store
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkAddSourceHostG6           	    2576	    485107 ns/op	   17226 B/op	     459 allocs/op
+BenchmarkRegistryCandidates300     	     393	   2996551 ns/op	  473680 B/op	    4854 allocs/op
+BenchmarkDockerCandidates300       	     468	   2581718 ns/op	  470753 B/op	    4552 allocs/op
+BenchmarkLegacyPerSourceSamples300 	      55	  21523902 ns/op	 1157520 B/op	   28080 allocs/op
+PASS
+
+=== AA-base R6 store a ===
+time: 2026-12-21T16:53:16
+env: TMPDIR=/dev/shm GOTOOLCHAIN=local GOFLAGS=-buildvcs=false | df -h /dev/shm: | Filesystem      Size  Used Avail Use% Mounted on | shm              64M  272K   64M   1% /dev/shm | 
+cmd: /opt/data/cache/scratch/ml-3.5.36/g6/r08bin/base-store.test -test.run ^$ -test.bench ^(BenchmarkAddSourceHostG6|BenchmarkDockerCandidates300|BenchmarkLegacyPerSourceSamples300|BenchmarkRegistryCandidates300)$ -test.benchtime=1s -test.benchmem -test.cpu=1 -test.count=1
+rc: 0 duration_s: 6.492
+--- stdout ---
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/store
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkAddSourceHostG6           	    2574	    480202 ns/op	   17226 B/op	     459 allocs/op
+BenchmarkRegistryCandidates300     	     402	   2989551 ns/op	  473680 B/op	    4854 allocs/op
+BenchmarkDockerCandidates300       	     465	   2647213 ns/op	  470753 B/op	    4552 allocs/op
+BenchmarkLegacyPerSourceSamples300 	      56	  21774648 ns/op	 1157521 B/op	   28080 allocs/op
+PASS
+
+=== AA-base R6 runner b ===
+time: 2026-12-21T16:53:17
+env: TMPDIR=/dev/shm GOTOOLCHAIN=local GOFLAGS=-buildvcs=false | df -h /dev/shm: | Filesystem      Size  Used Avail Use% Mounted on | shm              64M  272K   64M   1% /dev/shm | 
+cmd: /opt/data/cache/scratch/ml-3.5.36/g6/r08bin/base-b-runner.test -test.run ^$ -test.bench ^BenchmarkG6RoundLifecycle100$ -test.benchtime=1s -test.benchmem -test.cpu=1 -test.count=1
+rc: 0 duration_s: 1.377
+--- stdout ---
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/runner
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkG6RoundLifecycle100 	   69484	     17247 ns/op	   17584 B/op	     123 allocs/op
+PASS
+
+=== AA-base R6 runner a ===
+time: 2026-12-21T16:53:19
+env: TMPDIR=/dev/shm GOTOOLCHAIN=local GOFLAGS=-buildvcs=false | df -h /dev/shm: | Filesystem      Size  Used Avail Use% Mounted on | shm              64M  272K   64M   1% /dev/shm | 
+cmd: /opt/data/cache/scratch/ml-3.5.36/g6/r08bin/base-runner.test -test.run ^$ -test.bench ^BenchmarkG6RoundLifecycle100$ -test.benchtime=1s -test.benchmem -test.cpu=1 -test.count=1
+rc: 0 duration_s: 1.390
+--- stdout ---
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/runner
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkG6RoundLifecycle100 	   69730	     17375 ns/op	   17584 B/op	     123 allocs/op
+PASS
+
+=== AA-base R7 gateway a ===
+time: 2026-12-21T16:53:26
+env: TMPDIR=/dev/shm GOTOOLCHAIN=local GOFLAGS=-buildvcs=false | df -h /dev/shm: | Filesystem      Size  Used Avail Use% Mounted on | shm              64M  272K   64M   1% /dev/shm | 
+cmd: /opt/data/cache/scratch/ml-3.5.36/g6/r08bin/base-gateway.test -test.run ^$ -test.bench ^(BenchmarkRegistryAnonymousCacheHit|BenchmarkRegistryPrivateBypass|BenchmarkReplicaTargetsFourReplicas|BenchmarkStreamBodySingleSourceNoHandover)$ -test.benchtime=1s -test.benchmem -test.cpu=1 -test.count=1
+rc: 0 duration_s: 6.914
+--- stdout ---
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkRegistryAnonymousCacheHit        	   12596	     96399 ns/op	   47364 B/op	     195 allocs/op
+BenchmarkRegistryPrivateBypass            	    8120	    149137 ns/op	   65947 B/op	     391 allocs/op
+BenchmarkReplicaTargetsFourReplicas       	     657	   1822417 ns/op	   61299 B/op	    1100 allocs/op
+BenchmarkStreamBodySingleSourceNoHandover 	   10000	    100915 ns/op	10390.70 MB/s	   70870 B/op	      78 allocs/op
+PASS
+
+=== AA-base R7 gateway b ===
+time: 2026-12-21T16:53:33
+env: TMPDIR=/dev/shm GOTOOLCHAIN=local GOFLAGS=-buildvcs=false | df -h /dev/shm: | Filesystem      Size  Used Avail Use% Mounted on | shm              64M  272K   64M   1% /dev/shm | 
+cmd: /opt/data/cache/scratch/ml-3.5.36/g6/r08bin/base-b-gateway.test -test.run ^$ -test.bench ^(BenchmarkRegistryAnonymousCacheHit|BenchmarkRegistryPrivateBypass|BenchmarkReplicaTargetsFourReplicas|BenchmarkStreamBodySingleSourceNoHandover)$ -test.benchtime=1s -test.benchmem -test.cpu=1 -test.count=1
+rc: 0 duration_s: 6.889
+--- stdout ---
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkRegistryAnonymousCacheHit        	   12207	     95362 ns/op	   47364 B/op	     195 allocs/op
+BenchmarkRegistryPrivateBypass            	    7218	    148728 ns/op	   65947 B/op	     391 allocs/op
+BenchmarkReplicaTargetsFourReplicas       	     631	   1806015 ns/op	   61302 B/op	    1100 allocs/op
+BenchmarkStreamBodySingleSourceNoHandover 	   12188	     98812 ns/op	10611.80 MB/s	   70864 B/op	      78 allocs/op
+PASS
+
+=== AA-base R7 store a ===
+time: 2026-12-21T16:53:39
+env: TMPDIR=/dev/shm GOTOOLCHAIN=local GOFLAGS=-buildvcs=false | df -h /dev/shm: | Filesystem      Size  Used Avail Use% Mounted on | shm              64M  272K   64M   1% /dev/shm | 
+cmd: /opt/data/cache/scratch/ml-3.5.36/g6/r08bin/base-store.test -test.run ^$ -test.bench ^(BenchmarkAddSourceHostG6|BenchmarkDockerCandidates300|BenchmarkLegacyPerSourceSamples300|BenchmarkRegistryCandidates300)$ -test.benchtime=1s -test.benchmem -test.cpu=1 -test.count=1
+rc: 0 duration_s: 6.423
+--- stdout ---
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/store
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkAddSourceHostG6           	    2553	    484302 ns/op	   17226 B/op	     459 allocs/op
+BenchmarkRegistryCandidates300     	     399	   3034285 ns/op	  473680 B/op	    4854 allocs/op
+BenchmarkDockerCandidates300       	     459	   2563643 ns/op	  470753 B/op	    4552 allocs/op
+BenchmarkLegacyPerSourceSamples300 	      56	  21533106 ns/op	 1157521 B/op	   28080 allocs/op
+PASS
+
+=== AA-base R7 store b ===
+time: 2026-12-21T16:53:45
+env: TMPDIR=/dev/shm GOTOOLCHAIN=local GOFLAGS=-buildvcs=false | df -h /dev/shm: | Filesystem      Size  Used Avail Use% Mounted on | shm              64M  272K   64M   1% /dev/shm | 
+cmd: /opt/data/cache/scratch/ml-3.5.36/g6/r08bin/base-b-store.test -test.run ^$ -test.bench ^(BenchmarkAddSourceHostG6|BenchmarkDockerCandidates300|BenchmarkLegacyPerSourceSamples300|BenchmarkRegistryCandidates300)$ -test.benchtime=1s -test.benchmem -test.cpu=1 -test.count=1
+rc: 0 duration_s: 6.412
+--- stdout ---
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/store
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkAddSourceHostG6           	    2490	    475464 ns/op	   17225 B/op	     459 allocs/op
+BenchmarkRegistryCandidates300     	     402	   2987449 ns/op	  473680 B/op	    4854 allocs/op
+BenchmarkDockerCandidates300       	     466	   2594103 ns/op	  470753 B/op	    4552 allocs/op
+BenchmarkLegacyPerSourceSamples300 	      56	  21616241 ns/op	 1157520 B/op	   28080 allocs/op
+PASS
+
+=== AA-base R7 runner a ===
+time: 2026-12-21T16:53:47
+env: TMPDIR=/dev/shm GOTOOLCHAIN=local GOFLAGS=-buildvcs=false | df -h /dev/shm: | Filesystem      Size  Used Avail Use% Mounted on | shm              64M  272K   64M   1% /dev/shm | 
+cmd: /opt/data/cache/scratch/ml-3.5.36/g6/r08bin/base-runner.test -test.run ^$ -test.bench ^BenchmarkG6RoundLifecycle100$ -test.benchtime=1s -test.benchmem -test.cpu=1 -test.count=1
+rc: 0 duration_s: 1.349
+--- stdout ---
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/runner
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkG6RoundLifecycle100 	   67611	     17244 ns/op	   17584 B/op	     123 allocs/op
+PASS
+
+=== AA-base R7 runner b ===
+time: 2026-12-21T16:53:48
+env: TMPDIR=/dev/shm GOTOOLCHAIN=local GOFLAGS=-buildvcs=false | df -h /dev/shm: | Filesystem      Size  Used Avail Use% Mounted on | shm              64M  272K   64M   1% /dev/shm | 
+cmd: /opt/data/cache/scratch/ml-3.5.36/g6/r08bin/base-b-runner.test -test.run ^$ -test.bench ^BenchmarkG6RoundLifecycle100$ -test.benchtime=1s -test.benchmem -test.cpu=1 -test.count=1
+rc: 0 duration_s: 1.275
+--- stdout ---
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/runner
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkG6RoundLifecycle100 	   62455	     17237 ns/op	   17584 B/op	     123 allocs/op
+PASS

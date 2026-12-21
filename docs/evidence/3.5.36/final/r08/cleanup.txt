@@ -1,0 +1,1 @@
+G7 staging cleanup (2026-12-21): stop staging processes; destroy /opt/data/cache/scratch/ml-3.5.36/g7-staging including DB snapshots, staging configs and secret.key copies. Sanitized summaries remain in docs/evidence/3.5.36/g7/. Production not modified.

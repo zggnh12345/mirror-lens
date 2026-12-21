@@ -1,0 +1,12 @@
+HEAD: 554f1783ff0deca79e71264cb24af479e1ab8d3b
+BRANCH: feat/3.5.36-blob-handover
+ARGV: scripts/check-version.sh --ref-type branch --tag main
+CWD: /opt/data/cache/scratch/ml-3.5.36/repo
+START: 2026-12-21T15:23:50+08:00
+TMPDIR=/tmp GOTOOLCHAIN=local GOFLAGS=-buildvcs=false
+----- output -----
+3.5.36
+----- end -----
+END: 2026-12-21T15:23:50+08:00
+DURATION_S: 0
+RC: 0

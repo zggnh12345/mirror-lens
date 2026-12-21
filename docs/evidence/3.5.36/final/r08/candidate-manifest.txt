@@ -1,0 +1,12 @@
+3.5.36 R0.8 candidate manifest
+taskbook: docs/3.5.36-unattended-delivery-R0.8.md sha256=23d73326f9858abee84e1deefb4dbe87119696e7e8d77eb7911a20b9e591a960
+baseline: 89b077a31f0a483de9c39e6dd25c10cf2ebc8786
+P4a: 631de32f3f58b2a1fc5e4c79d1d9ca4e4f6aba73
+P4b: f15df56
+candidate_code_commit: c006448459e07c20e4332d98cbba8fbbee5cb7f9
+current_head: 554f1783ff0deca79e71264cb24af479e1ab8d3b
+G4: FAIL_FIRST_RUN / gateway_retry_pass
+G5: PASS
+G6: PASS
+G7: evidence incomplete (G7-2 NOT_TRIGGERED, G7-8 NOT_DEMONSTRATED)
+verdict: NOT_CANDIDATE_READY

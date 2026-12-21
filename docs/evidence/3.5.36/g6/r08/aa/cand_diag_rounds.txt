@@ -1,0 +1,210 @@
+
+=== AA-cand-diag R1 diag a ===
+time: 2026-12-21T16:54:21
+env: TMPDIR=/dev/shm GOTOOLCHAIN=local GOFLAGS=-buildvcs=false | df -h /dev/shm: | Filesystem      Size  Used Avail Use% Mounted on | shm              64M  272K   64M   1% /dev/shm | 
+cmd: /opt/data/cache/scratch/ml-3.5.36/g6/r08bin/cand-gateway.test -test.run ^$ -test.bench ^(BenchmarkRecoveryOwnedWriteChunk|BenchmarkHandoverRingAppendAndCompare|BenchmarkProbeBufferAppendAndDrain)$ -test.benchtime=1s -test.benchmem -test.cpu=1 -test.count=1
+rc: 0 duration_s: 4.242
+--- stdout ---
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkRecoveryOwnedWriteChunk      	   26114	     46018 ns/op	1424.13 MB/s	       0 B/op	       0 allocs/op
+BenchmarkHandoverRingAppendAndCompare 	  364406	      3103 ns/op	21117.30 MB/s	       0 B/op	       0 allocs/op
+BenchmarkProbeBufferAppendAndDrain    	  171936	      7078 ns/op	9258.67 MB/s	   65523 B/op	       0 allocs/op
+PASS
+
+=== AA-cand-diag R1 diag b ===
+time: 2026-12-21T16:54:26
+env: TMPDIR=/dev/shm GOTOOLCHAIN=local GOFLAGS=-buildvcs=false | df -h /dev/shm: | Filesystem      Size  Used Avail Use% Mounted on | shm              64M  272K   64M   1% /dev/shm | 
+cmd: /opt/data/cache/scratch/ml-3.5.36/g6/r08bin/cand-b-gateway.test -test.run ^$ -test.bench ^(BenchmarkRecoveryOwnedWriteChunk|BenchmarkHandoverRingAppendAndCompare|BenchmarkProbeBufferAppendAndDrain)$ -test.benchtime=1s -test.benchmem -test.cpu=1 -test.count=1
+rc: 0 duration_s: 4.323
+--- stdout ---
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkRecoveryOwnedWriteChunk      	   26068	     46051 ns/op	1423.12 MB/s	       0 B/op	       0 allocs/op
+BenchmarkHandoverRingAppendAndCompare 	  382208	      3098 ns/op	21154.16 MB/s	       0 B/op	       0 allocs/op
+BenchmarkProbeBufferAppendAndDrain    	  170742	      7277 ns/op	9005.66 MB/s	   65515 B/op	       0 allocs/op
+PASS
+
+=== AA-cand-diag R2 diag b ===
+time: 2026-12-21T16:54:58
+env: TMPDIR=/dev/shm GOTOOLCHAIN=local GOFLAGS=-buildvcs=false | df -h /dev/shm: | Filesystem      Size  Used Avail Use% Mounted on | shm              64M  272K   64M   1% /dev/shm | 
+cmd: /opt/data/cache/scratch/ml-3.5.36/g6/r08bin/cand-b-gateway.test -test.run ^$ -test.bench ^(BenchmarkRecoveryOwnedWriteChunk|BenchmarkHandoverRingAppendAndCompare|BenchmarkProbeBufferAppendAndDrain)$ -test.benchtime=1s -test.benchmem -test.cpu=1 -test.count=1
+rc: 0 duration_s: 4.303
+--- stdout ---
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkRecoveryOwnedWriteChunk      	   26229	     46184 ns/op	1419.01 MB/s	       0 B/op	       0 allocs/op
+BenchmarkHandoverRingAppendAndCompare 	  356918	      3274 ns/op	20019.48 MB/s	       0 B/op	       0 allocs/op
+BenchmarkProbeBufferAppendAndDrain    	  170877	      7224 ns/op	9071.39 MB/s	   65512 B/op	       0 allocs/op
+PASS
+
+=== AA-cand-diag R2 diag a ===
+time: 2026-12-21T16:55:03
+env: TMPDIR=/dev/shm GOTOOLCHAIN=local GOFLAGS=-buildvcs=false | df -h /dev/shm: | Filesystem      Size  Used Avail Use% Mounted on | shm              64M  272K   64M   1% /dev/shm | 
+cmd: /opt/data/cache/scratch/ml-3.5.36/g6/r08bin/cand-gateway.test -test.run ^$ -test.bench ^(BenchmarkRecoveryOwnedWriteChunk|BenchmarkHandoverRingAppendAndCompare|BenchmarkProbeBufferAppendAndDrain)$ -test.benchtime=1s -test.benchmem -test.cpu=1 -test.count=1
+rc: 0 duration_s: 4.277
+--- stdout ---
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkRecoveryOwnedWriteChunk      	   26330	     46372 ns/op	1413.27 MB/s	       0 B/op	       0 allocs/op
+BenchmarkHandoverRingAppendAndCompare 	  382884	      3103 ns/op	21120.59 MB/s	       0 B/op	       0 allocs/op
+BenchmarkProbeBufferAppendAndDrain    	  156435	      7473 ns/op	8769.22 MB/s	   65528 B/op	       0 allocs/op
+PASS
+
+=== AA-cand-diag R3 diag a ===
+time: 2026-12-21T16:55:35
+env: TMPDIR=/dev/shm GOTOOLCHAIN=local GOFLAGS=-buildvcs=false | df -h /dev/shm: | Filesystem      Size  Used Avail Use% Mounted on | shm              64M  272K   64M   1% /dev/shm | 
+cmd: /opt/data/cache/scratch/ml-3.5.36/g6/r08bin/cand-gateway.test -test.run ^$ -test.bench ^(BenchmarkRecoveryOwnedWriteChunk|BenchmarkHandoverRingAppendAndCompare|BenchmarkProbeBufferAppendAndDrain)$ -test.benchtime=1s -test.benchmem -test.cpu=1 -test.count=1
+rc: 0 duration_s: 4.329
+--- stdout ---
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkRecoveryOwnedWriteChunk      	   26058	     46595 ns/op	1406.49 MB/s	       0 B/op	       0 allocs/op
+BenchmarkHandoverRingAppendAndCompare 	  381013	      3124 ns/op	20978.08 MB/s	       0 B/op	       0 allocs/op
+BenchmarkProbeBufferAppendAndDrain    	  171490	      7171 ns/op	9139.44 MB/s	   65523 B/op	       0 allocs/op
+PASS
+
+=== AA-cand-diag R3 diag b ===
+time: 2026-12-21T16:55:39
+env: TMPDIR=/dev/shm GOTOOLCHAIN=local GOFLAGS=-buildvcs=false | df -h /dev/shm: | Filesystem      Size  Used Avail Use% Mounted on | shm              64M  272K   64M   1% /dev/shm | 
+cmd: /opt/data/cache/scratch/ml-3.5.36/g6/r08bin/cand-b-gateway.test -test.run ^$ -test.bench ^(BenchmarkRecoveryOwnedWriteChunk|BenchmarkHandoverRingAppendAndCompare|BenchmarkProbeBufferAppendAndDrain)$ -test.benchtime=1s -test.benchmem -test.cpu=1 -test.count=1
+rc: 0 duration_s: 4.299
+--- stdout ---
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkRecoveryOwnedWriteChunk      	   26163	     45495 ns/op	1440.52 MB/s	       0 B/op	       0 allocs/op
+BenchmarkHandoverRingAppendAndCompare 	  383463	      3110 ns/op	21074.39 MB/s	       0 B/op	       0 allocs/op
+BenchmarkProbeBufferAppendAndDrain    	  173328	      7081 ns/op	9255.67 MB/s	   65529 B/op	       0 allocs/op
+PASS
+
+=== AA-cand-diag R4 diag b ===
+time: 2026-12-21T16:56:12
+env: TMPDIR=/dev/shm GOTOOLCHAIN=local GOFLAGS=-buildvcs=false | df -h /dev/shm: | Filesystem      Size  Used Avail Use% Mounted on | shm              64M  272K   64M   1% /dev/shm | 
+cmd: /opt/data/cache/scratch/ml-3.5.36/g6/r08bin/cand-b-gateway.test -test.run ^$ -test.bench ^(BenchmarkRecoveryOwnedWriteChunk|BenchmarkHandoverRingAppendAndCompare|BenchmarkProbeBufferAppendAndDrain)$ -test.benchtime=1s -test.benchmem -test.cpu=1 -test.count=1
+rc: 0 duration_s: 4.368
+--- stdout ---
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkRecoveryOwnedWriteChunk      	   26535	     46207 ns/op	1418.31 MB/s	       0 B/op	       0 allocs/op
+BenchmarkHandoverRingAppendAndCompare 	  375237	      3109 ns/op	21079.85 MB/s	       0 B/op	       0 allocs/op
+BenchmarkProbeBufferAppendAndDrain    	  167928	      7652 ns/op	8564.09 MB/s	   65514 B/op	       0 allocs/op
+PASS
+
+=== AA-cand-diag R4 diag a ===
+time: 2026-12-21T16:56:17
+env: TMPDIR=/dev/shm GOTOOLCHAIN=local GOFLAGS=-buildvcs=false | df -h /dev/shm: | Filesystem      Size  Used Avail Use% Mounted on | shm              64M  272K   64M   1% /dev/shm | 
+cmd: /opt/data/cache/scratch/ml-3.5.36/g6/r08bin/cand-gateway.test -test.run ^$ -test.bench ^(BenchmarkRecoveryOwnedWriteChunk|BenchmarkHandoverRingAppendAndCompare|BenchmarkProbeBufferAppendAndDrain)$ -test.benchtime=1s -test.benchmem -test.cpu=1 -test.count=1
+rc: 0 duration_s: 4.264
+--- stdout ---
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkRecoveryOwnedWriteChunk      	   25772	     46646 ns/op	1404.95 MB/s	       0 B/op	       0 allocs/op
+BenchmarkHandoverRingAppendAndCompare 	  381074	      3138 ns/op	20885.84 MB/s	       0 B/op	       0 allocs/op
+BenchmarkProbeBufferAppendAndDrain    	  160227	      7261 ns/op	9025.62 MB/s	   65521 B/op	       0 allocs/op
+PASS
+
+=== AA-cand-diag R5 diag a ===
+time: 2026-12-21T16:56:48
+env: TMPDIR=/dev/shm GOTOOLCHAIN=local GOFLAGS=-buildvcs=false | df -h /dev/shm: | Filesystem      Size  Used Avail Use% Mounted on | shm              64M  272K   64M   1% /dev/shm | 
+cmd: /opt/data/cache/scratch/ml-3.5.36/g6/r08bin/cand-gateway.test -test.run ^$ -test.bench ^(BenchmarkRecoveryOwnedWriteChunk|BenchmarkHandoverRingAppendAndCompare|BenchmarkProbeBufferAppendAndDrain)$ -test.benchtime=1s -test.benchmem -test.cpu=1 -test.count=1
+rc: 0 duration_s: 4.158
+--- stdout ---
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkRecoveryOwnedWriteChunk      	   26008	     45884 ns/op	1428.30 MB/s	       0 B/op	       0 allocs/op
+BenchmarkHandoverRingAppendAndCompare 	  370186	      3120 ns/op	21002.82 MB/s	       0 B/op	       0 allocs/op
+BenchmarkProbeBufferAppendAndDrain    	  156106	      7088 ns/op	9245.93 MB/s	   65531 B/op	       0 allocs/op
+PASS
+
+=== AA-cand-diag R5 diag b ===
+time: 2026-12-21T16:56:52
+env: TMPDIR=/dev/shm GOTOOLCHAIN=local GOFLAGS=-buildvcs=false | df -h /dev/shm: | Filesystem      Size  Used Avail Use% Mounted on | shm              64M  272K   64M   1% /dev/shm | 
+cmd: /opt/data/cache/scratch/ml-3.5.36/g6/r08bin/cand-b-gateway.test -test.run ^$ -test.bench ^(BenchmarkRecoveryOwnedWriteChunk|BenchmarkHandoverRingAppendAndCompare|BenchmarkProbeBufferAppendAndDrain)$ -test.benchtime=1s -test.benchmem -test.cpu=1 -test.count=1
+rc: 0 duration_s: 4.132
+--- stdout ---
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkRecoveryOwnedWriteChunk      	   26101	     45984 ns/op	1425.20 MB/s	       0 B/op	       0 allocs/op
+BenchmarkHandoverRingAppendAndCompare 	  335553	      3106 ns/op	21100.48 MB/s	       0 B/op	       0 allocs/op
+BenchmarkProbeBufferAppendAndDrain    	  163074	      7283 ns/op	8998.68 MB/s	   65535 B/op	       0 allocs/op
+PASS
+
+=== AA-cand-diag R6 diag b ===
+time: 2026-12-21T16:57:25
+env: TMPDIR=/dev/shm GOTOOLCHAIN=local GOFLAGS=-buildvcs=false | df -h /dev/shm: | Filesystem      Size  Used Avail Use% Mounted on | shm              64M  272K   64M   1% /dev/shm | 
+cmd: /opt/data/cache/scratch/ml-3.5.36/g6/r08bin/cand-b-gateway.test -test.run ^$ -test.bench ^(BenchmarkRecoveryOwnedWriteChunk|BenchmarkHandoverRingAppendAndCompare|BenchmarkProbeBufferAppendAndDrain)$ -test.benchtime=1s -test.benchmem -test.cpu=1 -test.count=1
+rc: 0 duration_s: 4.296
+--- stdout ---
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkRecoveryOwnedWriteChunk      	   26072	     46128 ns/op	1420.73 MB/s	       0 B/op	       0 allocs/op
+BenchmarkHandoverRingAppendAndCompare 	  377077	      3118 ns/op	21016.91 MB/s	       0 B/op	       0 allocs/op
+BenchmarkProbeBufferAppendAndDrain    	  171180	      7136 ns/op	9184.07 MB/s	   65519 B/op	       0 allocs/op
+PASS
+
+=== AA-cand-diag R6 diag a ===
+time: 2026-12-21T16:57:29
+env: TMPDIR=/dev/shm GOTOOLCHAIN=local GOFLAGS=-buildvcs=false | df -h /dev/shm: | Filesystem      Size  Used Avail Use% Mounted on | shm              64M  272K   64M   1% /dev/shm | 
+cmd: /opt/data/cache/scratch/ml-3.5.36/g6/r08bin/cand-gateway.test -test.run ^$ -test.bench ^(BenchmarkRecoveryOwnedWriteChunk|BenchmarkHandoverRingAppendAndCompare|BenchmarkProbeBufferAppendAndDrain)$ -test.benchtime=1s -test.benchmem -test.cpu=1 -test.count=1
+rc: 0 duration_s: 4.229
+--- stdout ---
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkRecoveryOwnedWriteChunk      	   26163	     45914 ns/op	1427.38 MB/s	       0 B/op	       0 allocs/op
+BenchmarkHandoverRingAppendAndCompare 	  381655	      3106 ns/op	21097.63 MB/s	       0 B/op	       0 allocs/op
+BenchmarkProbeBufferAppendAndDrain    	  160902	      7120 ns/op	9205.03 MB/s	   65533 B/op	       0 allocs/op
+PASS
+
+=== AA-cand-diag R7 diag a ===
+time: 2026-12-21T16:58:01
+env: TMPDIR=/dev/shm GOTOOLCHAIN=local GOFLAGS=-buildvcs=false | df -h /dev/shm: | Filesystem      Size  Used Avail Use% Mounted on | shm              64M  272K   64M   1% /dev/shm | 
+cmd: /opt/data/cache/scratch/ml-3.5.36/g6/r08bin/cand-gateway.test -test.run ^$ -test.bench ^(BenchmarkRecoveryOwnedWriteChunk|BenchmarkHandoverRingAppendAndCompare|BenchmarkProbeBufferAppendAndDrain)$ -test.benchtime=1s -test.benchmem -test.cpu=1 -test.count=1
+rc: 0 duration_s: 4.256
+--- stdout ---
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkRecoveryOwnedWriteChunk      	   26210	     45815 ns/op	1430.45 MB/s	       0 B/op	       0 allocs/op
+BenchmarkHandoverRingAppendAndCompare 	  382455	      3104 ns/op	21116.02 MB/s	       0 B/op	       0 allocs/op
+BenchmarkProbeBufferAppendAndDrain    	  166142	      7102 ns/op	9227.64 MB/s	   65511 B/op	       0 allocs/op
+PASS
+
+=== AA-cand-diag R7 diag b ===
+time: 2026-12-21T16:58:06
+env: TMPDIR=/dev/shm GOTOOLCHAIN=local GOFLAGS=-buildvcs=false | df -h /dev/shm: | Filesystem      Size  Used Avail Use% Mounted on | shm              64M  272K   64M   1% /dev/shm | 
+cmd: /opt/data/cache/scratch/ml-3.5.36/g6/r08bin/cand-b-gateway.test -test.run ^$ -test.bench ^(BenchmarkRecoveryOwnedWriteChunk|BenchmarkHandoverRingAppendAndCompare|BenchmarkProbeBufferAppendAndDrain)$ -test.benchtime=1s -test.benchmem -test.cpu=1 -test.count=1
+rc: 0 duration_s: 4.281
+--- stdout ---
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkRecoveryOwnedWriteChunk      	   26119	     45999 ns/op	1424.74 MB/s	       0 B/op	       0 allocs/op
+BenchmarkHandoverRingAppendAndCompare 	  383971	      3114 ns/op	21042.42 MB/s	       0 B/op	       0 allocs/op
+BenchmarkProbeBufferAppendAndDrain    	  162618	      7304 ns/op	8972.44 MB/s	   65512 B/op	       0 allocs/op
+PASS

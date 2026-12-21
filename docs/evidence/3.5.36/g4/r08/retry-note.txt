@@ -1,0 +1,4 @@
+G4/r08 定向重复复跑记录（2026-12-21）
+- 首跑 targeted-repeat.log：RC=1；仅 TestG5Runtime185MiBFourConcurrent 失败（recovery artifacts left: parts=1 metas=1），其余包全部 PASS。
+- 复跑 targeted-repeat-retry.log：./internal/gateway/... -count=20，HEAD 554f178，4687.481s，RC=0，PASS。
+- 另：final_gates_r08.sh 的 switch-config 断言正则 'SeamlessSwitch bool' 不匹配 config.go 中多空格（实际 SeamlessSwitch\tbool），造成 SWITCH_CONFIG_ASSERT=1；属脚本断言缺陷，配置与接线定向测试本身通过。

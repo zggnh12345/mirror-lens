@@ -1,0 +1,8 @@
+gofmt RC=0
+vet RC=0
+build RC=0
+full-test RC=0
+race-all RC=0
+targeted-repeat RC=1
+check-version RC=0
+switch-config-assert RC=1
