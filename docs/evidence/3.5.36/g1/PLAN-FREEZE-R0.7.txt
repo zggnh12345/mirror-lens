@@ -1,0 +1,86 @@
+G1 冻结记录 · Mirror Lens 3.5.36 无人值守交付任务书 R0.7
+================================================================
+
+1. 冻结对象
+   docs/3.5.36-unattended-delivery-R0.7.md
+   SHA-256: 42acb7dbd8a770057b240524caf2d13f10190833cf78ac9a0b48722fd47ed2d2
+   行数: 1199（以 wc -l 实测为准）
+   冻结时间: 2026-12-21T09:18:46+08:00（写入本记录；两次独立复核期间 SHA 稳定）
+   R0.6 原稿: docs/3.5.36-unattended-delivery-R0.6.md
+   SHA-256: 722707d2b37a5c0d0d743f3b1d0265f95857cbc187855e5e4541dd64f7052993
+   字节未改；R0.6 的 G6 原始样本与 INCONCLUSIVE 结论在 g6/ 原路径原样保留。
+
+2. 代码基线与版本
+   代码基线 commit: 89b077a31f0a483de9c39e6dd25c10cf2ebc8786（G6 基线 worktree 的解包源）
+   候选实现 HEAD / 提交 SHA: 只登记于 docs/evidence/3.5.36/MANIFEST.txt 与
+     final/candidate-manifest.txt（按 §0.2 第 3 条，不在本记录重复）。
+   版本常量: 3.5.36（scripts/check-version.sh --ref-type branch --tag main → 3.5.36）
+   Go 工具链: go1.27.3 linux/amd64；GOTOOLCHAIN=local；GOFLAGS=-buildvcs=false
+   生产默认: ZeroStallBlobHandoverEnabled=false（不得改为默认 true）
+
+3. 关键文件 blob SHA-256（git hash-object，冻结时点）
+   5aa5a866279208d7ac13fe65e96253904abb8ecf  internal/gateway/handover.go
+   3f6e788c386da51d6c58df56edda46cc2ec2f00a  internal/gateway/stream.go
+   f2c4350620011ae34cb404aadcb3cd4a5ba1c507  internal/gateway/g5_acceptance_test.go
+   9f2ce1d70093b43e60d3ca77a1ea00f1d4c9fc95  internal/gateway/ho_missing_b_test.go
+   17dd1267a9f9efc6ca8d63b530725ee177862b9c  internal/gateway/stream_g6_bench_test.go
+   016768d73b101aef0cf1013b09e08aa378c4e637  internal/gateway/g6_diag_bench_test.go
+   cc8fb7b37c03531815a7ed2e9245ffcdc423ded4  internal/cache/recovery.go
+   9e285e3e7c9487471c16e5e818ab3ee017a3edd0  internal/config/config.go
+
+4. 独立复核（G1）
+   Reviewer A 第二轮: docs/evidence/3.5.36/g1/review-taskbook-r07-a.md
+     SHA-256 c55640d189af2c4f201cf9b19623c791fea3e3492374b7b167aefca70cc05c3d
+     VERDICT = PASS；P0=0，P1=0，P2=0；所审 SHA 与本记录第 1 条逐字一致。
+   Reviewer B 第二轮: docs/evidence/3.5.36/g1/review-taskbook-r07-b.md
+     SHA-256 eecf9a7e6762349ae391d39fc1aeefaf2237e261f74d51f2b9159ca365eaddfd
+     VERDICT = PASS；P0=0，P1=0，P2=4（N-1～N-4，均非阻断）；所审 SHA 与本记录第 1 条逐字一致。
+   两份报告均确认：§15.2、§15.3 第 2–7 条、§18、§11 与 R0.6 逐字节相同；
+   具名测试 135 项且集合与 R0.5/R0.6 相同；R0.6 字节未改。
+   历史报告: g1/review-taskbook-r07-a.md / -b.md 的第一轮内容已在第二轮报告中
+   逐条完整转述（原文事实描述未删改）；R0.6 的历史审核报告保留不覆盖。
+
+5. Reviewer B 第二轮 4 项 P2 的冻结期处置（不改任务书字节，避免 SHA 漂移）
+   N-1（§15.1:955 路径重定向条款与 :957「（R0.6）沿用出处」字面打环）：
+     本记录明确 :957 的 `g6/PLAN-G6-FREEZE.txt` 第 41–45 行是唯一数值出处，属显式
+     （R0.6）例外，不适用 :955 的 r07 重定向；r07 冻结记录必须原样抄录三条预算并注明出处行号。
+   N-2（§15.1 只读清单漏列 3 项）：
+     本记录明确 `g6/` 顶层全部文件（含 binary-sha256.txt、analyze_g6.py、run_g6.py、
+     PLAN-G6-FREEZE.txt、PLAN-G6-FREEZE-ADDENDUM.txt、fixture/、aa/、aa-run1/、aa-rerun/、
+     formal/、summary.json、PERFORMANCE.md）均为 R0.6 历史记录，对 R0.7 只读保留。
+   N-3（§17 r07 子树未列 aa-run1/ / aa-rerun/）：
+     本记录明确 R0.7 A/A 首轮样本写 `g6/r07/aa/`，如按 §15.3 第 3 条重跑一次，
+     首轮原样保留为 `g6/r07/aa-run1/`，重跑写 `g6/r07/aa-rerun/`，均纳入证据清单与 SHA256SUMS。
+   N-4（§15.3.1 引用 scratch 临时文件名）：
+     本记录明确 `pilot_tmpfs.py` / `pilot-tmpfs.out` 仅为环境选择诊断，属 scratch 临时产物，
+     不构成证据、不参与判定、收尾清理时删除；冻结条款中的引用仅作历史经过说明，
+     文件清理后不影响任何门槛、统计或判定。R0.7 的 A/A 仍按 §15.3 第 3 条跑满 7 轮，最多重跑一次。
+   上述 4 项均为文本自洽/枚举级观察，不涉及门槛、统计口径、benchmark 列表与 135 项具名测试集合。
+
+6. 外部授权边界（§20）
+   push / tag / Release / 镜像发布 / 合并 main / 生产部署 / 生产数据库与凭据 /
+   对生产源站主动探测：均未经另行授权，本轮一律不执行；仅本地代码、测试与证据收口。
+
+7. D-1 裁定（逐版沿袭）
+   接受 P1 前置修复（短写检查、reader generation 与退出屏障、probeSettlingBody 结算、
+   slow() 结构拆分），继续 A1，不缩回 A2；4 项修复不挂 ZeroStallBlobHandoverEnabled 开关，
+   无条件生效，并在 G3/G4 显式声明为非 Blob 行为变化。理由：门禁 4 的缺口是基线既有实现缺陷，
+   修复面明确、可具名测试钉死，且是 A1 正确性的前提；本冻结稿显式取代 R0.1 的
+   「任一硬门禁失败即缩回 A2」条款。属内部技术范围，不涉及 §20 外部授权。
+
+8. §11 具名测试冻结计数
+   135 个（去重后），集合与 R0.5 相同；提取源为 R0.7 任务书 §11，
+   `grep -oE '^- `Test[A-Za-z0-9_]+`' | sort -u` 与 `go test -list '^Test' ./...` 比对缺失 0。
+
+9. G6 采样环境（本版核心修订）
+   G6 采样进程统一 TMPDIR=/dev/shm（容器 tmpfs，64 MiB），GOTOOLCHAIN=local，
+   GOFLAGS=-buildvcs=false，串行执行，不与其它测试/构建并发；runner 在每轮日志头回显环境与
+   df -h /dev/shm，峰值留痕至 g6/r07/df-log.jsonl。
+   实际环境变化必须重新冻结（另起 R0.8），不得混跑；R0.6 样本与 INCONCLUSIVE 不得复用或改写。
+   冻结后的 G6 产物写入 g6/r07/，A/A 双份同字节副本校验，预算数值逐字沿用 R0.6 第 41–45 行。
+
+10. 冻结后纪律
+   本任务书字节不变；任何实质变更另起 R0.8，不覆盖本文件。
+   失败、INCONCLUSIVE、未覆盖和环境阻断如实保留，不得重写为 PASS。
+   不修改统计口径、不删除不利 benchmark、不事后放宽容忍百分比。
+   日志不得输出完整 URL query、签名参数、凭据或认证头。

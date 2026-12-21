@@ -1,0 +1,11 @@
+# G1 任务书 R0.6 冻结记录
+
+- 任务书：`docs/3.5.36-unattended-delivery-R0.6.md`
+- 冻结稿 SHA-256：`722707d2b37a5c0d0d743f3b1d0265f95857cbc187855e5e4541dd64f7052993`
+- 行数：1191
+- 被取代的历史冻结稿：`docs/3.5.36-unattended-delivery-R0.5.md`，SHA-256 `08c27405f2cf324dad66c34c5484e4c3245753b0213cb440fa5720e3faaa8252`（R0.5 字节保留，未修改）
+- 修订性质：四处勘误（§4.2 `blobLegacySwitchForbidden` 派生语义、§11.8 第 10 项截断响应判据、§13.1 开关默认值全仓 grep、§14 D-7 独立子进程 VmHWM）及必要连带（版本/路径/证据清单/候选树行号）；未降低门槛、未扩大范围、未改具名测试 135 项集合。
+- 冻结后复核：
+  - `g1/review-taskbook-r06-a.md`：VERDICT = PASS，P0/P1/P2 = 0/0/0。
+  - `g1/review-taskbook-r06-b.md`：VERDICT = PASS，P0/P1/P2 = 0/0/2（P2 为非阻断措辞细化）。
+- 后续若有实质变更，另起 `docs/3.5.36-unattended-delivery-R0.7.md`，不覆盖本稿。
