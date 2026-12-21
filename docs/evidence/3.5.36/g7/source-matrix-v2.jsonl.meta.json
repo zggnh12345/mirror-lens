@@ -8,10 +8,10 @@
     "layer_size": 29795825,
     "tag": "24.04"
   },
-  "generated_at": "2026-12-21T21:40:00+0800",
+  "generated_at": "2026-12-21T21:50:26+0800",
   "db": "snapshot.db",
   "n": 96,
-  "measured": 1,
+  "measured": 2,
   "redaction_rule": "url: strip userinfo/query/fragment, keep scheme://host[:port]/path; path segment with signature markers or (len>=24 and letters+digits, non-hex) -> ~sig:sha256(seg)[:16]; sha256:<64hex> content-address kept; original values not stored",
   "target_file": "repo/docs/evidence/3.5.36/g7/source-matrix-v2.jsonl"
 }
