@@ -1,0 +1,76 @@
+G1 冻结记录 · Mirror Lens 3.5.36 无人值守交付任务书 R0.8
+================================================================
+
+1. 冻结对象
+   docs/3.5.36-unattended-delivery-R0.8.md
+   SHA-256: 23d73326f9858abee84e1deefb4dbe87119696e7e8d77eb7911a20b9e591a960
+   行数: 1250（以 wc -l 实测为准）
+   冻结时间: 2026-12-21T13:54:32+08:00
+   R0.7 原稿: docs/3.5.36-unattended-delivery-R0.7.md
+   SHA-256: 42acb7dbd8a770057b240524caf2d13f10190833cf78ac9a0b48722fd47ed2d2（字节未改）
+   冻结时仓库 HEAD: b93de8099f5349f7259b9159696bfddb13543b98
+
+2. 代码基线与版本
+   代码基线 commit: 89b077a31f0a483de9c39e6dd25c10cf2ebc8786
+   版本常量: 3.5.36
+   Go 工具链: go1.27.3 linux/amd64；GOTOOLCHAIN=local；GOFLAGS=-buildvcs=false
+   生产默认: ZeroStallBlobHandoverEnabled=false；用户可见 parallel.seamless_switch=false
+   P4a 提交 SHA: 631de32f3f58b2a1fc5e4c79d1d9ca4e4f6aba73（用户开关接线）
+   P4b 提交 SHA: f15df56（开关装配/YAML 具名测试）
+   P4a/P4b 与 G7 staging 候选 commit 的最终登记位置：docs/evidence/3.5.36/MANIFEST.txt、
+     final/r08/candidate-manifest.txt；G7 证据在 g7/staging-build.txt、g7/G7.md 绑定同一候选 commit
+     与 R0.8 任务书 SHA。
+
+3. 关键文件 blob SHA-256（git hash-object，冻结时点）
+   5aa5a866279208d7ac13fe65e96253904abb8ecf  internal/gateway/handover.go
+   3f6e788c386da51d6c58df56edda46cc2ec2f00a  internal/gateway/stream.go
+   f2c4350620011ae34cb404aadcb3cd4a5ba1c507  internal/gateway/g5_acceptance_test.go
+   9f2ce1d70093b43e60d3ca77a1ea00f1d4c9fc95  internal/gateway/ho_missing_b_test.go
+   17dd1267a9f9efc6ca8d63b530725ee177862b9c  internal/gateway/stream_g6_bench_test.go
+   016768d73b101aef0cf1013b09e08aa378c4e637  internal/gateway/g6_diag_bench_test.go
+   cc8fb7b37c03531815a7ed2e9245ffcdc423ded4  internal/cache/recovery.go
+   2291fefc710eeb68ec7d1ecab8edb3b2704f3c92  internal/config/config.go
+   dcef6cd3ea9e8baf74b39a41a838ab17385a0d74  internal/config/docs.go
+   dd696a32a82f6da2b7c35eef6349e394f73dc6dd  internal/config/config_test.go
+   26f878b72d7815cc2a4b6a19128ba3c03b64067d  internal/api/config.go
+   187a8d8aab7b84bba9311d7c0ae20991a219efe6  internal/api/config_test.go
+   484a679192d56d7ddd116d5ed7f1ac47717cda72  internal/gateway/gateway.go
+   b4180bd0b44b3904ca4bce3058f12135e346d8ca  config.example.yaml
+   154634e2c220d099b54404a9209f38cc346052e8  main.go
+   f4ab7ff66fe5cba2f441e46af72a79838cecfbea  main_wiring_r4_test.go
+
+4. 独立复核（G1）
+   Reviewer A 最终轮: docs/evidence/3.5.36/g1/review-taskbook-r08-a.md
+     SHA-256 1cd4f1e4bd967e2f3e906c34b64866aa2dc7449d99e0c78e22a5b64453219c31
+     VERDICT = PASS；P0=0,P1=0,P2=0；所审 R0.8 SHA 23d73326f9858abee84e1deefb4dbe87119696e7e8d77eb7911a20b9e591a960
+   Reviewer B 最终轮: docs/evidence/3.5.36/g1/review-taskbook-r08-b.md
+     SHA-256 dc24de50a607eaf55c6a05cef022f9b66edf5cedc09e1690e7f1217fc4c1b10b
+     VERDICT = PASS；P0=0,P1=0,P2=0；所审 R0.8 SHA 23d73326f9858abee84e1deefb4dbe87119696e7e8d77eb7911a20b9e591a960
+   历史轮次保留：review-taskbook-r08-b-r1.md（CHANGES_REQUIRED）、review-taskbook-r08-b-r2.md
+     （CHANGES_REQUIRED）；主控已逐条修订并复核通过。
+
+5. 外部授权边界与 G7 授权范围
+   R0.7 §20 所有外部授权边界继续有效：push/tag/Release/镜像发布/合并 main/生产部署/生产 DB 与
+   凭据/生产默认改 true/CI 修改/依赖变更等均未授权，本轮不执行。
+   所有者于 2026-12-21 明确授权“隔离 staging + 真实源站”方案用于 G7：只读复制生产 DB/配置/密钥副本，
+   在独立目录与独立监听端口运行 staging（配置路径 parallel.seamless_switch: true/false），
+   对真实源池执行只读 GET/HEAD Range 与公开 Blob 冷流下载测速；结果只写 staging 副本，不写生产库/配置/
+   凭据/DNS/真实源配置，不部署生产、不重启生产。G7 结果不代表生产全量验证，不作为生产默认 true 依据。
+   密钥/配置副本仅在仓库外 scratch、权限 0700/0600，不进入 docs/evidence 或 git，收尾按 cleanup 销毁。
+
+6. D-1 裁定（逐版沿袭）
+   继续 A1，不缩回 A2；P1 前置修复（短写检查、reader generation 与退出屏障、probeSettlingBody 结算、
+   slow() 结构拆分）不挂开关、无条件生效，并在 G3/G4 声明为非 Blob 行为变化。
+
+7. §11 具名测试冻结计数
+   137 个（去重后）= R0.7 的 135 个 + TestMainWiresSeamlessSwitch、TestSeamlessSwitchConfigLoad；
+   提取源为 R0.8 任务书 §11，sort -u 后与 go test -list 比对缺失 0。
+
+8. G4/G5/G6/G7 产物路径与环境
+   G4: g4/r08/（全部 RC 日志、named-tests.log、switch-config.log、diffs.log、diffs-check.log、rollback.log）
+   G5: g5/r08/runtime-summary.md（本地 fixture 机制证据）
+   G6: g6/r08/，采样前写 PLAN-G6-FREEZE-R0.8.txt；TMPDIR=/dev/shm、GOTOOLCHAIN=local、
+       GOFLAGS=-buildvcs=false，串行，不与其它测试/构建并发；从零跑满 7 轮 A/A（至多一次重跑）与正式对照；
+       诊断绝对预算逐字沿用 g6/PLAN-G6-FREEZE.txt 第 41–45 行。
+   G7: g7/（源池矩阵、开关 on/off 时间线、speed-pairs.jsonl、runtime-d7.txt、isolation-proof.txt、
+       config-path.txt、redaction-check.txt、staging-build.txt、G7.md）；G7-6 使用全新 staging 实例测 RSS/FD。
