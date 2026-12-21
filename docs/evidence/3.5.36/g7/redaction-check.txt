@@ -1,0 +1,1 @@
+PASS: no credential/signature patterns found in g7 evidence

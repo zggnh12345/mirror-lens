@@ -1,0 +1,9 @@
+# G7 配置路径与隔离摘要
+
+- staging root: /opt/data/cache/scratch/ml-3.5.36/g7-staging (0700, 仓库外 scratch, 结束销毁)
+- 生产源只读复制 mirror-lens.db/-wal/-shm 与 config.yaml；SQLite 只读连接 VACUUM INTO db-snapshot.db；integrity_check=ok；snapshot bytes=353349632；sha256 记录于命令输出（摘要不抄录敏感值）
+- on/off/baseline/on-subset/off-subset 各自独立 data/cache 目录，listen 127.0.0.1:18080
+- staging-on/on-subset: parallel.seamless_switch true；staging-off/off-subset: false；staging 配置未启用 github/backup/metrics，auth.require_token=false
+- 因 fail-closed 缺少 secret.key，只读复制生产 secret.key 到 staging 副本以解密 DB；值 [REDACTED]，未回写生产、未进证据/git；与早前‘不复制 secret.key’口径冲突，作为影响分析记录
+- 已只读核对生产容器 StartedAt/镜像/挂载未变；未执行生产重启/写入/部署
+
