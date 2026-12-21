@@ -8,5 +8,5 @@ current_head: 554f1783ff0deca79e71264cb24af479e1ab8d3b
 G4: FAIL_FIRST_RUN / gateway_retry_pass
 G5: PASS
 G6: PASS
-G7: evidence incomplete (G7-2 NOT_TRIGGERED, G7-8 NOT_DEMONSTRATED)
+G7: evidence incomplete (G7-2 single real handover observed; G7-8 NOT_DEMONSTRATED)
 verdict: NOT_CANDIDATE_READY

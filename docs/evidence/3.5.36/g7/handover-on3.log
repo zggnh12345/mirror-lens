@@ -1,0 +1,17 @@
+{"time":"2026-12-21T17:41:30.956970449+08:00","level":"INFO","msg":"mirror-lens 3.5.36 commit=unknown built=unknown"}
+{"time":"2026-12-21T17:41:32.467116214+08:00","level":"INFO","msg":"已补 53 个源的站点名"}
+{"time":"2026-12-21T17:41:32.467143745+08:00","level":"INFO","msg":"Registry 加速已开: /v2/ → registry-1.docker.io（docker=true ghcr=true 多源范围=8 禁用Host=0）"}
+{"time":"2026-12-21T17:41:32.467147608+08:00","level":"INFO","msg":"GitHub 加速已关: /gh/ /raw/ /git/ 返回 404"}
+{"time":"2026-12-21T17:41:32.467301948+08:00","level":"INFO","msg":"仓库凭据对账完成：变更 0 条，隔离 0 个 Host"}
+{"time":"2026-12-21T17:41:32.467407439+08:00","level":"INFO","msg":"私有分片内存窗口","并发文件":2,"worker":4,"段大小MB":4,"最坏MB":32}
+{"time":"2026-12-21T17:41:32.467415931+08:00","level":"INFO","msg":"代理路径匿名放行（auth.require_token=false），面板仍需登录"}
+{"time":"2026-12-21T17:41:32.467427316+08:00","level":"INFO","msg":"成功结论有效期 24h0m0s（ML_RECOVERY_TTL）"}
+{"time":"2026-12-21T17:41:32.467532172+08:00","level":"INFO","msg":"多源调度已开：每个协议最多试 3 个源，速度饱和点 12000 KB/s"}
+{"time":"2026-12-21T17:41:32.467639321+08:00","level":"INFO","msg":"缓存上限 2 GB"}
+{"time":"2026-12-21T17:41:32.467669233+08:00","level":"INFO","msg":"入口限流已开: 全局 20/s 并发 200 | 每 IP 600/分 并发 32 | 每 Token 1200/分 并发 32 | 可信代理 [172.16.0.0/12]"}
+{"time":"2026-12-21T17:41:32.469256671+08:00","level":"INFO","msg":"Mirror Lens 已启动: http://127.0.0.1:18080"}
+{"time":"2026-12-21T17:41:42.719403046+08:00","level":"INFO","msg":"并行填充：退回单流（3 台源里只有 1 台支持分片）"}
+{"time":"2026-12-21T17:41:48.383993958+08:00","level":"INFO","msg":"上游 HTTP/2 连接失效（GET registry-1.docker.io），已降级 HTTP/1.1 重试一次"}
+{"time":"2026-12-21T17:41:57.200686829+08:00","level":"INFO","msg":"后台交接接管 source=dockerproxy.cool offset=3563086 lead=1381320"}
+{"time":"2026-12-21T17:41:59.994746739+08:00","level":"INFO","msg":"runner: tier2 done, 0 checks over 2 sources"}
+{"time":"2026-12-21T17:42:09.44565991+08:00","level":"INFO","msg":"已退出"}
