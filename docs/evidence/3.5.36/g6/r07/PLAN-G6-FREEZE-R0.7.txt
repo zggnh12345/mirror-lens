@@ -1,0 +1,65 @@
+G6 冻结记录 · Mirror Lens 3.5.36（R0.7，TMPDIR=/dev/shm）
+============================================================
+本记录在 R0.7 G6 采样开始前写入；写入后不得修改。所有产物写入 g6/r07/。
+
+1. 冻结依据
+   任务书: docs/3.5.36-unattended-delivery-R0.7.md
+   SHA-256: 42acb7dbd8a770057b240524caf2d13f10190833cf78ac9a0b48722fd47ed2d2
+   G1 冻结记录: docs/evidence/3.5.36/g1/PLAN-FREEZE-R0.7.txt
+   冻结时间: 2026-12-21T09:45:00+08:00（采样开始前；以文件 mtime 为准）
+   R0.6 记录: g6/PLAN-G6-FREEZE.txt / PLAN-G6-FREEZE-ADDENDUM.txt 与其样本全部原样保留。
+
+2. 代码与二进制
+   基线 commit: 89b077a31f0a483de9c39e6dd25c10cf2ebc8786
+     （g6/baseline 为该 commit 的解包 worktree，非 git 仓库；.baseline-head 记录 SHA）
+   候选代码 HEAD: 76e5fb70ac3b7e08e263d97aadda4b7b88a31e00
+     （G5 测试同步修复提交；之后仅 docs 提交，git diff 76e5fb7..HEAD -- '*.go' go.mod go.sum 为空）
+   共享 fixture: internal/gateway/stream_g6_bench_test.go
+     SHA-256 = 6fd7b8d60f3be08c7a9afcc8526fe7e12d3b1d82166f968e05e8e6b401f0ffff
+     候选树与基线 worktree 经 sha256sum 相同、cmp 逐字节一致。
+   测试二进制 SHA-256（g6/r07bin/，构建于对应树）：
+     3f796be6956b6c7c04d14107457e9014a83198d4892e3bbdf8b2a9fe86ded8e5  base-gateway.test
+     644e2ebdf9b9b15d5d71a30d1a79a27261197149660d9f378a0c9c935e5f8ba1  base-runner.test
+     33b41bced425152076a711a23fe491edb1f320d7bc59bffcd28a5150052853ae  base-store.test
+     80f6320b7a5ffa8d76a5a274d6395c6de82ec0b22d254694f127c3a57d61e1c3  cand-gateway.test
+     518de398d02c4751565dc46d585dbd65ef61cb4decd8b4af4f3ea058bb94232f  cand-runner.test
+     f5b478aee3fced5bae49cae88068c1e53b3e201a2f2c09481974e0fede69d30f  cand-store.test
+   A/A 双份同字节副本由 run_g6.py 现场复制 base-b-* / cand-b-*，并逐份 SHA 校验；
+   校验结果写入 g6/r07/aa-binary-sha256.txt。
+
+3. 冻结环境（本版唯一修订）
+   G6 采样进程 TMPDIR=/dev/shm（容器 tmpfs，64 MiB）
+   GOTOOLCHAIN=local；GOFLAGS=-buildvcs=false；CGO 沿用测试二进制构建值
+   串行执行，不与其它测试/构建并发；每轮日志头回显 TMPDIR/GOTOOLCHAIN/GOFLAGS 与 df -h /dev/shm
+   df -k /dev/shm 逐次读数写入 g6/r07/df-log.jsonl；出现 ENOSPC 或峰值逼近 64 MiB 即重新冻结
+   工具链 go1.27.3 linux/amd64；无环境混跑；实际环境变化必须另起 R0.8 重新冻结
+   scratch 的 3 轮 tmpfs A/A（pilot_tmpfs.py / pilot-tmpfs.out）仅为环境选择诊断，
+   不入本目录、不参与判定；R0.7 的 A/A 按第 4 条跑满 7 轮，最多重跑一次。
+
+4. 采样与统计（数值冻结，与 R0.6 逐字相同）
+   -test.cpu=1 -test.benchtime=1s -test.benchmem -test.count=1
+   A/A：同侧两份同字节副本交错 7 轮；ns/op 双侧 Mann–Whitney 精确检验 + Holm 校正 α=0.05；
+     P50 相对差 ≤5%、B/op 中位差 ≤1%、allocs/op 中位相同；不通过可重跑一次，仍失败即 INCONCLUSIVE。
+   正式对照：基线/候选交错 7 轮，奇偶轮交换先后顺序。
+   首轮 A/A 样本写 g6/r07/aa/；若重跑一次，首轮原样保留为 g6/r07/aa-run1/，重跑写 g6/r07/aa-rerun/。
+   正式样本写 g6/r07/formal/；统计脚本 g6/r07/analyze_g6.py，输出 g6/r07/summary.json。
+
+5. 冻结 benchmark 列表（9 正式 + 3 候选专属诊断，名称与 R0.6 完全相同）
+   gateway: BenchmarkRegistryAnonymousCacheHit / BenchmarkRegistryPrivateBypass /
+     BenchmarkReplicaTargetsFourReplicas / BenchmarkStreamBodySingleSourceNoHandover
+   store: BenchmarkAddSourceHostG6 / BenchmarkDockerCandidates300 /
+     BenchmarkLegacyPerSourceSamples300 / BenchmarkRegistryCandidates300
+   runner: BenchmarkG6RoundLifecycle100
+   诊断（仅候选侧 A/A + 绝对预算，不作跨版本对照）:
+     BenchmarkRecoveryOwnedWriteChunk / BenchmarkHandoverRingAppendAndCompare /
+     BenchmarkProbeBufferAppendAndDrain
+
+6. 诊断绝对预算（逐字沿用 R0.6 `PLAN-G6-FREEZE.txt` 第 41–45 行，不重新标定、不放宽）
+   BenchmarkRecoveryOwnedWriteChunk：ns/op ≤ 120000，B/op ≤ 1024，allocs/op ≤ 2
+   BenchmarkHandoverRingAppendAndCompare：ns/op ≤ 10000，B/op ≤ 1024，allocs/op ≤ 2
+   BenchmarkProbeBufferAppendAndDrain：ns/op ≤ 20000，B/op ≤ 131072，allocs/op ≤ 2
+
+7. 判定纪律
+   A/A 不通过 ⇒ 总体 INCONCLUSIVE，不得把正式 9/9 PASS 写成 G6 PASS。
+   不得修改统计口径、删除不利样本、事后增加容忍百分比；R0.6 的 INCONCLUSIVE 不改写。
+   不宣称实际提速；源池 69/54/88/638 为 NOT_VERIFIED，未获授权拨打生产源。
