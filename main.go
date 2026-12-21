@@ -444,6 +444,8 @@ func main() {
 		GHCROff:       !cfg.Registry.GHCR,
 		DisabledHosts: cfg.Registry.DisabledHosts,
 		GitHubOff:     !cfg.GitHub.Enabled,
+		// 设置页「分片并行 → 无感换源」；默认 false，保存后需重启生效。
+		ZeroStallBlobHandoverEnabled: cfg.Parallel.SeamlessSwitch,
 		GHMetadata: func() *ghapi.Client {
 			tok := cfg.GitHub.Token()
 			if tok == "" {

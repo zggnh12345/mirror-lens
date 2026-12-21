@@ -257,6 +257,8 @@ var cfgSchema = []cfgField{
 	// 分片并行
 	{Section: "分片并行", Key: "parallel.enabled", Label: "开启分片并行", Kind: "bool", Restart: true,
 		Hint: "只对带可信整份摘要的请求生效", Get: func(c *config.Config) string { return b2s(c.Parallel.Enabled) }, Set: func(c *config.Config, v string) error { c.Parallel.Enabled = parseBool(v); return nil }},
+	{Section: "分片并行", Key: "parallel.seamless_switch", Label: "无感换源", Kind: "bool", Restart: true,
+		Hint: "大文件下载时源站变慢，后台自动换源，下载不卡顿；默认关闭，需重启生效", Get: func(c *config.Config) string { return b2s(c.Parallel.SeamlessSwitch) }, Set: func(c *config.Config, v string) error { c.Parallel.SeamlessSwitch = parseBool(v); return nil }},
 	{Section: "分片并行", Key: "parallel.min_size_mb", Label: "最小分片尺寸", Kind: "int", Unit: "MB", Min: 0, HasMin: true, Restart: true,
 		Hint: "作用：文件小于这个值就不分片，单连接直下。用法：MB；小文件分片反而更慢", Get: func(c *config.Config) string { return i64(c.Parallel.MinSizeMB) }, Set: func(c *config.Config, v string) error { return setInt(&c.Parallel.MinSizeMB, v, 0, 1<<20, true, false) }},
 	{Section: "分片并行", Key: "parallel.chunk_mb", Label: "单片大小", Kind: "int", Unit: "MB", Min: 1, HasMin: true, Restart: true,

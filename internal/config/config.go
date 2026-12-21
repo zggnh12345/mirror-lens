@@ -228,8 +228,10 @@ type Parallel struct {
 	// SwitchMinFileMiB：小于此尺寸不参与换源，重下不划算。
 	// SwitchMaxSentMiB：已发字节的绝对上限；运行时再裁剪到 150MiB 硬上限，
 	// 实际 gate 为 min(min(本值,150MiB), 0.8×total)。
-	WatchMBps            int64 `yaml:"watch_mbps"`
-	WatchSec             int   `yaml:"watch_sec"`
+	WatchMBps int64 `yaml:"watch_mbps"`
+	WatchSec  int   `yaml:"watch_sec"`
+	// SeamlessSwitch 开启无感换源：大文件单流下载中源站变慢时，后台自动换源，客户端不中断。默认 false。
+	SeamlessSwitch       bool  `yaml:"seamless_switch"`
 	SwitchFloorMiBPerSec int64 `yaml:"switch_floor_mib_per_sec"`
 	SwitchMinFileMiB     int64 `yaml:"switch_min_file_mib"`
 	SwitchMaxSentMiB     int64 `yaml:"switch_max_sent_mib"`

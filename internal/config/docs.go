@@ -75,6 +75,7 @@ var fieldDocs = map[string]string{
 	"sources.cleanup_days":                   "归档后多少天彻底删除源记录",
 	"sources.recovery_minutes":               "被熔断的源每隔多少分钟试恢复一次",
 	"parallel.enabled":                       "是否启用多源分片并行下载",
+	"parallel.seamless_switch":               "无感换源：大文件下载时源站变慢，后台自动换源，下载不卡顿（默认关闭，需重启生效）",
 	"parallel.min_size_mb":                   "文件大于该值才分片（MiB）",
 	"parallel.range_ttl":                     "「该源不支持 Range」结论的缓存时长，过期重测（默认 6h）",
 	"parallel.chunk_mb":                      "每个分片的请求大小（MiB）",

@@ -185,6 +185,8 @@ sources:
 
 parallel:
   enabled: true
+  # 无感换源：大文件下载时源站变慢，后台自动换源，下载不卡顿；默认关闭，改后需重启
+  seamless_switch: false
   # 小于这个尺寸不值得分片：多几次握手反而更慢
   min_size_mb: 8
   # 「该源不支持 Range」的结论缓存多久（默认 6h）。过期后重新预检一次，

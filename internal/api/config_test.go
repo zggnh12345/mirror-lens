@@ -23,6 +23,7 @@ func TestConfigViewGroupsAndFields(t *testing.T) {
 	}
 	// 星标源降级的两个参数要能在设置页里改
 	wantKeys := map[string]string{
+		"parallel.enabled": "true", "parallel.seamless_switch": "false",
 		"parallel.degrade_mbps": "4", "parallel.degrade_hold_min": "30",
 		"parallel.watch_mbps": "3", "parallel.watch_sec": "10",
 		"parallel.switch_floor_mib_per_sec": "1", "parallel.switch_min_file_mib": "30",
@@ -100,16 +101,17 @@ func TestApplyConfigValuesValidAndInvalid(t *testing.T) {
 
 	// 合法：改 max_gb 与日志级别
 	changed, _, err := applyConfigValues(c, map[string]string{
-		"cache.max_gb":  "120",
-		"logging.level": "debug",
+		"cache.max_gb":             "120",
+		"logging.level":            "debug",
+		"parallel.seamless_switch": "true",
 	})
 	if err != nil {
 		t.Fatalf("合法改动被拒: %v", err)
 	}
-	if c.Cache.MaxGB != 120 || c.Logging.Level != "debug" {
-		t.Fatalf("改动没套用: %+v", c.Cache)
+	if c.Cache.MaxGB != 120 || c.Logging.Level != "debug" || !c.Parallel.SeamlessSwitch {
+		t.Fatalf("改动没套用: %+v %+v", c.Cache, c.Parallel)
 	}
-	if len(changed) != 2 {
+	if len(changed) != 3 {
 		t.Fatalf("changed 数量不对: %v", changed)
 	}
 

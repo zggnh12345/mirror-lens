@@ -233,8 +233,8 @@ type Options struct {
 	// ReplicaMode 是跨 Registry 副本模式："sequential" 按 priority 顺序尝试，
 	// "race" 首轮两路竞速 + 200ms Digest 投票；空/off 表示关闭（默认）。
 	ReplicaMode string
-	// ZeroStallBlobHandoverEnabled 是 3.5.36 内部测试注入开关：默认 false，
-	// 不写入用户配置/DB/UI。生产默认值改为 true 属外部授权边界。
+	// ZeroStallBlobHandoverEnabled 开启无感换源（配置键 parallel.seamless_switch）。
+	// 默认 false；设置页可改，保存后重启生效；测试也可直接注入。生产默认改为 true 属外部授权边界。
 	ZeroStallBlobHandoverEnabled bool
 
 	// 三类加速的独立开关（默认全开，零值即开启）。
