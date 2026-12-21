@@ -1,1 +1,8 @@
 G7 staging cleanup (2026-12-21): stop staging processes; destroy /opt/data/cache/scratch/ml-3.5.36/g7-staging including DB snapshots, staging configs and secret.key copies. Sanitized summaries remain in docs/evidence/3.5.36/g7/. Production not modified.
+
+2026-12-21 23:55 (R0.8 最终收尾)
+- staging g7c/（含 secret.key 副本、临时管理员口令 bcrypt hash、DB 副本、全部日志）已整体销毁：rm -rf /opt/data/cache/scratch/ml-3.5.36/g7c
+- 临时 Go 程序 repo/tmpbcrypt/（bcrypt 生成）已删除
+- 临时 Go 程序 repo/tmpcsrf/（CSRF 调试）已删除
+- 生产容器未操作：ghcr.io/zggnh12345/mirror-lens:3.5.35 Up 15 hours，StartedAt 未变
+- 证据只保留 docs/evidence/3.5.36/ 下脱敏归档；scratch 下 g7c/ 敏感副本已销毁
