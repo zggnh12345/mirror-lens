@@ -1,0 +1,15 @@
+HEAD: 6159d860a19b016cbdc34c708b1b95022be2df16
+R0.8 G4 门禁汇总（逐条 RC 见同目录 *.log）
+START: 2026-12-21T22:42:20+08:00
+gofmt RC=0
+vet RC=0
+build RC=0
+full-test RC=0
+race-all RC=0
+targeted-repeat RC=0
+check-version RC=0
+named-tests MISSING_COUNT: 0
+switch-config: SWITCH_CONFIG_ASSERT=0
+diffs-check: DIFFS_BAD: 0
+static-binary SHA256: 0a725e175a302d8938e13004633c24de4f5b691cb6727563b8af8a7160d35b10
+END: 2026-12-21T22:42:20+08:00

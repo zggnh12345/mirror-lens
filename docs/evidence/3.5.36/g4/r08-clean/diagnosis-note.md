@@ -8,7 +8,7 @@
 2. `g4/r08` gateway 单包定向复跑（`targeted-repeat-retry.log`）: `ok github.com/.../internal/gateway 4687.481s RC=0`。
 3. `g4/r08-clean`（干净脚本副本，修正正则后的首跑）: base gates 全 RC=0，`targeted-repeat RC=1` 同用例同断言（`g5_acceptance_test.go:604`）。
 4. 隔离复现（2026-12-21 20:30，机器静默 load<1，无并发任务）: `go test ./internal/gateway -run '^TestG5Runtime185MiBFourConcurrent$' -count=20` → **20/20 PASS**（`g4_diag_single.log`，108.6s，每轮 `recovery_parts_left:0 recovery_metas_left:0`），全程零 FAIL。
-5. `g4/r08-clean2`（第三次整门串行重跑）: 进行中，前五关已 RC=0。
+5. `g4/r08-clean2`（第三次整门串行重跑，2026-12-21 21:25-22:42）: **全绿** — gofmt/vet/build/full-test/race-all RC=0，`targeted-repeat RC=0 duration=4759s`，`check-version RC=0`，gates-r08.txt written，`G4_CLEAN2_RC=0`（`g4/r08-clean2/runner.done`）；期间机器无其他并发任务。
 
 ## 判定（按 R0.7 §19 / 任务书「失败重跑归档」）
 

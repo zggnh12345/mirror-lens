@@ -1,0 +1,12 @@
+HEAD: 6159d860a19b016cbdc34c708b1b95022be2df16
+ARGV: named-tests from docs/3.5.36-unattended-delivery-R0.8.md
+START: 2026-12-21T22:42:17+08:00
+----- named-expected -----
+137 /opt/data/cache/scratch/ml-3.5.36/repo/docs/evidence/3.5.36/g4/r08-clean2/named-expected.txt
+----- test-names (go test -list) -----
+2488 /opt/data/cache/scratch/ml-3.5.36/repo/docs/evidence/3.5.36/g4/r08-clean2/test-names.txt
+----- missing (expected - actual) -----
+EXPECTED_COUNT: 137
+TEST_NAMES_COUNT: 2488
+MISSING_COUNT: 0
+END: 2026-12-21T22:42:18+08:00

@@ -1,0 +1,23 @@
+HEAD: ea19f4a52239256201ebf93d4f15bfdee7dcfe9a
+BRANCH: feat/3.5.36-blob-handover
+ARGV: go test -count=20 -timeout 120m ./internal/gateway/... ./internal/scheduler/... ./internal/cache/... ./internal/store/... ./internal/adapter/... ./internal/safehttp/...
+CWD: /opt/data/cache/scratch/ml-3.5.36/repo
+START: 2026-12-21T21:22:58+08:00
+TMPDIR=/tmp GOTOOLCHAIN=local GOFLAGS=-buildvcs=false
+----- output -----
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	4757.738s
+ok  	github.com/zggnh12345/mirror-lens/internal/scheduler	231.770s
+ok  	github.com/zggnh12345/mirror-lens/internal/cache	77.115s
+ok  	github.com/zggnh12345/mirror-lens/internal/store	650.607s
+ok  	github.com/zggnh12345/mirror-lens/internal/store/schema	14.658s
+?   	github.com/zggnh12345/mirror-lens/internal/adapter	[no test files]
+ok  	github.com/zggnh12345/mirror-lens/internal/adapter/ghadapter	0.011s
+ok  	github.com/zggnh12345/mirror-lens/internal/adapter/gitadapter	0.010s
+ok  	github.com/zggnh12345/mirror-lens/internal/adapter/httpadapter	0.009s
+ok  	github.com/zggnh12345/mirror-lens/internal/adapter/raw	0.006s
+ok  	github.com/zggnh12345/mirror-lens/internal/adapter/registryadapter	0.015s
+ok  	github.com/zggnh12345/mirror-lens/internal/safehttp	12.112s
+----- end -----
+END: 2026-12-21T22:42:17+08:00
+DURATION_S: 4759
+RC: 0

@@ -1,0 +1,12 @@
+G7-7 生产隔离证明  ts=2026-12-21T23:02:53+08:00
+staging 进程: pid(s) [161108]  (cmdline 含 /opt/data/cache/scratch/ml-3.5.36/g7c)
+staging 进程 fd 中引用生产宿主路径 /vol1/1000/docker/mirror-lens 的数量: 0
+  （无）
+staging 进程 mountinfo 中含 /vol1/1000/docker/mirror-lens 的挂载数: 0
+  （无）
+生产容器: sha256:0246999111681c4ea1cfa5c9a4f8df0676a4320a0d9c0a542be3839563eb2a9a|2026-12-21T01:14:11.513972296Z|running
+  mount: /vol1/1000/docker/mirror-lens/config /config
+  mount: /vol1/1000/docker/mirror-lens/data /data
+生产容器状态: ghcr.io/zggnh12345/mirror-lens:3.5.35 Up 14 hours
+宿主挂载点含生产路径的 mount 条数: 0
+生产容器 /data 仍在运行（未被 staging 操作）: True
