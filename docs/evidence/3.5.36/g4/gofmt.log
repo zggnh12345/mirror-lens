@@ -1,0 +1,11 @@
+HEAD: bf5be075a96e5fbfdef92f95737b6a3d1781ec41
+BRANCH: feat/3.5.36-blob-handover
+ARGV: /opt/data/cache/scratch/toolchain/go/bin/gofmt -l .
+CWD: /opt/data/cache/scratch/ml-3.5.36/repo
+START: 2026-12-21T09:19:20+08:00
+TMPDIR=/tmp GOTOOLCHAIN=local GOFLAGS=-buildvcs=false
+----- output -----
+----- end -----
+END: 2026-12-21T09:19:20+08:00
+DURATION_S: 0
+RC: 0

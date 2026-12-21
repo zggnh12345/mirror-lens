@@ -1,0 +1,13 @@
+HEAD: 2aab7cd5b4742bfd33eea2ff8d2bf5b57181a2de
+R0.7 G4 门禁汇总（逐条 RC 见同目录 *.log）
+START: 2026-12-21T10:48:20+08:00
+gofmt RC=0
+vet RC=0
+build RC=0
+full-test RC=0
+race-all RC=0
+targeted-repeat RC=0
+check-version RC=0
+named-tests MISSING_COUNT: 0
+static-binary SHA256: 8439769a78a96b89a9489b20dc69224155019b3cb3a3da015e632d20fc646a93
+END: 2026-12-21T10:48:20+08:00

@@ -1,6 +1,7 @@
 # 3.5.36 candidate manifest
 
 candidate_head: 76e5fb70ac3b7e08e263d97aadda4b7b88a31e00
+evidence_head: 2aab7cd5b4742bfd33eea2ff8d2bf5b57181a2de
 baseline_head: 89b077a31f0a483de9c39e6dd25c10cf2ebc8786
 taskbook: docs/3.5.36-unattended-delivery-R0.7.md
 taskbook_sha256: 42acb7dbd8a770057b240524caf2d13f10190833cf78ac9a0b48722fd47ed2d2
@@ -9,10 +10,10 @@ taskbook_r05_sha256: 08c27405f2cf324dad66c34c5484e4c3245753b0213cb440fa5720e3faa
 version_constant: 3.5.36
 toolchain: go1.27.3 linux/amd64
 g6_sampling_tmpdir: /dev/shm (tmpfs)
-static_binary_sha256: MISSING
+static_binary_sha256: 8439769a78a96b89a9489b20dc69224155019b3cb3a3da015e632d20fc646a93
 static_binary_path: /tmp/mirror-lens-3.5.36 (构建产物，未发布)
-sha256sums_sha256: 671e762cbaa9650aa7a2359049bf61df832615b0b80e591b0ff7d9fb0cb8fafc
+sha256sums_sha256: 1d4c0b6205b0589b5374161df9ebf2f41668d7adfc4e5575e6ee5f036144fea4
 zero_stall_blob_handover_enabled_default: false
 image_identity: 未绑定（本版不要求镜像身份，发布授权前不做）
 evidence_sha256sums: docs/evidence/3.5.36/SHA256SUMS
-verdict: PENDING_G4_G5_G6
+verdict: CANDIDATE_READY (本地候选；外部发布动作未授权未执行)

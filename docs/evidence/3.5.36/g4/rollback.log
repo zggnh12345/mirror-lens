@@ -1,0 +1,102 @@
+HEAD: d76902041452562f37d6171096f07eaa931ecd06
+BRANCH: feat/3.5.36-blob-handover
+START: 2026-12-20T22:38:02+08:00
+COMMITS: 39f6bd2 aa91401 de8e68c 6e44060 bcdd523 e967e1d ba82a8d
+----- output -----
+=== revert 39f6bd2 ===
+CONFLICT rc=1; abort
+Auto-merging internal/scheduler/scheduler.go
+CONFLICT (content): Merge conflict in internal/scheduler/scheduler.go
+CONFLICT (modify/delete): internal/store/p0_speed_test.go deleted in parent of 39f6bd2 (perf(scheduler): P0 初始选源修正 — Sticky 需新鲜快速样本、慢源降级层) and modified in HEAD.  Version HEAD of internal/store/p0_speed_test.go left in tree.
+Auto-merging internal/store/sources.go
+CONFLICT (content): Merge conflict in internal/store/sources.go
+error: could not revert 39f6bd2... perf(scheduler): P0 初始选源修正 — Sticky 需新鲜快速样本、慢源降级层
+hint: After resolving the conflicts, mark them with
+hint: "git add/rm <pathspec>", then run
+hint: "git revert --continue".
+hint: You can instead skip this commit with "git revert --skip".
+hint: To abort and get back to the state before "git revert",
+hint: run "git revert --abort".
+hint: Disable this message with "git config advice.mergeConflict false"
+RESULT 39f6bd2 CONFLICT_ABORT
+=== revert aa91401 ===
+CONFLICT rc=1; abort
+CONFLICT (modify/delete): internal/gateway/p1a_fix_test.go deleted in parent of aa91401 (fix(gateway): P1a 前置修复 — 短写检查/reader generation 屏障/探测结算 exactly-once/slow 拆分) and modified in HEAD.  Version HEAD of internal/gateway/p1a_fix_test.go left in tree.
+Auto-merging internal/gateway/parallel.go
+CONFLICT (content): Merge conflict in internal/gateway/parallel.go
+Auto-merging internal/gateway/stream.go
+CONFLICT (content): Merge conflict in internal/gateway/stream.go
+Auto-merging internal/gateway/watch.go
+CONFLICT (content): Merge conflict in internal/gateway/watch.go
+error: could not revert aa91401... fix(gateway): P1a 前置修复 — 短写检查/reader generation 屏障/探测结算 exactly-once/slow 拆分
+hint: After resolving the conflicts, mark them with
+hint: "git add/rm <pathspec>", then run
+hint: "git revert --continue".
+hint: You can instead skip this commit with "git revert --skip".
+hint: To abort and get back to the state before "git revert",
+hint: run "git revert --abort".
+hint: Disable this message with "git config advice.mergeConflict false"
+RESULT aa91401 CONFLICT_ABORT
+=== revert de8e68c ===
+CONFLICT rc=1; abort
+CONFLICT (modify/delete): internal/gateway/handover.go deleted in parent of de8e68c (feat(gateway): P1b/P2 零停顿后台追赶引擎与 Blob 冷流 A1 接入（默认关闭）) and modified in HEAD.  Version HEAD of internal/gateway/handover.go left in tree.
+Auto-merging internal/gateway/stream.go
+CONFLICT (content): Merge conflict in internal/gateway/stream.go
+error: could not revert de8e68c... feat(gateway): P1b/P2 零停顿后台追赶引擎与 Blob 冷流 A1 接入（默认关闭）
+hint: After resolving the conflicts, mark them with
+hint: "git add/rm <pathspec>", then run
+hint: "git revert --continue".
+hint: You can instead skip this commit with "git revert --skip".
+hint: To abort and get back to the state before "git revert",
+hint: run "git revert --abort".
+hint: Disable this message with "git config advice.mergeConflict false"
+RESULT de8e68c CONFLICT_ABORT
+=== revert 6e44060 ===
+CONFLICT rc=1; abort
+Auto-merging internal/gateway/handover.go
+CONFLICT (content): Merge conflict in internal/gateway/handover.go
+Auto-merging internal/gateway/parallel.go
+Auto-merging internal/gateway/stream.go
+CONFLICT (content): Merge conflict in internal/gateway/stream.go
+error: could not revert 6e44060... fix(gateway): 关闭 G3 三份审查的 7 项 P1（激活竞态/结算顺序/generation 注册/令牌/8s deadline）
+hint: After resolving the conflicts, mark them with
+hint: "git add/rm <pathspec>", then run
+hint: "git revert --continue".
+hint: You can instead skip this commit with "git revert --skip".
+hint: To abort and get back to the state before "git revert",
+hint: run "git revert --abort".
+hint: Disable this message with "git config advice.mergeConflict false"
+RESULT 6e44060 CONFLICT_ABORT
+=== revert bcdd523 ===
+CONFLICT rc=1; abort
+Auto-merging internal/gateway/stream.go
+CONFLICT (modify/delete): internal/scheduler/probe_token_test.go deleted in parent of bcdd523 (fix(gateway): 关闭 G3-D/E 两项新 P1（ACTIVE 提前 return 租约泄漏、失效令牌导致故障记账丢失）) and modified in HEAD.  Version HEAD of internal/scheduler/probe_token_test.go left in tree.
+error: could not revert bcdd523... fix(gateway): 关闭 G3-D/E 两项新 P1（ACTIVE 提前 return 租约泄漏、失效令牌导致故障记账丢失）
+hint: After resolving the conflicts, mark them with
+hint: "git add/rm <pathspec>", then run
+hint: "git revert --continue".
+hint: You can instead skip this commit with "git revert --skip".
+hint: To abort and get back to the state before "git revert",
+hint: run "git revert --abort".
+hint: Disable this message with "git config advice.mergeConflict false"
+RESULT bcdd523 CONFLICT_ABORT
+=== revert e967e1d ===
+revert commit d3d53ca
+RUN go test -count=1 -timeout 300s ./internal/version ./internal/gateway
+ok  	github.com/zggnh12345/mirror-lens/internal/version	0.014s
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	248.518s
+TEST_RC=0
+RESULT e967e1d REVERT_TEST_PASS
+=== revert ba82a8d ===
+CONFLICT rc=1; abort
+CONFLICT (rename/delete): docs/evidence/3.5.36/g6/fixture/stream_g6_bench_test.go renamed to docs/evidence/3.5.36/g6/fixture/stream_g6_bench_test.go.txt in HEAD, but deleted in parent of ba82a8d (fix(3.5.36): 收口 G5/G6 验收、实现修复与证据).
+error: could not revert ba82a8d... fix(3.5.36): 收口 G5/G6 验收、实现修复与证据
+hint: After resolving the conflicts, mark them with
+hint: "git add/rm <pathspec>", then run
+hint: "git revert --continue".
+hint: You can instead skip this commit with "git revert --skip".
+hint: To abort and get back to the state before "git revert",
+hint: run "git revert --abort".
+hint: Disable this message with "git config advice.mergeConflict false"
+RESULT ba82a8d CONFLICT_ABORT
+END: 2026-12-20T22:42:15+08:00

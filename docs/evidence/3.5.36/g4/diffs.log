@@ -1,2 +1,138 @@
-HEAD=e967e1dd57f6dbf865f5b19762a8b2bb9b2bd7f9
-DIFF_LINES=0
+BASE: 89b077a31f0a483de9c39e6dd25c10cf2ebc8786
+HEAD: 2aab7cd5b4742bfd33eea2ff8d2bf5b57181a2de
+START: 2026-12-21T10:48:20+08:00
+--- schema ---
+$ git diff 89b077a..HEAD --stat -- internal/store/schema cmd/db-migrate
+--- config ---
+$ git diff 89b077a..HEAD --stat -- internal/config config.example.yaml internal/api/web
+--- deps ---
+$ git diff 89b077a..HEAD --stat -- go.mod go.sum
+--- all ---
+$ git diff 89b077a..HEAD --stat
+ docs/3.5.36-plan.md                                |  208 ++
+ docs/3.5.36-unattended-delivery-R0.1.md            | 1017 ++++++++
+ docs/3.5.36-unattended-delivery-R0.2.md            | 1117 ++++++++
+ docs/3.5.36-unattended-delivery-R0.3.md            | 1159 +++++++++
+ docs/3.5.36-unattended-delivery-R0.4.md            | 1184 +++++++++
+ docs/3.5.36-unattended-delivery-R0.5.md            | 1187 +++++++++
+ docs/3.5.36-unattended-delivery-R0.6.md            | 1191 +++++++++
+ docs/3.5.36-unattended-delivery-R0.7.md            | 1199 +++++++++
+ docs/evidence/3.5.36/MANIFEST.txt                  |   95 +
+ docs/evidence/3.5.36/SHA256SUMS                    |   89 +
+ docs/evidence/3.5.36/final/candidate-manifest.txt  |   18 +
+ docs/evidence/3.5.36/final/final-verdict.md        |   33 +
+ docs/evidence/3.5.36/g0/BRIEF.md                   |   16 +
+ docs/evidence/3.5.36/g0/baseline-gates.txt         |   26 +
+ docs/evidence/3.5.36/g0/baseline-race.log          |   44 +
+ docs/evidence/3.5.36/g0/baseline-test.log          |   44 +
+ docs/evidence/3.5.36/g0/baseline-tests.txt         | 2509 ++++++++++++++++++
+ docs/evidence/3.5.36/g0/baseline.txt               |   52 +
+ docs/evidence/3.5.36/g0/digest-range-matrix.md     |  176 ++
+ docs/evidence/3.5.36/g0/offset-contract.md         |  629 +++++
+ docs/evidence/3.5.36/g0/probe-settlement-matrix.md |  234 ++
+ docs/evidence/3.5.36/g0/recovery-branch-matrix.md  |   88 +
+ docs/evidence/3.5.36/g0/run-baseline.sh            |   21 +
+ docs/evidence/3.5.36/g0/scheduler-order-matrix.md  |  144 +
+ docs/evidence/3.5.36/g0/sealed-usage-matrix.md     |   84 +
+ docs/evidence/3.5.36/g0/source-callgraph.md        |   85 +
+ docs/evidence/3.5.36/g0/source-pool-matrix.md      |   55 +
+ docs/evidence/3.5.36/g0/worker-lifecycle.md        |  228 ++
+ docs/evidence/3.5.36/g1/PLAN-FREEZE-R0.6.txt       |   11 +
+ docs/evidence/3.5.36/g1/PLAN-FREEZE-R0.7.txt       |   86 +
+ docs/evidence/3.5.36/g1/PLAN-FREEZE.txt            |   58 +
+ docs/evidence/3.5.36/g1/review-taskbook-r02-a.md   |  102 +
+ docs/evidence/3.5.36/g1/review-taskbook-r02-b.md   |  217 ++
+ docs/evidence/3.5.36/g1/review-taskbook-r03-a.md   |  109 +
+ docs/evidence/3.5.36/g1/review-taskbook-r03-b.md   |  117 +
+ docs/evidence/3.5.36/g1/review-taskbook-r04-a.md   |  105 +
+ docs/evidence/3.5.36/g1/review-taskbook-r04-b.md   |   89 +
+ docs/evidence/3.5.36/g1/review-taskbook-r05-a.md   |   77 +
+ docs/evidence/3.5.36/g1/review-taskbook-r05-b.md   |  101 +
+ docs/evidence/3.5.36/g1/review-taskbook-r06-a.md   |  172 ++
+ docs/evidence/3.5.36/g1/review-taskbook-r06-b.md   |  164 ++
+ docs/evidence/3.5.36/g1/review-taskbook-r07-a.md   |  188 ++
+ docs/evidence/3.5.36/g1/review-taskbook-r07-b.md   |  248 ++
+ docs/evidence/3.5.36/g2/implementation-summary.md  |   34 +
+ docs/evidence/3.5.36/g2/test-file-original.sha256  |    2 +
+ docs/evidence/3.5.36/g2/test-manifest.tsv          |  136 +
+ docs/evidence/3.5.36/g3/review-a.md                |   92 +
+ docs/evidence/3.5.36/g3/review-b.md                |  119 +
+ docs/evidence/3.5.36/g3/review-c.md                |  150 ++
+ docs/evidence/3.5.36/g3/review-closure.md          |   33 +
+ docs/evidence/3.5.36/g3/review-d.md                |  121 +
+ docs/evidence/3.5.36/g3/review-e.md                |  106 +
+ docs/evidence/3.5.36/g3/review-final.md            |  110 +
+ docs/evidence/3.5.36/g4/build.log                  |    0
+ docs/evidence/3.5.36/g4/check-version.log          |    1 +
+ docs/evidence/3.5.36/g4/diffs.log                  |    2 +
+ docs/evidence/3.5.36/g4/gates-final.txt            |   11 +
+ docs/evidence/3.5.36/g4/gates-first-pass.txt       |    9 +
+ docs/evidence/3.5.36/g4/named-expected.txt         |  135 +
+ docs/evidence/3.5.36/g4/named-missing.txt          |   61 +
+ docs/evidence/3.5.36/g4/named-tests.log            |    4 +
+ docs/evidence/3.5.36/g4/race.log                   |   44 +
+ docs/evidence/3.5.36/g4/static-binary.log          |   20 +
+ docs/evidence/3.5.36/g4/test-names.txt             | 2416 +++++++++++++++++
+ docs/evidence/3.5.36/g4/test.log                   |   44 +
+ docs/evidence/3.5.36/g4/vet.log                    |    0
+ docs/evidence/3.5.36/g5/client-timeline.jsonl      |    2 +
+ .../3.5.36/g5/digest-and-cache-verification.txt    |   12 +
+ docs/evidence/3.5.36/g5/fixture-topology.md        |   55 +
+ docs/evidence/3.5.36/g5/old-source-timeline.jsonl  |    4 +
+ docs/evidence/3.5.36/g5/recovery-session.jsonl     |    4 +
+ docs/evidence/3.5.36/g5/runtime-summary.md         |   35 +
+ .../evidence/3.5.36/g5/target-probe-timeline.jsonl |    5 +
+ docs/evidence/3.5.36/g6/PERFORMANCE.md             |   60 +
+ docs/evidence/3.5.36/g6/PLAN-G6-FREEZE.txt         |   52 +
+ docs/evidence/3.5.36/g6/aa-rerun/base_rounds.txt   |  588 +++++
+ .../3.5.36/g6/aa-rerun/cand_diag_rounds.txt        |  196 ++
+ docs/evidence/3.5.36/g6/aa-rerun/cand_rounds.txt   |  588 +++++
+ docs/evidence/3.5.36/g6/aa-run1/base_rounds.txt    |  588 +++++
+ .../3.5.36/g6/aa-run1/cand_diag_rounds.txt         |  196 ++
+ docs/evidence/3.5.36/g6/aa-run1/cand_rounds.txt    |  588 +++++
+ docs/evidence/3.5.36/g6/aa/base_rounds.txt         |  588 +++++
+ docs/evidence/3.5.36/g6/aa/cand_diag_rounds.txt    |  196 ++
+ docs/evidence/3.5.36/g6/aa/cand_rounds.txt         |  588 +++++
+ docs/evidence/3.5.36/g6/analyze_g6.py              |  269 ++
+ docs/evidence/3.5.36/g6/binary-sha256.txt          |   13 +
+ .../g6/fixture/stream_g6_bench_test.go.baseline    |  121 +
+ .../3.5.36/g6/fixture/stream_g6_bench_test.go.txt  |  121 +
+ .../3.5.36/g6/formal/base_vs_cand_rounds.txt       |  588 +++++
+ .../evidence/3.5.36/g6/r07/PLAN-G6-FREEZE-R0.7.txt |   65 +
+ docs/evidence/3.5.36/g6/r07/analyze_g6.py          |  269 ++
+ docs/evidence/3.5.36/g6/r07/run_g6.py              |  158 ++
+ docs/evidence/3.5.36/g6/run_g6.py                  |  108 +
+ docs/evidence/3.5.36/g6/summary.json               | 2749 ++++++++++++++++++++
+ internal/gateway/g5_acceptance_test.go             |  862 ++++++
+ internal/gateway/g6_diag_bench_test.go             |  136 +
+ internal/gateway/gateway.go                        |   81 +-
+ internal/gateway/handover.go                       |  646 +++++
+ internal/gateway/handover_g3_test.go               |   56 +
+ internal/gateway/handover_named2_test.go           |  200 ++
+ internal/gateway/handover_named_test.go            |  250 ++
+ internal/gateway/handover_test.go                  |  242 ++
+ internal/gateway/ho_missing_a2_test.go             |  795 ++++++
+ internal/gateway/ho_missing_a_test.go              |  695 +++++
+ internal/gateway/ho_missing_b_test.go              | 1047 ++++++++
+ internal/gateway/ho_missing_c1_test.go             |  529 ++++
+ internal/gateway/ho_missing_c2_test.go             |  612 +++++
+ internal/gateway/ho_missing_d1_test.go             |  864 ++++++
+ internal/gateway/ho_missing_d2_test.go             |  404 +++
+ internal/gateway/p1_fix.go                         |   14 +
+ internal/gateway/p1a_fix_test.go                   |  152 ++
+ internal/gateway/parallel.go                       |   73 +-
+ internal/gateway/stream.go                         |  255 +-
+ internal/gateway/stream_g6_bench_test.go           |  121 +
+ internal/gateway/watch.go                          |   32 +-
+ internal/scheduler/p0_order_test.go                |  163 ++
+ internal/scheduler/probe_token_test.go             |   35 +
+ internal/scheduler/retryafter_test.go              |    7 +
+ internal/scheduler/scheduler.go                    |   48 +-
+ internal/scheduler/t_gaps_test.go                  |    7 +
+ internal/store/p0_speed_test.go                    |   56 +
+ internal/store/sources.go                          |   99 +-
+ internal/version/release_target_test.go            |    6 +-
+ internal/version/version.go                        |    2 +-
+ main_r4_test.go                                    |    4 +-
+ 125 files changed, 35623 insertions(+), 102 deletions(-)
+END: 2026-12-21T10:48:20+08:00

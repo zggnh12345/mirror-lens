@@ -1,0 +1,6 @@
+# G6 冻结记录补记（采样后归档说明）
+
+- 最终代码/证据提交：`d76902041452562f37d6171096f07eaa931ecd06`（G6 二进制由该提交的父提交 `ba82a8d` 工作树构建；两提交之间仅 `docs/evidence/3.5.36/g5` 与 G6 fixture 证据副本改名，无生产/测试源代码差异）。
+- 理论冻结时 `PLAN-G6-FREEZE.txt` 记录候选 HEAD `a4a22f6` 加“工作树另含本轮未提交修复”；这些修复最终落入 `ba82a8d`，未修改冻结方法、benchmark 列表、fixture 字节或统计门槛。
+- `fixture/stream_g6_bench_test.go` 因 `go vet ./...`/`go test ./...` 会扫描 `docs/` 下 `.go` 文件，归档副本改名为 `fixture/stream_g6_bench_test.go.txt`（字节与 SHA-256 不变）；`fixture/stream_g6_bench_test.go.baseline` 亦为基线副本。
+- A/A 首轮结果保留在 `aa-run1/`；按冻结统计规则重跑一次的结果在 `aa/`，因 `BenchmarkAddSourceHostG6` 的 ns/op P50 相对差 7.2% 仍不通过，按 §15.1/§15.4 结论为 `INCONCLUSIVE`，未修改统计口径或门槛。

@@ -1,0 +1,33 @@
+# 3.5.36 收尾清理记录（R0.7）
+
+原则：证据入库后删除临时产物；R0.5/R0.6 历史文件与样本一律保留；scratch 属临时区，清理后冻结条款中的相关引用仅作历史经过说明。
+
+## 已归档（保留）
+
+- `scripts/`：本轮临时脚本源码与 SHA256SUMS（9 项，含 make_r07.py、final_gates_r07.sh、run_g6_r07.py、
+  analyze_g6_r07.py、make_g5_docs_v2.py、make_evidence_manifest_r07.py、make_g6_r07_docs.py、
+  run_g5_r07.sh、pilot_tmpfs.py）。
+- `g6/r07/`：R0.7 全部 G6 原始样本、冻结记录、脚本、summary.json、PERFORMANCE.md、df-log.jsonl。
+- `g6/` 顶层：R0.6 冻结记录、fixture、aa/、aa-run1/、aa-rerun/、formal/、summary.json、PERFORMANCE.md
+  原样保留，R0.7 未覆盖任何一项。
+- `g5/r07/g5-all.log`：R0.7 G5 原始 JSON/PASS 日志；`g5/runtime-summary.md` 由该日志生成。
+- `g4/*.log`：R0.7 G4 逐条门禁日志（HEAD、ARGV、START、ENV、RC、DURATION_S 齐全）。
+- `g1/`：R0.1–R0.7 冻结记录与各轮独立审核报告；R0.7 双复核 PASS 报告绑定最终 SHA。
+
+## 待删除（临时，非证据）
+
+- `/opt/data/cache/scratch/ml-3.5.36/pilot_tmpfs.py`、`pilot-tmpfs.out`、`pilot-tmpfs/`：
+  环境选择诊断，3 轮 tmpfs A/A，`BAD: []`；不进 `g6/r07/aa/`、不参与判定。
+- `/opt/data/cache/scratch/ml-3.5.36/g6/r07bin/`：G6 测试二进制（base/cand 各 3 个 + A/A 副本），
+  SHA-256 已记入 `g6/r07/PLAN-G6-FREEZE-R0.7.txt` 与 `aa-binary-sha256.txt`。
+- `/opt/data/cache/scratch/ml-3.5.36/g6/baseline/`：R0.6 基线解包 worktree，fixture SHA 已记入冻结记录。
+- `/opt/data/cache/scratch/ml-3.5.36/g5-*.log`、`g5-all.log`（scratch 副本）：证据副本已入 `g5/r07/`。
+- `/tmp/mirror-lens-3.5.36`：静态构建产物，SHA-256 `8439769a78a96b89a9489b20dc69224155019b3cb3a3da015e632d20fc646a93`
+  已记入 `g4/static-binary.log` 与 `final/candidate-manifest.txt`，未发布。
+- 其余临时脚本在 `scripts/` 归档后仅保留证据副本。
+
+## 不删除
+
+- `/opt/workspace/2026-12-20/3.5.36无人值守交付/` 的 R0.5 任务书、旧 bundle 与旧结论：历史交付物保留。
+- `/opt/data/cache/scratch/ml-3.5.36/final-verdict.md` 等旧文档：如属历史文档，保留但不作为最终结论。
+- 任何凭据、证书、签名 URL、认证头：本轮未发现、未写入证据；无需删除，亦不得输出。

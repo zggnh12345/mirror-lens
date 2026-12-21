@@ -1,0 +1,12 @@
+HEAD: 2aab7cd5b4742bfd33eea2ff8d2bf5b57181a2de
+ARGV: grep -rnE 'ZeroStallBlobHandoverEnabled[[:space:]]*[:=][[:space:]]*true' --include='*.go' . | grep -v '_test[.]go'
+START: 2026-12-21T10:48:19+08:00
+GREP_RC: 1
+----- all occurrences -----
+./internal/gateway/gateway.go:236:	// ZeroStallBlobHandoverEnabled 是 3.5.36 内部测试注入开关：默认 false，
+./internal/gateway/gateway.go:238:	ZeroStallBlobHandoverEnabled bool
+./internal/gateway/gateway.go:360:		zeroStallHandover: o.ZeroStallBlobHandoverEnabled,
+./internal/gateway/handover_test.go:13:	if o.ZeroStallBlobHandoverEnabled {
+./internal/gateway/stream_g6_bench_test.go:23:// ZeroStallBlobHandoverEnabled 关闭（生产默认）时的普通单源 blob 流式
+./internal/gateway/ho_missing_b_test.go:160:		ZeroStallBlobHandoverEnabled: zeroStall,
+END: 2026-12-21T10:48:19+08:00
