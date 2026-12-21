@@ -48,9 +48,25 @@ type parSource struct {
 	ctype string
 }
 
+// seamlessHandoverCandidate 判断本次冷请求是否应让行单流无停顿交接（A1）。
+// 复用冷恢复资格 qualifyRecovery：开关开启且资格通过，说明单流路径后续
+// blobHandoverEligible 必然成立（recoveryOwned 由 qualifyRecovery 保证、
+// pm==nil/prev==nil/have==0 由 fillStream 调用点保证）。彻底方案见
+// docs/3.5.37-parallel-handover-remediation-plan.md；此处只做最小分流。
+func (g *Gateway) seamlessHandoverCandidate(r *http.Request, plan *adapter.Plan) bool {
+	if g == nil || !g.zeroStallHandover {
+		return false
+	}
+	_, ok := g.qualifyRecovery(r, plan)
+	return ok
+}
+
 // tryParallel 返回 true 表示已接管（可能已写出字节）；
 // false 表示什么都没写，调用方继续单流。
 func (g *Gateway) tryParallel(w http.ResponseWriter, r *http.Request, plan *adapter.Plan) bool {
+	if g.seamlessHandoverCandidate(r, plan) {
+		return false
+	}
 	if !g.par.Enabled || g.par.Workers < 2 || g.par.ChunkSize <= 0 {
 		return false
 	}
