@@ -55,6 +55,25 @@ func TestDefaults(t *testing.T) {
 	}
 }
 
+// 无感换源开关：默认 false；YAML 显式 true 时必须读入 Parallel.SeamlessSwitch。
+func TestSeamlessSwitchConfigLoad(t *testing.T) {
+	c, err := Load("", false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if c.Parallel.SeamlessSwitch {
+		t.Fatal("parallel.seamless_switch 默认必须为 false")
+	}
+	p := write(t, "parallel:\n  seamless_switch: true\n")
+	c, err = Load(p, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !c.Parallel.SeamlessSwitch {
+		t.Fatal("parallel.seamless_switch: true 未生效")
+	}
+}
+
 // 只写 limits.enabled: false 就关掉，其余字段仍可留空。
 func TestLimitsPartialConfig(t *testing.T) {
 	p := write(t, `

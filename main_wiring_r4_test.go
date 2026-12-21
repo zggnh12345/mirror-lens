@@ -118,3 +118,66 @@ func TestMainInjectsAllowFakeIPEverywhere(t *testing.T) {
 		}
 	}
 }
+
+// 无感换源开关必须由 main.go 从 cfg.Parallel.SeamlessSwitch 传入 gateway.Options，
+// 不允许常量或其它字段替代。
+func TestMainWiresSeamlessSwitch(t *testing.T) {
+	file, err := parser.ParseFile(token.NewFileSet(), "main.go", nil, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	isSeamlessCfg := func(expr ast.Expr) bool {
+		sel, ok := expr.(*ast.SelectorExpr)
+		if !ok || sel.Sel.Name != "SeamlessSwitch" {
+			return false
+		}
+		par, ok := sel.X.(*ast.SelectorExpr)
+		if !ok || par.Sel.Name != "Parallel" {
+			return false
+		}
+		cfg, ok := par.X.(*ast.Ident)
+		return ok && cfg.Name == "cfg"
+	}
+	foundNew := false
+	wired := false
+	ast.Inspect(file, func(n ast.Node) bool {
+		call, ok := n.(*ast.CallExpr)
+		if !ok {
+			return true
+		}
+		fn, ok := call.Fun.(*ast.SelectorExpr)
+		if !ok || fn.Sel.Name != "New" {
+			return true
+		}
+		id, ok := fn.X.(*ast.Ident)
+		if !ok || id.Name != "gateway" || len(call.Args) != 2 {
+			return true
+		}
+		foundNew = true
+		opts, ok := call.Args[1].(*ast.CompositeLit)
+		if !ok {
+			t.Fatal("gateway.New Options must be explicit for SeamlessSwitch wiring")
+		}
+		for _, elt := range opts.Elts {
+			kv, ok := elt.(*ast.KeyValueExpr)
+			if !ok {
+				continue
+			}
+			key, ok := kv.Key.(*ast.Ident)
+			if ok && key.Name == "ZeroStallBlobHandoverEnabled" {
+				if !isSeamlessCfg(kv.Value) {
+					t.Error("gateway.Options.ZeroStallBlobHandoverEnabled must receive cfg.Parallel.SeamlessSwitch")
+				} else {
+					wired = true
+				}
+			}
+		}
+		return true
+	})
+	if !foundNew {
+		t.Fatal("main.go missing gateway.New")
+	}
+	if !wired {
+		t.Fatal("gateway.Options missing ZeroStallBlobHandoverEnabled wired from cfg.Parallel.SeamlessSwitch")
+	}
+}
