@@ -36,6 +36,10 @@ type hobFixture struct {
 	targetHits   atomic.Int64
 	mu           sync.Mutex
 	targetRanges []string
+	// lastOld 记录最近一次真实 TCP 流式响应使用的慢速旧源 Body；
+	// 交接激活时会 Close 该 Body（g5SlowBody.closed 关闭），测试据此
+	// 等待“接管已生效”再注入目标断流，避免固定 sleep 与旧源分块节奏赛跑。
+	lastOld atomic.Pointer[g5SlowBody]
 }
 
 type hobWriter struct {

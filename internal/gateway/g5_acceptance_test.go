@@ -314,6 +314,7 @@ func g5RealServer(t *testing.T, f *hobFixture, plans map[string]*adapter.Plan, o
 			return
 		}
 		old := newG5SlowBody(f.data, oldGap, oldAgg)
+		f.lastOld.Store(old)
 		resp := &http.Response{
 			StatusCode:    http.StatusOK,
 			Header:        http.Header{"Content-Type": {"application/octet-stream"}},
@@ -658,7 +659,22 @@ func TestG5RuntimePostHandoverAbortRealTCP(t *testing.T) {
 	case <-time.After(12 * time.Second):
 		t.Fatal("target did not deliver probe/handover lead")
 	}
-	time.Sleep(100 * time.Millisecond)
+	// 等待交接真正激活（激活会 Close 旧源 Body），再让目标断流。
+	// 固定 100ms sleep 与旧源 110ms/64KiB 的分块节奏赛跑：若在 PROBING
+	// 阶段就断流，目标按探测失败结算、旧源继续慢速供数，客户端 10s 内
+	// 不会退出（-count=20 偶发失败即此竞态）。
+	hobWait(t, 5*time.Second, "handover activation (old source closed)", func() bool {
+		ob := f.lastOld.Load()
+		if ob == nil {
+			return false
+		}
+		select {
+		case <-ob.closed:
+			return true
+		default:
+			return false
+		}
+	})
 	release()
 	var res g5ClientResult
 	select {
