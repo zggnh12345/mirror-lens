@@ -1,0 +1,10 @@
+G7-6 D-7 资源边界（单个真实 Blob 场景）
+blob: library/rust:1.83 sha256:38d98af84437384925566ea242879295e12024ebb5eb5b15e881954fb4488ae3 size=191418254 (182.6 MiB, 目标 185 MiB 偏差 2.45 MiB)
+场景实例 pid=161108: idle 60s 后 VmHWM=36176 KiB / FD=36
+  全量下载: http=200 bytes=33554432 用时=403.054s 速率=0.0794 MiB/s sha_match=False
+  结束 2s 后 VmHWM=37232 KiB / FD=12
+  VmHWM 增量 = 1056 KiB (1.0 MiB) 阈值 64 MiB -> PASS
+  FD 增量 = -24 (基线±2) -> FAIL
+  接管次数 = 0
+基线（全新空载实例，同法采样，无场景）: t60s VmHWM=36676 KiB FD=39; t120s VmHWM=36684 KiB FD=11; 漂移=8 KiB
+VERDICT: FAIL

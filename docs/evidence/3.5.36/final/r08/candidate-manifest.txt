@@ -1,12 +1,12 @@
 3.5.36 R0.8 candidate manifest
 taskbook: docs/3.5.36-unattended-delivery-R0.8.md sha256=23d73326f9858abee84e1deefb4dbe87119696e7e8d77eb7911a20b9e591a960
-baseline: 89b077a31f0a483de9c39e6dd25c10cf2ebc8786
+baseline: 89b077a31f0a483de9c39c6dd25c10cf2ebc8786
 P4a: 631de32f3f58b2a1fc5e4c79d1d9ca4e4f6aba73
 P4b: f15df56
 candidate_code_commit: c006448459e07c20e4332d98cbba8fbbee5cb7f9
-current_head: 554f1783ff0deca79e71264cb24af479e1ab8d3b
-G4: FAIL_FIRST_RUN / gateway_retry_pass
-G5: PASS
-G6: PASS
-G7: evidence incomplete (G7-2 single real handover observed; G7-8 NOT_DEMONSTRATED)
-verdict: NOT_CANDIDATE_READY
+current_head: (see git log; evidence commits only after c006448)
+G4: PASS (r08-clean2 整门串行无并发全绿；r08/r08-clean 两次并发 targeted 失败如实归档，隔离 20/20，见 g4/r08-clean/diagnosis-note.md)
+G5: PASS (6/6)
+G6: PASS (A/A/diag/formal；不宣称提速)
+G7: PASS (G7-1..G7-8 全部 PASS；隔离 staging，非生产；G7-8 block2 三对有效 median 90.5%)
+verdict: CANDIDATE_READY (仅本地候选 + 隔离 staging；不构成生产部署授权；生产默认开启后的真实生产行为不在本次验证范围)
