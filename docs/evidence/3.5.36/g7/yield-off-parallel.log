@@ -1,0 +1,18 @@
+{"time":"2026-12-22T07:25:06.434800742+08:00","level":"INFO","msg":"mirror-lens 3.5.36 commit=unknown built=unknown"}
+{"time":"2026-12-22T07:25:06.437620153+08:00","level":"INFO","msg":"已加载设置页保存的 GitHub Token（Release 摘要 API 可用）"}
+{"time":"2026-12-22T07:25:07.135496791+08:00","level":"INFO","msg":"已补 52 个源的站点名"}
+{"time":"2026-12-22T07:25:07.135522793+08:00","level":"INFO","msg":"Registry 加速已开: /v2/ → registry-1.docker.io（docker=true ghcr=true 多源范围=8 禁用Host=0）"}
+{"time":"2026-12-22T07:25:07.135679595+08:00","level":"INFO","msg":"仓库凭据对账完成：变更 0 条，隔离 0 个 Host"}
+{"time":"2026-12-22T07:25:07.135801218+08:00","level":"INFO","msg":"私有分片内存窗口","并发文件":2,"worker":4,"段大小MB":4,"最坏MB":32}
+{"time":"2026-12-22T07:25:07.13581076+08:00","level":"INFO","msg":"代理路径匿名放行（auth.require_token=false），面板仍需登录"}
+{"time":"2026-12-22T07:25:07.135822223+08:00","level":"INFO","msg":"成功结论有效期 24h0m0s（ML_RECOVERY_TTL）"}
+{"time":"2026-12-22T07:25:07.135826405+08:00","level":"INFO","msg":"sources.dynamic 在 3.0 已失效（容量改由 headroom 决定），本实例按固定配额运行"}
+{"time":"2026-12-22T07:25:07.135904779+08:00","level":"INFO","msg":"多源调度已开：每个协议最多试 3 个源，速度饱和点 12000 KB/s"}
+{"time":"2026-12-22T07:25:07.136050138+08:00","level":"INFO","msg":"缓存上限 10 GB"}
+{"time":"2026-12-22T07:25:07.136092991+08:00","level":"INFO","msg":"入口限流已开: 全局 20/s 并发 200 | 每 IP 600/分 并发 32 | 每 Token 1200/分 并发 32 | 可信代理 [172.16.0.0/12]"}
+{"time":"2026-12-22T07:25:07.139079705+08:00","level":"INFO","msg":"Mirror Lens 已启动: http://127.0.0.1:18081"}
+{"time":"2026-12-22T07:25:07.155637673+08:00","level":"INFO","msg":"janitor: 434 条索引指向的文件已不存在，已删索引"}
+{"time":"2026-12-22T07:25:07.21789388+08:00","level":"INFO","msg":"janitor: 过期 45、缺文件 434、孤儿 0、半截 0、临时 0，释放 0 MB"}
+{"time":"2026-12-22T07:25:09.657088381+08:00","level":"INFO","msg":"官方跨 Origin 按 CDN allowlist 放行","request_id":"f43335765f185352","source_registry":"docker.io","source_id":0,"current_origin":"https://registry-1.docker.io:443","candidate_origin":"https://production.cloudfront.docker.com:443","matched_rule":"allowlist.official.cdn","host_pattern":"production.cloudfront.docker.com","basis":"cdn_allowlist"}
+{"time":"2026-12-22T07:25:13.85954921+08:00","level":"INFO","msg":"并行填充完成：docker:b:1:sha256:973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55 29795825 字节，8 段 × 2 源，用时 1.637s（hub.1panel.dev 4.5MB/s，registry-1.docker.io 0.0MB/s）"}
+{"time":"2026-12-22T07:25:13.859617656+08:00","level":"INFO","msg":"已退出"}

@@ -1,0 +1,26 @@
+{
+ "on": {
+  "tag": "on",
+  "seamless": true,
+  "http": 200,
+  "bytes": 29795825,
+  "total_s": 1.665,
+  "parallel_fill_done": 0,
+  "handover": 0,
+  "handover_lines": [],
+  "single_stream": true,
+  "yield_to_single": true
+ },
+ "off": {
+  "tag": "off",
+  "seamless": false,
+  "http": 200,
+  "bytes": 29795825,
+  "total_s": 6.42,
+  "parallel_fill_done": 1,
+  "handover": 0,
+  "handover_lines": [],
+  "single_stream": false,
+  "yield_to_single": false
+ }
+}
