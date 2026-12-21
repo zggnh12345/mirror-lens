@@ -1,0 +1,17 @@
+{
+  "image": "library/ubuntu",
+  "tag": "24.04",
+  "target": {
+    "index_digest": "sha256:541f4bc68ba6724c7bbf055e3f8e9fd1be134f690a5521a22e7904249ed82f09",
+    "manifest_digest": "sha256:2cdbdced2e493da98397988c0b9d4da21e8d4e4294a9bda51ee17d2df95e246a",
+    "layer_digest": "sha256:973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55",
+    "layer_size": 29795825,
+    "tag": "24.04"
+  },
+  "generated_at": "2026-12-21T21:40:00+0800",
+  "db": "snapshot.db",
+  "n": 96,
+  "measured": 1,
+  "redaction_rule": "url: strip userinfo/query/fragment, keep scheme://host[:port]/path; path segment with signature markers or (len>=24 and letters+digits, non-hex) -> ~sig:sha256(seg)[:16]; sha256:<64hex> content-address kept; original values not stored",
+  "target_file": "repo/docs/evidence/3.5.36/g7/source-matrix-v2.jsonl"
+}

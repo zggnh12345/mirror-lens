@@ -1,0 +1,35 @@
+HEAD: ea19f4a52239256201ebf93d4f15bfdee7dcfe9a
+BASE: 89b077a31f0a483de9c39e6dd25c10cf2ebc8786
+START: 2026-12-21T19:19:49+08:00
+----- schema/db-migrate must be empty -----
+
+----- go.mod/go.sum must be empty -----
+
+----- seamless additions outside allowlist -----
+ALLOWED config.example.yaml
+ALLOWED docs/3.5.36-unattended-delivery-R0.8.md
+ALLOWED docs/evidence/3.5.36/g1/PLAN-FREEZE-R0.8.txt
+ALLOWED docs/evidence/3.5.36/g1/review-taskbook-r08-a.md
+ALLOWED docs/evidence/3.5.36/g1/review-taskbook-r08-b-r1.md
+ALLOWED docs/evidence/3.5.36/g1/review-taskbook-r08-b-r2.md
+ALLOWED docs/evidence/3.5.36/g1/review-taskbook-r08-b.md
+ALLOWED docs/evidence/3.5.36/g4/r08/named-expected.txt
+ALLOWED docs/evidence/3.5.36/g4/r08/retry-note.txt
+ALLOWED docs/evidence/3.5.36/g4/r08/switch-config.log
+ALLOWED docs/evidence/3.5.36/g4/r08/switch-default.log
+ALLOWED docs/evidence/3.5.36/g4/r08/test-names.txt
+ALLOWED docs/evidence/3.5.36/g6/r08/PLAN-G6-FREEZE-R0.8.txt
+ALLOWED docs/evidence/3.5.36/g7/G7-handover-followup.md
+ALLOWED docs/evidence/3.5.36/g7/G7.md
+ALLOWED docs/evidence/3.5.36/g7/config-path.txt
+ALLOWED docs/evidence/3.5.36/scripts/final_gates_r08.sh
+ALLOWED internal/api/config.go
+ALLOWED internal/api/config_test.go
+ALLOWED internal/config/config.go
+ALLOWED internal/config/config_test.go
+ALLOWED internal/config/docs.go
+ALLOWED internal/gateway/gateway.go
+ALLOWED main.go
+ALLOWED main_wiring_r4_test.go
+DIFFS_BAD: 0
+END: 2026-12-21T19:19:50+08:00

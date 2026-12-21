@@ -1,0 +1,16 @@
+HEAD: ea19f4a52239256201ebf93d4f15bfdee7dcfe9a
+ARGV: grep -rnE 'ZeroStallBlobHandoverEnabled[[:space:]]*[:=][[:space:]]*true' --include='*.go' . | grep -v '_test[.]go'
+START: 2026-12-21T19:19:49+08:00
+GREP_RC: 1
+----- all occurrences -----
+./internal/gateway/handover_test.go:13:	if o.ZeroStallBlobHandoverEnabled {
+./internal/gateway/stream_g6_bench_test.go:23:// ZeroStallBlobHandoverEnabled 关闭（生产默认）时的普通单源 blob 流式
+./internal/gateway/ho_missing_b_test.go:160:		ZeroStallBlobHandoverEnabled: zeroStall,
+./internal/gateway/gateway.go:236:	// ZeroStallBlobHandoverEnabled 开启无感换源（配置键 parallel.seamless_switch）。
+./internal/gateway/gateway.go:238:	ZeroStallBlobHandoverEnabled bool
+./internal/gateway/gateway.go:360:		zeroStallHandover: o.ZeroStallBlobHandoverEnabled,
+./main.go:448:		ZeroStallBlobHandoverEnabled: cfg.Parallel.SeamlessSwitch,
+./main_wiring_r4_test.go:167:			if ok && key.Name == "ZeroStallBlobHandoverEnabled" {
+./main_wiring_r4_test.go:169:					t.Error("gateway.Options.ZeroStallBlobHandoverEnabled must receive cfg.Parallel.SeamlessSwitch")
+./main_wiring_r4_test.go:181:		t.Fatal("gateway.Options missing ZeroStallBlobHandoverEnabled wired from cfg.Parallel.SeamlessSwitch")
+END: 2026-12-21T19:19:49+08:00

@@ -1,0 +1,47 @@
+HEAD: ea19f4a52239256201ebf93d4f15bfdee7dcfe9a
+BRANCH: feat/3.5.36-blob-handover
+ARGV: go test -count=20 -timeout 120m ./internal/gateway/... ./internal/scheduler/... ./internal/cache/... ./internal/store/... ./internal/adapter/... ./internal/safehttp/...
+CWD: /opt/data/cache/scratch/ml-3.5.36/repo
+START: 2026-12-21T17:59:49+08:00
+TMPDIR=/tmp GOTOOLCHAIN=local GOFLAGS=-buildvcs=false
+----- output -----
+2026/12/21 17:59:49 中途并行跳过：当前连接无法异常终止（HTTP/2 或不支持 Hijack）
+2026/12/21 17:59:50 分片请求失败: 源=mirror.invalid range=0-65535 err=Get "http://mirror.invalid/blob": context canceled
+2026/12/21 17:59:50 分片放弃: range=0-65535 尝试=1 台源 last=Get "http://mirror.invalid/blob": context canceled
+2026/12/21 17:59:50 分片短读: 源=mirror.invalid range=0-65535 got=1024 want=65536 err=attempt cancelled
+2026/12/21 17:59:50 分片放弃: range=0-65535 尝试=1 台源 last=attempt cancelled
+2026/12/21 17:59:50 分片短读: 源=mirror.invalid range=0-65535 got=10 want=65536 err=<nil>
+2026/12/21 17:59:50 分片响应异常: 源=mirror.invalid range=0-32767 status=200 content-range="" content-length=0
+2026/12/21 17:59:50 分片放弃: range=0-32767 尝试=1 台源 last=分段响应对不上：mirror.invalid 返回 200 ""
+2026/12/21 17:59:50 WARN 本地写入失败，转透传 request_id="" kind=raw cache_key=raw:o/r/main/a.txt error_code=CACHE_COMMIT_FAILED error="创建临时文件失败: open /tmp/TestDiskFailureNotBlamedOnSource3690888132/001/cache/tmp/dl-825356924: not a directory"
+2026/12/21 17:59:50 WARN 源不可用，换下一个 request_id="" kind=raw cache_key=raw:o/r/main/a.txt error_code=UPSTREAM_HTTP_ERROR error="上游返回 500" source=bad
+2026/12/21 17:59:52 长度不符，丢弃：期望 31 实得 15 (http://registry.test/v2/library/alpine/blobs/sha256:4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25)
+2026/12/21 17:59:52 恢复缓存发布失败: 502 恢复目标校验失败
+2026/12/21 17:59:53 内容校验失败，不入缓存：期望 4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25 实得 7862e806d79518cc57d381588bd594643d647337e3470c08246893cccfe1d954 (http://registry.test/v2/library/alpine/blobs/sha256:4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25)
+2026/12/21 17:59:53 内容校验失败，不入缓存：期望 4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25 实得 2ccdc9642c5c85916cef34079893e74f9067a9fc6c49998d544de0aa2aec8ec8 (http://registry.test/v2/library/alpine/blobs/sha256:4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25)
+2026/12/21 17:59:54 WARN 本地写入失败，转透传 request_id="" kind=raw cache_key=raw:o/r/main/a.txt error_code=CACHE_COMMIT_FAILED error="提交缓存失败: rename /tmp/TestCacheCommitFailureServesWithoutIndex207258866/001/cache/tmp/dl-1947255222 /tmp/TestCacheCommitFailureServesWithoutIndex207258866/001/cache/blobs/2c/2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824: file exists"
+2026/12/21 17:59:54 缓存落盘失败: rename /tmp/TestCacheCommitFailureServesWithoutIndex207258866/001/cache/partial/88a3828d1455920543554654441c5792aa25f714.part /tmp/TestCacheCommitFailureServesWithoutIndex207258866/001/cache/blobs/2c/2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824: file exists
+2026/12/21 17:59:54 WARN 缓存文件丢失 cache_key=raw:o/r/main/a.txt sha256=2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824 error="open /tmp/TestCacheMissingBlobDropsIndexAndRefetches3194541576/001/cache/blobs/2c/2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824: no such file or directory" error_code=CACHE_READ_FAILED
+2026/12/21 17:59:54 WARN 回源失败 request_id="" kind=raw cache_key=raw:o/r/main/a.txt error_code=UPSTREAM_CONNECT_FAILED error="读取上游中断: unexpected EOF"
+2026/12/21 17:59:54 并行填充：退回单流（Range 负缓存排除后不足两台源，跳过冷拉预检）
+2026/12/21 17:59:54 并行填充完成：docker:blob:abc 1048576 字节，2 段 × 2 源，用时 15ms（不认Range 225.7MB/s，官方 0.0MB/s）
+--- FAIL: TestG5Runtime185MiBFourConcurrent (5.46s)
+    g5_acceptance_test.go:604: recovery artifacts left: parts=1 metas=1
+FAIL
+FAIL	github.com/zggnh12345/mirror-lens/internal/gateway	4741.470s
+ok  	github.com/zggnh12345/mirror-lens/internal/scheduler	226.875s
+ok  	github.com/zggnh12345/mirror-lens/internal/cache	70.111s
+ok  	github.com/zggnh12345/mirror-lens/internal/store	640.911s
+ok  	github.com/zggnh12345/mirror-lens/internal/store/schema	13.516s
+?   	github.com/zggnh12345/mirror-lens/internal/adapter	[no test files]
+ok  	github.com/zggnh12345/mirror-lens/internal/adapter/ghadapter	0.005s
+ok  	github.com/zggnh12345/mirror-lens/internal/adapter/gitadapter	0.008s
+ok  	github.com/zggnh12345/mirror-lens/internal/adapter/httpadapter	0.005s
+ok  	github.com/zggnh12345/mirror-lens/internal/adapter/raw	0.002s
+ok  	github.com/zggnh12345/mirror-lens/internal/adapter/registryadapter	0.014s
+ok  	github.com/zggnh12345/mirror-lens/internal/safehttp	12.137s
+FAIL
+----- end -----
+END: 2026-12-21T19:18:51+08:00
+DURATION_S: 4742
+RC: 1

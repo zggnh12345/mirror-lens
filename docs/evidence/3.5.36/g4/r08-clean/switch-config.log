@@ -1,0 +1,37 @@
+HEAD: ea19f4a52239256201ebf93d4f15bfdee7dcfe9a
+ARGV: switch config mechanical checks (R0.8 §13.1)
+START: 2026-12-21T19:19:48+08:00
+----- config.example.yaml -----
+189:  seamless_switch: false
+----- internal/config/config.go -----
+231-	WatchMBps int64 `yaml:"watch_mbps"`
+232-	WatchSec  int   `yaml:"watch_sec"`
+233:	// SeamlessSwitch 开启无感换源：大文件单流下载中源站变慢时，后台自动换源，客户端不中断。默认 false。
+234:	SeamlessSwitch       bool  `yaml:"seamless_switch"`
+235-	SwitchFloorMiBPerSec int64 `yaml:"switch_floor_mib_per_sec"`
+236-	SwitchMinFileMiB     int64 `yaml:"switch_min_file_mib"`
+----- internal/api/config.go -----
+259-		Hint: "只对带可信整份摘要的请求生效", Get: func(c *config.Config) string { return b2s(c.Parallel.Enabled) }, Set: func(c *config.Config, v string) error { c.Parallel.Enabled = parseBool(v); return nil }},
+260:	{Section: "分片并行", Key: "parallel.seamless_switch", Label: "无感换源", Kind: "bool", Restart: true,
+261:		Hint: "大文件下载时源站变慢，后台自动换源，下载不卡顿；默认关闭，需重启生效", Get: func(c *config.Config) string { return b2s(c.Parallel.SeamlessSwitch) }, Set: func(c *config.Config, v string) error { c.Parallel.SeamlessSwitch = parseBool(v); return nil }},
+262-	{Section: "分片并行", Key: "parallel.min_size_mb", Label: "最小分片尺寸", Kind: "int", Unit: "MB", Min: 0, HasMin: true, Restart: true,
+263-		Hint: "作用：文件小于这个值就不分片，单连接直下。用法：MB；小文件分片反而更慢", Get: func(c *config.Config) string { return i64(c.Parallel.MinSizeMB) }, Set: func(c *config.Config, v string) error { return setInt(&c.Parallel.MinSizeMB, v, 0, 1<<20, true, false) }},
+----- internal/config/docs.go -----
+78:	"parallel.seamless_switch":               "无感换源：大文件下载时源站变慢，后台自动换源，下载不卡顿（默认关闭，需重启生效）",
+----- main.go -----
+448:		ZeroStallBlobHandoverEnabled: cfg.Parallel.SeamlessSwitch,
+----- go test TestSeamlessSwitchConfigLoad -----
+=== RUN   TestSeamlessSwitchConfigLoad
+--- PASS: TestSeamlessSwitchConfigLoad (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/config	0.002s
+CONFIG_TEST_RC: 0
+----- go test TestMainWiresSeamlessSwitch -----
+=== RUN   TestMainWiresSeamlessSwitch
+--- PASS: TestMainWiresSeamlessSwitch (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens	0.012s
+WIRING_TEST_RC: 0
+----- assertions -----
+SWITCH_CONFIG_ASSERT=0
+END: 2026-12-21T19:19:49+08:00

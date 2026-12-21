@@ -1,1 +1,5 @@
-PASS: no credential/signature patterns found in g7 evidence
+2026-12-21 G7 证据 redaction 复核（含新增 G7-3/G7-5/G7.md/矩阵v2/隔离脚本）
+扫描范围: docs/evidence/3.5.36/g7/ 全部文件（排除本文件）
+模式: Bearer token / password 明文 / admin_password_hash 明文 / 私钥头 / ghp_ / sk-
+结果: PASS（0 命中）
+规则: 证据中的地址已按规则脱敏（userinfo/query/fragment 移除，签名段哈希化）；staging 临时口令/密钥副本不进入证据。
