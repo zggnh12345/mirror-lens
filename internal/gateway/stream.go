@@ -28,6 +28,37 @@ import (
 	"github.com/zggnh12345/mirror-lens/internal/v2auth"
 )
 
+// streamHandoverProbeLine 是 *handoverProbe 的接线侧适配器：把具体 worker 句柄
+// 转为控制器的 handoverProbeLine 接口。对 probe 的全部写操作经此收敛为命令，
+// 控制器不接触 *handoverProbe 类型。
+type streamHandoverProbeLine struct{ h *handoverProbe }
+
+func (v streamHandoverProbeLine) State() int32               { return v.h.state.Load() }
+func (v streamHandoverProbeLine) Ready() bool                { return v.h.ready.Load() }
+func (v streamHandoverProbeLine) Chunks() <-chan upChunk     { return v.h.ch }
+func (v streamHandoverProbeLine) Done() <-chan struct{}      { return v.h.done }
+func (v streamHandoverProbeLine) ProbeOffset() int64         { return v.h.probeOffset }
+func (v streamHandoverProbeLine) BufferEnd() int64           { return v.h.buffer.end() }
+func (v streamHandoverProbeLine) Body() io.ReadCloser        { return v.h.body.Load() }
+func (v streamHandoverProbeLine) Cancel() context.CancelFunc { return v.h.cancel }
+func (v streamHandoverProbeLine) Target() *fetchTarget {
+	t := v.h.target
+	if v.h.cand != nil {
+		t.c = v.h.cand
+	}
+	return &t
+}
+func (v streamHandoverProbeLine) ReadyFor(off, bps int64) bool {
+	return v.h.readyFor(v.h.ring, off, bps)
+}
+func (v streamHandoverProbeLine) Activate(off int64) ([]byte, error) { return v.h.activate(off) }
+func (v streamHandoverProbeLine) Abandon(reason string)              { v.h.abandon(reason) }
+func (v streamHandoverProbeLine) StopAndWait()                       { v.h.stopAndWait() }
+func (v streamHandoverProbeLine) AppendRing(off int64, b []byte) error {
+	return v.h.ring.append(off, b)
+}
+func (v streamHandoverProbeLine) ReleaseLease() { v.h.releaseLeaseOnce() }
+
 // ServeHTTPProxy 处理 /http/<编码后的完整地址>。
 func (g *Gateway) ServeHTTPProxy(w http.ResponseWriter, r *http.Request) {
 	g.withAuth(func(w http.ResponseWriter, r *http.Request) { g.serveHTTP(w, r) })(w, r)
@@ -932,8 +963,8 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 	// 客户端 Range/HEAD/未知长度/低盘都不建；session 或 Begin 失败只记录原因，
 	// 原普通单源流式继续（本次不承诺 P3）。
 	var rec *coldRecovery
-	var currentBody io.ReadCloser
-	var currentStop chan struct{}
+	// P1-3：currentBody/currentStop 已迁入控制器，register=false 路径的关闭
+	// 由 ctrl.PrepareReader 接管；主循环不再持有这两个临时句柄。
 	// 3.5.36 P1：reader generation 注册表与交接运行态统一迁至 handoverController。
 	// 退出时的屏障顺序：cancel/Close 全部 generation → 等待全部 Done → 最后
 	// checkpoint → Release；2 秒超时不作为许可。
@@ -1110,7 +1141,13 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 			bucket: g.streamBucket,
 		},
 		streamHandoverCommands{
-			startProbe: g.startHandover,
+			startProbe: func(ctx context.Context, plan *adapter.Plan, cur *fetchTarget, probeOffset, total int64, sw *streamWatch) handoverProbeLine {
+				h := g.startHandover(ctx, plan, cur, probeOffset, total, sw)
+				if h == nil {
+					return nil
+				}
+				return streamHandoverProbeLine{h: h}
+			},
 			updateRecoveryMeta: func(meta handoverRecoveryMeta) {
 				if rec != nil {
 					rec.meta.Mixed = meta.Mixed
@@ -1303,14 +1340,7 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 	// 读上游放到独立 goroutine：主循环用 ticker 推进测速窗口，
 	// 这样源站卡住时窗口照样前进，判慢不会因为「没有 add 调用」而失效。
 	restartReader = func() {
-		if currentStop != nil {
-			close(currentStop)
-			currentStop = nil
-		}
-		if currentBody != nil {
-			_ = currentBody.Close()
-			currentBody = nil
-		}
+		// 旧代失效与非代次句柄关闭统一由 ctrl.PrepareReader 接管。
 		st := make(chan struct{})
 		ch := make(chan upChunk, 4)
 		done := make(chan struct{})

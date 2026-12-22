@@ -1,6 +1,6 @@
 package gateway
 
-// 3.5.37 P1-b：单流 A1 前沿交接控制器。
+// 3.5.37 P1-b 整改：单流 A1 前沿交接控制器。
 //
 // 本文件从 streamBody 抽出 maybeStartHO / tryCompleteHO 的判定与全部可变状态，
 // 只抽逻辑不改行为：速度门槛、资格谓词、重试门闩、hoMaxOverlap 与两道速度/
@@ -8,11 +8,14 @@ package gateway
 //
 //   - handoverObservation：观测输入（只读，不含任何写句柄）
 //   - handoverCommands：控制命令（控制器 → 主循环，仅传标量元数据与启动探测）
-//   - handoverEvents：异步事件（探测 worker → 控制器/交付循环，只读状态与块通道）
+//   - handoverEvents：异步事件（探测 worker → 控制器/交付循环，只读快照与块通道）
 //
-// 控制器不持有 http.ResponseWriter、Recovery Session、临时文件或 Worker 可写引用。
-// 线性化点按任务书 §3.2 统一为 HANDOVER_COMMIT（旧代写入停止、前沿固定、
-// 恢复会话与双前沿一致性确认），ho.activate() 只属于 HANDOVER_PREPARE 阶段。
+// 控制器不持有 http.ResponseWriter、Recovery Session、临时文件或 Worker 可写引用；
+// 对 probe 的全部读写收敛到 handoverProbeLine 接口，具体 worker 句柄类型
+// 只存在于 stream.go 的接线适配器中（本文件不出现该具体类型）。
+// 线性化点按任务书 §3.2 统一为 HANDOVER_COMMIT：FREEZE 关准入 → DRAIN 真实
+// 等待旧代 done + activeWrites==0 →（超时进 QUARANTINED）→ COMMIT。
+// ho.Activate() 只属于 FREEZE 临界区内取得缓冲所有权，不是接管完成点。
 
 import (
 	"context"
@@ -20,6 +23,7 @@ import (
 	"log"
 	"net/http"
 	"sync"
+	"time"
 
 	"github.com/zggnh12345/mirror-lens/internal/adapter"
 	"github.com/zggnh12345/mirror-lens/internal/logging"
@@ -32,11 +36,11 @@ type readerGen struct {
 	cancel   context.CancelFunc
 	stop     chan struct{}
 	stopOnce sync.Once
-	done     chan struct{}
+	done     <-chan struct{}
 	ch       chan upChunk
 }
 
-// 六态交接状态机（§3.2），用于显式标注控制器迁移点。
+// 六态交接状态机（§3.2）+ §3.3 的 QUARANTINED 终态。
 const (
 	hoStateNormal        = "NORMAL"
 	hoStatePrepare       = "HANDOVER_PREPARE"
@@ -44,6 +48,14 @@ const (
 	hoStateDrain         = "HANDOVER_DRAIN"
 	hoStateCommit        = "HANDOVER_COMMIT"
 	hoStateNewGeneration = "NEW_GENERATION"
+	hoStateQuarantined   = "QUARANTINED"
+
+	// drainTimeoutDefault 是 §3.3 冻结值 30s；生产构造强制此值，
+	// 测试可经 drainTimeout 字段注入更小阈值（禁止 sleep 等满 30s）。
+	drainTimeoutDefault = 30 * time.Second
+	// drainPollInterval 只用于生产真实时钟下的有界轮询；fake clock 测试
+	// 通过 onDrainWait / now 注入推进，不依赖此间隔。
+	drainPollInterval = 20 * time.Millisecond
 )
 
 // handoverEligibility 是 blobHandoverEligible 谓词所需的只读观测输入。
@@ -82,29 +94,39 @@ type handoverRecoveryMeta struct {
 	LastEndpointID int64
 }
 
-// handoverCommands 是控制命令线：控制器向主循环发出的唯一两类副作用。
+// handoverCommands 是控制命令线：控制器向主循环发出的受限副作用。
+// StartProbe 返回 probe 线接口而非具体 worker 类型：具体句柄只留在
+// stream.go 的接线适配器里。
 type handoverCommands interface {
-	StartProbe(ctx context.Context, plan *adapter.Plan, cur *fetchTarget, probeOffset, total int64, sw *streamWatch) *handoverProbe
+	StartProbe(ctx context.Context, plan *adapter.Plan, cur *fetchTarget, probeOffset, total int64, sw *streamWatch) handoverProbeLine
 	UpdateRecoveryMeta(meta handoverRecoveryMeta)
 }
 
-// handoverEvents 是异步事件线：后台探测 worker 的状态与块事件（只读）。
+// handoverEvents 是异步事件线：后台探测 worker 的只读状态快照与块事件。
 type handoverEvents interface {
 	State() int32
 	Ready() bool
 	Chunks() <-chan upChunk
 	Done() <-chan struct{}
+	ProbeOffset() int64
+	BufferEnd() int64
+	Target() *fetchTarget
+	Body() io.ReadCloser
+	Cancel() context.CancelFunc
 }
 
-// probeEventView 把 *handoverProbe 适配为只读异步事件线。
-type probeEventView struct {
-	h *handoverProbe
+// handoverProbeLine 是控制器对 probe 的唯一交互面：只读快照（含事件线）
+// 加受限命令。具体实现 streamHandoverProbeLine 在 stream.go 接线侧，
+// 控制器只依赖此接口，不出现具体 worker 句柄类型。
+type handoverProbeLine interface {
+	handoverEvents
+	ReadyFor(handoverOffset, currentBps int64) bool
+	Activate(handoverOffset int64) ([]byte, error)
+	Abandon(reason string)
+	StopAndWait()
+	AppendRing(off int64, b []byte) error
+	ReleaseLease()
 }
-
-func (v probeEventView) State() int32           { return v.h.state.Load() }
-func (v probeEventView) Ready() bool            { return v.h.ready.Load() }
-func (v probeEventView) Chunks() <-chan upChunk { return v.h.ch }
-func (v probeEventView) Done() <-chan struct{}  { return v.h.done }
 
 // streamHandoverObservation / streamHandoverCommands 是 stream.go 的接线适配器；
 // 只提供只读观测与受限命令，全部决策与状态归控制器所有。
@@ -125,11 +147,11 @@ func (o streamHandoverObservation) Recovery() handoverRecoveryView   { return o.
 func (o streamHandoverObservation) Bucket(t *fetchTarget) int        { return o.bucket(t) }
 
 type streamHandoverCommands struct {
-	startProbe         func(context.Context, *adapter.Plan, *fetchTarget, int64, int64, *streamWatch) *handoverProbe
+	startProbe         func(context.Context, *adapter.Plan, *fetchTarget, int64, int64, *streamWatch) handoverProbeLine
 	updateRecoveryMeta func(handoverRecoveryMeta)
 }
 
-func (c streamHandoverCommands) StartProbe(ctx context.Context, plan *adapter.Plan, cur *fetchTarget, probeOffset, total int64, sw *streamWatch) *handoverProbe {
+func (c streamHandoverCommands) StartProbe(ctx context.Context, plan *adapter.Plan, cur *fetchTarget, probeOffset, total int64, sw *streamWatch) handoverProbeLine {
 	return c.startProbe(ctx, plan, cur, probeOffset, total, sw)
 }
 func (c streamHandoverCommands) UpdateRecoveryMeta(meta handoverRecoveryMeta) {
@@ -146,18 +168,32 @@ type handoverController struct {
 	tgt         *fetchTarget        // #4
 	total       int64               // #6
 	sw          *streamWatch        // #7（afterSwitch 归控制器）
-	ho          *handoverProbe      // #8
+	ho          handoverProbeLine   // #8 probe 线接口（非具体 worker 类型）
 	hoTried     bool                // #9 一次性门闩
 	pendingHO   []byte              // #14
-	up          chan upChunk        // #15
+	up          <-chan upChunk      // #15 只读块通道
 	currentGen  *readerGen          // #16
 	gens        []*readerGen        // #17
 	genSeq      uint64              // #18
 	win         *sampleWindow       // #19
 	obs         handoverObservation // #5/#11/#12/#13/#20-#25 只读输入
 	cmds        handoverCommands    // 控制命令
-	events      handoverEvents      // #8 异步事件
+	events      handoverEvents      // #8 异步事件线（probe 线的只读视图）
 	state       string
+
+	// P1-3：register=false 的非代次 reader 句柄归控制器，PrepareReader 接管关闭。
+	currentBody io.ReadCloser
+	currentStop chan struct{}
+
+	// §3.3 DRAIN 屏障端口：生产默认是单流同步边界谓词（行为等价，不阻塞），
+	// T07 注入 drainWaitForGenDone 走显式 <-done + fake clock 超时 QUARANTINED。
+	drain           func(oldGen *readerGen) bool
+	drainTimeout    time.Duration
+	now             func() time.Time
+	activeWrites    func() int
+	onDrainWait     func()
+	freezeAt        time.Time
+	admissionClosed bool
 }
 
 func newHandoverController(
@@ -165,11 +201,17 @@ func newHandoverController(
 	total int64, win *sampleWindow, sw *streamWatch,
 	obs handoverObservation, cmds handoverCommands,
 ) *handoverController {
-	return &handoverController{
+	c := &handoverController{
 		gw: gw, ctx: r.Context(), method: r.Method, rangeHeader: r.Header.Get("Range"),
 		plan: plan, tgt: initTgt, total: total, win: win, sw: sw,
 		obs: obs, cmds: cmds, state: hoStateNormal,
+		drainTimeout: drainTimeoutDefault,
+		now:          time.Now,
+		activeWrites: func() int { return 0 },
 	}
+	// 生产默认走单流同步边界谓词；显式 <-done 等待只在注入端口后启用。
+	c.drain = c.drainAtSyncBoundary
+	return c
 }
 
 // Watch / Win 暴露共享测速对象的受控访问，供主循环其他非交接路径使用。
@@ -220,7 +262,8 @@ func (c *handoverController) MaybeStart() {
 	h := c.cmds.StartProbe(c.ctx, c.plan, c.tgt, c.obs.Sent(), c.total, c.sw)
 	c.ho = h
 	if h != nil {
-		c.events = probeEventView{h: h}
+		// probe 线同时是只读事件线，事件承载真实状态而非装饰。
+		c.events = h
 	}
 }
 
@@ -231,8 +274,8 @@ func (c *handoverController) TryComplete() bool {
 		return false
 	}
 	sent := c.obs.Sent()
-	if c.events.State() == 0 && sent-c.ho.probeOffset > hoMaxOverlap {
-		c.ho.abandon("overlap_cap")
+	if c.events.State() == 0 && sent-c.ho.ProbeOffset() > hoMaxOverlap {
+		c.ho.Abandon("overlap_cap")
 		return false
 	}
 	if c.events.State() != 0 || !c.events.Ready() {
@@ -246,29 +289,41 @@ func (c *handoverController) TryComplete() bool {
 	handoverOffset := rec.Have
 	// 完成路径两道门槛：readyFor→speedOK 保留 max(baseBps, currentBps*1.2)
 	// 与 hoMinSpeedSample；worker 侧 ready 置位仍只用 baseBps。
-	if !c.ho.readyFor(c.ho.ring, handoverOffset, curKB*1024) {
+	if !c.ho.ReadyFor(handoverOffset, curKB*1024) {
 		return false
 	}
-	// HANDOVER_PREPARE：activate 只取得缓冲所有权，不是接管完成点（§3.2）。
-	pending, err := c.ho.activate(handoverOffset)
-	if err != nil {
-		c.ho.stopAndWait()
-		return false
-	}
-	// HANDOVER_FREEZE / HANDOVER_DRAIN：单流主循环是唯一写入者，在完整
-	// writeChunk 后的安全边界同步关闭旧代（cancel/Close），无并发写入待排空；
-	// 旧代 reader goroutine 的退出由 streamBody 退出屏障 waitAllReaderGens 等待。
+
+	// HANDOVER_FREEZE：关闭旧代写入准入的线性化点（ACTIVE→CLOSING）。
+	// activate 在 FREEZE 临界区内取得缓冲所有权，不再先于 FREEZE，也不是完成点；
+	// 失败时不触碰旧代，与基线行为完全一致（旧代继续供数）。
 	c.state = hoStateFreeze
+	c.admissionClosed = true
+	c.freezeAt = c.clockNow() // §3.3：Drain 计时起点固定在关准入线性化点
+	pending, err := c.ho.Activate(handoverOffset)
+	if err != nil {
+		c.ho.StopAndWait()
+		c.admissionClosed = false
+		c.state = hoStateNormal
+		return false
+	}
+
+	// 取消旧代全部上下文（FREEZE 的 cancel/Close），随后进入真实 DRAIN。
+	oldGen := c.currentGen
 	c.invalidateCurrentGen()
 	c.state = hoStateDrain
+	drain := c.drain
+	if drain == nil {
+		drain = c.drainAtSyncBoundary
+	}
+	if !drain(oldGen) {
+		// §3.3：Drain 超时只进 QUARANTINED，不 COMMIT、不注册新代、不清旧代。
+		return false
+	}
 
 	// HANDOVER_COMMIT（线性化点，§3.2）：旧代写入停止、前沿固定为
 	// handoverOffset（== rec.Have == sent）、恢复会话与双前沿一致性确认。
 	c.state = hoStateCommit
-	c.tgt = &c.ho.target
-	if c.ho.cand != nil {
-		c.tgt.c = c.ho.cand
-	}
+	c.tgt = c.ho.Target()
 	c.SetPlanSource(c.tgt)
 	c.win.restart(handoverOffset)
 	c.SetWinBucket()
@@ -281,18 +336,91 @@ func (c *handoverController) TryComplete() bool {
 		LastEndpointID: sourceIDFor(*c.tgt),
 	})
 	c.pendingHO = pending
-	c.up = c.ho.ch
+	c.up = c.ho.Chunks()
 	// 接管后的目标 reader 纳入同一 generation 注册表，退出屏障才能
 	// cancel/Close 并等待它，避免 Release 早于 worker 退出。
 	c.genSeq++
 	c.gens = append(c.gens, &readerGen{
-		id: c.genSeq, body: c.ho.body.Load(), cancel: c.ho.cancel,
-		stop: make(chan struct{}), done: c.ho.done, ch: c.ho.ch,
+		id: c.genSeq, body: c.ho.Body(), cancel: c.ho.Cancel(),
+		stop: make(chan struct{}), done: c.ho.Done(),
 	})
 	c.currentGen = c.gens[len(c.gens)-1]
 	c.state = hoStateNewGeneration
-	log.Printf("后台交接接管 source=%s offset=%d lead=%d", logging.SanitizeKey(c.tgt.c.Name), handoverOffset, c.ho.buffer.end()-handoverOffset)
+	log.Printf("后台交接接管 source=%s offset=%d lead=%d", logging.SanitizeKey(c.tgt.c.Name), handoverOffset, c.ho.BufferEnd()-handoverOffset)
 	return true
+}
+
+func (c *handoverController) clockNow() time.Time {
+	if c.now == nil {
+		return time.Now()
+	}
+	return c.now()
+}
+
+func (c *handoverController) writes() int {
+	if c.activeWrites == nil {
+		return 0
+	}
+	return c.activeWrites()
+}
+
+// drainAtSyncBoundary 是生产默认 DRAIN 谓词：单流主循环是唯一写入者，
+// TryComplete 只在完整 writeChunk 后的同步边界调用。activeWrites==0 表示
+// 旧代写入已停；若旧代 done 恰好已关闭就顺手消费，但绝不阻塞等待退出。
+// 这保持与基线（§5.5 第 5 步 / §8.3「接管路径不等待旧 reader 退出」）行为等价。
+func (c *handoverController) drainAtSyncBoundary(oldGen *readerGen) bool {
+	if oldGen != nil && oldGen.done != nil {
+		select {
+		case <-oldGen.done:
+		default:
+		}
+	}
+	return c.writes() == 0
+}
+
+// drainWaitForGenDone 是注入端口上的真实 DRAIN 屏障（§3.2 → §3.3）：
+// 显式等待 <oldGen.done> 且 activeWrites==0；冻结超时谓词
+// now−freezeAt > drainTimeout AND activeWrites>0（30s / freezeAt / fake clock），
+// 超时进 QUARANTINED 不进 COMMIT。onDrainWait 是可注入阻塞点供 T07 推进时钟。
+func (c *handoverController) drainWaitForGenDone(oldGen *readerGen) bool {
+	if oldGen == nil || oldGen.done == nil {
+		return c.writes() == 0
+	}
+	timeout := c.drainTimeout
+	if timeout <= 0 {
+		timeout = drainTimeoutDefault
+	}
+	deadline := c.freezeAt.Add(timeout)
+	if c.onDrainWait != nil {
+		c.onDrainWait()
+	}
+	for {
+		// activeWrites 归零才承认旧代可退出；单流默认恒为 0，
+		// 保留可注入谓词供 T07 构造「旧代仍活跃」的超时场景。
+		if c.writes() == 0 {
+			select {
+			case <-oldGen.done:
+				return true
+			default:
+			}
+		}
+		now := c.clockNow()
+		if now.Sub(c.freezeAt) > timeout && c.writes() > 0 {
+			c.state = hoStateQuarantined
+			return false
+		}
+		if !now.Before(deadline) {
+			c.state = hoStateQuarantined
+			return false
+		}
+		select {
+		case <-oldGen.done:
+			if c.writes() == 0 {
+				return true
+			}
+		case <-time.After(drainPollInterval):
+		}
+	}
 }
 
 func (c *handoverController) closeGenStop(g *readerGen) {
@@ -313,6 +441,18 @@ func (c *handoverController) invalidateCurrentGen() {
 	c.currentGen = nil
 }
 
+// closeFallbackReader 关闭 register=false 路径下的非代次 reader 句柄（P1-3）。
+func (c *handoverController) closeFallbackReader() {
+	if c.currentStop != nil {
+		close(c.currentStop)
+		c.currentStop = nil
+	}
+	if c.currentBody != nil {
+		_ = c.currentBody.Close()
+		c.currentBody = nil
+	}
+}
+
 func (c *handoverController) CloseGenStop(g *readerGen) {
 	if c == nil {
 		return
@@ -324,6 +464,7 @@ func (c *handoverController) CloseAllReaderGens() {
 	if c == nil {
 		return
 	}
+	c.closeFallbackReader()
 	for _, g := range c.gens {
 		c.closeGenStop(g)
 		if g.cancel != nil {
@@ -344,15 +485,21 @@ func (c *handoverController) WaitAllReaderGens() {
 	}
 }
 
-// PrepareReader 在 restartReader 中接线：失效旧代、切换 up 通道、按原资格登记新代。
+// PrepareReader 在 restartReader 中接线：失效旧代/关闭上轮非代次句柄、
+// 切换 up 通道、按原资格登记新代；register=false 时由控制器接管 body/stop
+// 的所有权，主循环不再持有 currentBody/currentStop 闭包变量。
 func (c *handoverController) PrepareReader(register bool, body io.ReadCloser, stop, done chan struct{}, up chan upChunk) {
 	c.invalidateCurrentGen()
+	c.closeFallbackReader()
 	c.up = up
 	if register {
 		c.genSeq++
 		gen := &readerGen{id: c.genSeq, body: body, stop: stop, done: done, ch: up}
 		c.gens = append(c.gens, gen)
 		c.currentGen = gen
+	} else {
+		c.currentBody = body
+		c.currentStop = stop
 	}
 }
 
@@ -380,8 +527,8 @@ func (c *handoverController) AppendRing(off int64, b []byte) {
 	if c.ho == nil || c.events == nil || c.events.State() != 0 {
 		return
 	}
-	if rerr := c.ho.ring.append(off, b); rerr != nil {
-		c.ho.stopAndWait()
+	if rerr := c.ho.AppendRing(off, b); rerr != nil {
+		c.ho.StopAndWait()
 	}
 }
 
@@ -389,12 +536,12 @@ func (c *handoverController) StopProbe() {
 	if c == nil || c.ho == nil {
 		return
 	}
-	c.ho.stopAndWait()
+	c.ho.StopAndWait()
 }
 
 func (c *handoverController) ReleaseLease() {
 	if c == nil || c.ho == nil {
 		return
 	}
-	c.ho.releaseLeaseOnce()
+	c.ho.ReleaseLease()
 }

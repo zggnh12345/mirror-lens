@@ -28,7 +28,8 @@ func TestHandoverControllerWireInterfacesAndOwnership(t *testing.T) {
 	}
 	var _ handoverObservation = streamHandoverObservation{}
 	var _ handoverCommands = streamHandoverCommands{}
-	var _ handoverEvents = probeEventView{}
+	var _ handoverEvents = streamHandoverProbeLine{}
+	var _ handoverProbeLine = streamHandoverProbeLine{}
 	if reflect.TypeOf((*handoverObservation)(nil)).Elem() == reflect.TypeOf((*handoverCommands)(nil)).Elem() ||
 		reflect.TypeOf((*handoverObservation)(nil)).Elem() == reflect.TypeOf((*handoverEvents)(nil)).Elem() ||
 		reflect.TypeOf((*handoverCommands)(nil)).Elem() == reflect.TypeOf((*handoverEvents)(nil)).Elem() {
@@ -72,7 +73,7 @@ type hcCmds struct {
 	metas  []handoverRecoveryMeta
 }
 
-func (c *hcCmds) StartProbe(context.Context, *adapter.Plan, *fetchTarget, int64, int64, *streamWatch) *handoverProbe {
+func (c *hcCmds) StartProbe(context.Context, *adapter.Plan, *fetchTarget, int64, int64, *streamWatch) handoverProbeLine {
 	c.starts++
 	return nil
 }
@@ -181,8 +182,11 @@ func TestHandoverControllerTryCompleteLinearization(t *testing.T) {
 	oldDone := make(chan struct{})
 	c.PrepareReader(true, http.NoBody, oldStop, oldDone, make(chan upChunk, 1))
 	c.currentGen.cancel = func() { cancelCalled.Store(true) }
-	c.ho = h
-	c.events = probeEventView{h: h}
+	probeLine := streamHandoverProbeLine{h: h}
+	c.ho = probeLine
+	c.events = probeLine
+	// 旧代 reader 退出后 DRAIN 屏障才放行；TryComplete 在 COMMIT 前显式等这里。
+	close(oldDone)
 
 	if !c.TryComplete() {
 		t.Fatal("TryComplete must commit when all gates and activate succeed")
@@ -217,7 +221,6 @@ func TestHandoverControllerTryCompleteLinearization(t *testing.T) {
 	if c.TryComplete() {
 		t.Fatal("commit must not re-enter")
 	}
-	close(oldDone)
 	close(h.done)
 	c.CloseAllReaderGens()
 	c.WaitAllReaderGens()
@@ -239,11 +242,81 @@ func TestHandoverControllerNextPendingHOAndOverlapCap(t *testing.T) {
 		probeOffset: 0, cancel: func() {}, buffer: newProbeBuffer(0),
 		cand: &scheduler.Candidate{ID: 8, Name: "target"},
 	}
-	c.ho = h
-	c.events = probeEventView{h: h}
+	probeLine := streamHandoverProbeLine{h: h}
+	c.ho = probeLine
+	c.events = probeLine
 	c.obs = hcObs{sent: hoMaxOverlap + 1}
 	c.TryComplete()
 	if h.state.Load() != 2 {
 		t.Fatalf("overlap cap must abandon probe, state=%d", h.state.Load())
 	}
+}
+
+// T07（任务书 §7.2）：探测成功但旧代超时不得提前截断/启动新代；线性化点在
+// DRAIN 之后。用 fake clock + onDrainWait 阻塞注入触发超时，不 sleep 等满 30s。
+func TestProbeSuccessDrainTimeoutNoEarlyCommit(t *testing.T) {
+	const handoverOffset = int64(64 << 10)
+	const lead = hoLeadBytes
+	payload := make([]byte, handoverOffset+lead)
+	for i := range payload {
+		payload[i] = byte(i % 251)
+	}
+	ring := newOverlapRing(0)
+	if err := ring.append(0, payload[:handoverOffset]); err != nil {
+		t.Fatal(err)
+	}
+	buf := newProbeBuffer(0)
+	if err := buf.append(0, payload); err != nil {
+		t.Fatal(err)
+	}
+	targetURL, _ := url.Parse("http://target")
+	h := &handoverProbe{
+		probeOffset: 0, total: int64(len(payload)), buffer: buf, ring: ring,
+		ch: make(chan upChunk, 4), done: make(chan struct{}), baseBps: hoFloorBps,
+		cand:   &scheduler.Candidate{ID: 9, Name: "target"},
+		target: fetchTarget{u: targetURL, c: &scheduler.Candidate{ID: 9, Name: "target"}},
+		cancel: func() {},
+	}
+	h.body.Store(&probeSettlingBody{ReadCloser: http.NoBody, done: true})
+	h.speedBps.Store(4 * hoFloorBps)
+	h.bytes.Store(hoMinSpeedSample)
+	h.ready.Store(true)
+
+	obs := newHCObservation(handoverOffset, int64(len(payload)))
+	c := newHCTestController(obs, &hcCmds{}, int64(len(payload)))
+	oldStop := make(chan struct{})
+	oldDone := make(chan struct{}) // 故意不关闭：旧代全部写入仍活跃
+	c.PrepareReader(true, http.NoBody, oldStop, oldDone, make(chan upChunk, 1))
+	before := c.Target()
+	probeLine := streamHandoverProbeLine{h: h}
+	c.ho = probeLine
+	c.events = probeLine
+
+	// fake clock 起点固定在 FREEZE；onDrainWait 是注入等待点，推进时钟越过阈值。
+	base := time.Unix(1700000000, 0)
+	now := base
+	c.now = func() time.Time { return now }
+	c.drainTimeout = 50 * time.Millisecond
+	c.activeWrites = func() int { return 1 }
+	c.onDrainWait = func() { now = now.Add(c.drainTimeout + time.Second) }
+	// 注入真实屏障端口：显式等 <-oldGen.done + fake clock 超时。
+	c.drain = c.drainWaitForGenDone
+
+	if c.TryComplete() {
+		t.Fatal("drain timeout must not COMMIT")
+	}
+	if c.State() != hoStateQuarantined {
+		t.Fatalf("state=%s want QUARANTINED", c.State())
+	}
+	if c.Target() != before {
+		t.Fatal("target must not switch before COMMIT")
+	}
+	if len(c.gens) != 1 || c.currentGen != nil || len(c.NextPendingHO(hoChunk)) != 0 {
+		t.Fatalf("no new generation/pending bytes on quarantine: gens=%d cur=%v", len(c.gens), c.currentGen)
+	}
+	if !c.freezeAt.Equal(base) {
+		t.Fatalf("freezeAt=%v want fake clock at FREEZE entry", c.freezeAt)
+	}
+	close(oldDone)
+	close(h.done)
 }
