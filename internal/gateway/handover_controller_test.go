@@ -297,10 +297,12 @@ func TestProbeSuccessDrainTimeoutNoEarlyCommit(t *testing.T) {
 	now := base
 	c.now = func() time.Time { return now }
 	c.drainTimeout = 50 * time.Millisecond
-	c.activeWrites = func() int { return 1 }
+	c.beginWrite() // 真实准入计数：构造「旧代仍活跃」的超时场景
 	c.onDrainWait = func() { now = now.Add(c.drainTimeout + time.Second) }
-	// 注入真实屏障端口：显式等 <-oldGen.done + fake clock 超时。
-	c.drain = c.drainWaitForGenDone
+	// 生产默认即真实屏障（§3.2/§3.3）：显式等 <-oldGen.done + fake clock 超时。
+	if c.drain == nil {
+		t.Fatal("production default drain must be wired")
+	}
 
 	if c.TryComplete() {
 		t.Fatal("drain timeout must not COMMIT")
@@ -317,6 +319,11 @@ func TestProbeSuccessDrainTimeoutNoEarlyCommit(t *testing.T) {
 	if !c.freezeAt.Equal(base) {
 		t.Fatalf("freezeAt=%v want fake clock at FREEZE entry", c.freezeAt)
 	}
+	// QUARANTINED 后准入保持关闭：新写入被拒（§3.4），且不 COMMIT。
+	if err := c.beginWrite(); err == nil {
+		t.Fatal("beginWrite after QUARANTINED must be rejected")
+	}
+	c.endWrite()
 	close(oldDone)
 	close(h.done)
 }

@@ -19,10 +19,12 @@ package gateway
 
 import (
 	"context"
+	"errors"
 	"io"
 	"log"
 	"net/http"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/zggnh12345/mirror-lens/internal/adapter"
@@ -185,16 +187,21 @@ type handoverController struct {
 	currentBody io.ReadCloser
 	currentStop chan struct{}
 
-	// §3.3 DRAIN 屏障端口：生产默认是单流同步边界谓词（行为等价，不阻塞），
-	// T07 注入 drainWaitForGenDone 走显式 <-done + fake clock 超时 QUARANTINED。
+	// §3.3 DRAIN 屏障端口：生产默认与任务书 §3.2/§3.3 一致，显式等
+	// <-oldGen.done 且 activeWrites==0，超时进 QUARANTINED；fake clock
+	// 注入（now/onDrainWait/drainTimeout）只供 T07 等测试推进时钟。
 	drain           func(oldGen *readerGen) bool
 	drainTimeout    time.Duration
 	now             func() time.Time
-	activeWrites    func() int
+	activeWriteCtr  atomic.Int64
 	onDrainWait     func()
 	freezeAt        time.Time
-	admissionClosed bool
+	admissionClosed atomic.Bool
 }
+
+// errAdmissionClosed 表示 FREEZE 已关闭旧代写入准入（任务书 §3.4）：
+// beginWrite 在准入关闭后必须拒绝新写入，旧代只能把块尾部收掉。
+var errAdmissionClosed = errors.New("handover admission closed")
 
 func newHandoverController(
 	gw *Gateway, r *http.Request, plan *adapter.Plan, initTgt *fetchTarget,
@@ -207,10 +214,13 @@ func newHandoverController(
 		obs: obs, cmds: cmds, state: hoStateNormal,
 		drainTimeout: drainTimeoutDefault,
 		now:          time.Now,
-		activeWrites: func() int { return 0 },
 	}
-	// 生产默认走单流同步边界谓词；显式 <-done 等待只在注入端口后启用。
-	c.drain = c.drainAtSyncBoundary
+	nowFn := gw.now
+	if nowFn == nil {
+		nowFn = time.Now
+	}
+	c.now = nowFn
+	c.drain = c.drainWaitForGenDone
 	return c
 }
 
@@ -293,27 +303,27 @@ func (c *handoverController) TryComplete() bool {
 		return false
 	}
 
-	// HANDOVER_FREEZE：关闭旧代写入准入的线性化点（ACTIVE→CLOSING）。
+	// HANDOVER_FREEZE：关闭旧代写入准入的线性化点（ACTIVE→CLOSING，任务书 §3.2 第 3 项 / §3.4）。
 	// activate 在 FREEZE 临界区内取得缓冲所有权，不再先于 FREEZE，也不是完成点；
-	// 失败时不触碰旧代，与基线行为完全一致（旧代继续供数）。
+	// 失败时不触碰旧代，恢复准入与旧代继续供数。
 	c.state = hoStateFreeze
-	c.admissionClosed = true
+	c.admissionClosed.Store(true)
 	c.freezeAt = c.clockNow() // §3.3：Drain 计时起点固定在关准入线性化点
 	pending, err := c.ho.Activate(handoverOffset)
 	if err != nil {
 		c.ho.StopAndWait()
-		c.admissionClosed = false
+		c.admissionClosed.Store(false)
 		c.state = hoStateNormal
 		return false
 	}
 
-	// 取消旧代全部上下文（FREEZE 的 cancel/Close），随后进入真实 DRAIN。
+	// 取消旧代全部上下文（FREEZE 的 cancel/Close），随后进入真实 DRAIN（§3.2 第 4 项）。
 	oldGen := c.currentGen
 	c.invalidateCurrentGen()
 	c.state = hoStateDrain
 	drain := c.drain
 	if drain == nil {
-		drain = c.drainAtSyncBoundary
+		drain = c.drainWaitForGenDone
 	}
 	if !drain(oldGen) {
 		// §3.3：Drain 超时只进 QUARANTINED，不 COMMIT、不注册新代、不清旧代。
@@ -339,6 +349,9 @@ func (c *handoverController) TryComplete() bool {
 	c.up = c.ho.Chunks()
 	// 接管后的目标 reader 纳入同一 generation 注册表，退出屏障才能
 	// cancel/Close 并等待它，避免 Release 早于 worker 退出。
+	// COMMIT 后准入对新代重开（§3.4）：新代写入经 beginWrite 重新获准；
+	// 旧代已在 FREEZE 关准入且 DRAIN 屏障已确认退出，不会再写。
+	c.admissionClosed.Store(false)
 	c.genSeq++
 	c.gens = append(c.gens, &readerGen{
 		id: c.genSeq, body: c.ho.Body(), cancel: c.ho.Cancel(),
@@ -350,6 +363,26 @@ func (c *handoverController) TryComplete() bool {
 	return true
 }
 
+// beginWrite 是 §3.4 的每代原子许可：获准才写，endWrite 释放。
+// FREEZE（admissionClosed=true）之后新写入一律被拒；QUARANTINED 同样拒写。
+func (c *handoverController) beginWrite() error {
+	if c == nil {
+		return nil
+	}
+	if c.admissionClosed.Load() || c.state == hoStateQuarantined {
+		return errAdmissionClosed
+	}
+	c.activeWriteCtr.Add(1)
+	return nil
+}
+
+func (c *handoverController) endWrite() {
+	if c == nil {
+		return
+	}
+	c.activeWriteCtr.Add(-1)
+}
+
 func (c *handoverController) clockNow() time.Time {
 	if c.now == nil {
 		return time.Now()
@@ -358,30 +391,17 @@ func (c *handoverController) clockNow() time.Time {
 }
 
 func (c *handoverController) writes() int {
-	if c.activeWrites == nil {
+	if c == nil {
 		return 0
 	}
-	return c.activeWrites()
+	return int(c.activeWriteCtr.Load())
 }
 
-// drainAtSyncBoundary 是生产默认 DRAIN 谓词：单流主循环是唯一写入者，
-// TryComplete 只在完整 writeChunk 后的同步边界调用。activeWrites==0 表示
-// 旧代写入已停；若旧代 done 恰好已关闭就顺手消费，但绝不阻塞等待退出。
-// 这保持与基线（§5.5 第 5 步 / §8.3「接管路径不等待旧 reader 退出」）行为等价。
-func (c *handoverController) drainAtSyncBoundary(oldGen *readerGen) bool {
-	if oldGen != nil && oldGen.done != nil {
-		select {
-		case <-oldGen.done:
-		default:
-		}
-	}
-	return c.writes() == 0
-}
-
-// drainWaitForGenDone 是注入端口上的真实 DRAIN 屏障（§3.2 → §3.3）：
-// 显式等待 <oldGen.done> 且 activeWrites==0；冻结超时谓词
-// now−freezeAt > drainTimeout AND activeWrites>0（30s / freezeAt / fake clock），
-// 超时进 QUARANTINED 不进 COMMIT。onDrainWait 是可注入阻塞点供 T07 推进时钟。
+// drainWaitForGenDone 是冻结任务书 §3.2 第 4 项 / §3.3 的唯一 DRAIN 屏障
+// 定义：等 activeWrites==0 且旧代全部退出（<-oldGen.done）；超时谓词按
+// §3.3 冻结——now−freezeAt > drainTimeout(30s，生产默认) AND activeWrites>0
+// 同时成立才进 QUARANTINED，不 COMMIT、不注册新代、不清旧代。
+// onDrainWait 是可注入阻塞点供 T07 推进 fake clock，不 sleep 等满 30s。
 func (c *handoverController) drainWaitForGenDone(oldGen *readerGen) bool {
 	if oldGen == nil || oldGen.done == nil {
 		return c.writes() == 0
@@ -395,8 +415,9 @@ func (c *handoverController) drainWaitForGenDone(oldGen *readerGen) bool {
 		c.onDrainWait()
 	}
 	for {
-		// activeWrites 归零才承认旧代可退出；单流默认恒为 0，
-		// 保留可注入谓词供 T07 构造「旧代仍活跃」的超时场景。
+		// activeWrites 归零且旧代退出才承认屏障通过（§3.2 第 4 项）；单流下
+		// TryComplete 只在 writeChunk 返回(boundary)后调用，故计数通常已归零，
+		// 真实等待体现在 <-oldGen.done 上。
 		if c.writes() == 0 {
 			select {
 			case <-oldGen.done:
@@ -405,11 +426,18 @@ func (c *handoverController) drainWaitForGenDone(oldGen *readerGen) bool {
 			}
 		}
 		now := c.clockNow()
+		// §3.3 冻结超时谓词：起点 freezeAt，drainTimeout(30s) AND activeWrites>0 同真才进 QUARANTINED。
 		if now.Sub(c.freezeAt) > timeout && c.writes() > 0 {
 			c.state = hoStateQuarantined
 			return false
 		}
-		if !now.Before(deadline) {
+		// 旧代未退且已过截止（activeWrites 已归零但 reader 仍在）：同样不 COMMIT，进 QUARANTINED。
+		if !now.Before(deadline) && c.writes() == 0 {
+			select {
+			case <-oldGen.done:
+				return true
+			default:
+			}
 			c.state = hoStateQuarantined
 			return false
 		}

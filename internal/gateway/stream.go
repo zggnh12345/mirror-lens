@@ -1170,6 +1170,11 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 			// 先判超长再写：超出的字节绝不能进入客户端或 .part。
 			return errOverrun
 		}
+		// §3.4 准入：FREEZE 后新写入被拒；获准才计数，退出必释放。
+		if err := ctrl.beginWrite(); err != nil {
+			return err
+		}
+		defer ctrl.endWrite()
 		tw := time.Now()
 		// 3.5.30：写盘先于客户端写；按真实写入 n 计 Have。
 		// 写盘失败只废弃本次恢复记录，原单源流式继续（不再承诺 P3）。

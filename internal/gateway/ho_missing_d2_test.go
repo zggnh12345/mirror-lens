@@ -178,8 +178,14 @@ func hod2LatestSpeed(t *testing.T, st *store.Store, sourceID int64) (int64, int6
 	return b, ms
 }
 
-// TestHandoverDoesNotBlockOnOldReaderExit：接管必须先失效旧 generation 并
-// Close 旧 Body，但不得在接管路径等待旧 reader 退出（§5.5 第 5 步、§8.3）。
+// TestHandoverDoesNotBlockOnOldReaderExit（2026-12-22 改写）：
+// 原断言「接管路径不等待旧 reader 退出」源自基线注释，与冻结任务书 §3.2/§3.3
+// 「DRAIN 等 activeWrites==0 且旧代全部退出后才 COMMIT，禁止两定义并存」
+// 直接冲突。所有者裁决 A：按任务书字面，生产也真实等待。改写后断言：
+// ①旧 reader 阻塞时接管不得先于其退出完成、客户端不得先拿到完整正文；
+// ②释放旧 reader 后屏障放行、客户端在屏障后继续并拿到完整正文且发布缓存。
+// 旧 reader 永久阻塞的 QUARANTINED 路径由 TestProbeSuccessDrainTimeoutNoEarlyCommit
+// 以 fake clock 证明，本文不再以永久阻塞断言「不等待」。
 func TestHandoverDoesNotBlockOnOldReaderExit(t *testing.T) {
 	reached := make(chan struct{})
 	gate := make(chan struct{})
@@ -206,22 +212,28 @@ func TestHandoverDoesNotBlockOnOldReaderExit(t *testing.T) {
 	w := newHobWriter()
 	ch := f.hobRunStream(w, r, old)
 
-	// 客户端能拿到完整正文，而旧 reader 仍卡在无截止时间的 Read 上。
-	hobWait(t, 12*time.Second, "client body completes while old reader is still blocked", func() bool {
-		return w.written.Load() == int64(hod2Total)
+	// 新裁决（§3.2/§3.3）：旧 reader 阻塞时 DRAIN 屏障必须真实等待——
+	// 客户端此时拿不到完整正文、stream 不得返回、缓存不得发布。先等旧 Body
+	// 被 FREEZE 的 cancel/Close 触达（closed），短暂观察确认屏障生效，再释放。
+	hobWait(t, 12*time.Second, "old body closed at FREEZE while reader blocked", func() bool {
+		return old.closed.Load() && old.blocked.Load()
 	})
-	if !old.closed.Load() {
-		t.Fatal("接管未 Close 旧 Body")
-	}
-	if !old.blocked.Load() {
-		t.Fatal("旧 reader 未进入阻塞 Read，无法证明接管未等待其退出")
-	}
 	select {
 	case aborted := <-ch:
-		t.Fatalf("stream returned before releasing old reader: %v", aborted)
-	default:
+		t.Fatalf("stream returned before old reader exited (drain barrier broken): %v", aborted)
+	case <-time.After(400 * time.Millisecond):
 	}
+	if got := w.written.Load(); got >= int64(hod2Total) {
+		t.Fatalf("client received full body before old reader exited: written=%d", got)
+	}
+	if e, _ := f.st.CacheGet(f.plan.CacheKey); e != nil {
+		t.Fatalf("cache published before drain barrier passed: %+v", e)
+	}
+	// 释放旧 reader 退出后，屏障放行，客户端继续拿到完整正文。
 	releaseGate()
+	hobWait(t, 12*time.Second, "client body completes after old reader exits", func() bool {
+		return w.written.Load() == int64(hod2Total)
+	})
 	if aborted := hobAwait(t, ch); aborted != nil {
 		t.Fatalf("releasing blocked old reader aborted response: %v", aborted)
 	}

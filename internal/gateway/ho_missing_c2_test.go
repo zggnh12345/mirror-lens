@@ -138,9 +138,17 @@ func hoc2ProbeResp(f *hobFixture, start int64, body io.ReadCloser, req *http.Req
 	}
 }
 
-// TestRecoveryReleaseWaitsForAllReaderGenerations：接管后当前目标 generation
-// 已结束，但更早的旧源 generation 仍卡在 Read；Release 必须等到全部 generation
-// 退出后才允许发生。
+// TestRecoveryReleaseWaitsForAllReaderGenerations（2026-12-22 改写）：
+// 原断言允许「接管后客户端拿满正文、目标 generation 已结束而旧 generation
+// 仍卡在 Read」，只在退出屏障等旧代——与冻结任务书 §3.2/§3.3「DRAIN 等
+// activeWrites==0 且旧代全部退出后才 COMMIT」冲突。所有者裁决 A 后改写为：
+// ①旧代阻塞时 DRAIN 屏障真实等待，客户端拿不到完整正文、缓存不发布、
+//
+//	Recovery 会话不释放、stream 不返回；②释放旧代退出后屏障放行，
+//	客户端在屏障后拿到完整正文，全部 generation 退出后会话才释放。
+//
+// 永久阻塞超时进 QUARANTINED 由 TestProbeSuccessDrainTimeoutNoEarlyCommit
+// 以 fake clock 证明。
 func TestRecoveryReleaseWaitsForAllReaderGenerations(t *testing.T) {
 	reached := make(chan struct{})
 	gate := make(chan struct{})
@@ -170,26 +178,36 @@ func TestRecoveryReleaseWaitsForAllReaderGenerations(t *testing.T) {
 	w := newHod2Sink()
 	ch := f.hobRunStream(w, r, old)
 
-	hobWait(t, 12*time.Second, "blob handover cache publish", func() bool {
-		e, _ := f.st.CacheGet(f.plan.CacheKey)
-		return e != nil
+	// 新裁决（§3.2/§3.3）：旧代阻塞时 DRAIN 屏障必须真实等待——先等旧 Body
+	// 被 FREEZE 的 cancel/Close 触达，再短暂观察：客户端拿不到完整正文、
+	// 缓存不发布、会话不释放、stream 不返回。
+	hobWait(t, 12*time.Second, "old body closed at FREEZE while reader blocked", func() bool {
+		return old.closed.Load() && old.blocked.Load()
 	})
-	if got := w.written.Load(); got != hod2Total {
-		t.Fatalf("written=%d want %d", got, hod2Total)
+	select {
+	case a := <-ch:
+		t.Fatalf("stream returned before old reader exited (drain barrier broken): %v", a)
+	case <-time.After(400 * time.Millisecond):
 	}
-	if !old.closed.Load() || !old.blocked.Load() {
-		t.Fatalf("old generation must be closed and blocked in Read: closed=%v blocked=%v", old.closed.Load(), old.blocked.Load())
+	if got := w.written.Load(); got >= int64(hod2Total) {
+		t.Fatalf("client received full body before old reader exited: written=%d", got)
+	}
+	if e, _ := f.st.CacheGet(f.plan.CacheKey); e != nil {
+		t.Fatalf("cache published before drain barrier passed: %+v", e)
 	}
 	if !hoc2SessionBusy(t, f.g, identity) {
 		t.Fatal("recovery session released while old reader generation is still blocked")
 	}
-	select {
-	case a := <-ch:
-		t.Fatalf("stream returned before all reader generations finished: %v", a)
-	default:
-	}
 
+	// 释放旧代退出后屏障放行：客户端在屏障后拿到完整正文并发布缓存。
 	releaseGate()
+	hobWait(t, 12*time.Second, "blob handover completes after old reader exits", func() bool {
+		return w.written.Load() == int64(hod2Total)
+	})
+	hobWait(t, 12*time.Second, "blob handover cache publish after drain", func() bool {
+		e, _ := f.st.CacheGet(f.plan.CacheKey)
+		return e != nil
+	})
 	if aborted := hobAwait(t, ch); aborted != nil {
 		t.Fatalf("successful handover aborted after old generation exit: %v", aborted)
 	}
