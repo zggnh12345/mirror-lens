@@ -209,6 +209,17 @@ func (g *Gateway) parRebuildFromFrontier(ctx context.Context, plan *adapter.Plan
 	if nseg > 0 {
 		loop.segments = nseg + 1
 		var next atomic.Int64
+		// 与 tryParallel 同构的顺序预留闸（后方重派段号 1..nseg）。
+		var reservedNext atomic.Int64
+		reservedNext.Store(1)
+		reserveReady := make(chan struct{}, 1)
+		advanceReserve := func() {
+			reservedNext.Add(1)
+			select {
+			case reserveReady <- struct{}{}:
+			default:
+			}
+		}
 		var wg sync.WaitGroup
 		for w := 0; w < g.par.Workers; w++ {
 			wg.Add(1)
@@ -219,6 +230,19 @@ func (g *Gateway) parRebuildFromFrontier(ctx context.Context, plan *adapter.Plan
 					if int64(i) > int64(nseg) || ctx.Err() != nil {
 						return
 					}
+					// 仅最小未预留段号可进入 reserveWait；其余在此排队。
+					// 5ms 轮询兜底防止通道令牌被非目标 waiter 取走后漏唤醒。
+					for int64(i) != reservedNext.Load() {
+						if ctx.Err() != nil {
+							return
+						}
+						select {
+						case <-reserveReady:
+						case <-time.After(5 * time.Millisecond):
+						case <-ctx.Done():
+							return
+						}
+					}
 					off := stored + segLen + int64(i-1)*chunk
 					length := chunk
 					if off+length > total {
@@ -226,9 +250,11 @@ func (g *Gateway) parRebuildFromFrontier(ctx context.Context, plan *adapter.Plan
 					}
 					key := strconv.Itoa(i)
 					if !budget.reserveWait(gen.ID(), key, length, ctx) {
+						advanceReserve() // 失败/取消也推进闸门，避免后续 worker 卡在闸口
 						loop.notify(tempCompletionEvent{segmentID: i, generationID: gen.ID(), err: errBudgetExhausted})
 						return
 					}
+					advanceReserve() // 预留成功，推进闸门唤醒下一位
 					seg, cerr := area.create(i, off, length)
 					if cerr != nil {
 						budget.settleFailed(gen.ID(), key, 0)
@@ -634,6 +660,21 @@ func (g *Gateway) tryParallel(w http.ResponseWriter, r *http.Request, plan *adap
 	// 段数不变、并发不变，只是把「按序号发牌」换成「按空闲领活」。
 	var next atomic.Int64
 	next.Store(1) // 第 0 段由初始 Frontier Owner 流式供数，经交付循环提交
+	// 顺序预留闸：预留必须与按序交付前沿同序。唯一的预算释放点是
+	// delivery_loop.go 按 want 段 commit 时的 budget.commit；若后置段先
+	// 占满 perRequestMax，而 want 段 worker 卡在 reserveWait，就会形成
+	// 「交付等事件 / worker 等预算」循环等待。仅 i==reservedNext 的 worker
+	// 可进入 reserveWait，预留成功/失败退出后推进闸门并唤醒下一位。
+	var reservedNext atomic.Int64
+	reservedNext.Store(1)
+	reserveReady := make(chan struct{}, 1)
+	advanceReserve := func() {
+		reservedNext.Add(1)
+		select {
+		case reserveReady <- struct{}{}:
+		default:
+		}
+	}
 	busy := make([]atomic.Int32, len(srcs))
 	pick := func() int {
 		best, bestBusy, bestFail := -1, int32(1<<30), int32(1<<30)
@@ -686,6 +727,19 @@ func (g *Gateway) tryParallel(w http.ResponseWriter, r *http.Request, plan *adap
 				if i >= n || ctx.Err() != nil {
 					return
 				}
+				// 仅最小未预留段号可进入 reserveWait；其余在此排队。
+				// 5ms 轮询兜底：通道令牌可能被非目标 waiter 取走，避免漏唤醒死锁。
+				for int64(i) != reservedNext.Load() {
+					if ctx.Err() != nil {
+						return
+					}
+					select {
+					case <-reserveReady:
+					case <-time.After(5 * time.Millisecond):
+					case <-ctx.Done():
+						return
+					}
+				}
 				off := int64(i) * chunk
 				length := chunk
 				if off+length > total {
@@ -695,11 +749,14 @@ func (g *Gateway) tryParallel(w http.ResponseWriter, r *http.Request, plan *adap
 				// P2-B：派活前原子预留（双额度 + 代次绑定）；失败停新预取，
 				// 不豁免任何等待屏障。预留才开网络读 / 写临时区。
 				if !budget.reserveWait(gen.ID(), segKey, length, ctx) {
+					// 失败/取消必须推进闸门并唤醒下一位，避免后续 worker 永久卡在闸口。
+					advanceReserve()
 					// 预算暂时占满会在 reserveWait 内等交付释放；此处只可能是
 					// 取消或 FSFree/统计失败（fail-closed），按错误收尾。
 					loop.notify(tempCompletionEvent{segmentID: i, generationID: gen.ID(), err: errBudgetExhausted})
 					return
 				}
+				advanceReserve() // 预留成功，推进闸门唤醒下一位
 				si := pick()
 				busy[si].Add(1)
 				seg, cerr := area.create(i, off, length)
