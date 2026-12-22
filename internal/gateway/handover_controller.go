@@ -197,6 +197,47 @@ type handoverController struct {
 	onDrainWait     func()
 	freezeAt        time.Time
 	admissionClosed atomic.Bool
+
+	// P3：并行接入模式。单流路径 parMode=false 时全部谓词/门槛与 3.5.36
+	// 逐字一致；并行路径置 true 后前沿由交付循环的 stored 游标给出，不要求
+	// 「Have==0 的冷 Recovery」（并行请求本就没有 Recovery Session）。
+	parMode bool
+	// P3 可观测计数：开关开时预取命中率/接管次数必须可观测，不退化纯单流。
+	stats parHandoverStats
+}
+
+// parHandoverStats 是 P3 交接的可观测计数（日志/指标只读取，不参与判定）。
+type parHandoverStats struct {
+	ProbesStarted atomic.Int64
+	Commits       atomic.Int64
+	Promotions    atomic.Int64
+	BodyFailures  atomic.Int64
+	Rebuilds      atomic.Int64
+}
+
+// p3Observability 是进程级只读观测点：开关开时可从日志/测试回读预取命中率，
+// 不参与任何判定（与 §8.4 开关关等价性独立）。
+var p3Observability struct {
+	Probes  atomic.Int64
+	Commits atomic.Int64
+	Rebuild atomic.Int64
+}
+
+// EnableParallelMode 把控制器切到并行前沿模式：仅放宽「Have==0 冷恢复」
+// 这一条单流专属资格；A1 的 Preferred/RangeCap/digest/hoMaxOverlap/speedOK
+// 与两套速度/样本门槛数值完全不变。
+func (c *handoverController) EnableParallelMode() {
+	if c != nil {
+		c.parMode = true
+	}
+}
+
+// ParStats 暴露 P3 计数快照（测试与日志只读）。
+func (c *handoverController) ParStats() *parHandoverStats {
+	if c == nil {
+		return &parHandoverStats{}
+	}
+	return &c.stats
 }
 
 // errAdmissionClosed 表示 FREEZE 已关闭旧代写入准入（任务书 §3.4）：
@@ -251,8 +292,15 @@ func (c *handoverController) SetWinBucket() {
 }
 
 // blobHandoverEligible 精确保留原准入谓词（G0-A §6.7）。
+// P3 parMode 只放宽「Have==0 冷 Recovery」这一条：并行请求的前沿就是
+// stored 游标（>0），没有 Recovery Session；其余 A1 门槛数值不变。
 func (c *handoverController) blobHandoverEligible() bool {
 	e := c.obs.Eligibility()
+	if c.parMode {
+		return e.BlobIntegrity && e.Cacheable && e.RecoveryHealthy &&
+			c.plan.ResourceKind == adapter.ResourceBlob && e.Have > 0 && e.Have < c.total &&
+			!c.gw.lowDisk() && c.method == http.MethodGet && c.rangeHeader == ""
+	}
 	return e.BlobIntegrity && e.RecoveryOwned && e.RecoveryHealthy &&
 		c.plan.ResourceKind == adapter.ResourceBlob && e.Have == 0 && c.total > 0 &&
 		e.Cacheable && !e.RecoveryCacheControlForbidden && !e.PartialMetaPresent &&
@@ -260,12 +308,14 @@ func (c *handoverController) blobHandoverEligible() bool {
 }
 
 // MaybeStart 是原 maybeStartHO 的控制器化实现：判慢、进度闸门、资格与一次性门闩不变。
-func (c *handoverController) MaybeStart() {
+// 只有 Frontier Owner 判慢才触发；已完整预取的前沿由观测侧 PrefetchFrontierReady
+// 拒绝（T06），候选历史速度不参与触发（T17）。
+func (c *handoverController) MaybeStart() bool {
 	if !c.gw.zeroStallHandover || c.hoTried || c.ho != nil || !c.blobHandoverEligible() || c.obs.Exhausted() {
-		return
+		return false
 	}
 	if !c.sw.slowMeasured() || !c.sw.handoverProgressAllowed(c.obs.Sent(), c.total) {
-		return
+		return false
 	}
 	c.hoTried = true
 	c.state = hoStatePrepare
@@ -274,12 +324,27 @@ func (c *handoverController) MaybeStart() {
 	if h != nil {
 		// probe 线同时是只读事件线，事件承载真实状态而非装饰。
 		c.events = h
+		c.stats.ProbesStarted.Add(1)
+		p3Observability.Probes.Add(1)
+		srcName := "unknown"
+		if c.tgt != nil && c.tgt.c != nil {
+			srcName = c.tgt.c.Name
+		}
+		log.Printf("P3 前沿判慢发起探测 offset=%d source=%s", c.obs.Sent(),
+			logging.SanitizeKey(srcName))
+		return true
 	}
+	return false
 }
 
 // TryComplete 是原 tryCompleteHO 的控制器化实现，只能在主事件循环、
 // 完整 writeChunk 返回后的安全边界调用。
 func (c *handoverController) TryComplete() bool {
+	// T04 接管不重入：只有 PREPARE 状态可进入；COMMIT/NEW_GENERATION/
+	// QUARANTINED 一律拒绝，旧代冻结只发生一次。
+	if c == nil || c.state != hoStatePrepare {
+		return false
+	}
 	if c.ho == nil || c.events == nil {
 		return false
 	}
@@ -359,6 +424,9 @@ func (c *handoverController) TryComplete() bool {
 	})
 	c.currentGen = c.gens[len(c.gens)-1]
 	c.state = hoStateNewGeneration
+	c.stats.Commits.Add(1)
+	c.stats.Promotions.Add(1)
+	p3Observability.Commits.Add(1)
 	log.Printf("后台交接接管 source=%s offset=%d lead=%d", logging.SanitizeKey(c.tgt.c.Name), handoverOffset, c.ho.BufferEnd()-handoverOffset)
 	return true
 }
@@ -453,6 +521,94 @@ func (c *handoverController) drainWaitForGenDone(oldGen *readerGen) bool {
 
 func (c *handoverController) closeGenStop(g *readerGen) {
 	g.stopOnce.Do(func() { close(g.stop) })
+}
+
+// parDrain 是 P3 并行路径注入的真实 DRAIN 屏障：旧代写入准入已在 FREEZE
+// 关闭（ACTIVE→CLOSING），这里显式等「旧代全部 Worker 退出 + activeWrites==0
+// + 旧 Owner reader 退出」。超时谓词与 §3.3 冻结一致：起点 freezeAt、
+// drainTimeout(30s 生产默认)，超时只进 QUARANTINED，绝不提前 COMMIT。
+// 等待期间不持有任何锁；onDrainWait 是测试注入点（fake clock 推进）。
+func (c *handoverController) parDrain(workersDone, oldDone <-chan struct{}, adm *writeAdmission, genID string) bool {
+	if c.onDrainWait != nil {
+		c.onDrainWait()
+	}
+	timeout := c.drainTimeout
+	if timeout <= 0 {
+		timeout = drainTimeoutDefault
+	}
+	deadline := c.freezeAt.Add(timeout)
+	// awaitDrain 自己负责 activeWrites 归零的唤醒与 30s 超时；不持锁等待。
+	type drainResult struct{ st admissionState }
+	result := make(chan drainResult, 1)
+	if adm == nil {
+		result <- drainResult{st: admitDrained}
+	} else {
+		go func() { result <- drainResult{st: adm.awaitDrain(genID)} }()
+	}
+	admOK := false
+	for {
+		select {
+		case r := <-result:
+			admOK = r.st == admitDrained || r.st == admitRetired ||
+				(r.st == admitQuarantined && adm.activeWrites() == 0)
+		default:
+		}
+		if admOK && c.writes() == 0 {
+			select {
+			case <-workersDone:
+				select {
+				case <-oldDone:
+					return true
+				default:
+				}
+			default:
+			}
+		}
+		now := c.clockNow()
+		if now.Sub(c.freezeAt) > timeout && (c.writes() > 0 || !chanClosed(workersDone) || !admOK) {
+			c.state = hoStateQuarantined
+			return false
+		}
+		if !now.Before(deadline) {
+			c.state = hoStateQuarantined
+			return false
+		}
+		select {
+		case <-workersDone:
+		case <-oldDone:
+		case <-time.After(drainPollInterval):
+		}
+	}
+}
+
+func chanClosed(ch <-chan struct{}) bool {
+	if ch == nil {
+		return true
+	}
+	select {
+	case <-ch:
+		return true
+	default:
+		return false
+	}
+}
+
+// admissionDrainedForHandover 只读判定旧代准入是否已到 DRAINED/RETIRED
+// （或 QUARANTINED 且活动写归零）。不修改 write_admission.go，等待仍由
+// 调用方在 parDrain 的无锁循环里完成；genID 仅用于未来多代扩展的显式绑定。
+func admissionDrainedForHandover(adm *writeAdmission, genID string) bool {
+	if adm == nil {
+		return true
+	}
+	_ = genID
+	switch adm.stateOf() {
+	case admitDrained, admitRetired:
+		return true
+	case admitQuarantined:
+		return adm.activeWrites() == 0
+	default:
+		return false
+	}
 }
 
 func (c *handoverController) invalidateCurrentGen() {

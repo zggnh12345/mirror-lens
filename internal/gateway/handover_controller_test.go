@@ -90,7 +90,7 @@ func newHCObservation(sent, total int64) hcObs {
 	}
 }
 
-func newHCTestController(obs hcObs, cmds *hcCmds, total int64) *handoverController {
+func newHCTestController(obs hcObs, cmds handoverCommands, total int64) *handoverController {
 	sw := &streamWatch{window: time.Second, limitKB: 1 << 30, minFile: 0, winStart: time.Now().Add(-2 * time.Second), lastAt: time.Now()}
 	win := &sampleWindow{at: time.Now(), base: obs.sent, bucket: 1}
 	r, _ := http.NewRequest(http.MethodGet, "http://example.test/v2/a/blobs/sha256:abc", nil)
@@ -185,6 +185,7 @@ func TestHandoverControllerTryCompleteLinearization(t *testing.T) {
 	probeLine := streamHandoverProbeLine{h: h}
 	c.ho = probeLine
 	c.events = probeLine
+	c.state = hoStatePrepare
 	// 旧代 reader 退出后 DRAIN 屏障才放行；TryComplete 在 COMMIT 前显式等这里。
 	close(oldDone)
 
@@ -245,6 +246,7 @@ func TestHandoverControllerNextPendingHOAndOverlapCap(t *testing.T) {
 	probeLine := streamHandoverProbeLine{h: h}
 	c.ho = probeLine
 	c.events = probeLine
+	c.state = hoStatePrepare
 	c.obs = hcObs{sent: hoMaxOverlap + 1}
 	c.TryComplete()
 	if h.state.Load() != 2 {
@@ -291,6 +293,7 @@ func TestProbeSuccessDrainTimeoutNoEarlyCommit(t *testing.T) {
 	probeLine := streamHandoverProbeLine{h: h}
 	c.ho = probeLine
 	c.events = probeLine
+	c.state = hoStatePrepare
 
 	// fake clock 起点固定在 FREEZE；onDrainWait 是注入等待点，推进时钟越过阈值。
 	base := time.Unix(1700000000, 0)

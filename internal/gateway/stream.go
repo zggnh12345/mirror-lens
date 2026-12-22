@@ -59,6 +59,24 @@ func (v streamHandoverProbeLine) AppendRing(off int64, b []byte) error {
 }
 func (v streamHandoverProbeLine) ReleaseLease() { v.h.releaseLeaseOnce() }
 
+// p3AppendFailureHashTakeover 把「Recovery append 失败后的摘要接管」判定抽成
+// 可测纯函数：摘要可用 → 返回需补写 hasher 的字节（nil error）；摘要不可用 →
+// fail-closed（error != nil，不得发送未经正确摘要管理的数据）。语义不变。
+func p3AppendFailureHashTakeover(state []byte, snapErr, unmarshalErr error,
+	b []byte, before, have int64) ([]byte, error) {
+	if snapErr != nil {
+		return nil, snapErr
+	}
+	if unmarshalErr != nil {
+		return nil, unmarshalErr
+	}
+	_ = state
+	if have < before || have-before > int64(len(b)) {
+		return nil, fmt.Errorf("append 失败后摘要接管偏移越界: before=%d have=%d len=%d", before, have, len(b))
+	}
+	return b[have-before:], nil
+}
+
 // ServeHTTPProxy 处理 /http/<编码后的完整地址>。
 func (g *Gateway) ServeHTTPProxy(w http.ResponseWriter, r *http.Request) {
 	g.withAuth(func(w http.ResponseWriter, r *http.Request) { g.serveHTTP(w, r) })(w, r)
@@ -1186,15 +1204,17 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 			before := rec.have
 			if aerr := rec.append(b); aerr != nil {
 				state, serr := rec.sess.SnapshotDigestState()
+				var uerr error
 				if serr == nil {
-					serr = hasher.(encoding.BinaryUnmarshaler).UnmarshalBinary(state)
+					uerr = hasher.(encoding.BinaryUnmarshaler).UnmarshalBinary(state)
 				}
-				if serr != nil {
+				extra, verr := p3AppendFailureHashTakeover(state, serr, uerr, b, before, rec.have)
+				if verr != nil {
 					rec.failAndDrop()
 					abortBlobResponse(w, r)
-					return serr // 无法接管摘要时 fail closed，不透传伪成功
+					return verr // 无法接管摘要时 fail closed，不透传伪成功
 				}
-				_, _ = hasher.Write(b[rec.have-before:])
+				_, _ = hasher.Write(extra)
 				rec.failAndDrop()
 				rec = nil
 			}

@@ -216,6 +216,20 @@ func (w *streamWatch) afterSwitch() {
 	w.winStart = time.Now()
 }
 
+// resetForOwnerPromotion 是 P3 样本隔离接线：预取段晋升为 Frontier Owner 时，
+// 样本窗口自晋升起重建，预取/候选流量绝不混入 Owner 判慢样本（§3.7 / T17）。
+// 不读写任何门槛数值，只清空窗口样本。
+func (w *streamWatch) resetForOwnerPromotion() {
+	if w == nil {
+		return
+	}
+	w.samples = nil
+	w.winBytes = 0
+	w.blocked = 0
+	w.winStart = time.Now()
+	w.lastAt = w.winStart
+}
+
 // verifierMatch 判断两份响应头能否证明是同一份字节。
 // 只接受强 ETag 精确相等。Last-Modified 只有秒级精度，同秒内资源仍可能变化，
 // 因此不再当作字节一致性证据；两边都没有强 ETag 时一律返回不可比，
