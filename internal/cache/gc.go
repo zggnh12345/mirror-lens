@@ -18,13 +18,16 @@ func (s *Store) DiskUsage() (int64, error) {
 	var total int64
 	err := filepath.WalkDir(s.root, func(p string, d os.DirEntry, err error) error {
 		if err != nil {
-			return nil
+			return err
 		}
 		if d.IsDir() || d.Type()&os.ModeSymlink != 0 {
 			return nil
 		}
-		info, err := d.Info()
-		if err != nil || !info.Mode().IsRegular() {
+		info, ierr := d.Info()
+		if ierr != nil {
+			return ierr
+		}
+		if !info.Mode().IsRegular() {
 			return nil
 		}
 		total += info.Size()
