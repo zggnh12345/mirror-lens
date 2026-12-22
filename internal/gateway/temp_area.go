@@ -65,7 +65,7 @@ type tempSegment struct {
 	actual       int64 // 实际落盘长度
 	path         string
 	file         *os.File
-	state        tempSegmentState
+	fsm          *segmentFSM // P2-B：完整段状态机 + 代次绑定（单一状态源）
 }
 
 // tempArea 是并行预取 Worker 的独立临时段存储。
@@ -76,6 +76,7 @@ type tempArea struct {
 	total        int64
 	mu           sync.Mutex
 	segments     map[int]*tempSegment
+	genValid     func(string) bool // P2-B：代次有效性（防 ABA）；nil 时退化为 ID 相等
 }
 
 // pathWithin 判断 child 是否位于 parent 目录内（含 parent 自身）。
@@ -107,12 +108,22 @@ func newTempArea(cacheRoot, generationID string, total int64) (*tempArea, error)
 	if err := os.MkdirAll(root, 0o755); err != nil {
 		return nil, fmt.Errorf("创建临时区 %s: %w", root, err)
 	}
+	// 代际标记供启动孤儿回收：带标记 + 无活跃登记才回收。
+	_ = writeGenerationMarker(root, generationID, "p2a")
 	return &tempArea{
 		root:         root,
 		generationID: generationID,
 		total:        total,
 		segments:     make(map[int]*tempSegment),
+		genValid:     func(id string) bool { return id == generationID },
 	}, nil
+}
+
+// setGenValid 注入真正的代次有效性检查（P2-B 接线用 generationManager.validID）。
+func (a *tempArea) setGenValid(fn func(string) bool) {
+	if fn != nil {
+		a.genValid = fn
+	}
 }
 
 func (a *tempArea) rootPath() string { return a.root }
@@ -141,7 +152,7 @@ func (a *tempArea) create(segmentID int, off, length int64) (*tempSegment, error
 		length:       length,
 		path:         path,
 		file:         f,
-		state:        segDownloading,
+		fsm:          newSegmentFSM(a.generationID, a.genValid),
 	}
 	a.segments[segmentID] = seg
 	return seg, nil
@@ -160,13 +171,13 @@ func (a *tempArea) eligible(segmentID int) bool {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	seg, ok := a.segments[segmentID]
-	if !ok || seg.generationID != a.generationID {
+	if !ok || !seg.fsm.bindingValid(a.generationID) {
 		return false
 	}
 	if seg.off < 0 || seg.length <= 0 || seg.off+seg.length > a.total || seg.actual != seg.length {
 		return false
 	}
-	return seg.state == segEligible
+	return seg.fsm.current() == segEligible
 }
 
 // notifyComplete 处理 (segmentID, generationID) 幂等完成通知。
@@ -176,10 +187,10 @@ func (a *tempArea) notifyComplete(segmentID int, generationID string, actual int
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	seg, ok := a.segments[segmentID]
-	if !ok || seg.generationID != generationID || generationID != a.generationID {
+	if !ok || seg.generationID != generationID || generationID != a.generationID || !a.genValid(generationID) {
 		return false, tempCompletionEvent{}
 	}
-	switch seg.state {
+	switch seg.fsm.current() {
 	case segCommitted, segFailed, segDiscarded:
 		return false, tempCompletionEvent{}
 	case segComplete, segEligible:
@@ -189,7 +200,7 @@ func (a *tempArea) notifyComplete(segmentID int, generationID string, actual int
 	}
 	seg.actual = actual
 	if actual != seg.length || seg.off < 0 || seg.length <= 0 || seg.off+seg.length > a.total {
-		seg.state = segFailed
+		seg.fsm.transition(segFailed, generationID)
 		return true, tempCompletionEvent{
 			segmentID: segmentID, generationID: generationID, actual: actual,
 			err: fmt.Errorf("临时段 %d 长度不符: 期望 %d 实得 %d", segmentID, seg.length, actual),
@@ -197,8 +208,8 @@ func (a *tempArea) notifyComplete(segmentID int, generationID string, actual int
 	}
 	// Complete 只代表长度完整（206 + Content-Range + 实际长度），
 	// 不是密码学校验；整份 SHA-256 仍是最终可信边界。
-	seg.state = segComplete
-	seg.state = segEligible
+	seg.fsm.transition(segComplete, generationID)
+	seg.fsm.transition(segEligible, generationID)
 	return true, tempCompletionEvent{segmentID: segmentID, generationID: generationID, actual: actual}
 }
 
@@ -207,13 +218,13 @@ func (a *tempArea) notifyFailed(segmentID int, generationID string, err error) (
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	seg, ok := a.segments[segmentID]
-	if !ok || seg.generationID != generationID || generationID != a.generationID {
+	if !ok || seg.generationID != generationID || generationID != a.generationID || !a.genValid(generationID) {
 		return false, tempCompletionEvent{}
 	}
-	if seg.state != segDownloading {
+	if seg.fsm.current() != segDownloading {
 		return false, tempCompletionEvent{}
 	}
-	seg.state = segFailed
+	seg.fsm.transition(segFailed, generationID)
 	return true, tempCompletionEvent{segmentID: segmentID, generationID: generationID, err: err}
 }
 
@@ -225,13 +236,7 @@ func (a *tempArea) discard(segmentID int, generationID string) bool {
 	if !ok || seg.generationID != generationID {
 		return false
 	}
-	switch seg.state {
-	case segDownloading, segComplete, segEligible:
-		seg.state = segDiscarded
-		return true
-	default:
-		return false
-	}
+	return seg.fsm.transition(segDiscarded, generationID)
 }
 
 // markCommitted 仅限交付循环调用：把已 Eligible 的段标记为已按序提交。
@@ -242,10 +247,12 @@ func (a *tempArea) markCommitted(segmentID int, generationID string) error {
 	if !ok || seg.generationID != generationID {
 		return fmt.Errorf("段 %d 代次不匹配", segmentID)
 	}
-	if seg.state != segEligible {
-		return fmt.Errorf("段 %d 状态 %s 不可提交", segmentID, seg.state)
+	if seg.fsm.current() != segEligible {
+		return fmt.Errorf("段 %d 状态 %s 不可提交", segmentID, seg.fsm.current())
 	}
-	seg.state = segCommitted
+	if !seg.fsm.transition(segCommitted, generationID) {
+		return fmt.Errorf("段 %d 代次无效或状态不可提交", segmentID)
+	}
 	return nil
 }
 
@@ -253,7 +260,7 @@ func (a *tempArea) stateOf(segmentID int) tempSegmentState {
 	a.mu.Lock()
 	defer a.mu.Unlock()
 	if seg, ok := a.segments[segmentID]; ok {
-		return seg.state
+		return seg.fsm.current()
 	}
 	return ""
 }

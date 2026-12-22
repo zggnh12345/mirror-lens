@@ -207,15 +207,56 @@ func (g *Gateway) tryParallel(w http.ResponseWriter, r *http.Request, plan *adap
 		part.Close()
 		g.cache.DropPartial(plan.CacheKey)
 	}
-	// P2-A：Worker 只下独立临时段，临时区与 Recovery / partial 物理分离。
-	area, aerr := newTempArea(g.cache.Root(), p2aGenerationID, total)
+	// P2-B：启动孤儿回收（代际标记 + 无活跃登记），再申请新代次并登记。
+	reclaimOnStart(g.cache.Root(), globalGenerationManager)
+	gen := globalGenerationManager.newGeneration()
+	area, aerr := newTempArea(g.cache.Root(), gen.ID(), total)
 	if aerr != nil {
+		globalGenerationManager.retireGeneration(gen.ID())
 		drop()
 		g.parFalls.Add(1)
 		log.Printf("并行填充：建临时区失败，退回单流: %v", logging.SafeErr(aerr))
 		return false
 	}
-	defer area.cleanup()
+	area.setGenValid(globalGenerationManager.validID)
+
+	// P2-B：预算双账本。统计失败 / 预算耗尽在派活前 fail-closed 退回单流。
+	budget := newTempBudget(tempBudgetConfig{
+		Total:        total,
+		Chunk:        chunk,
+		Workers:      g.par.Workers,
+		QuotaBytes:   g.cacheMaxBytes, // main.go:433 cfg.Cache.MaxGB << 30
+		MinFreeBytes: g.cacheMinFree,  // main.go:434 cfg.Cache.MinFreeGB << 30
+		Stats:        gatewayBudgetStatsFn(g.cache.DiskUsage, g.cache.FSFree),
+	})
+	bsnap := budget.snapshot()
+	if !bsnap.StatOK || bsnap.GlobalMax <= 0 {
+		globalGenerationManager.retireGeneration(gen.ID())
+		area.cleanup()
+		drop()
+		g.parFalls.Add(1)
+		log.Printf("并行填充：磁盘统计不可用或预算耗尽（%s），禁新增预留，退回单流", bsnap.String())
+		return false
+	}
+
+	// P2-B：写入准入绑定本代；Freeze 线性化点 ACTIVE→CLOSING，Drain 超时 30s。
+	admission := newWriteAdmission(gen.ID(), g.now, defaultDrainTimeout)
+
+	// 终态收尾：关准入 → 等 Drain 屏障 → 超时进 QUARANTINED → 屏障后才清理，
+	// 清理完成才退休代次。任何锁都不在等待路径上持有。
+	defer func() {
+		admission.freeze(gen.ID())
+		st := admission.awaitDrain(gen.ID())
+		if st == admitQuarantined {
+			budget.quarantineGeneration(gen.ID())
+		}
+		if admission.canCleanup() {
+			area.cleanup()
+			budget.releaseQuarantine(gen.ID())
+			admission.retire()
+		}
+		globalGenerationManager.retireGeneration(gen.ID())
+	}()
 
 	// 填充期间连续 90s 一字节都没送到客户端，就认定这条路卡死了
 	// （源半路断流、分片 goroutine 卡在等名额/读盘都会是这个症状）。
@@ -321,6 +362,7 @@ func (g *Gateway) tryParallel(w http.ResponseWriter, r *http.Request, plan *adap
 	defer cancel()
 	// 交付循环是 .part / 客户端的唯一 writer；Worker 只写临时区并报事件。
 	loop := newDeliveryLoop(part, out, flusher, &lastOut, area, total, flushUntil, hold, n)
+	loop.setBudget(budget)
 	// 每台源实际供了几段、失败几段按结果记账：预检只证明支持 Range，
 	// 不代表它真把数据给全了。
 	stats := make([]parStat, len(srcs))
@@ -388,18 +430,38 @@ func (g *Gateway) tryParallel(w http.ResponseWriter, r *http.Request, plan *adap
 				if off+length > total {
 					length = total - off
 				}
+				segKey := strconv.Itoa(i)
+				// P2-B：派活前原子预留（双额度 + 代次绑定）；失败停新预取，
+				// 不豁免任何等待屏障。预留才开网络读 / 写临时区。
+				if !budget.reserveWait(gen.ID(), segKey, length, ctx) {
+					// 预算暂时占满会在 reserveWait 内等交付释放；此处只可能是
+					// 取消或 FSFree/统计失败（fail-closed），按错误收尾。
+					loop.notify(tempCompletionEvent{segmentID: i, generationID: gen.ID(), err: errBudgetExhausted})
+					return
+				}
 				si := pick()
 				busy[si].Add(1)
 				seg, cerr := area.create(i, off, length)
 				if cerr != nil {
+					budget.settleFailed(gen.ID(), segKey, 0)
 					busy[si].Add(-1)
 					loop.notify(tempCompletionEvent{segmentID: i, generationID: area.generation(), err: cerr})
 					return
 				}
 				// P2-A：Worker 只写独立临时段（段内偏移 0），禁 WriteAt 共享 .part / Recovery。
+				// P2-B：写入准入许可；Freeze 后旧代不再获准（T03/T10）。
+				if !admission.beginWrite(gen.ID()) {
+					budget.settleFailed(gen.ID(), segKey, 0)
+					busy[si].Add(-1)
+					loop.notify(tempCompletionEvent{segmentID: i, generationID: gen.ID(), err: errBudgetExhausted})
+					return
+				}
 				err := g.parChunkInto(ctx, plan, srcs[si], srcs, si, off, length, total, seg.file, 0, stats, task)
+				admission.endWrite(gen.ID())
 				busy[si].Add(-1)
 				if err != nil {
+					// 失败 / 取消按已写字节结算（多余预留释放）。
+					budget.settleFailed(gen.ID(), segKey, tempFileSize(seg.file))
 					if ok, ev := area.notifyFailed(i, area.generation(), err); ok {
 						loop.notify(ev)
 					}

@@ -29,10 +29,11 @@ type deliveryLoop struct {
 
 	events chan tempCompletionEvent
 
-	mu        sync.Mutex // 线性化点：唯一 writer 与游标推进
-	stored    int64      // 已连续写入 .part 的偏移
-	delivered int64      // 已连续写出客户端的偏移（校验前 ≤ flushUntil）
-	commitCnt int        // 已按序提交的预取段数
+	mu        sync.Mutex  // 线性化点：唯一 writer 与游标推进
+	stored    int64       // 已连续写入 .part 的偏移
+	delivered int64       // 已连续写出客户端的偏移（校验前 ≤ flushUntil）
+	commitCnt int         // 已按序提交的预取段数
+	budget    *tempBudget // P2-B：写完后事件处理时做块级物化转换（可选）
 }
 
 func newDeliveryLoop(part *os.File, out io.Writer, flusher http.Flusher, lastOut *atomic.Int64,
@@ -50,6 +51,8 @@ func newDeliveryLoop(part *os.File, out io.Writer, flusher http.Flusher, lastOut
 		events:     make(chan tempCompletionEvent, segments+1),
 	}
 }
+
+func (d *deliveryLoop) setBudget(b *tempBudget) { d.budget = b }
 
 func writeAtFull(w io.WriterAt, p []byte, off int64) error {
 	for len(p) > 0 {
@@ -170,6 +173,14 @@ func (d *deliveryLoop) commitEligibleSegment(segmentID int) error {
 	}
 	if err := d.area.markCommitted(segmentID, d.area.generation()); err != nil {
 		return err
+	}
+	// §3.9 块级转换：写完后事件处理、storedCursor 推进的同一临界区内把
+	// 未物化预留原子转为已物化，随后因已提交前缀不计预算而释放。
+	if d.budget != nil {
+		gen := d.area.generation()
+		key := fmt.Sprintf("%d", segmentID)
+		d.budget.materialize(gen, key)
+		d.budget.commit(gen, key)
 	}
 	d.stored += seg.length
 	d.commitCnt++
