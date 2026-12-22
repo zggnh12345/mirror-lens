@@ -42,11 +42,13 @@ func (v streamHandoverProbeLine) BufferEnd() int64           { return v.h.buffer
 func (v streamHandoverProbeLine) Body() io.ReadCloser        { return v.h.body.Load() }
 func (v streamHandoverProbeLine) Cancel() context.CancelFunc { return v.h.cancel }
 func (v streamHandoverProbeLine) Target() *fetchTarget {
-	t := v.h.target
+	// 与基线 tryCompleteHO 一致：cand 原地落到 h.target.c，直接返回 &v.h.target，
+	// 避免每次交接提交拷贝 48 B fetchTarget（h.target 在 run/fail 中的读取均早于
+	// 提交或与提交互斥，原地改 c 语义等价）。
 	if v.h.cand != nil {
-		t.c = v.h.cand
+		v.h.target.c = v.h.cand
 	}
-	return &t
+	return &v.h.target
 }
 func (v streamHandoverProbeLine) ReadyFor(off, bps int64) bool {
 	return v.h.readyFor(v.h.ring, off, bps)
@@ -58,6 +60,67 @@ func (v streamHandoverProbeLine) AppendRing(off int64, b []byte) error {
 	return v.h.ring.append(off, b)
 }
 func (v streamHandoverProbeLine) ReleaseLease() { v.h.releaseLeaseOnce() }
+
+// streamHandoverWiring 是交接控制器的观测/命令接线状态，只在惰性构造控制器时分配。
+// 主循环在 hs != nil 时把 sent/crossSource/rec 的最新值同步进来，避免这些局部量
+// 因为接线闭包在编译期逃逸而在普通单源路径上无条件堆分配。
+type streamHandoverWiring struct {
+	gw            *Gateway
+	ctx           context.Context
+	plan          *adapter.Plan
+	resp          *http.Response
+	pm            *cache.PartialMeta
+	blobIntegrity bool
+	recoveryOwned bool
+	have          int64
+	cacheable     bool
+	sent          int64
+	crossSource   bool
+	rec           *coldRecovery
+}
+
+func (o *streamHandoverWiring) Sent() int64       { return o.sent }
+func (o *streamHandoverWiring) CrossSource() bool { return o.crossSource }
+func (o *streamHandoverWiring) Exhausted() bool {
+	sc := unified.FromContext(o.ctx)
+	return sc != nil && sc.Exhausted()
+}
+func (o *streamHandoverWiring) Eligibility() handoverEligibility {
+	return handoverEligibility{
+		BlobIntegrity:                 o.blobIntegrity,
+		RecoveryOwned:                 o.recoveryOwned,
+		RecoveryHealthy:               o.rec != nil && !o.rec.failed && !o.rec.completed,
+		Have:                          o.have,
+		Cacheable:                     o.cacheable,
+		RecoveryCacheControlForbidden: recoveryCacheControlForbidden(o.resp.Header),
+		PartialMetaPresent:            o.pm != nil,
+	}
+}
+func (o *streamHandoverWiring) Recovery() handoverRecoveryView {
+	if o.rec == nil {
+		return handoverRecoveryView{}
+	}
+	return handoverRecoveryView{Present: true, Healthy: !o.rec.failed && !o.rec.completed, Have: o.rec.have}
+}
+func (o *streamHandoverWiring) Bucket(t *fetchTarget) int { return o.gw.streamBucket(t) }
+func (o *streamHandoverWiring) StartProbe(ctx context.Context, plan *adapter.Plan, cur *fetchTarget, probeOffset, total int64, sw *streamWatch) handoverProbeLine {
+	h := o.gw.startHandover(ctx, plan, cur, probeOffset, total, sw)
+	if h == nil {
+		return nil
+	}
+	return streamHandoverProbeLine{h: h}
+}
+func (o *streamHandoverWiring) UpdateRecoveryMeta(meta handoverRecoveryMeta) {
+	if o.rec != nil {
+		o.rec.meta.Mixed = meta.Mixed
+		o.rec.meta.LastSourceKind = meta.LastSourceKind
+		o.rec.meta.LastSourceID = meta.LastSourceID
+		o.rec.meta.LastEndpointID = meta.LastEndpointID
+	}
+}
+
+var _ handoverObservation = (*streamHandoverWiring)(nil)
+var _ handoverCommands = (*streamHandoverWiring)(nil)
 
 // p3AppendFailureHashTakeover 把「Recovery append 失败后的摘要接管」判定抽成
 // 可测纯函数：摘要可用 → 返回需补写 hasher 的字节（nil error）；摘要不可用 →
@@ -846,23 +909,27 @@ func (g *Gateway) noteLive(t *fetchTarget, kind string, w *streamWatch) {
 func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapter.Plan, resp *http.Response, pm *cache.PartialMeta, initTgt *fetchTarget, ttfb time.Duration) {
 	// 预算耗尽时由 Scope 主动关闭当前未完成 Body，中断传输。
 	// 换源后必须重新登记：旧 Body 已关闭，登记它等于没登记。
+	ctx := r.Context()
 	unregBody := func() {}
-	if sc := unified.FromContext(r.Context()); sc != nil {
+	if sc := unified.FromContext(ctx); sc != nil {
 		unregBody, _ = sc.TrackBody(func() { resp.Body.Close() })
 	}
 	defer func() { unregBody() }()
 	defer func() { resp.Body.Close() }()
 	t0 := time.Now()
 	// exhausted 报告本 Scope 是否已耗尽：耗尽不是上游故障，不能记失败样本。
+	// 只捕获 ctx（r.Context() 在 newRequestScope 之后不再变化），绝不把
+	// *http.Request 装进控制器闭包，避免 ServeRegistry 的 new(Request) 逃逸到堆。
 	exhausted := func() bool {
-		sc := unified.FromContext(r.Context())
+		sc := unified.FromContext(ctx)
 		return sc != nil && sc.Exhausted()
 	}
-	// ctrl 在测速窗口建立后赋值；早退路径上的 defer 依赖 nil 安全的访问方法。
+	// ctrl 在测速窗口建立后按条件惰性赋值；早退路径上的 defer 依赖 nil 安全的访问方法。
 	var ctrl *handoverController
+	curTgt := initTgt
 	currentTarget := func() *fetchTarget {
 		if ctrl == nil {
-			return initTgt
+			return curTgt
 		}
 		return ctrl.Target()
 	}
@@ -1130,54 +1197,34 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 
 	// win 记录「这一段是哪个源在供数」的测速窗口；起点、起始字节数和下游阻塞时间。
 	// 换源必须整体重启窗口，否则旧源的阻塞时间会被算到新源头上。
-	win := &sampleWindow{at: time.Now(), base: sent, bucket: g.streamBucket(initTgt)}
+	// winFast 为栈上窗口：无交接路径不把它的地址交给控制器，保持 0 B/op；
+	// 仅惰性构造控制器时另分配 winHO 供控制器与主循环共享。
+	var winFast sampleWindow
+	var winHO *sampleWindow
+	winFast = sampleWindow{at: time.Now(), base: sent, bucket: g.streamBucket(initTgt)}
+	winOf := func() *sampleWindow {
+		if winHO != nil {
+			return winHO
+		}
+		return &winFast
+	}
 	sw := newStreamWatch(g.par)
-
-	// 3.5.36：零停顿交接前沿控制器（三类线接口：观测输入 / 控制命令 / 异步事件）。
-	ctrl = newHandoverController(g, r, plan, initTgt, total, win, sw,
-		streamHandoverObservation{
-			sent:        func() int64 { return sent },
-			exhausted:   exhausted,
-			crossSource: func() bool { return crossSource },
-			eligibility: func() handoverEligibility {
-				return handoverEligibility{
-					BlobIntegrity:                 blobIntegrity,
-					RecoveryOwned:                 recoveryOwned,
-					RecoveryHealthy:               rec != nil && !rec.failed && !rec.completed,
-					Have:                          have,
-					Cacheable:                     cacheable,
-					RecoveryCacheControlForbidden: recoveryCacheControlForbidden(resp.Header),
-					PartialMetaPresent:            pm != nil,
-				}
-			},
-			recovery: func() handoverRecoveryView {
-				if rec == nil {
-					return handoverRecoveryView{}
-				}
-				return handoverRecoveryView{Present: true, Healthy: !rec.failed && !rec.completed, Have: rec.have}
-			},
-			bucket: g.streamBucket,
-		},
-		streamHandoverCommands{
-			startProbe: func(ctx context.Context, plan *adapter.Plan, cur *fetchTarget, probeOffset, total int64, sw *streamWatch) handoverProbeLine {
-				h := g.startHandover(ctx, plan, cur, probeOffset, total, sw)
-				if h == nil {
-					return nil
-				}
-				return streamHandoverProbeLine{h: h}
-			},
-			updateRecoveryMeta: func(meta handoverRecoveryMeta) {
-				if rec != nil {
-					rec.meta.Mixed = meta.Mixed
-					rec.meta.LastSourceKind = meta.LastSourceKind
-					rec.meta.LastSourceID = meta.LastSourceID
-					rec.meta.LastEndpointID = meta.LastEndpointID
-				}
-			},
-		},
-	)
+	var hs *streamHandoverWiring
+	if g.zeroStallHandover || rec != nil {
+		// 3.5.36：零停顿交接前沿控制器（三类线接口：观测输入 / 控制命令 / 异步事件）。
+		// 仅开关打开或存在冷恢复会话时惰性构造，且接线状态与窗口分配均只发生在此分支内。
+		winHO = &sampleWindow{at: winFast.at, base: winFast.base, bucket: winFast.bucket}
+		hs = &streamHandoverWiring{
+			gw: g, ctx: ctx, plan: plan, resp: resp, pm: pm,
+			blobIntegrity: blobIntegrity, recoveryOwned: recoveryOwned,
+			have: have, cacheable: cacheable, sent: sent,
+			crossSource: crossSource, rec: rec,
+		}
+		ctrl = newHandoverController(g, r, plan, initTgt, total, winHO, sw, hs, hs)
+	}
+	win := winOf()
 	tried := map[int64]bool{}
-	if ct := ctrl.Target(); ct != nil && ct.c != nil {
+	if ct := currentTarget(); ct != nil && ct.c != nil {
 		tried[ct.c.ID] = true
 	}
 
@@ -1217,10 +1264,13 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 				_, _ = hasher.Write(extra)
 				rec.failAndDrop()
 				rec = nil
+				if hs != nil {
+					hs.rec = nil
+				}
 			}
 		}
 		_, werr := checkedWrite(out, b)
-		ctrl.Win().blocked += time.Since(tw)
+		win.blocked += time.Since(tw)
 		if werr != nil {
 			savePartial()
 			return werr
@@ -1228,7 +1278,7 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 		if part != nil {
 			tp := time.Now()
 			_, werr := checkedWrite(part, b)
-			ctrl.Win().blocked += time.Since(tp)
+			win.blocked += time.Since(tp)
 			if werr != nil {
 				savePartial()
 				return werr
@@ -1237,6 +1287,9 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 			written += int64(len(b))
 		}
 		sent += int64(len(b))
+		if hs != nil {
+			hs.sent = sent
+		}
 		if total >= 0 && sent > total {
 			// 上游多给了字节：这份内容已经不可信，停在这里，交给收尾判失败。
 			return errOverrun
@@ -1252,7 +1305,7 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 		if flusher != nil {
 			tf := time.Now()
 			flusher.Flush()
-			ctrl.Win().blocked += time.Since(tf)
+			win.blocked += time.Since(tf)
 		}
 		return nil
 	}
@@ -1261,6 +1314,18 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 	finished := false
 	// restartReader 在读循环初始化后赋值；换源成功时换成新连接继续读。
 	var restartReader func()
+	// ctrl==nil 时沿用基线的非代次 reader 句柄与 up 通道（不构造控制器）。
+	var up <-chan upChunk
+	var fallbackStop chan struct{}
+	var fallbackBody io.ReadCloser
+	// tryComplete 在交接提交后同步主循环的 up 通道到新代（ctrl==nil 时恒 false）。
+	tryComplete := func() bool {
+		if ctrl == nil || !ctrl.TryComplete() {
+			return false
+		}
+		up = ctrl.Up()
+		return true
+	}
 	// onSlow 处理一次判慢：先试换源，换不了再试中途并行。
 	onSlow := func() {
 		// 3.5.30：blob 响应头已提交后封 trySwitch 与 midFill；
@@ -1273,18 +1338,19 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 			// 耗尽后禁止换源/中途并行：不再发起任何新派发。
 			return
 		}
-		curKB, _ := ctrl.Watch().sample() // 当前供数源实时速度（KiB/s）
-		curBps := curKB * 1024            // 动态门槛统一用 B/s
-		nresp, ntgt, first, verified, serr := g.trySwitchWithSpeed(r.Context(), plan, ctrl.Target(), resp.Header, sent, total, curBps, tried)
+		curKB, _ := sw.sample() // 当前供数源实时速度（KiB/s）
+		curBps := curKB * 1024  // 动态门槛统一用 B/s
+		nresp, ntgt, first, verified, serr := g.trySwitchWithSpeed(r.Context(), plan, currentTarget(), resp.Header, sent, total, curBps, tried)
 		if serr != nil {
-			ctrl.Watch().setGiveUp()
-			g.noteLive(ctrl.Target(), plan.Kind, ctrl.Watch())
+			sw.setGiveUp()
+			g.noteLive(currentTarget(), plan.Kind, sw)
 			log.Printf("单流判慢：%v", logging.SafeErr(serr))
 			killConn, canAbort := abortResponse(w)
 			if !canAbort {
 				log.Printf("中途并行跳过：连接不支持异常终止（HTTP/2 或不支持 Hijack）")
 			}
 			if taken, ok := g.midFill(out, plan, part, sent, total, flusher, resp, killConn); taken {
+				curTgt = nil
 				ctrl.SetTarget(nil) // 记账分散到各台源，这里不再重复记当前源
 				if ok {
 					outcome = outcomeOK
@@ -1296,27 +1362,35 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 			log.Printf("中途并行没接上，继续当前连接")
 			return
 		}
-		g.noteLive(ctrl.Target(), plan.Kind, ctrl.Watch())
+		g.noteLive(currentTarget(), plan.Kind, sw)
 		resp.Body.Close()
 		resp = nresp
 		unregBody()
-		if sc := unified.FromContext(r.Context()); sc != nil {
+		if sc := unified.FromContext(ctx); sc != nil {
 			unregBody, _ = sc.TrackBody(func() { resp.Body.Close() })
 		}
+		curTgt = ntgt
 		ctrl.SetTarget(ntgt)
-		ctrl.SetPlanSource(ntgt)
+		if ntgt != nil && ntgt.c != nil {
+			// 续传元数据必须绑定真正在供数的源，不能停在初始地址。
+			plan.Upstream = ntgt.u
+			plan.Source = ntgt.c.Name
+		}
 		if !verified {
 			// 靠 ExpectSHA 兜底换来的前缀无法证明版本，断流时不留 partial。
 			unverified = true
 		}
 		// 策略 A：一旦换源，本次请求的 .part 就是混合来源，任何未完成退出都不留续传点。
 		crossSource = true
-		ctrl.Watch().afterSwitch()
+		if hs != nil {
+			hs.crossSource = true
+		}
+		sw.afterSwitch()
 		// 换源后的吞吐只算新源这一段，别把旧源的慢速混进来。
 		// blocked 也要一起清零：它是旧源期间的写客户端/写盘阻塞，
 		// 留着会把新源的有效时间扣掉，甚至让整条样本被丢弃。
-		ctrl.Win().restart(sent)
-		ctrl.SetWinBucket() // 换源后按新源在流开始时的并发档重取
+		win.restart(sent)
+		win.bucket = g.streamBucket(currentTarget()) // 换源后按新源在流开始时的并发档重取
 		if resp.StatusCode == http.StatusOK {
 			// 新源忽略 Range，从 0 重发。first 的前 sent 字节是客户端已有的前缀，
 			// 超出部分必须走正常的写出路径（客户端、.part、哈希、计数），
@@ -1337,14 +1411,14 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 					finished = true
 					return
 				}
-				ctrl.Watch().add(n - sent)
+				sw.add(n - sent)
 			}
 		} else if len(first) > 0 {
 			if ferr := writeChunk(first); ferr != nil {
 				finished = true
 				return
 			}
-			ctrl.Watch().add(int64(len(first)))
+			sw.add(int64(len(first)))
 		}
 		if resp.StatusCode == http.StatusPartialContent {
 			// 206 接管：剩余字节必须恰好是 total-sent。有 CL 读满即止；
@@ -1365,11 +1439,27 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 	// 读上游放到独立 goroutine：主循环用 ticker 推进测速窗口，
 	// 这样源站卡住时窗口照样前进，判慢不会因为「没有 add 调用」而失效。
 	restartReader = func() {
-		// 旧代失效与非代次句柄关闭统一由 ctrl.PrepareReader 接管。
 		st := make(chan struct{})
 		ch := make(chan upChunk, 4)
 		done := make(chan struct{})
-		ctrl.PrepareReader(rec != nil || g.zeroStallHandover, resp.Body, st, done, ch)
+		if ctrl != nil {
+			// 旧代失效与非代次句柄关闭统一由 ctrl.PrepareReader 接管。
+			ctrl.PrepareReader(rec != nil || g.zeroStallHandover, resp.Body, st, done, ch)
+			up = ctrl.Up()
+		} else {
+			// 无交接控制器：沿用基线，关闭上一轮非代次 reader 句柄。
+			if fallbackStop != nil {
+				close(fallbackStop)
+				fallbackStop = nil
+			}
+			if fallbackBody != nil {
+				_ = fallbackBody.Close()
+				fallbackBody = nil
+			}
+			up = ch
+			fallbackStop = st
+			fallbackBody = resp.Body
+		}
 		// 3.5.36 P1：Body 按值捕获，goroutine 内不得读会被换源改写的 resp。
 		go func(stop <-chan struct{}, body io.ReadCloser) {
 			defer close(done)
@@ -1408,18 +1498,19 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 		if pending := ctrl.NextPendingHO(hoChunk); len(pending) > 0 {
 			tw := time.Now()
 			werr := writeChunk(pending)
-			ctrl.Watch().addWrite(time.Since(tw))
+			sw.addWrite(time.Since(tw))
 			if werr != nil && !errors.Is(werr, errOverrun) {
 				return
 			}
 			if werr == nil {
-				ctrl.Watch().add(int64(len(pending)))
+				sw.add(int64(len(pending)))
 			}
 			continue
 		}
 		select {
-		case ck, ok := <-ctrl.Up():
+		case ck, ok := <-up:
 			if !ok {
+				up = nil
 				ctrl.CloseUp()
 				finished = true
 				break
@@ -1436,18 +1527,18 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 				// writeChunk 同步写完才返回，此刻归还缓冲是安全的。
 				g.putBuf(ck.b)
 				// 写客户端/落盘的阻塞不是源站慢，从测速窗口里扣掉。
-				ctrl.Watch().addWrite(time.Since(tw))
+				sw.addWrite(time.Since(tw))
 				if werr != nil && !errors.Is(werr, errOverrun) {
 					return
 				}
 				keep := werr == nil
-				ctrl.Watch().add(int64(ln))
+				sw.add(int64(ln))
 				if keep {
 					ctrl.MaybeStart()
-					if ctrl.TryComplete() {
+					if tryComplete() {
 						continue
 					}
-					if ctrl.Watch().slow(sent, total) {
+					if sw.slow(sent, total) {
 						onSlow()
 						if finished {
 							break
@@ -1494,12 +1585,12 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 				return
 			}
 		case <-tick.C:
-			ctrl.Watch().tick()
+			sw.tick()
 			ctrl.MaybeStart()
-			if ctrl.TryComplete() {
+			if tryComplete() {
 				continue
 			}
-			if ctrl.Watch().slow(sent, total) {
+			if sw.slow(sent, total) {
 				onSlow()
 			}
 		case <-r.Context().Done():
@@ -1513,7 +1604,7 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 		}
 	}
 	ctrl.StopProbe()
-	if finished && ctrl.Target() == nil {
+	if finished && currentTarget() == nil {
 		// 中途并行已接管，收尾由它负责。
 		return
 	}
@@ -1521,8 +1612,8 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 	// 完整下完才记：这是单流独占带宽下的持续吞吐，比探测那 4MB 准。
 	// 客户端中途断开不计，避免把「用户网速」记成「源站速度」。
 	if total < 0 || sent == total {
-		wg := ctrl.Win()
-		g.noteSpeedWithBucket(ctrl.Target(), plan.Kind, sent-wg.base, wg.at, wg.blocked, wg.bucket)
+		wg := win
+		g.noteSpeedWithBucket(currentTarget(), plan.Kind, sent-wg.base, wg.at, wg.blocked, wg.bucket)
 	}
 	if part == nil && !recoveryOwned {
 		if total >= 0 && sent != total {
@@ -1596,7 +1687,7 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
 			rec = nil
 		}
 		g.verifyFail.Add(1)
-		g.recordIntegrityFailure(plan, sha, ctrl.Target())
+		g.recordIntegrityFailure(plan, sha, currentTarget())
 		log.Printf("内容校验失败，不入缓存：期望 %s 实得 %s (%s)", plan.ExpectSHA, sha, safeUpstream(plan.Upstream))
 		outcome = outcomeFail
 		if sealed {

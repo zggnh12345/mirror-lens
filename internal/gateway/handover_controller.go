@@ -266,8 +266,19 @@ func newHandoverController(
 }
 
 // Watch / Win 暴露共享测速对象的受控访问，供主循环其他非交接路径使用。
-func (c *handoverController) Watch() *streamWatch { return c.sw }
-func (c *handoverController) Win() *sampleWindow  { return c.win }
+// ctrl==nil（无交接/无恢复会话的普通单源路径）时返回 nil，由调用侧使用局部 win/sw。
+func (c *handoverController) Watch() *streamWatch {
+	if c == nil {
+		return nil
+	}
+	return c.sw
+}
+func (c *handoverController) Win() *sampleWindow {
+	if c == nil {
+		return nil
+	}
+	return c.win
+}
 func (c *handoverController) Target() *fetchTarget {
 	if c == nil {
 		return nil
@@ -280,14 +291,25 @@ func (c *handoverController) State() string {
 	}
 	return c.state
 }
-func (c *handoverController) SetTarget(t *fetchTarget) { c.tgt = t }
+func (c *handoverController) SetTarget(t *fetchTarget) {
+	if c == nil {
+		return
+	}
+	c.tgt = t
+}
 func (c *handoverController) SetPlanSource(t *fetchTarget) {
+	if c == nil {
+		return
+	}
 	if t != nil && t.c != nil {
 		c.plan.Upstream = t.u
 		c.plan.Source = t.c.Name
 	}
 }
 func (c *handoverController) SetWinBucket() {
+	if c == nil {
+		return
+	}
 	c.win.bucket = c.gw.streamBucket(c.tgt)
 }
 
@@ -311,7 +333,7 @@ func (c *handoverController) blobHandoverEligible() bool {
 // 只有 Frontier Owner 判慢才触发；已完整预取的前沿由观测侧 PrefetchFrontierReady
 // 拒绝（T06），候选历史速度不参与触发（T17）。
 func (c *handoverController) MaybeStart() bool {
-	if !c.gw.zeroStallHandover || c.hoTried || c.ho != nil || !c.blobHandoverEligible() || c.obs.Exhausted() {
+	if c == nil || !c.gw.zeroStallHandover || c.hoTried || c.ho != nil || !c.blobHandoverEligible() || c.obs.Exhausted() {
 		return false
 	}
 	if !c.sw.slowMeasured() || !c.sw.handoverProgressAllowed(c.obs.Sent(), c.total) {
@@ -673,6 +695,9 @@ func (c *handoverController) WaitAllReaderGens() {
 // 切换 up 通道、按原资格登记新代；register=false 时由控制器接管 body/stop
 // 的所有权，主循环不再持有 currentBody/currentStop 闭包变量。
 func (c *handoverController) PrepareReader(register bool, body io.ReadCloser, stop, done chan struct{}, up chan upChunk) {
+	if c == nil {
+		return
+	}
 	c.invalidateCurrentGen()
 	c.closeFallbackReader()
 	c.up = up
@@ -689,7 +714,7 @@ func (c *handoverController) PrepareReader(register bool, body io.ReadCloser, st
 
 // NextPendingHO 按 hoChunk 上限取出下一段接管缓冲字节并推进偏移。
 func (c *handoverController) NextPendingHO(max int) []byte {
-	if len(c.pendingHO) == 0 {
+	if c == nil || len(c.pendingHO) == 0 {
 		return nil
 	}
 	n := len(c.pendingHO)
@@ -702,13 +727,23 @@ func (c *handoverController) NextPendingHO(max int) []byte {
 }
 
 // Up 返回只读块事件通道（原 up 变量）。
-func (c *handoverController) Up() <-chan upChunk { return c.up }
+func (c *handoverController) Up() <-chan upChunk {
+	if c == nil {
+		return nil
+	}
+	return c.up
+}
 
-func (c *handoverController) CloseUp() { c.up = nil }
+func (c *handoverController) CloseUp() {
+	if c == nil {
+		return
+	}
+	c.up = nil
+}
 
 // AppendRing 在完整 writeChunk 成功后追加重叠 ring；ring 出错时中性放弃探测。
 func (c *handoverController) AppendRing(off int64, b []byte) {
-	if c.ho == nil || c.events == nil || c.events.State() != 0 {
+	if c == nil || c.ho == nil || c.events == nil || c.events.State() != 0 {
 		return
 	}
 	if rerr := c.ho.AppendRing(off, b); rerr != nil {
