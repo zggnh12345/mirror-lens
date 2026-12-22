@@ -1,11 +1,15 @@
 package gateway
 
 import (
+	"errors"
 	"fmt"
+	"log"
 	"os"
 	"path/filepath"
 	"strings"
 	"sync"
+
+	"github.com/zggnh12345/mirror-lens/internal/logging"
 )
 
 // P2-A 单一代次占位：字段与事件均已带 generationID，供 P2-B 代次化直接替换。
@@ -68,6 +72,37 @@ type tempSegment struct {
 	fsm          *segmentFSM // P2-B：完整段状态机 + 代次绑定（单一状态源）
 }
 
+// tempAreaHooks 供包内段级故障注入测试使用；零值走真实 syscall，生产行为等价。
+type tempAreaHooks struct {
+	close     func(*os.File) error
+	removeAll func(string) error
+}
+
+func (h *tempAreaHooks) doClose(f *os.File) error {
+	if h.close != nil {
+		return h.close(f)
+	}
+	return f.Close()
+}
+
+func (h *tempAreaHooks) doRemoveAll(root string) error {
+	if h.removeAll != nil {
+		return h.removeAll(root)
+	}
+	return os.RemoveAll(root)
+}
+
+// tempAreaFaultInject 仅在包内具名故障注入测试中设置；零值 nil 时生产无开销。
+var tempAreaFaultInject func(*tempArea)
+
+// tempAreaBeforeCleanupProbe 供具名测试在 cleanup 前构造未交付预算占用；
+// 零值 nil 时生产无开销。
+var tempAreaBeforeCleanupProbe func(genID string, budget *tempBudget, adm *writeAdmission)
+
+// tempAreaCleanupProbe 供具名测试观察生产 cleanup 的错误与预算/准入状态；
+// 零值 nil 时生产无开销。
+var tempAreaCleanupProbe func(genID string, err error, budget *tempBudget, adm *writeAdmission)
+
 // tempArea 是并行预取 Worker 的独立临时段存储。
 // Worker 只写这里的段文件，绝不触碰 .part 或 Recovery Session 文件。
 type tempArea struct {
@@ -77,6 +112,7 @@ type tempArea struct {
 	mu           sync.Mutex
 	segments     map[int]*tempSegment
 	genValid     func(string) bool // P2-B：代次有效性（防 ABA）；nil 时退化为 ID 相等
+	hooks        tempAreaHooks     // 零值走真实 syscall
 }
 
 // pathWithin 判断 child 是否位于 parent 目录内（含 parent 自身）。
@@ -110,13 +146,17 @@ func newTempArea(cacheRoot, generationID string, total int64) (*tempArea, error)
 	}
 	// 代际标记供启动孤儿回收：带标记 + 无活跃登记才回收。
 	_ = writeGenerationMarker(root, generationID, "p2a")
-	return &tempArea{
+	a := &tempArea{
 		root:         root,
 		generationID: generationID,
 		total:        total,
 		segments:     make(map[int]*tempSegment),
 		genValid:     func(id string) bool { return id == generationID },
-	}, nil
+	}
+	if tempAreaFaultInject != nil {
+		tempAreaFaultInject(a)
+	}
+	return a, nil
 }
 
 // setGenValid 注入真正的代次有效性检查（P2-B 接线用 generationManager.validID）。
@@ -266,14 +306,36 @@ func (a *tempArea) stateOf(segmentID int) tempSegmentState {
 }
 
 // cleanup 在 abort / 校验失败 / 发布完成后关闭所有段句柄并删除整个临时区。
-func (a *tempArea) cleanup() {
+// 返回所有关闭/清理错误（errors.Join），不再静默丢弃；成功关闭才把句柄置 nil。
+func (a *tempArea) cleanup() error {
 	a.mu.Lock()
 	defer a.mu.Unlock()
+	var errs []error
 	for _, seg := range a.segments {
 		if seg.file != nil {
-			_ = seg.file.Close()
-			seg.file = nil
+			f := seg.file
+			if err := a.hooks.doClose(f); err != nil {
+				errs = append(errs, fmt.Errorf("关闭临时段 %d (%s): %w", seg.segmentID, seg.path, err))
+				// 不重复 close 同一 *os.File（底层 fd 可能已被复用）；
+				// 若注入的钩子未真正关闭，错误已上抛，由外层保留隔离预算。
+				seg.file = nil
+			} else {
+				seg.file = nil
+			}
 		}
 	}
-	_ = os.RemoveAll(a.root)
+	if err := a.hooks.doRemoveAll(a.root); err != nil {
+		errs = append(errs, fmt.Errorf("清理临时区 %s: %w", a.root, err))
+	}
+	return errors.Join(errs...)
+}
+
+// cleanupTempArea 是非终态清理路径的统一入口：错误如实记录，不静默丢弃。
+func cleanupTempArea(a *tempArea) {
+	if a == nil {
+		return
+	}
+	if err := a.cleanup(); err != nil {
+		log.Printf("并行临时区清理失败: %v", logging.SafeErr(err))
+	}
 }

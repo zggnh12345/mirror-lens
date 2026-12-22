@@ -162,7 +162,7 @@ func (g *Gateway) parRebuildFromFrontier(ctx context.Context, plan *adapter.Plan
 	oreq, oerr := g.rangeReq(ctx, plan, owner.t.u, stored, stored+segLen-1,
 		sourceIDFor(owner.t), logicalHostFor(owner.t, plan))
 	if oerr != nil {
-		area.cleanup()
+		cleanupTempArea(area)
 		globalGenerationManager.retireGeneration(gen.ID())
 		return nil, oerr
 	}
@@ -173,7 +173,7 @@ func (g *Gateway) parRebuildFromFrontier(ctx context.Context, plan *adapter.Plan
 		if n > 0 {
 			if werr := loop.submitOwnerBlock(buf[:n], stored+got); werr != nil {
 				oreq.Body.Close()
-				area.cleanup()
+				cleanupTempArea(area)
 				globalGenerationManager.retireGeneration(gen.ID())
 				return nil, werr
 			}
@@ -185,14 +185,14 @@ func (g *Gateway) parRebuildFromFrontier(ctx context.Context, plan *adapter.Plan
 		}
 		if rerr != nil {
 			oreq.Body.Close()
-			area.cleanup()
+			cleanupTempArea(area)
 			globalGenerationManager.retireGeneration(gen.ID())
 			return nil, rerr
 		}
 	}
 	oreq.Body.Close()
 	if got != segLen {
-		area.cleanup()
+		cleanupTempArea(area)
 		globalGenerationManager.retireGeneration(gen.ID())
 		return nil, fmt.Errorf("重建 Owner 段长度不符: got=%d want=%d", got, segLen)
 	}
@@ -285,7 +285,7 @@ func (g *Gateway) parRebuildFromFrontier(ctx context.Context, plan *adapter.Plan
 			cancelCtx := ctx
 			_ = cancelCtx
 			wg.Wait()
-			area.cleanup()
+			cleanupTempArea(area)
 			globalGenerationManager.retireGeneration(gen.ID())
 			return nil, err
 		}
@@ -463,7 +463,7 @@ func (g *Gateway) tryParallel(w http.ResponseWriter, r *http.Request, plan *adap
 	bsnap := budget.snapshot()
 	if !bsnap.StatOK || bsnap.GlobalMax <= 0 {
 		globalGenerationManager.retireGeneration(gen.ID())
-		area.cleanup()
+		cleanupTempArea(area)
 		drop()
 		g.parFalls.Add(1)
 		log.Printf("并行填充：磁盘统计不可用或预算耗尽（%s），禁新增预留，退回单流", bsnap.String())
@@ -482,9 +482,22 @@ func (g *Gateway) tryParallel(w http.ResponseWriter, r *http.Request, plan *adap
 			budget.quarantineGeneration(gen.ID())
 		}
 		if admission.canCleanup() {
-			area.cleanup()
-			budget.releaseQuarantine(gen.ID())
-			admission.retire()
+			if tempAreaBeforeCleanupProbe != nil {
+				tempAreaBeforeCleanupProbe(gen.ID(), budget, admission)
+			}
+			cerr := area.cleanup()
+			if cerr != nil {
+				// 关闭/清理失败：错误可见，保留 QUARANTINED 占用与准入状态，
+				// 绝不误释放预算/准入；代次已冻结，后续写入仍被拒绝。
+				budget.quarantineGeneration(gen.ID())
+				log.Printf("并行临时区清理失败，保留隔离预算与准入: %v", logging.SafeErr(cerr))
+			} else {
+				budget.releaseQuarantine(gen.ID())
+				admission.retire()
+			}
+			if tempAreaCleanupProbe != nil {
+				tempAreaCleanupProbe(gen.ID(), cerr, budget, admission)
+			}
 		}
 		globalGenerationManager.retireGeneration(gen.ID())
 	}()
@@ -826,7 +839,7 @@ func (g *Gateway) tryParallel(w http.ResponseWriter, r *http.Request, plan *adap
 						resp0.Body.Close()
 						// 旧代屏障后清理：旧临时区与代次退休，新代独立临时区。
 						admission.retire()
-						area.cleanup()
+						cleanupTempArea(area)
 						globalGenerationManager.retireGeneration(gen.ID())
 						ng, na, nadm, nb, nloop, nerr := g.parNewGeneration(part, out, flusher, &lastOut,
 							total, chunk, flushUntil, hold, n, frontier, delivered)

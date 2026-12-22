@@ -1,6 +1,7 @@
 package gateway
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/json"
@@ -9,7 +10,9 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"strings"
 	"sync"
@@ -111,8 +114,16 @@ func g5CountFDs() int {
 	return len(entries)
 }
 
-func g5ReadHWMKB() int64 {
-	b, err := os.ReadFile("/proc/self/status")
+// g5RSSChildEnv 标记当前测试二进制运行在 g5RunFreshSampledTest 启动的独立全新子进程中。
+const g5RSSChildEnv = "G5_RSS_CHILD"
+
+// g5ReadHWMKBOfPID 读取指定进程 /proc/<pid>/status 的 VmHWM（KiB）；pid<=0 读本进程。
+func g5ReadHWMKBOfPID(pid int) int64 {
+	status := "/proc/self/status"
+	if pid > 0 {
+		status = fmt.Sprintf("/proc/%d/status", pid)
+	}
+	b, err := os.ReadFile(status)
 	if err != nil {
 		return -1
 	}
@@ -124,6 +135,93 @@ func g5ReadHWMKB() int64 {
 		}
 	}
 	return -1
+}
+
+// g5ReadHWMKB 仅在独立全新子进程内采样 VmHWM（§7.3 资源阈值表 RSS 行）：
+// 非全新实例调用直接返回 -1，禁止用长生命周期测试进程前后差冒充 RSS 峰值增量。
+func g5ReadHWMKB() int64 {
+	if os.Getenv(g5RSSChildEnv) != "1" {
+		return -1
+	}
+	return g5ReadHWMKBOfPID(os.Getpid())
+}
+
+// g5RunFreshSampledTest 把整个 G5 场景放进独立子进程（全新实例）执行：
+// 子进程内的 VmHWM 前后差即 §7.3 表的「独立子进程/全新实例 VmHWM 前后差」，
+// 父进程另外通过 /proc/<child_pid>/status 观测该子进程的峰值作为旁证。
+// goroutine/FD 仍按 §7.3 表在同一实例内取请求前后基线。
+func g5RunFreshSampledTest(t *testing.T, body func(*testing.T)) {
+	t.Helper()
+	if os.Getenv(g5RSSChildEnv) == "1" {
+		body(t)
+		return
+	}
+	cmd := exec.Command(os.Args[0], "-test.run=^"+regexp.QuoteMeta(t.Name())+"$", "-test.v", "-test.count=1")
+	cmd.Env = append(os.Environ(), g5RSSChildEnv+"=1")
+	var buf bytes.Buffer
+	cmd.Stdout = &buf
+	cmd.Stderr = &buf
+	var out []byte
+	var err error
+	var peak atomic.Int64
+	if err = cmd.Start(); err == nil {
+		stop := make(chan struct{})
+		done := make(chan struct{})
+		go func() {
+			defer close(done)
+			tk := time.NewTicker(20 * time.Millisecond)
+			defer tk.Stop()
+			for {
+				select {
+				case <-stop:
+					return
+				case <-tk.C:
+					if kb := g5ReadHWMKBOfPID(cmd.Process.Pid); kb > peak.Load() {
+						peak.Store(kb)
+					}
+				}
+			}
+		}()
+		err = cmd.Wait()
+		close(stop)
+		<-done
+		out = buf.Bytes()
+	}
+	if err != nil {
+		t.Fatalf("独立全新子进程运行失败: %v\n%s", err, out)
+	}
+	var sums []g5Summary
+	for _, line := range strings.Split(string(out), "\n") {
+		if idx := strings.Index(line, "G5JSON:"); idx >= 0 {
+			payload := line[idx:]
+			t.Log(payload)
+			var s g5Summary
+			if jerr := json.Unmarshal([]byte(strings.TrimPrefix(payload, "G5JSON:")), &s); jerr != nil {
+				t.Fatalf("解析子进程 G5JSON 失败: %v: %s", jerr, payload)
+			}
+			sums = append(sums, s)
+		}
+	}
+	if len(sums) == 0 {
+		t.Fatalf("独立全新子进程未产出 G5JSON: %s", out)
+	}
+	// §7.3 统一表：goroutine ±4、FD ±2、RSS 峰值增量 ≤64 MiB（VmHWM 前后差）。
+	for _, s := range sums {
+		if s.HWMBeforeKB <= 0 || s.HWMAfterKB <= 0 {
+			t.Fatalf("独立全新子进程 VmHWM 未采样: %+v", s)
+		}
+		if s.HWMDeltaKB > 64*1024 {
+			t.Fatalf("独立全新子进程 VmHWM 增量 %d KiB > 64 MiB: %+v", s.HWMDeltaKB, s)
+		}
+		if diff := s.GoroutinesEnd - s.GoroutinesBase; diff < -4 || diff > 4 {
+			t.Fatalf("goroutine 回基线超 ±4: %+v", s)
+		}
+		if diff := s.FDEnd - s.FDBase; diff < -2 || diff > 2 {
+			t.Fatalf("FD 回基线超 ±2: %+v", s)
+		}
+	}
+	t.Logf("G5PARENTHWM: child=%d peak=%d KiB (independent /proc/<pid>/status VmHWM)",
+		cmd.Process.Pid, peak.Load())
 }
 
 type g5MetaView struct {
@@ -404,6 +502,10 @@ func g5CheckCache(t *testing.T, f *hobFixture, plan *adapter.Plan, s *g5Summary)
 }
 
 func TestG5Runtime120MiBRealTCP(t *testing.T) {
+	g5RunFreshSampledTest(t, testG5Runtime120MiBRealTCP)
+}
+
+func testG5Runtime120MiBRealTCP(t *testing.T) {
 	const total = 120 << 20
 	var targetBytes atomic.Int64
 	var oldBytes atomic.Int64
@@ -498,6 +600,10 @@ func TestG5Runtime120MiBRealTCP(t *testing.T) {
 }
 
 func TestG5Runtime185MiBFourConcurrent(t *testing.T) {
+	g5RunFreshSampledTest(t, testG5Runtime185MiBFourConcurrent)
+}
+
+func testG5Runtime185MiBFourConcurrent(t *testing.T) {
 	const total = 185 << 20
 	var targetBytes atomic.Int64
 	var oldBytes atomic.Int64
@@ -619,6 +725,10 @@ func TestG5Runtime185MiBFourConcurrent(t *testing.T) {
 }
 
 func TestG5RuntimePostHandoverAbortRealTCP(t *testing.T) {
+	g5RunFreshSampledTest(t, testG5RuntimePostHandoverAbortRealTCP)
+}
+
+func testG5RuntimePostHandoverAbortRealTCP(t *testing.T) {
 	const total = 120 << 20
 	var targetBytes, oldBytes atomic.Int64
 	targetHeld := make(chan struct{})
@@ -648,6 +758,7 @@ func TestG5RuntimePostHandoverAbortRealTCP(t *testing.T) {
 	srv := g5RealServer(t, f, plans, 110*time.Millisecond, &oldBytes, doneCh)
 	defer srv.Close()
 	baseG, baseFD := runtime.NumGoroutine(), g5CountFDs()
+	hwmbefore := g5ReadHWMKB()
 	beforeFail := hobSourceFail(f.st, f.targetID)
 
 	resCh := make(chan g5ClientResult, 1)
@@ -683,7 +794,8 @@ func TestG5RuntimePostHandoverAbortRealTCP(t *testing.T) {
 		t.Fatal("client did not exit after post-handover abort")
 	}
 	s := g5Summary{Test: "post-handover-abort-real-tcp", Total: total, WantSHA: f.sha, Client: res,
-		TargetHits: f.targetHits.Load(), TargetBytes: targetBytes.Load(), TargetRanges: f.hobRangeCopy(), OldBytes: oldBytes.Load()}
+		TargetHits: f.targetHits.Load(), TargetBytes: targetBytes.Load(), TargetRanges: f.hobRangeCopy(),
+		OldBytes: oldBytes.Load(), HWMBeforeKB: hwmbefore}
 	select {
 	case rec := <-doneCh:
 		if rec != nil && rec != http.ErrAbortHandler {
@@ -713,6 +825,8 @@ func TestG5RuntimePostHandoverAbortRealTCP(t *testing.T) {
 	s.GoroutinesBase, s.GoroutinesEnd = baseG, runtime.NumGoroutine()
 	s.FDBase, s.FDEnd = baseFD, g5CountFDs()
 	s.RecoveryParts, s.RecoveryMetas = g5CountRecoveryParts(f.g), len(g5GatherMetas(f.g))
+	s.HWMAfterKB = g5ReadHWMKB()
+	s.HWMDeltaKB = s.HWMAfterKB - s.HWMBeforeKB
 	if diff := s.GoroutinesEnd - s.GoroutinesBase; diff < -4 || diff > 4 {
 		t.Fatalf("goroutine leak after abort: base=%d end=%d", s.GoroutinesBase, s.GoroutinesEnd)
 	}
@@ -723,6 +837,10 @@ func TestG5RuntimePostHandoverAbortRealTCP(t *testing.T) {
 }
 
 func TestG5RuntimeClientCancelReleases(t *testing.T) {
+	g5RunFreshSampledTest(t, testG5RuntimeClientCancelReleases)
+}
+
+func testG5RuntimeClientCancelReleases(t *testing.T) {
 	const total = 24 << 20
 	var targetBytes, oldBytes atomic.Int64
 	f := g5FastFixture(t, total, 2*time.Millisecond, &targetBytes)
@@ -733,6 +851,7 @@ func TestG5RuntimeClientCancelReleases(t *testing.T) {
 	srv := g5RealServer(t, f, plans, 30*time.Millisecond, &oldBytes, doneCh)
 	defer srv.Close()
 	baseG, baseFD := runtime.NumGoroutine(), g5CountFDs()
+	hwmbefore := g5ReadHWMKB()
 
 	client := g5Client()
 	ctx, cancel := context.WithCancel(context.Background())
@@ -766,7 +885,8 @@ func TestG5RuntimeClientCancelReleases(t *testing.T) {
 	time.Sleep(2 * time.Second)
 	s := g5Summary{Test: "client-cancel-real-tcp", Total: total, WantSHA: f.sha,
 		TargetHits: f.targetHits.Load(), TargetBytes: targetBytes.Load(), TargetRanges: f.hobRangeCopy(),
-		OldBytes: oldBytes.Load(), MetaObserved: g5GatherMetas(f.g), Note: fmt.Sprintf("client_read_before_cancel=%d", got)}
+		OldBytes: oldBytes.Load(), MetaObserved: g5GatherMetas(f.g), HWMBeforeKB: hwmbefore,
+		Note: fmt.Sprintf("client_read_before_cancel=%d", got)}
 	if e, _ := f.st.CacheGet(f.plan.CacheKey); e != nil {
 		t.Fatalf("canceled request published cache: %+v", e)
 	}
@@ -781,6 +901,8 @@ func TestG5RuntimeClientCancelReleases(t *testing.T) {
 	s.GoroutinesBase, s.GoroutinesEnd = baseG, runtime.NumGoroutine()
 	s.FDBase, s.FDEnd = baseFD, g5CountFDs()
 	s.RecoveryParts, s.RecoveryMetas = g5CountRecoveryParts(f.g), len(g5GatherMetas(f.g))
+	s.HWMAfterKB = g5ReadHWMKB()
+	s.HWMDeltaKB = s.HWMAfterKB - s.HWMBeforeKB
 	if diff := s.GoroutinesEnd - s.GoroutinesBase; diff < -4 || diff > 4 {
 		t.Fatalf("goroutine leak after cancel: base=%d end=%d", s.GoroutinesBase, s.GoroutinesEnd)
 	}
@@ -791,6 +913,10 @@ func TestG5RuntimeClientCancelReleases(t *testing.T) {
 }
 
 func TestG5RuntimeTruncatedContentLengthRealTCP(t *testing.T) {
+	g5RunFreshSampledTest(t, testG5RuntimeTruncatedContentLengthRealTCP)
+}
+
+func testG5RuntimeTruncatedContentLengthRealTCP(t *testing.T) {
 	const total = 120 << 20
 	var oldBytes atomic.Int64
 	f := hobNewFixture(t, false, total, func(w http.ResponseWriter, r *http.Request) {
