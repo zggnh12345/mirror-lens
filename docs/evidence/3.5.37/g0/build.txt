@@ -1,0 +1,3 @@
+HEAD=7fe8d62beb98496f0a3fee77350da617a151286d
+CMD=go build ./...
+RC=0

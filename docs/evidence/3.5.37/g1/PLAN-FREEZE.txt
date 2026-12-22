@@ -1,0 +1,16 @@
+Mirror Lens 3.5.37 任务书冻结记录（G1）
+冻结时间：2026-12-22T16:03:09+08:00
+任务书 SHA-256：0e270edcbe44de88eba4d859a1b29f6ce46fc2501dcbe0bc55fec7e351e19874
+任务书 git blob（hash-object）：68347119cf587f0b0982fec28cc41302839c85db
+任务书路径：docs/3.5.37-unattended-delivery-taskbook.md
+工作基线 commit：7fe8d62beb98496f0a3fee77350da617a151286d（feat/3.5.37-parallel-handover）
+需求原文 SHA-256：9ca9f5fdf37e859b6ffb30e79c5b97fbc18f569feef62f6377ff2fe8a665f70f（docs/3.5.37-parallel-handover-remediation-plan.md，283 行 R2.8）
+G6 锁定基线：fb25614fcc21b2d0c8a5a06c8cbe3cf1e2bd8f9f（v3.5.36，不含 ec68d98 最小分流）
+承接提交：ec68d98db96b3de9d6f419b60e56d0a7b442f658
+版本常量：3.5.36（internal/version/version.go:13）→ 目标 3.5.37（P4 单独提交）
+Go 工具链：go1.27.3 linux/amd64
+具名测试冻结计数：T01–T24 共 24 项（T02 为父用例，仍计 1 个具名测试，G4-07 抽取恒 24）
+双审核：review-A/review-B 均为 CHANGES_REQUIRED；R0.2 修订关闭全部 P0/P1；独立复核 review-R02.md 总评 PASS（18 编号全 CLOSED）
+基线门禁：gofmt/vet/build RC=0；全仓 test/race RC=0（g0/test-default.txt、g0/race.txt，HEAD 7fe8d62，TMPDIR=/tmp）
+外部授权边界：push/tag/Release/镜像发布/合并 main/生产部署/生产 DB 写入需单独口令；G7 生产 DB 只读副本需单独口令；终点本地 CANDIDATE_READY
+冻结纪律：本任务书字节自此不变；任何实质变更另起 R0.3，不覆盖；正式门禁绑定本 SHA 与最终候选 SHA
