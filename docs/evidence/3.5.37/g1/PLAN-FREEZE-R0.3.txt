@@ -1,0 +1,18 @@
+Mirror Lens 3.5.37 任务书冻结记录（R0.3 / G6 噪声归因条款）
+冻结时间：2026-12-23T07:30:58+08:00
+R0.3 任务书 SHA-256：f986db513cdd768aac746c5b14721658a2d5a8f51a548439824be2413630e66d
+R0.3 任务书 git blob（hash-object）：83a86265e56bd41519582fa36929553df4579986
+R0.3 任务书路径：docs/3.5.37-unattended-delivery-taskbook-R0.3.md
+交叉索引（不覆盖）：R0.2 冻结记录 docs/evidence/3.5.37/g1/PLAN-FREEZE.txt
+  R0.2 SHA-256：0e270edcbe44de88eba4d859a1b29f6ce46fc2501dcbe0bc55fec7e351e19874
+  R0.2 blob：68347119cf587f0b0982fec28cc41302839c85db
+  R0.2 路径：docs/3.5.37-unattended-delivery-taskbook.md（字节原样保留）
+修订范围：仅 §8.2 增补「环境噪声离群单项归因与一次整轮重跑」条款，其余 625 行与 R0.2 逐字节一致；T01–T24 具名表、G4 矩阵、G5/G6/G7/G8 其他判据、§12 授权边界零改动。
+所有者硬约束：不允许性能退化。四项前置缺一不可且经独立复核复算；重跑仅一次完整 9×7 整轮，9 项原门槛与单侧 MW+Holm 检验全部照旧执行；仍触发任一门槛或检验显著必然维持 FAIL，不得再重跑、不得改口径转 PASS；G6 总判定须 A/A、正式对照、诊断+TTFB+等价性三项子门全 PASS。
+双独立复核：review-R03-A2.md（PASS）、review-R03-B2.md（PASS）；前轮 review-R03-B.md CHANGES_REQUIRED 的五条收紧改法已全部落实。
+四项前置实测锚点（最终候选 6c5a4974d35e333538f281367924ca8b57c11106 vs 基线 fb25614fcc21b2d0c8a5a06c8cbe3cf1e2bd8f9f）：
+  internal/store 调用图 7 包 + go.mod/go.sum diff 0 行；benchmark 与共享 fixture 6fd7b8d6… 逐字节一致；
+  A/A P50 +0.018351%、Holm p=1.000000；正式对照仅 BenchmarkAddSourceHostG6 单项触发数值门槛（三指标 Holm p=1.000000，B/op +0.005811%，allocs 457/457）；
+  Tukey fence 1133736.5，候选 1 个离群 1641624，剔除后 P50 +4.078609% ≤5%。
+G6 锁定基线：fb25614…；需求原文 SHA-256：9ca9f5fd…；共享 fixture SHA-256：6fd7b8d6…
+冻结纪律：R0.3 字节自此不变；任何实质变更另起 R0.4，不覆盖 R0.2/R0.3；正式门禁绑定本 SHA 与最终候选 SHA。
