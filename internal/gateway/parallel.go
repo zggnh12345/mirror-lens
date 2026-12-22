@@ -207,6 +207,15 @@ func (g *Gateway) tryParallel(w http.ResponseWriter, r *http.Request, plan *adap
 		part.Close()
 		g.cache.DropPartial(plan.CacheKey)
 	}
+	// P2-A：Worker 只下独立临时段，临时区与 Recovery / partial 物理分离。
+	area, aerr := newTempArea(g.cache.Root(), p2aGenerationID, total)
+	if aerr != nil {
+		drop()
+		g.parFalls.Add(1)
+		log.Printf("并行填充：建临时区失败，退回单流: %v", logging.SafeErr(aerr))
+		return false
+	}
+	defer area.cleanup()
 
 	// 填充期间连续 90s 一字节都没送到客户端，就认定这条路卡死了
 	// （源半路断流、分片 goroutine 卡在等名额/读盘都会是这个症状）。
@@ -310,7 +319,8 @@ func (g *Gateway) tryParallel(w http.ResponseWriter, r *http.Request, plan *adap
 
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
-	dones := make([]chan error, n)
+	// 交付循环是 .part / 客户端的唯一 writer；Worker 只写临时区并报事件。
+	loop := newDeliveryLoop(part, out, flusher, &lastOut, area, total, flushUntil, hold, n)
 	// 每台源实际供了几段、失败几段按结果记账：预检只证明支持 Range，
 	// 不代表它真把数据给全了。
 	stats := make([]parStat, len(srcs))
@@ -319,10 +329,7 @@ func (g *Gateway) tryParallel(w http.ResponseWriter, r *http.Request, plan *adap
 	// 快源早早空转，最后一段被最慢那台按住，整份时长全看它。
 	// 段数不变、并发不变，只是把「按序号发牌」换成「按空闲领活」。
 	var next atomic.Int64
-	next.Store(1) // 第 0 段已经由 srcs[0] 直通给客户端
-	for i := 1; i < n; i++ {
-		dones[i] = make(chan error, 1)
-	}
+	next.Store(1) // 第 0 段由初始 Frontier Owner 流式供数，经交付循环提交
 	busy := make([]atomic.Int32, len(srcs))
 	pick := func() int {
 		best, bestBusy, bestFail := -1, int32(1<<30), int32(1<<30)
@@ -383,46 +390,44 @@ func (g *Gateway) tryParallel(w http.ResponseWriter, r *http.Request, plan *adap
 				}
 				si := pick()
 				busy[si].Add(1)
-				err := g.parChunk(ctx, plan, srcs[si], srcs, si, off, length, total, part, stats, task)
-				busy[si].Add(-1)
-				dones[i] <- err
-				if err != nil {
+				seg, cerr := area.create(i, off, length)
+				if cerr != nil {
+					busy[si].Add(-1)
+					loop.notify(tempCompletionEvent{segmentID: i, generationID: area.generation(), err: cerr})
 					return
+				}
+				// P2-A：Worker 只写独立临时段（段内偏移 0），禁 WriteAt 共享 .part / Recovery。
+				err := g.parChunkInto(ctx, plan, srcs[si], srcs, si, off, length, total, seg.file, 0, stats, task)
+				busy[si].Add(-1)
+				if err != nil {
+					if ok, ev := area.notifyFailed(i, area.generation(), err); ok {
+						loop.notify(ev)
+					}
+					return
+				}
+				if ok, ev := area.notifyComplete(i, area.generation(), length); ok {
+					loop.notify(ev)
 				}
 			}
 		}()
 	}
 
-	buf := make([]byte, 64<<10)
+	buf := make([]byte, deliveryBlockSize)
 	var got int64
 	for got < firstLen {
 		nr, rerr := resp0.Body.Read(buf)
 		if nr > 0 {
-			wn := int64(nr)
-			if avail := flushUntil - got; avail < wn {
-				wn = avail
-			}
-			if wn > 0 {
-				if _, werr := out.Write(buf[:wn]); werr != nil {
-					resp0.Body.Close()
-					abort()
-					return true // 客户端走了，不落缓存（分片是乱序的，留下也没法续）
-				}
-				lastOut.Store(time.Now().UnixNano())
-				if flusher != nil {
-					flusher.Flush()
-				}
-			}
-			if _, werr := part.WriteAt(buf[:nr], got); werr != nil {
+			// 第 0 段 Owner 交付块改经交付循环：边读边写（T18），
+			// flushUntil 扣留与 .part 唯一 writer 语义由交付循环保证。
+			if werr := loop.submitOwnerBlock(buf[:nr], got); werr != nil {
 				resp0.Body.Close()
 				abort()
-				log.Printf("并行填充：写 .part 失败，断开: %v", logging.SafeErr(werr))
-				return true
+				if r.Context().Err() == nil {
+					log.Printf("并行填充：交付第 0 段失败，断开: %v", logging.SafeErr(werr))
+				}
+				return true // 客户端走了，不落缓存（分片是乱序的，留下也没法续）
 			}
 			got += int64(nr)
-			if flusher != nil {
-				flusher.Flush()
-			}
 		}
 		if rerr == io.EOF {
 			break
@@ -450,33 +455,12 @@ func (g *Gateway) tryParallel(w http.ResponseWriter, r *http.Request, plan *adap
 	}
 	atomic.AddInt32(&stats[0].ok, 1)
 
-	// 其余段按顺序补给客户端，保证字节流从头连续。
-	for i := 1; i < n; i++ {
-		if err := <-dones[i]; err != nil {
-			abort()
-			metrics.MidfillAborted() // 已写出前 i 段，只能让响应异常截断
-			log.Printf("并行填充：第 %d 段失败，断开连接: %v", i, logging.SafeErr(err))
-			return true
-		}
-		off := int64(i) * chunk
-		length := chunk
-		if off+length > total {
-			length = total - off
-		}
-		wl := length
-		if avail := flushUntil - off; avail < wl {
-			wl = avail
-		}
-		if wl > 0 {
-			if _, werr := io.CopyN(out, io.NewSectionReader(part, off, wl), wl); werr != nil {
-				abort()
-				return true
-			}
-			lastOut.Store(time.Now().UnixNano())
-			if flusher != nil {
-				flusher.Flush()
-			}
-		}
+	// 预取段 Eligible 后按序经交付循环提交，保证字节流从头连续。
+	if err := loop.deliverInOrder(); err != nil {
+		abort()
+		metrics.MidfillAborted() // 已写出前若干段，只能让响应异常截断
+		log.Printf("并行填充：按序交付失败，断开连接: %v", logging.SafeErr(err))
+		return true
 	}
 	wg.Wait()
 
@@ -511,15 +495,10 @@ func (g *Gateway) tryParallel(w http.ResponseWriter, r *http.Request, plan *adap
 	}
 
 	// 哈希对了，把扣住的尾巴补齐；客户端这才拿到完整长度。
-	if hold > 0 {
-		if _, werr := io.CopyN(out, io.NewSectionReader(part, flushUntil, hold), hold); werr != nil {
-			abort()
-			log.Printf("并行填充：补发尾部失败: %v", logging.SafeErr(werr))
-			return true
-		}
-		if flusher != nil {
-			flusher.Flush()
-		}
+	if err := loop.deliverTail(); err != nil {
+		abort()
+		log.Printf("并行填充：补发尾部失败: %v", logging.SafeErr(err))
+		return true
 	}
 
 	ok = true // 分片全到齐且整份哈希对上：这条任务算成功
@@ -1021,11 +1000,19 @@ func (g *Gateway) reportSource(kind string, t fetchTarget, ok bool, d time.Durat
 	g.sched.ReportOutcome(kind, *t.c, o, d, hints...)
 }
 
-// parChunk 取一段写进 .part。顺序是：分到的源 → 其它参与分片的镜像源 → 官方源。
+// parChunk 取一段写进指定的落盘后端（基线调用方传共享 .part）。
+// 顺序是：分到的源 → 其它参与分片的镜像源 → 官方源。
 // 分片失败只换这一段，不整份重来；只有分到的那台源失败才记它的账，
 // 借用别的源成功算那台源的功劳，借用后仍失败不记（不是它接的活）。
 func (g *Gateway) parChunk(ctx context.Context, plan *adapter.Plan, src parSource, srcs []parSource, idx int,
 	off, length, total int64, part *os.File, stats []parStat, task *liveTask) error {
+	return g.parChunkInto(ctx, plan, src, srcs, idx, off, length, total, part, off, stats, task)
+}
+
+// parChunkInto 是 P2-A 的统一分片下载入口：dst 可以是临时区段文件（Worker，
+// dstOff=0）或既有调用方的 .part（dstOff=off）；文件游标永不共享。
+func (g *Gateway) parChunkInto(ctx context.Context, plan *adapter.Plan, src parSource, srcs []parSource, idx int,
+	off, length, total int64, dst io.WriterAt, dstOff int64, stats []parStat, task *liveTask) error {
 	type attempt struct {
 		u           *url.URL
 		idx         int  // -1 = 官方源
@@ -1127,7 +1114,7 @@ func (g *Gateway) parChunk(ctx context.Context, plan *adapter.Plan, src parSourc
 				return err
 			}
 		}
-		dw := &diskWriter{w: io.NewOffsetWriter(part, off)}
+		dw := &diskWriter{w: io.NewOffsetWriter(dst, dstOff)}
 		n, cerr := io.Copy(dw, io.LimitReader(resp.Body, length))
 		finish()
 		if dw.err != nil {
