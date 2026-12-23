@@ -1,6 +1,7 @@
 package gateway
 
 import (
+	"context"
 	"fmt"
 	"io"
 	"net/http"
@@ -27,6 +28,7 @@ type deliveryLoop struct {
 	hold       int64
 	segments   int
 
+	front  *parallelFrontier
 	events chan tempCompletionEvent
 
 	mu        sync.Mutex  // 线性化点：唯一 writer 与游标推进
@@ -122,6 +124,9 @@ func (d *deliveryLoop) submitOwnerBlock(p []byte, off int64) error {
 		}
 	}
 	d.stored += int64(len(p))
+	if d.front != nil {
+		d.front.promote(d.stored)
+	}
 	return nil
 }
 
@@ -189,11 +194,17 @@ func (d *deliveryLoop) commitEligibleSegment(segmentID int) error {
 
 // deliverInOrder 是唯一按序消费预取段事件的入口。乱序完成的段先挂在 pending
 // 中，等前驱提交后按连续偏移推进；任何失败立即中止交付，绝不跳过缺口。
-func (d *deliveryLoop) deliverInOrder() error {
+func (d *deliveryLoop) deliverInOrder() error { return d.deliverInOrderContext(context.Background()) }
+func (d *deliveryLoop) deliverInOrderContext(ctx context.Context) error {
 	want := 1
 	pending := make(map[int]tempCompletionEvent)
 	for want < d.segments {
-		ev := <-d.events
+		var ev tempCompletionEvent
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		case ev = <-d.events:
+		}
 		if ev.err != nil {
 			d.area.discard(ev.segmentID, ev.generationID)
 			return ev.err

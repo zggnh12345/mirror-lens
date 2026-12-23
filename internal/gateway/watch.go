@@ -217,8 +217,9 @@ func (w *streamWatch) afterSwitch() {
 }
 
 // resetForOwnerPromotion 是 P3 样本隔离接线：预取段晋升为 Frontier Owner 时，
-// 样本窗口自晋升起重建，预取/候选流量绝不混入 Owner 判慢样本（§3.7 / T17）。
-// 不读写任何门槛数值，只清空窗口样本。
+// 按测量源决定窗口重建或延续（§3.7 R0.5）：换源或当前 Owner 段内同段重试
+// 调用本函数从零重建；同一测量源连续跨段晋升时窗口连续累积。预取/候选
+// 流量绝不混入 Owner 判慢样本。不读写任何门槛数值，只清空窗口样本。
 func (w *streamWatch) resetForOwnerPromotion() {
 	if w == nil {
 		return

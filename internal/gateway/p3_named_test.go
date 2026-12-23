@@ -301,8 +301,8 @@ func TestCandidateBodyFailureAfterDrainBuildsNewGen(t *testing.T) {
 	}
 }
 
-// T17：晋升不与前沿推进共享历史样本；样本自晋升起重建，专用 Owner 请求不
-// 用预取历史速度冒充。
+// T17：晋升不与前沿推进共享历史样本；换源或同段重试时样本窗口从零重建
+// （同源连续晋升延续见 §3.7 R0.5），专用 Owner 请求不用预取历史速度冒充。
 func TestOwnerPromotionAtFrontierBoundary(t *testing.T) {
 	const frontier = int64(64 << 10)
 	const total = int64(2 << 20)

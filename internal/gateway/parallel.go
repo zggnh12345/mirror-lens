@@ -72,6 +72,9 @@ func frontierPrefetched(loop *deliveryLoop, area *tempArea, chunk int64) bool {
 func (g *Gateway) parConsumeHandover(ctrl *handoverController, loop *deliveryLoop, sw *streamWatch,
 	promoted func(off int64, b []byte)) error {
 	for {
+		if err := ctrl.ctx.Err(); err != nil {
+			return err
+		}
 		if pending := ctrl.NextPendingHO(hoChunk); len(pending) > 0 {
 			off := loop.stored
 			tw := time.Now()
@@ -83,12 +86,20 @@ func (g *Gateway) parConsumeHandover(ctrl *handoverController, loop *deliveryLoo
 			if promoted != nil {
 				promoted(off, pending)
 			}
-			sw.add(int64(len(pending)))
+			// Buffered probe bytes predate promotion.
 			continue
 		}
 		select {
+		case <-ctrl.ctx.Done():
+			return ctrl.ctx.Err()
 		case ck, ok := <-ctrl.Up():
+			if err := ctrl.ctx.Err(); err != nil {
+				return err
+			}
 			if !ok {
+				if loop.stored != loop.total {
+					return errFrontierCandidate
+				}
 				return nil
 			}
 			if len(ck.b) > 0 {
@@ -103,13 +114,14 @@ func (g *Gateway) parConsumeHandover(ctrl *handoverController, loop *deliveryLoo
 					promoted(off, ck.b)
 				}
 				sw.add(int64(len(ck.b)))
+				g.putBuf(ck.b)
 			}
 			if ck.err != nil {
-				if errors.Is(ck.err, io.EOF) {
+				if errors.Is(ck.err, io.EOF) && loop.stored == loop.total {
 					return nil
 				}
 				ctrl.stats.BodyFailures.Add(1)
-				return ck.err
+				return fmt.Errorf("%w: %v", errFrontierCandidate, ck.err)
 			}
 		}
 	}
@@ -146,14 +158,16 @@ func (g *Gateway) parNewGeneration(part *os.File, out io.Writer, flusher http.Fl
 func (g *Gateway) parRebuildFromFrontier(ctx context.Context, plan *adapter.Plan, srcs []parSource,
 	total, chunk int64, flushUntil, hold int64, cachedPart *os.File, out io.Writer, flusher http.Flusher,
 	lastOut *atomic.Int64, front int64, task *liveTask) (*deliveryLoop, error) {
-	stored, delivered := front, int64(0)
+	stored := front
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
 	// 新代第一段专用 Owner 请求：从前沿接续，长度一段（不跨段、不回退）。
 	segLen := chunk
 	if segLen > total-front {
 		segLen = total - front
 	}
 	gen, area, adm, budget, loop, err := g.parNewGeneration(cachedPart, out, flusher, lastOut,
-		total, chunk, flushUntil, hold, 2, stored, stored)
+		total, chunk, flushUntil, hold, int((total-front+chunk-1)/chunk), stored, min(stored, flushUntil))
 	if err != nil {
 		return nil, err
 	}
@@ -166,10 +180,17 @@ func (g *Gateway) parRebuildFromFrontier(ctx context.Context, plan *adapter.Plan
 		globalGenerationManager.retireGeneration(gen.ID())
 		return nil, oerr
 	}
+	start, end, tot, perr := parseContentRange(oreq.Header.Get("Content-Range"))
+	if perr != nil || oreq.StatusCode != http.StatusPartialContent || start != stored || end != stored+segLen-1 || tot != total {
+		oreq.Body.Close()
+		cleanupTempArea(area)
+		globalGenerationManager.retireGeneration(gen.ID())
+		return nil, io.ErrUnexpectedEOF
+	}
 	buf := make([]byte, deliveryBlockSize)
 	var got int64
 	for got < segLen {
-		n, rerr := oreq.Body.Read(buf)
+		n, rerr := oreq.Body.Read(buf[:min(segLen-got, int64(len(buf)))])
 		if n > 0 {
 			if werr := loop.submitOwnerBlock(buf[:n], stored+got); werr != nil {
 				oreq.Body.Close()
@@ -196,9 +217,7 @@ func (g *Gateway) parRebuildFromFrontier(ctx context.Context, plan *adapter.Plan
 		globalGenerationManager.retireGeneration(gen.ID())
 		return nil, fmt.Errorf("重建 Owner 段长度不符: got=%d want=%d", got, segLen)
 	}
-	_ = delivered
-	_ = adm
-	_ = budget
+
 	// 后方重派：前沿段之后的段由新代 Worker 池接续，独立临时区/准入/预算。
 	remaining := total - (stored + segLen)
 	nseg := int((remaining + chunk - 1) / chunk)
@@ -281,9 +300,8 @@ func (g *Gateway) parRebuildFromFrontier(ctx context.Context, plan *adapter.Plan
 				}
 			}()
 		}
-		if err := loop.deliverInOrder(); err != nil {
-			cancelCtx := ctx
-			_ = cancelCtx
+		if err := loop.deliverInOrderContext(ctx); err != nil {
+			cancel()
 			wg.Wait()
 			cleanupTempArea(area)
 			globalGenerationManager.retireGeneration(gen.ID())
@@ -291,7 +309,11 @@ func (g *Gateway) parRebuildFromFrontier(ctx context.Context, plan *adapter.Plan
 		}
 		wg.Wait()
 	}
-	_ = task
+	adm.freeze(gen.ID())
+	adm.awaitDrain(gen.ID())
+	cleanupTempArea(area)
+	adm.retire()
+	globalGenerationManager.retireGeneration(gen.ID())
 	return loop, nil
 }
 
@@ -548,7 +570,13 @@ func (g *Gateway) tryParallel(w http.ResponseWriter, r *http.Request, plan *adap
 		g.parFalls.Add(1)
 		return false
 	}
-	resp0, err := g.rangeReq(ctx, plan, srcs[0].t.u, 0, firstLen-1, sourceIDFor(srcs[0].t), logicalHostFor(srcs[0].t, plan))
+	firstCtx := ctx
+	var stopFirst context.CancelFunc
+	if g.zeroStallHandover {
+		firstCtx, stopFirst = context.WithCancel(ctx)
+		defer stopFirst()
+	}
+	resp0, err := g.rangeReq(firstCtx, plan, srcs[0].t.u, 0, firstLen-1, sourceIDFor(srcs[0].t), logicalHostFor(srcs[0].t, plan))
 	if err != nil {
 		releaseLease(l0)
 		drop()
@@ -614,7 +642,7 @@ func (g *Gateway) tryParallel(w http.ResponseWriter, r *http.Request, plan *adap
 	// ---- P3：Frontier Owner 触发的无停顿交接（开关开时接线）----
 	var wg sync.WaitGroup
 	workersDone := make(chan struct{})
-	hoActive := false
+	var front *parallelFrontier
 	var hoCtrl *handoverController
 	var hoSW *streamWatch
 	var ownerDone chan struct{}
@@ -656,16 +684,19 @@ func (g *Gateway) tryParallel(w http.ResponseWriter, r *http.Request, plan *adap
 		hoCtrl.drain = func(oldGen *readerGen) bool {
 			// FREEZE（§3.2 第 3 项 / §3.4）：关 P2-B 写入准入 + 取消全部旧代任务。
 			admission.freeze(gen.ID())
+			stopFirst()
 			cancel()
-			// 旧 Owner 已停止读取，DRAIN 屏障可收口（TryComplete 内等待）。
-			if ownerDone != nil {
-				close(ownerDone)
-			}
+
 			return hoCtrl.parDrain(workersDone, oldGen.done, admission, gen.ID())
 		}
 		ownerStop := make(chan struct{})
 		ownerDone = make(chan struct{})
-		hoCtrl.PrepareReader(true, resp0.Body, ownerStop, ownerDone, make(chan upChunk, 1))
+		hoCtrl.ctx = watchCtx
+		hoCtrl.PrepareReader(true, nil, ownerStop, ownerDone, nil)
+		defer hoCtrl.StopProbe()
+		front = &parallelFrontier{slots: make([]frontierSlot, n), blocks: make(chan frontierBlock), ctx: ctx, adm: admission, loop: loop, ctrl: hoCtrl, chunk: chunk}
+		front.slots[0] = frontierSlot{target: &srcs[0].t, since: time.Now()}
+		loop.front = front
 	}
 
 	// 动态派活：谁先干完谁领下一段。静态 i%源数 的毛病是慢源手里压着好几段、
@@ -727,8 +758,15 @@ func (g *Gateway) tryParallel(w http.ResponseWriter, r *http.Request, plan *adap
 	// 中途放弃必须先 cancel、等协程退出、最后才删 .part：
 	// 反过来会让协程往已关闭或已重建的文件里写。
 	abort := func() {
+		if front != nil {
+			stopFirst()
+			admission.freeze(gen.ID())
+		}
 		cancel()
 		wg.Wait()
+		if front != nil {
+			<-ownerDone
+		}
 		drop()
 	}
 	for w := 0; w < g.par.Workers; w++ {
@@ -759,6 +797,48 @@ func (g *Gateway) tryParallel(w http.ResponseWriter, r *http.Request, plan *adap
 					length = total - off
 				}
 				segKey := strconv.Itoa(i)
+				if front != nil {
+					reserved, err := front.reserve(i, segKey, length)
+					advanceReserve()
+					if err != nil {
+						loop.notify(tempCompletionEvent{segmentID: i, err: err})
+						return
+					}
+					fw := &frontierWriter{f: front, id: i, ack: make(chan struct{}, 1)}
+					if reserved {
+						seg, err := area.create(i, off, length)
+						if err != nil {
+							budget.releaseReservation(gen.ID(), segKey)
+							loop.notify(tempCompletionEvent{segmentID: i, err: err})
+							return
+						}
+						fw.file = seg.file
+					}
+					si := pick()
+					busy[si].Add(1)
+					err = g.parChunkInto(ctx, plan, srcs[si], srcs, si, off, length, total, fw, 0, stats, task)
+					busy[si].Add(-1)
+					if ctx.Err() != nil {
+						return
+					}
+					ev := tempCompletionEvent{segmentID: i, generationID: gen.ID(), err: err}
+					if reserved {
+						if err != nil {
+							area.notifyFailed(i, gen.ID(), err)
+						} else if front.slots[i].stored == length {
+							if ok, complete := area.notifyComplete(i, gen.ID(), length); ok {
+								ev = complete
+							} else {
+								ev.err = errAdmissionClosed
+							}
+						}
+					}
+					loop.notify(ev)
+					if ev.err != nil {
+						return
+					}
+					continue
+				}
 				// P2-B：派活前原子预留（双额度 + 代次绑定）；失败停新预取，
 				// 不豁免任何等待屏障。预留才开网络读 / 写临时区。
 				if !budget.reserveWait(gen.ID(), segKey, length, ctx) {
@@ -810,87 +890,93 @@ func (g *Gateway) tryParallel(w http.ResponseWriter, r *http.Request, plan *adap
 		go func() { wg.Wait(); close(workersDone) }()
 	}
 
-	buf := make([]byte, deliveryBlockSize)
-	var got int64
-	for got < firstLen {
-		nr, rerr := resp0.Body.Read(buf)
-		if nr > 0 {
-			// 第 0 段 Owner 交付块改经交付循环：边读边写（T18），
-			// flushUntil 扣留与 .part 唯一 writer 语义由交付循环保证。
-			if werr := loop.submitOwnerBlock(buf[:nr], got); werr != nil {
-				resp0.Body.Close()
-				abort()
-				if r.Context().Err() == nil {
-					log.Printf("并行填充：交付第 0 段失败，断开: %v", logging.SafeErr(werr))
-				}
-				return true // 客户端走了，不落缓存（分片是乱序的，留下也没法续）
-			}
-			got += int64(nr)
-			if hoCtrl != nil {
-				hoCtrl.AppendRing(got-int64(nr), buf[:nr])
-				hoSW.add(int64(nr))
-				// 已完整预取的前沿没有在途 Owner，不用历史速度触发（T06）。
-				if !frontierPrefetched(loop, area, chunk) {
-					hoCtrl.MaybeStart()
-					if hoCtrl.TryComplete() {
-						hoActive = true
-						// FREEZE→DRAIN→COMMIT 已在 TryComplete 内完成；此刻前沿固定。
-						frontier, delivered := loop.frontiers()
-						resp0.Body.Close()
-						// 旧代屏障后清理：旧临时区与代次退休，新代独立临时区。
-						admission.retire()
-						cleanupTempArea(area)
-						globalGenerationManager.retireGeneration(gen.ID())
-						ng, na, nadm, nb, nloop, nerr := g.parNewGeneration(part, out, flusher, &lastOut,
-							total, chunk, flushUntil, hold, n, frontier, delivered)
-						if nerr != nil {
-							abort()
-							log.Printf("P3 交接提交后建新代失败: %v", logging.SafeErr(nerr))
-							return true
-						}
-						gen, area, admission, budget, loop = ng, na, nadm, nb, nloop
-						// §3.7：样本窗口自晋升起重建，预取/候选流量不混入。
-						hoSW.resetForOwnerPromotion()
-						// Probe 缓冲与候选正文经 OwnerPromotion 窗口转直供，禁双做。
-						if err := g.parConsumeHandover(hoCtrl, loop, hoSW, func(off int64, b []byte) {
-							owner := newBufferOwner(gen.ID(), globalGenerationManager.validID)
-							if owner.reserve(gen.ID()) {
-								owner.decide(gen.ID(), bufDirectDelivery)
-							}
-						}); err != nil {
-							// T11 策略 B：候选正文失败后从前沿新建 generation 并重派后方段。
-							front, _ := loop.frontiers()
-							rebuilt, rerr := g.parRebuildFromFrontier(r.Context(), plan, srcs, total, chunk,
-								flushUntil, hold, part, out, flusher, &lastOut, front, task)
-							if rerr != nil {
-								abort()
-								log.Printf("P3 候选正文失败且策略 B 重建失败: %v", logging.SafeErr(rerr))
-								return true
-							}
-							loop = rebuilt
-							hoCtrl.stats.Rebuilds.Add(1)
-							p3Observability.Rebuild.Add(1)
-						}
-						break
-					}
-				}
-			}
-		}
-		if rerr == io.EOF {
-			break
-		}
-		if rerr != nil {
-			clientGone := r.Context().Err() != nil
-			resp0.Body.Close()
+	if front != nil {
+		go front.first(resp0.Body, firstLen, ownerDone)
+		active, err := front.deliver(stats)
+		if err != nil {
 			abort()
-			if !clientGone {
-				atomic.AddInt32(&stats[0].fail, 1)
-			}
-			log.Printf("并行填充：第 0 段中断 %s: %v", srcs[0].name, logging.SafeErr(rerr))
+			metrics.MidfillAborted()
+			log.Printf("并行前沿交付失败: %v", logging.SafeErr(err))
 			return true
 		}
-	}
-	if !hoActive {
+		<-ownerDone
+		if active {
+			frontier, delivered := loop.frontiers()
+			if err := area.cleanup(); err != nil {
+				budget.quarantineGeneration(gen.ID())
+				abort()
+				return true
+			}
+			admission.retire()
+			globalGenerationManager.retireGeneration(gen.ID())
+			ng, na, nadm, nb, nloop, nerr := g.parNewGeneration(part, out, flusher, &lastOut,
+				total, chunk, flushUntil, hold, n, frontier, delivered)
+			if nerr != nil {
+				abort()
+				log.Printf("P3 交接提交后建新代失败: %v", logging.SafeErr(nerr))
+				return true
+			}
+			gen, area, admission, budget, loop = ng, na, nadm, nb, nloop
+			// §3.7：接管换源后样本窗口从零重建，预取/候选流量不混入。
+			hoSW.resetForOwnerPromotion()
+			// Probe 缓冲与候选正文经 OwnerPromotion 窗口转直供，禁双做。
+			if err := g.parConsumeHandover(hoCtrl, loop, hoSW, func(off int64, b []byte) {
+				owner := newBufferOwner(gen.ID(), globalGenerationManager.validID)
+				if owner.reserve(gen.ID()) {
+					owner.decide(gen.ID(), bufDirectDelivery)
+				}
+			}); err != nil {
+				// T11 策略 B：候选正文失败后从前沿新建 generation 并重派后方段。
+				if !errors.Is(err, errFrontierCandidate) || watchCtx.Err() != nil {
+					abort()
+					return true
+				}
+				hoCtrl.StopProbe()
+				front, _ := loop.frontiers()
+				rebuilt, rerr := g.parRebuildFromFrontier(watchCtx, plan, srcs, total, chunk,
+					flushUntil, hold, part, out, flusher, &lastOut, front, task)
+				if rerr != nil {
+					abort()
+					log.Printf("P3 候选正文失败且策略 B 重建失败: %v", logging.SafeErr(rerr))
+					return true
+				}
+				loop = rebuilt
+				hoCtrl.stats.Rebuilds.Add(1)
+				p3Observability.Rebuild.Add(1)
+			}
+		}
+	} else {
+		buf := make([]byte, deliveryBlockSize)
+		var got int64
+		for got < firstLen {
+			nr, rerr := resp0.Body.Read(buf)
+			if nr > 0 {
+				// 第 0 段 Owner 交付块改经交付循环：边读边写（T18），
+				// flushUntil 扣留与 .part 唯一 writer 语义由交付循环保证。
+				if werr := loop.submitOwnerBlock(buf[:nr], got); werr != nil {
+					resp0.Body.Close()
+					abort()
+					if r.Context().Err() == nil {
+						log.Printf("并行填充：交付第 0 段失败，断开: %v", logging.SafeErr(werr))
+					}
+					return true // 客户端走了，不落缓存（分片是乱序的，留下也没法续）
+				}
+				got += int64(nr)
+			}
+			if rerr == io.EOF {
+				break
+			}
+			if rerr != nil {
+				clientGone := r.Context().Err() != nil
+				resp0.Body.Close()
+				abort()
+				if !clientGone {
+					atomic.AddInt32(&stats[0].fail, 1)
+				}
+				log.Printf("并行填充：第 0 段中断 %s: %v", srcs[0].name, logging.SafeErr(rerr))
+				return true
+			}
+		}
 		resp0.Body.Close()
 		if got != firstLen {
 			clientGone := r.Context().Err() != nil
@@ -1483,7 +1569,18 @@ func (g *Gateway) parChunkInto(ctx context.Context, plan *adapter.Plan, src parS
 	}
 
 	var last error
+	fw, _ := dst.(*frontierWriter)
 	for _, a := range atts {
+		if fw != nil {
+			if ctx.Err() != nil {
+				return ctx.Err()
+			}
+			t := fetchTarget{u: a.u}
+			if a.idx >= 0 {
+				t = srcs[a.idx].t
+			}
+			fw.attempt(t)
+		}
 		// 借用别的源先占它的并发名额：否则最快的源会被打成最慢。
 		// 名额与在途都由 chunkLease 记账，所有出口走 finish()。
 		var cl *chunkLease
@@ -1517,7 +1614,11 @@ func (g *Gateway) parChunkInto(ctx context.Context, plan *adapter.Plan, src parS
 				return fmt.Errorf("名额已被回收，放弃分片: %w", context.Canceled)
 			}
 		}
-		resp, err := g.rangeReq(actx, plan, a.u, off, off+length-1, a.sourceID, a.logicalHost)
+		var resume int64
+		if fw != nil {
+			resume = fw.cursor
+		}
+		resp, err := g.rangeReq(actx, plan, a.u, off+resume, off+length-1, a.sourceID, a.logicalHost)
 		if err != nil {
 			acancel()
 			cl.finish(nil)
@@ -1541,8 +1642,8 @@ func (g *Gateway) parChunkInto(ctx context.Context, plan *adapter.Plan, src parS
 			cl.finish(resp.Body)
 			acancel()
 		}
-		start, _, tot, perr := parseContentRange(resp.Header.Get("Content-Range"))
-		if resp.StatusCode != http.StatusPartialContent || perr != nil || start != off || tot != total {
+		start, end, tot, perr := parseContentRange(resp.Header.Get("Content-Range"))
+		if resp.StatusCode != http.StatusPartialContent || perr != nil || start != off+resume || (fw != nil && end != off+length-1) || tot != total {
 			io.Copy(io.Discard, io.LimitReader(resp.Body, 4096))
 			finish()
 			log.Printf("分片响应异常: 源=%s range=%d-%d status=%d content-range=%q content-length=%d",
@@ -1563,14 +1664,14 @@ func (g *Gateway) parChunkInto(ctx context.Context, plan *adapter.Plan, src parS
 				return err
 			}
 		}
-		dw := &diskWriter{w: io.NewOffsetWriter(dst, dstOff)}
-		n, cerr := io.Copy(dw, io.LimitReader(resp.Body, length))
+		dw := &diskWriter{w: io.NewOffsetWriter(dst, dstOff+resume)}
+		n, cerr := io.Copy(dw, io.LimitReader(resp.Body, length-resume))
 		finish()
 		if dw.err != nil {
 			// 写自己的 .part 失败：盘的问题，换源重试也一样。
 			return local(fmt.Errorf("写分片失败: %w", dw.err))
 		}
-		if cerr != nil || n != length {
+		if cerr != nil || n != length-resume {
 			if ctx.Err() == nil {
 				log.Printf("分片短读: 源=%s range=%d-%d got=%d want=%d err=%v",
 					a.u.Host, off, off+length-1, n, length, cerr)

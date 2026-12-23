@@ -419,6 +419,9 @@ func (c *handoverController) TryComplete() bool {
 
 	// HANDOVER_COMMIT（线性化点，§3.2）：旧代写入停止、前沿固定为
 	// handoverOffset（== rec.Have == sent）、恢复会话与双前沿一致性确认。
+	if c.parMode && c.ctx.Err() != nil {
+		return false
+	}
 	c.state = hoStateCommit
 	c.tgt = c.ho.Target()
 	c.SetPlanSource(c.tgt)
