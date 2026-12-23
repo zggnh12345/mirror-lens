@@ -1,0 +1,188 @@
+HEAD=f3330d21a8e89c2c5dbde2515c7bc6289ff692e0
+argv: matrix2
+ts: 2026-12-24T02:42:16+0800
+
+{
+ "ts": "2026-12-24T02:42:16+0800",
+ "method": "direct read-only GET/HEAD x3 8MiB Range per enabled source + official",
+ "rows": [
+  {
+   "host": "hub4.nat.tf:443",
+   "head": {
+    "status": 200,
+    "accept_ranges": "bytes",
+    "digest": "sha256:973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55",
+    "content_length": "29795825",
+    "final_host": "hub4.nat.tf"
+   },
+   "runs": [
+    {
+     "run": 1,
+     "status": 206,
+     "accept_ranges": null,
+     "content_range": "bytes 0-8388607/29795825",
+     "content_length": "8388608",
+     "digest": "sha256:973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55",
+     "final_url_host": "hub4.nat.tf",
+     "bytes": 8388608,
+     "ttfb_s": 1.1229,
+     "elapsed_s": 1.466,
+     "speed_mib_s": 5.4573,
+     "ts": "2026-12-24T02:41:01+0800"
+    },
+    {
+     "run": 2,
+     "status": 206,
+     "accept_ranges": null,
+     "content_range": "bytes 0-8388607/29795825",
+     "content_length": "8388608",
+     "digest": "sha256:973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55",
+     "final_url_host": "hub4.nat.tf",
+     "bytes": 8388608,
+     "ttfb_s": 0.5972,
+     "elapsed_s": 1.107,
+     "speed_mib_s": 7.2259,
+     "ts": "2026-12-24T02:41:03+0800"
+    },
+    {
+     "run": 3,
+     "status": 206,
+     "accept_ranges": null,
+     "content_range": "bytes 0-8388607/29795825",
+     "content_length": "8388608",
+     "digest": "sha256:973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55",
+     "final_url_host": "hub4.nat.tf",
+     "bytes": 8388608,
+     "ttfb_s": 0.521,
+     "elapsed_s": 1.464,
+     "speed_mib_s": 5.4649,
+     "ts": "2026-12-24T02:41:06+0800"
+    }
+   ],
+   "speed_median_mib_s": 5.4649,
+   "range_cap_qualifies": false,
+   "source_id": 1,
+   "name": "g7r05q-hub4",
+   "preferred_db": 1,
+   "range_cap_db": -1,
+   "status_db": "usable",
+   "base_url_redacted": "https://hub4.nat.tf:443",
+   "measured_at": "2026-12-24T02:41:07+0800",
+   "range_cap_measured": 1,
+   "connection_reuse": "false (fresh TCP+TLS per run, urllib default)"
+  },
+  {
+   "host": "dockerproxy.cool:443",
+   "head": {
+    "status": 200,
+    "accept_ranges": null,
+    "digest": "sha256:973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55",
+    "content_length": "29795825",
+    "final_host": "dockerproxy.cool"
+   },
+   "runs": [
+    {
+     "run": 1,
+     "status": 206,
+     "accept_ranges": null,
+     "content_range": "bytes 0-8388607/29795825",
+     "content_length": "8388608",
+     "digest": "sha256:973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55",
+     "final_url_host": "dockerproxy.cool",
+     "bytes": 8388608,
+     "ttfb_s": 1.8057,
+     "elapsed_s": 3.644,
+     "speed_mib_s": 2.1956,
+     "ts": "2026-12-24T02:41:11+0800"
+    },
+    {
+     "run": 2,
+     "status": 206,
+     "accept_ranges": null,
+     "content_range": "bytes 0-8388607/29795825",
+     "content_length": "8388608",
+     "digest": "sha256:973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55",
+     "final_url_host": "dockerproxy.cool",
+     "error": "ConnectionResetError: [Errno 104] Connection reset by peer",
+     "bytes": 3604480,
+     "ttfb_s": 7.6274,
+     "elapsed_s": 48.319,
+     "speed_mib_s": 0.0711,
+     "ts": "2026-12-24T02:42:00+0800"
+    },
+    {
+     "run": 3,
+     "status": 206,
+     "accept_ranges": null,
+     "content_range": "bytes 0-8388607/29795825",
+     "content_length": "8388608",
+     "digest": "sha256:973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55",
+     "final_url_host": "dockerproxy.cool",
+     "bytes": 8388608,
+     "ttfb_s": 1.9696,
+     "elapsed_s": 3.949,
+     "speed_mib_s": 2.0256,
+     "ts": "2026-12-24T02:42:05+0800"
+    }
+   ],
+   "speed_median_mib_s": 2.0256,
+   "range_cap_qualifies": false,
+   "source_id": 2,
+   "name": "g7r05q-dockerproxy",
+   "preferred_db": 0,
+   "range_cap_db": -1,
+   "status_db": "usable",
+   "base_url_redacted": "https://dockerproxy.cool:443",
+   "measured_at": "2026-12-24T02:42:10+0800",
+   "range_cap_measured": 1,
+   "connection_reuse": "false (fresh TCP+TLS per run, urllib default)"
+  },
+  {
+   "host": "registry-1.docker.io:443",
+   "head": {
+    "error": "HTTPError: HTTP Error 401: Unauthorized"
+   },
+   "runs": [
+    {
+     "run": 1,
+     "error": "HTTPError: HTTP Error 401: Unauthorized",
+     "bytes": 0,
+     "ttfb_s": null,
+     "elapsed_s": 0.755,
+     "speed_mib_s": 0.0,
+     "ts": "2026-12-24T02:42:10+0800"
+    },
+    {
+     "run": 2,
+     "error": "HTTPError: HTTP Error 401: Unauthorized",
+     "bytes": 0,
+     "ttfb_s": null,
+     "elapsed_s": 0.821,
+     "speed_mib_s": 0.0,
+     "ts": "2026-12-24T02:42:12+0800"
+    },
+    {
+     "run": 3,
+     "error": "HTTPError: HTTP Error 401: Unauthorized",
+     "bytes": 0,
+     "ttfb_s": null,
+     "elapsed_s": 0.729,
+     "speed_mib_s": 0.0,
+     "ts": "2026-12-24T02:42:14+0800"
+    }
+   ],
+   "speed_median_mib_s": 0.0,
+   "range_cap_qualifies": false,
+   "source_id": 0,
+   "name": "official-upstream",
+   "preferred_db": 0,
+   "range_cap_db": null,
+   "status_db": "n/a",
+   "base_url_redacted": "https://registry-1.docker.io:443",
+   "measured_at": "2026-12-24T02:42:16+0800",
+   "range_cap_measured": null,
+   "connection_reuse": "false (fresh TCP+TLS per run, urllib default)"
+  }
+ ]
+}
+RC=0

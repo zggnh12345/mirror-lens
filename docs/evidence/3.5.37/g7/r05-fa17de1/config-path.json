@@ -1,0 +1,29 @@
+HEAD=f3330d21a8e89c2c5dbde2515c7bc6289ff692e0
+argv: phase_configpath
+ts: 2026-12-24T02:47:52+0800
+
+{
+ "ts_start": "2026-12-24T02:47:51+0800",
+ "prod_before": {
+  "started_image": "2026-12-22T02:01:10.977269732Z|ghcr.io/zggnh12345/mirror-lens:3.5.36",
+  "mounts": "[{\"Type\":\"bind\",\"Source\":\"/vol1/1000/docker/mirror-lens/data\",\"Destination\":\"/data\",\"Mode\":\"rw\",\"RW\":true,\"Propagation\":\"rprivate\"},{\"Type\":\"bind\",\"Source\":\"/vol1/1000/docker/mirror-lens/config\",\"Destination\":\"/config\",\"Mode\":\"rw\",\"RW\":true,\"Propagation\":\"rprivate\"}]"
+ },
+ "default_value": "false",
+ "file_has_key_before": false,
+ "put_status": 200,
+ "after_put_value": "true",
+ "file_contains_true": true,
+ "file_min_size_mb": [
+  "min_size_mb: 8"
+ ],
+ "stopped": true,
+ "restart_start": true,
+ "after_restart_value": "true",
+ "stopped_after": true,
+ "schema_diff_empty": true,
+ "prod_after": {
+  "started_image": "2026-12-22T02:01:10.977269732Z|ghcr.io/zggnh12345/mirror-lens:3.5.36",
+  "mounts": "[{\"Type\":\"bind\",\"Source\":\"/vol1/1000/docker/mirror-lens/data\",\"Destination\":\"/data\",\"Mode\":\"rw\",\"RW\":true,\"Propagation\":\"rprivate\"},{\"Type\":\"bind\",\"Source\":\"/vol1/1000/docker/mirror-lens/config\",\"Destination\":\"/config\",\"Mode\":\"rw\",\"RW\":true,\"Propagation\":\"rprivate\"}]"
+ }
+}
+RC=0

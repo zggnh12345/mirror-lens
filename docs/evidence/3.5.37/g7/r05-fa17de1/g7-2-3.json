@@ -1,0 +1,251 @@
+HEAD=f3330d21a8e89c2c5dbde2515c7bc6289ff692e0
+argv: phase_g72
+ts: 2026-12-24T02:43:03+0800
+
+{
+ "ts_start": "2026-12-24T02:42:16+0800",
+ "prod_before": {
+  "started_image": "2026-12-22T02:01:10.977269732Z|ghcr.io/zggnh12345/mirror-lens:3.5.36",
+  "mounts": "[{\"Type\":\"bind\",\"Source\":\"/vol1/1000/docker/mirror-lens/data\",\"Destination\":\"/data\",\"Mode\":\"rw\",\"RW\":true,\"Propagation\":\"rprivate\"},{\"Type\":\"bind\",\"Source\":\"/vol1/1000/docker/mirror-lens/config\",\"Destination\":\"/config\",\"Mode\":\"rw\",\"RW\":true,\"Propagation\":\"rprivate\"}]"
+ },
+ "g7_2": {
+  "verdict": "PASS",
+  "obs": {
+   "tag": "r5-g72-on",
+   "start_ok": true,
+   "seamless": "true",
+   "binary_sha": "52237da3a984bc22231f485ce7d8d9d382cf4a8c13f4b8762bc0588bc4ba1b76",
+   "note": "G7-2 switch on cold pull, defaults",
+   "download": {
+    "http": 200,
+    "headers": {
+     "Accept-Ranges": "bytes",
+     "Content-Length": "29795825",
+     "Content-Type": "application/octet-stream",
+     "X-Ml-Cache": "MISS",
+     "X-Ml-Source": "g7r05q-dockerproxy,g7r05q-hub4,registry-1.docker.io"
+    },
+    "bytes": 29795825,
+    "sha256": "973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55",
+    "sha_ok": true,
+    "len_ok": true,
+    "ttfb_s": 3.728,
+    "total_s": 13.235,
+    "milestones": [
+     {
+      "bytes": 4194304,
+      "t_s": 4.872
+     },
+     {
+      "bytes": 8388608,
+      "t_s": 7.452
+     },
+     {
+      "bytes": 12582912,
+      "t_s": 7.46
+     },
+     {
+      "bytes": 16777216,
+      "t_s": 12.745
+     },
+     {
+      "bytes": 20971520,
+      "t_s": 12.901
+     },
+     {
+      "bytes": 25165824,
+      "t_s": 13.045
+     },
+     {
+      "bytes": 29360128,
+      "t_s": 13.234
+     }
+    ]
+   },
+   "log_features": {
+    "handover_count": 1,
+    "handover_lines": [
+     "time=2026-12-24T02:42:29.920+08:00 level=INFO msg=\"后台交接接管 source=g7r05q-hub4 offset=12582912 lead=1155072\""
+    ],
+    "probe_start_lines": [
+     "time=2026-12-24T02:42:29.825+08:00 level=INFO msg=\"P3 前沿判慢发起探测 offset=12582912 source=g7r05q-dockerproxy\""
+    ],
+    "abandon_lines": [],
+    "failure_lines": [],
+    "parallel_done_lines": [],
+    "parallel_decline_lines": [],
+    "parallel_decline_detail": [],
+    "slow_lines": [
+     "time=2026-12-24T02:42:29.825+08:00 level=INFO msg=\"P3 前沿判慢发起探测 offset=12582912 source=g7r05q-dockerproxy\""
+    ],
+    "observed_offsets": [
+     12582912,
+     12582912
+    ]
+   },
+   "three_states": {
+    "parallel_prefetch_complete": false,
+    "frontier_delivery_complete": true,
+    "handover_genuinely_complete": true
+   },
+   "stopped": true,
+   "port": 40723
+  }
+ },
+ "g7_3": {
+  "verdict": "PASS",
+  "hdr_eq": true,
+  "bytes_eq": true,
+  "sha_eq": true,
+  "no_probe_off": true,
+  "off": {
+   "tag": "r5-g73-off",
+   "start_ok": true,
+   "seamless": "false",
+   "binary_sha": "52237da3a984bc22231f485ce7d8d9d382cf4a8c13f4b8762bc0588bc4ba1b76",
+   "note": "G7-3 switch off cold pull",
+   "download": {
+    "http": 200,
+    "headers": {
+     "Accept-Ranges": "bytes",
+     "Content-Length": "29795825",
+     "Content-Type": "application/octet-stream",
+     "X-Ml-Cache": "MISS",
+     "X-Ml-Source": "g7r05q-dockerproxy,g7r05q-hub4"
+    },
+    "bytes": 29795825,
+    "sha256": "973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55",
+    "sha_ok": true,
+    "len_ok": true,
+    "ttfb_s": 3.109,
+    "total_s": 20.321,
+    "milestones": [
+     {
+      "bytes": 4194304,
+      "t_s": 4.223
+     },
+     {
+      "bytes": 8388608,
+      "t_s": 6.749
+     },
+     {
+      "bytes": 12582912,
+      "t_s": 6.756
+     },
+     {
+      "bytes": 16777216,
+      "t_s": 15.511
+     },
+     {
+      "bytes": 20971520,
+      "t_s": 15.519
+     },
+     {
+      "bytes": 25165824,
+      "t_s": 15.523
+     },
+     {
+      "bytes": 29360128,
+      "t_s": 20.321
+     }
+    ]
+   },
+   "log_features": {
+    "handover_count": 0,
+    "handover_lines": [],
+    "probe_start_lines": [],
+    "abandon_lines": [],
+    "failure_lines": [],
+    "parallel_done_lines": [],
+    "parallel_decline_lines": [],
+    "parallel_decline_detail": [],
+    "slow_lines": [],
+    "observed_offsets": []
+   },
+   "three_states": {
+    "parallel_prefetch_complete": false,
+    "frontier_delivery_complete": true,
+    "handover_genuinely_complete": false
+   },
+   "stopped": true,
+   "port": 34837
+  },
+  "fb": {
+   "tag": "r5-g73-fb",
+   "start_ok": true,
+   "seamless": "false",
+   "binary_sha": "1c2b8e69849c1476a4f715ad6534042b57a0dc40edf68cb4769304ad8299f483",
+   "note": "G7-3 baseline fb25614 switch off",
+   "download": {
+    "http": 200,
+    "headers": {
+     "Accept-Ranges": "bytes",
+     "Content-Length": "29795825",
+     "Content-Type": "application/octet-stream",
+     "X-Ml-Cache": "MISS",
+     "X-Ml-Source": "g7r05q-dockerproxy,g7r05q-hub4"
+    },
+    "bytes": 29795825,
+    "sha256": "973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55",
+    "sha_ok": true,
+    "len_ok": true,
+    "ttfb_s": 2.995,
+    "total_s": 11.029,
+    "milestones": [
+     {
+      "bytes": 4194304,
+      "t_s": 4.031
+     },
+     {
+      "bytes": 8388608,
+      "t_s": 7.301
+     },
+     {
+      "bytes": 12582912,
+      "t_s": 10.999
+     },
+     {
+      "bytes": 16777216,
+      "t_s": 11.005
+     },
+     {
+      "bytes": 20971520,
+      "t_s": 11.009
+     },
+     {
+      "bytes": 25165824,
+      "t_s": 11.013
+     },
+     {
+      "bytes": 29360128,
+      "t_s": 11.029
+     }
+    ]
+   },
+   "log_features": {
+    "handover_count": 0,
+    "handover_lines": [],
+    "probe_start_lines": [],
+    "abandon_lines": [],
+    "failure_lines": [],
+    "parallel_done_lines": [],
+    "parallel_decline_lines": [],
+    "parallel_decline_detail": [],
+    "slow_lines": [],
+    "observed_offsets": []
+   },
+   "three_states": {
+    "parallel_prefetch_complete": false,
+    "frontier_delivery_complete": true,
+    "handover_genuinely_complete": false
+   },
+   "stopped": true,
+   "port": 50739
+  }
+ },
+ "prod_after": {
+  "started_image": "2026-12-22T02:01:10.977269732Z|ghcr.io/zggnh12345/mirror-lens:3.5.36",
+  "mounts": "[{\"Type\":\"bind\",\"Source\":\"/vol1/1000/docker/mirror-lens/data\",\"Destination\":\"/data\",\"Mode\":\"rw\",\"RW\":true,\"Propagation\":\"rprivate\"},{\"Type\":\"bind\",\"Source\":\"/vol1/1000/docker/mirror-lens/config\",\"Destination\":\"/config\",\"Mode\":\"rw\",\"RW\":true,\"Propagation\":\"rprivate\"}]"
+ }
+}
+RC=0

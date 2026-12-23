@@ -1,0 +1,93 @@
+[
+ {
+  "i": 1,
+  "t": 35.354,
+  "sha": true,
+  "slow": null,
+  "diag_n": 1081,
+  "diag_head": [
+   "time=2026-12-24T02:18:16.690+08:00 level=INFO msg=\"DIAG MaybeStart g2 slow=true dur=10.164129007s sum=4194304 prog=false sent=4194304 total=29795825\"",
+   "time=2026-12-24T02:18:16.739+08:00 level=INFO msg=\"DIAG MaybeStart g2 slow=true dur=10.164129007s sum=4194304 prog=false sent=4194304 total=29795825\"",
+   "time=2026-12-24T02:18:16.790+08:00 level=INFO msg=\"DIAG MaybeStart g2 slow=true dur=10.164129007s sum=4194304 prog=false sent=4194304 total=29795825\""
+  ],
+  "diag_tail": [
+   "time=2026-12-24T02:18:38.840+08:00 level=INFO msg=\"DIAG MaybeStart g2 slow=true dur=10.374363343s sum=4194304 prog=false sent=29360128 total=29795825\"",
+   "time=2026-12-24T02:18:38.889+08:00 level=INFO msg=\"DIAG MaybeStart g2 slow=true dur=10.374363343s sum=4194304 prog=false sent=29360128 total=29795825\""
+  ],
+  "states": {
+   "parallel_prefetch_complete": false,
+   "frontier_delivery_complete": true,
+   "handover_genuinely_complete": false
+  }
+ },
+ {
+  "i": 2,
+  "t": 19.915,
+  "sha": true,
+  "slow": null,
+  "diag_n": 47,
+  "diag_head": [
+   "time=2026-12-24T02:18:56.839+08:00 level=INFO msg=\"DIAG MaybeStart g2 slow=true dur=10.025509714s sum=3046765 prog=false sent=19823981 total=29795825\"",
+   "time=2026-12-24T02:18:56.889+08:00 level=INFO msg=\"DIAG MaybeStart g2 slow=true dur=10.075616686s sum=3046765 prog=false sent=19823981 total=29795825\"",
+   "time=2026-12-24T02:18:56.932+08:00 level=INFO msg=\"DIAG MaybeStart g2 slow=true dur=10.118505884s sum=3062693 prog=false sent=19839909 total=29795825\""
+  ],
+  "diag_tail": [
+   "time=2026-12-24T02:18:57.090+08:00 level=INFO msg=\"DIAG MaybeStart g2 slow=true dur=10.271892353s sum=4146981 prog=false sent=20924197 total=29795825\"",
+   "time=2026-12-24T02:18:57.090+08:00 level=INFO msg=\"DIAG MaybeStart g2 slow=true dur=10.27195907s sum=4179749 prog=false sent=20956965 total=29795825\""
+  ],
+  "states": {
+   "parallel_prefetch_complete": false,
+   "frontier_delivery_complete": true,
+   "handover_genuinely_complete": false
+  }
+ },
+ {
+  "i": 3,
+  "t": 25.094,
+  "sha": true,
+  "slow": null,
+  "diag_n": 0,
+  "diag_head": [],
+  "diag_tail": [],
+  "states": {
+   "parallel_prefetch_complete": false,
+   "frontier_delivery_complete": true,
+   "handover_genuinely_complete": false
+  }
+ },
+ {
+  "i": 4,
+  "t": 47.231,
+  "sha": true,
+  "slow": null,
+  "diag_n": 1057,
+  "diag_head": [
+   "time=2026-12-24T02:19:39.527+08:00 level=INFO msg=\"DIAG MaybeStart g2 slow=true dur=10.029035699s sum=1818021 prog=false sent=1818021 total=29795825\"",
+   "time=2026-12-24T02:19:39.536+08:00 level=INFO msg=\"DIAG MaybeStart g2 slow=true dur=10.038528154s sum=1818021 prog=false sent=1818021 total=29795825\"",
+   "time=2026-12-24T02:19:39.571+08:00 level=INFO msg=\"DIAG MaybeStart g2 slow=true dur=10.073741467s sum=1826204 prog=false sent=1826204 total=29795825\""
+  ],
+  "diag_tail": [
+   "time=2026-12-24T02:20:13.876+08:00 level=INFO msg=\"DIAG MaybeStart g2 slow=true dur=10.81820657s sum=4158749 prog=false sent=29324573 total=29795825\"",
+   "time=2026-12-24T02:20:13.876+08:00 level=INFO msg=\"DIAG MaybeStart g2 slow=true dur=10.818309052s sum=4187302 prog=false sent=29353126 total=29795825\""
+  ],
+  "states": {
+   "parallel_prefetch_complete": false,
+   "frontier_delivery_complete": true,
+   "handover_genuinely_complete": false
+  }
+ },
+ {
+  "i": 5,
+  "t": 17.655,
+  "sha": true,
+  "slow": null,
+  "diag_n": 0,
+  "diag_head": [],
+  "diag_tail": [],
+  "states": {
+   "parallel_prefetch_complete": false,
+   "frontier_delivery_complete": true,
+   "handover_genuinely_complete": false
+  }
+ }
+]

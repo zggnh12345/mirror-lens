@@ -1,0 +1,16 @@
+HEAD=f3330d21a8e89c2c5dbde2515c7bc6289ff692e0
+argv: r5b-off
+ts: 2026-12-24T02:29:35+0800
+
+{
+ "tag": "r5b-off-1",
+ "probe_lines": [],
+ "three_states": {
+  "parallel_prefetch_complete": false,
+  "frontier_delivery_complete": true,
+  "handover_genuinely_complete": false
+ },
+ "total_s": 17.774,
+ "sha_ok": true
+}
+RC=0

@@ -1,0 +1,1340 @@
+{
+ "busy": false,
+ "recent_n": 24,
+ "scores": {
+  "2": 0.56054936723658
+ },
+ "scores_kind": {
+  "2": {
+   "docker": 0.49566223832528183,
+   "ghcr": 0.5437962092731828,
+   "github": 0.6421896541112753
+  }
+ },
+ "sources": [
+  {
+   "id": 1,
+   "base_url": "https://hub4.nat.tf:443",
+   "name": "g7r05q-hub4",
+   "site_name": "棉花云",
+   "origin": "manual",
+   "enabled": true,
+   "status": "pending",
+   "note": "",
+   "status_at": 1798045772,
+   "status_reason": "",
+   "probe_at": 1798046512,
+   "trusted": false,
+   "docker_cap": -1,
+   "github_cap": -1,
+   "ghcr_cap": -1,
+   "ghcr_prefix": false,
+   "repo_host": "",
+   "registry_cap": -1,
+   "registry_path_mode": "",
+   "registry_probe_at": 0,
+   "registry_probe_error": "",
+   "hosts": [
+    {
+     "source_id": 1,
+     "host": "docker.io",
+     "enabled": true,
+     "last_verdict": "Inconclusive",
+     "effective_status": "Unknown",
+     "registry_path_mode": "",
+     "registry_prefix": false,
+     "policy_gen": 1
+    },
+    {
+     "source_id": 1,
+     "host": "ghcr.io",
+     "enabled": true,
+     "last_verdict": "Inconclusive",
+     "effective_status": "Unknown",
+     "registry_path_mode": "",
+     "registry_prefix": false,
+     "policy_gen": 1
+    }
+   ],
+   "registry_identity_state": "unclassified",
+   "git_cap": 0,
+   "preferred": true,
+   "group_id": 0,
+   "created_at": 1798045772,
+   "last": {
+    "docker": {
+     "id": 3,
+     "source_id": 1,
+     "endpoint_id": 0,
+     "kind": "docker",
+     "ts": 1798045772,
+     "tier": 2,
+     "ok": false,
+     "latency_ms": 0,
+     "speed_kbps": 0,
+     "digest": "",
+     "digest_ok": -1,
+     "blob_ok": -1,
+     "ttfb_ms": 0,
+     "tls_ok": false,
+     "cert_days": 0,
+     "http_code": 0,
+     "error": "{\"cause_type\":\"*errors.errorString\",\"code\":\"TLS_HANDSHAKE_FAILED\",\"detail\":\"\",\"message\":\"TLS 握手失败\",\"retryable\":true,\"stage\":\"tls_dial\",\"tls_applicable\":true}"
+    },
+    "github": {
+     "id": 1,
+     "source_id": 1,
+     "endpoint_id": 0,
+     "kind": "github",
+     "ts": 1798045772,
+     "tier": 2,
+     "ok": false,
+     "latency_ms": 0,
+     "speed_kbps": 0,
+     "digest": "",
+     "digest_ok": -1,
+     "blob_ok": -1,
+     "ttfb_ms": 0,
+     "tls_ok": false,
+     "cert_days": 0,
+     "http_code": 0,
+     "error": "{\"cause_type\":\"*errors.errorString\",\"code\":\"TLS_HANDSHAKE_FAILED\",\"detail\":\"\",\"message\":\"TLS 握手失败\",\"retryable\":true,\"stage\":\"tls_dial\",\"tls_applicable\":true}"
+    }
+   },
+   "uptime": {
+    "docker": 0,
+    "github": 0
+   },
+   "p95_ms": {
+    "docker": 0,
+    "github": 0
+   },
+   "rate429": {
+    "docker": null,
+    "github": null
+   },
+   "trust": {
+    "docker": {
+     "level": 0,
+     "ok7": 0,
+     "digest7": 0,
+     "bad7": 0
+    },
+    "github": {
+     "level": 0,
+     "ok7": 0,
+     "digest7": 0,
+     "bad7": 0
+    }
+   },
+   "recent": [
+    {
+     "kind": "docker",
+     "ts": 1798045772,
+     "ok": false,
+     "latency_ms": 0
+    },
+    {
+     "kind": "ghcr",
+     "ts": 1798045772,
+     "ok": false,
+     "latency_ms": 0
+    },
+    {
+     "kind": "github",
+     "ts": 1798045772,
+     "ok": false,
+     "latency_ms": 0
+    }
+   ],
+   "endpoint_aggregate": "available"
+  },
+  {
+   "id": 2,
+   "base_url": "https://dockerproxy.cool:443",
+   "name": "g7r05q-dockerproxy",
+   "site_name": "SUNBALCONY 1",
+   "origin": "manual",
+   "enabled": true,
+   "status": "usable",
+   "note": "",
+   "status_at": 1798045778,
+   "status_reason": "",
+   "probe_at": 1798046682,
+   "trusted": false,
+   "docker_cap": 1,
+   "github_cap": 1,
+   "ghcr_cap": 1,
+   "ghcr_prefix": true,
+   "repo_host": "docker.io",
+   "registry_cap": -1,
+   "registry_path_mode": "",
+   "registry_probe_at": 0,
+   "registry_probe_error": "",
+   "hosts": [
+    {
+     "source_id": 2,
+     "host": "docker.io",
+     "enabled": true,
+     "last_verdict": "Supported",
+     "effective_status": "Supported",
+     "registry_path_mode": "native",
+     "registry_prefix": false,
+     "policy_gen": 1
+    },
+    {
+     "source_id": 2,
+     "host": "ghcr.io",
+     "enabled": true,
+     "last_verdict": "Supported",
+     "effective_status": "Supported",
+     "registry_path_mode": "native",
+     "registry_prefix": true,
+     "policy_gen": 1
+    }
+   ],
+   "registry_identity_state": "identified",
+   "git_cap": 0,
+   "preferred": false,
+   "group_id": 0,
+   "created_at": 1798045772,
+   "last": {
+    "docker": {
+     "id": 94,
+     "source_id": 2,
+     "endpoint_id": 0,
+     "kind": "docker",
+     "ts": 1798046682,
+     "tier": 2,
+     "ok": true,
+     "latency_ms": 2519,
+     "speed_kbps": 0,
+     "digest": "sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e",
+     "digest_ok": -1,
+     "blob_ok": -1,
+     "ttfb_ms": 0,
+     "tls_ok": true,
+     "cert_days": 65,
+     "http_code": 200,
+     "error": ""
+    },
+    "github": {
+     "id": 93,
+     "source_id": 2,
+     "endpoint_id": 0,
+     "kind": "github",
+     "ts": 1798046682,
+     "tier": 2,
+     "ok": true,
+     "latency_ms": 524,
+     "speed_kbps": 0,
+     "digest": "",
+     "digest_ok": 1,
+     "blob_ok": -1,
+     "ttfb_ms": 0,
+     "tls_ok": true,
+     "cert_days": 65,
+     "http_code": 200,
+     "error": ""
+    }
+   },
+   "uptime": {
+    "docker": 0.9090909090909091,
+    "github": 1
+   },
+   "p95_ms": {
+    "docker": 3053,
+    "github": 1928
+   },
+   "rate429": {
+    "docker": null,
+    "github": null
+   },
+   "trust": {
+    "docker": {
+     "level": 1,
+     "ok7": 20,
+     "digest7": 0,
+     "bad7": 0
+    },
+    "github": {
+     "level": 3,
+     "ok7": 22,
+     "digest7": 22,
+     "bad7": 0
+    }
+   },
+   "recent": [
+    {
+     "kind": "ghcr",
+     "ts": 1798046505,
+     "ok": true,
+     "latency_ms": 2525
+    },
+    {
+     "kind": "docker",
+     "ts": 1798046505,
+     "ok": true,
+     "latency_ms": 2398
+    },
+    {
+     "kind": "github",
+     "ts": 1798046505,
+     "ok": true,
+     "latency_ms": 549
+    },
+    {
+     "kind": "github",
+     "ts": 1798046529,
+     "ok": true,
+     "latency_ms": 437
+    },
+    {
+     "kind": "ghcr",
+     "ts": 1798046529,
+     "ok": true,
+     "latency_ms": 1478
+    },
+    {
+     "kind": "docker",
+     "ts": 1798046529,
+     "ok": true,
+     "latency_ms": 2815
+    },
+    {
+     "kind": "docker",
+     "ts": 1798046556,
+     "ok": true,
+     "latency_ms": 1317
+    },
+    {
+     "kind": "github",
+     "ts": 1798046556,
+     "ok": true,
+     "latency_ms": 465
+    },
+    {
+     "kind": "ghcr",
+     "ts": 1798046556,
+     "ok": true,
+     "latency_ms": 2185
+    },
+    {
+     "kind": "ghcr",
+     "ts": 1798046584,
+     "ok": true,
+     "latency_ms": 2046
+    },
+    {
+     "kind": "docker",
+     "ts": 1798046584,
+     "ok": true,
+     "latency_ms": 1903
+    },
+    {
+     "kind": "github",
+     "ts": 1798046584,
+     "ok": true,
+     "latency_ms": 553
+    },
+    {
+     "kind": "github",
+     "ts": 1798046614,
+     "ok": true,
+     "latency_ms": 554
+    },
+    {
+     "kind": "ghcr",
+     "ts": 1798046614,
+     "ok": true,
+     "latency_ms": 2477
+    },
+    {
+     "kind": "docker",
+     "ts": 1798046614,
+     "ok": true,
+     "latency_ms": 2554
+    },
+    {
+     "kind": "github",
+     "ts": 1798046635,
+     "ok": true,
+     "latency_ms": 589
+    },
+    {
+     "kind": "ghcr",
+     "ts": 1798046635,
+     "ok": true,
+     "latency_ms": 6844
+    },
+    {
+     "kind": "docker",
+     "ts": 1798046635,
+     "ok": true,
+     "latency_ms": 2305
+    },
+    {
+     "kind": "github",
+     "ts": 1798046658,
+     "ok": true,
+     "latency_ms": 1242
+    },
+    {
+     "kind": "ghcr",
+     "ts": 1798046658,
+     "ok": true,
+     "latency_ms": 4987
+    },
+    {
+     "kind": "docker",
+     "ts": 1798046658,
+     "ok": true,
+     "latency_ms": 2305
+    },
+    {
+     "kind": "ghcr",
+     "ts": 1798046682,
+     "ok": true,
+     "latency_ms": 2938
+    },
+    {
+     "kind": "docker",
+     "ts": 1798046682,
+     "ok": true,
+     "latency_ms": 2519
+    },
+    {
+     "kind": "github",
+     "ts": 1798046682,
+     "ok": true,
+     "latency_ms": 524
+    }
+   ],
+   "endpoint_aggregate": "available"
+  },
+  {
+   "id": 3,
+   "base_url": "https://docker-registry.nmqu.com:443",
+   "name": "docker-registry.nmqu.com",
+   "site_name": "奶昔论坛",
+   "origin": "discovered",
+   "enabled": false,
+   "status": "pending",
+   "note": "自动发现 · AnyE 状态页（在线）",
+   "status_at": 1798045817,
+   "status_reason": "",
+   "probe_at": 0,
+   "trusted": false,
+   "docker_cap": -1,
+   "github_cap": -1,
+   "ghcr_cap": -1,
+   "ghcr_prefix": false,
+   "repo_host": "",
+   "registry_cap": -1,
+   "registry_path_mode": "",
+   "registry_probe_at": 0,
+   "registry_probe_error": "",
+   "hosts": [
+    {
+     "source_id": 3,
+     "host": "docker.io",
+     "enabled": true,
+     "last_verdict": "Inconclusive",
+     "effective_status": "Unknown",
+     "registry_path_mode": "",
+     "registry_prefix": false,
+     "policy_gen": 2
+    },
+    {
+     "source_id": 3,
+     "host": "ghcr.io",
+     "enabled": true,
+     "last_verdict": "Inconclusive",
+     "effective_status": "Unknown",
+     "registry_path_mode": "",
+     "registry_prefix": false,
+     "policy_gen": 2
+    }
+   ],
+   "registry_identity_state": "unclassified",
+   "git_cap": 0,
+   "preferred": false,
+   "group_id": 0,
+   "created_at": 1798045817,
+   "uptime": {
+    "docker": -1,
+    "github": -1
+   },
+   "p95_ms": {
+    "docker": 0,
+    "github": 0
+   },
+   "rate429": {
+    "docker": null,
+    "github": null
+   },
+   "trust": {
+    "docker": {
+     "level": 0,
+     "ok7": 0,
+     "digest7": 0,
+     "bad7": 0
+    },
+    "github": {
+     "level": 0,
+     "ok7": 0,
+     "digest7": 0,
+     "bad7": 0
+    }
+   },
+   "endpoint_aggregate": "disabled"
+  },
+  {
+   "id": 4,
+   "base_url": "https://docker.1ms.run:443",
+   "name": "docker.1ms.run",
+   "site_name": "毫秒镜像",
+   "origin": "discovered",
+   "enabled": false,
+   "status": "pending",
+   "note": "自动发现 · AnyE 状态页（在线）",
+   "status_at": 1798045817,
+   "status_reason": "",
+   "probe_at": 0,
+   "trusted": false,
+   "docker_cap": -1,
+   "github_cap": -1,
+   "ghcr_cap": -1,
+   "ghcr_prefix": false,
+   "repo_host": "",
+   "registry_cap": -1,
+   "registry_path_mode": "",
+   "registry_probe_at": 0,
+   "registry_probe_error": "",
+   "hosts": [
+    {
+     "source_id": 4,
+     "host": "docker.io",
+     "enabled": true,
+     "last_verdict": "Inconclusive",
+     "effective_status": "Unknown",
+     "registry_path_mode": "",
+     "registry_prefix": false,
+     "policy_gen": 2
+    },
+    {
+     "source_id": 4,
+     "host": "ghcr.io",
+     "enabled": true,
+     "last_verdict": "Inconclusive",
+     "effective_status": "Unknown",
+     "registry_path_mode": "",
+     "registry_prefix": false,
+     "policy_gen": 2
+    }
+   ],
+   "registry_identity_state": "unclassified",
+   "git_cap": 0,
+   "preferred": false,
+   "group_id": 0,
+   "created_at": 1798045817,
+   "uptime": {
+    "docker": -1,
+    "github": -1
+   },
+   "p95_ms": {
+    "docker": 0,
+    "github": 0
+   },
+   "rate429": {
+    "docker": null,
+    "github": null
+   },
+   "trust": {
+    "docker": {
+     "level": 0,
+     "ok7": 0,
+     "digest7": 0,
+     "bad7": 0
+    },
+    "github": {
+     "level": 0,
+     "ok7": 0,
+     "digest7": 0,
+     "bad7": 0
+    }
+   },
+   "endpoint_aggregate": "disabled"
+  },
+  {
+   "id": 5,
+   "base_url": "https://docker.1panel.live:443",
+   "name": "docker.1panel.live",
+   "site_name": "1Panel",
+   "origin": "discovered",
+   "enabled": false,
+   "status": "pending",
+   "note": "自动发现 · AnyE 状态页（在线）",
+   "status_at": 1798045817,
+   "status_reason": "",
+   "probe_at": 0,
+   "trusted": false,
+   "docker_cap": -1,
+   "github_cap": -1,
+   "ghcr_cap": -1,
+   "ghcr_prefix": false,
+   "repo_host": "",
+   "registry_cap": -1,
+   "registry_path_mode": "",
+   "registry_probe_at": 0,
+   "registry_probe_error": "",
+   "hosts": [
+    {
+     "source_id": 5,
+     "host": "docker.io",
+     "enabled": true,
+     "last_verdict": "Inconclusive",
+     "effective_status": "Unknown",
+     "registry_path_mode": "",
+     "registry_prefix": false,
+     "policy_gen": 2
+    },
+    {
+     "source_id": 5,
+     "host": "ghcr.io",
+     "enabled": true,
+     "last_verdict": "Inconclusive",
+     "effective_status": "Unknown",
+     "registry_path_mode": "",
+     "registry_prefix": false,
+     "policy_gen": 2
+    }
+   ],
+   "registry_identity_state": "unclassified",
+   "git_cap": 0,
+   "preferred": false,
+   "group_id": 0,
+   "created_at": 1798045817,
+   "uptime": {
+    "docker": -1,
+    "github": -1
+   },
+   "p95_ms": {
+    "docker": 0,
+    "github": 0
+   },
+   "rate429": {
+    "docker": null,
+    "github": null
+   },
+   "trust": {
+    "docker": {
+     "level": 0,
+     "ok7": 0,
+     "digest7": 0,
+     "bad7": 0
+    },
+    "github": {
+     "level": 0,
+     "ok7": 0,
+     "digest7": 0,
+     "bad7": 0
+    }
+   },
+   "endpoint_aggregate": "disabled"
+  },
+  {
+   "id": 6,
+   "base_url": "https://docker.367231.xyz:443",
+   "name": "docker.367231.xyz",
+   "site_name": "1Panel 三方镜像源",
+   "origin": "discovered",
+   "enabled": false,
+   "status": "pending",
+   "note": "自动发现 · AnyE 状态页（在线）",
+   "status_at": 1798045817,
+   "status_reason": "",
+   "probe_at": 0,
+   "trusted": false,
+   "docker_cap": -1,
+   "github_cap": -1,
+   "ghcr_cap": -1,
+   "ghcr_prefix": false,
+   "repo_host": "",
+   "registry_cap": -1,
+   "registry_path_mode": "",
+   "registry_probe_at": 0,
+   "registry_probe_error": "",
+   "hosts": [
+    {
+     "source_id": 6,
+     "host": "docker.io",
+     "enabled": true,
+     "last_verdict": "Inconclusive",
+     "effective_status": "Unknown",
+     "registry_path_mode": "",
+     "registry_prefix": false,
+     "policy_gen": 2
+    },
+    {
+     "source_id": 6,
+     "host": "ghcr.io",
+     "enabled": true,
+     "last_verdict": "Inconclusive",
+     "effective_status": "Unknown",
+     "registry_path_mode": "",
+     "registry_prefix": false,
+     "policy_gen": 2
+    }
+   ],
+   "registry_identity_state": "unclassified",
+   "git_cap": 0,
+   "preferred": false,
+   "group_id": 0,
+   "created_at": 1798045817,
+   "uptime": {
+    "docker": -1,
+    "github": -1
+   },
+   "p95_ms": {
+    "docker": 0,
+    "github": 0
+   },
+   "rate429": {
+    "docker": null,
+    "github": null
+   },
+   "trust": {
+    "docker": {
+     "level": 0,
+     "ok7": 0,
+     "digest7": 0,
+     "bad7": 0
+    },
+    "github": {
+     "level": 0,
+     "ok7": 0,
+     "digest7": 0,
+     "bad7": 0
+    }
+   },
+   "endpoint_aggregate": "disabled"
+  },
+  {
+   "id": 7,
+   "base_url": "https://docker.fnnas.com:443",
+   "name": "docker.fnnas.com",
+   "site_name": "飞牛 NAS",
+   "origin": "discovered",
+   "enabled": false,
+   "status": "pending",
+   "note": "自动发现 · AnyE 状态页（在线）",
+   "status_at": 1798045817,
+   "status_reason": "",
+   "probe_at": 0,
+   "trusted": false,
+   "docker_cap": -1,
+   "github_cap": -1,
+   "ghcr_cap": -1,
+   "ghcr_prefix": false,
+   "repo_host": "",
+   "registry_cap": -1,
+   "registry_path_mode": "",
+   "registry_probe_at": 0,
+   "registry_probe_error": "",
+   "hosts": [
+    {
+     "source_id": 7,
+     "host": "docker.io",
+     "enabled": true,
+     "last_verdict": "Inconclusive",
+     "effective_status": "Unknown",
+     "registry_path_mode": "",
+     "registry_prefix": false,
+     "policy_gen": 2
+    },
+    {
+     "source_id": 7,
+     "host": "ghcr.io",
+     "enabled": true,
+     "last_verdict": "Inconclusive",
+     "effective_status": "Unknown",
+     "registry_path_mode": "",
+     "registry_prefix": false,
+     "policy_gen": 2
+    }
+   ],
+   "registry_identity_state": "unclassified",
+   "git_cap": 0,
+   "preferred": false,
+   "group_id": 0,
+   "created_at": 1798045817,
+   "uptime": {
+    "docker": -1,
+    "github": -1
+   },
+   "p95_ms": {
+    "docker": 0,
+    "github": 0
+   },
+   "rate429": {
+    "docker": null,
+    "github": null
+   },
+   "trust": {
+    "docker": {
+     "level": 0,
+     "ok7": 0,
+     "digest7": 0,
+     "bad7": 0
+    },
+    "github": {
+     "level": 0,
+     "ok7": 0,
+     "digest7": 0,
+     "bad7": 0
+    }
+   },
+   "endpoint_aggregate": "disabled"
+  },
+  {
+   "id": 8,
+   "base_url": "https://docker.hlmirror.com:443",
+   "name": "docker.hlmirror.com",
+   "site_name": "厚浪云",
+   "origin": "discovered",
+   "enabled": false,
+   "status": "pending",
+   "note": "自动发现 · AnyE 状态页（在线）",
+   "status_at": 1798045817,
+   "status_reason": "",
+   "probe_at": 0,
+   "trusted": false,
+   "docker_cap": -1,
+   "github_cap": -1,
+   "ghcr_cap": -1,
+   "ghcr_prefix": false,
+   "repo_host": "",
+   "registry_cap": -1,
+   "registry_path_mode": "",
+   "registry_probe_at": 0,
+   "registry_probe_error": "",
+   "hosts": [
+    {
+     "source_id": 8,
+     "host": "docker.io",
+     "enabled": true,
+     "last_verdict": "Inconclusive",
+     "effective_status": "Unknown",
+     "registry_path_mode": "",
+     "registry_prefix": false,
+     "policy_gen": 2
+    },
+    {
+     "source_id": 8,
+     "host": "ghcr.io",
+     "enabled": true,
+     "last_verdict": "Inconclusive",
+     "effective_status": "Unknown",
+     "registry_path_mode": "",
+     "registry_prefix": false,
+     "policy_gen": 2
+    }
+   ],
+   "registry_identity_state": "unclassified",
+   "git_cap": 0,
+   "preferred": false,
+   "group_id": 0,
+   "created_at": 1798045817,
+   "uptime": {
+    "docker": -1,
+    "github": -1
+   },
+   "p95_ms": {
+    "docker": 0,
+    "github": 0
+   },
+   "rate429": {
+    "docker": null,
+    "github": null
+   },
+   "trust": {
+    "docker": {
+     "level": 0,
+     "ok7": 0,
+     "digest7": 0,
+     "bad7": 0
+    },
+    "github": {
+     "level": 0,
+     "ok7": 0,
+     "digest7": 0,
+     "bad7": 0
+    }
+   },
+   "endpoint_aggregate": "disabled"
+  },
+  {
+   "id": 9,
+   "base_url": "https://docker.m.daocloud.io:443",
+   "name": "docker.m.daocloud.io",
+   "site_name": "DaoCloud",
+   "origin": "discovered",
+   "enabled": false,
+   "status": "pending",
+   "note": "自动发现 · AnyE 状态页（在线）",
+   "status_at": 1798045817,
+   "status_reason": "",
+   "probe_at": 0,
+   "trusted": false,
+   "docker_cap": -1,
+   "github_cap": -1,
+   "ghcr_cap": -1,
+   "ghcr_prefix": false,
+   "repo_host": "",
+   "registry_cap": -1,
+   "registry_path_mode": "",
+   "registry_probe_at": 0,
+   "registry_probe_error": "",
+   "hosts": [
+    {
+     "source_id": 9,
+     "host": "docker.io",
+     "enabled": true,
+     "last_verdict": "Inconclusive",
+     "effective_status": "Unknown",
+     "registry_path_mode": "",
+     "registry_prefix": false,
+     "policy_gen": 2
+    },
+    {
+     "source_id": 9,
+     "host": "ghcr.io",
+     "enabled": true,
+     "last_verdict": "Inconclusive",
+     "effective_status": "Unknown",
+     "registry_path_mode": "",
+     "registry_prefix": false,
+     "policy_gen": 2
+    }
+   ],
+   "registry_identity_state": "unclassified",
+   "git_cap": 0,
+   "preferred": false,
+   "group_id": 0,
+   "created_at": 1798045817,
+   "uptime": {
+    "docker": -1,
+    "github": -1
+   },
+   "p95_ms": {
+    "docker": 0,
+    "github": 0
+   },
+   "rate429": {
+    "docker": null,
+    "github": null
+   },
+   "trust": {
+    "docker": {
+     "level": 0,
+     "ok7": 0,
+     "digest7": 0,
+     "bad7": 0
+    },
+    "github": {
+     "level": 0,
+     "ok7": 0,
+     "digest7": 0,
+     "bad7": 0
+    }
+   },
+   "endpoint_aggregate": "disabled"
+  },
+  {
+   "id": 10,
+   "base_url": "https://docker.sparkcr.cn:443",
+   "name": "docker.sparkcr.cn",
+   "site_name": "SparkCR",
+   "origin": "discovered",
+   "enabled": false,
+   "status": "pending",
+   "note": "自动发现 · AnyE 状态页（在线）",
+   "status_at": 1798045817,
+   "status_reason": "",
+   "probe_at": 0,
+   "trusted": false,
+   "docker_cap": -1,
+   "github_cap": -1,
+   "ghcr_cap": -1,
+   "ghcr_prefix": false,
+   "repo_host": "",
+   "registry_cap": -1,
+   "registry_path_mode": "",
+   "registry_probe_at": 0,
+   "registry_probe_error": "",
+   "hosts": [
+    {
+     "source_id": 10,
+     "host": "docker.io",
+     "enabled": true,
+     "last_verdict": "Inconclusive",
+     "effective_status": "Unknown",
+     "registry_path_mode": "",
+     "registry_prefix": false,
+     "policy_gen": 2
+    },
+    {
+     "source_id": 10,
+     "host": "ghcr.io",
+     "enabled": true,
+     "last_verdict": "Inconclusive",
+     "effective_status": "Unknown",
+     "registry_path_mode": "",
+     "registry_prefix": false,
+     "policy_gen": 2
+    }
+   ],
+   "registry_identity_state": "unclassified",
+   "git_cap": 0,
+   "preferred": false,
+   "group_id": 0,
+   "created_at": 1798045817,
+   "uptime": {
+    "docker": -1,
+    "github": -1
+   },
+   "p95_ms": {
+    "docker": 0,
+    "github": 0
+   },
+   "rate429": {
+    "docker": null,
+    "github": null
+   },
+   "trust": {
+    "docker": {
+     "level": 0,
+     "ok7": 0,
+     "digest7": 0,
+     "bad7": 0
+    },
+    "github": {
+     "level": 0,
+     "ok7": 0,
+     "digest7": 0,
+     "bad7": 0
+    }
+   },
+   "endpoint_aggregate": "disabled"
+  },
+  {
+   "id": 11,
+   "base_url": "https://docker.xuanyuan.dev:443",
+   "name": "docker.xuanyuan.dev",
+   "site_name": "轩辕镜像",
+   "origin": "discovered",
+   "enabled": false,
+   "status": "pending",
+   "note": "自动发现 · AnyE 状态页（在线）",
+   "status_at": 1798045817,
+   "status_reason": "",
+   "probe_at": 0,
+   "trusted": false,
+   "docker_cap": -1,
+   "github_cap": -1,
+   "ghcr_cap": -1,
+   "ghcr_prefix": false,
+   "repo_host": "",
+   "registry_cap": -1,
+   "registry_path_mode": "",
+   "registry_probe_at": 0,
+   "registry_probe_error": "",
+   "hosts": [
+    {
+     "source_id": 11,
+     "host": "docker.io",
+     "enabled": true,
+     "last_verdict": "Inconclusive",
+     "effective_status": "Unknown",
+     "registry_path_mode": "",
+     "registry_prefix": false,
+     "policy_gen": 2
+    },
+    {
+     "source_id": 11,
+     "host": "ghcr.io",
+     "enabled": true,
+     "last_verdict": "Inconclusive",
+     "effective_status": "Unknown",
+     "registry_path_mode": "",
+     "registry_prefix": false,
+     "policy_gen": 2
+    }
+   ],
+   "registry_identity_state": "unclassified",
+   "git_cap": 0,
+   "preferred": false,
+   "group_id": 0,
+   "created_at": 1798045817,
+   "uptime": {
+    "docker": -1,
+    "github": -1
+   },
+   "p95_ms": {
+    "docker": 0,
+    "github": 0
+   },
+   "rate429": {
+    "docker": null,
+    "github": null
+   },
+   "trust": {
+    "docker": {
+     "level": 0,
+     "ok7": 0,
+     "digest7": 0,
+     "bad7": 0
+    },
+    "github": {
+     "level": 0,
+     "ok7": 0,
+     "digest7": 0,
+     "bad7": 0
+    }
+   },
+   "endpoint_aggregate": "disabled"
+  },
+  {
+   "id": 12,
+   "base_url": "https://docker.xuanyuan.me:443",
+   "name": "docker.xuanyuan.me",
+   "site_name": "轩辕镜像",
+   "origin": "discovered",
+   "enabled": false,
+   "status": "pending",
+   "note": "自动发现 · AnyE 状态页（在线）",
+   "status_at": 1798045817,
+   "status_reason": "",
+   "probe_at": 0,
+   "trusted": false,
+   "docker_cap": -1,
+   "github_cap": -1,
+   "ghcr_cap": -1,
+   "ghcr_prefix": false,
+   "repo_host": "",
+   "registry_cap": -1,
+   "registry_path_mode": "",
+   "registry_probe_at": 0,
+   "registry_probe_error": "",
+   "hosts": [
+    {
+     "source_id": 12,
+     "host": "docker.io",
+     "enabled": true,
+     "last_verdict": "Inconclusive",
+     "effective_status": "Unknown",
+     "registry_path_mode": "",
+     "registry_prefix": false,
+     "policy_gen": 2
+    },
+    {
+     "source_id": 12,
+     "host": "ghcr.io",
+     "enabled": true,
+     "last_verdict": "Inconclusive",
+     "effective_status": "Unknown",
+     "registry_path_mode": "",
+     "registry_prefix": false,
+     "policy_gen": 2
+    }
+   ],
+   "registry_identity_state": "unclassified",
+   "git_cap": 0,
+   "preferred": false,
+   "group_id": 0,
+   "created_at": 1798045817,
+   "uptime": {
+    "docker": -1,
+    "github": -1
+   },
+   "p95_ms": {
+    "docker": 0,
+    "github": 0
+   },
+   "rate429": {
+    "docker": null,
+    "github": null
+   },
+   "trust": {
+    "docker": {
+     "level": 0,
+     "ok7": 0,
+     "digest7": 0,
+     "bad7": 0
+    },
+    "github": {
+     "level": 0,
+     "ok7": 0,
+     "digest7": 0,
+     "bad7": 0
+    }
+   },
+   "endpoint_aggregate": "disabled"
+  },
+  {
+   "id": 13,
+   "base_url": "https://docker.xuanyuan.run:443",
+   "name": "docker.xuanyuan.run",
+   "site_name": "轩辕镜像",
+   "origin": "discovered",
+   "enabled": false,
+   "status": "pending",
+   "note": "自动发现 · AnyE 状态页（在线）",
+   "status_at": 1798045817,
+   "status_reason": "",
+   "probe_at": 0,
+   "trusted": false,
+   "docker_cap": -1,
+   "github_cap": -1,
+   "ghcr_cap": -1,
+   "ghcr_prefix": false,
+   "repo_host": "",
+   "registry_cap": -1,
+   "registry_path_mode": "",
+   "registry_probe_at": 0,
+   "registry_probe_error": "",
+   "hosts": [
+    {
+     "source_id": 13,
+     "host": "docker.io",
+     "enabled": true,
+     "last_verdict": "Inconclusive",
+     "effective_status": "Unknown",
+     "registry_path_mode": "",
+     "registry_prefix": false,
+     "policy_gen": 2
+    },
+    {
+     "source_id": 13,
+     "host": "ghcr.io",
+     "enabled": true,
+     "last_verdict": "Inconclusive",
+     "effective_status": "Unknown",
+     "registry_path_mode": "",
+     "registry_prefix": false,
+     "policy_gen": 2
+    }
+   ],
+   "registry_identity_state": "unclassified",
+   "git_cap": 0,
+   "preferred": false,
+   "group_id": 0,
+   "created_at": 1798045817,
+   "uptime": {
+    "docker": -1,
+    "github": -1
+   },
+   "p95_ms": {
+    "docker": 0,
+    "github": 0
+   },
+   "rate429": {
+    "docker": null,
+    "github": null
+   },
+   "trust": {
+    "docker": {
+     "level": 0,
+     "ok7": 0,
+     "digest7": 0,
+     "bad7": 0
+    },
+    "github": {
+     "level": 0,
+     "ok7": 0,
+     "digest7": 0,
+     "bad7": 0
+    }
+   },
+   "endpoint_aggregate": "disabled"
+  },
+  {
+   "id": 14,
+   "base_url": "https://hub.1panel.dev:443",
+   "name": "hub.1panel.dev",
+   "site_name": "1Panel 三方镜像源",
+   "origin": "discovered",
+   "enabled": false,
+   "status": "pending",
+   "note": "自动发现 · AnyE 状态页（在线）",
+   "status_at": 1798045817,
+   "status_reason": "",
+   "probe_at": 0,
+   "trusted": false,
+   "docker_cap": -1,
+   "github_cap": -1,
+   "ghcr_cap": -1,
+   "ghcr_prefix": false,
+   "repo_host": "",
+   "registry_cap": -1,
+   "registry_path_mode": "",
+   "registry_probe_at": 0,
+   "registry_probe_error": "",
+   "hosts": [
+    {
+     "source_id": 14,
+     "host": "docker.io",
+     "enabled": true,
+     "last_verdict": "Inconclusive",
+     "effective_status": "Unknown",
+     "registry_path_mode": "",
+     "registry_prefix": false,
+     "policy_gen": 2
+    },
+    {
+     "source_id": 14,
+     "host": "ghcr.io",
+     "enabled": true,
+     "last_verdict": "Inconclusive",
+     "effective_status": "Unknown",
+     "registry_path_mode": "",
+     "registry_prefix": false,
+     "policy_gen": 2
+    }
+   ],
+   "registry_identity_state": "unclassified",
+   "git_cap": 0,
+   "preferred": false,
+   "group_id": 0,
+   "created_at": 1798045817,
+   "uptime": {
+    "docker": -1,
+    "github": -1
+   },
+   "p95_ms": {
+    "docker": 0,
+    "github": 0
+   },
+   "rate429": {
+    "docker": null,
+    "github": null
+   },
+   "trust": {
+    "docker": {
+     "level": 0,
+     "ok7": 0,
+     "digest7": 0,
+     "bad7": 0
+    },
+    "github": {
+     "level": 0,
+     "ok7": 0,
+     "digest7": 0,
+     "bad7": 0
+    }
+   },
+   "endpoint_aggregate": "disabled"
+  }
+ ]
+}

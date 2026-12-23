@@ -1,0 +1,8 @@
+HEAD=f3330d21a8e89c2c5dbde2515c7bc6289ff692e0
+argv=go test -count=1 -v -run ^TestSeamlessSwitchConfigLoad$ ./internal/config
+=== RUN   TestSeamlessSwitchConfigLoad
+--- PASS: TestSeamlessSwitchConfigLoad (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/config	0.003s
+RC=0
+argv=go test -count=1 -run ^TestMainWiresSeamlessSwitch$ .  (见 g4/rerun-fa17de1/g4-08b-mainwiring.log: PASS)

@@ -1,0 +1,23 @@
+HEAD=f3330d21a8e89c2c5dbde2515c7bc6289ff692e0
+argv: r5b-on
+ts: 2026-12-24T02:29:16+0800
+
+[
+ {
+  "attempt": 1,
+  "tag": "r5b-on-1",
+  "slow_mbps": null,
+  "probe_lines": [
+   "time=2026-12-24T02:29:15.659+08:00 level=INFO msg=\"P3 前沿判慢发起探测 offset=4194304 source=g7r05q-dockerproxy\"",
+   "time=2026-12-24T02:29:15.755+08:00 level=INFO msg=\"后台交接接管 source=g7r05q-hub4 offset=4194304 lead=991232\""
+  ],
+  "three_states": {
+   "parallel_prefetch_complete": false,
+   "frontier_delivery_complete": true,
+   "handover_genuinely_complete": true
+  },
+  "total_s": 9.487,
+  "sha_ok": true
+ }
+]
+RC=0
