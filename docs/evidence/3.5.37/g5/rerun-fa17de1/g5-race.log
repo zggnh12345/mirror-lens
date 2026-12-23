@@ -1,0 +1,169 @@
+HEAD=fa17de1bafed8d301ed44e14a1cca98cf72d6746
+ARGV=go test -race ./internal/gateway -run '^(TestShortWriteClientKeepsDataFrontier|TestAppendFailureHashTakeoverOrFailClosed|TestLateOldWorkerWriteCannotPolluteNewGen|TestFreezeSingleHandoverWinner|TestDuplicateSegmentCompletionIdempotent|TestPrefetchedFrontierCannotTriggerByHistory|TestProbeSuccessDrainTimeoutNoEarlyCommit|TestWholeDigestFailureDropsCacheAndRecovery|TestFreezeWaitsInFlightPermit|TestAdmittedWorkerCannotWriteAfterGenClose|TestCandidateBodyFailureAfterDrainBuildsNewGen|TestRecoveryAppendFailureHashTakeoverSemantics|TestRecoveryAppendFailureHashUnavailableFailClosed|TestCleanupVsLateCompletionCannotReviveDiscarded|TestTwoWorkersSameSegmentNoDoubleWrite|TestOrphanGenerationReclaimedOnStart|TestOwnerPromotionAtFrontierBoundary|TestFrontierStreamsBeforeWholeSegmentComplete|TestShortWriteFourPathsSettlement|TestDrainTimeoutEntersQuarantined|TestTerminateResponseSplitFromCleanup|TestOwnerPromotionWindowsBufferOwnership|TestConcurrentPrefetchBudgetReservation|TestHTTP2NoHijackAbortAndOrdering|TestTailHoldDelaysLastBytesUntilVerify|TestSingleRecoveryWriterAndSHAOwner|TestSingleSHAOwnerOnAppendFailureHandoff|TestSegmentCloseFailureFaultInjection|TestSegmentCleanupFailureFaultInjection|TestSegmentHandleLeakFaultInjection|TestG5RealTCPSetLinger0RSTAbort|TestG5RealTCPCloseWriteHalfClose|TestG5Runtime120MiBRealTCP|TestG5Runtime185MiBFourConcurrent|TestG5RuntimePostHandoverAbortRealTCP|TestG5RuntimeClientCancelReleases|TestG5RuntimeTruncatedContentLengthRealTCP|TestFrontierSameSourceCrossSegmentSlow|TestFrontierOwnerSourceChangeResetsWindow|TestFrontierOwnerRetrySameSourceResetsWindow|TestFrontierOfficialSourceCrossSegmentSlow|TestFrontierPrefetchedFrontierWindowPaused|TestFrontierMeasurementSourceIdentity)$' -count=1 -v
+2026-12-24T00:39:31+08:00
+=== RUN   TestFrontierSameSourceCrossSegmentSlow
+--- PASS: TestFrontierSameSourceCrossSegmentSlow (0.01s)
+=== RUN   TestFrontierOwnerSourceChangeResetsWindow
+--- PASS: TestFrontierOwnerSourceChangeResetsWindow (0.01s)
+=== RUN   TestFrontierOwnerRetrySameSourceResetsWindow
+--- PASS: TestFrontierOwnerRetrySameSourceResetsWindow (0.00s)
+=== RUN   TestFrontierOfficialSourceCrossSegmentSlow
+--- PASS: TestFrontierOfficialSourceCrossSegmentSlow (0.01s)
+=== RUN   TestFrontierPrefetchedFrontierWindowPaused
+--- PASS: TestFrontierPrefetchedFrontierWindowPaused (0.00s)
+=== RUN   TestFrontierMeasurementSourceIdentity
+--- PASS: TestFrontierMeasurementSourceIdentity (0.00s)
+=== RUN   TestG5Runtime120MiBRealTCP
+    g5_acceptance_test.go:538: G5JSON:{"test":"120MiB-real-tcp","total":125829120,"want_sha":"e1a0596a55456f73b0daee7d4600f6fb284256b4d04b0e2942ad35ffc970e157","client":{"bytes":125829120,"sha":"e1a0596a55456f73b0daee7d4600f6fb284256b4d04b0e2942ad35ffc970e157","status":200,"content_length":125829120,"read_err":"","do_err":"","first_byte_ms":111,"last_byte_ms":1837,"first_chunks":["111ms:3862","111ms:65536","223ms:116736","223ms:131072","334ms:196555","334ms:196608","445ms:262091","446ms:262144","557ms:327627","557ms:327680","668ms:393216","780ms:458752"]},"target_hits":1,"target_bytes":125173760,"target_ranges":["bytes=655360-125829119"],"old_bytes":720896,"client_bytes_at_first_target_hit":655360,"first_target_hit_ms":1118,"meta_observed":[{"identity":"8fc684a4968987732b28939a2ee280d9b1b8846314cb044a8d73c26e79383485","total":125829120,"have":67764171,"mixed":true,"last_source_kind":"candidate","last_source_id":1,"last_endpoint_id":1,"prefix_sha256":"2a701c07d78548ba599db4b11cee340a13ff1d225ac261c116dd905a9de6390f"}],"cache_entry":true,"cache_sha":"e1a0596a55456f73b0daee7d4600f6fb284256b4d04b0e2942ad35ffc970e157","cache_size":125829120,"cache_verify":"verified","blob_sha":"e1a0596a55456f73b0daee7d4600f6fb284256b4d04b0e2942ad35ffc970e157","recovery_parts_left":0,"recovery_metas_left":0,"goroutines_base":6,"goroutines_end":9,"fd_base":12,"fd_end":14,"hwm_before_kb":422552,"hwm_after_kb":574264,"hwm_delta_kb":151712,"panics":null}
+    g5_acceptance_test.go:538: race 构建 VmHWM 增量 151712 KiB (before=422552 after=574264) 因 race 插桩放大仅记录、不作 FAIL（非 race 仍以 ≤64 MiB 判）
+    g5_acceptance_test.go:538: G5PARENTHWM: child=577673 peak=575188 KiB (independent /proc/<pid>/status VmHWM)
+--- PASS: TestG5Runtime120MiBRealTCP (6.16s)
+=== RUN   TestG5Runtime185MiBFourConcurrent
+    g5_acceptance_test.go:636: G5JSON:{"test":"185MiB-four-concurrent-real-tcp","total":193986560,"want_sha":"1a2712b5308a3630e103660c2de87be10d71f935358a5c0fdee4ea4aa5b491e4","client":{"bytes":0,"sha":"","status":0,"content_length":0,"read_err":"","do_err":"","first_byte_ms":0,"last_byte_ms":0,"first_chunks":null},"target_hits":4,"target_bytes":773324800,"target_ranges":["bytes=655360-193986559","bytes=655360-193986559","bytes=655360-193986559","bytes=655360-193986559"],"old_bytes":3145728,"client_bytes_at_first_target_hit":0,"first_target_hit_ms":0,"meta_observed":[{"identity":"c4a1a4ac9070346d55001c3034d36f93f4bec8ff7cd5232f9639df07b0e6e13e","total":193986560,"have":67698688,"mixed":true,"last_source_kind":"candidate","last_source_id":1,"last_endpoint_id":1,"prefix_sha256":"a904cd02e60f85e7341ec20be64096d367d4a4e2bb908b15abdd53cf580fc5bd"},{"identity":"3e230098c963b4b796e08b948935dc21cf3dac9e3e1c0694f7d89c476bd06ac2","total":193986560,"have":67820500,"mixed":true,"last_source_kind":"candidate","last_source_id":1,"last_endpoint_id":1,"prefix_sha256":"5562e762ec8295cc0c319f791ffec35f57823533b0b84ef7df477e8d963e88ed"},{"identity":"6fe98ed1dc3207a3ace81c9717fa2096ed277a103f56e8b8d84f7111171b2bfc","total":193986560,"have":67768125,"mixed":true,"last_source_kind":"candidate","last_source_id":1,"last_endpoint_id":1,"prefix_sha256":"9e1101f9d5ed904f75443bac2b4041161efdb21f5caca248d16795d3bfcd6b23"},{"identity":"550f3c1109ec9abe39e53203c9b4ae7bbfd427c2d0a07b74e0b0b3afbb5ee906","total":193986560,"have":67698688,"mixed":true,"last_source_kind":"candidate","last_source_id":1,"last_endpoint_id":1,"prefix_sha256":"a904cd02e60f85e7341ec20be64096d367d4a4e2bb908b15abdd53cf580fc5bd"}],"cache_entry":true,"cache_sha":"1a2712b5308a3630e103660c2de87be10d71f935358a5c0fdee4ea4aa5b491e4","cache_size":193986560,"cache_verify":"verified","blob_sha":"1a2712b5308a3630e103660c2de87be10d71f935358a5c0fdee4ea4aa5b491e4","recovery_parts_left":0,"recovery_metas_left":0,"goroutines_base":6,"goroutines_end":6,"fd_base":12,"fd_end":12,"hwm_before_kb":623388,"hwm_after_kb":1147036,"hwm_delta_kb":523648,"panics":null}
+    g5_acceptance_test.go:636: race 构建 VmHWM 增量 523648 KiB (before=623388 after=1147036) 因 race 插桩放大仅记录、不作 FAIL（非 race 仍以 ≤64 MiB 判）
+    g5_acceptance_test.go:636: G5PARENTHWM: child=577685 peak=1147224 KiB (independent /proc/<pid>/status VmHWM)
+--- PASS: TestG5Runtime185MiBFourConcurrent (8.54s)
+=== RUN   TestG5RuntimePostHandoverAbortRealTCP
+    g5_acceptance_test.go:759: G5JSON:{"test":"post-handover-abort-real-tcp","total":125829120,"want_sha":"e1a0596a55456f73b0daee7d4600f6fb284256b4d04b0e2942ad35ffc970e157","client":{"bytes":4849664,"sha":"f5bc7333744631b41ac4696a7c926993c4e43fa41867aae2e91b3ed1e8885d5b","status":200,"content_length":125829120,"read_err":"read tcp 127.0.0.1:50752-\u003e127.0.0.1:42225: read: connection reset by peer","do_err":"","first_byte_ms":112,"last_byte_ms":1240,"first_chunks":["112ms:3862","112ms:65536","223ms:131072","334ms:182272","334ms:196608","446ms:262144","558ms:327680","668ms:393216"]},"target_hits":1,"target_bytes":4194304,"target_ranges":["bytes=655360-125829119"],"old_bytes":720896,"client_bytes_at_first_target_hit":0,"first_target_hit_ms":0,"meta_observed":[{"identity":"8fc684a4968987732b28939a2ee280d9b1b8846314cb044a8d73c26e79383485","total":125829120,"have":4849664,"mixed":true,"last_source_kind":"candidate","last_source_id":1,"last_endpoint_id":1,"prefix_sha256":"f5bc7333744631b41ac4696a7c926993c4e43fa41867aae2e91b3ed1e8885d5b"}],"cache_entry":false,"cache_sha":"","cache_size":0,"cache_verify":"","blob_sha":"","recovery_parts_left":1,"recovery_metas_left":1,"goroutines_base":6,"goroutines_end":6,"fd_base":12,"fd_end":12,"hwm_before_kb":422480,"hwm_after_kb":459152,"hwm_delta_kb":36672,"panics":null}
+    g5_acceptance_test.go:759: G5PARENTHWM: child=577701 peak=459936 KiB (independent /proc/<pid>/status VmHWM)
+--- PASS: TestG5RuntimePostHandoverAbortRealTCP (5.43s)
+=== RUN   TestG5RuntimeClientCancelReleases
+    g5_acceptance_test.go:871: G5JSON:{"test":"client-cancel-real-tcp","total":25165824,"want_sha":"f10c2d19a4cd4f16219903d374526faf4c1249ba2e2177d57e30f5a2aeb27759","client":{"bytes":0,"sha":"","status":0,"content_length":0,"read_err":"","do_err":"","first_byte_ms":0,"last_byte_ms":0,"first_chunks":null},"target_hits":0,"target_bytes":0,"target_ranges":null,"old_bytes":524288,"client_bytes_at_first_target_hit":0,"first_target_hit_ms":0,"meta_observed":[{"identity":"dc0a63afd3084cd13195e7d44fca5d3c1c5aa1a3ee5d7d0fa637e5ccd347d2de","total":25165824,"have":524288,"mixed":false,"last_source_kind":"official","last_source_id":0,"last_endpoint_id":0,"prefix_sha256":"e67474777a169f3baada61bb1afc91dcaaf1d72aec0a72635527ea5f4310556b"}],"cache_entry":false,"cache_sha":"","cache_size":0,"cache_verify":"","blob_sha":"","recovery_parts_left":1,"recovery_metas_left":1,"goroutines_base":6,"goroutines_end":6,"fd_base":12,"fd_end":12,"hwm_before_kb":127976,"hwm_after_kb":134644,"hwm_delta_kb":6668,"panics":null,"note":"client_read_before_cancel=524288"}
+    g5_acceptance_test.go:871: G5PARENTHWM: child=577711 peak=135384 KiB (independent /proc/<pid>/status VmHWM)
+--- PASS: TestG5RuntimeClientCancelReleases (3.87s)
+=== RUN   TestG5RuntimeTruncatedContentLengthRealTCP
+    g5_acceptance_test.go:947: G5JSON:{"test":"truncated-content-length-real-tcp","total":125829120,"want_sha":"e1a0596a55456f73b0daee7d4600f6fb284256b4d04b0e2942ad35ffc970e157","client":{"bytes":1048576,"sha":"1c59b8670027384143781a8a8bff2f3b44bd8818d0f53b13b064c2375a1afe38","status":200,"content_length":125829120,"read_err":"read tcp 127.0.0.1:34246-\u003e127.0.0.1:39445: read: connection reset by peer","do_err":"","first_byte_ms":1,"last_byte_ms":2,"first_chunks":["1ms:3862","1ms:65536","1ms:131072","1ms:196608","1ms:262144","1ms:327680","1ms:393216","1ms:458752"]},"target_hits":0,"target_bytes":0,"target_ranges":null,"old_bytes":1048576,"client_bytes_at_first_target_hit":0,"first_target_hit_ms":0,"meta_observed":null,"cache_entry":false,"cache_sha":"","cache_size":0,"cache_verify":"","blob_sha":"","recovery_parts_left":0,"recovery_metas_left":0,"goroutines_base":6,"goroutines_end":6,"fd_base":12,"fd_end":12,"hwm_before_kb":423580,"hwm_after_kb":427704,"hwm_delta_kb":4124,"panics":null}
+    g5_acceptance_test.go:947: G5PARENTHWM: child=577720 peak=428704 KiB (independent /proc/<pid>/status VmHWM)
+--- PASS: TestG5RuntimeTruncatedContentLengthRealTCP (4.17s)
+=== RUN   TestG5RealTCPSetLinger0RSTAbort
+=== RUN   TestG5RealTCPSetLinger0RSTAbort/server_abort_rst
+2026/12/24 00:40:00 长度不符，丢弃：期望 4194304 实得 1048576 (http://registry.test/v2/library/alpine/blobs/sha256:053ede97406a271dbf208248b2070ccf79b9517431d994a2e79d146ffa760aa1)
+    g5_realtcp_abort_test.go:154: OPEN-4-server-rst: prefix=1048576 err="read tcp 127.0.0.1:41090->127.0.0.1:42763: read: connection reset by peer" goroutineDelta=0 fdDelta=0
+=== RUN   TestG5RealTCPSetLinger0RSTAbort/client_reset_rst
+    g5_realtcp_abort_test.go:205: OPEN-4-client-rst: tcpBytes=524520 goroutineDelta=0 fdDelta=0
+--- PASS: TestG5RealTCPSetLinger0RSTAbort (4.83s)
+    --- PASS: TestG5RealTCPSetLinger0RSTAbort/server_abort_rst (2.28s)
+    --- PASS: TestG5RealTCPSetLinger0RSTAbort/client_reset_rst (2.55s)
+=== RUN   TestG5RealTCPCloseWriteHalfClose
+    g5_realtcp_abort_test.go:289: OPEN-4-half-close: before=262144 finalBody=262144 readErr=EOF sha=88a27acc92907475c5f16c76 goroutineDelta=0 fdDelta=0
+--- PASS: TestG5RealTCPCloseWriteHalfClose (2.41s)
+=== RUN   TestSegmentCloseFailureFaultInjection
+2026/12/24 00:40:08 并行填充完成：docker:blob:abc 9437184 字节，5 段 × 2 源，用时 113ms（镜像A 65.4MB/s，官方 0.0MB/s）
+2026/12/24 00:40:08 并行临时区清理失败，保留隔离预算与准入: 关闭临时段 3 (/tmp/TestSegmentCloseFailureFaultInjection781183424/001/cache/parallel-temp/gen-07504a2a2b067058-1/seg-0003.tmp): segment close EIO
+关闭临时段 1 (/tmp/TestSegmentCloseFailureFaultInjection781183424/001/cache/parallel-temp/gen-07504a2a2b067058-1/seg-0001.tmp): segment close EIO
+关闭临时段 4 (/tmp/TestSegmentCloseFailureFaultInjection781183424/001/cache/parallel-temp/gen-07504a2a2b067058-1/seg-0004.tmp): segment close EIO
+关闭临时段 2 (/tmp/TestSegmentCloseFailureFaultInjection781183424/001/cache/parallel-temp/gen-07504a2a2b067058-1/seg-0002.tmp): segment close EIO
+    g5_segment_fault_test.go:149: OPEN-3-close-failure: err="关闭临时段 3 (/tmp/TestSegmentCloseFailureFaultInjection781183424/001/cache/parallel-temp/gen-07504a2a2b067058-1/seg-0003.tmp): segment close EIO\n关闭临时段 1 (/tmp/TestSegmentCloseFailureFaultInjection781183424/001/cache/parallel-temp/gen-07504a2a2b067058-1/seg-0001.tmp): segment close EIO\n关闭临时段 4 (/tmp/TestSegmentCloseFailureFaultInjection781183424/001/cache/parallel-temp/gen-07504a2a2b067058-1/seg-0004.tmp): segment close EIO\n关闭临时段 2 (/tmp/TestSegmentCloseFailureFaultInjection781183424/001/cache/parallel-temp/gen-07504a2a2b067058-1/seg-0002.tmp): segment close EIO" fdDelta=0 tempFDs=0 admState=DRAINED used=1048576 quarantined=1048576
+--- PASS: TestSegmentCloseFailureFaultInjection (0.56s)
+=== RUN   TestSegmentCleanupFailureFaultInjection
+2026/12/24 00:40:08 分片放弃: range=2097152-4194303 尝试=2 台源 last=Get "http://127.0.0.1:44815/v2/library/x/blobs/sha256:abc": context canceled
+2026/12/24 00:40:08 分片放弃: range=8388608-9437183 尝试=2 台源 last=Get "http://127.0.0.1:44815/v2/library/x/blobs/sha256:abc": context canceled
+2026/12/24 00:40:08 分片放弃: range=4194304-6291455 尝试=2 台源 last=Get "http://127.0.0.1:44815/v2/library/x/blobs/sha256:abc": context canceled
+2026/12/24 00:40:08 分片放弃: range=6291456-8388607 尝试=2 台源 last=Get "http://127.0.0.1:44815/v2/library/x/blobs/sha256:abc": context canceled
+2026/12/24 00:40:08 并行填充：交付第 0 段失败，断开: client gone
+2026/12/24 00:40:08 并行临时区清理失败，保留隔离预算与准入: 清理临时区 /tmp/TestSegmentCleanupFailureFaultInjection1011853321/001/cache/parallel-temp/gen-07504a2a2b067058-2: segment cleanup removeall EIO
+    g5_segment_fault_test.go:178: OPEN-3-cleanup-failure: err="清理临时区 /tmp/TestSegmentCleanupFailureFaultInjection1011853321/001/cache/parallel-temp/gen-07504a2a2b067058-2: segment cleanup removeall EIO" fdDelta=0 tempFDs=0 admState=DRAINED used=1048576 quarantined=1048576 leftover=gen-07504a2a2b067058-2
+--- PASS: TestSegmentCleanupFailureFaultInjection (0.45s)
+=== RUN   TestSegmentHandleLeakFaultInjection
+2026/12/24 00:40:09 并行填充完成：docker:blob:abc 9437184 字节，5 段 × 2 源，用时 103ms（镜像A 144.9MB/s，官方 0.0MB/s）
+2026/12/24 00:40:09 并行临时区清理失败，保留隔离预算与准入: 关闭临时段 1 (/tmp/TestSegmentHandleLeakFaultInjection4067869099/001/cache/parallel-temp/gen-07504a2a2b067058-3/seg-0001.tmp): segment close skipped: handle leak
+    g5_segment_fault_test.go:235: OPEN-3-handle-leak: err="关闭临时段 1 (/tmp/TestSegmentHandleLeakFaultInjection4067869099/001/cache/parallel-temp/gen-07504a2a2b067058-3/seg-0001.tmp): segment close skipped: handle leak" fdDelta=1 tempFDs=1 leaked=1 admState=DRAINED quarantined=1048576
+--- PASS: TestSegmentHandleLeakFaultInjection (0.58s)
+=== RUN   TestSingleRecoveryWriterAndSHAOwner
+    g5_single_owner_test.go:278: OPEN-2: busy=40 canceled=1 maxWriters=1 maxSHAOwners=1 violations=0 sha=21ee5d5864c3fa35
+--- PASS: TestSingleRecoveryWriterAndSHAOwner (0.13s)
+=== RUN   TestSingleSHAOwnerOnAppendFailureHandoff
+    g5_single_owner_test.go:337: OPEN-2-handoff: extra=45056 maxSHAOwners=1 sha=d15852b340457ecb82109cb1
+--- PASS: TestSingleSHAOwnerOnAppendFailureHandoff (0.01s)
+=== RUN   TestProbeSuccessDrainTimeoutNoEarlyCommit
+--- PASS: TestProbeSuccessDrainTimeoutNoEarlyCommit (0.01s)
+=== RUN   TestHTTP2NoHijackAbortAndOrdering
+    http2_no_hijack_test.go:127: ① 正常响应: h2=HTTP/2.0 字节数=31 连续一致 SHA=4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25
+    http2_no_hijack_test.go:188: ② abort 路径: h2=HTTP/2.0 实读=15/31 读错误=stream error: stream ID 1; INTERNAL_ERROR; received from peer 收尾=ErrAbortHandler
+    http2_no_hijack_test.go:206: ③ 资源回收(2s): goroutine 13→13 (Δ0), FD 19→19 (Δ0)
+--- PASS: TestHTTP2NoHijackAbortAndOrdering (2.48s)
+=== RUN   TestFrontierStreamsBeforeWholeSegmentComplete
+2026/12/24 00:40:12 并行填充完成：docker:blob:abc 9437184 字节，5 段 × 2 源，用时 56ms（镜像A 159.6MB/s，官方 0.0MB/s）
+=== RUN   TestFrontierStreamsBeforeWholeSegmentComplete/TailHoldDelaysLastBytesUntilVerify
+2026/12/24 00:40:12 并行填充完成：docker:blob:abc 9437184 字节，5 段 × 2 源，用时 108ms（镜像A 132.0MB/s，官方 0.0MB/s）
+2026/12/24 00:40:12 并行填充：整份校验失败，不入缓存：期望 5442747d5b57527d04199d7fae7335a74332192c51d3101fe01a913934719294 实得 dba2d359ac02039e90198cf61558f1edf8f51db79c14baa16284e941c4606a76 ([镜像A 官方])
+--- PASS: TestFrontierStreamsBeforeWholeSegmentComplete (1.13s)
+    --- PASS: TestFrontierStreamsBeforeWholeSegmentComplete/TailHoldDelaysLastBytesUntilVerify (0.65s)
+=== RUN   TestTailHoldDelaysLastBytesUntilVerify
+2026/12/24 00:40:13 并行填充完成：docker:blob:abc 9437184 字节，5 段 × 2 源，用时 100ms（镜像A 132.1MB/s，官方 0.0MB/s）
+2026/12/24 00:40:13 并行填充：整份校验失败，不入缓存：期望 5442747d5b57527d04199d7fae7335a74332192c51d3101fe01a913934719294 实得 dba2d359ac02039e90198cf61558f1edf8f51db79c14baa16284e941c4606a76 ([镜像A 官方])
+--- PASS: TestTailHoldDelaysLastBytesUntilVerify (0.68s)
+=== RUN   TestLateOldWorkerWriteCannotPolluteNewGen
+--- PASS: TestLateOldWorkerWriteCannotPolluteNewGen (0.00s)
+=== RUN   TestDuplicateSegmentCompletionIdempotent
+--- PASS: TestDuplicateSegmentCompletionIdempotent (0.00s)
+=== RUN   TestFreezeWaitsInFlightPermit
+--- PASS: TestFreezeWaitsInFlightPermit (0.03s)
+=== RUN   TestAdmittedWorkerCannotWriteAfterGenClose
+--- PASS: TestAdmittedWorkerCannotWriteAfterGenClose (0.00s)
+=== RUN   TestCleanupVsLateCompletionCannotReviveDiscarded
+--- PASS: TestCleanupVsLateCompletionCannotReviveDiscarded (0.01s)
+=== RUN   TestTwoWorkersSameSegmentNoDoubleWrite
+--- PASS: TestTwoWorkersSameSegmentNoDoubleWrite (0.00s)
+=== RUN   TestOrphanGenerationReclaimedOnStart
+--- PASS: TestOrphanGenerationReclaimedOnStart (0.00s)
+=== RUN   TestShortWriteFourPathsSettlement
+=== RUN   TestShortWriteFourPathsSettlement/normal_part
+=== RUN   TestShortWriteFourPathsSettlement/recovery_part
+=== RUN   TestShortWriteFourPathsSettlement/overrun_or_digest
+=== RUN   TestShortWriteFourPathsSettlement/client_abort
+--- PASS: TestShortWriteFourPathsSettlement (0.01s)
+    --- PASS: TestShortWriteFourPathsSettlement/normal_part (0.00s)
+    --- PASS: TestShortWriteFourPathsSettlement/recovery_part (0.00s)
+    --- PASS: TestShortWriteFourPathsSettlement/overrun_or_digest (0.00s)
+    --- PASS: TestShortWriteFourPathsSettlement/client_abort (0.00s)
+=== RUN   TestDrainTimeoutEntersQuarantined
+--- PASS: TestDrainTimeoutEntersQuarantined (0.00s)
+=== RUN   TestTerminateResponseSplitFromCleanup
+--- PASS: TestTerminateResponseSplitFromCleanup (0.00s)
+=== RUN   TestOwnerPromotionWindowsBufferOwnership
+--- PASS: TestOwnerPromotionWindowsBufferOwnership (0.00s)
+=== RUN   TestConcurrentPrefetchBudgetReservation
+=== RUN   TestConcurrentPrefetchBudgetReservation/linearized_concurrent_reserve
+=== RUN   TestConcurrentPrefetchBudgetReservation/dual_quota_and_per_request
+=== RUN   TestConcurrentPrefetchBudgetReservation/conservative_overlap_and_block_conversion
+=== RUN   TestConcurrentPrefetchBudgetReservation/cancel_quarantine_and_fail_closed
+--- PASS: TestConcurrentPrefetchBudgetReservation (0.00s)
+    --- PASS: TestConcurrentPrefetchBudgetReservation/linearized_concurrent_reserve (0.00s)
+    --- PASS: TestConcurrentPrefetchBudgetReservation/dual_quota_and_per_request (0.00s)
+    --- PASS: TestConcurrentPrefetchBudgetReservation/conservative_overlap_and_block_conversion (0.00s)
+    --- PASS: TestConcurrentPrefetchBudgetReservation/cancel_quarantine_and_fail_closed (0.00s)
+=== RUN   TestShortWriteClientKeepsDataFrontier
+--- PASS: TestShortWriteClientKeepsDataFrontier (0.01s)
+=== RUN   TestRecoveryAppendFailureHashTakeoverSemantics
+--- PASS: TestRecoveryAppendFailureHashTakeoverSemantics (0.01s)
+=== RUN   TestRecoveryAppendFailureHashUnavailableFailClosed
+--- PASS: TestRecoveryAppendFailureHashUnavailableFailClosed (0.00s)
+=== RUN   TestAppendFailureHashTakeoverOrFailClosed
+=== RUN   TestAppendFailureHashTakeoverOrFailClosed/takeover
+=== RUN   TestAppendFailureHashTakeoverOrFailClosed/failclosed
+--- PASS: TestAppendFailureHashTakeoverOrFailClosed (0.01s)
+    --- PASS: TestAppendFailureHashTakeoverOrFailClosed/takeover (0.01s)
+    --- PASS: TestAppendFailureHashTakeoverOrFailClosed/failclosed (0.00s)
+=== RUN   TestFreezeSingleHandoverWinner
+2026/12/24 00:40:13 P3 前沿判慢发起探测 offset=65536 source=unknown
+2026/12/24 00:40:13 后台交接接管 source=p3-target offset=65536 lead=524288
+--- PASS: TestFreezeSingleHandoverWinner (0.01s)
+=== RUN   TestPrefetchedFrontierCannotTriggerByHistory
+--- PASS: TestPrefetchedFrontierCannotTriggerByHistory (0.01s)
+=== RUN   TestWholeDigestFailureDropsCacheAndRecovery
+2026/12/24 00:40:14 并行填充：整份校验失败，不入缓存：期望 5442747d5b57527d04199d7fae7335a74332192c51d3101fe01a913934719294 实得 f32d91ec96f9f4b68d863f226ddddf4c09862b9a48ac0c5faa6eec9fcd65b2f7 ([mirror 官方])
+--- PASS: TestWholeDigestFailureDropsCacheAndRecovery (0.39s)
+=== RUN   TestCandidateBodyFailureAfterDrainBuildsNewGen
+--- PASS: TestCandidateBodyFailureAfterDrainBuildsNewGen (0.29s)
+=== RUN   TestOwnerPromotionAtFrontierBoundary
+2026/12/24 00:40:14 P3 前沿判慢发起探测 offset=65536 source=unknown
+2026/12/24 00:40:14 后台交接接管 source=p3-target offset=65536 lead=524288
+--- PASS: TestOwnerPromotionAtFrontierBoundary (0.01s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	43.308s
+RC=0
+PASS_COUNT=43
+FAIL_COUNT=0
+DATA_RACE_COUNT=0
+2026-12-24T00:40:15+08:00

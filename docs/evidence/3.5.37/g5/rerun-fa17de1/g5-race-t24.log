@@ -1,0 +1,9 @@
+HEAD=fa17de1bafed8d301ed44e14a1cca98cf72d6746
+ARGV=go test -race ./internal/cache -run ^TestDiskUsageIntegrityFailClosed$ -count=1 -v
+2026-12-24T00:40:15+08:00
+=== RUN   TestDiskUsageIntegrityFailClosed
+--- PASS: TestDiskUsageIntegrityFailClosed (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/cache	1.010s
+RC=0
+2026-12-24T00:40:16+08:00

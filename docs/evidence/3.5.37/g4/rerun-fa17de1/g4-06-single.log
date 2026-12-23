@@ -1,0 +1,8 @@
+HEAD=fa17de1bafed8d301ed44e14a1cca98cf72d6746
+ARGV=go test ./internal/gateway -count=1
+2026-12-23T23:07:44+08:00
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	255.997s
+RC=0
+ELAPSED=257s
+INEQ=5740 <= 7200
+2026-12-23T23:12:01+08:00
