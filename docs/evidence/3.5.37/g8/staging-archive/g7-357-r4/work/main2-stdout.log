@@ -1,0 +1,12 @@
+prod_before 2026-12-22T02:01:10.977269732Z|ghcr.io/zggnh12345/mirror-lens:3.5.36
+pre-registration written
+r4-g72-on http 200 bytes 29795825 sha_ok True total 297.695 ho 0 probe 0 abandon 0
+r4-off http None bytes None sha_ok None total None ho 0 probe 0 abandon 0
+r4-fb http 200 bytes 29795825 sha_ok True total 450.92 ho 0 probe 0 abandon 0
+r4-p1-on http 200 bytes 29795825 sha_ok True total 52.48 ho 0 probe 0 abandon 0
+r4-p1-off http 403 bytes 164 sha_ok False total 1.655 ho 0 probe 0 abandon 0
+r4-p2-off http 200 bytes 29795825 sha_ok True total 65.713 ho 0 probe 0 abandon 0
+r4-p2-on http 200 bytes 29795825 sha_ok True total 48.684 ho 0 probe 0 abandon 0
+r4-p3-on http 200 bytes 29795825 sha_ok True total 53.747 ho 0 probe 0 abandon 0
+r4-p3-off http 200 bytes 29795825 sha_ok True total 54.35 ho 0 probe 0 abandon 0
+takeover done g72 NOT_TRIGGERED g78 NOT_DEMONSTRATED valid [] raw_imp 3.44

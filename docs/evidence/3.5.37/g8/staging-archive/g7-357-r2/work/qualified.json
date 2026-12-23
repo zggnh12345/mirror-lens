@@ -1,0 +1,10 @@
+{
+ "seeds": [],
+ "official": [
+  {
+   "source": "registry-1.docker.io",
+   "speed": 3.3034
+  }
+ ],
+ "prod_before": "2026-12-22T02:01:10.977269732Z|ghcr.io/zggnh12345/mirror-lens:3.5.36"
+}

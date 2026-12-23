@@ -1,0 +1,128 @@
+[
+ {
+  "name": "subsetA-on",
+  "switch": true,
+  "slow_id": 1,
+  "target_id": 3,
+  "cap1": [
+   1,
+   3
+  ],
+  "surgery": [
+   [
+    1,
+    "docker.m.daocloud.io",
+    1,
+    "usable",
+    1,
+    1
+   ],
+   [
+    3,
+    "dockerproxy.net",
+    1,
+    "usable",
+    1,
+    1
+   ]
+  ],
+  "http": 200,
+  "bytes": 29795825,
+  "sha256": "973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55",
+  "total_s": 14.706,
+  "handover_count": 0,
+  "handover_lines": [],
+  "abandon_lines": [],
+  "probe_lines": [
+   "time=2026-12-23T13:25:56.284+08:00 level=INFO msg=\"P3 前沿判慢发起探测 offset=18128896 source=dockerproxy.net\""
+  ],
+  "decline_lines": [
+   "time=2026-12-23T13:25:48.130+08:00 level=INFO msg=\"并行填充：docker.m.daocloud.io:443 不参与分片（HTTP 401，Content-Range=\\\"\\\"）\"",
+   "time=2026-12-23T13:25:48.541+08:00 level=INFO msg=\"并行填充：dockerproxy.net:443 不参与分片（HTTP 200，Content-Range=\\\"\\\"）\"",
+   "time=2026-12-23T13:25:48.541+08:00 level=INFO msg=\"并行填充：退回单流（3 台源里只有 0 台支持分片）\""
+  ],
+  "error": null
+ },
+ {
+  "name": "subsetB-on",
+  "switch": true,
+  "slow_id": 2,
+  "target_id": 3,
+  "cap1": [
+   2,
+   3
+  ],
+  "surgery": [
+   [
+    2,
+    "docker.1ms.run",
+    1,
+    "usable",
+    1,
+    1
+   ],
+   [
+    3,
+    "dockerproxy.net",
+    1,
+    "usable",
+    1,
+    1
+   ]
+  ],
+  "http": 200,
+  "bytes": 29795825,
+  "sha256": "973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55",
+  "total_s": 77.131,
+  "handover_count": 0,
+  "handover_lines": [],
+  "abandon_lines": [],
+  "probe_lines": [],
+  "decline_lines": [
+   "time=2026-12-23T13:26:05.754+08:00 level=INFO msg=\"并行填充：dockerproxy.net:443 不参与分片（HTTP 200，Content-Range=\\\"\\\"）\"",
+   "time=2026-12-23T13:26:05.754+08:00 level=INFO msg=\"并行填充：退回单流（3 台源里只有 0 台支持分片）\""
+  ],
+  "error": null
+ },
+ {
+  "name": "subsetC-on",
+  "switch": true,
+  "slow_id": 2,
+  "target_id": 3,
+  "cap1": [
+   2,
+   3
+  ],
+  "surgery": [
+   [
+    2,
+    "docker.1ms.run",
+    1,
+    "usable",
+    1,
+    1
+   ],
+   [
+    3,
+    "dockerproxy.net",
+    1,
+    "usable",
+    1,
+    1
+   ]
+  ],
+  "http": 200,
+  "bytes": 29795825,
+  "sha256": "973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55",
+  "total_s": 20.621,
+  "handover_count": 0,
+  "handover_lines": [],
+  "abandon_lines": [],
+  "probe_lines": [],
+  "decline_lines": [
+   "time=2026-12-23T13:27:27.320+08:00 level=INFO msg=\"并行填充：dockerproxy.net:443 不参与分片（HTTP 200，Content-Range=\\\"\\\"）\"",
+   "time=2026-12-23T13:27:27.321+08:00 level=INFO msg=\"并行填充：退回单流（3 台源里只有 0 台支持分片）\""
+  ],
+  "error": null
+ }
+]

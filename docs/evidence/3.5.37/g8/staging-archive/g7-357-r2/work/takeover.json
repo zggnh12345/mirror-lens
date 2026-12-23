@@ -1,0 +1,368 @@
+{
+ "qualified_seeds": [],
+ "qualified_official": [
+  {
+   "source": "registry-1.docker.io",
+   "speed": 3.3034
+  }
+ ],
+ "mode": "full-pool(official-only or single qualified seed)",
+ "surgery_pair": null,
+ "g7_2_attempt": {
+  "instance": "g72-on",
+  "switch": true,
+  "min_size_mb": 64,
+  "surgery_rows": null,
+  "start_ok": true,
+  "download": {
+   "http": 200,
+   "headers": {
+    "Accept-Ranges": "bytes",
+    "Cache-Control": "public, max-age=31536000, immutable",
+    "Content-Length": "29795825",
+    "Content-Type": "application/octet-stream",
+    "Etag": "sha256:973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55",
+    "X-Ml-Cache": "MISS",
+    "X-Ml-Source": "dockerproxy.net",
+    "X-Request-Id": "8985a24acdfa3830",
+    "Date": "Wed, 23 Dec 2026 05:41:21 GMT"
+   },
+   "bytes": 29795825,
+   "sha256": "973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55",
+   "sha_ok": true,
+   "ttfb_s": 7.564,
+   "total_s": 21.436,
+   "milestones": [
+    {
+     "bytes": 4194304,
+     "t_s": 10.958
+    },
+    {
+     "bytes": 8388608,
+     "t_s": 13.21
+    },
+    {
+     "bytes": 12582912,
+     "t_s": 15.625
+    },
+    {
+     "bytes": 16777216,
+     "t_s": 17.394
+    },
+    {
+     "bytes": 20971520,
+     "t_s": 18.72
+    },
+    {
+     "bytes": 25165824,
+     "t_s": 19.987
+    },
+    {
+     "bytes": 29360128,
+     "t_s": 21.435
+    }
+   ],
+   "t_start_epoch": 1798004473.7894268
+  },
+  "log_features": {
+   "handover_count": 0,
+   "handover_lines": [],
+   "probe_start_lines": [],
+   "abandon_lines": [],
+   "parallel_done_lines": [],
+   "parallel_decline_lines": [
+    "time=2026-12-23T13:41:18.792+08:00 level=INFO msg=\"并行填充：退回单流（5 台源里只有 0 台支持分片）\""
+   ],
+   "parallel_decline_detail": [
+    "time=2026-12-23T13:41:13.855+08:00 level=INFO msg=\"并行填充：docker.m.daocloud.io:443 不参与分片（HTTP 401，Content-Range=\\\"\\\"）\"",
+    "time=2026-12-23T13:41:15.678+08:00 level=INFO msg=\"并行填充：dockerproxy.net:443 不参与分片（HTTP 200，Content-Range=\\\"\\\"）\"",
+    "time=2026-12-23T13:41:18.792+08:00 level=INFO msg=\"并行填充：退回单流（5 台源里只有 0 台支持分片）\""
+   ]
+  },
+  "three_states": {
+   "parallel_prefetch_complete": false,
+   "frontier_delivery_complete": true,
+   "handover_genuinely_complete": false
+  },
+  "process_exited_after_stop": true
+ },
+ "pairs": [
+  {
+   "tag": "pair1-on",
+   "pair": 1,
+   "variant": "on",
+   "http": 200,
+   "bytes": 29795825,
+   "sha_ok": true,
+   "total_s": 12.992,
+   "ttfb_s": 5.353,
+   "handover_count": 0,
+   "handover_lines": [],
+   "probe_start_lines": [],
+   "abandon_lines": [],
+   "parallel_decline_lines": [
+    "time=2026-12-23T13:41:40.917+08:00 level=INFO msg=\"并行填充：退回单流（5 台源里只有 0 台支持分片）\""
+   ],
+   "three_states": {
+    "parallel_prefetch_complete": false,
+    "frontier_delivery_complete": true,
+    "handover_genuinely_complete": false
+   }
+  },
+  {
+   "tag": "pair1-off",
+   "pair": 1,
+   "variant": "off",
+   "http": 200,
+   "bytes": 29795825,
+   "sha_ok": true,
+   "total_s": 35.078,
+   "ttfb_s": 7.457,
+   "handover_count": 0,
+   "handover_lines": [],
+   "probe_start_lines": [],
+   "abandon_lines": [],
+   "parallel_decline_lines": [
+    "time=2026-12-23T13:41:54.600+08:00 level=INFO msg=\"并行填充：退回单流（5 台源里只有 0 台支持分片）\""
+   ],
+   "three_states": {
+    "parallel_prefetch_complete": false,
+    "frontier_delivery_complete": true,
+    "handover_genuinely_complete": false
+   }
+  },
+  {
+   "tag": "pair2-off",
+   "pair": 2,
+   "variant": "off",
+   "http": 200,
+   "bytes": 29795825,
+   "sha_ok": true,
+   "total_s": 28.664,
+   "ttfb_s": 8.546,
+   "handover_count": 0,
+   "handover_lines": [],
+   "probe_start_lines": [],
+   "abandon_lines": [],
+   "parallel_decline_lines": [
+    "time=2026-12-23T13:42:30.370+08:00 level=INFO msg=\"并行填充：退回单流（5 台源里只有 0 台支持分片）\""
+   ],
+   "three_states": {
+    "parallel_prefetch_complete": false,
+    "frontier_delivery_complete": true,
+    "handover_genuinely_complete": false
+   }
+  },
+  {
+   "tag": "pair2-on",
+   "pair": 2,
+   "variant": "on",
+   "http": 200,
+   "bytes": 29795825,
+   "sha_ok": true,
+   "total_s": 20.641,
+   "ttfb_s": 5.943,
+   "handover_count": 0,
+   "handover_lines": [],
+   "probe_start_lines": [],
+   "abandon_lines": [],
+   "parallel_decline_lines": [
+    "time=2026-12-23T13:42:59.726+08:00 level=INFO msg=\"并行填充：退回单流（5 台源里只有 0 台支持分片）\""
+   ],
+   "three_states": {
+    "parallel_prefetch_complete": false,
+    "frontier_delivery_complete": true,
+    "handover_genuinely_complete": false
+   }
+  },
+  {
+   "tag": "pair3-on",
+   "pair": 3,
+   "variant": "on",
+   "http": 200,
+   "bytes": 29795825,
+   "sha_ok": true,
+   "total_s": 39.47,
+   "ttfb_s": 14.866,
+   "handover_count": 0,
+   "handover_lines": [],
+   "probe_start_lines": [],
+   "abandon_lines": [],
+   "parallel_decline_lines": [
+    "time=2026-12-23T13:43:21.048+08:00 level=INFO msg=\"并行填充：退回单流（5 台源里只有 0 台支持分片）\""
+   ],
+   "three_states": {
+    "parallel_prefetch_complete": false,
+    "frontier_delivery_complete": true,
+    "handover_genuinely_complete": false
+   }
+  },
+  {
+   "tag": "pair3-off",
+   "pair": 3,
+   "variant": "off",
+   "http": 200,
+   "bytes": 29795825,
+   "sha_ok": true,
+   "total_s": 69.962,
+   "ttfb_s": 5.972,
+   "handover_count": 0,
+   "handover_lines": [],
+   "probe_start_lines": [],
+   "abandon_lines": [],
+   "parallel_decline_lines": [
+    "time=2026-12-23T13:44:01.149+08:00 level=INFO msg=\"并行填充：退回单流（5 台源里只有 0 台支持分片）\""
+   ],
+   "three_states": {
+    "parallel_prefetch_complete": false,
+    "frontier_delivery_complete": true,
+    "handover_genuinely_complete": false
+   }
+  }
+ ],
+ "g7_8_verdict": "NOT_DEMONSTRATED",
+ "g7_2_verdict": "NOT_TRIGGERED",
+ "pair_map": {
+  "1": {
+   "on": {
+    "tag": "pair1-on",
+    "pair": 1,
+    "variant": "on",
+    "http": 200,
+    "bytes": 29795825,
+    "sha_ok": true,
+    "total_s": 12.992,
+    "ttfb_s": 5.353,
+    "handover_count": 0,
+    "handover_lines": [],
+    "probe_start_lines": [],
+    "abandon_lines": [],
+    "parallel_decline_lines": [
+     "time=2026-12-23T13:41:40.917+08:00 level=INFO msg=\"并行填充：退回单流（5 台源里只有 0 台支持分片）\""
+    ],
+    "three_states": {
+     "parallel_prefetch_complete": false,
+     "frontier_delivery_complete": true,
+     "handover_genuinely_complete": false
+    }
+   },
+   "off": {
+    "tag": "pair1-off",
+    "pair": 1,
+    "variant": "off",
+    "http": 200,
+    "bytes": 29795825,
+    "sha_ok": true,
+    "total_s": 35.078,
+    "ttfb_s": 7.457,
+    "handover_count": 0,
+    "handover_lines": [],
+    "probe_start_lines": [],
+    "abandon_lines": [],
+    "parallel_decline_lines": [
+     "time=2026-12-23T13:41:54.600+08:00 level=INFO msg=\"并行填充：退回单流（5 台源里只有 0 台支持分片）\""
+    ],
+    "three_states": {
+     "parallel_prefetch_complete": false,
+     "frontier_delivery_complete": true,
+     "handover_genuinely_complete": false
+    }
+   }
+  },
+  "2": {
+   "off": {
+    "tag": "pair2-off",
+    "pair": 2,
+    "variant": "off",
+    "http": 200,
+    "bytes": 29795825,
+    "sha_ok": true,
+    "total_s": 28.664,
+    "ttfb_s": 8.546,
+    "handover_count": 0,
+    "handover_lines": [],
+    "probe_start_lines": [],
+    "abandon_lines": [],
+    "parallel_decline_lines": [
+     "time=2026-12-23T13:42:30.370+08:00 level=INFO msg=\"并行填充：退回单流（5 台源里只有 0 台支持分片）\""
+    ],
+    "three_states": {
+     "parallel_prefetch_complete": false,
+     "frontier_delivery_complete": true,
+     "handover_genuinely_complete": false
+    }
+   },
+   "on": {
+    "tag": "pair2-on",
+    "pair": 2,
+    "variant": "on",
+    "http": 200,
+    "bytes": 29795825,
+    "sha_ok": true,
+    "total_s": 20.641,
+    "ttfb_s": 5.943,
+    "handover_count": 0,
+    "handover_lines": [],
+    "probe_start_lines": [],
+    "abandon_lines": [],
+    "parallel_decline_lines": [
+     "time=2026-12-23T13:42:59.726+08:00 level=INFO msg=\"并行填充：退回单流（5 台源里只有 0 台支持分片）\""
+    ],
+    "three_states": {
+     "parallel_prefetch_complete": false,
+     "frontier_delivery_complete": true,
+     "handover_genuinely_complete": false
+    }
+   }
+  },
+  "3": {
+   "on": {
+    "tag": "pair3-on",
+    "pair": 3,
+    "variant": "on",
+    "http": 200,
+    "bytes": 29795825,
+    "sha_ok": true,
+    "total_s": 39.47,
+    "ttfb_s": 14.866,
+    "handover_count": 0,
+    "handover_lines": [],
+    "probe_start_lines": [],
+    "abandon_lines": [],
+    "parallel_decline_lines": [
+     "time=2026-12-23T13:43:21.048+08:00 level=INFO msg=\"并行填充：退回单流（5 台源里只有 0 台支持分片）\""
+    ],
+    "three_states": {
+     "parallel_prefetch_complete": false,
+     "frontier_delivery_complete": true,
+     "handover_genuinely_complete": false
+    }
+   },
+   "off": {
+    "tag": "pair3-off",
+    "pair": 3,
+    "variant": "off",
+    "http": 200,
+    "bytes": 29795825,
+    "sha_ok": true,
+    "total_s": 69.962,
+    "ttfb_s": 5.972,
+    "handover_count": 0,
+    "handover_lines": [],
+    "probe_start_lines": [],
+    "abandon_lines": [],
+    "parallel_decline_lines": [
+     "time=2026-12-23T13:44:01.149+08:00 level=INFO msg=\"并行填充：退回单流（5 台源里只有 0 台支持分片）\""
+    ],
+    "three_states": {
+     "parallel_prefetch_complete": false,
+     "frontier_delivery_complete": true,
+     "handover_genuinely_complete": false
+    }
+   }
+  }
+ },
+ "valid_pairs": [],
+ "median_improvement_pct": null,
+ "worst_degradation_pct": null
+}

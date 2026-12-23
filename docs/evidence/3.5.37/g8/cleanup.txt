@@ -1,0 +1,75 @@
+HEAD=c75d973457b14874eb96ac1f25455a206e502288
+argv: python3 G8 cleanup inventory (worktree/scratch list/deletion, ports, ps, git status, docker read-only, git diff --check report)
+ts: 2026-12-23 (CST, G8 cleanup run)
+
+== 结论前置（不得改写） ==
+RELEASE_READY=false（G7-evidence FAIL: NOT_TRIGGERED/NOT_DEMONSTRATED/FD字面FAIL churn单列 → CANDIDATE_READY 合取门第10项不满足；终审 FINAL_GAPCLOSE_VERDICT 本任务不作、留独立终审）
+G6=PASS（docs/evidence/3.5.37/g6/G6-CONCLUSION-R04.md）
+勘误（2026-12-23 主控）：g4/static-binary-r04.log:14 readelf Magic 行尾随空格已修复（仅删行尾空白，内容哈希变更已同步 MANIFEST.txt/SHA256SUMS），git diff --check 6c5a497..HEAD 复跑见提交后核验；上文 §9 命中记录保留为修复前快照。 G7-evidence=FAIL（round4 NOT_TRIGGERED + NOT_DEMONSTRATED，见 g7/round4-slow-target/G7-round4.md）
+
+== 1) gapclose-scripts 归档（见 gapclose-scripts/ARCHIVE-MANIFEST.txt） ==
+scratch g7 harness 9 脚本 + repo g6 harness 10 脚本副本，共19，复制前后 SHA256 逐一对照全 OK、非空可读（见 ARCHIVE-MANIFEST.txt）。归档后源脚本随 staging 目录删除，副本保留在仓内。
+
+== 2) staging 精确清理（先归档后删，精确名称，禁模糊批量） ==
+删除前归档: staging-archive/（logs+work 文本80文件逐一 SHA OK；临时二进制仅 SHA 台账未入仓；staging DB 拷贝60文件仅清单未复制，证据摘要已在 g7/）。
+删除前生产容器回读(prod-before): db0a7eef73270cd44d1be5b5cecf2a1f555b03da7b5462c19c104789a26cdf34|/mirror-lens|ghcr.io/zggnh12345/mirror-lens:3.5.36|running|2026-12-22T02:01:10.977269732Z|bind:/vol1/1000/docker/mirror-lens/data->/data;bind:/vol1/1000/docker/mirror-lens/config->/config;
+删除后生产容器回读(prod-after):  db0a7eef73270cd44d1be5b5cecf2a1f555b03da7b5462c19c104789a26cdf34|/mirror-lens|ghcr.io/zggnh12345/mirror-lens:3.5.36|running|2026-12-22T02:01:10.977269732Z|bind:/vol1/1000/docker/mirror-lens/data->/data;bind:/vol1/1000/docker/mirror-lens/config->/config;
+生产不变: YES (Id/Image/Status/StartedAt/Mounts 全等)
+精确删除(逐个 rm -rf -- <精确路径>, rc=0, 删除后 test -e=NO):
+  deleted: /opt/data/cache/scratch/g7-357 (412M/231M/289M/271M 删除前 du) exists_now=NO
+  deleted: /opt/data/cache/scratch/g7-357-r2 (412M/231M/289M/271M 删除前 du) exists_now=NO
+  deleted: /opt/data/cache/scratch/g7-357-r3 (412M/231M/289M/271M 删除前 du) exists_now=NO
+  deleted: /opt/data/cache/scratch/g7-357-r4 (412M/231M/289M/271M 删除前 du) exists_now=NO
+未触碰: 生产容器/生产数据/其他 scratch 目录/仓内源码(/opt/data/cache/scratch/ml-3.5.36/repo 及各基线 worktree 保留)。
+
+== 3) worktree 列表（基线 worktree 保留，不删） ==
+worktree /opt/data/cache/scratch/ml-3.5.34/repo
+HEAD 89b077a31f0a483de9c39e6dd25c10cf2ebc8786
+branch refs/heads/main
+
+worktree /opt/data/cache/scratch/ml-3.5.36/base-repo
+HEAD 89b077a31f0a483de9c39e6dd25c10cf2ebc8786
+detached
+
+worktree /opt/data/cache/scratch/ml-3.5.36/p3-baseline
+HEAD fb25614fcc21b2d0c8a5a06c8cbe3cf1e2bd8f9f
+detached
+
+worktree /opt/data/cache/scratch/ml-3.5.36/p3-prev
+HEAD e2464b5302a62a2c719bfcd2b1f3575ba6aac73a
+detached
+
+worktree /opt/data/cache/scratch/ml-3.5.36/repo
+HEAD c75d973457b14874eb96ac1f25455a206e502288
+branch refs/heads/feat/3.5.37-parallel-handover
+保留说明: repo(c75d973, 本任务 worktree)+base-repo/p3-baseline/p3-prev/ml-3.5.34/repo 均为基线/对比 worktree，本轮保留不删（删之即毁基线对照）。
+
+== 4) scratch 本轮临时清单与删除结果 ==
+本轮删除完成: g7-357,g7-357-r2,g7-357-r3,g7-357-r4 四目录全部（bin临时二进制/staging DB拷贝/探针日志已先归档至 staging-archive/，二进制仅 SHA 台账）。
+保留 scratch 临时(本轮取证中间件, 在 /opt/data/cache/scratch/g8tmp/): prod-before.txt, prod-after.txt, staging-ports.txt, diff-check-raw.txt（G8 过程文件，清单定版后可清，非 staging 实例）。仓内其他 scratch(gocache/toolchain 等)未动。
+
+== 5) 端口核验 ==
+工具缺口: 本容器无 ss/netstat/lsof（command not found）。代用: (a) /proc/net/tcp LISTEN(state 0A) 枚举 (b) 对46个 staging 配置端口逐一 127.0.0.1 connect_ex 复探。删除后结果: 46端口全部不可连接(NONE)，/proc/net/tcp LISTEN 仅 [8642,9120,35401] 与 staging 无关。
+staging 端口清单(46, 源 g8tmp/staging-ports.txt): 127.0.0.1:33975 127.0.0.1:34195 127.0.0.1:34327 127.0.0.1:35015 127.0.0.1:35023 127.0.0.1:36017 127.0.0.1:36421 127.0.0.1:36557 127.0.0.1:37757 127.0.0.1:38187 127.0.0.1:38189 127.0.0.1:39021 127.0.0.1:39481 127.0.0.1:39921 127.0.0.1:41015 127.0.0.1:41525 127.0.0.1:41615 127.0.0.1:41899 127.0.0.1:42247 127.0.0.1:42987 127.0.0.1:44715 127.0.0.1:45421 127.0.0.1:45837 127.0.0.1:47733 127.0.0.1:47909 127.0.0.1:48135 127.0.0.1:49583 127.0.0.1:50433 127.0.0.1:50551 127.0.0.1:51373 127.0.0.1:52169 127.0.0.1:54051 127.0.0.1:54119 127.0.0.1:54445 127.0.0.1:54829 127.0.0.1:54941 127.0.0.1:55215 127.0.0.1:55705 127.0.0.1:56281 127.0.0.1:56403 127.0.0.1:56815 127.0.0.1:57279 127.0.0.1:57837 127.0.0.1:59551 127.0.0.1:60247 127.0.0.1:60311
+
+== 6) 残留进程核验 ==
+全量 /proc/[0-9]*/exe 扫描 mirror-lens*: NONE（无 staging 服务进程）。cmdline 含 g7-357 字样的唯一命中为本 agent shell 自身透传串（非服务进程，exe 已不存在=瞬时 shell），非残留。ps aux 无 g7-357/mirror-lens 服务进程。
+
+== 7) git status（仅未跟踪 g8 新文件） ==
+?? docs/evidence/3.5.37/g8/
+说明: 定版后应仅 ?? docs/evidence/3.5.37/g8/ 与 ?? docs/evidence/3.5.37/MANIFEST.txt + SHA256SUMS（本轮新增，未提交）；无源码改动、无已跟踪文件修改。
+
+== 8) docker 只读核验 ==
+生产容器 mirror-lens 删除前后 StartedAt/Image/Mounts 不变（见 §2）。docker ps -a 无 g7-357 命名 staging 容器（本轮 staging 为宿主进程直跑，无容器残留）。
+
+== 9) git diff --check 6c5a497..HEAD 整段（仅报告，不静默改冻结字节） ==
+argv: git diff --check 6c5a497..HEAD ; RC=2（命中1处）
+  docs/evidence/3.5.37/g4/static-binary-r04.log:14: trailing whitespace.
+  +  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 
+处置: 命中 = docs/evidence/3.5.37/g4/static-binary-r04.log:14 trailing whitespace（已提交冻结证据字节）。按任务禁改源码/禁静默改冻结字节，本轮仅报告不修；修复须另行授权改行后重算登记 SHA 并重新终审。将来终态需 0 命中两遍。
+
+== 10) MANIFEST/SHA256SUMS 口径（自指处理） ==
+docs/evidence/3.5.37/MANIFEST.txt 与 SHA256SUMS 覆盖 docs/evidence/3.5.37 全部文件，排除自身两文件（MANIFEST.txt 本身与 SHA256SUMS 不计入清单），故 sha256sum -c 对清单内文件 0 FAIL，但清单不含自身哈希（自指不可闭环，属预期口径）。
+二手进制未入仓: 临时二进制 mirror-lens-cur/fb 仅 SHA 台账入仓（staging-archive/ARCHIVE-MANIFEST.txt），二进制本体随 staging 删除，不入 git。
+
+RC=0

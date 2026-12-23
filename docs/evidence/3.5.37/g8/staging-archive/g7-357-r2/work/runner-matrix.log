@@ -1,0 +1,19 @@
+prod_before 2026-12-22T02:01:10.977269732Z|ghcr.io/zggnh12345/mirror-lens:3.5.36
+seed 1 docker.m.daocloud.io man 401 1B 401 None cap None spd None qual False
+seed 2 docker.1ms.run man 401 1B 401 None cap None spd None qual False
+seed 3 dockerproxy.net man 500 1B 200 None cap None spd None qual False
+seed 4 docker.xuanyuan.me man 403 1B 403 None cap None spd None qual False
+seed 5 hub1.nat.tf man 502 1B 502 None cap None spd None qual False
+seed 6 docker.1panel.dev man None 1B None None cap None spd None qual False
+seed 7 docker.1panel.top man 429 1B 429 None cap None spd None qual False
+seed 8 docker.fxxk.dedyn.io man 401 1B 401 None cap None spd None qual False
+seed 9 dockerproxy.cn man None 1B None None cap None spd None qual False
+seed 10 dockerpull.org man 404 1B 404 None cap None spd None qual False
+seed 11 docker.1panel.work man None 1B None None cap None spd None qual False
+seed 12 docker.anye.icu man None 1B None None cap None spd None qual False
+seed 13 docker.hpcloud.cloud man None 1B None None cap None spd None qual False
+seed 14 docker.rainbond.cc man None 1B None None cap None spd None qual False
+seed 15 docker.unsee.tech man None 1B None None cap None spd None qual False
+official registry-1.docker.io tok 200 man 200 blob sha256:973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55 1B 206 cap 1 spd 3.3034 qual True
+official ghcr.io tok 403 man None blob None 1B None cap None spd None qual None
+qualified seeds [] official [{'source': 'registry-1.docker.io', 'speed': 3.3034}]

@@ -1,0 +1,151 @@
+HEAD=c75d973457b14874eb96ac1f25455a206e502288
+argv: python3 archive staging logs+work text to g8/staging-archive/ before deletion; binaries SHA-only; staging DBs inventoried not copied (G8 step2 archive-first)
+== archived text files (logs/work) src_rel bytes sha256 verdict ==
+g7-357/logs/configpath.log	2100	dbf1d9866b2149bd14cb55a9d1b7a8ed6a0767f16534f4222645e2dba4cb3cf8	OK
+g7-357/logs/fb-full.log	3476	556c9c24eee44456fa56bacde01d9182cca283054386b790773caf019dedc55d	OK
+g7-357/logs/off-full.log	4662	ac13cadd04638777c476c2aedcfb533e7ce0a8cd1fb13b41bd2a3e6168e20b34	OK
+g7-357/logs/on-full.log	2895	80547a79e4778c0552d647d04b8aaca97e97f945a1ab6d954b18b4383dabb91c	OK
+g7-357/logs/probe1.log	2723	f3478b25600324882719bd782203c06e88ea5781d0475278659b0edba7d0de36	OK
+g7-357/logs/resource.log	4386	8fcff3d51e05b4220474125cca5290e1071541b16c54efeae5752d090f18303f	OK
+g7-357/logs/speed-p1-off.log	2895	ddc71c5ed9da3d97b943f85959b2bebae0178a3923ee6da960bd10e01eacca53	OK
+g7-357/logs/speed-p1-on.log	2895	2819e2871121b2589544b2a21a61b83d50005484cfbdcfbf0ca270aa378fae3c	OK
+g7-357/logs/speed-p2-off.log	2757	88e994d12b59d714bb4f2d0d6680fb4ccb0f4d91f045ad54a993121364cd1f51	OK
+g7-357/logs/speed-p2-on.log	2895	140ae5c491846fd1be9d60e6e21e1368dec316300c22976317043ede77013407	OK
+g7-357/logs/speed-p3-off.log	2895	c247b24f5fa9cb42d98e926644540fd8abc3ae04d1b186d8096d02f445d2ffbc	OK
+g7-357/logs/speed-p3-on.log	2757	e3335d71f8d4e67a695c541be3d89c5d42663cc93b6df6ce47d42d9eb85f4a7f	OK
+g7-357/logs/subsetA-on.log	2452	17d3618d8378693ff73b0a99a614cd4a6b5c8d1fa9506fc3647d4b604013bb10	OK
+g7-357/logs/subsetB-on.log	3770	d8b205c2df8c17a7270c2b2a8931387f3d584e1dde7680b0800460e3bb392902	OK
+g7-357/logs/subsetC-on.log	2139	07e8c3d8d85b1cc8d0edefee4302e2d1b5f35ef00e6a81fc029a5b5253c39cc9	OK
+g7-357/logs/template.log	3992	f95874800a69f684370d4f298cb410eb3056cea9b5ee1f7f9e3d33a215cc5e23	OK
+g7-357/work/g7_full.py	35437	7e8f061da8f2d444c4d8969598036b12f35f7bb8c80441af512199f23e343e2a	OK
+g7-357/work/g7_run.py	11139	90ab9f20893f9aad16b8bc15ffe7a23254e1110ce2d5859b1aebf1f3b8ed7128	OK
+g7-357/work/runner-stdout.log	2430	3ae08026b259e500567f2d685ccf6451baf5da81b31a10bc2b8738af1433334a	OK
+g7-357/work/runner-stdout2.log	11992	644e0dee0022bc8fd4dcdfc2c3a8685ef5d138bc7390c79f67345ccc8a5c67cd	OK
+g7-357/work/runner.log	11992	644e0dee0022bc8fd4dcdfc2c3a8685ef5d138bc7390c79f67345ccc8a5c67cd	OK
+g7-357/work/subset_try.json	2773	e0093e190a03b7243e497a30083f695125647b147c406fbf4764984f6f8548cf	OK
+g7-357-r2/logs/g72-on.log	3431	254a9fae7611a3e67dfd5eea6fbb9d4eef882f8570ce6ad0157e87a05ea1dc36	OK
+g7-357-r2/logs/g78-p1-off.log	3707	91d7c817f9f406828d3ba9b82fe4fd792f55287bc6c207a6fd02a8e515eb54be	OK
+g7-357-r2/logs/g78-p1-on.log	2850	f6fa95f7633edc342122689bdd74bd290f11e2e2680558dd8812f285ac3d6f6b	OK
+g7-357-r2/logs/g78-p2-off.log	2712	3e63a911e579f5db3480ffdb570d3502b0fd4c4acb88744f4b28b302d2efdabc	OK
+g7-357-r2/logs/g78-p2-on.log	2712	d78cd4d937b1530567775ac69c14a8f35e842d3e6d7a5fe6da7ae447986c77a8	OK
+g7-357-r2/logs/g78-p3-off.log	4106	ed3a54c734af95a659dc41680533a22f6097ee16553a337a95bc2ace29b64a06	OK
+g7-357-r2/logs/g78-p3-on.log	2850	0f1016d4237493592563c50a90320df8320845782781927d81e3d524ed1b6583	OK
+g7-357-r2/logs/resource2.log	4389	b876bd193dcd32b60b0ea1b66422c71796c67018cad0401e8dadd417bae89e2e	OK
+g7-357-r2/work/g7r2-589b96cb6725fed1.py	36123	589b96cb6725fed1b00e1ac44de4dbf1ee865a87c5adc98d6b1688e9ec447659	OK
+g7-357-r2/work/g7r2-e3930a10ebf5f196.py	36440	e3930a10ebf5f19642ea54706b2360e3e698ade4f806dd77b70703da017ceb86	OK
+g7-357-r2/work/g7r2.py	36440	e3930a10ebf5f19642ea54706b2360e3e698ade4f806dd77b70703da017ceb86	OK
+g7-357-r2/work/qualified.json	187	55030721a8186b0db0b0e134df0caa51d129bf82c7db73d5f94357b5df49b9b2	OK
+g7-357-r2/work/runner-matrix.log	1523	cb70b98e239eb062a768d046fb94dc8e709cb734718d315593edfca265085058	OK
+g7-357-r2/work/runner-resource.log	164	b0a790251dea6f71b87f1d044b7eef849591cda3d0f3281715d788e30fc4322b	OK
+g7-357-r2/work/runner-summary.log	73	bee8e9839f8799c8a5433280440190ef247d5bd28f3ee811291f45371b9f1da0	OK
+g7-357-r2/work/runner-takeover.log	223	a1956f45711f4827c24b7a042900ffd23e904321a673a2a9d6ccdd60a84cefa3	OK
+g7-357-r2/work/takeover.json	9749	f476683bfcd01b9dcb6ae09ca242ab892ec16aac82b635f375157853828f20de	OK
+g7-357-r3/logs/cfgpath.log	1993	e5ba132a6a4598714082b199dc00e86ea77ccb862fda7f699092ce06f26b527d	OK
+g7-357-r3/logs/r3-fb.log	2545	ee46ad9ad366aa2178e47b3b265de2aaad1d682e7fac2a5f2ca6c31ccf66e59c	OK
+g7-357-r3/logs/r3-g72-on.log	2545	de4ba9841ce94efa3bab821bad4392e2fe7b040d3c9a0aea0d7b834e9e389772	OK
+g7-357-r3/logs/r3-off.log	2545	f5022b10a6afad7d4d0f3eec7c3add8c0876f1906a20023f1984b6e106a7ea1c	OK
+g7-357-r3/logs/r3-p1-off.log	2545	fac523a89f99e1e47a34dd73b455f9978b353c3a185cb5341c7da963a8376ed1	OK
+g7-357-r3/logs/r3-p1-on.log	2545	b06f3a8494eb093d5d212937a7d542603041d0a1a8864043185a84279a79124a	OK
+g7-357-r3/logs/r3-p2-off.log	2545	aef68cbfe3e8dab33a7f610464303dca6b192658652b3763a6b6f559407db0f9	OK
+g7-357-r3/logs/r3-p2-on.log	2449	aa37dfb3b259defc73f95d1d7bb55412ab9ecdf1e0e76fcc8cbc0509cec63068	OK
+g7-357-r3/logs/r3-p3-off.log	2545	a78cd35625bfda696f794c6f70744e1805ff5e09547fa9d72e234fd7e97b3a3d	OK
+g7-357-r3/logs/r3-p3-on.log	2681	24f9cceac26f0db93da271737fdfe673921e44970b18b8a58a2d9f4760de948b	OK
+g7-357-r3/logs/r3-resource.log	5240	ae86d9204935638482cea9c095168f4bd7e784ba358976879af7285684357b89	OK
+g7-357-r3/work/g7r3.py	29234	07bc9baca2eb9450c2c345b2d206908670bd56991acb53ad23af7ed2e0eb6144	OK
+g7-357-r3/work/runner-configpath.log	237	ac128088825ececd1ac85430570a89ef84b0b8bf04781606e76fed61203c6e58	OK
+g7-357-r3/work/runner-main.log	819	0737e9faed8d8627d0798da3f45dd661cffedd69d357a84dba662e1dc5f91ab4	OK
+g7-357-r3/work/runner-namedtests.log	17	7bdc8a43d6af6093783c25e7a77af7c0b618f5bdbc47c56e3da590cc7ca05d8a	OK
+g7-357-r3/work/runner-resource.log	147	539521de5007945e87d733805e8a4fc6cbd20ae62baaf6a3b6833351d0c37262	OK
+g7-357-r4/logs/cfgpath.log	1992	eb03f863f0ccfb0b6ac01914f6f1e1853d73ba58d4c51ba9e3ed963f4ee114a3	OK
+g7-357-r4/logs/r4-fb.log	3800	01e47b9c849702d123cb11ac58cd260f06564641fba0f2254407cc27fe58f61c	OK
+g7-357-r4/logs/r4-g72-on.log	3800	efb3953d22cedd074b4949f3b7a8eb0628c757b83323b2eebb7d1f1a7b2bc084	OK
+g7-357-r4/logs/r4-off.log	3800	dc0f234abd766f94765ed713915f62bfb6f1b9bdb39bec37ada7b6555b511d28	OK
+g7-357-r4/logs/r4-p1-off.log	3145	695c246e906030734d50f604a79142e1adeb541c8574757e60886d5bc8dbae23	OK
+g7-357-r4/logs/r4-p1-on.log	3800	eb9952a87477dc965bbe9b27e85c308fc6351cdf23c38e0774c41197b4e82a5c	OK
+g7-357-r4/logs/r4-p2-off.log	3800	6b0e4c77ba1759daa4060632be2f29a160e069b55bcc7dd9935631ab826b94cc	OK
+g7-357-r4/logs/r4-p2-on.log	3800	aeafa17f0444e6a2382f8148403d580cbf9f099557a33edc59f236c5c9b46526	OK
+g7-357-r4/logs/r4-p3-off.log	3800	f5a3e440d58ab14becafd7585cb7bb49bc5de3dbca1605566cd9100ff2b57c57	OK
+g7-357-r4/logs/r4-p3-on.log	3800	6f5103bf679daa16c4c42f9e47a4cd982a71a4f4c70d01822ed1ec1a4012f1f3	OK
+g7-357-r4/logs/r4-resource.log	4542	986fd57e9483a23f50301e924f9f575756b394638396ee2a78b899c57bb64962	OK
+g7-357-r4/work/cfg-stdout.log	237	ac128088825ececd1ac85430570a89ef84b0b8bf04781606e76fed61203c6e58	OK
+g7-357-r4/work/direct_probe.py	6786	25a981c08b99ebfb0d8756bbbe9f640813d00bfd08962ac83e354d6d01c1190c	OK
+g7-357-r4/work/direct_probe2.py	6244	f73481bb544d3b814baf391f85da0ced4b091cf78f273cafc451d7fdc8d5d2af	OK
+g7-357-r4/work/g7r4.py	27199	1eda095739d972293e75e2d477b1a8aac917dcbc9d446d2648f8bfbafe3a6e60	OK
+g7-357-r4/work/main-stdout.log	865	93fc3579099cd15234f6a8026ef33529b2eb9747fc014321919f10c39ff30522	OK
+g7-357-r4/work/main2-stdout.log	898	9e1bdd7c5e886ee5b0918e88dd98236fe40de18c6f50c70ef1cac8bdf025ed44	OK
+g7-357-r4/work/named-stdout.log	17	7bdc8a43d6af6093783c25e7a77af7c0b618f5bdbc47c56e3da590cc7ca05d8a	OK
+g7-357-r4/work/probe-stdout.log	5872	a0effa66cf6ce409610b98f30e30c7fa5ec481c9ee542b2cd9a92ae5145e52fd	OK
+g7-357-r4/work/probe2-stdout.log	2643	7f5164aad0fb22f3f49bcce3e6e8cce9561e688a1971868f0167937bf32270a7	OK
+g7-357-r4/work/resource-stdout.log	147	4e56b08abec1e634aad9a7284fbb2fa79559367ef7cd30b3811c6888eb2970a8	OK
+g7-357-r4/work/runner-r4-configpath.log	237	ac128088825ececd1ac85430570a89ef84b0b8bf04781606e76fed61203c6e58	OK
+g7-357-r4/work/runner-r4-main.log	898	9e1bdd7c5e886ee5b0918e88dd98236fe40de18c6f50c70ef1cac8bdf025ed44	OK
+g7-357-r4/work/runner-r4-namedtests.log	17	7bdc8a43d6af6093783c25e7a77af7c0b618f5bdbc47c56e3da590cc7ca05d8a	OK
+g7-357-r4/work/runner-r4-resource.log	147	4e56b08abec1e634aad9a7284fbb2fa79559367ef7cd30b3811c6888eb2970a8	OK
+archived_count=80 total_lines=80
+== temporary binaries (SHA ledger only, NOT copied into repo; deleted with staging) ==
+/opt/data/cache/scratch/g7-357/bin/mirror-lens-cur	16691360	50f30efade7989b0f46d8a278835217531cf82f450585d10d7abaef0b9859719
+/opt/data/cache/scratch/g7-357/bin/mirror-lens-fb	16531616	e47f096ecb89949b07c4b2f1c1b06001268e153bd583e81948a0785e880ed1a0
+/opt/data/cache/scratch/g7-357-r4/bin/mirror-lens-cur	16691360	50f30efade7989b0f46d8a278835217531cf82f450585d10d7abaef0b9859719
+== staging DB copies inventoried (NOT copied; deleted with staging; evidence summaries already in g7/) ==
+db_file_count=60
+/opt/data/cache/scratch/g7-357-r2/staging/g72-on/data/mirror-lens.db	401408
+/opt/data/cache/scratch/g7-357-r2/staging/g78-p1-off/data/mirror-lens.db	401408
+/opt/data/cache/scratch/g7-357-r2/staging/g78-p1-on/data/mirror-lens.db	401408
+/opt/data/cache/scratch/g7-357-r2/staging/g78-p2-off/data/mirror-lens.db	401408
+/opt/data/cache/scratch/g7-357-r2/staging/g78-p2-on/data/mirror-lens.db	401408
+/opt/data/cache/scratch/g7-357-r2/staging/g78-p3-off/data/mirror-lens.db	405504
+/opt/data/cache/scratch/g7-357-r2/staging/g78-p3-on/data/mirror-lens.db	401408
+/opt/data/cache/scratch/g7-357-r2/staging/resource2/data/mirror-lens.db	430080
+/opt/data/cache/scratch/g7-357-r3/staging/cfgpath/data/mirror-lens.db	397312
+/opt/data/cache/scratch/g7-357-r3/staging/cfgpath/data/mirror-lens.db-shm	32768
+/opt/data/cache/scratch/g7-357-r3/staging/cfgpath/data/mirror-lens.db-wal	247232
+/opt/data/cache/scratch/g7-357-r3/staging/r3-fb/data/mirror-lens.db	401408
+/opt/data/cache/scratch/g7-357-r3/staging/r3-g72-on/data/mirror-lens.db	401408
+/opt/data/cache/scratch/g7-357-r3/staging/r3-g72-on/data/mirror-lens.db-shm	32768
+/opt/data/cache/scratch/g7-357-r3/staging/r3-g72-on/data/mirror-lens.db-wal	0
+/opt/data/cache/scratch/g7-357-r3/staging/r3-off/data/mirror-lens.db	401408
+/opt/data/cache/scratch/g7-357-r3/staging/r3-p1-off/data/mirror-lens.db	401408
+/opt/data/cache/scratch/g7-357-r3/staging/r3-p1-on/data/mirror-lens.db	401408
+/opt/data/cache/scratch/g7-357-r3/staging/r3-p2-off/data/mirror-lens.db	401408
+/opt/data/cache/scratch/g7-357-r3/staging/r3-p2-on/data/mirror-lens.db	401408
+/opt/data/cache/scratch/g7-357-r3/staging/r3-p3-off/data/mirror-lens.db	401408
+/opt/data/cache/scratch/g7-357-r3/staging/r3-p3-on/data/mirror-lens.db	401408
+/opt/data/cache/scratch/g7-357-r3/staging/r3-resource/data/mirror-lens.db	430080
+/opt/data/cache/scratch/g7-357-r4/staging/cfgpath/data/mirror-lens.db	397312
+/opt/data/cache/scratch/g7-357-r4/staging/cfgpath/data/mirror-lens.db-shm	32768
+/opt/data/cache/scratch/g7-357-r4/staging/cfgpath/data/mirror-lens.db-wal	247232
+/opt/data/cache/scratch/g7-357-r4/staging/r4-fb/data/mirror-lens.db	401408
+/opt/data/cache/scratch/g7-357-r4/staging/r4-g72-on/data/mirror-lens.db	401408
+/opt/data/cache/scratch/g7-357-r4/staging/r4-off/data/mirror-lens.db	401408
+/opt/data/cache/scratch/g7-357-r4/staging/r4-p1-off/data/mirror-lens.db	401408
+/opt/data/cache/scratch/g7-357-r4/staging/r4-p1-on/data/mirror-lens.db	401408
+/opt/data/cache/scratch/g7-357-r4/staging/r4-p2-off/data/mirror-lens.db	401408
+/opt/data/cache/scratch/g7-357-r4/staging/r4-p2-on/data/mirror-lens.db	401408
+/opt/data/cache/scratch/g7-357-r4/staging/r4-p3-off/data/mirror-lens.db	401408
+/opt/data/cache/scratch/g7-357-r4/staging/r4-p3-on/data/mirror-lens.db	401408
+/opt/data/cache/scratch/g7-357-r4/staging/r4-resource/data/mirror-lens.db	430080
+/opt/data/cache/scratch/g7-357/staging/configpath/data/mirror-lens.db	360448
+/opt/data/cache/scratch/g7-357/staging/fb-full/data/mirror-lens.db	401408
+/opt/data/cache/scratch/g7-357/staging/off-full/data/mirror-lens.db	397312
+/opt/data/cache/scratch/g7-357/staging/off-full/data/mirror-lens.db-shm	32768
+/opt/data/cache/scratch/g7-357/staging/off-full/data/mirror-lens.db-wal	2027072
+/opt/data/cache/scratch/g7-357/staging/on-full/data/mirror-lens.db	401408
+/opt/data/cache/scratch/g7-357/staging/probe1/data/mirror-lens.db	360448
+/opt/data/cache/scratch/g7-357/staging/probe1/data/mirror-lens.db-shm	32768
+/opt/data/cache/scratch/g7-357/staging/probe1/data/mirror-lens.db-wal	0
+/opt/data/cache/scratch/g7-357/staging/resource/data/mirror-lens.db	397312
+/opt/data/cache/scratch/g7-357/staging/resource/data/mirror-lens.db-shm	32768
+/opt/data/cache/scratch/g7-357/staging/resource/data/mirror-lens.db-wal	1907592
+/opt/data/cache/scratch/g7-357/staging/speed-p1-off/data/mirror-lens.db	401408
+/opt/data/cache/scratch/g7-357/staging/speed-p1-on/data/mirror-lens.db	401408
+/opt/data/cache/scratch/g7-357/staging/speed-p2-off/data/mirror-lens.db	401408
+/opt/data/cache/scratch/g7-357/staging/speed-p2-on/data/mirror-lens.db	401408
+/opt/data/cache/scratch/g7-357/staging/speed-p3-off/data/mirror-lens.db	401408
+/opt/data/cache/scratch/g7-357/staging/speed-p3-on/data/mirror-lens.db	401408
+/opt/data/cache/scratch/g7-357/staging/subsetA-on/data/mirror-lens.db	401408
+/opt/data/cache/scratch/g7-357/staging/subsetB-on/data/mirror-lens.db	401408
+/opt/data/cache/scratch/g7-357/staging/subsetC-on/data/mirror-lens.db	401408
+/opt/data/cache/scratch/g7-357/staging/template/data/mirror-lens.db	397312
+/opt/data/cache/scratch/g7-357/staging/template/data/mirror-lens.db-shm	32768
+/opt/data/cache/scratch/g7-357/staging/template/data/mirror-lens.db-wal	0
+RC=0

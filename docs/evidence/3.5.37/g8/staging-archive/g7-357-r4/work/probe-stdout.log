@@ -1,0 +1,37 @@
+sources 39
+1 docker.m.daocloud.io man 401 full 401 73 0.0036 fullsha False r206 False dcd False spd 0.0033 
+2 docker.1ms.run man 401 full 401 206 0.005 fullsha False r206 False dcd False spd 0.0051 
+3 dockerproxy.net man 500 full 200 29795825 3.9646 fullsha True r206 False dcd True spd 1.1267 
+4 docker.xuanyuan.me man 403 full 403 239 0.0024 fullsha False r206 False dcd False spd 0.0023 
+5 hub1.nat.tf man 502 full 502 150 0.0008 fullsha False r206 False dcd False spd 0.0008 
+6 docker.1panel.dev man None full None 0 0.0 fullsha False r206 False dcd False spd None ConnectionError: ('Connection aborted.', ConnectionResetError(104, 'Connection reset by peer'))
+7 docker.1panel.top man 429 full 429 5552 0.0733 fullsha False r206 False dcd False spd 0.0723 
+8 docker.fxxk.dedyn.io man 401 full 401 157 0.0001 fullsha False r206 False dcd False spd 0.0002 
+9 dockerproxy.cn man None full None 0 0.0 fullsha False r206 False dcd False spd None ConnectTimeout: HTTPSConnectionPool(host='dockerproxy.cn', port=443): Max retries exceeded with url: /v2/library/ubuntu/blobs/sha256:973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55 (Caused by ConnectTimeoutError(<HTTPSC
+10 dockerpull.org man 404 full 404 146 0.0 fullsha False r206 False dcd False spd 0.0021 
+11 docker.1panel.work man None full None 0 0.0 fullsha False r206 False dcd False spd None SSLError: HTTPSConnectionPool(host='docker.1panel.work', port=443): Max retries exceeded with url: /v2/library/ubuntu/blobs/sha256:973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55 (Caused by SSLError(SSLEOFError(8,
+12 docker.anye.icu man None full None 0 0.0 fullsha False r206 False dcd False spd None SSLError: HTTPSConnectionPool(host='docker.anye.icu', port=443): Max retries exceeded with url: /v2/library/ubuntu/blobs/sha256:973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55 (Caused by SSLError(SSLEOFError(8, '[
+13 docker.hpcloud.cloud man None full None 0 0.0 fullsha False r206 False dcd False spd None SSLError: HTTPSConnectionPool(host='docker.hpcloud.cloud', port=443): Max retries exceeded with url: /v2/library/ubuntu/blobs/sha256:973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55 (Caused by SSLError(SSLEOFError(
+14 docker.rainbond.cc man None full None 0 0.0 fullsha False r206 False dcd False spd None SSLError: HTTPSConnectionPool(host='docker.rainbond.cc', port=443): Max retries exceeded with url: /v2/library/ubuntu/blobs/sha256:973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55 (Caused by SSLError(SSLEOFError(8,
+15 docker.unsee.tech man None full None 0 0.0 fullsha False r206 False dcd False spd None SSLError: HTTPSConnectionPool(host='docker.unsee.tech', port=443): Max retries exceeded with url: /v2/library/ubuntu/blobs/sha256:973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55 (Caused by SSLError(SSLEOFError(8, 
+16 gh-proxy.com man 404 full 404 41829 0.0094 fullsha False r206 False dcd False spd 0.0491 
+17 ghfast.top man 403 full 403 14 0.0 fullsha False r206 False dcd False spd 0.0 
+18 ghproxy.net man 403 full 403 248 0.0 fullsha False r206 False dcd False spd 0.0 
+19 gh.llkk.cc man 200 full 200 1689 0.0238 fullsha False r206 False dcd False spd 0.0229 
+20 ghproxy.com man None full None 0 0.0 fullsha False r206 False dcd False spd 0.0 ReadTimeout: HTTPSConnectionPool(host='ghproxy.com', port=443): Read timed out. (read timeout=120)
+21 mirror.ghproxy.com man None full None 0 0.0 fullsha False r206 False dcd False spd None ConnectTimeout: HTTPSConnectionPool(host='mirror.ghproxy.com', port=443): Max retries exceeded with url: /v2/library/ubuntu/blobs/sha256:973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55 (Caused by ConnectTimeoutError(<HT
+22 github.moeyy.xyz man None full None 0 0.0 fullsha False r206 False dcd False spd None ConnectTimeout: HTTPSConnectionPool(host='github.moeyy.xyz', port=443): Max retries exceeded with url: /v2/library/ubuntu/blobs/sha256:973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55 (Caused by ConnectTimeoutError(<HTTP
+23 gh.jasonzeng.dev man None full None 0 0.0 fullsha False r206 False dcd False spd None SSLError: HTTPSConnectionPool(host='gh.jasonzeng.dev', port=443): Max retries exceeded with url: /v2/library/ubuntu/blobs/sha256:973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55 (Caused by SSLError(SSLEOFError(8, '
+24 gh.xxooo.cf man None full None 0 0.0 fullsha False r206 False dcd False spd None SSLError: HTTPSConnectionPool(host='gh.xxooo.cf', port=443): Max retries exceeded with url: /v2/library/ubuntu/blobs/sha256:973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55 (Caused by SSLError(SSLEOFError(8, '[SSL:
+25 ghcr.dockerproxy.com man 404 full 500 293 0.0006 fullsha False r206 False dcd False spd 0.0004 
+26 ghcr.nju.edu.cn man 404 full 500 198 0.0004 fullsha False r206 False dcd False spd 0.0004 
+27 docker-registry.nmqu.com man 401 full 401 157 0.0005 fullsha False r206 False dcd False spd 0.0005 
+28 docker.1panel.live man 403 full 403 27 0.0003 fullsha False r206 False dcd False spd 0.0003 
+29 docker.367231.xyz man 200 full 200 29795825 5.7666 fullsha True r206 True dcd False spd 3.8709 
+30 docker.amingg.com man 403 full 403 5490 0.0028 fullsha False r206 False dcd False spd 0.0141 
+31 docker.fnnas.com man 401 full 200 29795825 18.585 fullsha True r206 True dcd True spd 18.7624 
+32 docker.hlmirror.com man 401 full 401 199 0.0009 fullsha False r206 False dcd False spd 0.0004 
+33 docker.sparkcr.cn man 401 full 401 73 0.0011 fullsha False r206 False dcd False spd 0.0012 
+34 docker.xuanyuan.dev man 401 full 401 274 0.0013 fullsha False r206 False dcd False spd 0.0012 
+35 docker.xuanyuan.run man 401 full 401 274 0.0002 fullsha False r206 False dcd False spd 0.0005 
+36 dockerproxy.cool man 200 full 200 29795825 0.0655 fullsha True r206 True dcd True spd 1.2877 
