@@ -1,0 +1,11 @@
+{
+  "grouping": "A=\u6bcf\u5bf9\u6267\u884c\u5e8f\u7b2c1\u6837\u672c(n=12), B=\u7b2c2\u6837\u672c(n=12); \u540c\u4e00ttfb-cand.bin, slot\u4ec5\u6267\u884c\u5e8f\u6807\u7b7e",
+  "median_A_ms": 1.2148240000000001,
+  "median_B_ms": 1.2314675,
+  "rel_B_vs_A_pct": 1.3700338485245442,
+  "mw_exact_two_sided_p": 0.2913426592252814,
+  "mw_exact_greater_p": 0.1456713296126407,
+  "n_A": 12,
+  "n_B": 12,
+  "verdict": "PASS"
+}

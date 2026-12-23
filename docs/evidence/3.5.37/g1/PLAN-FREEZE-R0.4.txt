@@ -1,0 +1,17 @@
+Mirror Lens 3.5.37 任务书冻结记录（R0.4 / G6 单项放大样本复测条款）
+冻结时间：2026-12-23T09:54:07+08:00
+R0.4 任务书 SHA-256：53d21f788765599359112ef51483a08076c4ae2f99a17f235aae94165c72a9c2
+R0.4 任务书 git blob（hash-object）：cf8b5b381a0d490b3a43d20ecdbea544b1712354
+R0.4 任务书路径：docs/3.5.37-unattended-delivery-taskbook-R0.4.md（642 行）
+交叉索引（不覆盖）：
+  R0.3 冻结记录 docs/evidence/3.5.37/g1/PLAN-FREEZE-R0.3.txt（SHA f986db513cdd768aac746c5b14721658a2d5a8f51a548439824be2413630e66d，blob 83a86265e56bd41519582fa36929553df4579986）
+  R0.2 冻结记录 docs/evidence/3.5.37/g1/PLAN-FREEZE.txt（SHA 0e270edcbe44de88eba4d859a1b29f6ce46fc2501dcbe0bc55fec7e351e19874，blob 68347119cf587f0b0982fec28cc41302839c85db）
+修订范围：仅 §8.2 增补「单项放大样本复测」分档条款并订正尾段「不得再重跑」表述范围；其余与 R0.3 逐字节一致（636→642 行，差异仅文首/§8.2/文末三 hunk）；T01–T24、G4/G5/G7/G8 判据、§12 授权边界零改动。
+所有者硬约束：不允许性能退化。放大复测不改门槛（ns/op P50 5%、B/op 1%、allocs 中位相同、TTFB 操作带 5%）、不改检验方法（25v25 正态近似+CC 预声明、12v12 与合并 8×8 精确枚举）、不删项、不挑样本；复测仍越任一门槛或检验显著即维持 FAIL。
+复核轮次：B线 review-R04-B.md CHANGES_REQUIRED（六条）→ A2/B2 双 CHANGES_REQUIRED（计数域/归档/自配对）→ A3/B3 双 PASS（review-R04-A3.md、review-R04-B3.md）。
+复测前置复算锚点（基线 fb25614 vs 候选 6c5a497）：
+  正式档 Anon：27 包集合两树一致、链文件 diff 0（checkTarget 函数体逐字未变）、DiskUsage 四调用点（api/janitor/并行预算）不在 manifest 命中链、A/A −0.055% PASS、Holm27 p=0.511364、首轮 −1.297% 未越线、档内仅此项 fail；复测 25×25 P50 −1.371097%。
+  TTFB 档：+5.319449% 越带、前轮 +0.715877%、合并 8×8 +1.933234% 精确单侧 p=0.164103、stream.go:1213 惰性与 nil 空转逐 hunk 清单归档、harness main.go SHA fd28d459…3179；候选侧自配对 12 对中位差 +1.370034%、双侧精确 p=0.291343；复测 12×12 P50 −2.091458%（精确 p=0.578582）。
+时序追认：放大复测样本实测 2026-12-23 08:29–08:43，先于 R0.4 定稿；R0.4 按追认适用登记于 §8.2 与 amplified-confirm/README.md，以冻结后独立复核替代事前复核。
+归档：docs/evidence/3.5.37/g6/amplified-confirm/（9 文件 + SHA256SUMS.txt 全 OK，含链清单/逐 hunk 清单/自配对样本与脚本）。
+冻结纪律：R0.4 字节自此不变；任何实质变更另起 R0.5，不覆盖 R0.2/R0.3/R0.4。
