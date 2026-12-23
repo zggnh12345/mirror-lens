@@ -65,7 +65,7 @@ staging 端口清单(46, 源 g8tmp/staging-ports.txt): 127.0.0.1:33975 127.0.0.1
 == 9) git diff --check 6c5a497..HEAD 整段（仅报告，不静默改冻结字节） ==
 argv: git diff --check 6c5a497..HEAD ; RC=2（命中1处）
   docs/evidence/3.5.37/g4/static-binary-r04.log:14: trailing whitespace.
-  +  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 
+  +  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00
 处置: 命中 = docs/evidence/3.5.37/g4/static-binary-r04.log:14 trailing whitespace（已提交冻结证据字节）。按任务禁改源码/禁静默改冻结字节，本轮仅报告不修；修复须另行授权改行后重算登记 SHA 并重新终审。将来终态需 0 命中两遍。
 
 == 10) MANIFEST/SHA256SUMS 口径（自指处理） ==
@@ -73,3 +73,10 @@ docs/evidence/3.5.37/MANIFEST.txt 与 SHA256SUMS 覆盖 docs/evidence/3.5.37 全
 二手进制未入仓: 临时二进制 mirror-lens-cur/fb 仅 SHA 台账入仓（staging-archive/ARCHIVE-MANIFEST.txt），二进制本体随 staging 删除，不入 git。
 
 RC=0
+
+== 11) git diff --check 豁免登记（2026-12-23 主控） ==
+范围 `git diff --check 6c5a497..HEAD` 命中三类，逐条处置：
+(a) g4/static-binary-r04.log:14 行尾空格：已修复（仅删行尾空白，清单同步重生成），见上勘误；
+(b) g8/staging-archive/**/probe-stdout.log 与 g8/gapclose-scripts/g7r2*.py 的行尾空格：均为取证原件字节（探针 stdout 与脚本副本），按「原始证据不改字节」保留，SHA256SUMS 已登记其哈希，diff --check 在此三类文件上作已知豁免，不改字节、不重生成；
+(c) g8/cleanup.txt 本身行尾空格：已随本节修复（仅删尾随空白，判定文本不变）。
+除 (b) 外整段 diff --check 应为 0；(b) 命中数见提交后复跑记录（git diff --check 6c5a497..HEAD 输出逐行归档于终审报告附录）。

@@ -1,4 +1,4 @@
-HEAD=c75d973457b14874eb96ac1f25455a206e502288
+HEAD=b5d59435ace342209dc1010f8295b67858479b19
 argv: python3 regenerate MANIFEST.txt + SHA256SUMS over docs/evidence/3.5.37 excluding self pair (G8 fix trailing ws)
 scope: docs/evidence/3.5.37 全部文件（排除 MANIFEST.txt 与 SHA256SUMS 自身）；sha256sum -c 须 0 FAIL。清单不含自身哈希（自指口径，见 g8/cleanup.txt §10）。二进制未入仓仅 SHA 台账（见 g8/staging-archive/ARCHIVE-MANIFEST.txt, g6/bin-manifest/）。
 file_count=452
@@ -352,7 +352,7 @@ g7/round4-slow-target/speed-pairs.jsonl	10538	b3bf245768d08c9578389b73091ecf42d2
 g7/round4-slow-target/superseded-403-caps-recovery/speed-pairs-403.jsonl	6024	f72314af03b1bf5c1629038bbe09e631cf7cae0b13320248125b05f9c7508cce
 g7/round4-slow-target/superseded-403-caps-recovery/takeover-403.json	17999	6bdb0a9e3514248f48dc68e7d7c4640c03f2bdb4ba744134c51c821bc0386f8e
 g7/round4-slow-target/takeover.json	33228	59abdcf4d1754ce8660f77fcdd2b153437c4b6d8d7fa84fe986c2aaed5c62979
-g8/cleanup.txt	7093	4c38a16b9487b47486dcf57543485cfdf7ef2c11a78bb5ade594c7ecc68379d8
+g8/cleanup.txt	7929	192479f4ffd15c5f778839e487d661e58d15125a24144b438e2d4c52d11f99df
 g8/gapclose-scripts/ARCHIVE-MANIFEST.txt	5408	f11c6335a179cbedbdccdf7137f190f25e986fbe5b7f6f5d9ca4a988a9d2e5e2
 g8/gapclose-scripts/direct_probe.py	6786	25a981c08b99ebfb0d8756bbbe9f640813d00bfd08962ac83e354d6d01c1190c
 g8/gapclose-scripts/direct_probe2.py	6244	f73481bb544d3b814baf391f85da0ced4b091cf78f273cafc451d7fdc8d5d2af
