@@ -1,0 +1,21 @@
+HEAD=8fb1c8cdf3842e53b8104fe89f8718b4581474ad argv: /opt/data/cache/scratch/toolchain/go/bin/go test -race -v ./internal/store/ -run '^TestRegistryCandidateLatency$' -count=5 -timeout 10m
+started=2026-12-23T10:26:14+08:00
+=== RUN   TestRegistryCandidateLatency
+    perf_test.go:95: registry candidates n=300 P50=125.362003ms P95=133.894512ms P99=148.329496ms max=151.807655ms
+--- PASS: TestRegistryCandidateLatency (17.72s)
+=== RUN   TestRegistryCandidateLatency
+    perf_test.go:95: registry candidates n=300 P50=125.587324ms P95=135.19734ms P99=138.695829ms max=142.775333ms
+--- PASS: TestRegistryCandidateLatency (17.70s)
+=== RUN   TestRegistryCandidateLatency
+    perf_test.go:95: registry candidates n=300 P50=125.981822ms P95=136.639469ms P99=144.388157ms max=146.112912ms
+--- PASS: TestRegistryCandidateLatency (17.85s)
+=== RUN   TestRegistryCandidateLatency
+    perf_test.go:95: registry candidates n=300 P50=125.898049ms P95=135.55048ms P99=139.414803ms max=146.086927ms
+--- PASS: TestRegistryCandidateLatency (17.77s)
+=== RUN   TestRegistryCandidateLatency
+    perf_test.go:95: registry candidates n=300 P50=126.490856ms P95=141.275568ms P99=145.312352ms max=145.608249ms
+--- PASS: TestRegistryCandidateLatency (17.89s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/store	89.936s
+RC=0
+finished=2026-12-23T10:27:44+08:00

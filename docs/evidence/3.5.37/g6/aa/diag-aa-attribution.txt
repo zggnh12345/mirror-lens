@@ -1,0 +1,24 @@
+G6 DIAGNOSTIC A/A OUT-OF-BAND ATTRIBUTION (taskbook §8.2 four steps)
+run1 archive: diag/run1/ (7 rounds x 3 diagnostics x 2 identical-byte candidate copies)
+
+STEP 1 — environment verbatim check:
+  GOFLAGS=-buildvcs=false GOMAXPROCS=1 GOGC=100 TMPDIR=/tmp GOTOOLCHAIN=local
+  CPU_BIND=taskset -c 0; go1.27.3 linux/amd64; compiled binaries cand-a-gateway.test / cand-b-gateway.test
+  sha256(a)=9650f42713e76dbae4a9622cfe93b26568cb417058f4f37fef97740561d5e93d
+  sha256(b)=9650f42713e76dbae4a9622cfe93b26568cb417058f4f37fef97740561d5e93d
+  cmp: byte-identical; no env drift vs PLAN-G6-FREEZE.txt; no concurrent go test/benchmark.
+
+STEP 2 — last-round drift check:
+  BenchmarkHandoverRingAppendAndCompare run1 R7: a=3138 ns/op, b=3099 ns/op (+1.26%);
+  R1..R7 a median 3111, b median 3091; deviation concentrated in R1 a=3291 ns/op (single warmup outlier),
+  NOT last-round common drift affecting both copies (R7 both copies within normal band).
+  ns/op MW two-sided p=0.01282, Holm p=0.03846 across 3 diagnostics (<0.05); P50 rel diff +0.972% (<=5%),
+  B/op 0/0, allocs 0/0; absolute budgets all OK (max 57999/3291/7730 ns; 0/0/65535 B; 0/0/0 allocs).
+
+STEP 3 — fixture saturation check:
+  g6_diag_bench_test.go: three diagnostics are pure in-memory hot-path loops (overlapRing, probeBuffer,
+  recoveryOwned write chunk); no origin_events, no digest_violation, no upstream wait boundary.
+  No fixture saturation / fixture wait boundary present; ~3us/op ring benchmark is sensitive to CPU jitter.
+
+STEP 4 — whole-round rerun (ONLY ONE rerun allowed by §8.2; no single-scenario rerun, no cherry-pick):
+  rerun all 3 diagnostics x 7 rounds x 2 identical-byte copies -> diag/run2/

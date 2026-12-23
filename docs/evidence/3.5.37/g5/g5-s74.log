@@ -1,0 +1,12 @@
+=== RUN   TestHTTP2NoHijackAbortAndOrdering
+    http2_no_hijack_test.go:127: ① 正常响应: h2=HTTP/2.0 字节数=31 连续一致 SHA=4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25
+    http2_no_hijack_test.go:188: ② abort 路径: h2=HTTP/2.0 实读=15/31 读错误=stream error: stream ID 1; INTERNAL_ERROR; received from peer 收尾=ErrAbortHandler
+    http2_no_hijack_test.go:206: ③ 资源回收(2s): goroutine 13→13 (Δ0), FD 19→19 (Δ0)
+--- PASS: TestHTTP2NoHijackAbortAndOrdering (2.27s)
+=== RUN   TestTailHoldDelaysLastBytesUntilVerify
+2026/12/23 00:08:12 并行填充完成：docker:blob:abc 9437184 字节，5 段 × 2 源，用时 40ms（镜像A 333.1MB/s，官方 0.0MB/s）
+2026/12/23 00:08:12 并行填充：整份校验失败，不入缓存：期望 5442747d5b57527d04199d7fae7335a74332192c51d3101fe01a913934719294 实得 dba2d359ac02039e90198cf61558f1edf8f51db79c14baa16284e941c4606a76 ([镜像A 官方])
+--- PASS: TestTailHoldDelaysLastBytesUntilVerify (0.16s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	2.435s
+RC_S74=0

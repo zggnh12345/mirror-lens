@@ -1,0 +1,39 @@
+# 环境逐字对照：g6/final/PLAN-G6-FREEZE-final.txt:21-39 vs g6/final-rerun/PLAN-G6-FREEZE-R0.3-rerun.txt
+FINAL (old round)                                                                                    | FINAL-RERUN (R0.3)
+=== ENVIRONMENT (FROZEN; identical to run1) ===                                                      | === ENVIRONMENT (FROZEN; verbatim identical to g6/final/PLAN-G6-FREEZE-final.txt:21-39) ===
+GO=/opt/data/cache/scratch/toolchain/go/bin/go                                                       | GO=/opt/data/cache/scratch/toolchain/go/bin/go
+GOFLAGS=-buildvcs=false                                                                              | GOFLAGS=-buildvcs=false
+GOMAXPROCS=1                                                                                         | GOMAXPROCS=1
+GOGC=100                                                                                             | GOGC=100
+TMPDIR=/tmp                                                                                          | TMPDIR=/tmp
+GOTOOLCHAIN=local                                                                                    | GOTOOLCHAIN=local
+GOPATH=/opt/data/cache/scratch/g0-gopath                                                             | GOPATH=/opt/data/cache/scratch/g0-gopath
+GOCACHE=/opt/data/cache/scratch/g0-gocache                                                           | GOCACHE=/opt/data/cache/scratch/g0-gocache
+GOMODCACHE=/opt/data/cache/scratch/g0-gomodcache                                                     | GOMODCACHE=/opt/data/cache/scratch/g0-gomodcache
+TZ=Asia/Shanghai                                                                                     | TZ=Asia/Shanghai
+PATH=/opt/data/cache/scratch/toolchain/go/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin | PATH=/opt/data/cache/scratch/toolchain/go/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+HOME=/opt/data                                                                                       | HOME=/opt/data
+CPU_BIND=taskset -c 0                                                                                | CPU_BIND=taskset -c 0
+go version: go version go1.27.3 linux/amd64                                                          | go version: go version go1.27.3 linux/amd64
+nproc: 8                                                                                             | nproc: 8
+current affinity: pid 389666's current affinity list: 0-7                                            | current affinity: pid 399734's current affinity list: 0-7
+python3: Python 3.14.9 (stdlib only; scipy NOT installed)                                            | python3: Python 3.14.9 (stdlib only; scipy NOT installed)
+host: 2a1d741158c9; kernel: 6.18.18.c1274-trim; uptime: 06:05:07 up 11 days, 19:29,  0 users,  load average: 0.82, 1.05, 1.07 | host: 2a1d741158c9; kernel: 6.18.18.c1274-trim; uptime: 07:32:58 up 11 days, 20:57,  0 users,  load average: 1.11, 0.96, 0.78
+=== DF PRE-SAMPLING ===                                                                              | === DF PRE-SAMPLING ===
+
+逐字一致（冻结环境设定 GO..HOME / CPU_BIND / go version / nproc / python3）: True
+host+kernel 同为 2a1d741158c9 / 6.18.18.c1274-trim；差异仅为动态字段（PID、uptime/load average、df 用量），非环境设定
+
+=== 旧轮 DF 峰值附录（逐字） ===
+=== POST-SAMPLING DF PEAK APPENDIX (frozen fields above unchanged) ===
+peak observed during all sampling phases (df -P /opt/data/cache/scratch):
+  /dev/mapper/...   932962304   369749628   554324068      41% /opt/data
+  pre-sampling used 369557644 KiB (40%) -> peak used 369749628 KiB (41%), delta +191984 KiB (~0.18 GiB)
+  phases recorded: compile 369557644 KiB, aa 369746376 KiB, formal 369749628 KiB, diag 369741464 KiB
+  post-run final df: 369742592 KiB (41%)
+
+=== 重跑 DF 采样 checkpoint（逐字，见 final-rerun/console.log） ===
+[2026-12-23T07:33:06] df peak checkpoint: /dev/mapper/trim_fc997628_af1d_4029_9375_e600847a8078-0   932962304 369940632 554267432      41% /opt/data
+[2026-12-23T07:36:33] aa complete: 126 samples; df peak checkpoint: /dev/mapper/trim_fc997628_af1d_4029_9375_e600847a8078-0   932962304 370171400 554037208      41% /opt/data
+[2026-12-23T07:39:58] formal complete: 126 samples; df peak checkpoint: /dev/mapper/trim_fc997628_af1d_4029_9375_e600847a8078-0   932962304 370177988 554030780      41% /opt/data
+[2026-12-23T07:41:04] diag complete: 42 samples; df peak checkpoint: /dev/mapper/trim_fc997628_af1d_4029_9375_e600847a8078-0   932962304 370169888 554039072      41% /opt/data

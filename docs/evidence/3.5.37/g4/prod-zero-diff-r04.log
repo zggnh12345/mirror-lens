@@ -1,0 +1,59 @@
+HEAD=fc06e21a045e7d58bf92a2735640a84237226ce3
+ARGV: git diff 6c5a497..HEAD --name-only ; git diff 6c5a497..HEAD -- . ':!docs/evidence' ':!docs/evidence/**' ; git diff 6c5a497..HEAD -- . ':!docs' ; git diff --stat 6c5a497..HEAD
+== git diff --stat 6c5a497..HEAD ==
+ docs/3.5.37-unattended-delivery-taskbook-R0.3.md   | 636 ++++++++++++++++++++
+ docs/3.5.37-unattended-delivery-taskbook-R0.4.md   | 642 +++++++++++++++++++++
+ docs/evidence/3.5.37/g1/PLAN-FREEZE-R0.3.txt       |  18 +
+ docs/evidence/3.5.37/g1/PLAN-FREEZE-R0.4.txt       |  17 +
+ docs/evidence/3.5.37/g1/review-R03-A.md            |  81 +++
+ docs/evidence/3.5.37/g1/review-R03-A2.md           |  77 +++
+ docs/evidence/3.5.37/g1/review-R03-B.md            |  69 +++
+ docs/evidence/3.5.37/g1/review-R03-B2.md           |  73 +++
+ docs/evidence/3.5.37/g1/review-R04-A2.md           |  69 +++
+ docs/evidence/3.5.37/g1/review-R04-A3.md           |  63 ++
+ docs/evidence/3.5.37/g1/review-R04-B.md            | 136 +++++
+ docs/evidence/3.5.37/g1/review-R04-B2.md           |  82 +++
+ docs/evidence/3.5.37/g1/review-R04-B3.md           | 103 ++++
+ .../evidence/3.5.37/g6/amplified-confirm/README.md |  49 ++
+ .../3.5.37/g6/amplified-confirm/SHA256SUMS.txt     |   9 +
+ .../3.5.37/g6/amplified-confirm/anon-confirm.jsonl |  50 ++
+ .../3.5.37/g6/amplified-confirm/run_confirm.py     |  70 +++
+ .../3.5.37/g6/amplified-confirm/run_ttfb_selfaa.py |  93 +++
+ .../3.5.37/g6/amplified-confirm/summary.json       |  17 +
+ .../3.5.37/g6/amplified-confirm/ttfb-confirm.jsonl |  24 +
+ .../g6/amplified-confirm/ttfb-harness-main.go      | 247 ++++++++
+ .../g6/amplified-confirm/ttfb-self-aa-summary.json |  11 +
+ .../3.5.37/g6/amplified-confirm/ttfb-self-aa.jsonl |  24 +
+ 23 files changed, 2660 insertions(+)
+== name-only (all) ==
+docs/3.5.37-unattended-delivery-taskbook-R0.3.md
+docs/3.5.37-unattended-delivery-taskbook-R0.4.md
+docs/evidence/3.5.37/g1/PLAN-FREEZE-R0.3.txt
+docs/evidence/3.5.37/g1/PLAN-FREEZE-R0.4.txt
+docs/evidence/3.5.37/g1/review-R03-A.md
+docs/evidence/3.5.37/g1/review-R03-A2.md
+docs/evidence/3.5.37/g1/review-R03-B.md
+docs/evidence/3.5.37/g1/review-R03-B2.md
+docs/evidence/3.5.37/g1/review-R04-A2.md
+docs/evidence/3.5.37/g1/review-R04-A3.md
+docs/evidence/3.5.37/g1/review-R04-B.md
+docs/evidence/3.5.37/g1/review-R04-B2.md
+docs/evidence/3.5.37/g1/review-R04-B3.md
+docs/evidence/3.5.37/g6/amplified-confirm/README.md
+docs/evidence/3.5.37/g6/amplified-confirm/SHA256SUMS.txt
+docs/evidence/3.5.37/g6/amplified-confirm/anon-confirm.jsonl
+docs/evidence/3.5.37/g6/amplified-confirm/run_confirm.py
+docs/evidence/3.5.37/g6/amplified-confirm/run_ttfb_selfaa.py
+docs/evidence/3.5.37/g6/amplified-confirm/summary.json
+docs/evidence/3.5.37/g6/amplified-confirm/ttfb-confirm.jsonl
+docs/evidence/3.5.37/g6/amplified-confirm/ttfb-harness-main.go
+docs/evidence/3.5.37/g6/amplified-confirm/ttfb-self-aa-summary.json
+docs/evidence/3.5.37/g6/amplified-confirm/ttfb-self-aa.jsonl
+== name-only excluding docs/evidence ==
+docs/3.5.37-unattended-delivery-taskbook-R0.3.md
+docs/3.5.37-unattended-delivery-taskbook-R0.4.md
+== name-only excluding docs/ (production scope) ==
+== production diff (excluding docs/) byte count ==
+0
+VERDICT: PASS if production-scope diff empty (remaining files are docs/evidence+docs taskbooks only)
+RC=0

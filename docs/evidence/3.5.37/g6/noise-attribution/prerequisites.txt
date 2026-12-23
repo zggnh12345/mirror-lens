@@ -1,0 +1,62 @@
+R0.3 §8.2 NOISE-ATTRIBUTION PREREQUISITE RECOMPUTATION
+generated: 2026-12-23T07:43:27+08:00
+script: docs/evidence/3.5.37/g6/noise-attribution/recompute_prerequisites.py
+source evidence: docs/evidence/3.5.37/g6/final/ (untouched)
+baseline: fb25614fcc21b2d0c8a5a06c8cbe3cf1e2bd8f9f
+candidate FINAL_CODE_SHA (production tree, byte-identical to 6c5a497): 6c5a4974d35e333538f281367924ca8b57c11106
+working HEAD (R0.3 frozen-doc commit): ec116231857f829684645b02a349acce7a73a3db
+taskbook R0.3 SHA-256: f986db513cdd768aac746c5b14721658a2d5a8f51a548439824be2413630e66d
+taskbook R0.2 SHA-256 (unchanged): 0e270edcbe44de88eba4d859a1b29f6ce46fc2501dcbe0bc55fec7e351e19874
+stat engine: g6/final/analyze_g6.py (type-7 percentile, exact C(14,7) MW doubled midranks, Holm alpha=0.05)
+
+=== PREREQUISITE 1: call-graph production code zero diff + fixture byte-identical ===
+go list -f '{{join .Imports "\n"}}' ./internal/store direct internal imports (6):
+  github.com/zggnh12345/mirror-lens/internal/endpoint
+  github.com/zggnh12345/mirror-lens/internal/metrics
+  github.com/zggnh12345/mirror-lens/internal/registryhost
+  github.com/zggnh12345/mirror-lens/internal/safehttp
+  github.com/zggnh12345/mirror-lens/internal/store/schema
+  github.com/zggnh12345/mirror-lens/internal/v2auth
+go list -deps internal closure (7):
+  github.com/zggnh12345/mirror-lens/internal/endpoint
+  github.com/zggnh12345/mirror-lens/internal/metrics
+  github.com/zggnh12345/mirror-lens/internal/registryhost
+  github.com/zggnh12345/mirror-lens/internal/safehttp
+  github.com/zggnh12345/mirror-lens/internal/store
+  github.com/zggnh12345/mirror-lens/internal/store/schema
+  github.com/zggnh12345/mirror-lens/internal/v2auth
+git diff --numstat fb25614..6c5a497 -- <7 internal packages> go.mod go.sum: '' => 0 lines
+  internal/gateway/stream_g6_bench_test.go: repo sha256=6fd7b8d60f3be08c7a9afcc8526fe7e12d3b1d82166f968e05e8e6b401f0ffff baseline sha256=6fd7b8d60f3be08c7a9afcc8526fe7e12d3b1d82166f968e05e8e6b401f0ffff cmp_rc=0
+  internal/store/g6_bench_test.go: repo sha256=d8b8042b1d241b0527d6cc76a854167065a4008bad358e51e447bfbdfe119ac4 baseline sha256=d8b8042b1d241b0527d6cc76a854167065a4008bad358e51e447bfbdfe119ac4 cmp_rc=0
+git diff --numstat fb25614..6c5a497 -- internal/store/*_test.go: '' => 0 lines
+benchmark list identical: True
+PREREQUISITE 1: PASS
+
+=== PREREQUISITE 2: candidate-side byte-identical A/A for BenchmarkAddSourceHostG6 ===
+n(a,b)=7/7; P50 a/b=915673.0/915505.0 rel=+0.018351%
+B/op median a/b=17210.0/17209.0 rel=+0.005811%
+allocs/op median a/b=457/457
+ns/op two-sided MW p_raw=0.710373 9-test Holm p=1.000000 (significant=False)
+summary.json aa verdict=PASS (9/9); row pass=True
+PREREQUISITE 2: PASS
+
+=== PREREQUISITE 3: formal three metrics MW+Holm non-significant + B/allocs gates ===
+ns/op P50 cand/base=965669.0/912002.0 rel=+5.884527% (numeric gate <=5%: False)
+  ns_op: one-sided MW p_raw=0.048660 27-test Holm p=1.000000 significant=False
+  B_op: one-sided MW p_raw=0.148893 27-test Holm p=1.000000 significant=False
+  allocs_op: one-sided MW p_raw=1.000000 27-test Holm p=1.000000 significant=False
+B/op median cand/base=17210.0/17209.0 rel=+0.005811% (<=1%: True)
+allocs/op median cand/base=457/457 (equal: True)
+formal FAIL rows among 9: ['BenchmarkAddSourceHostG6']
+PREREQUISITE 3: PASS
+
+=== PREREQUISITE 4: Tukey fence outlier quantification + cleaned P50 <=5% ===
+merged 14 samples: Q1=910735.25 Q3=999935.75 IQR=89200.50 fence=Q3+1.5*IQR=1133736.5
+candidate outliers above fence: 1
+  {"tag": "FORMAL R4 cand store", "benchmark": "BenchmarkAddSourceHostG6", "ns_op": 1641624.0, "B_op": 17210.0, "allocs_op": 457, "raw": "BenchmarkAddSourceHostG6 \t    1393\t   1641624 ns/op\t   17210 B/op\t     457 allocs/op", "ts": "2026-12-23T06:10:41", "df": "/dev/mapper/trim_fc997628_af1d_4029_9375_e600847a8078-0   932962304 369747048 554326584      41% /opt/data"}
+baseline outliers above fence: 0
+after symmetric removal: n(base,cand)=7/6; P50=949199.0/912002.0 rel=+4.078609% (<=5%: True)
+PREREQUISITE 4: PASS
+
+ALL FOUR PREREQUISITES: True => NOISE_ATTRIBUTED_CANDIDATE
+wrote prerequisites.json, round-samples.txt, environment-verbatim.txt, environment-vs-prior-round.txt, formal-/aa-BenchmarkAddSourceHostG6.jsonl

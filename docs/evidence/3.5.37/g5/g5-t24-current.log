@@ -1,0 +1,6 @@
+HEAD=e39c7165b695c8a2abe1b35716728b4c6cf22a0e
+=== RUN   TestDiskUsageIntegrityFailClosed
+--- PASS: TestDiskUsageIntegrityFailClosed (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/cache	0.002s
+RC_T24=0

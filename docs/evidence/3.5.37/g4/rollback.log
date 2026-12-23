@@ -1,0 +1,263 @@
+# G4-12 逐提交回滚演练日志（原始执行记录）
+# 基线 HEAD: 368873bd85b991666d6ab5803cc522009e13ed0d
+# 任务书 SHA-256: 0e270edcbe44de88eba4d859a1b29f6ce46fc2501dcbe0bc55fec7e351e19874
+# 方法：每提交从最终 HEAD 新建临时分支 g4rb-<short>，git revert --no-edit <sha>，
+# 对受影响包跑 go build + go test -count=1；冲突则 git revert --abort 并删除分支；
+# 每轮结束删除临时分支回到 368873b。串行执行，不并发 go test。
+# ------------------------------------------------------------------
+G4-12 rollback drill start HEAD=368873bd85b991666d6ab5803cc522009e13ed0d 2026-12-23T00:05:19+08:00
+0e270edcbe44de88eba4d859a1b29f6ce46fc2501dcbe0bc55fec7e351e19874  docs/3.5.37-unattended-delivery-taskbook.md
+==================================================================
+G4-12 ROLLBACK DRILL sha=3f47d568b4ab81b97b06a085354af09873abc971 short=3f47d56 subject=fix(3.5.37): P1-a DiskUsage 完整性修复，遍历/Info 错误上抛 + T24
+pkgs: ./internal/cache/  start_HEAD=368873bd85b991666d6ab5803cc522009e13ed0d branch_cur=feat/3.5.37-parallel-handover
+date: 2026-12-23T00:05:25+08:00
+error: branch 'g4rb-3f47d56' not found
+[3f47d56] branch g4rb-3f47d56 created from 368873b HEAD=368873bd85b991666d6ab5803cc522009e13ed0d
+[3f47d56] git revert --no-edit 3f47d568b4ab81b97b06a085354af09873abc971 RC=0
+[g4rb-3f47d56 a5e0022] Revert "fix(3.5.37): P1-a DiskUsage 完整性修复，遍历/Info 错误上抛 + T24"
+ Date: Wed Dec 23 00:05:25 2026 +0800
+ 2 files changed, 3 insertions(+), 53 deletions(-)
+ delete mode 100644 internal/cache/gc_diskusage_test.go
+[3f47d56] RESULT=REVERT_CLEAN
+[3f47d56] go build ./internal/cache/ RC=0
+[3f47d56] go test ./internal/cache/ -count=1 RC=0
+ok  	github.com/zggnh12345/mirror-lens/internal/cache	2.527s
+Deleted branch g4rb-3f47d56 (was a5e0022).
+[3f47d56] CLEANUP done HEAD=368873bd85b991666d6ab5803cc522009e13ed0d status:
+?? docs/evidence/3.5.37/g4/
+[3f47d56] END
+==================================================================
+G4-12 ROLLBACK DRILL sha=1c29547bc48316c8f557844fa44ada09f5fc89b0 short=1c29547 subject=chore(3.5.37): P4 版本常量单独提交至 3.5.37
+pkgs: ./internal/version/ .  start_HEAD=368873bd85b991666d6ab5803cc522009e13ed0d branch_cur=feat/3.5.37-parallel-handover
+date: 2026-12-23T00:05:28+08:00
+error: branch 'g4rb-1c29547' not found
+[1c29547] branch g4rb-1c29547 created from 368873b HEAD=368873bd85b991666d6ab5803cc522009e13ed0d
+[1c29547] git revert --no-edit 1c29547bc48316c8f557844fa44ada09f5fc89b0 RC=0
+[g4rb-1c29547 ffc8337] Revert "chore(3.5.37): P4 版本常量单独提交至 3.5.37"
+ Date: Wed Dec 23 00:05:28 2026 +0800
+ 3 files changed, 6 insertions(+), 6 deletions(-)
+[1c29547] RESULT=REVERT_CLEAN
+[1c29547] go build ./internal/version/ RC=0
+[1c29547] go build . RC=0
+[1c29547] go test ./internal/version/ -count=1 RC=0
+ok  	github.com/zggnh12345/mirror-lens/internal/version	0.004s
+[1c29547] go test . -count=1 RC=0
+ok  	github.com/zggnh12345/mirror-lens	0.042s
+Deleted branch g4rb-1c29547 (was ffc8337).
+[1c29547] CLEANUP done HEAD=368873bd85b991666d6ab5803cc522009e13ed0d status:
+?? docs/evidence/3.5.37/g4/
+[1c29547] END
+==================================================================
+G4-12 ROLLBACK DRILL sha=980890ca42c1fd5abbaa9e43a3d106f5c4e6a3c6 short=980890c subject=fix(3.5.37): P1-b 抽前沿控制器 至 handover_controller.go
+pkgs: ./internal/gateway/  start_HEAD=368873bd85b991666d6ab5803cc522009e13ed0d branch_cur=feat/3.5.37-parallel-handover
+date: 2026-12-23T00:06:08+08:00
+error: branch 'g4rb-980890c' not found
+[980890c] branch g4rb-980890c created from 368873b HEAD=368873bd85b991666d6ab5803cc522009e13ed0d
+[980890c] git revert --no-edit 980890ca42c1fd5abbaa9e43a3d106f5c4e6a3c6 RC=1
+CONFLICT (modify/delete): internal/gateway/handover_controller.go deleted in parent of 980890c (fix(3.5.37): P1-b 抽前沿控制器 至 handover_controller.go) and modified in HEAD.  Version HEAD of internal/gateway/handover_controller.go left in tree.
+CONFLICT (modify/delete): internal/gateway/handover_controller_test.go deleted in parent of 980890c (fix(3.5.37): P1-b 抽前沿控制器 至 handover_controller.go) and modified in HEAD.  Version HEAD of internal/gateway/handover_controller_test.go left in tree.
+Auto-merging internal/gateway/stream.go
+CONFLICT (content): Merge conflict in internal/gateway/stream.go
+error: could not revert 980890c... fix(3.5.37): P1-b 抽前沿控制器 至 handover_controller.go
+[980890c] RESULT=CONFLICT unmerged_files:
+internal/gateway/handover_controller.go
+internal/gateway/handover_controller_test.go
+internal/gateway/stream.go
+UD internal/gateway/handover_controller.go
+UD internal/gateway/handover_controller_test.go
+UU internal/gateway/stream.go
+?? docs/evidence/3.5.37/g4/
+[980890c] git revert --abort RC=0
+Deleted branch g4rb-980890c (was 368873b).
+[980890c] CLEANUP done HEAD=368873bd85b991666d6ab5803cc522009e13ed0d status:
+?? docs/evidence/3.5.37/g4/
+[980890c] END
+==================================================================
+G4-12 ROLLBACK DRILL sha=55da3c4e48fc52828d6f1a730ce639d785ddfbee short=55da3c4 subject=fix(3.5.37): P1-b 整改线性化屏障与 probe 解耦
+pkgs: ./internal/gateway/  start_HEAD=368873bd85b991666d6ab5803cc522009e13ed0d branch_cur=feat/3.5.37-parallel-handover
+date: 2026-12-23T00:06:13+08:00
+error: branch 'g4rb-55da3c4' not found
+[55da3c4] branch g4rb-55da3c4 created from 368873b HEAD=368873bd85b991666d6ab5803cc522009e13ed0d
+[55da3c4] git revert --no-edit 55da3c4e48fc52828d6f1a730ce639d785ddfbee RC=1
+Auto-merging internal/gateway/handover_controller.go
+CONFLICT (content): Merge conflict in internal/gateway/handover_controller.go
+Auto-merging internal/gateway/handover_controller_test.go
+CONFLICT (content): Merge conflict in internal/gateway/handover_controller_test.go
+Auto-merging internal/gateway/stream.go
+CONFLICT (content): Merge conflict in internal/gateway/stream.go
+error: could not revert 55da3c4... fix(3.5.37): P1-b 整改线性化屏障与 probe 解耦
+[55da3c4] RESULT=CONFLICT unmerged_files:
+internal/gateway/handover_controller.go
+internal/gateway/handover_controller_test.go
+internal/gateway/stream.go
+UU internal/gateway/handover_controller.go
+UU internal/gateway/handover_controller_test.go
+UU internal/gateway/stream.go
+?? docs/evidence/3.5.37/g4/
+[55da3c4] git revert --abort RC=0
+Deleted branch g4rb-55da3c4 (was 368873b).
+[55da3c4] CLEANUP done HEAD=368873bd85b991666d6ab5803cc522009e13ed0d status:
+?? docs/evidence/3.5.37/g4/
+[55da3c4] END
+==================================================================
+G4-12 ROLLBACK DRILL sha=16433ebd750f0f9208385734a04ee6d96c92a1f9 short=16433eb subject=fix(3.5.37): P1-b 按冻结契约真实等待旧代退出
+pkgs: ./internal/gateway/  start_HEAD=368873bd85b991666d6ab5803cc522009e13ed0d branch_cur=feat/3.5.37-parallel-handover
+date: 2026-12-23T00:06:20+08:00
+error: branch 'g4rb-16433eb' not found
+[16433eb] branch g4rb-16433eb created from 368873b HEAD=368873bd85b991666d6ab5803cc522009e13ed0d
+[16433eb] git revert --no-edit 16433ebd750f0f9208385734a04ee6d96c92a1f9 RC=1
+Auto-merging internal/gateway/handover_controller.go
+CONFLICT (content): Merge conflict in internal/gateway/handover_controller.go
+Auto-merging internal/gateway/handover_controller_test.go
+Auto-merging internal/gateway/stream.go
+error: could not revert 16433eb... fix(3.5.37): P1-b 按冻结契约真实等待旧代退出
+[16433eb] RESULT=CONFLICT unmerged_files:
+internal/gateway/handover_controller.go
+UU internal/gateway/handover_controller.go
+M  internal/gateway/handover_controller_test.go
+M  internal/gateway/ho_missing_c2_test.go
+M  internal/gateway/ho_missing_d2_test.go
+M  internal/gateway/stream.go
+?? docs/evidence/3.5.37/g4/
+[16433eb] git revert --abort RC=0
+Deleted branch g4rb-16433eb (was 368873b).
+[16433eb] CLEANUP done HEAD=368873bd85b991666d6ab5803cc522009e13ed0d status:
+?? docs/evidence/3.5.37/g4/
+[16433eb] END
+==================================================================
+G4-12 ROLLBACK DRILL sha=001d65586f6e5faca721999aa449cbb928edb148 short=001d655 subject=fix(3.5.37): P2-A 预取与顺序交付分离
+pkgs: ./internal/gateway/  start_HEAD=368873bd85b991666d6ab5803cc522009e13ed0d branch_cur=feat/3.5.37-parallel-handover
+date: 2026-12-23T00:06:26+08:00
+error: branch 'g4rb-001d655' not found
+[001d655] branch g4rb-001d655 created from 368873b HEAD=368873bd85b991666d6ab5803cc522009e13ed0d
+[001d655] git revert --no-edit 001d65586f6e5faca721999aa449cbb928edb148 RC=1
+CONFLICT (modify/delete): internal/gateway/delivery_loop.go deleted in parent of 001d655 (fix(3.5.37): P2-A 预取与顺序交付分离) and modified in HEAD.  Version HEAD of internal/gateway/delivery_loop.go left in tree.
+Auto-merging internal/gateway/parallel.go
+CONFLICT (content): Merge conflict in internal/gateway/parallel.go
+CONFLICT (modify/delete): internal/gateway/temp_area.go deleted in parent of 001d655 (fix(3.5.37): P2-A 预取与顺序交付分离) and modified in HEAD.  Version HEAD of internal/gateway/temp_area.go left in tree.
+error: could not revert 001d655... fix(3.5.37): P2-A 预取与顺序交付分离
+[001d655] RESULT=CONFLICT unmerged_files:
+internal/gateway/delivery_loop.go
+internal/gateway/parallel.go
+internal/gateway/temp_area.go
+UD internal/gateway/delivery_loop.go
+D  internal/gateway/p2a_delivery_test.go
+UU internal/gateway/parallel.go
+UD internal/gateway/temp_area.go
+?? docs/evidence/3.5.37/g4/
+[001d655] git revert --abort RC=0
+Deleted branch g4rb-001d655 (was 368873b).
+[001d655] CLEANUP done HEAD=368873bd85b991666d6ab5803cc522009e13ed0d status:
+?? docs/evidence/3.5.37/g4/
+[001d655] END
+==================================================================
+G4-12 ROLLBACK DRILL sha=e2464b5302a62a2c719bfcd2b1f3575ba6aac73a short=e2464b5 subject=fix(3.5.37): P2-B 代次化临时区与预算账本
+pkgs: ./internal/gateway/  start_HEAD=368873bd85b991666d6ab5803cc522009e13ed0d branch_cur=feat/3.5.37-parallel-handover
+date: 2026-12-23T00:06:46+08:00
+error: branch 'g4rb-e2464b5' not found
+[e2464b5] branch g4rb-e2464b5 created from 368873b HEAD=368873bd85b991666d6ab5803cc522009e13ed0d
+[e2464b5] git revert --no-edit e2464b5302a62a2c719bfcd2b1f3575ba6aac73a RC=1
+Auto-merging internal/gateway/parallel.go
+CONFLICT (content): Merge conflict in internal/gateway/parallel.go
+error: could not revert e2464b5... fix(3.5.37): P2-B 代次化临时区与预算账本
+[e2464b5] RESULT=CONFLICT unmerged_files:
+internal/gateway/parallel.go
+M  internal/gateway/delivery_loop.go
+D  internal/gateway/generation.go
+D  internal/gateway/p2b_named_test.go
+UU internal/gateway/parallel.go
+D  internal/gateway/segment_state.go
+M  internal/gateway/temp_area.go
+D  internal/gateway/temp_budget.go
+D  internal/gateway/write_admission.go
+?? docs/evidence/3.5.37/g4/
+[e2464b5] git revert --abort RC=0
+Deleted branch g4rb-e2464b5 (was 368873b).
+[e2464b5] CLEANUP done HEAD=368873bd85b991666d6ab5803cc522009e13ed0d status:
+?? docs/evidence/3.5.37/g4/
+[e2464b5] END
+==================================================================
+G4-12 ROLLBACK DRILL sha=fa71e7c1190ea8b6b63e7a54c578aee615cf967a short=fa71e7c subject=fix(3.5.37): P3 接入无停顿交接
+pkgs: ./internal/gateway/  start_HEAD=368873bd85b991666d6ab5803cc522009e13ed0d branch_cur=feat/3.5.37-parallel-handover
+date: 2026-12-23T00:06:53+08:00
+error: branch 'g4rb-fa71e7c' not found
+[fa71e7c] branch g4rb-fa71e7c created from 368873b HEAD=368873bd85b991666d6ab5803cc522009e13ed0d
+[fa71e7c] git revert --no-edit fa71e7c1190ea8b6b63e7a54c578aee615cf967a RC=1
+Auto-merging internal/gateway/parallel.go
+CONFLICT (content): Merge conflict in internal/gateway/parallel.go
+error: could not revert fa71e7c... fix(3.5.37): P3 接入无停顿交接
+[fa71e7c] RESULT=CONFLICT unmerged_files:
+internal/gateway/parallel.go
+M  internal/gateway/handover_controller.go
+M  internal/gateway/handover_controller_test.go
+D  internal/gateway/p3_equiv_test.go
+D  internal/gateway/p3_named_test.go
+D  internal/gateway/p3_wiring_test.go
+UU internal/gateway/parallel.go
+M  internal/gateway/stream.go
+M  internal/gateway/watch.go
+?? docs/evidence/3.5.37/g4/
+[fa71e7c] git revert --abort RC=0
+Deleted branch g4rb-fa71e7c (was 368873b).
+[fa71e7c] CLEANUP done HEAD=368873bd85b991666d6ab5803cc522009e13ed0d status:
+?? docs/evidence/3.5.37/g4/
+[fa71e7c] END
+==================================================================
+G4-12 ROLLBACK DRILL sha=13c928fb4e463c0bb3cff6b61fbf5165556f1758 short=13c928f subject=fix(3.5.37): P3 删除并行让行谓词
+pkgs: ./internal/gateway/  start_HEAD=368873bd85b991666d6ab5803cc522009e13ed0d branch_cur=feat/3.5.37-parallel-handover
+date: 2026-12-23T00:06:59+08:00
+error: branch 'g4rb-13c928f' not found
+[13c928f] branch g4rb-13c928f created from 368873b HEAD=368873bd85b991666d6ab5803cc522009e13ed0d
+[13c928f] git revert --no-edit 13c928fb4e463c0bb3cff6b61fbf5165556f1758 RC=0
+Auto-merging internal/gateway/parallel.go
+[g4rb-13c928f c9d6e43] Revert "fix(3.5.37): P3 删除并行让行谓词"
+ Date: Wed Dec 23 00:06:59 2026 +0800
+ 2 files changed, 79 insertions(+)
+ create mode 100644 internal/gateway/seamless_parallel_test.go
+[13c928f] RESULT=REVERT_CLEAN
+[13c928f] go build ./internal/gateway/ RC=0
+[13c928f] go test ./internal/gateway/ -count=1 RC=0
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	243.921s
+Deleted branch g4rb-13c928f (was c9d6e43).
+[13c928f] CLEANUP done HEAD=368873bd85b991666d6ab5803cc522009e13ed0d status:
+?? docs/evidence/3.5.37/g4/
+[13c928f] END
+==================================================================
+G4-12 ROLLBACK DRILL sha=3e149e67493682aaf150137755a7b04423cd6e6a short=3e149e6 subject=test(3.5.37): 补 §7.4 HTTP/2 无 Hijack 具名测试。
+pkgs: ./internal/gateway/  start_HEAD=368873bd85b991666d6ab5803cc522009e13ed0d branch_cur=feat/3.5.37-parallel-handover
+date: 2026-12-23T00:11:13+08:00
+error: branch 'g4rb-3e149e6' not found
+[3e149e6] branch g4rb-3e149e6 created from 368873b HEAD=368873bd85b991666d6ab5803cc522009e13ed0d
+[3e149e6] git revert --no-edit 3e149e67493682aaf150137755a7b04423cd6e6a RC=0
+[g4rb-3e149e6 b27a4ed] Revert "test(3.5.37): 补 §7.4 HTTP/2 无 Hijack 具名测试。"
+ Date: Wed Dec 23 00:11:13 2026 +0800
+ 1 file changed, 207 deletions(-)
+ delete mode 100644 internal/gateway/http2_no_hijack_test.go
+[3e149e6] RESULT=REVERT_CLEAN
+[3e149e6] go build ./internal/gateway/ RC=0
+[3e149e6] go test ./internal/gateway/ -count=1 RC=0
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	242.521s
+Deleted branch g4rb-3e149e6 (was b27a4ed).
+[3e149e6] CLEANUP done HEAD=368873bd85b991666d6ab5803cc522009e13ed0d status:
+?? docs/evidence/3.5.37/g4/
+?? docs/evidence/3.5.37/g5/
+[3e149e6] END
+==================================================================
+G4-12 ROLLBACK DRILL sha=368873bd85b991666d6ab5803cc522009e13ed0d short=368873b subject=fix(3.5.37): 修复并行预算乱序预留与按序释放的循环等待
+pkgs: ./internal/gateway/  start_HEAD=368873bd85b991666d6ab5803cc522009e13ed0d branch_cur=feat/3.5.37-parallel-handover
+date: 2026-12-23T00:15:45+08:00
+error: branch 'g4rb-368873b' not found
+[368873b] branch g4rb-368873b created from 368873b HEAD=368873bd85b991666d6ab5803cc522009e13ed0d
+[368873b] git revert --no-edit 368873bd85b991666d6ab5803cc522009e13ed0d RC=0
+[g4rb-368873b e39c716] Revert "fix(3.5.37): 修复并行预算乱序预留与按序释放的循环等待"
+ Date: Wed Dec 23 00:15:45 2026 +0800
+ 1 file changed, 57 deletions(-)
+[368873b] RESULT=REVERT_CLEAN
+[368873b] go build ./internal/gateway/ RC=0
+[368873b] go test ./internal/gateway/ -count=1 RC=0
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	244.790s
+Deleted branch g4rb-368873b (was e39c716).
+[368873b] CLEANUP done HEAD=368873bd85b991666d6ab5803cc522009e13ed0d status:
+?? docs/evidence/3.5.37/g4/
+?? docs/evidence/3.5.37/g5/
+[368873b] END

@@ -1,0 +1,36 @@
+pair 1 base: handler_flush=1.125ms client_ttfb=1.147ms ttfb_param=0.199ms total=3861.2ms first_chunk=3876B cache=BYPASS
+pair 1 cand: handler_flush=1.369ms client_ttfb=1.396ms ttfb_param=0.284ms total=3864.7ms first_chunk=3876B cache=BYPASS
+pair 2 cand: handler_flush=1.210ms client_ttfb=1.249ms ttfb_param=0.241ms total=3853.3ms first_chunk=3876B cache=BYPASS
+pair 2 base: handler_flush=1.202ms client_ttfb=1.241ms ttfb_param=0.221ms total=3862.4ms first_chunk=3876B cache=BYPASS
+pair 3 base: handler_flush=1.320ms client_ttfb=1.346ms ttfb_param=0.236ms total=3860.2ms first_chunk=3876B cache=BYPASS
+pair 3 cand: handler_flush=1.245ms client_ttfb=1.269ms ttfb_param=0.270ms total=3855.4ms first_chunk=3876B cache=BYPASS
+pair 4 cand: handler_flush=1.240ms client_ttfb=1.289ms ttfb_param=0.230ms total=3857.6ms first_chunk=3876B cache=BYPASS
+pair 4 base: handler_flush=1.166ms client_ttfb=1.188ms ttfb_param=0.215ms total=3857.7ms first_chunk=3876B cache=BYPASS
+G6 §8.3 TTFB THREE METRICS (cold-cache MISS, same file, same host, interleaved pairs)
+upstream: 8 MiB fixed body, 64KiB chunks, 30ms inter-chunk delay; MaxBytes=1MiB forces streaming
+cold cache: fresh temp DB+cache dir per run; cache_header=BYPASS; cache_hit max=0
+pairs: 4 (base,cand) / (cand,base) / (base,cand) / (cand,base); 4 samples per variant >= 3 required
+body SHA-256 (both variants, all runs): 6eb55bb2a50540c6784574cff6e1a501534cd74771b2603723844523cb49cf11
+
+(1) Handler->Flush return [attribution only]
+  baseline median = 1.1844 ms   samples = [1.1247, 1.2022, 1.32, 1.1665]
+  candidate median = 1.2428 ms  samples = [1.3692, 1.2103, 1.2454, 1.2401]
+  candidate - baseline = +4.930% (negative = candidate faster; small point differences are not claimed as improvements)
+(2) real client TTFB [PRIMARY]
+  baseline median = 1.2144 ms   samples = [1.147, 1.2413, 1.3459, 1.1875]
+  candidate median = 1.2790 ms  samples = [1.3964, 1.249, 1.2692, 1.2888]
+  candidate - baseline = +5.319% (negative = candidate faster; small point differences are not claimed as improvements)
+(3) existing ttfb param upstreamRequestFrom [separate]
+  baseline median = 0.2179 ms   samples = [0.1986, 0.2208, 0.2357, 0.215]
+  candidate median = 0.2556 ms  samples = [0.2837, 0.2408, 0.2705, 0.2297]
+  candidate - baseline = +17.303% (negative = candidate faster; small point differences are not claimed as improvements)
+
+T18 first-segment streaming (no full-buffer regression):
+  first_chunk_bytes min/max = 3876/3876 of 8388608 bytes
+  first_chunk_client_ms median base/cand = 1.214/1.279 ms
+  total_ms median base/cand = 3860.7/3856.5 ms
+  T18_STREAMING=OK
+
+TTFB_T18_STREAMING=OK
+TTFB_VERDICT=FAIL
+note: (1) Flush return is attribution only; (2) real client TTFB is primary; (3) ttfb param is listed separately; not mixed.

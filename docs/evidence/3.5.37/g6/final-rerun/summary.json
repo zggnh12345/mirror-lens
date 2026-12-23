@@ -1,0 +1,848 @@
+{
+  "taskbook_sha256": "f986db513cdd768aac746c5b14721658a2d5a8f51a548439824be2413630e66d",
+  "taskbook_revision": "R0.3",
+  "rerun_scope": "R0.3 §8.2 single controlled whole-round rerun (NOISE_ATTRIBUTED_CANDIDATE)",
+  "working_head": "ec116231857f829684645b02a349acce7a73a3db",
+  "candidate": "6c5a4974d35e333538f281367924ca8b57c11106",
+  "baseline": "fb25614fcc21b2d0c8a5a06c8cbe3cf1e2bd8f9f",
+  "fixture_sha256": "6fd7b8d60f3be08c7a9afcc8526fe7e12d3b1d82166f968e05e8e6b401f0ffff",
+  "method": {
+    "rounds": 7,
+    "holm_alpha": 0.05,
+    "mw": "exact enumeration of C(14,7) label assignments on doubled midranks",
+    "percentile": "7-sample linear interpolation (type 7)",
+    "formal_alternative": "one-sided candidate slower for ns_op, B_op, allocs_op; Holm across 27 tests",
+    "numeric_gates": "ns/op P50 rel diff <=5%, B/op median rel diff <=1%, allocs/op median equal; OR with MW => FAIL"
+  },
+  "conclusions": {
+    "aa_noise_gate": "PASS",
+    "formal_comparison": "FAIL",
+    "diagnostics_ttfb_equivalence": "FAIL"
+  },
+  "g6_verdict": "FAIL",
+  "aa": {
+    "verdict": "PASS",
+    "n_pass": 9,
+    "n_total": 9,
+    "rows": [
+      {
+        "benchmark": "BenchmarkAddSourceHostG6",
+        "n": [
+          7,
+          7
+        ],
+        "ns_mw_two_sided_p": 0.09731934731934731,
+        "U": 38.0,
+        "mu": 24.5,
+        "ns_p50": 931543.0,
+        "ns_p50_ref": 914223.0,
+        "ns_p95": 1207066.0999999999,
+        "ns_p95_ref": 1042420.0999999999,
+        "ns_p50_rel_diff": 0.018945049511989963,
+        "ns_gate_ok": true,
+        "B_median": 17210.0,
+        "B_median_ref": 17210.0,
+        "B_median_rel_diff": 0.0,
+        "B_gate_ok": true,
+        "allocs_median": 457.0,
+        "allocs_median_ref": 457.0,
+        "allocs_gate_ok": true,
+        "pass": true,
+        "ns_holm_p": 0.6812354312354312,
+        "ns_significant": false
+      },
+      {
+        "benchmark": "BenchmarkDockerCandidates300",
+        "n": [
+          7,
+          7
+        ],
+        "ns_mw_two_sided_p": 0.03787878787878788,
+        "U": 8.0,
+        "mu": 24.5,
+        "ns_p50": 2551711.0,
+        "ns_p50_ref": 2560915.0,
+        "ns_p95": 2567524.6,
+        "ns_p95_ref": 2589851.5,
+        "ns_p50_rel_diff": -0.003594027915803531,
+        "ns_gate_ok": true,
+        "B_median": 470753.0,
+        "B_median_ref": 470753.0,
+        "B_median_rel_diff": 0.0,
+        "B_gate_ok": true,
+        "allocs_median": 4552.0,
+        "allocs_median_ref": 4552.0,
+        "allocs_gate_ok": true,
+        "pass": true,
+        "ns_holm_p": 0.34090909090909094,
+        "ns_significant": false
+      },
+      {
+        "benchmark": "BenchmarkLegacyPerSourceSamples300",
+        "n": [
+          7,
+          7
+        ],
+        "ns_mw_two_sided_p": 0.7103729603729604,
+        "U": 28.0,
+        "mu": 24.5,
+        "ns_p50": 21362836.0,
+        "ns_p50_ref": 21341616.0,
+        "ns_p95": 21574903.2,
+        "ns_p95_ref": 21412975.4,
+        "ns_p50_rel_diff": 0.000994301462457201,
+        "ns_gate_ok": true,
+        "B_median": 1157520.0,
+        "B_median_ref": 1157520.0,
+        "B_median_rel_diff": 0.0,
+        "B_gate_ok": true,
+        "allocs_median": 28080.0,
+        "allocs_median_ref": 28080.0,
+        "allocs_gate_ok": true,
+        "pass": true,
+        "ns_holm_p": 1.0,
+        "ns_significant": false
+      },
+      {
+        "benchmark": "BenchmarkRegistryCandidates300",
+        "n": [
+          7,
+          7
+        ],
+        "ns_mw_two_sided_p": 1.0,
+        "U": 24.0,
+        "mu": 24.5,
+        "ns_p50": 2979256.0,
+        "ns_p50_ref": 2981057.0,
+        "ns_p95": 2993772.6,
+        "ns_p95_ref": 3003355.9,
+        "ns_p50_rel_diff": -0.0006041481259835018,
+        "ns_gate_ok": true,
+        "B_median": 473680.0,
+        "B_median_ref": 473680.0,
+        "B_median_rel_diff": 0.0,
+        "B_gate_ok": true,
+        "allocs_median": 4854.0,
+        "allocs_median_ref": 4854.0,
+        "allocs_gate_ok": true,
+        "pass": true,
+        "ns_holm_p": 1.0,
+        "ns_significant": false
+      },
+      {
+        "benchmark": "BenchmarkRegistryAnonymousCacheHit",
+        "n": [
+          7,
+          7
+        ],
+        "ns_mw_two_sided_p": 0.8047785547785548,
+        "U": 27.0,
+        "mu": 24.5,
+        "ns_p50": 144539.0,
+        "ns_p50_ref": 144619.0,
+        "ns_p95": 160353.1,
+        "ns_p95_ref": 159657.3,
+        "ns_p50_rel_diff": -0.0005531776599202042,
+        "ns_gate_ok": true,
+        "B_median": 47365.0,
+        "B_median_ref": 47365.0,
+        "B_median_rel_diff": 0.0,
+        "B_gate_ok": true,
+        "allocs_median": 195.0,
+        "allocs_median_ref": 195.0,
+        "allocs_gate_ok": true,
+        "pass": true,
+        "ns_holm_p": 1.0,
+        "ns_significant": false
+      },
+      {
+        "benchmark": "BenchmarkRegistryPrivateBypass",
+        "n": [
+          7,
+          7
+        ],
+        "ns_mw_two_sided_p": 0.20862470862470864,
+        "U": 14.0,
+        "mu": 24.5,
+        "ns_p50": 177213.0,
+        "ns_p50_ref": 182669.0,
+        "ns_p95": 200017.09999999998,
+        "ns_p95_ref": 194670.8,
+        "ns_p50_rel_diff": -0.029868231610180162,
+        "ns_gate_ok": true,
+        "B_median": 65945.0,
+        "B_median_ref": 65945.0,
+        "B_median_rel_diff": 0.0,
+        "B_gate_ok": true,
+        "allocs_median": 391.0,
+        "allocs_median_ref": 391.0,
+        "allocs_gate_ok": true,
+        "pass": true,
+        "ns_holm_p": 1.0,
+        "ns_significant": false
+      },
+      {
+        "benchmark": "BenchmarkReplicaTargetsFourReplicas",
+        "n": [
+          7,
+          7
+        ],
+        "ns_mw_two_sided_p": 0.8047785547785548,
+        "U": 27.0,
+        "mu": 24.5,
+        "ns_p50": 1840653.0,
+        "ns_p50_ref": 1832726.0,
+        "ns_p95": 1854933.4,
+        "ns_p95_ref": 1896524.2,
+        "ns_p50_rel_diff": 0.004325251019519557,
+        "ns_gate_ok": true,
+        "B_median": 61299.0,
+        "B_median_ref": 61300.0,
+        "B_median_rel_diff": -1.6313213703099512e-05,
+        "B_gate_ok": true,
+        "allocs_median": 1100.0,
+        "allocs_median_ref": 1100.0,
+        "allocs_gate_ok": true,
+        "pass": true,
+        "ns_holm_p": 1.0,
+        "ns_significant": false
+      },
+      {
+        "benchmark": "BenchmarkG6RoundLifecycle100",
+        "n": [
+          7,
+          7
+        ],
+        "ns_mw_two_sided_p": 0.25932400932400934,
+        "U": 15.0,
+        "mu": 24.5,
+        "ns_p50": 17134.0,
+        "ns_p50_ref": 17169.0,
+        "ns_p95": 17172.1,
+        "ns_p95_ref": 17550.5,
+        "ns_p50_rel_diff": -0.0020385578659211367,
+        "ns_gate_ok": true,
+        "B_median": 17584.0,
+        "B_median_ref": 17584.0,
+        "B_median_rel_diff": 0.0,
+        "B_gate_ok": true,
+        "allocs_median": 123.0,
+        "allocs_median_ref": 123.0,
+        "allocs_gate_ok": true,
+        "pass": true,
+        "ns_holm_p": 1.0,
+        "ns_significant": false
+      },
+      {
+        "benchmark": "BenchmarkStreamBodySingleSourceNoHandover",
+        "n": [
+          7,
+          7
+        ],
+        "ns_mw_two_sided_p": 0.07284382284382285,
+        "U": 10.0,
+        "mu": 24.5,
+        "ns_p50": 120374.0,
+        "ns_p50_ref": 122653.0,
+        "ns_p95": 126619.4,
+        "ns_p95_ref": 128143.79999999999,
+        "ns_p50_rel_diff": -0.018580874499604577,
+        "ns_gate_ok": true,
+        "B_median": 70880.0,
+        "B_median_ref": 70880.0,
+        "B_median_rel_diff": 0.0,
+        "B_gate_ok": true,
+        "allocs_median": 78.0,
+        "allocs_median_ref": 78.0,
+        "allocs_gate_ok": true,
+        "pass": true,
+        "ns_holm_p": 0.5827505827505828,
+        "ns_significant": false
+      }
+    ]
+  },
+  "formal": {
+    "verdict": "FAIL",
+    "n_tests_holm": 27,
+    "rows": [
+      {
+        "benchmark": "BenchmarkAddSourceHostG6",
+        "n": [
+          7,
+          7
+        ],
+        "ns_op_mw_greater_p": 0.3551864801864802,
+        "ns_op_U": 28.0,
+        "B_op_mw_greater_p": 0.16375291375291376,
+        "B_op_U": 32.5,
+        "allocs_op_mw_greater_p": 1.0,
+        "allocs_op_U": 24.5,
+        "gates": {
+          "ns_p50": 912424.0,
+          "ns_p50_ref": 908314.0,
+          "ns_p95": 995779.1,
+          "ns_p95_ref": 994501.0,
+          "ns_p50_rel_diff": 0.004524866951296578,
+          "ns_gate_ok": true,
+          "B_median": 17210.0,
+          "B_median_ref": 17209.0,
+          "B_median_rel_diff": 5.8109128944157125e-05,
+          "B_gate_ok": true,
+          "allocs_median": 457.0,
+          "allocs_median_ref": 457.0,
+          "allocs_gate_ok": true
+        },
+        "tests": {
+          "ns_op": {
+            "p_raw": 0.3551864801864802,
+            "p_holm_all27": 1.0,
+            "significant_all27": false,
+            "significant_per_metric": false
+          },
+          "B_op": {
+            "p_raw": 0.16375291375291376,
+            "p_holm_all27": 1.0,
+            "significant_all27": false,
+            "significant_per_metric": false
+          },
+          "allocs_op": {
+            "p_raw": 1.0,
+            "p_holm_all27": 1.0,
+            "significant_all27": false,
+            "significant_per_metric": false
+          }
+        },
+        "numeric_gate_fail": false,
+        "significant_fail": false,
+        "fail": false
+      },
+      {
+        "benchmark": "BenchmarkDockerCandidates300",
+        "n": [
+          7,
+          7
+        ],
+        "ns_op_mw_greater_p": 0.1587995337995338,
+        "ns_op_U": 33.0,
+        "B_op_mw_greater_p": 1.0,
+        "B_op_U": 24.5,
+        "allocs_op_mw_greater_p": 1.0,
+        "allocs_op_U": 24.5,
+        "gates": {
+          "ns_p50": 2581863.0,
+          "ns_p50_ref": 2564901.0,
+          "ns_p95": 2600286.5,
+          "ns_p95_ref": 2573250.4,
+          "ns_p50_rel_diff": 0.006613120740332668,
+          "ns_gate_ok": true,
+          "B_median": 470753.0,
+          "B_median_ref": 470753.0,
+          "B_median_rel_diff": 0.0,
+          "B_gate_ok": true,
+          "allocs_median": 4552.0,
+          "allocs_median_ref": 4552.0,
+          "allocs_gate_ok": true
+        },
+        "tests": {
+          "ns_op": {
+            "p_raw": 0.1587995337995338,
+            "p_holm_all27": 1.0,
+            "significant_all27": false,
+            "significant_per_metric": false
+          },
+          "B_op": {
+            "p_raw": 1.0,
+            "p_holm_all27": 1.0,
+            "significant_all27": false,
+            "significant_per_metric": false
+          },
+          "allocs_op": {
+            "p_raw": 1.0,
+            "p_holm_all27": 1.0,
+            "significant_all27": false,
+            "significant_per_metric": false
+          }
+        },
+        "numeric_gate_fail": false,
+        "significant_fail": false,
+        "fail": false
+      },
+      {
+        "benchmark": "BenchmarkLegacyPerSourceSamples300",
+        "n": [
+          7,
+          7
+        ],
+        "ns_op_mw_greater_p": 0.7325174825174825,
+        "ns_op_U": 20.0,
+        "B_op_mw_greater_p": 0.8671328671328671,
+        "B_op_U": 20.0,
+        "allocs_op_mw_greater_p": 1.0,
+        "allocs_op_U": 24.5,
+        "gates": {
+          "ns_p50": 21276347.0,
+          "ns_p50_ref": 21319570.0,
+          "ns_p95": 21496650.3,
+          "ns_p95_ref": 21396003.7,
+          "ns_p50_rel_diff": -0.0020273861058173314,
+          "ns_gate_ok": true,
+          "B_median": 1157520.0,
+          "B_median_ref": 1157520.0,
+          "B_median_rel_diff": 0.0,
+          "B_gate_ok": true,
+          "allocs_median": 28080.0,
+          "allocs_median_ref": 28080.0,
+          "allocs_gate_ok": true
+        },
+        "tests": {
+          "ns_op": {
+            "p_raw": 0.7325174825174825,
+            "p_holm_all27": 1.0,
+            "significant_all27": false,
+            "significant_per_metric": false
+          },
+          "B_op": {
+            "p_raw": 0.8671328671328671,
+            "p_holm_all27": 1.0,
+            "significant_all27": false,
+            "significant_per_metric": false
+          },
+          "allocs_op": {
+            "p_raw": 1.0,
+            "p_holm_all27": 1.0,
+            "significant_all27": false,
+            "significant_per_metric": false
+          }
+        },
+        "numeric_gate_fail": false,
+        "significant_fail": false,
+        "fail": false
+      },
+      {
+        "benchmark": "BenchmarkRegistryCandidates300",
+        "n": [
+          7,
+          7
+        ],
+        "ns_op_mw_greater_p": 0.6899766899766899,
+        "ns_op_U": 21.0,
+        "B_op_mw_greater_p": 1.0,
+        "B_op_U": 24.5,
+        "allocs_op_mw_greater_p": 1.0,
+        "allocs_op_U": 24.5,
+        "gates": {
+          "ns_p50": 2975560.0,
+          "ns_p50_ref": 2977363.0,
+          "ns_p95": 2996790.8,
+          "ns_p95_ref": 2993180.3,
+          "ns_p50_rel_diff": -0.0006055694250247618,
+          "ns_gate_ok": true,
+          "B_median": 473680.0,
+          "B_median_ref": 473680.0,
+          "B_median_rel_diff": 0.0,
+          "B_gate_ok": true,
+          "allocs_median": 4854.0,
+          "allocs_median_ref": 4854.0,
+          "allocs_gate_ok": true
+        },
+        "tests": {
+          "ns_op": {
+            "p_raw": 0.6899766899766899,
+            "p_holm_all27": 1.0,
+            "significant_all27": false,
+            "significant_per_metric": false
+          },
+          "B_op": {
+            "p_raw": 1.0,
+            "p_holm_all27": 1.0,
+            "significant_all27": false,
+            "significant_per_metric": false
+          },
+          "allocs_op": {
+            "p_raw": 1.0,
+            "p_holm_all27": 1.0,
+            "significant_all27": false,
+            "significant_per_metric": false
+          }
+        },
+        "numeric_gate_fail": false,
+        "significant_fail": false,
+        "fail": false
+      },
+      {
+        "benchmark": "BenchmarkRegistryAnonymousCacheHit",
+        "n": [
+          7,
+          7
+        ],
+        "ns_op_mw_greater_p": 0.01893939393939394,
+        "ns_op_U": 41.0,
+        "B_op_mw_greater_p": 1.0,
+        "B_op_U": 24.5,
+        "allocs_op_mw_greater_p": 1.0,
+        "allocs_op_U": 24.5,
+        "gates": {
+          "ns_p50": 156191.0,
+          "ns_p50_ref": 143398.0,
+          "ns_p95": 164996.19999999998,
+          "ns_p95_ref": 153844.59999999998,
+          "ns_p50_rel_diff": 0.08921323867836371,
+          "ns_gate_ok": false,
+          "B_median": 47365.0,
+          "B_median_ref": 47365.0,
+          "B_median_rel_diff": 0.0,
+          "B_gate_ok": true,
+          "allocs_median": 195.0,
+          "allocs_median_ref": 195.0,
+          "allocs_gate_ok": true
+        },
+        "tests": {
+          "ns_op": {
+            "p_raw": 0.01893939393939394,
+            "p_holm_all27": 0.5113636363636364,
+            "significant_all27": false,
+            "significant_per_metric": false
+          },
+          "B_op": {
+            "p_raw": 1.0,
+            "p_holm_all27": 1.0,
+            "significant_all27": false,
+            "significant_per_metric": false
+          },
+          "allocs_op": {
+            "p_raw": 1.0,
+            "p_holm_all27": 1.0,
+            "significant_all27": false,
+            "significant_per_metric": false
+          }
+        },
+        "numeric_gate_fail": true,
+        "significant_fail": false,
+        "fail": true
+      },
+      {
+        "benchmark": "BenchmarkRegistryPrivateBypass",
+        "n": [
+          7,
+          7
+        ],
+        "ns_op_mw_greater_p": 0.4023892773892774,
+        "ns_op_U": 27.0,
+        "B_op_mw_greater_p": 1.0,
+        "B_op_U": 21.0,
+        "allocs_op_mw_greater_p": 1.0,
+        "allocs_op_U": 24.5,
+        "gates": {
+          "ns_p50": 174678.0,
+          "ns_p50_ref": 174341.0,
+          "ns_p95": 176231.1,
+          "ns_p95_ref": 176866.0,
+          "ns_p50_rel_diff": 0.0019329933865241107,
+          "ns_gate_ok": true,
+          "B_median": 65945.0,
+          "B_median_ref": 65945.0,
+          "B_median_rel_diff": 0.0,
+          "B_gate_ok": true,
+          "allocs_median": 391.0,
+          "allocs_median_ref": 391.0,
+          "allocs_gate_ok": true
+        },
+        "tests": {
+          "ns_op": {
+            "p_raw": 0.4023892773892774,
+            "p_holm_all27": 1.0,
+            "significant_all27": false,
+            "significant_per_metric": false
+          },
+          "B_op": {
+            "p_raw": 1.0,
+            "p_holm_all27": 1.0,
+            "significant_all27": false,
+            "significant_per_metric": false
+          },
+          "allocs_op": {
+            "p_raw": 1.0,
+            "p_holm_all27": 1.0,
+            "significant_all27": false,
+            "significant_per_metric": false
+          }
+        },
+        "numeric_gate_fail": false,
+        "significant_fail": false,
+        "fail": false
+      },
+      {
+        "benchmark": "BenchmarkReplicaTargetsFourReplicas",
+        "n": [
+          7,
+          7
+        ],
+        "ns_op_mw_greater_p": 0.4023892773892774,
+        "ns_op_U": 27.0,
+        "B_op_mw_greater_p": 0.3747086247086247,
+        "B_op_U": 27.5,
+        "allocs_op_mw_greater_p": 1.0,
+        "allocs_op_U": 24.5,
+        "gates": {
+          "ns_p50": 1831947.0,
+          "ns_p50_ref": 1834765.0,
+          "ns_p95": 1871457.2,
+          "ns_p95_ref": 1859940.5,
+          "ns_p50_rel_diff": -0.0015358915174422882,
+          "ns_gate_ok": true,
+          "B_median": 61298.0,
+          "B_median_ref": 61298.0,
+          "B_median_rel_diff": 0.0,
+          "B_gate_ok": true,
+          "allocs_median": 1100.0,
+          "allocs_median_ref": 1100.0,
+          "allocs_gate_ok": true
+        },
+        "tests": {
+          "ns_op": {
+            "p_raw": 0.4023892773892774,
+            "p_holm_all27": 1.0,
+            "significant_all27": false,
+            "significant_per_metric": false
+          },
+          "B_op": {
+            "p_raw": 0.3747086247086247,
+            "p_holm_all27": 1.0,
+            "significant_all27": false,
+            "significant_per_metric": false
+          },
+          "allocs_op": {
+            "p_raw": 1.0,
+            "p_holm_all27": 1.0,
+            "significant_all27": false,
+            "significant_per_metric": false
+          }
+        },
+        "numeric_gate_fail": false,
+        "significant_fail": false,
+        "fail": false
+      },
+      {
+        "benchmark": "BenchmarkG6RoundLifecycle100",
+        "n": [
+          7,
+          7
+        ],
+        "ns_op_mw_greater_p": 0.6899766899766899,
+        "ns_op_U": 21.0,
+        "B_op_mw_greater_p": 1.0,
+        "B_op_U": 24.5,
+        "allocs_op_mw_greater_p": 1.0,
+        "allocs_op_U": 24.5,
+        "gates": {
+          "ns_p50": 17349.0,
+          "ns_p50_ref": 17332.0,
+          "ns_p95": 17661.1,
+          "ns_p95_ref": 17767.1,
+          "ns_p50_rel_diff": 0.0009808446803600277,
+          "ns_gate_ok": true,
+          "B_median": 17584.0,
+          "B_median_ref": 17584.0,
+          "B_median_rel_diff": 0.0,
+          "B_gate_ok": true,
+          "allocs_median": 123.0,
+          "allocs_median_ref": 123.0,
+          "allocs_gate_ok": true
+        },
+        "tests": {
+          "ns_op": {
+            "p_raw": 0.6899766899766899,
+            "p_holm_all27": 1.0,
+            "significant_all27": false,
+            "significant_per_metric": false
+          },
+          "B_op": {
+            "p_raw": 1.0,
+            "p_holm_all27": 1.0,
+            "significant_all27": false,
+            "significant_per_metric": false
+          },
+          "allocs_op": {
+            "p_raw": 1.0,
+            "p_holm_all27": 1.0,
+            "significant_all27": false,
+            "significant_per_metric": false
+          }
+        },
+        "numeric_gate_fail": false,
+        "significant_fail": false,
+        "fail": false
+      },
+      {
+        "benchmark": "BenchmarkStreamBodySingleSourceNoHandover",
+        "n": [
+          7,
+          7
+        ],
+        "ns_op_mw_greater_p": 0.45075757575757575,
+        "ns_op_U": 26.0,
+        "B_op_mw_greater_p": 0.8936480186480187,
+        "B_op_U": 16.5,
+        "allocs_op_mw_greater_p": 1.0,
+        "allocs_op_U": 24.5,
+        "gates": {
+          "ns_p50": 120679.0,
+          "ns_p50_ref": 119846.0,
+          "ns_p95": 126134.5,
+          "ns_p95_ref": 125155.29999999999,
+          "ns_p50_rel_diff": 0.006950586586118852,
+          "ns_gate_ok": true,
+          "B_median": 70880.0,
+          "B_median_ref": 70881.0,
+          "B_median_rel_diff": -1.410815310167746e-05,
+          "B_gate_ok": true,
+          "allocs_median": 78.0,
+          "allocs_median_ref": 78.0,
+          "allocs_gate_ok": true
+        },
+        "tests": {
+          "ns_op": {
+            "p_raw": 0.45075757575757575,
+            "p_holm_all27": 1.0,
+            "significant_all27": false,
+            "significant_per_metric": false
+          },
+          "B_op": {
+            "p_raw": 0.8936480186480187,
+            "p_holm_all27": 1.0,
+            "significant_all27": false,
+            "significant_per_metric": false
+          },
+          "allocs_op": {
+            "p_raw": 1.0,
+            "p_holm_all27": 1.0,
+            "significant_all27": false,
+            "significant_per_metric": false
+          }
+        },
+        "numeric_gate_fail": false,
+        "significant_fail": false,
+        "fail": false
+      }
+    ]
+  },
+  "diagnostics": {
+    "verdict": "PASS",
+    "rows": [
+      {
+        "benchmark": "BenchmarkRecoveryOwnedWriteChunk",
+        "n": [
+          7,
+          7
+        ],
+        "ns_mw_two_sided_p": 1.0,
+        "U": 24.0,
+        "mu": 24.5,
+        "ns_p50": 55446.0,
+        "ns_p50_ref": 55607.0,
+        "ns_p95": 56266.9,
+        "ns_p95_ref": 56155.8,
+        "ns_p50_rel_diff": -0.0028953189346664987,
+        "ns_gate_ok": true,
+        "B_median": 0.0,
+        "B_median_ref": 0.0,
+        "B_median_rel_diff": 0.0,
+        "B_gate_ok": true,
+        "allocs_median": 0.0,
+        "allocs_median_ref": 0.0,
+        "allocs_gate_ok": true,
+        "budget": {
+          "ns_op": 120000,
+          "B_op": 1024,
+          "allocs_op": 2,
+          "max_ns_op": 56350.0,
+          "max_B_op": 0.0,
+          "max_allocs_op": 0,
+          "ok": true
+        },
+        "pass": true,
+        "ns_holm_p": 1.0,
+        "ns_significant": false,
+        "aa_ok": true
+      },
+      {
+        "benchmark": "BenchmarkHandoverRingAppendAndCompare",
+        "n": [
+          7,
+          7
+        ],
+        "ns_mw_two_sided_p": 0.534965034965035,
+        "U": 30.0,
+        "mu": 24.5,
+        "ns_p50": 3095.0,
+        "ns_p50_ref": 3088.0,
+        "ns_p95": 3217.0,
+        "ns_p95_ref": 3107.0,
+        "ns_p50_rel_diff": 0.0022668393782383418,
+        "ns_gate_ok": true,
+        "B_median": 0.0,
+        "B_median_ref": 0.0,
+        "B_median_rel_diff": 0.0,
+        "B_gate_ok": true,
+        "allocs_median": 0.0,
+        "allocs_median_ref": 0.0,
+        "allocs_gate_ok": true,
+        "budget": {
+          "ns_op": 10000,
+          "B_op": 1024,
+          "allocs_op": 2,
+          "max_ns_op": 3262.0,
+          "max_B_op": 0.0,
+          "max_allocs_op": 0,
+          "ok": true
+        },
+        "pass": true,
+        "ns_holm_p": 1.0,
+        "ns_significant": false,
+        "aa_ok": true
+      },
+      {
+        "benchmark": "BenchmarkProbeBufferAppendAndDrain",
+        "n": [
+          7,
+          7
+        ],
+        "ns_mw_two_sided_p": 0.534965034965035,
+        "U": 19.0,
+        "mu": 24.5,
+        "ns_p50": 7002.0,
+        "ns_p50_ref": 7026.0,
+        "ns_p95": 7720.799999999999,
+        "ns_p95_ref": 7075.9,
+        "ns_p50_rel_diff": -0.0034158838599487617,
+        "ns_gate_ok": true,
+        "B_median": 65523.0,
+        "B_median_ref": 65528.0,
+        "B_median_rel_diff": -7.630325967525332e-05,
+        "B_gate_ok": true,
+        "allocs_median": 0.0,
+        "allocs_median_ref": 0.0,
+        "allocs_gate_ok": true,
+        "budget": {
+          "ns_op": 20000,
+          "B_op": 131072,
+          "allocs_op": 2,
+          "max_ns_op": 7983.0,
+          "max_B_op": 65535.0,
+          "max_allocs_op": 0,
+          "ok": true
+        },
+        "pass": true,
+        "ns_holm_p": 1.0,
+        "ns_significant": false,
+        "aa_ok": true
+      }
+    ]
+  },
+  "external": {
+    "TTFB_VERDICT": "FAIL",
+    "TTFB_T18_STREAMING": "OK",
+    "EQUIV_ITEMS": 8,
+    "EQUIV_VERDICT": "PASS"
+  }
+}

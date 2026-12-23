@@ -1,0 +1,6 @@
+HEAD=c33139dc9cc2006c6c083e30118a566143ea35fc
+single gateway
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	253.994s
+RC_SINGLE=0
+ELAPSED_GATEWAY=255s
+20*255+600=5700 <=7200 ? SATISFIED

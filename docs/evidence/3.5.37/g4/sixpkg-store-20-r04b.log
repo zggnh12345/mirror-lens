@@ -1,0 +1,7 @@
+HEAD=8fb1c8cdf3842e53b8104fe89f8718b4581474ad argv: /opt/data/cache/scratch/toolchain/go/bin/go test -count=20 -timeout 120m ./internal/store/...
+ENV GOPATH=/opt/data/cache/scratch/g0-gopath GOCACHE=/opt/data/cache/scratch/g0-gocache GOMODCACHE=/opt/data/cache/scratch/g0-gomodcache TMPDIR=/tmp GOTOOLCHAIN=local GOFLAGS=-buildvcs=false
+2026-12-23T10:43:17+08:00
+ok  	github.com/zggnh12345/mirror-lens/internal/store	597.659s
+ok  	github.com/zggnh12345/mirror-lens/internal/store/schema	11.519s
+elapsed_seconds=599
+RC=0

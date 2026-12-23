@@ -1,0 +1,57 @@
+G6 PERFORMANCE COMPARISON — R0.3 §8.2 SINGLE CONTROLLED WHOLE-ROUND RERUN (PRE-SAMPLING FREEZE)
+generated: 2026-12-23T07:32:58+08:00
+=== TASKBOOK ===
+path: docs/3.5.37-unattended-delivery-taskbook-R0.3.md
+sha256: f986db513cdd768aac746c5b14721658a2d5a8f51a548439824be2413630e66d
+expected: f986db513cdd768aac746c5b14721658a2d5a8f51a548439824be2413630e66d
+freeze record: docs/evidence/3.5.37/g1/PLAN-FREEZE-R0.3.txt
+R0.2 taskbook (byte-unchanged): 0e270edcbe44de88eba4d859a1b29f6ce46fc2501dcbe0bc55fec7e351e19874
+scope: §8.2 single controlled whole-round rerun (NOISE_ATTRIBUTED_CANDIDATE)
+=== COMMITS ===
+working HEAD (R0.3 frozen-doc commit): ec116231857f829684645b02a349acce7a73a3db [2026-12-23 07:31:08 +0800 docs(3.5.37): G1 冻结任务书 R0.3（G6 噪声归因条款，不允许性能退化）]
+candidate FINAL_CODE_SHA (production tree, byte-identical to 6c5a497): 6c5a4974d35e333538f281367924ca8b57c11106
+baseline:  fb25614fcc21b2d0c8a5a06c8cbe3cf1e2bd8f9f [2026-12-21 23:55:20 +0800 docs(3.5.36): R0.8 收尾清理记录（staging 销毁、临时程序删除、生产未动）]
+=== SHARED FIXTURE ===
+path: internal/gateway/stream_g6_bench_test.go
+repo sha256:      6fd7b8d60f3be08c7a9afcc8526fe7e12d3b1d82166f968e05e8e6b401f0ffff
+baseline sha256:  6fd7b8d60f3be08c7a9afcc8526fe7e12d3b1d82166f968e05e8e6b401f0ffff
+cmp: byte-identical (exit 0)
+expected: 6fd7b8d60f3be08c7a9afcc8526fe7e12d3b1d82166f968e05e8e6b401f0ffff
+=== BENCHMARK LIST (22, identical in both trees) ===
+count candidate: 22
+count baseline:  22
+bench list: identical
+=== ENVIRONMENT (FROZEN; verbatim identical to g6/final/PLAN-G6-FREEZE-final.txt:21-39) ===
+GO=/opt/data/cache/scratch/toolchain/go/bin/go
+GOFLAGS=-buildvcs=false
+GOMAXPROCS=1
+GOGC=100
+TMPDIR=/tmp
+GOTOOLCHAIN=local
+GOPATH=/opt/data/cache/scratch/g0-gopath
+GOCACHE=/opt/data/cache/scratch/g0-gocache
+GOMODCACHE=/opt/data/cache/scratch/g0-gomodcache
+TZ=Asia/Shanghai
+PATH=/opt/data/cache/scratch/toolchain/go/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+HOME=/opt/data
+CPU_BIND=taskset -c 0
+go version: go version go1.27.3 linux/amd64
+nproc: 8
+current affinity: pid 399734's current affinity list: 0-7
+python3: Python 3.14.9 (stdlib only; scipy NOT installed)
+host: 2a1d741158c9; kernel: 6.18.18.c1274-trim; uptime: 07:32:58 up 11 days, 20:57,  0 users,  load average: 1.11, 0.96, 0.78
+=== DF PRE-SAMPLING ===
+Filesystem                                              1024-blocks      Used Available Capacity Mounted on
+/dev/mapper/trim_fc997628_af1d_4029_9375_e600847a8078-0   932962304 369940632 554267432      41% /opt/data
+=== PROTOCOL (byte-identical logic to g6/final/run_g6.py & analyze_g6.py; only EV path redirected) ===
+serial execution only; no concurrent go test / benchmark processes
+attribution archive: docs/evidence/3.5.37/g6/noise-attribution/ (NOISE_ATTRIBUTED_CANDIDATE, 4/4 prerequisites PASS, dual review A2/B2 PASS)
+compile: go test -c -o <binary> ./internal/{gateway,store,runner} in each tree
+A/A: candidate-side 2 byte-identical copies (sha256sum cmp), 7 interleaved rounds, all 9 formal benchmarks; ns/op two-sided exact MW + Holm alpha=0.05; P50 rel diff <=5%, B/op median diff <=1%, allocs/op median equal
+Formal: baseline vs candidate interleaved 7 rounds, odd/even order alternation, all 9 benchmarks; -test.cpu=1 -test.benchtime=1s -test.benchmem -test.count=1; 3 metrics one-sided 'candidate slower' exact MW + Holm alpha=0.05; numeric gates OR-trigger => FAIL
+Diagnostics: 3 candidate-only benchmarks, A/A + absolute budgets (<=120000ns/<=1024B/<=2allocs; <=10000/<=1024/<=2; <=20000/<=131072/<=2)
+TTFB: 3 metrics (handler->Flush return attribution, real client TTFB primary, existing ttfb param separate); cold-cache MISS interleaved pairs >=3 per variant median; T18 first-segment streaming no full-buffer regression
+Equivalence: §8.4 eight items, TestP3SwitchOffEquivalence on both trees, switch OFF, g6/final-rerun/equivalence.jsonl
+P50/P95: 7-sample linear interpolation (type 7 / numpy default)
+Decision: only if BenchmarkAddSourceHostG6 returns within 5% AND all 9 items pass numeric gates + one-sided MW/Holm AND A/A, diag+TTFB+equivalence pass => G6 PASS; otherwise maintain FAIL, no second rerun, no criteria change, no tolerance
+Evidence root: docs/evidence/3.5.37/g6/final-rerun/ (g6/final/ and g6/ run1 evidence untouched)

@@ -1,0 +1,14 @@
+=== RUN   TestP3SwitchOffEquivalence
+2026/12/23 06:14:26 并行填充完成：docker:blob:abc 9437184 字节，5 段 × 2 源，用时 87ms（镜像A 37.0MB/s，官方 0.0MB/s）
+2026/12/23 06:14:28 分片放弃: range=8388608-9437183 尝试=2 台源 last=Get "http://127.0.0.1:46775/v2/library/x/blobs/sha256:abc": context canceled
+2026/12/23 06:14:28 分片放弃: range=4194304-6291455 尝试=2 台源 last=Get "http://127.0.0.1:46775/v2/library/x/blobs/sha256:abc": context canceled
+2026/12/23 06:14:28 分片放弃: range=6291456-8388607 尝试=2 台源 last=Get "http://127.0.0.1:46775/v2/library/x/blobs/sha256:abc": context canceled
+2026/12/23 06:14:28 分片放弃: range=2097152-4194303 尝试=2 台源 last=Get "http://127.0.0.1:46775/v2/library/x/blobs/sha256:abc": context canceled
+2026/12/23 06:14:30 分片响应异常: 源=127.0.0.1:40041 range=6291456-8388607 status=500 content-range="" content-length=0
+2026/12/23 06:14:30 分片响应异常: 源=127.0.0.1:40041 range=4194304-6291455 status=500 content-range="" content-length=0
+2026/12/23 06:14:30 分片响应异常: 源=127.0.0.1:40041 range=2097152-4194303 status=500 content-range="" content-length=0
+2026/12/23 06:14:30 分片响应异常: 源=127.0.0.1:40041 range=8388608-9437183 status=500 content-range="" content-length=0
+2026/12/23 06:14:30 并行填充完成：docker:blob:abc 9437184 字节，5 段 × 2 源，用时 33ms（镜像A 0.0MB/s，官方 0.0MB/s）
+    p3_equiv_test.go:158: written /opt/data/cache/scratch/ml-3.5.36/repo/docs/evidence/3.5.37/g6/final/equivalence-base.json
+--- PASS: TestP3SwitchOffEquivalence (4.40s)
+PASS

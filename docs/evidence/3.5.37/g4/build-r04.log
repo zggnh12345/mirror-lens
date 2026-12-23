@@ -1,0 +1,3 @@
+HEAD=fc06e21a045e7d58bf92a2735640a84237226ce3
+ARGV: env GOPATH=/opt/data/cache/scratch/g0-gopath GOCACHE=/opt/data/cache/scratch/g0-gocache GOMODCACHE=/opt/data/cache/scratch/g0-gomodcache TMPDIR=/tmp GOTOOLCHAIN=local GOFLAGS=-buildvcs=false /opt/data/cache/scratch/toolchain/go/bin/go build ./...
+RC=0

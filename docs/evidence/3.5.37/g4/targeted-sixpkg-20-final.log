@@ -1,0 +1,17 @@
+HEAD=66cbff34e8618326096245219ebb078dc104b988
+ARGV=go test -count=20 -timeout 120m sixpkg
+2026-12-23T01:08:03+08:00
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	5122.302s
+ok  	github.com/zggnh12345/mirror-lens/internal/scheduler	229.488s
+ok  	github.com/zggnh12345/mirror-lens/internal/cache	72.302s
+ok  	github.com/zggnh12345/mirror-lens/internal/store	655.331s
+ok  	github.com/zggnh12345/mirror-lens/internal/store/schema	14.052s
+?   	github.com/zggnh12345/mirror-lens/internal/adapter	[no test files]
+ok  	github.com/zggnh12345/mirror-lens/internal/adapter/ghadapter	0.006s
+ok  	github.com/zggnh12345/mirror-lens/internal/adapter/gitadapter	0.005s
+ok  	github.com/zggnh12345/mirror-lens/internal/adapter/httpadapter	0.004s
+ok  	github.com/zggnh12345/mirror-lens/internal/adapter/raw	0.002s
+ok  	github.com/zggnh12345/mirror-lens/internal/adapter/registryadapter	0.014s
+ok  	github.com/zggnh12345/mirror-lens/internal/safehttp	12.077s
+RC=0
+2026-12-23T02:33:27+08:00

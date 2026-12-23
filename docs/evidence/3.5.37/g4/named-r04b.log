@@ -1,0 +1,140 @@
+HEAD=8fb1c8cdf3842e53b8104fe89f8718b4581474ad argv: go test -list / go test -run '^(named)$' -count=1 -v (gateway+cache); list=named-expected-final2.txt
+2026-12-23T10:38:52+08:00
+list_gateway_rc=0
+list_cache_rc=0
+EXIST gateway TestAdmittedWorkerCannotWriteAfterGenClose
+EXIST gateway TestAppendFailureHashTakeoverOrFailClosed
+EXIST gateway TestCandidateBodyFailureAfterDrainBuildsNewGen
+EXIST gateway TestCleanupVsLateCompletionCannotReviveDiscarded
+EXIST gateway TestConcurrentPrefetchBudgetReservation
+EXIST gateway TestDrainTimeoutEntersQuarantined
+EXIST gateway TestDuplicateSegmentCompletionIdempotent
+EXIST gateway TestFreezeSingleHandoverWinner
+EXIST gateway TestFreezeWaitsInFlightPermit
+EXIST gateway TestFrontierStreamsBeforeWholeSegmentComplete
+EXIST gateway TestLateOldWorkerWriteCannotPolluteNewGen
+EXIST gateway TestOrphanGenerationReclaimedOnStart
+EXIST gateway TestOwnerPromotionAtFrontierBoundary
+EXIST gateway TestOwnerPromotionWindowsBufferOwnership
+EXIST gateway TestPrefetchedFrontierCannotTriggerByHistory
+EXIST gateway TestProbeSuccessDrainTimeoutNoEarlyCommit
+EXIST gateway TestRecoveryAppendFailureHashTakeoverSemantics
+EXIST gateway TestRecoveryAppendFailureHashUnavailableFailClosed
+EXIST gateway TestShortWriteClientKeepsDataFrontier
+EXIST gateway TestShortWriteFourPathsSettlement
+EXIST gateway TestTerminateResponseSplitFromCleanup
+EXIST gateway TestTwoWorkersSameSegmentNoDoubleWrite
+EXIST gateway TestWholeDigestFailureDropsCacheAndRecovery
+EXIST cache TestDiskUsageIntegrityFailClosed
+list_exist=24 list_missing=0 expected_total=24
+--- run gateway batch argv: /opt/data/cache/scratch/toolchain/go/bin/go test -run ^(TestAdmittedWorkerCannotWriteAfterGenClose|TestAppendFailureHashTakeoverOrFailClosed|TestCandidateBodyFailureAfterDrainBuildsNewGen|TestCleanupVsLateCompletionCannotReviveDiscarded|TestConcurrentPrefetchBudgetReservation|TestDrainTimeoutEntersQuarantined|TestDuplicateSegmentCompletionIdempotent|TestFreezeSingleHandoverWinner|TestFreezeWaitsInFlightPermit|TestFrontierStreamsBeforeWholeSegmentComplete|TestLateOldWorkerWriteCannotPolluteNewGen|TestOrphanGenerationReclaimedOnStart|TestOwnerPromotionAtFrontierBoundary|TestOwnerPromotionWindowsBufferOwnership|TestPrefetchedFrontierCannotTriggerByHistory|TestProbeSuccessDrainTimeoutNoEarlyCommit|TestRecoveryAppendFailureHashTakeoverSemantics|TestRecoveryAppendFailureHashUnavailableFailClosed|TestShortWriteClientKeepsDataFrontier|TestShortWriteFourPathsSettlement|TestTerminateResponseSplitFromCleanup|TestTwoWorkersSameSegmentNoDoubleWrite|TestWholeDigestFailureDropsCacheAndRecovery)$ -count=1 -v -timeout 60m ./internal/gateway/
+=== RUN   TestProbeSuccessDrainTimeoutNoEarlyCommit
+--- PASS: TestProbeSuccessDrainTimeoutNoEarlyCommit (0.00s)
+=== RUN   TestFrontierStreamsBeforeWholeSegmentComplete
+2026/12/23 10:38:54 并行填充完成：docker:blob:abc 9437184 字节，5 段 × 2 源，用时 44ms（镜像A 121.6MB/s，官方 0.0MB/s）
+=== RUN   TestFrontierStreamsBeforeWholeSegmentComplete/TailHoldDelaysLastBytesUntilVerify
+2026/12/23 10:38:54 并行填充完成：docker:blob:abc 9437184 字节，5 段 × 2 源，用时 36ms（镜像A 247.5MB/s，官方 0.0MB/s）
+2026/12/23 10:38:55 并行填充：整份校验失败，不入缓存：期望 5442747d5b57527d04199d7fae7335a74332192c51d3101fe01a913934719294 实得 dba2d359ac02039e90198cf61558f1edf8f51db79c14baa16284e941c4606a76 ([镜像A 官方])
+--- PASS: TestFrontierStreamsBeforeWholeSegmentComplete (0.41s)
+    --- PASS: TestFrontierStreamsBeforeWholeSegmentComplete/TailHoldDelaysLastBytesUntilVerify (0.23s)
+=== RUN   TestLateOldWorkerWriteCannotPolluteNewGen
+--- PASS: TestLateOldWorkerWriteCannotPolluteNewGen (0.00s)
+=== RUN   TestDuplicateSegmentCompletionIdempotent
+--- PASS: TestDuplicateSegmentCompletionIdempotent (0.00s)
+=== RUN   TestFreezeWaitsInFlightPermit
+--- PASS: TestFreezeWaitsInFlightPermit (0.03s)
+=== RUN   TestAdmittedWorkerCannotWriteAfterGenClose
+--- PASS: TestAdmittedWorkerCannotWriteAfterGenClose (0.00s)
+=== RUN   TestCleanupVsLateCompletionCannotReviveDiscarded
+--- PASS: TestCleanupVsLateCompletionCannotReviveDiscarded (0.00s)
+=== RUN   TestTwoWorkersSameSegmentNoDoubleWrite
+--- PASS: TestTwoWorkersSameSegmentNoDoubleWrite (0.00s)
+=== RUN   TestOrphanGenerationReclaimedOnStart
+--- PASS: TestOrphanGenerationReclaimedOnStart (0.00s)
+=== RUN   TestShortWriteFourPathsSettlement
+=== RUN   TestShortWriteFourPathsSettlement/normal_part
+=== RUN   TestShortWriteFourPathsSettlement/recovery_part
+=== RUN   TestShortWriteFourPathsSettlement/overrun_or_digest
+=== RUN   TestShortWriteFourPathsSettlement/client_abort
+--- PASS: TestShortWriteFourPathsSettlement (0.00s)
+    --- PASS: TestShortWriteFourPathsSettlement/normal_part (0.00s)
+    --- PASS: TestShortWriteFourPathsSettlement/recovery_part (0.00s)
+    --- PASS: TestShortWriteFourPathsSettlement/overrun_or_digest (0.00s)
+    --- PASS: TestShortWriteFourPathsSettlement/client_abort (0.00s)
+=== RUN   TestDrainTimeoutEntersQuarantined
+--- PASS: TestDrainTimeoutEntersQuarantined (0.00s)
+=== RUN   TestTerminateResponseSplitFromCleanup
+--- PASS: TestTerminateResponseSplitFromCleanup (0.00s)
+=== RUN   TestOwnerPromotionWindowsBufferOwnership
+--- PASS: TestOwnerPromotionWindowsBufferOwnership (0.00s)
+=== RUN   TestConcurrentPrefetchBudgetReservation
+=== RUN   TestConcurrentPrefetchBudgetReservation/linearized_concurrent_reserve
+=== RUN   TestConcurrentPrefetchBudgetReservation/dual_quota_and_per_request
+=== RUN   TestConcurrentPrefetchBudgetReservation/conservative_overlap_and_block_conversion
+=== RUN   TestConcurrentPrefetchBudgetReservation/cancel_quarantine_and_fail_closed
+--- PASS: TestConcurrentPrefetchBudgetReservation (0.00s)
+    --- PASS: TestConcurrentPrefetchBudgetReservation/linearized_concurrent_reserve (0.00s)
+    --- PASS: TestConcurrentPrefetchBudgetReservation/dual_quota_and_per_request (0.00s)
+    --- PASS: TestConcurrentPrefetchBudgetReservation/conservative_overlap_and_block_conversion (0.00s)
+    --- PASS: TestConcurrentPrefetchBudgetReservation/cancel_quarantine_and_fail_closed (0.00s)
+=== RUN   TestShortWriteClientKeepsDataFrontier
+--- PASS: TestShortWriteClientKeepsDataFrontier (0.02s)
+=== RUN   TestRecoveryAppendFailureHashTakeoverSemantics
+--- PASS: TestRecoveryAppendFailureHashTakeoverSemantics (0.02s)
+=== RUN   TestRecoveryAppendFailureHashUnavailableFailClosed
+--- PASS: TestRecoveryAppendFailureHashUnavailableFailClosed (0.00s)
+=== RUN   TestAppendFailureHashTakeoverOrFailClosed
+=== RUN   TestAppendFailureHashTakeoverOrFailClosed/takeover
+=== RUN   TestAppendFailureHashTakeoverOrFailClosed/failclosed
+--- PASS: TestAppendFailureHashTakeoverOrFailClosed (0.02s)
+    --- PASS: TestAppendFailureHashTakeoverOrFailClosed/takeover (0.02s)
+    --- PASS: TestAppendFailureHashTakeoverOrFailClosed/failclosed (0.00s)
+=== RUN   TestFreezeSingleHandoverWinner
+2026/12/23 10:38:55 P3 前沿判慢发起探测 offset=65536 source=unknown
+2026/12/23 10:38:55 后台交接接管 source=p3-target offset=65536 lead=524288
+--- PASS: TestFreezeSingleHandoverWinner (0.00s)
+=== RUN   TestPrefetchedFrontierCannotTriggerByHistory
+--- PASS: TestPrefetchedFrontierCannotTriggerByHistory (0.00s)
+=== RUN   TestWholeDigestFailureDropsCacheAndRecovery
+2026/12/23 10:38:55 并行填充：整份校验失败，不入缓存：期望 5442747d5b57527d04199d7fae7335a74332192c51d3101fe01a913934719294 实得 f32d91ec96f9f4b68d863f226ddddf4c09862b9a48ac0c5faa6eec9fcd65b2f7 ([mirror 官方])
+--- PASS: TestWholeDigestFailureDropsCacheAndRecovery (0.11s)
+=== RUN   TestCandidateBodyFailureAfterDrainBuildsNewGen
+--- PASS: TestCandidateBodyFailureAfterDrainBuildsNewGen (0.08s)
+=== RUN   TestOwnerPromotionAtFrontierBoundary
+2026/12/23 10:38:55 P3 前沿判慢发起探测 offset=65536 source=unknown
+2026/12/23 10:38:55 后台交接接管 source=p3-target offset=65536 lead=524288
+--- PASS: TestOwnerPromotionAtFrontierBoundary (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	0.713s
+gateway_named_rc=0 elapsed_seconds=2
+gateway_RUN_count=34 gateway_PASS_count=23 gateway_FAIL_count=0
+RAN_PASS gateway TestAdmittedWorkerCannotWriteAfterGenClose
+RAN_PASS gateway TestAppendFailureHashTakeoverOrFailClosed
+RAN_PASS gateway TestCandidateBodyFailureAfterDrainBuildsNewGen
+RAN_PASS gateway TestCleanupVsLateCompletionCannotReviveDiscarded
+RAN_PASS gateway TestConcurrentPrefetchBudgetReservation
+RAN_PASS gateway TestDrainTimeoutEntersQuarantined
+RAN_PASS gateway TestDuplicateSegmentCompletionIdempotent
+RAN_PASS gateway TestFreezeSingleHandoverWinner
+RAN_PASS gateway TestFreezeWaitsInFlightPermit
+RAN_PASS gateway TestFrontierStreamsBeforeWholeSegmentComplete
+RAN_PASS gateway TestLateOldWorkerWriteCannotPolluteNewGen
+RAN_PASS gateway TestOrphanGenerationReclaimedOnStart
+RAN_PASS gateway TestOwnerPromotionAtFrontierBoundary
+RAN_PASS gateway TestOwnerPromotionWindowsBufferOwnership
+RAN_PASS gateway TestPrefetchedFrontierCannotTriggerByHistory
+RAN_PASS gateway TestProbeSuccessDrainTimeoutNoEarlyCommit
+RAN_PASS gateway TestRecoveryAppendFailureHashTakeoverSemantics
+RAN_PASS gateway TestRecoveryAppendFailureHashUnavailableFailClosed
+RAN_PASS gateway TestShortWriteClientKeepsDataFrontier
+RAN_PASS gateway TestShortWriteFourPathsSettlement
+RAN_PASS gateway TestTerminateResponseSplitFromCleanup
+RAN_PASS gateway TestTwoWorkersSameSegmentNoDoubleWrite
+RAN_PASS gateway TestWholeDigestFailureDropsCacheAndRecovery
+--- run cache argv: /opt/data/cache/scratch/toolchain/go/bin/go test -run ^(TestDiskUsageIntegrityFailClosed)$ -count=1 -v -timeout 10m ./internal/cache/
+=== RUN   TestDiskUsageIntegrityFailClosed
+--- PASS: TestDiskUsageIntegrityFailClosed (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/cache	0.006s
+cache_named_rc=0 elapsed_seconds=0 RUN_count=1 PASS_count=1 FAIL_count=0
+RC=0

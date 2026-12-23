@@ -1,0 +1,40 @@
+HEAD=368873bd85b991666d6ab5803cc522009e13ed0d
+== G4-08 switch default ==
+grep-no-match(non-test) OK
+seamless tests PASS (seen in terminal: TestSeamlessSwitchConfigLoad PASS, TestMainWiresSeamlessSwitch PASS)
+no seamless_switch diff lines
+== G4-09 version gate ==
+./internal/gateway/handover.go:3:// 3.5.36 P1b/P2：Docker Blob 零停顿后台追赶引擎。
+./internal/gateway/gateway.go:105:	zeroStallHandover  bool                                       // 3.5.36 Blob 零停顿交接内部测试开关（默认 false）
+./internal/gateway/watch.go:134:// 与旧策略（熔断/换源次数/进度上限/giveUp）解耦，供 3.5.36 A1 触发使用。
+./internal/gateway/stream.go:973:	// 3.5.36：sealed 承载的语义拆为四个独立概念，互不影响。
+./internal/gateway/stream.go:986:	// 3.5.36 P1：reader generation 注册表与交接运行态统一迁至 handoverController。
+./internal/gateway/stream.go:1042:			// 3.5.36 P1：屏障顺序固定为 cancel/Close 全部 generation →
+./internal/gateway/stream.go:1136:	// 3.5.36：零停顿交接前沿控制器（三类线接口：观测输入 / 控制命令 / 异步事件）。
+./internal/gateway/stream.go:1267:		// 3.5.36：A1 后台探测在此独立求值，不受旧换源禁用影响。
+./internal/gateway/stream.go:1373:		// 3.5.36 P1：Body 按值捕获，goroutine 内不得读会被换源改写的 resp。
+./internal/gateway/stream.go:1432:				// 3.5.36：ring 只在完整成功写完后追加，且早于 putBuf。
+./internal/gateway/handover_controller.go:201:	// P3：并行接入模式。单流路径 parMode=false 时全部谓词/门槛与 3.5.36
+./internal/gateway/parallel.go:1596:// “读满即成功”行为；DEFERRED 供 3.5.36 A1 显式延迟结算（读满不等于内容验证通过）。
+./internal/scheduler/scheduler.go:110:	// StickyEligible / SpeedDegraded 是 3.5.36 P0 排序层输入，构造候选时按同 kind
+./internal/scheduler/scheduler.go:1027:		// 3.5.36 P0：有充分新鲜完整速度样本证实为慢的源进入 degraded 层，
+-- all non-test hits incl comments --
+./internal/gateway/handover.go:3:// 3.5.36 P1b/P2：Docker Blob 零停顿后台追赶引擎。
+./internal/gateway/gateway.go:105:	zeroStallHandover  bool                                       // 3.5.36 Blob 零停顿交接内部测试开关（默认 false）
+./internal/gateway/watch.go:134:// 与旧策略（熔断/换源次数/进度上限/giveUp）解耦，供 3.5.36 A1 触发使用。
+./internal/gateway/stream.go:973:	// 3.5.36：sealed 承载的语义拆为四个独立概念，互不影响。
+./internal/gateway/stream.go:986:	// 3.5.36 P1：reader generation 注册表与交接运行态统一迁至 handoverController。
+./internal/gateway/stream.go:1042:			// 3.5.36 P1：屏障顺序固定为 cancel/Close 全部 generation →
+./internal/gateway/stream.go:1136:	// 3.5.36：零停顿交接前沿控制器（三类线接口：观测输入 / 控制命令 / 异步事件）。
+./internal/gateway/stream.go:1267:		// 3.5.36：A1 后台探测在此独立求值，不受旧换源禁用影响。
+./internal/gateway/stream.go:1373:		// 3.5.36 P1：Body 按值捕获，goroutine 内不得读会被换源改写的 resp。
+./internal/gateway/stream.go:1432:				// 3.5.36：ring 只在完整成功写完后追加，且早于 putBuf。
+./internal/gateway/handover_controller.go:201:	// P3：并行接入模式。单流路径 parMode=false 时全部谓词/门槛与 3.5.36
+./internal/gateway/parallel.go:1596:// “读满即成功”行为；DEFERRED 供 3.5.36 A1 显式延迟结算（读满不等于内容验证通过）。
+./internal/scheduler/scheduler.go:110:	// StickyEligible / SpeedDegraded 是 3.5.36 P0 排序层输入，构造候选时按同 kind
+./internal/scheduler/scheduler.go:1027:		// 3.5.36 P0：有充分新鲜完整速度样本证实为慢的源进入 degraded 层，
+13:const Version = "3.5.37"
+3.5.37
+RCVER=0
+== G4-11 scope ==
+DIFFS-DONE

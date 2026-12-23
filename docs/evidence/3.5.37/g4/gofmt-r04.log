@@ -1,0 +1,5 @@
+HEAD=fc06e21a045e7d58bf92a2735640a84237226ce3
+ARGV: /opt/data/cache/scratch/toolchain/go/bin/gofmt -l .
+docs/evidence/3.5.37/g6/amplified-confirm/ttfb-harness-main.go
+NOTE: sole offender is committed evidence harness under docs/evidence/ (not production); production-scope gofmt (git ls-files '*.go' excluding docs/evidence) is clean (see summary). Whole-tree stdout non-empty => FAIL by task definition (stdout/stderr均空才算PASS).
+RC=0

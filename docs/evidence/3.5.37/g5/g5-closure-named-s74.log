@@ -1,0 +1,128 @@
+=== RUN   TestG5RealTCPSetLinger0RSTAbort
+=== RUN   TestG5RealTCPSetLinger0RSTAbort/server_abort_rst
+2026/12/23 00:39:21 长度不符，丢弃：期望 4194304 实得 1048576 (http://registry.test/v2/library/alpine/blobs/sha256:053ede97406a271dbf208248b2070ccf79b9517431d994a2e79d146ffa760aa1)
+    g5_realtcp_abort_test.go:154: OPEN-4-server-rst: prefix=1048576 err="read tcp 127.0.0.1:38300->127.0.0.1:37797: read: connection reset by peer" goroutineDelta=0 fdDelta=0
+=== RUN   TestG5RealTCPSetLinger0RSTAbort/client_reset_rst
+    g5_realtcp_abort_test.go:205: OPEN-4-client-rst: tcpBytes=524520 goroutineDelta=0 fdDelta=0
+--- PASS: TestG5RealTCPSetLinger0RSTAbort (4.44s)
+    --- PASS: TestG5RealTCPSetLinger0RSTAbort/server_abort_rst (2.10s)
+    --- PASS: TestG5RealTCPSetLinger0RSTAbort/client_reset_rst (2.34s)
+=== RUN   TestG5RealTCPCloseWriteHalfClose
+    g5_realtcp_abort_test.go:289: OPEN-4-half-close: before=262144 finalBody=262144 readErr=EOF sha=88a27acc92907475c5f16c76 goroutineDelta=0 fdDelta=0
+--- PASS: TestG5RealTCPCloseWriteHalfClose (2.26s)
+=== RUN   TestSegmentCloseFailureFaultInjection
+2026/12/23 00:39:27 并行填充完成：docker:blob:abc 9437184 字节，5 段 × 2 源，用时 31ms（镜像A 440.0MB/s，官方 0.0MB/s）
+2026/12/23 00:39:27 并行临时区清理失败，保留隔离预算与准入: 关闭临时段 1 (/tmp/TestSegmentCloseFailureFaultInjection1978032682/001/cache/parallel-temp/gen-d312432c23d037c0-1/seg-0001.tmp): segment close EIO
+关闭临时段 2 (/tmp/TestSegmentCloseFailureFaultInjection1978032682/001/cache/parallel-temp/gen-d312432c23d037c0-1/seg-0002.tmp): segment close EIO
+关闭临时段 3 (/tmp/TestSegmentCloseFailureFaultInjection1978032682/001/cache/parallel-temp/gen-d312432c23d037c0-1/seg-0003.tmp): segment close EIO
+关闭临时段 4 (/tmp/TestSegmentCloseFailureFaultInjection1978032682/001/cache/parallel-temp/gen-d312432c23d037c0-1/seg-0004.tmp): segment close EIO
+    g5_segment_fault_test.go:149: OPEN-3-close-failure: err="关闭临时段 1 (/tmp/TestSegmentCloseFailureFaultInjection1978032682/001/cache/parallel-temp/gen-d312432c23d037c0-1/seg-0001.tmp): segment close EIO\n关闭临时段 2 (/tmp/TestSegmentCloseFailureFaultInjection1978032682/001/cache/parallel-temp/gen-d312432c23d037c0-1/seg-0002.tmp): segment close EIO\n关闭临时段 3 (/tmp/TestSegmentCloseFailureFaultInjection1978032682/001/cache/parallel-temp/gen-d312432c23d037c0-1/seg-0003.tmp): segment close EIO\n关闭临时段 4 (/tmp/TestSegmentCloseFailureFaultInjection1978032682/001/cache/parallel-temp/gen-d312432c23d037c0-1/seg-0004.tmp): segment close EIO" fdDelta=0 tempFDs=0 admState=DRAINED used=1048576 quarantined=1048576
+--- PASS: TestSegmentCloseFailureFaultInjection (0.30s)
+=== RUN   TestSegmentCleanupFailureFaultInjection
+2026/12/23 00:39:28 分片放弃: range=2097152-4194303 尝试=2 台源 last=Get "http://127.0.0.1:36321/v2/library/x/blobs/sha256:abc": context canceled
+2026/12/23 00:39:28 分片放弃: range=8388608-9437183 尝试=2 台源 last=Get "http://127.0.0.1:36321/v2/library/x/blobs/sha256:abc": context canceled
+2026/12/23 00:39:28 分片放弃: range=4194304-6291455 尝试=2 台源 last=Get "http://127.0.0.1:36321/v2/library/x/blobs/sha256:abc": context canceled
+2026/12/23 00:39:28 分片放弃: range=6291456-8388607 尝试=2 台源 last=Get "http://127.0.0.1:36321/v2/library/x/blobs/sha256:abc": context canceled
+2026/12/23 00:39:28 并行填充：交付第 0 段失败，断开: client gone
+2026/12/23 00:39:28 并行临时区清理失败，保留隔离预算与准入: 清理临时区 /tmp/TestSegmentCleanupFailureFaultInjection2354695762/001/cache/parallel-temp/gen-d312432c23d037c0-2: segment cleanup removeall EIO
+    g5_segment_fault_test.go:178: OPEN-3-cleanup-failure: err="清理临时区 /tmp/TestSegmentCleanupFailureFaultInjection2354695762/001/cache/parallel-temp/gen-d312432c23d037c0-2: segment cleanup removeall EIO" fdDelta=0 tempFDs=0 admState=DRAINED used=1048576 quarantined=1048576 leftover=gen-d312432c23d037c0-2
+--- PASS: TestSegmentCleanupFailureFaultInjection (0.28s)
+=== RUN   TestSegmentHandleLeakFaultInjection
+2026/12/23 00:39:28 分片放弃: range=2097152-4194303 尝试=2 台源 last=Get "http://127.0.0.1:41651/v2/library/x/blobs/sha256:abc": context canceled
+2026/12/23 00:39:28 并行填充：交付第 0 段失败，断开: client gone
+2026/12/23 00:39:28 并行临时区清理失败，保留隔离预算与准入: 关闭临时段 1 (/tmp/TestSegmentHandleLeakFaultInjection428814053/001/cache/parallel-temp/gen-d312432c23d037c0-3/seg-0001.tmp): segment close skipped: handle leak
+    g5_segment_fault_test.go:235: OPEN-3-handle-leak: err="关闭临时段 1 (/tmp/TestSegmentHandleLeakFaultInjection428814053/001/cache/parallel-temp/gen-d312432c23d037c0-3/seg-0001.tmp): segment close skipped: handle leak" fdDelta=1 tempFDs=1 leaked=1 admState=DRAINED quarantined=1048576
+--- PASS: TestSegmentHandleLeakFaultInjection (0.28s)
+=== RUN   TestSingleRecoveryWriterAndSHAOwner
+    g5_single_owner_test.go:278: OPEN-2: busy=40 canceled=1 maxWriters=1 maxSHAOwners=1 violations=0 sha=21ee5d5864c3fa35
+--- PASS: TestSingleRecoveryWriterAndSHAOwner (0.12s)
+=== RUN   TestSingleSHAOwnerOnAppendFailureHandoff
+    g5_single_owner_test.go:337: OPEN-2-handoff: extra=45056 maxSHAOwners=1 sha=d15852b340457ecb82109cb1
+--- PASS: TestSingleSHAOwnerOnAppendFailureHandoff (0.01s)
+=== RUN   TestProbeSuccessDrainTimeoutNoEarlyCommit
+--- PASS: TestProbeSuccessDrainTimeoutNoEarlyCommit (0.00s)
+=== RUN   TestHTTP2NoHijackAbortAndOrdering
+    http2_no_hijack_test.go:127: ① 正常响应: h2=HTTP/2.0 字节数=31 连续一致 SHA=4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25
+    http2_no_hijack_test.go:188: ② abort 路径: h2=HTTP/2.0 实读=15/31 读错误=stream error: stream ID 1; INTERNAL_ERROR; received from peer 收尾=ErrAbortHandler
+    http2_no_hijack_test.go:206: ③ 资源回收(2s): goroutine 13→13 (Δ0), FD 19→19 (Δ0)
+--- PASS: TestHTTP2NoHijackAbortAndOrdering (2.23s)
+=== RUN   TestFrontierStreamsBeforeWholeSegmentComplete
+2026/12/23 00:39:31 并行填充完成：docker:blob:abc 9437184 字节，5 段 × 2 源，用时 28ms（镜像A 268.2MB/s，官方 0.0MB/s）
+=== RUN   TestFrontierStreamsBeforeWholeSegmentComplete/TailHoldDelaysLastBytesUntilVerify
+2026/12/23 00:39:31 并行填充完成：docker:blob:abc 9437184 字节，5 段 × 2 源，用时 31ms（镜像A 576.1MB/s，官方 0.0MB/s）
+2026/12/23 00:39:31 并行填充：整份校验失败，不入缓存：期望 5442747d5b57527d04199d7fae7335a74332192c51d3101fe01a913934719294 实得 dba2d359ac02039e90198cf61558f1edf8f51db79c14baa16284e941c4606a76 ([镜像A 官方])
+--- PASS: TestFrontierStreamsBeforeWholeSegmentComplete (0.27s)
+    --- PASS: TestFrontierStreamsBeforeWholeSegmentComplete/TailHoldDelaysLastBytesUntilVerify (0.16s)
+=== RUN   TestTailHoldDelaysLastBytesUntilVerify
+2026/12/23 00:39:31 并行填充完成：docker:blob:abc 9437184 字节，5 段 × 2 源，用时 32ms（镜像A 439.2MB/s，官方 0.0MB/s）
+2026/12/23 00:39:31 并行填充：整份校验失败，不入缓存：期望 5442747d5b57527d04199d7fae7335a74332192c51d3101fe01a913934719294 实得 dba2d359ac02039e90198cf61558f1edf8f51db79c14baa16284e941c4606a76 ([镜像A 官方])
+--- PASS: TestTailHoldDelaysLastBytesUntilVerify (0.54s)
+=== RUN   TestLateOldWorkerWriteCannotPolluteNewGen
+--- PASS: TestLateOldWorkerWriteCannotPolluteNewGen (0.00s)
+=== RUN   TestDuplicateSegmentCompletionIdempotent
+--- PASS: TestDuplicateSegmentCompletionIdempotent (0.00s)
+=== RUN   TestFreezeWaitsInFlightPermit
+--- PASS: TestFreezeWaitsInFlightPermit (0.03s)
+=== RUN   TestAdmittedWorkerCannotWriteAfterGenClose
+--- PASS: TestAdmittedWorkerCannotWriteAfterGenClose (0.00s)
+=== RUN   TestCleanupVsLateCompletionCannotReviveDiscarded
+--- PASS: TestCleanupVsLateCompletionCannotReviveDiscarded (0.00s)
+=== RUN   TestTwoWorkersSameSegmentNoDoubleWrite
+--- PASS: TestTwoWorkersSameSegmentNoDoubleWrite (0.00s)
+=== RUN   TestOrphanGenerationReclaimedOnStart
+--- PASS: TestOrphanGenerationReclaimedOnStart (0.00s)
+=== RUN   TestShortWriteFourPathsSettlement
+=== RUN   TestShortWriteFourPathsSettlement/normal_part
+=== RUN   TestShortWriteFourPathsSettlement/recovery_part
+=== RUN   TestShortWriteFourPathsSettlement/overrun_or_digest
+=== RUN   TestShortWriteFourPathsSettlement/client_abort
+--- PASS: TestShortWriteFourPathsSettlement (0.00s)
+    --- PASS: TestShortWriteFourPathsSettlement/normal_part (0.00s)
+    --- PASS: TestShortWriteFourPathsSettlement/recovery_part (0.00s)
+    --- PASS: TestShortWriteFourPathsSettlement/overrun_or_digest (0.00s)
+    --- PASS: TestShortWriteFourPathsSettlement/client_abort (0.00s)
+=== RUN   TestDrainTimeoutEntersQuarantined
+--- PASS: TestDrainTimeoutEntersQuarantined (0.00s)
+=== RUN   TestTerminateResponseSplitFromCleanup
+--- PASS: TestTerminateResponseSplitFromCleanup (0.00s)
+=== RUN   TestOwnerPromotionWindowsBufferOwnership
+--- PASS: TestOwnerPromotionWindowsBufferOwnership (0.00s)
+=== RUN   TestConcurrentPrefetchBudgetReservation
+=== RUN   TestConcurrentPrefetchBudgetReservation/linearized_concurrent_reserve
+=== RUN   TestConcurrentPrefetchBudgetReservation/dual_quota_and_per_request
+=== RUN   TestConcurrentPrefetchBudgetReservation/conservative_overlap_and_block_conversion
+=== RUN   TestConcurrentPrefetchBudgetReservation/cancel_quarantine_and_fail_closed
+--- PASS: TestConcurrentPrefetchBudgetReservation (0.00s)
+    --- PASS: TestConcurrentPrefetchBudgetReservation/linearized_concurrent_reserve (0.00s)
+    --- PASS: TestConcurrentPrefetchBudgetReservation/dual_quota_and_per_request (0.00s)
+    --- PASS: TestConcurrentPrefetchBudgetReservation/conservative_overlap_and_block_conversion (0.00s)
+    --- PASS: TestConcurrentPrefetchBudgetReservation/cancel_quarantine_and_fail_closed (0.00s)
+=== RUN   TestShortWriteClientKeepsDataFrontier
+--- PASS: TestShortWriteClientKeepsDataFrontier (0.01s)
+=== RUN   TestRecoveryAppendFailureHashTakeoverSemantics
+--- PASS: TestRecoveryAppendFailureHashTakeoverSemantics (0.01s)
+=== RUN   TestRecoveryAppendFailureHashUnavailableFailClosed
+--- PASS: TestRecoveryAppendFailureHashUnavailableFailClosed (0.00s)
+=== RUN   TestAppendFailureHashTakeoverOrFailClosed
+=== RUN   TestAppendFailureHashTakeoverOrFailClosed/takeover
+=== RUN   TestAppendFailureHashTakeoverOrFailClosed/failclosed
+--- PASS: TestAppendFailureHashTakeoverOrFailClosed (0.01s)
+    --- PASS: TestAppendFailureHashTakeoverOrFailClosed/takeover (0.01s)
+    --- PASS: TestAppendFailureHashTakeoverOrFailClosed/failclosed (0.00s)
+=== RUN   TestFreezeSingleHandoverWinner
+2026/12/23 00:39:31 P3 前沿判慢发起探测 offset=65536 source=unknown
+2026/12/23 00:39:31 后台交接接管 source=p3-target offset=65536 lead=524288
+--- PASS: TestFreezeSingleHandoverWinner (0.00s)
+=== RUN   TestPrefetchedFrontierCannotTriggerByHistory
+--- PASS: TestPrefetchedFrontierCannotTriggerByHistory (0.00s)
+=== RUN   TestWholeDigestFailureDropsCacheAndRecovery
+2026/12/23 00:39:31 并行填充：整份校验失败，不入缓存：期望 5442747d5b57527d04199d7fae7335a74332192c51d3101fe01a913934719294 实得 f32d91ec96f9f4b68d863f226ddddf4c09862b9a48ac0c5faa6eec9fcd65b2f7 ([mirror 官方])
+--- PASS: TestWholeDigestFailureDropsCacheAndRecovery (0.08s)
+=== RUN   TestCandidateBodyFailureAfterDrainBuildsNewGen
+--- PASS: TestCandidateBodyFailureAfterDrainBuildsNewGen (0.06s)
+=== RUN   TestOwnerPromotionAtFrontierBoundary
+2026/12/23 00:39:32 P3 前沿判慢发起探测 offset=65536 source=unknown
+2026/12/23 00:39:32 后台交接接管 source=p3-target offset=65536 lead=524288
+--- PASS: TestOwnerPromotionAtFrontierBoundary (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	10.945s

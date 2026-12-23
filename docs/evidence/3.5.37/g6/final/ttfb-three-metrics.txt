@@ -1,0 +1,28 @@
+G6 §8.3 TTFB THREE METRICS (cold-cache MISS, same file, same host, interleaved pairs)
+upstream: 8 MiB fixed body, 64KiB chunks, 30ms inter-chunk delay; MaxBytes=1MiB forces streaming
+cold cache: fresh temp DB+cache dir per run; cache_header=BYPASS; cache_hit max=0
+pairs: 4 (base,cand) / (cand,base) / (base,cand) / (cand,base); 4 samples per variant >= 3 required
+body SHA-256 (both variants, all runs): 6eb55bb2a50540c6784574cff6e1a501534cd74771b2603723844523cb49cf11
+
+(1) Handler->Flush return [attribution only]
+  baseline median = 1.1931 ms   samples = [1.2673, 1.1603, 1.1909, 1.1953]
+  candidate median = 1.1958 ms  samples = [1.1944, 1.2088, 1.1601, 1.1973]
+  candidate - baseline = +0.231% (negative = candidate faster; small point differences are not claimed as improvements)
+(2) real client TTFB [PRIMARY]
+  baseline median = 1.2155 ms   samples = [1.2939, 1.1825, 1.2141, 1.2169]
+  candidate median = 1.2242 ms  samples = [1.2195, 1.229, 1.1817, 1.2289]
+  candidate - baseline = +0.716% (negative = candidate faster; small point differences are not claimed as improvements)
+(3) existing ttfb param upstreamRequestFrom [separate]
+  baseline median = 0.2160 ms   samples = [0.207, 0.2268, 0.219, 0.213]
+  candidate median = 0.2186 ms  samples = [0.2168, 0.2138, 0.2204, 0.2214]
+  candidate - baseline = +1.201% (negative = candidate faster; small point differences are not claimed as improvements)
+
+T18 first-segment streaming (no full-buffer regression):
+  first_chunk_bytes min/max = 3876/3876 of 8388608 bytes
+  first_chunk_client_ms median base/cand = 1.216/1.224 ms
+  total_ms median base/cand = 3858.6/3858.3 ms
+  T18_STREAMING=OK
+
+TTFB_T18_STREAMING=OK
+TTFB_VERDICT=PASS
+note: (1) Flush return is attribution only; (2) real client TTFB is primary; (3) ttfb param is listed separately; not mixed.

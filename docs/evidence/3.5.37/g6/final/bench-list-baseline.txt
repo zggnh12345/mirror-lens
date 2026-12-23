@@ -1,0 +1,25 @@
+BenchmarkRecoveryOwnedWriteChunk
+BenchmarkHandoverRingAppendAndCompare
+BenchmarkProbeBufferAppendAndDrain
+BenchmarkRegistryAnonymousCacheHit
+BenchmarkRegistryPrivateBypass
+BenchmarkReplicaTargetsNoSelection
+BenchmarkReplicaTargetsFourReplicas
+BenchmarkStreamBodySingleSourceNoHandover
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	0.003s
+BenchmarkG6NodeEndpoints1EP
+BenchmarkG6NodeEndpoints2EP
+BenchmarkG6SelectEndpoint2EP
+BenchmarkG6ListDueEndpointProbes200EP
+BenchmarkG6CommitEndpointProbe200EP
+BenchmarkG6OnboardNode8EP
+BenchmarkG6OnboardNode1EP
+BenchmarkG6SetEndpointPreferred
+BenchmarkG6RegistryCandidates10
+BenchmarkAddSourceHostG6
+BenchmarkRegistryCandidates300
+BenchmarkDockerCandidates300
+BenchmarkLegacyPerSourceSamples300
+ok  	github.com/zggnh12345/mirror-lens/internal/store	0.002s
+BenchmarkG6RoundLifecycle100
+ok  	github.com/zggnh12345/mirror-lens/internal/runner	0.002s

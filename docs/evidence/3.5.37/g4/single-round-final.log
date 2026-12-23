@@ -1,0 +1,6 @@
+HEAD=66cbff34e8618326096245219ebb078dc104b988
+single gateway round for inequality
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	252.545s
+RC_SINGLE=0
+ELAPSED_GATEWAY=253s
+20*253+600=5660 <=7200 ? SATISFIED

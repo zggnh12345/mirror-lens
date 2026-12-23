@@ -1,0 +1,90 @@
+HEAD=c9d6e43739eec4165ea4919d36749ba2ee4c2068
+ARGV: go test -race ./internal/gateway -run <named23+tailhold+http2> -count=1 -v
+=== RUN   TestProbeSuccessDrainTimeoutNoEarlyCommit
+--- PASS: TestProbeSuccessDrainTimeoutNoEarlyCommit (0.01s)
+=== RUN   TestHTTP2NoHijackAbortAndOrdering
+    http2_no_hijack_test.go:127: ① 正常响应: h2=HTTP/2.0 字节数=31 连续一致 SHA=4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25
+    http2_no_hijack_test.go:188: ② abort 路径: h2=HTTP/2.0 实读=15/31 读错误=stream error: stream ID 1; INTERNAL_ERROR; received from peer 收尾=ErrAbortHandler
+    http2_no_hijack_test.go:206: ③ 资源回收(2s): goroutine 13→13 (Δ0), FD 19→19 (Δ0)
+--- PASS: TestHTTP2NoHijackAbortAndOrdering (2.48s)
+=== RUN   TestFrontierStreamsBeforeWholeSegmentComplete
+2026/12/23 00:09:37 并行填充完成：docker:blob:abc 9437184 字节，5 段 × 2 源，用时 61ms（镜像A 136.9MB/s，官方 0.0MB/s）
+=== RUN   TestFrontierStreamsBeforeWholeSegmentComplete/TailHoldDelaysLastBytesUntilVerify
+2026/12/23 00:09:37 并行填充完成：docker:blob:abc 9437184 字节，5 段 × 2 源，用时 109ms（镜像A 78.2MB/s，官方 0.0MB/s）
+2026/12/23 00:09:37 并行填充：整份校验失败，不入缓存：期望 5442747d5b57527d04199d7fae7335a74332192c51d3101fe01a913934719294 实得 dba2d359ac02039e90198cf61558f1edf8f51db79c14baa16284e941c4606a76 ([镜像A 官方])
+--- PASS: TestFrontierStreamsBeforeWholeSegmentComplete (1.04s)
+    --- PASS: TestFrontierStreamsBeforeWholeSegmentComplete/TailHoldDelaysLastBytesUntilVerify (0.65s)
+=== RUN   TestTailHoldDelaysLastBytesUntilVerify
+2026/12/23 00:09:38 并行填充完成：docker:blob:abc 9437184 字节，5 段 × 2 源，用时 111ms（镜像A 111.8MB/s，官方 0.0MB/s）
+2026/12/23 00:09:38 并行填充：整份校验失败，不入缓存：期望 5442747d5b57527d04199d7fae7335a74332192c51d3101fe01a913934719294 实得 dba2d359ac02039e90198cf61558f1edf8f51db79c14baa16284e941c4606a76 ([镜像A 官方])
+--- PASS: TestTailHoldDelaysLastBytesUntilVerify (0.68s)
+=== RUN   TestLateOldWorkerWriteCannotPolluteNewGen
+--- PASS: TestLateOldWorkerWriteCannotPolluteNewGen (0.00s)
+=== RUN   TestDuplicateSegmentCompletionIdempotent
+--- PASS: TestDuplicateSegmentCompletionIdempotent (0.00s)
+=== RUN   TestFreezeWaitsInFlightPermit
+--- PASS: TestFreezeWaitsInFlightPermit (0.03s)
+=== RUN   TestAdmittedWorkerCannotWriteAfterGenClose
+--- PASS: TestAdmittedWorkerCannotWriteAfterGenClose (0.00s)
+=== RUN   TestCleanupVsLateCompletionCannotReviveDiscarded
+--- PASS: TestCleanupVsLateCompletionCannotReviveDiscarded (0.00s)
+=== RUN   TestTwoWorkersSameSegmentNoDoubleWrite
+--- PASS: TestTwoWorkersSameSegmentNoDoubleWrite (0.00s)
+=== RUN   TestOrphanGenerationReclaimedOnStart
+--- PASS: TestOrphanGenerationReclaimedOnStart (0.00s)
+=== RUN   TestShortWriteFourPathsSettlement
+=== RUN   TestShortWriteFourPathsSettlement/normal_part
+=== RUN   TestShortWriteFourPathsSettlement/recovery_part
+=== RUN   TestShortWriteFourPathsSettlement/overrun_or_digest
+=== RUN   TestShortWriteFourPathsSettlement/client_abort
+--- PASS: TestShortWriteFourPathsSettlement (0.00s)
+    --- PASS: TestShortWriteFourPathsSettlement/normal_part (0.00s)
+    --- PASS: TestShortWriteFourPathsSettlement/recovery_part (0.00s)
+    --- PASS: TestShortWriteFourPathsSettlement/overrun_or_digest (0.00s)
+    --- PASS: TestShortWriteFourPathsSettlement/client_abort (0.00s)
+=== RUN   TestDrainTimeoutEntersQuarantined
+--- PASS: TestDrainTimeoutEntersQuarantined (0.00s)
+=== RUN   TestTerminateResponseSplitFromCleanup
+--- PASS: TestTerminateResponseSplitFromCleanup (0.00s)
+=== RUN   TestOwnerPromotionWindowsBufferOwnership
+--- PASS: TestOwnerPromotionWindowsBufferOwnership (0.00s)
+=== RUN   TestConcurrentPrefetchBudgetReservation
+=== RUN   TestConcurrentPrefetchBudgetReservation/linearized_concurrent_reserve
+=== RUN   TestConcurrentPrefetchBudgetReservation/dual_quota_and_per_request
+=== RUN   TestConcurrentPrefetchBudgetReservation/conservative_overlap_and_block_conversion
+=== RUN   TestConcurrentPrefetchBudgetReservation/cancel_quarantine_and_fail_closed
+--- PASS: TestConcurrentPrefetchBudgetReservation (0.00s)
+    --- PASS: TestConcurrentPrefetchBudgetReservation/linearized_concurrent_reserve (0.00s)
+    --- PASS: TestConcurrentPrefetchBudgetReservation/dual_quota_and_per_request (0.00s)
+    --- PASS: TestConcurrentPrefetchBudgetReservation/conservative_overlap_and_block_conversion (0.00s)
+    --- PASS: TestConcurrentPrefetchBudgetReservation/cancel_quarantine_and_fail_closed (0.00s)
+=== RUN   TestShortWriteClientKeepsDataFrontier
+--- PASS: TestShortWriteClientKeepsDataFrontier (0.01s)
+=== RUN   TestRecoveryAppendFailureHashTakeoverSemantics
+--- PASS: TestRecoveryAppendFailureHashTakeoverSemantics (0.01s)
+=== RUN   TestRecoveryAppendFailureHashUnavailableFailClosed
+--- PASS: TestRecoveryAppendFailureHashUnavailableFailClosed (0.00s)
+=== RUN   TestAppendFailureHashTakeoverOrFailClosed
+=== RUN   TestAppendFailureHashTakeoverOrFailClosed/takeover
+=== RUN   TestAppendFailureHashTakeoverOrFailClosed/failclosed
+--- PASS: TestAppendFailureHashTakeoverOrFailClosed (0.01s)
+    --- PASS: TestAppendFailureHashTakeoverOrFailClosed/takeover (0.01s)
+    --- PASS: TestAppendFailureHashTakeoverOrFailClosed/failclosed (0.00s)
+=== RUN   TestFreezeSingleHandoverWinner
+2026/12/23 00:09:38 P3 前沿判慢发起探测 offset=65536 source=unknown
+2026/12/23 00:09:38 后台交接接管 source=p3-target offset=65536 lead=524288
+--- PASS: TestFreezeSingleHandoverWinner (0.01s)
+=== RUN   TestPrefetchedFrontierCannotTriggerByHistory
+--- PASS: TestPrefetchedFrontierCannotTriggerByHistory (0.01s)
+=== RUN   TestWholeDigestFailureDropsCacheAndRecovery
+2026/12/23 00:09:38 并行填充：整份校验失败，不入缓存：期望 5442747d5b57527d04199d7fae7335a74332192c51d3101fe01a913934719294 实得 f32d91ec96f9f4b68d863f226ddddf4c09862b9a48ac0c5faa6eec9fcd65b2f7 ([mirror 官方])
+--- PASS: TestWholeDigestFailureDropsCacheAndRecovery (0.43s)
+=== RUN   TestCandidateBodyFailureAfterDrainBuildsNewGen
+--- PASS: TestCandidateBodyFailureAfterDrainBuildsNewGen (0.27s)
+=== RUN   TestOwnerPromotionAtFrontierBoundary
+2026/12/23 00:09:39 P3 前沿判慢发起探测 offset=65536 source=unknown
+2026/12/23 00:09:39 后台交接接管 source=p3-target offset=65536 lead=524288
+--- PASS: TestOwnerPromotionAtFrontierBoundary (0.01s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	6.063s
+RC_RACE_NAMED=0

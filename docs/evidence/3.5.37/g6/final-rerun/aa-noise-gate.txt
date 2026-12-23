@@ -1,0 +1,30 @@
+G6 §8.2 A/A NOISE GATE REPORT (R0.3 SINGLE CONTROLLED WHOLE-ROUND RERUN)
+working HEAD: ec116231857f829684645b02a349acce7a73a3db ; FINAL_CODE_SHA: 6c5a4974d35e333538f281367924ca8b57c11106
+taskbook R0.3 SHA-256: f986db513cdd768aac746c5b14721658a2d5a8f51a548439824be2413630e66d
+candidate: 6c5a4974d35e333538f281367924ca8b57c11106 (both copies byte-identical)
+copies: cand-a-<pkg>.test / cand-b-<pkg>.test, sha256 equal, cmp byte-identical (see bin/SHA256SUMS.json)
+env: GOFLAGS=-buildvcs=false GOMAXPROCS=1 GOGC=100 TMPDIR=/tmp taskset -c 0, serial
+test: ns/op two-sided exact MW + Holm alpha=0.05 (9 tests); P50 rel diff <=5%; B/op median rel diff <=1%; allocs/op median equal
+
+FORMAL-9 A/A VERDICT: PASS (9/9 PASS; no A/A out-of-band -> no A/A-specific rerun; single R0.3 whole-round rerun only)
+benchmark                                              Holm p   sig              P50 a/b     rel%              B a/b   B rel%    alloc a/b  PASS
+BenchmarkAddSourceHostG6                               0.6812 False  931543.0/914223.0     +1.895  17210.0/17210.0    +0.0000   457/457     True
+BenchmarkDockerCandidates300                           0.3409 False 2551711.0/2560915.0    -0.359 470753.0/470753.0   +0.0000  4552/4552    True
+BenchmarkLegacyPerSourceSamples300                     1.0000 False 21362836.0/21341616.0   +0.099 1157520.0/1157520.0  +0.0000 28080/28080   True
+BenchmarkRegistryCandidates300                         1.0000 False 2979256.0/2981057.0    -0.060 473680.0/473680.0   +0.0000  4854/4854    True
+BenchmarkRegistryAnonymousCacheHit                     1.0000 False  144539.0/144619.0     -0.055  47365.0/47365.0    +0.0000   195/195     True
+BenchmarkRegistryPrivateBypass                         1.0000 False  177213.0/182669.0     -2.987  65945.0/65945.0    +0.0000   391/391     True
+BenchmarkReplicaTargetsFourReplicas                    1.0000 False 1840653.0/1832726.0    +0.433  61299.0/61300.0    -0.0016  1100/1100    True
+BenchmarkG6RoundLifecycle100                           1.0000 False   17134.0/17169.0      -0.204  17584.0/17584.0    +0.0000   123/123     True
+BenchmarkStreamBodySingleSourceNoHandover              0.5828 False  120374.0/122653.0     -1.858  70880.0/70880.0    +0.0000    78/78      True
+
+DIAGNOSTIC-3 A/A (candidate-only, absolute budgets; single complete 7-round run, no out-of-band -> no A/A-specific rerun)
+archive: diag/ (raw.log, samples.jsonl, per-benchmark jsonl, console.log)
+FINAL DIAG A/A VERDICT: PASS
+benchmark                                              Holm p  P50 rel%    B rel%   alloc a/b        max ns/B/alloc (14 samples)  budget  PASS
+BenchmarkRecoveryOwnedWriteChunk                       1.0000    -0.290   +0.0000     0/0        56350/0      /0       True  True
+BenchmarkHandoverRingAppendAndCompare                  1.0000    +0.227   +0.0000     0/0         3262/0      /0       True  True
+BenchmarkProbeBufferAppendAndDrain                     1.0000    -0.342   -0.0076     0/0         7983/65535  /0       True  True
+
+A/A CONCLUSION: PASS (measurement noise within frozen band;
+does NOT override the formal comparison FAIL: BenchmarkRegistryAnonymousCacheHit).

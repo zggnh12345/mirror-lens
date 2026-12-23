@@ -1,0 +1,10 @@
+HEAD=8fb1c8cdf3842e53b8104fe89f8718b4581474ad argv: go test -count=20 -timeout 120m <pkg>/... (per-package, serial; groups from targeted-sixpkg-20-final2.log)
+2026-12-23T10:38:55+08:00
+pkg=cache pattern=./internal/cache/... rc=0 elapsed_seconds=69 log=sixpkg-cache-20-r04b.log
+pkg=safehttp pattern=./internal/safehttp/... rc=0 elapsed_seconds=13 log=sixpkg-safehttp-20-r04b.log
+pkg=adapter pattern=./internal/adapter/... rc=0 elapsed_seconds=0 log=sixpkg-adapter-20-r04b.log
+pkg=scheduler pattern=./internal/scheduler/... rc=1 elapsed_seconds=180 log=sixpkg-scheduler-20-r04b.log
+pkg=store pattern=./internal/store/... rc=0 elapsed_seconds=599 log=sixpkg-store-20-r04b.log
+pkg=gateway pattern=./internal/gateway/... rc=1 elapsed_seconds=5151 log=sixpkg-gateway-20-r04b.log
+2026-12-23T12:19:07+08:00
+RC=1

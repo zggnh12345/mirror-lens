@@ -1,0 +1,61 @@
+{
+  "status": "NOISE_ATTRIBUTED_CANDIDATE",
+  "benchmark": "BenchmarkAddSourceHostG6",
+  "taskbook_sha256": "f986db513cdd768aac746c5b14721658a2d5a8f51a548439824be2413630e66d",
+  "candidate": "6c5a4974d35e333538f281367924ca8b57c11106",
+  "baseline": "fb25614fcc21b2d0c8a5a06c8cbe3cf1e2bd8f9f",
+  "working_head": "ec116231857f829684645b02a349acce7a73a3db",
+  "prerequisites": {
+    "p1_callgraph_zero_diff_fixture": true,
+    "p2_aa_gate_pass": true,
+    "p3_formal_three_metrics_mw_holm_nonsig": true,
+    "p4_tukey_fence_outlier_cleaned_p50": true
+  },
+  "metrics": {
+    "callgraph_internal_packages": [
+      "github.com/zggnh12345/mirror-lens/internal/endpoint",
+      "github.com/zggnh12345/mirror-lens/internal/metrics",
+      "github.com/zggnh12345/mirror-lens/internal/registryhost",
+      "github.com/zggnh12345/mirror-lens/internal/safehttp",
+      "github.com/zggnh12345/mirror-lens/internal/store",
+      "github.com/zggnh12345/mirror-lens/internal/store/schema",
+      "github.com/zggnh12345/mirror-lens/internal/v2auth"
+    ],
+    "callgraph_diff_lines": 0,
+    "fixture_sha256": "6fd7b8d60f3be08c7a9afcc8526fe7e12d3b1d82166f968e05e8e6b401f0ffff",
+    "aa_p50_rel_diff": 0.0001835052785074904,
+    "aa_holm_p": 1.0,
+    "aa_B_rel_diff": 5.8109128944157125e-05,
+    "aa_allocs": [
+      457.0,
+      457.0
+    ],
+    "formal_ns_p50_rel_diff": 0.05884526569020682,
+    "formal_holm_p": {
+      "ns_op": 1.0,
+      "B_op": 1.0,
+      "allocs_op": 1.0
+    },
+    "formal_B_rel_diff": 5.8109128944157125e-05,
+    "formal_allocs": [
+      457.0,
+      457.0
+    ],
+    "tukey_q1": 910735.25,
+    "tukey_q3": 999935.75,
+    "tukey_iqr": 89200.5,
+    "tukey_fence": 1133736.5,
+    "candidate_outliers": [
+      1641624.0
+    ],
+    "candidate_outlier_tags": [
+      "FORMAL R4 cand store"
+    ],
+    "cleaned_p50_rel_diff": 0.04078609476733604
+  },
+  "dual_review": [
+    "3.5.37-work/stage-evidence/g6/review-R03-A2.md (PASS)",
+    "3.5.37-work/stage-evidence/g6/review-R03-B2.md (PASS)"
+  ],
+  "generated": "2026-12-23T07:43:29+08:00"
+}

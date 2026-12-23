@@ -1,0 +1,4 @@
+HEAD=8fb1c8cdf3842e53b8104fe89f8718b4581474ad argv: /opt/data/cache/scratch/toolchain/go/bin/go test ./internal/cache/ -count=1 -timeout 10m
+ok  	github.com/zggnh12345/mirror-lens/internal/cache	2.220s
+elapsed_seconds=2
+RC=0

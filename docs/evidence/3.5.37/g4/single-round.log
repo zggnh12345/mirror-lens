@@ -1,0 +1,6 @@
+HEAD=368873bd85b991666d6ab5803cc522009e13ed0d
+ARGV=go test ./internal/gateway -count=1 (single round for inequality)
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	245.488s
+ELAPSED=246s RC=0
+INEQ: 7200 >= 20*ELAPSED + 600 ?
+20*246+600=5520 <=7200 ? SATISFIED

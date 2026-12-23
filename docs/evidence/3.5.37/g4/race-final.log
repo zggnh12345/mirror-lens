@@ -1,0 +1,92 @@
+HEAD=66cbff34e8618326096245219ebb078dc104b988
+ARGV=go test -race -count=1 ./...
+2026-12-23T00:57:35+08:00
+ok  	github.com/zggnh12345/mirror-lens	1.065s
+ok  	github.com/zggnh12345/mirror-lens/cmd/db-migrate	118.515s
+?   	github.com/zggnh12345/mirror-lens/internal/adapter	[no test files]
+ok  	github.com/zggnh12345/mirror-lens/internal/adapter/ghadapter	1.014s
+ok  	github.com/zggnh12345/mirror-lens/internal/adapter/gitadapter	1.017s
+ok  	github.com/zggnh12345/mirror-lens/internal/adapter/httpadapter	1.019s
+ok  	github.com/zggnh12345/mirror-lens/internal/adapter/raw	1.015s
+ok  	github.com/zggnh12345/mirror-lens/internal/adapter/registryadapter	1.018s
+ok  	github.com/zggnh12345/mirror-lens/internal/alert	1.010s
+ok  	github.com/zggnh12345/mirror-lens/internal/api	302.852s
+ok  	github.com/zggnh12345/mirror-lens/internal/auth	17.598s
+ok  	github.com/zggnh12345/mirror-lens/internal/cache	4.837s
+ok  	github.com/zggnh12345/mirror-lens/internal/config	1.403s
+ok  	github.com/zggnh12345/mirror-lens/internal/dblock	1.023s
+ok  	github.com/zggnh12345/mirror-lens/internal/discover	2.152s
+ok  	github.com/zggnh12345/mirror-lens/internal/endpoint	1.009s
+?   	github.com/zggnh12345/mirror-lens/internal/g6fserver	[no test files]
+2026/12/23 00:57:42 中途并行跳过：当前连接无法异常终止（HTTP/2 或不支持 Hijack）
+2026/12/23 00:57:42 分片请求失败: 源=mirror.invalid range=0-65535 err=Get "http://mirror.invalid/blob": context canceled
+2026/12/23 00:57:42 分片放弃: range=0-65535 尝试=1 台源 last=Get "http://mirror.invalid/blob": context canceled
+2026/12/23 00:57:42 分片短读: 源=mirror.invalid range=0-65535 got=1024 want=65536 err=attempt cancelled
+2026/12/23 00:57:42 分片放弃: range=0-65535 尝试=1 台源 last=attempt cancelled
+2026/12/23 00:57:43 分片短读: 源=mirror.invalid range=0-65535 got=10 want=65536 err=<nil>
+2026/12/23 00:57:43 分片响应异常: 源=mirror.invalid range=0-32767 status=200 content-range="" content-length=0
+2026/12/23 00:57:43 分片放弃: range=0-32767 尝试=1 台源 last=分段响应对不上：mirror.invalid 返回 200 ""
+2026/12/23 00:57:44 WARN 本地写入失败，转透传 request_id="" kind=raw cache_key=raw:o/r/main/a.txt error_code=CACHE_COMMIT_FAILED error="创建临时文件失败: open /tmp/TestDiskFailureNotBlamedOnSource1124282597/001/cache/tmp/dl-2435621262: not a directory"
+2026/12/23 00:57:44 WARN 源不可用，换下一个 request_id="" kind=raw cache_key=raw:o/r/main/a.txt error_code=UPSTREAM_HTTP_ERROR error="上游返回 500" source=bad
+2026/12/23 00:57:47 长度不符，丢弃：期望 31 实得 15 (http://registry.test/v2/library/alpine/blobs/sha256:4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25)
+2026/12/23 00:57:48 恢复缓存发布失败: 502 恢复目标校验失败
+2026/12/23 00:57:49 内容校验失败，不入缓存：期望 4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25 实得 7862e806d79518cc57d381588bd594643d647337e3470c08246893cccfe1d954 (http://registry.test/v2/library/alpine/blobs/sha256:4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25)
+2026/12/23 00:57:51 内容校验失败，不入缓存：期望 4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25 实得 2ccdc9642c5c85916cef34079893e74f9067a9fc6c49998d544de0aa2aec8ec8 (http://registry.test/v2/library/alpine/blobs/sha256:4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25)
+2026/12/23 00:57:51 WARN 本地写入失败，转透传 request_id="" kind=raw cache_key=raw:o/r/main/a.txt error_code=CACHE_COMMIT_FAILED error="提交缓存失败: rename /tmp/TestCacheCommitFailureServesWithoutIndex2953799272/001/cache/tmp/dl-3944255304 /tmp/TestCacheCommitFailureServesWithoutIndex2953799272/001/cache/blobs/2c/2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824: file exists"
+2026/12/23 00:57:51 缓存落盘失败: rename /tmp/TestCacheCommitFailureServesWithoutIndex2953799272/001/cache/partial/88a3828d1455920543554654441c5792aa25f714.part /tmp/TestCacheCommitFailureServesWithoutIndex2953799272/001/cache/blobs/2c/2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824: file exists
+2026/12/23 00:57:52 WARN 缓存文件丢失 cache_key=raw:o/r/main/a.txt sha256=2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824 error="open /tmp/TestCacheMissingBlobDropsIndexAndRefetches3943323137/001/cache/blobs/2c/2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824: no such file or directory" error_code=CACHE_READ_FAILED
+2026/12/23 00:57:52 WARN 回源失败 request_id="" kind=raw cache_key=raw:o/r/main/a.txt error_code=UPSTREAM_CONNECT_FAILED error="读取上游中断: unexpected EOF"
+2026/12/23 00:57:53 并行填充：退回单流（Range 负缓存排除后不足两台源，跳过冷拉预检）
+2026/12/23 00:57:54 并行填充完成：docker:blob:abc 1048576 字节，2 段 × 2 源，用时 50ms（不认Range 55.7MB/s，官方 0.0MB/s）
+--- FAIL: TestG5Runtime120MiBRealTCP (6.20s)
+    g5_acceptance_test.go:505: G5JSON:{"test":"120MiB-real-tcp","total":125829120,"want_sha":"e1a0596a55456f73b0daee7d4600f6fb284256b4d04b0e2942ad35ffc970e157","client":{"bytes":125829120,"sha":"e1a0596a55456f73b0daee7d4600f6fb284256b4d04b0e2942ad35ffc970e157","status":200,"content_length":125829120,"read_err":"","do_err":"","first_byte_ms":112,"last_byte_ms":1769,"first_chunks":["112ms:3862","112ms:65536","222ms:116736","222ms:131072","333ms:196608","444ms:262144","554ms:327627","554ms:327680","665ms:393216","776ms:458752","887ms:524288","998ms:589771"]},"target_hits":1,"target_bytes":125173760,"target_ranges":["bytes=655360-125829119"],"old_bytes":720896,"client_bytes_at_first_target_hit":655360,"first_target_hit_ms":1116,"meta_observed":[{"identity":"8fc684a4968987732b28939a2ee280d9b1b8846314cb044a8d73c26e79383485","total":125829120,"have":67764224,"mixed":true,"last_source_kind":"candidate","last_source_id":1,"last_endpoint_id":1,"prefix_sha256":"4f29403557dc729b6947451884457fb136bba7d5778ac89f6d97072ebeea0cc9"}],"cache_entry":true,"cache_sha":"e1a0596a55456f73b0daee7d4600f6fb284256b4d04b0e2942ad35ffc970e157","cache_size":125829120,"cache_verify":"verified","blob_sha":"e1a0596a55456f73b0daee7d4600f6fb284256b4d04b0e2942ad35ffc970e157","recovery_parts_left":0,"recovery_metas_left":0,"goroutines_base":6,"goroutines_end":9,"fd_base":12,"fd_end":14,"hwm_before_kb":423120,"hwm_after_kb":563368,"hwm_delta_kb":140248,"panics":null}
+    g5_acceptance_test.go:505: 独立全新子进程 VmHWM 增量 140248 KiB > 64 MiB: {Test:120MiB-real-tcp Total:125829120 WantSHA:e1a0596a55456f73b0daee7d4600f6fb284256b4d04b0e2942ad35ffc970e157 Client:{Bytes:125829120 SHA:e1a0596a55456f73b0daee7d4600f6fb284256b4d04b0e2942ad35ffc970e157 Status:200 ContentLength:125829120 ReadErr: DoErr: FirstByteMs:112 LastByteMs:1769 FirstChunks:[112ms:3862 112ms:65536 222ms:116736 222ms:131072 333ms:196608 444ms:262144 554ms:327627 554ms:327680 665ms:393216 776ms:458752 887ms:524288 998ms:589771]} TargetHits:1 TargetBytes:125173760 TargetRanges:[bytes=655360-125829119] OldBytes:720896 ClientAtFirstTarget:655360 FirstTargetHitMs:1116 MetaObserved:[{Identity:8fc684a4968987732b28939a2ee280d9b1b8846314cb044a8d73c26e79383485 Total:125829120 Have:67764224 Mixed:true LastSourceKind:candidate LastSourceID:1 LastEndpointID:1 PrefixSHA256:4f29403557dc729b6947451884457fb136bba7d5778ac89f6d97072ebeea0cc9}] CacheEntry:true CacheSHA:e1a0596a55456f73b0daee7d4600f6fb284256b4d04b0e2942ad35ffc970e157 CacheSize:125829120 CacheVerify:verified BlobSHA:e1a0596a55456f73b0daee7d4600f6fb284256b4d04b0e2942ad35ffc970e157 RecoveryParts:0 RecoveryMetas:0 GoroutinesBase:6 GoroutinesEnd:9 FDBase:12 FDEnd:14 HWMBeforeKB:423120 HWMAfterKB:563368 HWMDeltaKB:140248 Panics:[] Note:}
+--- FAIL: TestG5Runtime185MiBFourConcurrent (8.26s)
+    g5_acceptance_test.go:603: 独立全新子进程运行失败: exit status 1
+        === RUN   TestG5Runtime185MiBFourConcurrent
+        2026/12/23 00:58:44 P3 前沿判慢发起探测 offset=655360 source=unknown
+        2026/12/23 00:58:44 P3 前沿判慢发起探测 offset=655360 source=unknown
+        2026/12/23 00:58:44 P3 前沿判慢发起探测 offset=655360 source=unknown
+        2026/12/23 00:58:44 P3 前沿判慢发起探测 offset=655360 source=unknown
+        2026/12/23 00:58:44 后台交接接管 source=target offset=786432 lead=4026368
+        2026/12/23 00:58:44 后台交接接管 source=target offset=786432 lead=4016128
+        2026/12/23 00:58:44 后台交接接管 source=target offset=786432 lead=4029440
+        2026/12/23 00:58:44 后台交接接管 source=target offset=786432 lead=4063232
+        2026/12/23 00:58:46 测速样本丢弃：下游阻塞 1.057304053s / 总耗时 1.505009906s（源 1）
+        2026/12/23 00:58:46 测速样本丢弃：下游阻塞 1.003308933s / 总耗时 1.50375913s（源 1）
+        2026/12/23 00:58:46 测速样本丢弃：下游阻塞 1.096828558s / 总耗时 1.531667772s（源 1）
+        2026/12/23 00:58:46 测速样本丢弃：下游阻塞 1.076897086s / 总耗时 1.567439162s（源 1）
+            g5_acceptance_test.go:722: HWM delta=529056 KiB > 64 MiB (before=623812 after=1152868)
+        --- FAIL: TestG5Runtime185MiBFourConcurrent (8.19s)
+        FAIL
+FAIL
+FAIL	github.com/zggnh12345/mirror-lens/internal/gateway	368.687s
+ok  	github.com/zggnh12345/mirror-lens/internal/gc	1.918s
+ok  	github.com/zggnh12345/mirror-lens/internal/ghapi	1.359s
+ok  	github.com/zggnh12345/mirror-lens/internal/janitor	5.911s
+ok  	github.com/zggnh12345/mirror-lens/internal/keymutex	1.082s
+ok  	github.com/zggnh12345/mirror-lens/internal/limits	1.048s
+ok  	github.com/zggnh12345/mirror-lens/internal/logging	1.024s
+ok  	github.com/zggnh12345/mirror-lens/internal/metrics	1.495s
+ok  	github.com/zggnh12345/mirror-lens/internal/probe	2.129s
+ok  	github.com/zggnh12345/mirror-lens/internal/redirecttrust	1.031s
+ok  	github.com/zggnh12345/mirror-lens/internal/registryhost	1.013s
+ok  	github.com/zggnh12345/mirror-lens/internal/runner	45.346s
+ok  	github.com/zggnh12345/mirror-lens/internal/safehttp	1.624s
+ok  	github.com/zggnh12345/mirror-lens/internal/scheduler	32.142s
+ok  	github.com/zggnh12345/mirror-lens/internal/secret	8.245s
+ok  	github.com/zggnh12345/mirror-lens/internal/store	127.850s
+ok  	github.com/zggnh12345/mirror-lens/internal/store/schema	3.570s
+ok  	github.com/zggnh12345/mirror-lens/internal/sums	1.009s
+?   	github.com/zggnh12345/mirror-lens/internal/testdns	[no test files]
+?   	github.com/zggnh12345/mirror-lens/internal/tuning	[no test files]
+ok  	github.com/zggnh12345/mirror-lens/internal/unified	1.539s
+ok  	github.com/zggnh12345/mirror-lens/internal/v2auth	1.056s
+?   	github.com/zggnh12345/mirror-lens/internal/v2auth/v2authtest	[no test files]
+ok  	github.com/zggnh12345/mirror-lens/internal/version	1.010s
+?   	github.com/zggnh12345/mirror-lens/tools/baseline	[no test files]
+?   	github.com/zggnh12345/mirror-lens/tools/migcheck	[no test files]
+?   	github.com/zggnh12345/mirror-lens/tools/mkunit	[no test files]
+FAIL
+RC=1
+2026-12-23T01:03:50+08:00

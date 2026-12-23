@@ -1,0 +1,6 @@
+HEAD=8fb1c8cdf3842e53b8104fe89f8718b4581474ad argv: /opt/data/cache/scratch/toolchain/go/bin/go test -count=20 -timeout 120m ./internal/safehttp/...
+ENV GOPATH=/opt/data/cache/scratch/g0-gopath GOCACHE=/opt/data/cache/scratch/g0-gocache GOMODCACHE=/opt/data/cache/scratch/g0-gomodcache TMPDIR=/tmp GOTOOLCHAIN=local GOFLAGS=-buildvcs=false
+2026-12-23T10:40:04+08:00
+ok  	github.com/zggnh12345/mirror-lens/internal/safehttp	11.932s
+elapsed_seconds=13
+RC=0

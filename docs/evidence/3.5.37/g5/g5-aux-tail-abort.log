@@ -1,0 +1,35 @@
+HEAD=b27a4ede4835933f22384f1843eb12f56a4f29e6
+=== RUN   TestAbortResponseResetsConnection
+--- PASS: TestAbortResponseResetsConnection (0.00s)
+=== RUN   TestAbortResponseUnderMetricsMiddleware
+--- PASS: TestAbortResponseUnderMetricsMiddleware (0.00s)
+=== RUN   TestAbortResponseWithoutHijacker
+--- PASS: TestAbortResponseWithoutHijacker (0.00s)
+=== RUN   TestAbortResponseHTTP2Unsupported
+--- PASS: TestAbortResponseHTTP2Unsupported (0.00s)
+=== RUN   TestAbortResponseCloseOnce
+--- PASS: TestAbortResponseCloseOnce (0.00s)
+=== RUN   TestCloseErrorStillReleasesLease
+--- PASS: TestCloseErrorStillReleasesLease (0.06s)
+=== RUN   TestR04H2EndToEnd
+    gateway_3530_h2_test.go:90: H2 协商=HTTP/2.0 首状态=200 实读=15/31 错误=stream error: stream ID 1; INTERNAL_ERROR; received from peer
+--- PASS: TestR04H2EndToEnd (0.04s)
+=== RUN   TestR04H2AbortHandler
+2026/12/23 00:14:31 http: TLS handshake error from 127.0.0.1:48052: remote error: tls: bad certificate
+--- PASS: TestR04H2AbortHandler (0.01s)
+=== RUN   TestP2ATempAreaPhysicalSeparation
+--- PASS: TestP2ATempAreaPhysicalSeparation (0.00s)
+=== RUN   TestP2ATempAreaFailureAndDiscardBypass
+--- PASS: TestP2ATempAreaFailureAndDiscardBypass (0.00s)
+=== RUN   TestParallelHoldsTailWhenHashMismatch
+2026/12/23 00:14:32 并行填充：整份校验失败，不入缓存：期望 5442747d5b57527d04199d7fae7335a74332192c51d3101fe01a913934719294 实得 dba2d359ac02039e90198cf61558f1edf8f51db79c14baa16284e941c4606a76 ([镜像A 官方])
+--- PASS: TestParallelHoldsTailWhenHashMismatch (0.11s)
+=== RUN   TestParallelTailVerifyDeliversWholeBody
+2026/12/23 00:14:32 并行填充完成：docker:blob:abc 9437184 字节，5 段 × 2 源，用时 25ms（镜像A 502.9MB/s，官方 0.0MB/s）
+--- PASS: TestParallelTailVerifyDeliversWholeBody (0.07s)
+=== RUN   TestParallelTailVerifyCanBeDisabled
+2026/12/23 00:14:32 并行填充完成：docker:blob:abc 9437184 字节，5 段 × 2 源，用时 26ms（镜像A 567.4MB/s，官方 0.0MB/s）
+--- PASS: TestParallelTailVerifyCanBeDisabled (0.07s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	0.368s
+RC_AUX=0

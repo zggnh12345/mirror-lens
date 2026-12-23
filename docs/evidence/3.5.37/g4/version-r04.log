@@ -1,0 +1,7 @@
+HEAD=fc06e21a045e7d58bf92a2735640a84237226ce3
+ARGV: grep -n "const Version" internal/version/version.go ; scripts/check-version.sh --ref-type branch --tag main
+== grep internal/version/version.go const Version ==
+13:const Version = "3.5.37"
+== scripts/check-version.sh --ref-type branch --tag main ==
+3.5.37
+RC=0

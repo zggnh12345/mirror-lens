@@ -1,0 +1,91 @@
+HEAD=8fb1c8cdf3842e53b8104fe89f8718b4581474ad argv: /opt/data/cache/scratch/toolchain/go/bin/go test -count=20 -timeout 120m ./internal/gateway/...
+ENV GOPATH=/opt/data/cache/scratch/g0-gopath GOCACHE=/opt/data/cache/scratch/g0-gocache GOMODCACHE=/opt/data/cache/scratch/g0-gomodcache TMPDIR=/tmp GOTOOLCHAIN=local GOFLAGS=-buildvcs=false
+2026-12-23T10:53:16+08:00
+2026/12/23 10:53:16 中途并行跳过：当前连接无法异常终止（HTTP/2 或不支持 Hijack）
+2026/12/23 10:53:17 分片请求失败: 源=mirror.invalid range=0-65535 err=Get "http://mirror.invalid/blob": context canceled
+2026/12/23 10:53:17 分片放弃: range=0-65535 尝试=1 台源 last=Get "http://mirror.invalid/blob": context canceled
+2026/12/23 10:53:17 分片短读: 源=mirror.invalid range=0-65535 got=1024 want=65536 err=attempt cancelled
+2026/12/23 10:53:17 分片放弃: range=0-65535 尝试=1 台源 last=attempt cancelled
+2026/12/23 10:53:17 分片短读: 源=mirror.invalid range=0-65535 got=10 want=65536 err=<nil>
+2026/12/23 10:53:17 分片响应异常: 源=mirror.invalid range=0-32767 status=200 content-range="" content-length=0
+2026/12/23 10:53:17 分片放弃: range=0-32767 尝试=1 台源 last=分段响应对不上：mirror.invalid 返回 200 ""
+2026/12/23 10:53:17 WARN 本地写入失败，转透传 request_id="" kind=raw cache_key=raw:o/r/main/a.txt error_code=CACHE_COMMIT_FAILED error="创建临时文件失败: open /tmp/TestDiskFailureNotBlamedOnSource3734021709/001/cache/tmp/dl-90047870: not a directory"
+2026/12/23 10:53:17 WARN 源不可用，换下一个 request_id="" kind=raw cache_key=raw:o/r/main/a.txt error_code=UPSTREAM_HTTP_ERROR error="上游返回 500" source=bad
+2026/12/23 10:53:18 长度不符，丢弃：期望 31 实得 15 (http://registry.test/v2/library/alpine/blobs/sha256:4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25)
+2026/12/23 10:53:18 恢复缓存发布失败: 502 恢复目标校验失败
+2026/12/23 10:53:19 内容校验失败，不入缓存：期望 4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25 实得 7862e806d79518cc57d381588bd594643d647337e3470c08246893cccfe1d954 (http://registry.test/v2/library/alpine/blobs/sha256:4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25)
+2026/12/23 10:53:20 内容校验失败，不入缓存：期望 4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25 实得 2ccdc9642c5c85916cef34079893e74f9067a9fc6c49998d544de0aa2aec8ec8 (http://registry.test/v2/library/alpine/blobs/sha256:4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25)
+2026/12/23 10:53:20 WARN 本地写入失败，转透传 request_id="" kind=raw cache_key=raw:o/r/main/a.txt error_code=CACHE_COMMIT_FAILED error="提交缓存失败: rename /tmp/TestCacheCommitFailureServesWithoutIndex675722084/001/cache/tmp/dl-310342416 /tmp/TestCacheCommitFailureServesWithoutIndex675722084/001/cache/blobs/2c/2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824: file exists"
+2026/12/23 10:53:20 缓存落盘失败: rename /tmp/TestCacheCommitFailureServesWithoutIndex675722084/001/cache/partial/88a3828d1455920543554654441c5792aa25f714.part /tmp/TestCacheCommitFailureServesWithoutIndex675722084/001/cache/blobs/2c/2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824: file exists
+2026/12/23 10:53:20 WARN 缓存文件丢失 cache_key=raw:o/r/main/a.txt sha256=2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824 error="open /tmp/TestCacheMissingBlobDropsIndexAndRefetches627023288/001/cache/blobs/2c/2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824: no such file or directory" error_code=CACHE_READ_FAILED
+2026/12/23 10:53:20 WARN 回源失败 request_id="" kind=raw cache_key=raw:o/r/main/a.txt error_code=UPSTREAM_CONNECT_FAILED error="读取上游中断: unexpected EOF"
+2026/12/23 10:53:21 并行填充：退回单流（Range 负缓存排除后不足两台源，跳过冷拉预检）
+2026/12/23 10:53:21 并行填充完成：docker:blob:abc 1048576 字节，2 段 × 2 源，用时 10ms（不认Range 656.4MB/s，官方 0.0MB/s）
+--- FAIL: TestG5Runtime185MiBFourConcurrent (5.93s)
+    g5_acceptance_test.go:636: 独立全新子进程运行失败: exit status 1
+        === RUN   TestG5Runtime185MiBFourConcurrent
+        2026/12/23 10:54:00 P3 前沿判慢发起探测 offset=655360 source=unknown
+        2026/12/23 10:54:00 P3 前沿判慢发起探测 offset=655360 source=unknown
+        2026/12/23 10:54:00 P3 前沿判慢发起探测 offset=655360 source=unknown
+        2026/12/23 10:54:00 P3 前沿判慢发起探测 offset=655360 source=unknown
+        2026/12/23 10:54:00 后台交接接管 source=target offset=786432 lead=4063232
+        2026/12/23 10:54:00 后台交接接管 source=target offset=786432 lead=4063232
+        2026/12/23 10:54:00 后台交接接管 source=target offset=786432 lead=3014656
+        2026/12/23 10:54:00 后台交接接管 source=target offset=851968 lead=3997696
+        2026/12/23 10:54:01 测速样本丢弃：下游阻塞 525.546677ms / 总耗时 604.776175ms（源 1）
+        2026/12/23 10:54:01 测速样本丢弃：下游阻塞 529.732237ms / 总耗时 604.988846ms（源 1）
+        2026/12/23 10:54:01 测速样本丢弃：下游阻塞 546.861644ms / 总耗时 642.367264ms（源 1）
+            g5_acceptance_test.go:743: recovery artifacts left: parts=1 metas=1
+        --- FAIL: TestG5Runtime185MiBFourConcurrent (5.91s)
+        FAIL
+--- FAIL: TestSegmentHandleLeakFaultInjection (0.27s)
+    g5_segment_fault_test.go:215: 句柄泄漏故障未可见上抛: fired=true err=<nil>
+--- FAIL: TestG5Runtime185MiBFourConcurrent (5.85s)
+    g5_acceptance_test.go:636: 独立全新子进程运行失败: exit status 1
+        === RUN   TestG5Runtime185MiBFourConcurrent
+        2026/12/23 11:07:08 P3 前沿判慢发起探测 offset=655360 source=unknown
+        2026/12/23 11:07:08 P3 前沿判慢发起探测 offset=655360 source=unknown
+        2026/12/23 11:07:08 P3 前沿判慢发起探测 offset=655360 source=unknown
+        2026/12/23 11:07:08 P3 前沿判慢发起探测 offset=655360 source=unknown
+        2026/12/23 11:07:09 后台交接接管 source=target offset=786432 lead=4063232
+        2026/12/23 11:07:09 后台交接接管 source=target offset=786432 lead=4063232
+        2026/12/23 11:07:09 后台交接接管 source=target offset=786432 lead=4063232
+        2026/12/23 11:07:09 后台交接接管 source=target offset=786432 lead=4063232
+        2026/12/23 11:07:09 测速样本丢弃：下游阻塞 498.878394ms / 总耗时 600.26258ms（源 1）
+        2026/12/23 11:07:09 测速样本丢弃：下游阻塞 468.96424ms / 总耗时 604.410463ms（源 1）
+            g5_acceptance_test.go:743: recovery artifacts left: parts=2 metas=2
+        --- FAIL: TestG5Runtime185MiBFourConcurrent (5.83s)
+        FAIL
+--- FAIL: TestSegmentHandleLeakFaultInjection (0.26s)
+    g5_segment_fault_test.go:215: 句柄泄漏故障未可见上抛: fired=true err=<nil>
+--- FAIL: TestG5Runtime185MiBFourConcurrent (6.27s)
+    g5_acceptance_test.go:636: 独立全新子进程运行失败: exit status 1
+        === RUN   TestG5Runtime185MiBFourConcurrent
+        2026/12/23 11:11:31 P3 前沿判慢发起探测 offset=655360 source=unknown
+        2026/12/23 11:11:31 P3 前沿判慢发起探测 offset=655360 source=unknown
+        2026/12/23 11:11:31 P3 前沿判慢发起探测 offset=655360 source=unknown
+        2026/12/23 11:11:31 P3 前沿判慢发起探测 offset=655360 source=unknown
+        2026/12/23 11:11:32 后台交接接管 source=target offset=786432 lead=4063232
+        2026/12/23 11:11:32 后台交接接管 source=target offset=851968 lead=3997696
+        2026/12/23 11:11:32 后台交接接管 source=target offset=851968 lead=3997696
+        2026/12/23 11:11:32 后台交接接管 source=target offset=851968 lead=3997696
+        2026/12/23 11:11:33 测速样本丢弃：下游阻塞 822.554423ms / 总耗时 922.540333ms（源 1）
+        2026/12/23 11:11:33 测速样本丢弃：下游阻塞 877.873009ms / 总耗时 964.935256ms（源 1）
+            g5_acceptance_test.go:743: recovery artifacts left: parts=2 metas=2
+        --- FAIL: TestG5Runtime185MiBFourConcurrent (6.24s)
+        FAIL
+--- FAIL: TestSegmentHandleLeakFaultInjection (0.28s)
+    g5_segment_fault_test.go:215: 句柄泄漏故障未可见上抛: fired=true err=<nil>
+--- FAIL: TestG5Runtime120MiBRealTCP (2.30s)
+    g5_acceptance_test.go:538: 独立全新子进程运行失败: exit status 1
+        === RUN   TestG5Runtime120MiBRealTCP
+        2026/12/23 11:33:18 P3 前沿判慢发起探测 offset=655360 source=unknown
+        2026/12/23 11:33:18 后台交接接管 source=target offset=720896 lead=4128768
+            g5_acceptance_test.go:613: cache entry missing for docker:blob:sha256:e1a0596a55456f73b0daee7d4600f6fb284256b4d04b0e2942ad35ffc970e157: <nil> err=<nil>
+        --- FAIL: TestG5Runtime120MiBRealTCP (2.29s)
+        FAIL
+FAIL
+FAIL	github.com/zggnh12345/mirror-lens/internal/gateway	5150.127s
+FAIL
+elapsed_seconds=5151
+RC=1

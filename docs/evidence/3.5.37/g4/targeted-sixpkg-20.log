@@ -1,0 +1,18 @@
+HEAD=368873bd85b991666d6ab5803cc522009e13ed0d
+ARGV=go test -count=20 -timeout 120m ./internal/gateway/... ./internal/scheduler/... ./internal/cache/... ./internal/store/... ./internal/adapter/... ./internal/safehttp/...
+ENV GOPATH=/opt/data/cache/scratch/g0-gopath GOCACHE=/opt/data/cache/scratch/g0-gocache GOTOOLCHAIN=local TMPDIR=/tmp GOFLAGS=-buildvcs=false
+2026-12-22T22:40:40+08:00
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	4949.780s
+ok  	github.com/zggnh12345/mirror-lens/internal/scheduler	228.846s
+ok  	github.com/zggnh12345/mirror-lens/internal/cache	73.601s
+ok  	github.com/zggnh12345/mirror-lens/internal/store	652.847s
+ok  	github.com/zggnh12345/mirror-lens/internal/store/schema	15.436s
+?   	github.com/zggnh12345/mirror-lens/internal/adapter	[no test files]
+ok  	github.com/zggnh12345/mirror-lens/internal/adapter/ghadapter	0.004s
+ok  	github.com/zggnh12345/mirror-lens/internal/adapter/gitadapter	0.005s
+ok  	github.com/zggnh12345/mirror-lens/internal/adapter/httpadapter	0.005s
+ok  	github.com/zggnh12345/mirror-lens/internal/adapter/raw	0.002s
+ok  	github.com/zggnh12345/mirror-lens/internal/adapter/registryadapter	0.014s
+ok  	github.com/zggnh12345/mirror-lens/internal/safehttp	12.100s
+RC=0
+2026-12-23T00:03:10+08:00

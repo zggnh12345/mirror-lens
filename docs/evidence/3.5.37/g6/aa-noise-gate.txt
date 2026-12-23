@@ -1,0 +1,32 @@
+G6 §8.2 A/A NOISE GATE REPORT
+candidate: c33139dc9cc2006c6c083e30118a566143ea35fc (both copies byte-identical)
+copies: cand-a-<pkg>.test / cand-b-<pkg>.test, sha256 equal, cmp byte-identical (see bin/SHA256SUMS.json)
+env: GOFLAGS=-buildvcs=false GOMAXPROCS=1 GOGC=100 TMPDIR=/tmp taskset -c 0, serial
+test: ns/op two-sided exact MW + Holm alpha=0.05 (9 tests); P50 rel diff <=5%; B/op median rel diff <=1%; allocs/op median equal
+
+FORMAL-9 A/A VERDICT: PASS (9/9 PASS)
+benchmark                                              Holm p   sig              P50 a/b     rel%              B a/b   B rel%    alloc a/b  PASS
+BenchmarkAddSourceHostG6                               1.0000 False  913417.0/919106.0     -0.619  17209.0/17210.0    -0.0058   457/457     True
+BenchmarkDockerCandidates300                           0.7786 False 2564682.0/2561166.0    +0.137 470753.0/470753.0   +0.0000  4552/4552    True
+BenchmarkLegacyPerSourceSamples300                     1.0000 False 21355440.0/21375115.0   -0.092 1157521.0/1157520.0  +0.0001 28080/28080   True
+BenchmarkRegistryCandidates300                         1.0000 False 2972106.0/2970198.0    +0.064 473680.0/473680.0   +0.0000  4854/4854    True
+BenchmarkRegistryAnonymousCacheHit                     1.0000 False  143312.0/145489.0     -1.496  47685.0/47685.0    +0.0000   196/196     True
+BenchmarkRegistryPrivateBypass                         1.0000 False  174585.0/174437.0     +0.085  66265.0/66265.0    +0.0000   392/392     True
+BenchmarkReplicaTargetsFourReplicas                    1.0000 False 1829924.0/1835383.0    -0.297  61298.0/61298.0    +0.0000  1100/1100    True
+BenchmarkG6RoundLifecycle100                           1.0000 False   17398.0/17227.0      +0.993  17584.0/17584.0    +0.0000   123/123     True
+BenchmarkStreamBodySingleSourceNoHandover              0.6556 False  121332.0/119729.0     +1.339  71624.0/71625.0    -0.0014    93/93      True
+
+DIAGNOSTIC-3 A/A (candidate-only, absolute budgets; run1 out-of-band -> §8.2 four steps -> ONE full rerun)
+run1 archive: diag/run1/ ; attribution: aa/diag-aa-attribution.txt ; run2 archive: diag/run2/
+run1: BenchmarkHandoverRingAppendAndCompare ns/op two-sided MW p_raw=0.01282, Holm p=0.03846 <0.05
+      (single R1 a=3291 ns/op warmup outlier; no last-round common drift; no fixture saturation;
+       P50 rel +0.972% <=5%, B/op 0/0, allocs 0/0; all 3 absolute budgets OK)
+step 4: whole-round rerun of ALL 3 diagnostics x 7 rounds x 2 copies (no single-scenario rerun, no cherry-pick)
+run2 FINAL DIAG A/A VERDICT: PASS
+benchmark                                              Holm p  P50 rel%    B rel%   alloc a/b        max ns/B/alloc (14 samples)  budget  PASS
+BenchmarkRecoveryOwnedWriteChunk                       1.0000    +0.107   +0.0000     0/0        55766/0      /0       True  True
+BenchmarkHandoverRingAppendAndCompare                  1.0000    +0.000   +0.0000     0/0         3321/0      /0       True  True
+BenchmarkProbeBufferAppendAndDrain                     1.0000    -0.867   +0.0015     0/0         7632/65535  /0       True  True
+
+A/A CONCLUSION: PASS (measurement noise within frozen band;
+does NOT mask the formal comparison FAIL caused by +1 alloc/op and >1% B/op in 3 benchmarks).

@@ -1,0 +1,134 @@
+FORMAL R1 base gateway BenchmarkRegistryAnonymousCacheHit 	    8605	    141714 ns/op	   47365 B/op	     195 allocs/op
+FORMAL R1 base gateway BenchmarkRegistryPrivateBypass 	    6442	    174141 ns/op	   65945 B/op	     391 allocs/op
+FORMAL R1 base gateway BenchmarkReplicaTargetsFourReplicas 	     651	   1836269 ns/op	   61297 B/op	    1100 allocs/op
+FORMAL R1 base gateway BenchmarkStreamBodySingleSourceNoHandover 	    9793	    139829 ns/op	7498.99 MB/s	   70881 B/op	      78 allocs/op
+FORMAL R1 cand gateway BenchmarkRegistryAnonymousCacheHit 	    9242	    141710 ns/op	   47685 B/op	     196 allocs/op
+FORMAL R1 cand gateway BenchmarkRegistryPrivateBypass 	    6562	    175034 ns/op	   66265 B/op	     392 allocs/op
+FORMAL R1 cand gateway BenchmarkReplicaTargetsFourReplicas 	     670	   1823984 ns/op	   61295 B/op	    1100 allocs/op
+FORMAL R1 cand gateway BenchmarkStreamBodySingleSourceNoHandover 	    9763	    122444 ns/op	8563.72 MB/s	   71625 B/op	      93 allocs/op
+FORMAL R1 base store BenchmarkRegistryCandidates300 	     406	   2990923 ns/op	  473680 B/op	    4854 allocs/op
+FORMAL R1 base store BenchmarkDockerCandidates300 	     464	   2553580 ns/op	  470753 B/op	    4552 allocs/op
+FORMAL R1 base store BenchmarkLegacyPerSourceSamples300 	      55	  22163325 ns/op	 1157521 B/op	   28080 allocs/op
+FORMAL R1 base store BenchmarkAddSourceHostG6 	    1346	    914998 ns/op	   17208 B/op	     457 allocs/op
+FORMAL R1 cand store BenchmarkRegistryCandidates300 	     398	   3005584 ns/op	  473680 B/op	    4854 allocs/op
+FORMAL R1 cand store BenchmarkDockerCandidates300 	     462	   2538062 ns/op	  470753 B/op	    4552 allocs/op
+FORMAL R1 cand store BenchmarkLegacyPerSourceSamples300 	      55	  21106179 ns/op	 1157521 B/op	   28080 allocs/op
+FORMAL R1 cand store BenchmarkAddSourceHostG6 	    1407	    928747 ns/op	   17210 B/op	     457 allocs/op
+FORMAL R1 base runner BenchmarkG6RoundLifecycle100 	   67500	     17352 ns/op	   17584 B/op	     123 allocs/op
+FORMAL R1 cand runner BenchmarkG6RoundLifecycle100 	   70100	     16947 ns/op	   17584 B/op	     123 allocs/op
+[2026-12-23T04:57:41] formal round 1 done; order=('base', 'cand'); df=/dev/mapper/trim_fc997628_af1d_4029_9375_e600847a8078-0   932962304 368084332 555958164      40% /opt/data
+FORMAL R2 cand gateway BenchmarkRegistryAnonymousCacheHit 	    9130	    143126 ns/op	   47685 B/op	     196 allocs/op
+FORMAL R2 cand gateway BenchmarkRegistryPrivateBypass 	    6668	    173835 ns/op	   66265 B/op	     392 allocs/op
+FORMAL R2 cand gateway BenchmarkReplicaTargetsFourReplicas 	     656	   1847485 ns/op	   61303 B/op	    1100 allocs/op
+FORMAL R2 cand gateway BenchmarkStreamBodySingleSourceNoHandover 	    9772	    117450 ns/op	8927.83 MB/s	   71625 B/op	      93 allocs/op
+FORMAL R2 base gateway BenchmarkRegistryAnonymousCacheHit 	    9028	    155936 ns/op	   47365 B/op	     195 allocs/op
+FORMAL R2 base gateway BenchmarkRegistryPrivateBypass 	    6418	    171919 ns/op	   65945 B/op	     391 allocs/op
+FORMAL R2 base gateway BenchmarkReplicaTargetsFourReplicas 	     648	   1835207 ns/op	   61298 B/op	    1100 allocs/op
+FORMAL R2 base gateway BenchmarkStreamBodySingleSourceNoHandover 	    9013	    116464 ns/op	9003.46 MB/s	   70884 B/op	      78 allocs/op
+FORMAL R2 cand store BenchmarkRegistryCandidates300 	     403	   2984529 ns/op	  473680 B/op	    4854 allocs/op
+FORMAL R2 cand store BenchmarkDockerCandidates300 	     466	   2578856 ns/op	  470753 B/op	    4552 allocs/op
+FORMAL R2 cand store BenchmarkLegacyPerSourceSamples300 	      54	  21197561 ns/op	 1157521 B/op	   28080 allocs/op
+FORMAL R2 cand store BenchmarkAddSourceHostG6 	    1344	    909697 ns/op	   17208 B/op	     457 allocs/op
+FORMAL R2 base store BenchmarkRegistryCandidates300 	     402	   2976201 ns/op	  473680 B/op	    4854 allocs/op
+FORMAL R2 base store BenchmarkDockerCandidates300 	     462	   2534743 ns/op	  470753 B/op	    4552 allocs/op
+FORMAL R2 base store BenchmarkLegacyPerSourceSamples300 	      55	  21355847 ns/op	 1157521 B/op	   28080 allocs/op
+FORMAL R2 base store BenchmarkAddSourceHostG6 	    1441	    911653 ns/op	   17211 B/op	     457 allocs/op
+FORMAL R2 cand runner BenchmarkG6RoundLifecycle100 	   67419	     17402 ns/op	   17584 B/op	     123 allocs/op
+FORMAL R2 base runner BenchmarkG6RoundLifecycle100 	   69633	     17469 ns/op	   17584 B/op	     123 allocs/op
+[2026-12-23T04:58:09] formal round 2 done; order=('cand', 'base'); df=/dev/mapper/trim_fc997628_af1d_4029_9375_e600847a8078-0   932962304 368060300 555982132      40% /opt/data
+FORMAL R3 base gateway BenchmarkRegistryAnonymousCacheHit 	    9166	    139842 ns/op	   47365 B/op	     195 allocs/op
+FORMAL R3 base gateway BenchmarkRegistryPrivateBypass 	    6394	    192493 ns/op	   65945 B/op	     391 allocs/op
+FORMAL R3 base gateway BenchmarkReplicaTargetsFourReplicas 	     655	   1832539 ns/op	   61303 B/op	    1100 allocs/op
+FORMAL R3 base gateway BenchmarkStreamBodySingleSourceNoHandover 	    9721	    121080 ns/op	8660.21 MB/s	   70881 B/op	      78 allocs/op
+FORMAL R3 cand gateway BenchmarkRegistryAnonymousCacheHit 	    9002	    155630 ns/op	   47685 B/op	     196 allocs/op
+FORMAL R3 cand gateway BenchmarkRegistryPrivateBypass 	    6542	    173445 ns/op	   66265 B/op	     392 allocs/op
+FORMAL R3 cand gateway BenchmarkReplicaTargetsFourReplicas 	     657	   1833964 ns/op	   61301 B/op	    1100 allocs/op
+FORMAL R3 cand gateway BenchmarkStreamBodySingleSourceNoHandover 	    9973	    132373 ns/op	7921.36 MB/s	   71624 B/op	      93 allocs/op
+FORMAL R3 base store BenchmarkRegistryCandidates300 	     403	   2952740 ns/op	  473680 B/op	    4854 allocs/op
+FORMAL R3 base store BenchmarkDockerCandidates300 	     466	   2551330 ns/op	  470753 B/op	    4552 allocs/op
+FORMAL R3 base store BenchmarkLegacyPerSourceSamples300 	      55	  21276069 ns/op	 1157520 B/op	   28080 allocs/op
+FORMAL R3 base store BenchmarkAddSourceHostG6 	    1392	    920046 ns/op	   17212 B/op	     457 allocs/op
+FORMAL R3 cand store BenchmarkRegistryCandidates300 	     404	   2978660 ns/op	  473680 B/op	    4854 allocs/op
+FORMAL R3 cand store BenchmarkDockerCandidates300 	     460	   2559910 ns/op	  470753 B/op	    4552 allocs/op
+FORMAL R3 cand store BenchmarkLegacyPerSourceSamples300 	      54	  21265299 ns/op	 1157520 B/op	   28080 allocs/op
+FORMAL R3 cand store BenchmarkAddSourceHostG6 	    1420	   1009703 ns/op	   17213 B/op	     457 allocs/op
+FORMAL R3 base runner BenchmarkG6RoundLifecycle100 	   70828	     17327 ns/op	   17584 B/op	     123 allocs/op
+FORMAL R3 cand runner BenchmarkG6RoundLifecycle100 	   70749	     17395 ns/op	   17584 B/op	     123 allocs/op
+[2026-12-23T04:58:39] formal round 3 done; order=('base', 'cand'); df=/dev/mapper/trim_fc997628_af1d_4029_9375_e600847a8078-0   932962304 368060300 555982132      40% /opt/data
+FORMAL R4 cand gateway BenchmarkRegistryAnonymousCacheHit 	    8524	    145199 ns/op	   47685 B/op	     196 allocs/op
+FORMAL R4 cand gateway BenchmarkRegistryPrivateBypass 	    6458	    176551 ns/op	   66265 B/op	     392 allocs/op
+FORMAL R4 cand gateway BenchmarkReplicaTargetsFourReplicas 	     652	   1812248 ns/op	   61298 B/op	    1100 allocs/op
+FORMAL R4 cand gateway BenchmarkStreamBodySingleSourceNoHandover 	    9811	    134382 ns/op	7802.97 MB/s	   71625 B/op	      93 allocs/op
+FORMAL R4 base gateway BenchmarkRegistryAnonymousCacheHit 	    8690	    157892 ns/op	   47365 B/op	     195 allocs/op
+FORMAL R4 base gateway BenchmarkRegistryPrivateBypass 	    6376	    172636 ns/op	   65945 B/op	     391 allocs/op
+FORMAL R4 base gateway BenchmarkReplicaTargetsFourReplicas 	     638	   1830672 ns/op	   61300 B/op	    1100 allocs/op
+FORMAL R4 base gateway BenchmarkStreamBodySingleSourceNoHandover 	    9892	    119045 ns/op	8808.23 MB/s	   70880 B/op	      78 allocs/op
+FORMAL R4 cand store BenchmarkRegistryCandidates300 	     399	   2979388 ns/op	  473680 B/op	    4854 allocs/op
+FORMAL R4 cand store BenchmarkDockerCandidates300 	     460	   2584854 ns/op	  470753 B/op	    4552 allocs/op
+FORMAL R4 cand store BenchmarkLegacyPerSourceSamples300 	      54	  21370652 ns/op	 1157521 B/op	   28080 allocs/op
+FORMAL R4 cand store BenchmarkAddSourceHostG6 	    1348	    921814 ns/op	   17208 B/op	     457 allocs/op
+FORMAL R4 base store BenchmarkRegistryCandidates300 	     405	   2986532 ns/op	  473680 B/op	    4854 allocs/op
+FORMAL R4 base store BenchmarkDockerCandidates300 	     470	   2565149 ns/op	  470753 B/op	    4552 allocs/op
+FORMAL R4 base store BenchmarkLegacyPerSourceSamples300 	      55	  21206624 ns/op	 1157521 B/op	   28080 allocs/op
+FORMAL R4 base store BenchmarkAddSourceHostG6 	    1441	    924850 ns/op	   17211 B/op	     457 allocs/op
+FORMAL R4 cand runner BenchmarkG6RoundLifecycle100 	   66758	     17311 ns/op	   17584 B/op	     123 allocs/op
+FORMAL R4 base runner BenchmarkG6RoundLifecycle100 	   70832	     17198 ns/op	   17584 B/op	     123 allocs/op
+[2026-12-23T04:59:08] formal round 4 done; order=('cand', 'base'); df=/dev/mapper/trim_fc997628_af1d_4029_9375_e600847a8078-0   932962304 368065064 555977624      40% /opt/data
+FORMAL R5 base gateway BenchmarkRegistryAnonymousCacheHit 	    8990	    148056 ns/op	   47365 B/op	     195 allocs/op
+FORMAL R5 base gateway BenchmarkRegistryPrivateBypass 	    6390	    170572 ns/op	   65945 B/op	     391 allocs/op
+FORMAL R5 base gateway BenchmarkReplicaTargetsFourReplicas 	     649	   1845117 ns/op	   61298 B/op	    1100 allocs/op
+FORMAL R5 base gateway BenchmarkStreamBodySingleSourceNoHandover 	    9163	    114461 ns/op	9161.01 MB/s	   70883 B/op	      78 allocs/op
+FORMAL R5 cand gateway BenchmarkRegistryAnonymousCacheHit 	    9253	    144871 ns/op	   47685 B/op	     196 allocs/op
+FORMAL R5 cand gateway BenchmarkRegistryPrivateBypass 	    6606	    175378 ns/op	   66265 B/op	     392 allocs/op
+FORMAL R5 cand gateway BenchmarkReplicaTargetsFourReplicas 	     642	   1853018 ns/op	   61305 B/op	    1100 allocs/op
+FORMAL R5 cand gateway BenchmarkStreamBodySingleSourceNoHandover 	    8233	    122476 ns/op	8561.50 MB/s	   71633 B/op	      93 allocs/op
+FORMAL R5 base store BenchmarkRegistryCandidates300 	     404	   2983999 ns/op	  473680 B/op	    4854 allocs/op
+FORMAL R5 base store BenchmarkDockerCandidates300 	     462	   2601927 ns/op	  470754 B/op	    4552 allocs/op
+FORMAL R5 base store BenchmarkLegacyPerSourceSamples300 	      55	  21288087 ns/op	 1157521 B/op	   28080 allocs/op
+FORMAL R5 base store BenchmarkAddSourceHostG6 	    1363	    921985 ns/op	   17209 B/op	     457 allocs/op
+FORMAL R5 cand store BenchmarkRegistryCandidates300 	     396	   2970928 ns/op	  473680 B/op	    4854 allocs/op
+FORMAL R5 cand store BenchmarkDockerCandidates300 	     465	   2570832 ns/op	  470753 B/op	    4552 allocs/op
+FORMAL R5 cand store BenchmarkLegacyPerSourceSamples300 	      55	  21318091 ns/op	 1157520 B/op	   28080 allocs/op
+FORMAL R5 cand store BenchmarkAddSourceHostG6 	    1407	    915244 ns/op	   17210 B/op	     457 allocs/op
+FORMAL R5 base runner BenchmarkG6RoundLifecycle100 	   70448	     17291 ns/op	   17584 B/op	     123 allocs/op
+FORMAL R5 cand runner BenchmarkG6RoundLifecycle100 	   69418	     17347 ns/op	   17584 B/op	     123 allocs/op
+[2026-12-23T04:59:37] formal round 5 done; order=('base', 'cand'); df=/dev/mapper/trim_fc997628_af1d_4029_9375_e600847a8078-0   932962304 368061532 555981188      40% /opt/data
+FORMAL R6 cand gateway BenchmarkRegistryAnonymousCacheHit 	    9337	    159344 ns/op	   47685 B/op	     196 allocs/op
+FORMAL R6 cand gateway BenchmarkRegistryPrivateBypass 	    6456	    192709 ns/op	   66265 B/op	     392 allocs/op
+FORMAL R6 cand gateway BenchmarkReplicaTargetsFourReplicas 	     646	   1836937 ns/op	   61299 B/op	    1100 allocs/op
+FORMAL R6 cand gateway BenchmarkStreamBodySingleSourceNoHandover 	   10000	    118851 ns/op	8822.59 MB/s	   71624 B/op	      93 allocs/op
+FORMAL R6 base gateway BenchmarkRegistryAnonymousCacheHit 	    9243	    150586 ns/op	   47365 B/op	     195 allocs/op
+FORMAL R6 base gateway BenchmarkRegistryPrivateBypass 	    6586	    171078 ns/op	   65945 B/op	     391 allocs/op
+FORMAL R6 base gateway BenchmarkReplicaTargetsFourReplicas 	     656	   1842946 ns/op	   61297 B/op	    1100 allocs/op
+FORMAL R6 base gateway BenchmarkStreamBodySingleSourceNoHandover 	    9868	    115269 ns/op	9096.76 MB/s	   70880 B/op	      78 allocs/op
+FORMAL R6 cand store BenchmarkRegistryCandidates300 	     410	   3001788 ns/op	  473680 B/op	    4854 allocs/op
+FORMAL R6 cand store BenchmarkDockerCandidates300 	     471	   2586255 ns/op	  470753 B/op	    4552 allocs/op
+FORMAL R6 cand store BenchmarkLegacyPerSourceSamples300 	      54	  21346938 ns/op	 1157520 B/op	   28080 allocs/op
+FORMAL R6 cand store BenchmarkAddSourceHostG6 	    1437	    927443 ns/op	   17211 B/op	     457 allocs/op
+FORMAL R6 base store BenchmarkRegistryCandidates300 	     388	   2967633 ns/op	  473680 B/op	    4854 allocs/op
+FORMAL R6 base store BenchmarkDockerCandidates300 	     458	   2585600 ns/op	  470753 B/op	    4552 allocs/op
+FORMAL R6 base store BenchmarkLegacyPerSourceSamples300 	      54	  21340786 ns/op	 1157521 B/op	   28080 allocs/op
+FORMAL R6 base store BenchmarkAddSourceHostG6 	    1359	    950430 ns/op	   17209 B/op	     457 allocs/op
+FORMAL R6 cand runner BenchmarkG6RoundLifecycle100 	   70599	     17211 ns/op	   17584 B/op	     123 allocs/op
+FORMAL R6 base runner BenchmarkG6RoundLifecycle100 	   67502	     16996 ns/op	   17584 B/op	     123 allocs/op
+[2026-12-23T05:00:06] formal round 6 done; order=('cand', 'base'); df=/dev/mapper/trim_fc997628_af1d_4029_9375_e600847a8078-0   932962304 368064372 555978380      40% /opt/data
+FORMAL R7 base gateway BenchmarkRegistryAnonymousCacheHit 	    8605	    148693 ns/op	   47365 B/op	     195 allocs/op
+FORMAL R7 base gateway BenchmarkRegistryPrivateBypass 	    6332	    175475 ns/op	   65946 B/op	     391 allocs/op
+FORMAL R7 base gateway BenchmarkReplicaTargetsFourReplicas 	     652	   1824052 ns/op	   61298 B/op	    1100 allocs/op
+FORMAL R7 base gateway BenchmarkStreamBodySingleSourceNoHandover 	    9588	    117541 ns/op	8920.91 MB/s	   70881 B/op	      78 allocs/op
+FORMAL R7 cand gateway BenchmarkRegistryAnonymousCacheHit 	    9500	    142466 ns/op	   47685 B/op	     196 allocs/op
+FORMAL R7 cand gateway BenchmarkRegistryPrivateBypass 	    6433	    174410 ns/op	   66266 B/op	     392 allocs/op
+FORMAL R7 cand gateway BenchmarkReplicaTargetsFourReplicas 	     652	   1825725 ns/op	   61298 B/op	    1100 allocs/op
+FORMAL R7 cand gateway BenchmarkStreamBodySingleSourceNoHandover 	   10000	    119567 ns/op	8769.81 MB/s	   71624 B/op	      93 allocs/op
+FORMAL R7 base store BenchmarkRegistryCandidates300 	     405	   2992531 ns/op	  473680 B/op	    4854 allocs/op
+FORMAL R7 base store BenchmarkDockerCandidates300 	     453	   2560944 ns/op	  470753 B/op	    4552 allocs/op
+FORMAL R7 base store BenchmarkLegacyPerSourceSamples300 	      55	  21578247 ns/op	 1157520 B/op	   28080 allocs/op
+FORMAL R7 base store BenchmarkAddSourceHostG6 	    1407	   1175421 ns/op	   17210 B/op	     457 allocs/op
+FORMAL R7 cand store BenchmarkRegistryCandidates300 	     403	   2960611 ns/op	  473680 B/op	    4854 allocs/op
+FORMAL R7 cand store BenchmarkDockerCandidates300 	     477	   2577162 ns/op	  470754 B/op	    4552 allocs/op
+FORMAL R7 cand store BenchmarkLegacyPerSourceSamples300 	      55	  21307781 ns/op	 1157522 B/op	   28080 allocs/op
+FORMAL R7 cand store BenchmarkAddSourceHostG6 	    1422	    912603 ns/op	   17210 B/op	     457 allocs/op
+FORMAL R7 base runner BenchmarkG6RoundLifecycle100 	   70747	     17182 ns/op	   17584 B/op	     123 allocs/op
+FORMAL R7 cand runner BenchmarkG6RoundLifecycle100 	   69076	     17078 ns/op	   17584 B/op	     123 allocs/op
+[2026-12-23T05:00:35] formal round 7 done; order=('base', 'cand'); df=/dev/mapper/trim_fc997628_af1d_4029_9375_e600847a8078-0   932962304 368064352 555978304      40% /opt/data
+[2026-12-23T05:00:35] formal complete: 126 samples; df peak checkpoint: /dev/mapper/trim_fc997628_af1d_4029_9375_e600847a8078-0   932962304 368064352 555978304      40% /opt/data

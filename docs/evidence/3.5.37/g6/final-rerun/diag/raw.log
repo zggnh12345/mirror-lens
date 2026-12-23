@@ -1,0 +1,294 @@
+=== DIAG R1 a gateway /opt/data/cache/scratch/ml-3.5.36/repo/docs/evidence/3.5.37/g6/final-rerun/bin/cand-a-gateway.test -test.run=^$ -test.bench=^BenchmarkRecoveryOwnedWriteChunk$ -test.cpu=1 -test.benchtime=1s -test.benchmem -test.count=1 ===
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkRecoveryOwnedWriteChunk 	   21727	     56350 ns/op	1163.01 MB/s	       0 B/op	       0 allocs/op
+PASS
+=== DIAG R1 a gateway /opt/data/cache/scratch/ml-3.5.36/repo/docs/evidence/3.5.37/g6/final-rerun/bin/cand-a-gateway.test -test.run=^$ -test.bench=^BenchmarkHandoverRingAppendAndCompare$ -test.cpu=1 -test.benchtime=1s -test.benchmem -test.count=1 ===
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkHandoverRingAppendAndCompare 	  359757	      3262 ns/op	20091.83 MB/s	       0 B/op	       0 allocs/op
+PASS
+=== DIAG R1 a gateway /opt/data/cache/scratch/ml-3.5.36/repo/docs/evidence/3.5.37/g6/final-rerun/bin/cand-a-gateway.test -test.run=^$ -test.bench=^BenchmarkProbeBufferAppendAndDrain$ -test.cpu=1 -test.benchtime=1s -test.benchmem -test.count=1 ===
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkProbeBufferAppendAndDrain 	  168538	      7002 ns/op	9359.57 MB/s	   65525 B/op	       0 allocs/op
+PASS
+=== DIAG R1 b gateway /opt/data/cache/scratch/ml-3.5.36/repo/docs/evidence/3.5.37/g6/final-rerun/bin/cand-b-gateway.test -test.run=^$ -test.bench=^BenchmarkRecoveryOwnedWriteChunk$ -test.cpu=1 -test.benchtime=1s -test.benchmem -test.count=1 ===
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkRecoveryOwnedWriteChunk 	   21490	     55607 ns/op	1178.56 MB/s	       0 B/op	       0 allocs/op
+PASS
+=== DIAG R1 b gateway /opt/data/cache/scratch/ml-3.5.36/repo/docs/evidence/3.5.37/g6/final-rerun/bin/cand-b-gateway.test -test.run=^$ -test.bench=^BenchmarkHandoverRingAppendAndCompare$ -test.cpu=1 -test.benchtime=1s -test.benchmem -test.count=1 ===
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkHandoverRingAppendAndCompare 	  380139	      3062 ns/op	21400.68 MB/s	       0 B/op	       0 allocs/op
+PASS
+=== DIAG R1 b gateway /opt/data/cache/scratch/ml-3.5.36/repo/docs/evidence/3.5.37/g6/final-rerun/bin/cand-b-gateway.test -test.run=^$ -test.bench=^BenchmarkProbeBufferAppendAndDrain$ -test.cpu=1 -test.benchtime=1s -test.benchmem -test.count=1 ===
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkProbeBufferAppendAndDrain 	  169921	      7026 ns/op	9327.01 MB/s	   65535 B/op	       0 allocs/op
+PASS
+=== DIAG R2 b gateway /opt/data/cache/scratch/ml-3.5.36/repo/docs/evidence/3.5.37/g6/final-rerun/bin/cand-b-gateway.test -test.run=^$ -test.bench=^BenchmarkRecoveryOwnedWriteChunk$ -test.cpu=1 -test.benchtime=1s -test.benchmem -test.count=1 ===
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkRecoveryOwnedWriteChunk 	   21572	     55483 ns/op	1181.18 MB/s	       0 B/op	       0 allocs/op
+PASS
+=== DIAG R2 b gateway /opt/data/cache/scratch/ml-3.5.36/repo/docs/evidence/3.5.37/g6/final-rerun/bin/cand-b-gateway.test -test.run=^$ -test.bench=^BenchmarkHandoverRingAppendAndCompare$ -test.cpu=1 -test.benchtime=1s -test.benchmem -test.count=1 ===
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkHandoverRingAppendAndCompare 	  381022	      3083 ns/op	21256.46 MB/s	       0 B/op	       0 allocs/op
+PASS
+=== DIAG R2 b gateway /opt/data/cache/scratch/ml-3.5.36/repo/docs/evidence/3.5.37/g6/final-rerun/bin/cand-b-gateway.test -test.run=^$ -test.bench=^BenchmarkProbeBufferAppendAndDrain$ -test.cpu=1 -test.benchtime=1s -test.benchmem -test.count=1 ===
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkProbeBufferAppendAndDrain 	  162932	      7078 ns/op	9259.45 MB/s	   65515 B/op	       0 allocs/op
+PASS
+=== DIAG R2 a gateway /opt/data/cache/scratch/ml-3.5.36/repo/docs/evidence/3.5.37/g6/final-rerun/bin/cand-a-gateway.test -test.run=^$ -test.bench=^BenchmarkRecoveryOwnedWriteChunk$ -test.cpu=1 -test.benchtime=1s -test.benchmem -test.count=1 ===
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkRecoveryOwnedWriteChunk 	   21608	     55573 ns/op	1179.28 MB/s	       0 B/op	       0 allocs/op
+PASS
+=== DIAG R2 a gateway /opt/data/cache/scratch/ml-3.5.36/repo/docs/evidence/3.5.37/g6/final-rerun/bin/cand-a-gateway.test -test.run=^$ -test.bench=^BenchmarkHandoverRingAppendAndCompare$ -test.cpu=1 -test.benchtime=1s -test.benchmem -test.count=1 ===
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkHandoverRingAppendAndCompare 	  379552	      3091 ns/op	21201.42 MB/s	       0 B/op	       0 allocs/op
+PASS
+=== DIAG R2 a gateway /opt/data/cache/scratch/ml-3.5.36/repo/docs/evidence/3.5.37/g6/final-rerun/bin/cand-a-gateway.test -test.run=^$ -test.bench=^BenchmarkProbeBufferAppendAndDrain$ -test.cpu=1 -test.benchtime=1s -test.benchmem -test.count=1 ===
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkProbeBufferAppendAndDrain 	  172639	      6932 ns/op	9453.55 MB/s	   65524 B/op	       0 allocs/op
+PASS
+=== DIAG R3 a gateway /opt/data/cache/scratch/ml-3.5.36/repo/docs/evidence/3.5.37/g6/final-rerun/bin/cand-a-gateway.test -test.run=^$ -test.bench=^BenchmarkRecoveryOwnedWriteChunk$ -test.cpu=1 -test.benchtime=1s -test.benchmem -test.count=1 ===
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkRecoveryOwnedWriteChunk 	   21393	     56073 ns/op	1168.76 MB/s	       0 B/op	       0 allocs/op
+PASS
+=== DIAG R3 a gateway /opt/data/cache/scratch/ml-3.5.36/repo/docs/evidence/3.5.37/g6/final-rerun/bin/cand-a-gateway.test -test.run=^$ -test.bench=^BenchmarkHandoverRingAppendAndCompare$ -test.cpu=1 -test.benchtime=1s -test.benchmem -test.count=1 ===
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkHandoverRingAppendAndCompare 	  376968	      3095 ns/op	21172.28 MB/s	       0 B/op	       0 allocs/op
+PASS
+=== DIAG R3 a gateway /opt/data/cache/scratch/ml-3.5.36/repo/docs/evidence/3.5.37/g6/final-rerun/bin/cand-a-gateway.test -test.run=^$ -test.bench=^BenchmarkProbeBufferAppendAndDrain$ -test.cpu=1 -test.benchtime=1s -test.benchmem -test.count=1 ===
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkProbeBufferAppendAndDrain 	  163753	      6950 ns/op	9429.70 MB/s	   65519 B/op	       0 allocs/op
+PASS
+=== DIAG R3 b gateway /opt/data/cache/scratch/ml-3.5.36/repo/docs/evidence/3.5.37/g6/final-rerun/bin/cand-b-gateway.test -test.run=^$ -test.bench=^BenchmarkRecoveryOwnedWriteChunk$ -test.cpu=1 -test.benchtime=1s -test.benchmem -test.count=1 ===
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkRecoveryOwnedWriteChunk 	   21388	     55948 ns/op	1171.38 MB/s	       0 B/op	       0 allocs/op
+PASS
+=== DIAG R3 b gateway /opt/data/cache/scratch/ml-3.5.36/repo/docs/evidence/3.5.37/g6/final-rerun/bin/cand-b-gateway.test -test.run=^$ -test.bench=^BenchmarkHandoverRingAppendAndCompare$ -test.cpu=1 -test.benchtime=1s -test.benchmem -test.count=1 ===
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkHandoverRingAppendAndCompare 	  368008	      3098 ns/op	21155.96 MB/s	       0 B/op	       0 allocs/op
+PASS
+=== DIAG R3 b gateway /opt/data/cache/scratch/ml-3.5.36/repo/docs/evidence/3.5.37/g6/final-rerun/bin/cand-b-gateway.test -test.run=^$ -test.bench=^BenchmarkProbeBufferAppendAndDrain$ -test.cpu=1 -test.benchtime=1s -test.benchmem -test.count=1 ===
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkProbeBufferAppendAndDrain 	  169336	      7071 ns/op	9268.79 MB/s	   65514 B/op	       0 allocs/op
+PASS
+=== DIAG R4 b gateway /opt/data/cache/scratch/ml-3.5.36/repo/docs/evidence/3.5.37/g6/final-rerun/bin/cand-b-gateway.test -test.run=^$ -test.bench=^BenchmarkRecoveryOwnedWriteChunk$ -test.cpu=1 -test.benchtime=1s -test.benchmem -test.count=1 ===
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkRecoveryOwnedWriteChunk 	   21742	     54860 ns/op	1194.60 MB/s	       0 B/op	       0 allocs/op
+PASS
+=== DIAG R4 b gateway /opt/data/cache/scratch/ml-3.5.36/repo/docs/evidence/3.5.37/g6/final-rerun/bin/cand-b-gateway.test -test.run=^$ -test.bench=^BenchmarkHandoverRingAppendAndCompare$ -test.cpu=1 -test.benchtime=1s -test.benchmem -test.count=1 ===
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkHandoverRingAppendAndCompare 	  380534	      3110 ns/op	21072.46 MB/s	       0 B/op	       0 allocs/op
+PASS
+=== DIAG R4 b gateway /opt/data/cache/scratch/ml-3.5.36/repo/docs/evidence/3.5.37/g6/final-rerun/bin/cand-b-gateway.test -test.run=^$ -test.bench=^BenchmarkProbeBufferAppendAndDrain$ -test.cpu=1 -test.benchtime=1s -test.benchmem -test.count=1 ===
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkProbeBufferAppendAndDrain 	  171024	      6987 ns/op	9379.89 MB/s	   65529 B/op	       0 allocs/op
+PASS
+=== DIAG R4 a gateway /opt/data/cache/scratch/ml-3.5.36/repo/docs/evidence/3.5.37/g6/final-rerun/bin/cand-a-gateway.test -test.run=^$ -test.bench=^BenchmarkRecoveryOwnedWriteChunk$ -test.cpu=1 -test.benchtime=1s -test.benchmem -test.count=1 ===
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkRecoveryOwnedWriteChunk 	   21495	     55446 ns/op	1181.98 MB/s	       0 B/op	       0 allocs/op
+PASS
+=== DIAG R4 a gateway /opt/data/cache/scratch/ml-3.5.36/repo/docs/evidence/3.5.37/g6/final-rerun/bin/cand-a-gateway.test -test.run=^$ -test.bench=^BenchmarkHandoverRingAppendAndCompare$ -test.cpu=1 -test.benchtime=1s -test.benchmem -test.count=1 ===
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkHandoverRingAppendAndCompare 	  378609	      3081 ns/op	21273.88 MB/s	       0 B/op	       0 allocs/op
+PASS
+=== DIAG R4 a gateway /opt/data/cache/scratch/ml-3.5.36/repo/docs/evidence/3.5.37/g6/final-rerun/bin/cand-a-gateway.test -test.run=^$ -test.bench=^BenchmarkProbeBufferAppendAndDrain$ -test.cpu=1 -test.benchtime=1s -test.benchmem -test.count=1 ===
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkProbeBufferAppendAndDrain 	  159292	      7109 ns/op	9218.61 MB/s	   65511 B/op	       0 allocs/op
+PASS
+=== DIAG R5 a gateway /opt/data/cache/scratch/ml-3.5.36/repo/docs/evidence/3.5.37/g6/final-rerun/bin/cand-a-gateway.test -test.run=^$ -test.bench=^BenchmarkRecoveryOwnedWriteChunk$ -test.cpu=1 -test.benchtime=1s -test.benchmem -test.count=1 ===
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkRecoveryOwnedWriteChunk 	   21607	     55409 ns/op	1182.77 MB/s	       0 B/op	       0 allocs/op
+PASS
+=== DIAG R5 a gateway /opt/data/cache/scratch/ml-3.5.36/repo/docs/evidence/3.5.37/g6/final-rerun/bin/cand-a-gateway.test -test.run=^$ -test.bench=^BenchmarkHandoverRingAppendAndCompare$ -test.cpu=1 -test.benchtime=1s -test.benchmem -test.count=1 ===
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkHandoverRingAppendAndCompare 	  380415	      3076 ns/op	21307.55 MB/s	       0 B/op	       0 allocs/op
+PASS
+=== DIAG R5 a gateway /opt/data/cache/scratch/ml-3.5.36/repo/docs/evidence/3.5.37/g6/final-rerun/bin/cand-a-gateway.test -test.run=^$ -test.bench=^BenchmarkProbeBufferAppendAndDrain$ -test.cpu=1 -test.benchtime=1s -test.benchmem -test.count=1 ===
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkProbeBufferAppendAndDrain 	  147254	      7983 ns/op	8209.51 MB/s	   65511 B/op	       0 allocs/op
+PASS
+=== DIAG R5 b gateway /opt/data/cache/scratch/ml-3.5.36/repo/docs/evidence/3.5.37/g6/final-rerun/bin/cand-b-gateway.test -test.run=^$ -test.bench=^BenchmarkRecoveryOwnedWriteChunk$ -test.cpu=1 -test.benchtime=1s -test.benchmem -test.count=1 ===
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkRecoveryOwnedWriteChunk 	   21194	     56229 ns/op	1165.52 MB/s	       0 B/op	       0 allocs/op
+PASS
+=== DIAG R5 b gateway /opt/data/cache/scratch/ml-3.5.36/repo/docs/evidence/3.5.37/g6/final-rerun/bin/cand-b-gateway.test -test.run=^$ -test.bench=^BenchmarkHandoverRingAppendAndCompare$ -test.cpu=1 -test.benchtime=1s -test.benchmem -test.count=1 ===
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkHandoverRingAppendAndCompare 	  379221	      3088 ns/op	21222.84 MB/s	       0 B/op	       0 allocs/op
+PASS
+=== DIAG R5 b gateway /opt/data/cache/scratch/ml-3.5.36/repo/docs/evidence/3.5.37/g6/final-rerun/bin/cand-b-gateway.test -test.run=^$ -test.bench=^BenchmarkProbeBufferAppendAndDrain$ -test.cpu=1 -test.benchtime=1s -test.benchmem -test.count=1 ===
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkProbeBufferAppendAndDrain 	  173268	      7063 ns/op	9278.53 MB/s	   65528 B/op	       0 allocs/op
+PASS
+=== DIAG R6 b gateway /opt/data/cache/scratch/ml-3.5.36/repo/docs/evidence/3.5.37/g6/final-rerun/bin/cand-b-gateway.test -test.run=^$ -test.bench=^BenchmarkRecoveryOwnedWriteChunk$ -test.cpu=1 -test.benchtime=1s -test.benchmem -test.count=1 ===
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkRecoveryOwnedWriteChunk 	   21367	     55985 ns/op	1170.60 MB/s	       0 B/op	       0 allocs/op
+PASS
+=== DIAG R6 b gateway /opt/data/cache/scratch/ml-3.5.36/repo/docs/evidence/3.5.37/g6/final-rerun/bin/cand-b-gateway.test -test.run=^$ -test.bench=^BenchmarkHandoverRingAppendAndCompare$ -test.cpu=1 -test.benchtime=1s -test.benchmem -test.count=1 ===
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkHandoverRingAppendAndCompare 	  380194	      3052 ns/op	21474.53 MB/s	       0 B/op	       0 allocs/op
+PASS
+=== DIAG R6 b gateway /opt/data/cache/scratch/ml-3.5.36/repo/docs/evidence/3.5.37/g6/final-rerun/bin/cand-b-gateway.test -test.run=^$ -test.bench=^BenchmarkProbeBufferAppendAndDrain$ -test.cpu=1 -test.benchtime=1s -test.benchmem -test.count=1 ===
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkProbeBufferAppendAndDrain 	  180240	      7009 ns/op	9350.47 MB/s	   65530 B/op	       0 allocs/op
+PASS
+=== DIAG R6 a gateway /opt/data/cache/scratch/ml-3.5.36/repo/docs/evidence/3.5.37/g6/final-rerun/bin/cand-a-gateway.test -test.run=^$ -test.bench=^BenchmarkRecoveryOwnedWriteChunk$ -test.cpu=1 -test.benchtime=1s -test.benchmem -test.count=1 ===
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkRecoveryOwnedWriteChunk 	   21645	     55428 ns/op	1182.36 MB/s	       0 B/op	       0 allocs/op
+PASS
+=== DIAG R6 a gateway /opt/data/cache/scratch/ml-3.5.36/repo/docs/evidence/3.5.37/g6/final-rerun/bin/cand-a-gateway.test -test.run=^$ -test.bench=^BenchmarkHandoverRingAppendAndCompare$ -test.cpu=1 -test.benchtime=1s -test.benchmem -test.count=1 ===
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkHandoverRingAppendAndCompare 	  379576	      3097 ns/op	21163.91 MB/s	       0 B/op	       0 allocs/op
+PASS
+=== DIAG R6 a gateway /opt/data/cache/scratch/ml-3.5.36/repo/docs/evidence/3.5.37/g6/final-rerun/bin/cand-a-gateway.test -test.run=^$ -test.bench=^BenchmarkProbeBufferAppendAndDrain$ -test.cpu=1 -test.benchtime=1s -test.benchmem -test.count=1 ===
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkProbeBufferAppendAndDrain 	  164767	      7021 ns/op	9334.89 MB/s	   65523 B/op	       0 allocs/op
+PASS
+=== DIAG R7 a gateway /opt/data/cache/scratch/ml-3.5.36/repo/docs/evidence/3.5.37/g6/final-rerun/bin/cand-a-gateway.test -test.run=^$ -test.bench=^BenchmarkRecoveryOwnedWriteChunk$ -test.cpu=1 -test.benchtime=1s -test.benchmem -test.count=1 ===
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkRecoveryOwnedWriteChunk 	   21634	     55225 ns/op	1186.70 MB/s	       0 B/op	       0 allocs/op
+PASS
+=== DIAG R7 a gateway /opt/data/cache/scratch/ml-3.5.36/repo/docs/evidence/3.5.37/g6/final-rerun/bin/cand-a-gateway.test -test.run=^$ -test.bench=^BenchmarkHandoverRingAppendAndCompare$ -test.cpu=1 -test.benchtime=1s -test.benchmem -test.count=1 ===
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkHandoverRingAppendAndCompare 	  379971	      3112 ns/op	21056.54 MB/s	       0 B/op	       0 allocs/op
+PASS
+=== DIAG R7 a gateway /opt/data/cache/scratch/ml-3.5.36/repo/docs/evidence/3.5.37/g6/final-rerun/bin/cand-a-gateway.test -test.run=^$ -test.bench=^BenchmarkProbeBufferAppendAndDrain$ -test.cpu=1 -test.benchtime=1s -test.benchmem -test.count=1 ===
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkProbeBufferAppendAndDrain 	  175124	      6887 ns/op	9515.55 MB/s	   65528 B/op	       0 allocs/op
+PASS
+=== DIAG R7 b gateway /opt/data/cache/scratch/ml-3.5.36/repo/docs/evidence/3.5.37/g6/final-rerun/bin/cand-b-gateway.test -test.run=^$ -test.bench=^BenchmarkRecoveryOwnedWriteChunk$ -test.cpu=1 -test.benchtime=1s -test.benchmem -test.count=1 ===
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkRecoveryOwnedWriteChunk 	   21885	     54498 ns/op	1202.53 MB/s	       0 B/op	       0 allocs/op
+PASS
+=== DIAG R7 b gateway /opt/data/cache/scratch/ml-3.5.36/repo/docs/evidence/3.5.37/g6/final-rerun/bin/cand-b-gateway.test -test.run=^$ -test.bench=^BenchmarkHandoverRingAppendAndCompare$ -test.cpu=1 -test.benchtime=1s -test.benchmem -test.count=1 ===
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkHandoverRingAppendAndCompare 	  377222	      3100 ns/op	21140.17 MB/s	       0 B/op	       0 allocs/op
+PASS
+=== DIAG R7 b gateway /opt/data/cache/scratch/ml-3.5.36/repo/docs/evidence/3.5.37/g6/final-rerun/bin/cand-b-gateway.test -test.run=^$ -test.bench=^BenchmarkProbeBufferAppendAndDrain$ -test.cpu=1 -test.benchtime=1s -test.benchmem -test.count=1 ===
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkProbeBufferAppendAndDrain 	  170344	      6994 ns/op	9370.57 MB/s	   65520 B/op	       0 allocs/op
+PASS
