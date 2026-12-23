@@ -201,7 +201,7 @@ func TestSegmentHandleLeakFaultInjection(t *testing.T) {
 			}
 			return f.Close()
 		}
-	}, true, true)
+	}, false, true)
 	defer func() {
 		mu.Lock()
 		files := leaked
