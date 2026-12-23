@@ -14,7 +14,7 @@
 | `ttfb-confirm.jsonl` | `9bd93c6618fc04d53939632a50fb8ecca619564ccc928d52d7d3781b142029de` | stage-evidence 复制（12×12） |
 | `summary.json` | `fe3f162e1e1c1ce138111f0b774ca1967bb0daf498074413d276d8c359ccbdc3` | stage-evidence 复制 |
 | `run_confirm.py` | `babc989bb1271860fa7b72193b81d5073ae618ebdad3a6a76b56bab56460a8d9` | stage-evidence 复制 |
-| `ttfb-harness-main.go` | `fd28d4590750561b165ca42e8d191cfe03dcc45bb7978c1d616659bd6bb83179` | `/opt/data/cache/scratch/ml-3.5.36/g6/ttfb-harness/main.go`（三副本一致） |
+| `ttfb-harness-main.go` | `c858d5d2413e514f1846de62bb05e29795b4972f92cad24081425771241f9964` | `/opt/data/cache/scratch/ml-3.5.36/g6/ttfb-harness/main.go`（三副本一致） |
 | `run_ttfb_selfaa.py` | 见 SHA256SUMS.txt | 本轮自配对复测脚本（分组开跑前预声明） |
 | `ttfb-self-aa.jsonl` / `ttfb-self-aa-summary.json` | 见 SHA256SUMS.txt | TTFB 档前置(2)候选侧自配对 A/A 代用 |
 
@@ -47,3 +47,5 @@ Anon 缓存命中链（`ServeRegistry→serveManifest→CacheGet→freshFor→wr
 | `winFast` 栈上窗口 | 新增栈上 `sampleWindow`，无控制器时 `winOf()` 返回栈上窗口 | 保持 0 B/op，不分配堆窗口 |
 
 结论：开关关且 `rec==nil` 时，首块交付路径（`upstreamRequestFrom` → `streamBody` 主循环 `writeChunk`/Flush）与基线语义一致；新增构造均惰性或 nil 空转，不改变首字节时序。
+
+勘误（gofmt 格式化，2026-12-23）：本目录 `ttfb-harness-main.go` 已按 `gofmt -w` 格式化（仅结构体字段对齐与切片表达式空格），格式化后 SHA-256 为 `c858d5d2413e514f1846de62bb05e29795b4972f92cad24081425771241f9964`；R0.4 正文与冻结时点引用的 `fd28d459…3179` 为 scratch 原副本未格式化字节，语义逐字一致（gofmt 仅改空白）。`SHA256SUMS.txt` 已同步为格式化后字节。

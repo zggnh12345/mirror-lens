@@ -53,23 +53,23 @@ func (f *flushTracker) Flush() {
 func (f *flushTracker) Unwrap() http.ResponseWriter { return f.ResponseWriter }
 
 type record struct {
-	Variant       string  `json:"variant"`
-	Run           int     `json:"run"`
+	Variant        string  `json:"variant"`
+	Run            int     `json:"run"`
 	HandlerFlushMS float64 `json:"handler_flush_ms"`
-	ClientTTFBMS  float64 `json:"client_ttfb_ms"`
-	TtfbParamMS   float64 `json:"ttfb_param_ms"`
-	TtfbParamN    float64 `json:"ttfb_param_count"`
-	TotalMS       float64 `json:"total_ms"`
-	FirstChunkB   int     `json:"first_chunk_bytes"`
-	BodyBytes     int     `json:"body_bytes"`
-	Sha256        string  `json:"sha256"`
-	StatusCode    int     `json:"status_code"`
-	CacheHeader   string  `json:"cache_header"`
-	ParallelHdr   string  `json:"parallel_header"`
-	CacheHit      float64 `json:"cache_hit"`
-	CacheMiss     float64 `json:"cache_miss"`
-	ChunkFirstMS  float64 `json:"first_chunk_client_ms"`
-	ChunkLastMS   float64 `json:"last_chunk_client_ms"`
+	ClientTTFBMS   float64 `json:"client_ttfb_ms"`
+	TtfbParamMS    float64 `json:"ttfb_param_ms"`
+	TtfbParamN     float64 `json:"ttfb_param_count"`
+	TotalMS        float64 `json:"total_ms"`
+	FirstChunkB    int     `json:"first_chunk_bytes"`
+	BodyBytes      int     `json:"body_bytes"`
+	Sha256         string  `json:"sha256"`
+	StatusCode     int     `json:"status_code"`
+	CacheHeader    string  `json:"cache_header"`
+	ParallelHdr    string  `json:"parallel_header"`
+	CacheHit       float64 `json:"cache_hit"`
+	CacheMiss      float64 `json:"cache_miss"`
+	ChunkFirstMS   float64 `json:"first_chunk_client_ms"`
+	ChunkLastMS    float64 `json:"last_chunk_client_ms"`
 }
 
 func main() {
@@ -79,7 +79,7 @@ func main() {
 	flag.Parse()
 
 	metrics.Enable()
-	body := bytes.Repeat([]byte("G6-TTFB-0123456789abcdef"), (*bodyMB<<20)/24+1)[: *bodyMB<<20]
+	body := bytes.Repeat([]byte("G6-TTFB-0123456789abcdef"), (*bodyMB<<20)/24+1)[:*bodyMB<<20]
 	bodySHA := sha256.Sum256(body)
 	wantSHA := hex.EncodeToString(bodySHA[:])
 
@@ -137,22 +137,22 @@ func main() {
 
 	var mu sync.Mutex
 	var handlerFlush time.Time
-		gw := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			entry := time.Now()
-			ft := &flushTracker{ResponseWriter: w, onFlush: func() {
-				mu.Lock()
-				if handlerFlush.IsZero() {
-					handlerFlush = time.Now()
-				}
-				mu.Unlock()
-			}}
-			ghReq := r.Clone(r.Context())
-			u, _ := url.Parse("http://gw/gh/o/r/releases/download/v1/slow.bin")
-			ghReq.URL = u
-			ghReq.Host = "gw"
-			g.ServeGH(ft, ghReq)
-			_ = entry
-		}))
+	gw := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		entry := time.Now()
+		ft := &flushTracker{ResponseWriter: w, onFlush: func() {
+			mu.Lock()
+			if handlerFlush.IsZero() {
+				handlerFlush = time.Now()
+			}
+			mu.Unlock()
+		}}
+		ghReq := r.Clone(r.Context())
+		u, _ := url.Parse("http://gw/gh/o/r/releases/download/v1/slow.bin")
+		ghReq.URL = u
+		ghReq.Host = "gw"
+		g.ServeGH(ft, ghReq)
+		_ = entry
+	}))
 	defer gw.Close()
 
 	cli := &http.Client{Timeout: 60 * time.Second}
