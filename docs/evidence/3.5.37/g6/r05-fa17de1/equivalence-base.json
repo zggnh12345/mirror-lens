@@ -1,0 +1,46 @@
+{
+  "workers": {
+    "peak": 4,
+    "residual": 18
+  },
+  "allocation": [
+    "bytes=0-0",
+    "bytes=0-0",
+    "bytes=0-2097151",
+    "bytes=2097152-4194303",
+    "bytes=4194304-6291455",
+    "bytes=6291456-8388607",
+    "bytes=8388608-9437183"
+  ],
+  "errors": {
+    "5xx": "failover_ok",
+    "body": "true"
+  },
+  "resources": {
+    "fd_delta": 12,
+    "goroutines_delta": 18
+  },
+  "publish": {
+    "blob_ok": true,
+    "hit": "true",
+    "sha": "5442747d5b57527d04199d7fae7335a74332192c51d3101fe01a913934719294",
+    "size": 9437184,
+    "verified": "true"
+  },
+  "range": {
+    "accept_ranges": "bytes",
+    "cache": "MISS",
+    "content_length": "9437184",
+    "content_range": "",
+    "parallel": "5 段 / 2 源 / 4 并发",
+    "status": 200
+  },
+  "abort": {
+    "published": false,
+    "taken": true
+  },
+  "recovery": {
+    "partial_exists": false,
+    "published_size": 9437184
+  }
+}

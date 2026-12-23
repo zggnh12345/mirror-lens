@@ -1,0 +1,17 @@
+{
+  "base-gateway": "b5c22c270aa2841735fed75d796a38f285c38509da5cb2813255fe3de906e3f7",
+  "base-store": "3f12416793219eca85a4558633d71b169e0375b78a43aaca05f8d6dc6cc908b6",
+  "base-runner": "c864228f712f015b88b86af5eddc4d65bfce2363bb20d0a565663e46a17746a4",
+  "cand-gateway": "550cade8d03add0246e794e8f26c0ff4485c043870d625e7f92bd208cbca4433",
+  "cand-store": "128a8113a9d488f7c1b3d627ddd7b867b9c681f6ac773f87cf6d83c73bab1dbd",
+  "cand-runner": "a7993eb257452c286174b4b22ade2735e66f9b5fff8bd50a69f04a2f37a43cf4",
+  "cand-a-gateway": "550cade8d03add0246e794e8f26c0ff4485c043870d625e7f92bd208cbca4433",
+  "cand-b-gateway": "550cade8d03add0246e794e8f26c0ff4485c043870d625e7f92bd208cbca4433",
+  "cand-a-gateway_cmp": "byte-identical",
+  "cand-a-store": "128a8113a9d488f7c1b3d627ddd7b867b9c681f6ac773f87cf6d83c73bab1dbd",
+  "cand-b-store": "128a8113a9d488f7c1b3d627ddd7b867b9c681f6ac773f87cf6d83c73bab1dbd",
+  "cand-a-store_cmp": "byte-identical",
+  "cand-a-runner": "a7993eb257452c286174b4b22ade2735e66f9b5fff8bd50a69f04a2f37a43cf4",
+  "cand-b-runner": "a7993eb257452c286174b4b22ade2735e66f9b5fff8bd50a69f04a2f37a43cf4",
+  "cand-a-runner_cmp": "byte-identical"
+}

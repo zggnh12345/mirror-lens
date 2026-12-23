@@ -1,0 +1,47 @@
+G6 PERFORMANCE COMPARISON — PRE-SAMPLING FREEZE PLAN (R0.5 / fa17de1)
+generated: 2026-12-24T00:41:16+08:00
+=== TASKBOOK ===
+path: docs/3.5.37-unattended-delivery-taskbook-R0.5.md
+sha256: 4ca3a50c8f34cf1fd85656894520d487694f570dac6f1ecf3d3e5c9ef5dbd721
+expected: 4ca3a50c8f34cf1fd85656894520d487694f570dac6f1ecf3d3e5c9ef5dbd721
+scope: §8.1-8.4
+=== COMMITS ===
+candidate: fa17de1bafed8d301ed44e14a1cca98cf72d6746 (code tree; docs HEAD at run 1d21d94cdb1bb2a676c1cdf5168eefb2b13107f5)
+baseline:  fb25614fcc21b2d0c8a5a06c8cbe3cf1e2bd8f9f
+=== SHARED FIXTURE ===
+path: internal/gateway/stream_g6_bench_test.go
+repo sha256:      6fd7b8d60f3be08c7a9afcc8526fe7e12d3b1d82166f968e05e8e6b401f0ffff
+baseline sha256:  6fd7b8d60f3be08c7a9afcc8526fe7e12d3b1d82166f968e05e8e6b401f0ffff
+cmp: byte-identical (exit 0)
+=== BENCHMARK LIST (22, identical in both trees) ===
+count candidate: 22
+count baseline:  22
+bench list: identical
+=== ENVIRONMENT (FROZEN) ===
+GO=/opt/data/cache/scratch/toolchain/go/bin/go
+GOFLAGS=-buildvcs=false
+GOMAXPROCS=1
+GOGC=100
+TMPDIR=/tmp
+GOTOOLCHAIN=local
+GOPATH=/opt/data/cache/scratch/g0-gopath
+GOCACHE=/opt/data/cache/scratch/g0-gocache
+GOMODCACHE=/opt/data/cache/scratch/g0-gomodcache
+CPU_BIND=taskset -c 0
+go version: go version go1.27.3 linux/amd64
+nproc: 8
+python3: 3.14.9 (stdlib only; scipy NOT installed)
+host: 2a1d741158c9; kernel: 6.18.18.c1274-trim
+=== PROTOCOL ===
+serial execution only; no concurrent go test / benchmark processes
+compile: go test -c -o <binary> ./internal/{gateway,store,runner} in each tree
+A/A: candidate-side 2 byte-identical copies (sha256sum cmp), 7 interleaved rounds, all 9 formal benchmarks; ns/op two-sided exact MW + Holm alpha=0.05; P50 rel diff <=5%, B/op median diff <=1%, allocs/op median equal
+Formal: baseline vs candidate interleaved 7 rounds, odd/even order alternation, all 9 benchmarks; -test.cpu=1 -test.benchtime=1s -test.benchmem -test.count=1; 3 metrics one-sided 'candidate slower' exact MW + Holm alpha=0.05; numeric gates OR-trigger => FAIL
+Diagnostics: 3 candidate-only benchmarks, A/A + absolute budgets (<=120000ns/<=1024B/<=2allocs; <=10000/<=1024/<=2; <=20000/<=131072/<=2)
+TTFB: 3 metrics (handler->Flush return attribution, real client TTFB primary, existing ttfb param separate); cold-cache MISS interleaved pairs >=3 per variant median; T18 first-segment streaming no full-buffer regression; harness main SHA-256 c858d5d2413e514f1846de62bb05e29795b4972f92cad24081425771241f9964
+Equivalence: §8.4 eight items, TestP3SwitchOffEquivalence on both trees (test file SHA 5208071799b36db53773109f78d4ad6124407182c762ebce003e7f01db478a11), switch OFF, g6/r05-fa17de1/equivalence.jsonl; resource rows via TestG5Runtime120MiBRealTCP (test file SHA 326ed5568bf7b8cab920f4964367acb9c465a1c314aee3fe1c719ecfcffdcae0) both trees
+runner script: /opt/data/cache/scratch/g7-perf-run_g6.py sha256 53429320d59761dd0cc3f7a779f0c32faf50384b423c53452b3f41e9b68801af
+P50/P95: 7-sample linear interpolation (type 7)
+Decision: any FAIL/INCONCLUSIVE stays FAIL/INCONCLUSIVE; no redefinition, no benchmark deletion, no post-hoc tolerance
+=== OWNER CONSTRAINTS ===
+R0.5 §3.7: same-measurement-source cross-segment window carry; source change / owner retry reset; prefetched frontier segment paused; thresholds unchanged (ns/op P50 5%, B/op 1%, allocs median equal)
