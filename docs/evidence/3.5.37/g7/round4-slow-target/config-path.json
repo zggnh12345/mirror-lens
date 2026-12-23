@@ -1,0 +1,30 @@
+HEAD=c9ea337c951264b6a07354d4360dc5adb596fb20
+argv: round4 nokey default + PUT seamless_switch=true via real API + restart; min_size_mb=8
+ts: 2026-12-23T15:29:22+0800
+
+{
+ "prod_before": "2026-12-22T02:01:10.977269732Z|ghcr.io/zggnh12345/mirror-lens:3.5.36",
+ "default_value": "false",
+ "config_path": "/opt/data/cache/scratch/g7-357-r4/staging/cfgpath/config.yaml",
+ "before_has_key": false,
+ "put_status": 200,
+ "put_body": "{\"applied\":[\"parallel.seamless_switch\"],\"ok\":true}\n",
+ "after_put_value": "true",
+ "file_contains_true": true,
+ "file_min_size_mb_line": [
+  "min_size_mb: 8"
+ ],
+ "stopped": true,
+ "restart_start": true,
+ "after_restart_value": "true",
+ "stopped_after": true,
+ "schema_diff_empty": true,
+ "template_schema_version": [
+  [
+   "3.5.27",
+   "75687cb9ab847d2303df59e373a5c6bdd3a27cf726ea71b5b7936b6494a47814"
+  ]
+ ],
+ "prod_after": "2026-12-22T02:01:10.977269732Z|ghcr.io/zggnh12345/mirror-lens:3.5.36"
+}
+RC=0

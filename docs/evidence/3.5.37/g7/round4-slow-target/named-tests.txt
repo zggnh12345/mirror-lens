@@ -1,0 +1,13 @@
+HEAD=c9ea337c951264b6a07354d4360dc5adb596fb20
+argv: go test -count=1 -run '^(TestMainWiresSeamlessSwitch|TestSeamlessSwitchConfigLoad)$' -v . ./internal/config
+ts: 2026-12-23T15:29:23+0800
+=== RUN   TestMainWiresSeamlessSwitch
+--- PASS: TestMainWiresSeamlessSwitch (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens	0.003s
+=== RUN   TestSeamlessSwitchConfigLoad
+--- PASS: TestSeamlessSwitchConfigLoad (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/config	0.002s
+
+RC=0
