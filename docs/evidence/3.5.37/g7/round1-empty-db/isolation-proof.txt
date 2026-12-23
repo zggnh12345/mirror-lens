@@ -1,0 +1,443 @@
+HEAD=6b5c33fef2745487c20f5eed760483efb8484fdd
+argv: /proc/pid/fd + mountinfo + docker inspect before/after
+ts: 2026-12-23T13:21:04+0800
+{
+ "prod_before": "2026-12-22T02:01:10.977269732Z|ghcr.io/zggnh12345/mirror-lens:3.5.36|[{\"Type\":\"bind\",\"Source\":\"/vol1/1000/docker/mirror-lens/data\",\"Destination\":\"/data\",\"Mode\":\"rw\",\"RW\":true,\"Propagation\":\"rprivate\"},{\"Type\":\"bind\",\"Source\":\"/vol1/1000/docker/mirror-lens/config\",\"Destination\":\"/config\",\"Mode\":\"rw\",\"RW\":true,\"Propagation\":\"rprivate\"}]",
+ "prod_after": "2026-12-22T02:01:10.977269732Z|ghcr.io/zggnh12345/mirror-lens:3.5.36|[{\"Type\":\"bind\",\"Source\":\"/vol1/1000/docker/mirror-lens/data\",\"Destination\":\"/data\",\"Mode\":\"rw\",\"RW\":true,\"Propagation\":\"rprivate\"},{\"Type\":\"bind\",\"Source\":\"/vol1/1000/docker/mirror-lens/config\",\"Destination\":\"/config\",\"Mode\":\"rw\",\"RW\":true,\"Propagation\":\"rprivate\"}]",
+ "prod_unchanged_startedat_image": true,
+ "resource_fd_after": [
+  [
+   "0",
+   "/dev/null"
+  ],
+  [
+   "1",
+   "/opt/data/cache/scratch/g7-357/logs/resource.log"
+  ],
+  [
+   "2",
+   "/opt/data/cache/scratch/g7-357/logs/resource.log"
+  ],
+  [
+   "3",
+   "/sys/fs/cgroup/cpu.max"
+  ],
+  [
+   "4",
+   "anon_inode:[eventpoll]"
+  ],
+  [
+   "5",
+   "anon_inode:[eventfd]"
+  ],
+  [
+   "6",
+   "/opt/data/cache/scratch/g7-357/staging/resource/data/.mirror-lens.lock"
+  ],
+  [
+   "7",
+   "/opt/data/cache/scratch/g7-357/staging/resource/data/mirror-lens.db"
+  ],
+  [
+   "8",
+   "/opt/data/cache/scratch/g7-357/staging/resource/data/mirror-lens.db-wal"
+  ],
+  [
+   "9",
+   "/opt/data/cache/scratch/g7-357/staging/resource/data/mirror-lens.db-shm"
+  ],
+  [
+   "10",
+   "socket:[109453134]"
+  ],
+  [
+   "11",
+   "socket:[109456565]"
+  ],
+  [
+   "12",
+   "socket:[109450713]"
+  ],
+  [
+   "13",
+   "socket:[109454588]"
+  ],
+  [
+   "14",
+   "socket:[109449044]"
+  ],
+  [
+   "15",
+   "socket:[109451879]"
+  ],
+  [
+   "16",
+   "socket:[109453886]"
+  ],
+  [
+   "17",
+   "socket:[109458514]"
+  ],
+  [
+   "18",
+   "socket:[109449216]"
+  ],
+  [
+   "19",
+   "socket:[109456944]"
+  ],
+  [
+   "20",
+   "socket:[109451374]"
+  ],
+  [
+   "21",
+   "socket:[109456945]"
+  ],
+  [
+   "22",
+   "?"
+  ],
+  [
+   "23",
+   "socket:[109450933]"
+  ],
+  [
+   "24",
+   "socket:[109456946]"
+  ],
+  [
+   "25",
+   "socket:[109450935]"
+  ],
+  [
+   "26",
+   "socket:[109457518]"
+  ],
+  [
+   "27",
+   "socket:[109456122]"
+  ],
+  [
+   "28",
+   "socket:[109449087]"
+  ],
+  [
+   "29",
+   "socket:[109456564]"
+  ],
+  [
+   "30",
+   "socket:[109457527]"
+  ],
+  [
+   "31",
+   "socket:[109451967]"
+  ],
+  [
+   "32",
+   "socket:[109452056]"
+  ],
+  [
+   "33",
+   "socket:[109459519]"
+  ],
+  [
+   "34",
+   "socket:[109450999]"
+  ],
+  [
+   "35",
+   "socket:[109455908]"
+  ],
+  [
+   "36",
+   "socket:[109451009]"
+  ],
+  [
+   "37",
+   "socket:[109453774]"
+  ],
+  [
+   "38",
+   "socket:[109453588]"
+  ],
+  [
+   "39",
+   "socket:[109446018]"
+  ],
+  [
+   "40",
+   "socket:[109449043]"
+  ],
+  [
+   "41",
+   "socket:[109453139]"
+  ],
+  [
+   "42",
+   "socket:[109449036]"
+  ],
+  [
+   "43",
+   "socket:[109447906]"
+  ],
+  [
+   "44",
+   "socket:[109456103]"
+  ],
+  [
+   "45",
+   "socket:[109451848]"
+  ],
+  [
+   "46",
+   "socket:[109451033]"
+  ],
+  [
+   "47",
+   "socket:[109459522]"
+  ],
+  [
+   "48",
+   "socket:[109452820]"
+  ],
+  [
+   "49",
+   "socket:[109453579]"
+  ],
+  [
+   "50",
+   "socket:[109453580]"
+  ],
+  [
+   "51",
+   "socket:[109457024]"
+  ],
+  [
+   "52",
+   "socket:[109458534]"
+  ],
+  [
+   "53",
+   "socket:[109457520]"
+  ],
+  [
+   "54",
+   "socket:[109451030]"
+  ],
+  [
+   "56",
+   "socket:[109457035]"
+  ],
+  [
+   "57",
+   "socket:[109456561]"
+  ],
+  [
+   "58",
+   "socket:[109451857]"
+  ],
+  [
+   "59",
+   "socket:[109449025]"
+  ],
+  [
+   "60",
+   "socket:[109450706]"
+  ],
+  [
+   "61",
+   "socket:[109450831]"
+  ],
+  [
+   "62",
+   "socket:[109449077]"
+  ],
+  [
+   "63",
+   "socket:[109457031]"
+  ],
+  [
+   "64",
+   "socket:[109453901]"
+  ],
+  [
+   "65",
+   "socket:[109454918]"
+  ],
+  [
+   "66",
+   "socket:[109458527]"
+  ],
+  [
+   "67",
+   "socket:[109453605]"
+  ],
+  [
+   "68",
+   "socket:[109455727]"
+  ],
+  [
+   "69",
+   "socket:[109450867]"
+  ],
+  [
+   "70",
+   "socket:[109449032]"
+  ],
+  [
+   "71",
+   "socket:[109458507]"
+  ],
+  [
+   "72",
+   "socket:[109449065]"
+  ],
+  [
+   "73",
+   "socket:[109454601]"
+  ],
+  [
+   "74",
+   "socket:[109454606]"
+  ],
+  [
+   "75",
+   "socket:[109453603]"
+  ],
+  [
+   "76",
+   "socket:[109453610]"
+  ],
+  [
+   "77",
+   "socket:[109451894]"
+  ],
+  [
+   "78",
+   "socket:[109455739]"
+  ],
+  [
+   "79",
+   "socket:[109451899]"
+  ],
+  [
+   "80",
+   "socket:[109459507]"
+  ],
+  [
+   "81",
+   "socket:[109453911]"
+  ],
+  [
+   "82",
+   "socket:[109458538]"
+  ],
+  [
+   "85",
+   "socket:[109456121]"
+  ]
+ ],
+ "resource_mountinfo_hits": [],
+ "resource_mountinfo_prod_hits": [],
+ "rewrites": [
+  {
+   "instance": "template",
+   "port": 54119,
+   "data": "/opt/data/cache/scratch/g7-357/staging/template/data",
+   "cache": "/opt/data/cache/scratch/g7-357/staging/template/data/cache",
+   "config": "/opt/data/cache/scratch/g7-357/staging/template/config.yaml",
+   "note": "seed empty DB; all writable paths rewritten to staging before start"
+  },
+  {
+   "instance": "configpath",
+   "port": 47733,
+   "data": "/opt/data/cache/scratch/g7-357/staging/configpath/data",
+   "cache": "/opt/data/cache/scratch/g7-357/staging/configpath/data/cache",
+   "config": "/opt/data/cache/scratch/g7-357/staging/configpath/config.yaml"
+  },
+  {
+   "instance": "on-full",
+   "port": 49583,
+   "data": "/opt/data/cache/scratch/g7-357/staging/on-full/data",
+   "cache": "/opt/data/cache/scratch/g7-357/staging/on-full/data/cache",
+   "config": "/opt/data/cache/scratch/g7-357/staging/on-full/config.yaml",
+   "pid": 455999
+  },
+  {
+   "instance": "off-full",
+   "port": 41615,
+   "data": "/opt/data/cache/scratch/g7-357/staging/off-full/data",
+   "cache": "/opt/data/cache/scratch/g7-357/staging/off-full/data/cache",
+   "config": "/opt/data/cache/scratch/g7-357/staging/off-full/config.yaml",
+   "pid": 456018
+  },
+  {
+   "instance": "fb-full",
+   "port": 35023,
+   "data": "/opt/data/cache/scratch/g7-357/staging/fb-full/data",
+   "cache": "/opt/data/cache/scratch/g7-357/staging/fb-full/data/cache",
+   "config": "/opt/data/cache/scratch/g7-357/staging/fb-full/config.yaml",
+   "pid": 456063
+  },
+  {
+   "instance": "resource",
+   "port": 44715,
+   "data": "/opt/data/cache/scratch/g7-357/staging/resource/data",
+   "cache": "/opt/data/cache/scratch/g7-357/staging/resource/data/cache",
+   "config": "/opt/data/cache/scratch/g7-357/staging/resource/config.yaml",
+   "pid": 456077
+  },
+  {
+   "instance": "speed-p1-on",
+   "port": 36421,
+   "data": "/opt/data/cache/scratch/g7-357/staging/speed-p1-on/data",
+   "cache": "/opt/data/cache/scratch/g7-357/staging/speed-p1-on/data/cache",
+   "config": "/opt/data/cache/scratch/g7-357/staging/speed-p1-on/config.yaml",
+   "pid": 456105
+  },
+  {
+   "instance": "speed-p1-off",
+   "port": 54941,
+   "data": "/opt/data/cache/scratch/g7-357/staging/speed-p1-off/data",
+   "cache": "/opt/data/cache/scratch/g7-357/staging/speed-p1-off/data/cache",
+   "config": "/opt/data/cache/scratch/g7-357/staging/speed-p1-off/config.yaml",
+   "pid": 456119
+  },
+  {
+   "instance": "speed-p2-off",
+   "port": 41899,
+   "data": "/opt/data/cache/scratch/g7-357/staging/speed-p2-off/data",
+   "cache": "/opt/data/cache/scratch/g7-357/staging/speed-p2-off/data/cache",
+   "config": "/opt/data/cache/scratch/g7-357/staging/speed-p2-off/config.yaml",
+   "pid": 456135
+  },
+  {
+   "instance": "speed-p2-on",
+   "port": 36557,
+   "data": "/opt/data/cache/scratch/g7-357/staging/speed-p2-on/data",
+   "cache": "/opt/data/cache/scratch/g7-357/staging/speed-p2-on/data/cache",
+   "config": "/opt/data/cache/scratch/g7-357/staging/speed-p2-on/config.yaml",
+   "pid": 456152
+  },
+  {
+   "instance": "speed-p3-on",
+   "port": 41015,
+   "data": "/opt/data/cache/scratch/g7-357/staging/speed-p3-on/data",
+   "cache": "/opt/data/cache/scratch/g7-357/staging/speed-p3-on/data/cache",
+   "config": "/opt/data/cache/scratch/g7-357/staging/speed-p3-on/config.yaml",
+   "pid": 456166
+  },
+  {
+   "instance": "speed-p3-off",
+   "port": 55705,
+   "data": "/opt/data/cache/scratch/g7-357/staging/speed-p3-off/data",
+   "cache": "/opt/data/cache/scratch/g7-357/staging/speed-p3-off/data/cache",
+   "config": "/opt/data/cache/scratch/g7-357/staging/speed-p3-off/config.yaml",
+   "pid": 456182
+  }
+ ],
+ "note": "staging pids opened only staging DB/cache/log paths in their fd lists; no prod DB/config/secret paths in fd targets (checked in resource capture)"
+}
+RC=0

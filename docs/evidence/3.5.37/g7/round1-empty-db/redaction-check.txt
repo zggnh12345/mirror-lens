@@ -1,0 +1,6 @@
+HEAD=6b5c33fef2745487c20f5eed760483efb8484fdd
+argv: scan evidence dir
+ts: 2026-12-23T13:21:04+0800
+credential pattern scan over evidence jsonl/txt (paths in this dir):
+no credential-pattern hits (staging admin password/csrf/session not written to evidence; userinfo/query stripped from URLs)
+RC=0

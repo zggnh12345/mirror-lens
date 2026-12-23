@@ -1,0 +1,329 @@
+HEAD=6b5c33fef2745487c20f5eed760483efb8484fdd
+argv: round3 resource: fresh subset instance idle60s -> full cold download -> after1@2s -> after2@+100s
+ts: 2026-12-23T14:33:07+0800
+
+{
+ "instance": "r3-resource",
+ "pid": 467229,
+ "port": 36559,
+ "idle_before_sleep_s": 60,
+ "wait_after_end_s": {
+  "after1": 2,
+  "after2_plus": 100,
+  "idle_conn_timeout_s": 90,
+  "note": "internal/gateway/pin.go:239,250 IdleConnTimeout=90s"
+ },
+ "vmhwm_kb": {
+  "before": 25140,
+  "after1_2s": 25140,
+  "after2_102s": 25140
+ },
+ "rss_delta_mib_after2": 0.0,
+ "fd": {
+  "before": {
+   "count": 20,
+   "class_counts": {
+    "socket": 10,
+    "file_db": 4,
+    "file_cache": 2,
+    "file_log": 0,
+    "file_other": 2,
+    "anon": 2,
+    "other": 0
+   },
+   "list": [
+    [
+     "0",
+     "/dev/null"
+    ],
+    [
+     "1",
+     "/opt/data/cache/scratch/g7-357-r3/logs/r3-resource.log"
+    ],
+    [
+     "2",
+     "/opt/data/cache/scratch/g7-357-r3/logs/r3-resource.log"
+    ],
+    [
+     "3",
+     "/sys/fs/cgroup/cpu.max"
+    ],
+    [
+     "4",
+     "anon_inode:[eventpoll]"
+    ],
+    [
+     "5",
+     "anon_inode:[eventfd]"
+    ],
+    [
+     "6",
+     "/opt/data/cache/scratch/g7-357-r3/staging/r3-resource/data/.mirror-lens.lock"
+    ],
+    [
+     "7",
+     "/opt/data/cache/scratch/g7-357-r3/staging/r3-resource/data/mirror-lens.db"
+    ],
+    [
+     "8",
+     "/opt/data/cache/scratch/g7-357-r3/staging/r3-resource/data/mirror-lens.db-wal"
+    ],
+    [
+     "9",
+     "/opt/data/cache/scratch/g7-357-r3/staging/r3-resource/data/mirror-lens.db-shm"
+    ],
+    [
+     "10",
+     "socket:[109871442]"
+    ],
+    [
+     "11",
+     "socket:[109868636]"
+    ],
+    [
+     "12",
+     "socket:[109871525]"
+    ],
+    [
+     "13",
+     "socket:[109872554]"
+    ],
+    [
+     "14",
+     "socket:[109870422]"
+    ],
+    [
+     "15",
+     "socket:[109869439]"
+    ],
+    [
+     "16",
+     "socket:[109867462]"
+    ],
+    [
+     "17",
+     "socket:[109867468]"
+    ],
+    [
+     "18",
+     "socket:[109873337]"
+    ],
+    [
+     "20",
+     "socket:[109875245]"
+    ]
+   ]
+  },
+  "after1_2s": {
+   "count": 20,
+   "class_counts": {
+    "socket": 10,
+    "file_db": 4,
+    "file_cache": 2,
+    "file_log": 0,
+    "file_other": 2,
+    "anon": 2,
+    "other": 0
+   },
+   "list": [
+    [
+     "0",
+     "/dev/null"
+    ],
+    [
+     "1",
+     "/opt/data/cache/scratch/g7-357-r3/logs/r3-resource.log"
+    ],
+    [
+     "2",
+     "/opt/data/cache/scratch/g7-357-r3/logs/r3-resource.log"
+    ],
+    [
+     "3",
+     "/sys/fs/cgroup/cpu.max"
+    ],
+    [
+     "4",
+     "anon_inode:[eventpoll]"
+    ],
+    [
+     "5",
+     "anon_inode:[eventfd]"
+    ],
+    [
+     "6",
+     "/opt/data/cache/scratch/g7-357-r3/staging/r3-resource/data/.mirror-lens.lock"
+    ],
+    [
+     "7",
+     "/opt/data/cache/scratch/g7-357-r3/staging/r3-resource/data/mirror-lens.db"
+    ],
+    [
+     "8",
+     "/opt/data/cache/scratch/g7-357-r3/staging/r3-resource/data/mirror-lens.db-wal"
+    ],
+    [
+     "9",
+     "/opt/data/cache/scratch/g7-357-r3/staging/r3-resource/data/mirror-lens.db-shm"
+    ],
+    [
+     "10",
+     "socket:[109871442]"
+    ],
+    [
+     "11",
+     "socket:[109868636]"
+    ],
+    [
+     "12",
+     "socket:[109871525]"
+    ],
+    [
+     "13",
+     "socket:[109872554]"
+    ],
+    [
+     "14",
+     "socket:[109870422]"
+    ],
+    [
+     "15",
+     "socket:[109869439]"
+    ],
+    [
+     "16",
+     "socket:[109867462]"
+    ],
+    [
+     "17",
+     "socket:[109867468]"
+    ],
+    [
+     "18",
+     "socket:[109873337]"
+    ],
+    [
+     "20",
+     "socket:[109875245]"
+    ]
+   ]
+  },
+  "after2_102s": {
+   "count": 11,
+   "class_counts": {
+    "socket": 1,
+    "file_db": 4,
+    "file_cache": 2,
+    "file_log": 0,
+    "file_other": 2,
+    "anon": 2,
+    "other": 0
+   },
+   "list": [
+    [
+     "0",
+     "/dev/null"
+    ],
+    [
+     "1",
+     "/opt/data/cache/scratch/g7-357-r3/logs/r3-resource.log"
+    ],
+    [
+     "2",
+     "/opt/data/cache/scratch/g7-357-r3/logs/r3-resource.log"
+    ],
+    [
+     "3",
+     "/sys/fs/cgroup/cpu.max"
+    ],
+    [
+     "4",
+     "anon_inode:[eventpoll]"
+    ],
+    [
+     "5",
+     "anon_inode:[eventfd]"
+    ],
+    [
+     "6",
+     "/opt/data/cache/scratch/g7-357-r3/staging/r3-resource/data/.mirror-lens.lock"
+    ],
+    [
+     "7",
+     "/opt/data/cache/scratch/g7-357-r3/staging/r3-resource/data/mirror-lens.db"
+    ],
+    [
+     "8",
+     "/opt/data/cache/scratch/g7-357-r3/staging/r3-resource/data/mirror-lens.db-wal"
+    ],
+    [
+     "9",
+     "/opt/data/cache/scratch/g7-357-r3/staging/r3-resource/data/mirror-lens.db-shm"
+    ],
+    [
+     "10",
+     "socket:[109871442]"
+    ]
+   ]
+  }
+ },
+ "fd_delta_after1": 0,
+ "fd_delta_after2": -9,
+ "fd_verdict_literal_pm2": "FAIL",
+ "churn_evidence_separate": null,
+ "download": {
+  "http": 403,
+  "headers": {
+   "Cache-Control": "no-store",
+   "Content-Type": "text/plain; charset=utf-8",
+   "X-Content-Type-Options": "nosniff",
+   "X-Request-Id": "829ba4a4ec991d83",
+   "Date": "Wed, 23 Dec 2026 06:31:25 GMT",
+   "Content-Length": "164"
+  },
+  "bytes": 164,
+  "sha256": "b24f47eb4a16f4821f7efe5f52639d5f0a564e2330e7698658db1c6ddc13e81c",
+  "sha_ok": false,
+  "ttfb_s": 0.013,
+  "total_s": 0.013,
+  "milestones": [],
+  "t_start_epoch": 1798007485.559625
+ },
+ "download_error": null,
+ "log_features": {
+  "handover_count": 0,
+  "handover_lines": [],
+  "probe_start_lines": [],
+  "abandon_lines": [],
+  "failure_lines": [],
+  "parallel_done_lines": [],
+  "parallel_decline_lines": [
+   "time=2026-12-23T14:31:25.567+08:00 level=INFO msg=并行填充：退回单流（只有官方源可用）"
+  ],
+  "parallel_decline_detail": [
+   "time=2026-12-23T14:31:25.567+08:00 level=INFO msg=并行填充：退回单流（只有官方源可用）"
+  ]
+ },
+ "surgery_rows": [
+  [
+   3,
+   "dockerproxy.net",
+   1,
+   "usable",
+   1,
+   1
+  ],
+  [
+   39,
+   "hub4.nat.tf",
+   1,
+   "usable",
+   1,
+   1
+  ]
+ ],
+ "process_exited_after_stop": true,
+ "prod_before": "2026-12-22T02:01:10.977269732Z|ghcr.io/zggnh12345/mirror-lens:3.5.36",
+ "prod_after": "2026-12-22T02:01:10.977269732Z|ghcr.io/zggnh12345/mirror-lens:3.5.36"
+}
+RC=0

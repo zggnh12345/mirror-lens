@@ -1,0 +1,8 @@
+HEAD=6b5c33fef2745487c20f5eed760483efb8484fdd
+argv: all writable paths rewritten per instance before start (data/cache/recovery/config addr 127.0.0.1 high port)
+ts: 2026-12-23T13:35:00+0800
+instances: template, configpath, on-full, off-full, fb-full, resource, speed-p1-on/off, speed-p2-off/on, speed-p3-on/off, subsetA-on, subsetB-on, subsetC-on
+each: /opt/data/cache/scratch/g7-357/staging/<name>/data (+cache,+recovery), config.yaml addr=127.0.0.1:<free-port> data=<staging>/data cache.dir=<staging>/data/cache; logs in /opt/data/cache/scratch/g7-357/logs/<name>.log
+redacted diff: production defaults addr=:8080 data=/data cache=<data>/cache -> all replaced above; no /vol1, /config, /data(prod) paths in staging configs (grep-verifiable in staging/*/config.yaml)
+prod before/after: StartedAt=2026-12-22T02:01:10.977269732Z image=ghcr.io/zggnh12345/mirror-lens:3.5.36 mounts unchanged (isolation-proof.txt)
+RC=0

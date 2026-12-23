@@ -1,0 +1,249 @@
+HEAD=6b5c33fef2745487c20f5eed760483efb8484fdd
+argv: gateway socket full-blob downloads
+ts: 2026-12-23T13:21:04+0800
+{
+ "on": {
+  "instance": "on-full",
+  "binary": "/opt/data/cache/scratch/g7-357/bin/mirror-lens-cur",
+  "switch": true,
+  "subset": false,
+  "slow_id": null,
+  "target_id": null,
+  "surgery_rows": null,
+  "download": {
+   "http": 200,
+   "headers": {
+    "Accept-Ranges": "bytes",
+    "Cache-Control": "public, max-age=31536000, immutable",
+    "Content-Length": "29795825",
+    "Content-Type": "application/octet-stream",
+    "Etag": "sha256:973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55",
+    "X-Ml-Cache": "MISS",
+    "X-Ml-Source": "dockerproxy.net",
+    "X-Request-Id": "0448e894e7f9ccb1",
+    "Date": "Wed, 23 Dec 2026 05:15:03 GMT"
+   },
+   "bytes": 29795825,
+   "sha256": "973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55",
+   "ttfb_s": 5.735,
+   "total_s": 31.012,
+   "milestones": [
+    {
+     "bytes": 4194304,
+     "t_s": 10.62
+    },
+    {
+     "bytes": 8388608,
+     "t_s": 15.435
+    },
+    {
+     "bytes": 12582912,
+     "t_s": 19.929
+    },
+    {
+     "bytes": 16777216,
+     "t_s": 23.831
+    },
+    {
+     "bytes": 20971520,
+     "t_s": 26.577
+    },
+    {
+     "bytes": 25165824,
+     "t_s": 28.821
+    },
+    {
+     "bytes": 29360128,
+     "t_s": 30.755
+    }
+   ],
+   "error": null,
+   "t_start_epoch": 1798002897.3193986
+  },
+  "log_features": {
+   "handover_count": 0,
+   "handover_lines": [],
+   "probe_start_lines": [],
+   "abandon_lines": [],
+   "parallel_done_lines": [],
+   "parallel_decline_lines": [
+    "time=2026-12-23T13:15:02.321+08:00 level=INFO msg=\"并行填充：退回单流（5 台源里只有 0 台支持分片）\""
+   ],
+   "handover_kind_lines": []
+  },
+  "three_states": {
+   "parallel_prefetch_complete": false,
+   "frontier_delivery_complete": true,
+   "handover_genuinely_complete": false
+  },
+  "vmhwm_before_kb": 23104,
+  "vmhwm_after_kb": 30620,
+  "fd_before": 17,
+  "fd_after": 52,
+  "pid": 455999,
+  "port": 49583
+ },
+ "off": {
+  "instance": "off-full",
+  "binary": "/opt/data/cache/scratch/g7-357/bin/mirror-lens-cur",
+  "switch": false,
+  "subset": false,
+  "slow_id": null,
+  "target_id": null,
+  "surgery_rows": null,
+  "download": {
+   "http": 200,
+   "headers": {
+    "Accept-Ranges": "bytes",
+    "Cache-Control": "public, max-age=31536000, immutable",
+    "Content-Length": "29795825",
+    "Content-Type": "application/octet-stream",
+    "Etag": "sha256:973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55",
+    "X-Ml-Cache": "MISS",
+    "X-Ml-Source": "dockerproxy.net",
+    "X-Request-Id": "6976c486d851ffd3",
+    "Date": "Wed, 23 Dec 2026 05:15:37 GMT"
+   },
+   "bytes": 29795825,
+   "sha256": "973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55",
+   "ttfb_s": 8.444,
+   "total_s": 106.887,
+   "milestones": [
+    {
+     "bytes": 4194304,
+     "t_s": 81.618
+    },
+    {
+     "bytes": 8388608,
+     "t_s": 89.691
+    },
+    {
+     "bytes": 12582912,
+     "t_s": 95.728
+    },
+    {
+     "bytes": 16777216,
+     "t_s": 98.553
+    },
+    {
+     "bytes": 20971520,
+     "t_s": 101.298
+    },
+    {
+     "bytes": 25165824,
+     "t_s": 103.922
+    },
+    {
+     "bytes": 29360128,
+     "t_s": 106.694
+    }
+   ],
+   "error": null,
+   "t_start_epoch": 1798002930.9418306
+  },
+  "log_features": {
+   "handover_count": 0,
+   "handover_lines": [],
+   "probe_start_lines": [],
+   "abandon_lines": [],
+   "parallel_done_lines": [],
+   "parallel_decline_lines": [
+    "time=2026-12-23T13:15:35.944+08:00 level=INFO msg=\"并行填充：退回单流（5 台源里只有 0 台支持分片）\""
+   ],
+   "handover_kind_lines": []
+  },
+  "three_states": {
+   "parallel_prefetch_complete": false,
+   "frontier_delivery_complete": true,
+   "handover_genuinely_complete": false
+  },
+  "vmhwm_before_kb": 22900,
+  "vmhwm_after_kb": 34720,
+  "fd_before": 17,
+  "fd_after": 61,
+  "pid": 456018,
+  "port": 41615
+ },
+ "fb": {
+  "instance": "fb-full",
+  "binary": "/opt/data/cache/scratch/g7-357/bin/mirror-lens-fb",
+  "switch": false,
+  "subset": false,
+  "slow_id": null,
+  "target_id": null,
+  "surgery_rows": null,
+  "download": {
+   "http": 200,
+   "headers": {
+    "Accept-Ranges": "bytes",
+    "Cache-Control": "public, max-age=31536000, immutable",
+    "Content-Length": "29795825",
+    "Content-Type": "application/octet-stream",
+    "Etag": "sha256:973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55",
+    "X-Ml-Cache": "MISS",
+    "X-Ml-Source": "dockerproxy.net",
+    "X-Request-Id": "3442acd3528f2b09",
+    "Date": "Wed, 23 Dec 2026 05:17:26 GMT"
+   },
+   "bytes": 29795825,
+   "sha256": "973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55",
+   "ttfb_s": 6.057,
+   "total_s": 17.512,
+   "milestones": [
+    {
+     "bytes": 4194304,
+     "t_s": 8.269
+    },
+    {
+     "bytes": 8388608,
+     "t_s": 10.044
+    },
+    {
+     "bytes": 12582912,
+     "t_s": 11.605
+    },
+    {
+     "bytes": 16777216,
+     "t_s": 13.226
+    },
+    {
+     "bytes": 20971520,
+     "t_s": 15.101
+    },
+    {
+     "bytes": 25165824,
+     "t_s": 16.249
+    },
+    {
+     "bytes": 29360128,
+     "t_s": 17.494
+    }
+   ],
+   "error": null,
+   "t_start_epoch": 1798003040.4103777
+  },
+  "log_features": {
+   "handover_count": 0,
+   "handover_lines": [],
+   "probe_start_lines": [],
+   "abandon_lines": [],
+   "parallel_done_lines": [],
+   "parallel_decline_lines": [
+    "time=2026-12-23T13:17:25.412+08:00 level=INFO msg=\"并行填充：退回单流（5 台源里只有 0 台支持分片）\""
+   ],
+   "handover_kind_lines": []
+  },
+  "three_states": {
+   "parallel_prefetch_complete": false,
+   "frontier_delivery_complete": true,
+   "handover_genuinely_complete": false
+  },
+  "vmhwm_before_kb": 22916,
+  "vmhwm_after_kb": 31708,
+  "fd_before": 17,
+  "fd_after": 63,
+  "pid": 456063,
+  "port": 35023
+ }
+}
+RC=0

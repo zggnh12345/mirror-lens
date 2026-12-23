@@ -1,0 +1,24 @@
+HEAD=6b5c33fef2745487c20f5eed760483efb8484fdd
+argv: nokey default + PUT true + restart
+ts: 2026-12-23T13:21:04+0800
+{
+ "configpath": {
+  "default_value": "false",
+  "default_field_found": true,
+  "config_path": "/opt/data/cache/scratch/g7-357/staging/configpath/config.yaml",
+  "put_status": 200,
+  "put_body": "{\"applied\":[\"parallel.seamless_switch\"],\"ok\":true}\n",
+  "after_put_value": "true",
+  "file_contains_true": true,
+  "restart_start": true,
+  "after_restart_value": "true"
+ },
+ "schema_version_cur": "3.5.27",
+ "schema_diff_empty": true,
+ "named_tests": {
+  "rc": 0,
+  "stdout_tail": "ning: no tests to run\nPASS\nok  \tgithub.com/zggnh12345/mirror-lens/internal/alert\t0.007s [no tests to run]\ntesting: warning: no tests to run\nPASS\nok  \tgithub.com/zggnh12345/mirror-lens/internal/api\t0.007s [no tests to run]\ntesting: warning: no tests to run\nPASS\nok  \tgithub.com/zggnh12345/mirror-lens/internal/auth\t0.013s [no tests to run]\ntesting: warning: no tests to run\nPASS\nok  \tgithub.com/zggnh12345/mirror-lens/internal/cache\t0.002s [no tests to run]\n=== RUN   TestSeamlessSwitchConfigLoad\n--- PASS: TestSeamlessSwitchConfigLoad (0.00s)\nPASS\nok  \tgithub.com/zggnh12345/mirror-lens/internal/config\t0.003s\ntesting: warning: no tests to run\nPASS\nok  \tgithub.com/zggnh12345/mirror-lens/internal/dblock\t0.004s [no tests to run]\ntesting: warning: no tests to run\nPASS\nok  \tgithub.com/zggnh12345/mirror-lens/internal/discover\t0.004s [no tests to run]\ntesting: warning: no tests to run\nPASS\nok  \tgithub.com/zggnh12345/mirror-lens/internal/endpoint\t0.002s [no tests to run]\n?   \tgithub.com/zggnh12345/mirror-lens/internal/g6fserver\t[no test files]\ntesting: warning: no tests to run\nPASS\nok  \tgithub.com/zggnh12345/mirror-lens/internal/gateway\t0.006s [no tests to run]\ntesting: warning: no tests to run\nPASS\nok  \tgithub.com/zggnh12345/mirror-lens/internal/gc\t0.006s [no tests to run]\ntesting: warning: no tests to run\nPASS\nok  \tgithub.com/zggnh12345/mirror-lens/internal/ghapi\t0.016s [no tests to run]\ntesting: warning: no tests to run\nPASS\nok  \tgithub.com/zggnh12345/mirror-lens/internal/janitor\t0.004s [no tests to run]\ntesting: warning: no tests to run\nPASS\nok  \tgithub.com/zggnh12345/mirror-lens/internal/keymutex\t0.008s [no tests to run]\ntesting: warning: no tests to run\nPASS\nok  \tgithub.com/zggnh12345/mirror-lens/internal/limits\t0.002s [no tests to run]\ntesting: warning: no tests to run\nPASS\nok  \tgithub.com/zggnh12345/mirror-lens/internal/logging\t0.005s [no tests to run]\ntesting: warning: no tests to run\nPASS\nok  \tgithub.com/zggnh12345/mirror-lens/internal/metrics\t0.006s [no tests to run]\ntesting: warning: no tests to run\nPASS\nok  \tgithub.com/zggnh12345/mirror-lens/internal/probe\t0.003s [no tests to run]\ntesting: warning: no tests to run\nPASS\nok  \tgithub.com/zggnh12345/mirror-lens/internal/redirecttrust\t0.007s [no tests to run]\ntesting: warning: no tests to run\nPASS\nok  \tgithub.com/zggnh12345/mirror-lens/internal/registryhost\t0.005s [no tests to run]\ntesting: warning: no tests to run\nPASS\nok  \tgithub.com/zggnh12345/mirror-lens/internal/runner\t0.003s [no tests to run]\ntesting: warning: no tests to run\nPASS\nok  \tgithub.com/zggnh12345/mirror-lens/internal/safehttp\t0.002s [no tests to run]\ntesting: warning: no tests to run\nPASS\nok  \tgithub.com/zggnh12345/mirror-lens/internal/scheduler\t0.003s [no tests to run]\ntesting: warning: no tests to run\nPASS\nok  \tgithub.com/zggnh12345/mirror-lens/internal/secret\t0.003s [no tests to run]\ntesting: warning: no tests to run\nPASS\nok  \tgithub.com/zggnh12345/mirror-lens/internal/store\t0.002s [no tests to run]\ntesting: warning: no tests to run\nPASS\nok  \tgithub.com/zggnh12345/mirror-lens/internal/store/schema\t0.002s [no tests to run]\ntesting: warning: no tests to run\nPASS\nok  \tgithub.com/zggnh12345/mirror-lens/internal/sums\t0.001s [no tests to run]\n?   \tgithub.com/zggnh12345/mirror-lens/internal/testdns\t[no test files]\n?   \tgithub.com/zggnh12345/mirror-lens/internal/tuning\t[no test files]\ntesting: warning: no tests to run\nPASS\nok  \tgithub.com/zggnh12345/mirror-lens/internal/unified\t0.002s [no tests to run]\ntesting: warning: no tests to run\nPASS\nok  \tgithub.com/zggnh12345/mirror-lens/internal/v2auth\t0.002s [no tests to run]\n?   \tgithub.com/zggnh12345/mirror-lens/internal/v2auth/v2authtest\t[no test files]\ntesting: warning: no tests to run\nPASS\nok  \tgithub.com/zggnh12345/mirror-lens/internal/version\t0.001s [no tests to run]\n?   \tgithub.com/zggnh12345/mirror-lens/tools/baseline\t[no test files]\n?   \tgithub.com/zggnh12345/mirror-lens/tools/migcheck\t[no test files]\n?   \tgithub.com/zggnh12345/mirror-lens/tools/mkunit\t[no test files]\n",
+  "stderr_tail": ""
+ }
+}
+RC=0

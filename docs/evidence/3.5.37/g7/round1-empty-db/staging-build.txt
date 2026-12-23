@@ -1,0 +1,115 @@
+HEAD=6b5c33fef2745487c20f5eed760483efb8484fdd
+argv: build CGO_ENABLED=0 cur+fb; staging dirs
+ts: 2026-12-23T13:21:04+0800
+{
+ "prod_before": "2026-12-22T02:01:10.977269732Z|ghcr.io/zggnh12345/mirror-lens:3.5.36|[{\"Type\":\"bind\",\"Source\":\"/vol1/1000/docker/mirror-lens/data\",\"Destination\":\"/data\",\"Mode\":\"rw\",\"RW\":true,\"Propagation\":\"rprivate\"},{\"Type\":\"bind\",\"Source\":\"/vol1/1000/docker/mirror-lens/config\",\"Destination\":\"/config\",\"Mode\":\"rw\",\"RW\":true,\"Propagation\":\"rprivate\"}]",
+ "prod_after": "2026-12-22T02:01:10.977269732Z|ghcr.io/zggnh12345/mirror-lens:3.5.36|[{\"Type\":\"bind\",\"Source\":\"/vol1/1000/docker/mirror-lens/data\",\"Destination\":\"/data\",\"Mode\":\"rw\",\"RW\":true,\"Propagation\":\"rprivate\"},{\"Type\":\"bind\",\"Source\":\"/vol1/1000/docker/mirror-lens/config\",\"Destination\":\"/config\",\"Mode\":\"rw\",\"RW\":true,\"Propagation\":\"rprivate\"}]",
+ "bin_cur": {
+  "sha256": "50f30efade7989b0f46d8a278835217531cf82f450585d10d7abaef0b9859719",
+  "size": 16691360,
+  "version": "mirror-lens 3.5.37 commit=unknown built=unknown"
+ },
+ "bin_fb": {
+  "sha256": "e47f096ecb89949b07c4b2f1c1b06001268e153bd583e81948a0785e880ed1a0",
+  "size": 16531616,
+  "version": "mirror-lens 3.5.36 commit=unknown built=unknown"
+ },
+ "rewrites": [
+  {
+   "instance": "template",
+   "port": 54119,
+   "data": "/opt/data/cache/scratch/g7-357/staging/template/data",
+   "cache": "/opt/data/cache/scratch/g7-357/staging/template/data/cache",
+   "config": "/opt/data/cache/scratch/g7-357/staging/template/config.yaml",
+   "note": "seed empty DB; all writable paths rewritten to staging before start"
+  },
+  {
+   "instance": "configpath",
+   "port": 47733,
+   "data": "/opt/data/cache/scratch/g7-357/staging/configpath/data",
+   "cache": "/opt/data/cache/scratch/g7-357/staging/configpath/data/cache",
+   "config": "/opt/data/cache/scratch/g7-357/staging/configpath/config.yaml"
+  },
+  {
+   "instance": "on-full",
+   "port": 49583,
+   "data": "/opt/data/cache/scratch/g7-357/staging/on-full/data",
+   "cache": "/opt/data/cache/scratch/g7-357/staging/on-full/data/cache",
+   "config": "/opt/data/cache/scratch/g7-357/staging/on-full/config.yaml",
+   "pid": 455999
+  },
+  {
+   "instance": "off-full",
+   "port": 41615,
+   "data": "/opt/data/cache/scratch/g7-357/staging/off-full/data",
+   "cache": "/opt/data/cache/scratch/g7-357/staging/off-full/data/cache",
+   "config": "/opt/data/cache/scratch/g7-357/staging/off-full/config.yaml",
+   "pid": 456018
+  },
+  {
+   "instance": "fb-full",
+   "port": 35023,
+   "data": "/opt/data/cache/scratch/g7-357/staging/fb-full/data",
+   "cache": "/opt/data/cache/scratch/g7-357/staging/fb-full/data/cache",
+   "config": "/opt/data/cache/scratch/g7-357/staging/fb-full/config.yaml",
+   "pid": 456063
+  },
+  {
+   "instance": "resource",
+   "port": 44715,
+   "data": "/opt/data/cache/scratch/g7-357/staging/resource/data",
+   "cache": "/opt/data/cache/scratch/g7-357/staging/resource/data/cache",
+   "config": "/opt/data/cache/scratch/g7-357/staging/resource/config.yaml",
+   "pid": 456077
+  },
+  {
+   "instance": "speed-p1-on",
+   "port": 36421,
+   "data": "/opt/data/cache/scratch/g7-357/staging/speed-p1-on/data",
+   "cache": "/opt/data/cache/scratch/g7-357/staging/speed-p1-on/data/cache",
+   "config": "/opt/data/cache/scratch/g7-357/staging/speed-p1-on/config.yaml",
+   "pid": 456105
+  },
+  {
+   "instance": "speed-p1-off",
+   "port": 54941,
+   "data": "/opt/data/cache/scratch/g7-357/staging/speed-p1-off/data",
+   "cache": "/opt/data/cache/scratch/g7-357/staging/speed-p1-off/data/cache",
+   "config": "/opt/data/cache/scratch/g7-357/staging/speed-p1-off/config.yaml",
+   "pid": 456119
+  },
+  {
+   "instance": "speed-p2-off",
+   "port": 41899,
+   "data": "/opt/data/cache/scratch/g7-357/staging/speed-p2-off/data",
+   "cache": "/opt/data/cache/scratch/g7-357/staging/speed-p2-off/data/cache",
+   "config": "/opt/data/cache/scratch/g7-357/staging/speed-p2-off/config.yaml",
+   "pid": 456135
+  },
+  {
+   "instance": "speed-p2-on",
+   "port": 36557,
+   "data": "/opt/data/cache/scratch/g7-357/staging/speed-p2-on/data",
+   "cache": "/opt/data/cache/scratch/g7-357/staging/speed-p2-on/data/cache",
+   "config": "/opt/data/cache/scratch/g7-357/staging/speed-p2-on/config.yaml",
+   "pid": 456152
+  },
+  {
+   "instance": "speed-p3-on",
+   "port": 41015,
+   "data": "/opt/data/cache/scratch/g7-357/staging/speed-p3-on/data",
+   "cache": "/opt/data/cache/scratch/g7-357/staging/speed-p3-on/data/cache",
+   "config": "/opt/data/cache/scratch/g7-357/staging/speed-p3-on/config.yaml",
+   "pid": 456166
+  },
+  {
+   "instance": "speed-p3-off",
+   "port": 55705,
+   "data": "/opt/data/cache/scratch/g7-357/staging/speed-p3-off/data",
+   "cache": "/opt/data/cache/scratch/g7-357/staging/speed-p3-off/data/cache",
+   "config": "/opt/data/cache/scratch/g7-357/staging/speed-p3-off/config.yaml",
+   "pid": 456182
+  }
+ ]
+}
+RC=0

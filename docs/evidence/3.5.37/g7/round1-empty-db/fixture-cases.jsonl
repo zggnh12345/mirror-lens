@@ -1,0 +1,26 @@
+HEAD=6b5c33fef2745487c20f5eed760483efb8484fdd
+argv: G5 fixture refs for NOT_OBSERVED classes
+ts: 2026-12-23T13:35:00+0800
+[
+ {
+  "class": "duplicate digest header",
+  "status": "NOT_OBSERVED",
+  "fixture": "internal/gateway/handover.go:628 validateBlobDigest exactly-one; docs/evidence/3.5.37/g5/fault-injection.jsonl"
+ },
+ {
+  "class": "digest mismatch",
+  "status": "NOT_OBSERVED",
+  "fixture": "internal/gateway/handover.go:628; G5 fault-injection.jsonl"
+ },
+ {
+  "class": "below speed threshold",
+  "status": "NOT_OBSERVED",
+  "fixture": "handover.go:338 speedOK; G5 T07/T20 (docs/evidence/3.5.37/g5/fault-injection.jsonl)"
+ },
+ {
+  "class": "overlap cap abandon",
+  "status": "NOT_OBSERVED",
+  "fixture": "handover.go:40,351 hoMaxOverlap; G5 T07"
+ }
+]
+RC=0

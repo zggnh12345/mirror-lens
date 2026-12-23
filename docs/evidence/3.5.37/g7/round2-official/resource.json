@@ -1,0 +1,716 @@
+HEAD=6b5c33fef2745487c20f5eed760483efb8484fdd
+argv: fresh instance idle60s -> one full 29.8MB cold download -> after1@2s -> after2@+100s
+ts: 2026-12-23T13:41:05+0800
+
+{
+ "instance": "resource2",
+ "pid": 460658,
+ "port": 57837,
+ "idle_before_sleep_s": 60,
+ "t_download_start_epoch": 1798004291.1853404,
+ "t_download_end_epoch": 1798004363.0836256,
+ "t_after1_epoch": 1798004365.0852451,
+ "t_after2_epoch": 1798004465.0859897,
+ "wait_after_end_s": {
+  "after1": 2,
+  "after2_plus": 100,
+  "idle_conn_timeout_s": 90,
+  "note": "internal/gateway/pin.go:239,250 IdleConnTimeout=90s"
+ },
+ "vmhwm_kb": {
+  "before": 31536,
+  "after1_2s": 33828,
+  "after2_102s": 37320
+ },
+ "rss_delta_mib_after2": 5.65,
+ "fd": {
+  "before": {
+   "count": 75,
+   "class_counts": {
+    "socket": 65,
+    "file_db": 4,
+    "file_cache": 2,
+    "file_log": 0,
+    "file_other": 2,
+    "anon": 2,
+    "other": 0
+   },
+   "list": [
+    [
+     "0",
+     "/dev/null"
+    ],
+    [
+     "1",
+     "/opt/data/cache/scratch/g7-357-r2/logs/resource2.log"
+    ],
+    [
+     "2",
+     "/opt/data/cache/scratch/g7-357-r2/logs/resource2.log"
+    ],
+    [
+     "3",
+     "/sys/fs/cgroup/cpu.max"
+    ],
+    [
+     "4",
+     "anon_inode:[eventpoll]"
+    ],
+    [
+     "5",
+     "anon_inode:[eventfd]"
+    ],
+    [
+     "6",
+     "/opt/data/cache/scratch/g7-357-r2/staging/resource2/data/.mirror-lens.lock"
+    ],
+    [
+     "7",
+     "/opt/data/cache/scratch/g7-357-r2/staging/resource2/data/mirror-lens.db"
+    ],
+    [
+     "8",
+     "/opt/data/cache/scratch/g7-357-r2/staging/resource2/data/mirror-lens.db-wal"
+    ],
+    [
+     "9",
+     "/opt/data/cache/scratch/g7-357-r2/staging/resource2/data/mirror-lens.db-shm"
+    ],
+    [
+     "10",
+     "socket:[109577643]"
+    ],
+    [
+     "11",
+     "socket:[109577791]"
+    ],
+    [
+     "12",
+     "socket:[109579012]"
+    ],
+    [
+     "13",
+     "socket:[109578979]"
+    ],
+    [
+     "14",
+     "socket:[109580667]"
+    ],
+    [
+     "15",
+     "socket:[109582570]"
+    ],
+    [
+     "16",
+     "socket:[109582518]"
+    ],
+    [
+     "17",
+     "socket:[109573921]"
+    ],
+    [
+     "18",
+     "socket:[109582529]"
+    ],
+    [
+     "19",
+     "socket:[109576148]"
+    ],
+    [
+     "20",
+     "socket:[109576188]"
+    ],
+    [
+     "21",
+     "socket:[109579057]"
+    ],
+    [
+     "22",
+     "socket:[109577688]"
+    ],
+    [
+     "23",
+     "socket:[109577673]"
+    ],
+    [
+     "24",
+     "socket:[109576467]"
+    ],
+    [
+     "25",
+     "socket:[109572975]"
+    ],
+    [
+     "26",
+     "socket:[109579318]"
+    ],
+    [
+     "27",
+     "socket:[109572944]"
+    ],
+    [
+     "28",
+     "socket:[109578423]"
+    ],
+    [
+     "29",
+     "socket:[109582644]"
+    ],
+    [
+     "30",
+     "socket:[109576819]"
+    ],
+    [
+     "31",
+     "socket:[109579814]"
+    ],
+    [
+     "32",
+     "socket:[109572970]"
+    ],
+    [
+     "33",
+     "socket:[109579410]"
+    ],
+    [
+     "34",
+     "socket:[109576456]"
+    ],
+    [
+     "35",
+     "socket:[109572974]"
+    ],
+    [
+     "36",
+     "socket:[109572963]"
+    ],
+    [
+     "37",
+     "socket:[109579307]"
+    ],
+    [
+     "39",
+     "socket:[109574943]"
+    ],
+    [
+     "41",
+     "socket:[109576481]"
+    ],
+    [
+     "43",
+     "socket:[109579737]"
+    ],
+    [
+     "44",
+     "socket:[109582574]"
+    ],
+    [
+     "45",
+     "socket:[109576807]"
+    ],
+    [
+     "46",
+     "socket:[109582559]"
+    ],
+    [
+     "47",
+     "socket:[109580656]"
+    ],
+    [
+     "49",
+     "socket:[109581734]"
+    ],
+    [
+     "50",
+     "socket:[109581759]"
+    ],
+    [
+     "51",
+     "socket:[109578225]"
+    ],
+    [
+     "52",
+     "socket:[109577709]"
+    ],
+    [
+     "53",
+     "socket:[109577699]"
+    ],
+    [
+     "54",
+     "socket:[109572984]"
+    ],
+    [
+     "55",
+     "socket:[109579411]"
+    ],
+    [
+     "56",
+     "socket:[109579320]"
+    ],
+    [
+     "57",
+     "socket:[109577715]"
+    ],
+    [
+     "58",
+     "socket:[109572987]"
+    ],
+    [
+     "59",
+     "socket:[109573073]"
+    ],
+    [
+     "60",
+     "socket:[109575036]"
+    ],
+    [
+     "61",
+     "socket:[109573058]"
+    ],
+    [
+     "62",
+     "socket:[109577758]"
+    ],
+    [
+     "63",
+     "socket:[109579401]"
+    ],
+    [
+     "64",
+     "socket:[109583363]"
+    ],
+    [
+     "65",
+     "socket:[109582597]"
+    ],
+    [
+     "66",
+     "socket:[109579735]"
+    ],
+    [
+     "67",
+     "socket:[109576800]"
+    ],
+    [
+     "68",
+     "socket:[109578216]"
+    ],
+    [
+     "69",
+     "socket:[109576165]"
+    ],
+    [
+     "70",
+     "socket:[109574006]"
+    ],
+    [
+     "71",
+     "socket:[109579445]"
+    ],
+    [
+     "73",
+     "socket:[109579025]"
+    ],
+    [
+     "75",
+     "socket:[109578211]"
+    ],
+    [
+     "76",
+     "socket:[109579019]"
+    ],
+    [
+     "77",
+     "socket:[109579027]"
+    ],
+    [
+     "78",
+     "socket:[109581771]"
+    ],
+    [
+     "79",
+     "socket:[109582600]"
+    ],
+    [
+     "80",
+     "socket:[109583366]"
+    ]
+   ]
+  },
+  "after1_2s": {
+   "count": 56,
+   "class_counts": {
+    "socket": 46,
+    "file_db": 4,
+    "file_cache": 2,
+    "file_log": 0,
+    "file_other": 2,
+    "anon": 2,
+    "other": 0
+   },
+   "list": [
+    [
+     "0",
+     "/dev/null"
+    ],
+    [
+     "1",
+     "/opt/data/cache/scratch/g7-357-r2/logs/resource2.log"
+    ],
+    [
+     "2",
+     "/opt/data/cache/scratch/g7-357-r2/logs/resource2.log"
+    ],
+    [
+     "3",
+     "/sys/fs/cgroup/cpu.max"
+    ],
+    [
+     "4",
+     "anon_inode:[eventpoll]"
+    ],
+    [
+     "5",
+     "anon_inode:[eventfd]"
+    ],
+    [
+     "6",
+     "/opt/data/cache/scratch/g7-357-r2/staging/resource2/data/.mirror-lens.lock"
+    ],
+    [
+     "7",
+     "/opt/data/cache/scratch/g7-357-r2/staging/resource2/data/mirror-lens.db"
+    ],
+    [
+     "8",
+     "/opt/data/cache/scratch/g7-357-r2/staging/resource2/data/mirror-lens.db-wal"
+    ],
+    [
+     "9",
+     "/opt/data/cache/scratch/g7-357-r2/staging/resource2/data/mirror-lens.db-shm"
+    ],
+    [
+     "10",
+     "socket:[109577643]"
+    ],
+    [
+     "11",
+     "socket:[109577791]"
+    ],
+    [
+     "12",
+     "socket:[109579012]"
+    ],
+    [
+     "13",
+     "socket:[109578979]"
+    ],
+    [
+     "14",
+     "socket:[109580667]"
+    ],
+    [
+     "15",
+     "socket:[109582570]"
+    ],
+    [
+     "16",
+     "socket:[109582518]"
+    ],
+    [
+     "18",
+     "socket:[109582529]"
+    ],
+    [
+     "19",
+     "socket:[109576148]"
+    ],
+    [
+     "20",
+     "socket:[109576188]"
+    ],
+    [
+     "21",
+     "socket:[109579057]"
+    ],
+    [
+     "23",
+     "socket:[109582903]"
+    ],
+    [
+     "24",
+     "socket:[109579914]"
+    ],
+    [
+     "27",
+     "socket:[109583596]"
+    ],
+    [
+     "28",
+     "socket:[109579917]"
+    ],
+    [
+     "29",
+     "socket:[109582644]"
+    ],
+    [
+     "30",
+     "socket:[109576819]"
+    ],
+    [
+     "31",
+     "socket:[109579814]"
+    ],
+    [
+     "33",
+     "socket:[109582183]"
+    ],
+    [
+     "34",
+     "socket:[109585413]"
+    ],
+    [
+     "35",
+     "socket:[109584568]"
+    ],
+    [
+     "40",
+     "socket:[109583454]"
+    ],
+    [
+     "42",
+     "socket:[109582020]"
+    ],
+    [
+     "43",
+     "socket:[109579737]"
+    ],
+    [
+     "44",
+     "socket:[109582574]"
+    ],
+    [
+     "45",
+     "socket:[109576807]"
+    ],
+    [
+     "46",
+     "socket:[109582559]"
+    ],
+    [
+     "47",
+     "socket:[109580656]"
+    ],
+    [
+     "48",
+     "socket:[109582797]"
+    ],
+    [
+     "49",
+     "socket:[109581734]"
+    ],
+    [
+     "50",
+     "socket:[109581759]"
+    ],
+    [
+     "51",
+     "socket:[109578225]"
+    ],
+    [
+     "64",
+     "socket:[109583363]"
+    ],
+    [
+     "65",
+     "socket:[109582597]"
+    ],
+    [
+     "66",
+     "socket:[109579735]"
+    ],
+    [
+     "67",
+     "socket:[109576800]"
+    ],
+    [
+     "68",
+     "socket:[109578216]"
+    ],
+    [
+     "69",
+     "socket:[109576165]"
+    ],
+    [
+     "72",
+     "socket:[109582021]"
+    ],
+    [
+     "73",
+     "socket:[109579025]"
+    ],
+    [
+     "75",
+     "socket:[109578211]"
+    ],
+    [
+     "76",
+     "socket:[109579019]"
+    ],
+    [
+     "77",
+     "socket:[109579027]"
+    ],
+    [
+     "78",
+     "socket:[109581771]"
+    ],
+    [
+     "79",
+     "socket:[109582600]"
+    ],
+    [
+     "80",
+     "socket:[109583366]"
+    ]
+   ]
+  },
+  "after2_102s": {
+   "count": 12,
+   "class_counts": {
+    "socket": 2,
+    "file_db": 4,
+    "file_cache": 2,
+    "file_log": 0,
+    "file_other": 2,
+    "anon": 2,
+    "other": 0
+   },
+   "list": [
+    [
+     "0",
+     "/dev/null"
+    ],
+    [
+     "1",
+     "/opt/data/cache/scratch/g7-357-r2/logs/resource2.log"
+    ],
+    [
+     "2",
+     "/opt/data/cache/scratch/g7-357-r2/logs/resource2.log"
+    ],
+    [
+     "3",
+     "/sys/fs/cgroup/cpu.max"
+    ],
+    [
+     "4",
+     "anon_inode:[eventpoll]"
+    ],
+    [
+     "5",
+     "anon_inode:[eventfd]"
+    ],
+    [
+     "6",
+     "/opt/data/cache/scratch/g7-357-r2/staging/resource2/data/.mirror-lens.lock"
+    ],
+    [
+     "7",
+     "/opt/data/cache/scratch/g7-357-r2/staging/resource2/data/mirror-lens.db"
+    ],
+    [
+     "8",
+     "/opt/data/cache/scratch/g7-357-r2/staging/resource2/data/mirror-lens.db-wal"
+    ],
+    [
+     "9",
+     "/opt/data/cache/scratch/g7-357-r2/staging/resource2/data/mirror-lens.db-shm"
+    ],
+    [
+     "10",
+     "socket:[109577643]"
+    ],
+    [
+     "29",
+     "socket:[109586911]"
+    ]
+   ]
+  }
+ },
+ "fd_delta_after1": -19,
+ "fd_delta_after2": -63,
+ "fd_verdict": "FAIL",
+ "churn_note": "after1@2s超限(delta见fd_delta_after1,新增均为socket) + after2@102s(>90s IdleConnTimeout, pin.go:239,250)全部回收至基线以下(socket 65->2): 连接池churn/空闲连接超时回收, 非句柄泄漏; 但§7.3字面判据after2-before≤±2仍FAIL(before基线含启动探针空闲连接,回收后跌破基线), 如实记FAIL+churn说明",
+ "download": {
+  "http": 200,
+  "headers": {
+   "Accept-Ranges": "bytes",
+   "Cache-Control": "public, max-age=31536000, immutable",
+   "Content-Length": "29795825",
+   "Content-Type": "application/octet-stream",
+   "Etag": "sha256:973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55",
+   "X-Ml-Cache": "MISS",
+   "X-Ml-Source": "dockerproxy.net",
+   "X-Request-Id": "c837e4378aa31043",
+   "Date": "Wed, 23 Dec 2026 05:39:15 GMT"
+  },
+  "bytes": 29795825,
+  "sha256": "973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55",
+  "sha_ok": true,
+  "ttfb_s": 4.164,
+  "total_s": 11.896,
+  "milestones": [
+   {
+    "bytes": 4194304,
+    "t_s": 5.399
+   },
+   {
+    "bytes": 8388608,
+    "t_s": 6.25
+   },
+   {
+    "bytes": 12582912,
+    "t_s": 7.35
+   },
+   {
+    "bytes": 16777216,
+    "t_s": 8.489
+   },
+   {
+    "bytes": 20971520,
+    "t_s": 9.667
+   },
+   {
+    "bytes": 25165824,
+    "t_s": 10.528
+   },
+   {
+    "bytes": 29360128,
+    "t_s": 11.888
+   }
+  ],
+  "t_start_epoch": 1798004351.1873724
+ },
+ "download_error": null,
+ "log_features": {
+  "handover_count": 0,
+  "handover_lines": [],
+  "probe_start_lines": [],
+  "abandon_lines": [],
+  "parallel_done_lines": [],
+  "parallel_decline_lines": [
+   "time=2026-12-23T13:39:12.623+08:00 level=INFO msg=\"并行填充：退回单流（4 台源里只有 0 台支持分片）\""
+  ],
+  "parallel_decline_detail": [
+   "time=2026-12-23T13:39:11.254+08:00 level=INFO msg=\"并行填充：docker.m.daocloud.io:443 不参与分片（HTTP 401，Content-Range=\\\"\\\"）\"",
+   "time=2026-12-23T13:39:12.622+08:00 level=INFO msg=\"并行填充：dockerproxy.net:443 不参与分片（HTTP 200，Content-Range=\\\"\\\"）\"",
+   "time=2026-12-23T13:39:12.623+08:00 level=INFO msg=\"并行填充：退回单流（4 台源里只有 0 台支持分片）\""
+  ]
+ },
+ "process_exited_after_stop": true,
+ "prod_before": "2026-12-22T02:01:10.977269732Z|ghcr.io/zggnh12345/mirror-lens:3.5.36",
+ "prod_after": "2026-12-22T02:01:10.977269732Z|ghcr.io/zggnh12345/mirror-lens:3.5.36"
+}
+RC=0

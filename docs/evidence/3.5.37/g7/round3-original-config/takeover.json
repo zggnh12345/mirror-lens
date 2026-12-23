@@ -1,0 +1,743 @@
+HEAD=6b5c33fef2745487c20f5eed760483efb8484fdd
+argv: round3 G7-2 on cold (min_size_mb=8 original) + off control + fb25614 + G7-8 N=3 pairs
+ts: 2026-12-23T14:25:03+0800
+
+{
+ "prod_before": "2026-12-22T02:01:10.977269732Z|ghcr.io/zggnh12345/mirror-lens:3.5.36",
+ "prod_after": "2026-12-22T02:01:10.977269732Z|ghcr.io/zggnh12345/mirror-lens:3.5.36",
+ "bins": {
+  "cur_sha256": "50f30efade7989b0f46d8a278835217531cf82f450585d10d7abaef0b9859719",
+  "cur_size": 16691360,
+  "fb_sha256": "e47f096ecb89949b07c4b2f1c1b06001268e153bd583e81948a0785e880ed1a0",
+  "fb_size": 16531616,
+  "cur_version": "mirror-lens 3.5.37 commit=unknown built=unknown",
+  "fb_version": "mirror-lens 3.5.36 commit=unknown built=unknown",
+  "template_db_sha256": "134e0ec4f77c2a5e84b4053ad223518c567533221c5cb01288922f48c0a32966"
+ },
+ "mode": "subset-slow+qualified-target (labeled; see pre-reg)",
+ "min_size_mb": 8,
+ "g7_2_attempt": {
+  "instance": "r3-g72-on",
+  "binary": "/opt/data/cache/scratch/g7-357/bin/mirror-lens-cur",
+  "switch_line": "true",
+  "surgery_rows": {
+   "rows": [
+    [
+     3,
+     "dockerproxy.net",
+     1,
+     "usable",
+     1,
+     1
+    ],
+    [
+     39,
+     "hub4.nat.tf",
+     1,
+     "usable",
+     1,
+     1
+    ]
+   ],
+   "realm31": [
+    [
+     39,
+     "docker.io",
+     "https://hub4.nat.tf",
+     "[\"https://auth.docker.io\"]"
+    ],
+    [
+     39,
+     "ghcr.io",
+     "https://hub4.nat.tf",
+     "[\"https://ghcr.io\"]"
+    ]
+   ],
+   "caps31": [
+    [
+     39,
+     "docker.io",
+     1,
+     "Supported",
+     "native"
+    ],
+    [
+     39,
+     "ghcr.io",
+     1,
+     "Unknown",
+     ""
+    ]
+   ]
+  },
+  "start_ok": true,
+  "login": {
+   "must_change_before": true,
+   "login_path": "setup",
+   "login_status": 200,
+   "version": "3.5.37"
+  },
+  "download": {
+   "http": 200,
+   "headers": {
+    "Accept-Ranges": "bytes",
+    "Cache-Control": "public, max-age=31536000, immutable",
+    "Content-Length": "29795825",
+    "Content-Type": "application/octet-stream",
+    "Etag": "sha256:973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55",
+    "X-Ml-Cache": "MISS",
+    "X-Ml-Source": "dockerproxy.net",
+    "X-Request-Id": "c204b1d2dbe37666",
+    "Date": "Wed, 23 Dec 2026 06:23:00 GMT"
+   },
+   "bytes": 29795825,
+   "sha256": "973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55",
+   "sha_ok": true,
+   "ttfb_s": 4.404,
+   "total_s": 21.772,
+   "milestones": [
+    {
+     "bytes": 4194304,
+     "t_s": 7.944
+    },
+    {
+     "bytes": 8388608,
+     "t_s": 10.127
+    },
+    {
+     "bytes": 12582912,
+     "t_s": 13.373
+    },
+    {
+     "bytes": 16777216,
+     "t_s": 15.755
+    },
+    {
+     "bytes": 20971520,
+     "t_s": 17.777
+    },
+    {
+     "bytes": 25165824,
+     "t_s": 19.892
+    },
+    {
+     "bytes": 29360128,
+     "t_s": 21.771
+    }
+   ],
+   "t_start_epoch": 1798006976.5182629
+  },
+  "log_features": {
+   "handover_count": 0,
+   "handover_lines": [],
+   "probe_start_lines": [],
+   "abandon_lines": [],
+   "failure_lines": [],
+   "parallel_done_lines": [],
+   "parallel_decline_lines": [
+    "time=2026-12-23T14:22:59.632+08:00 level=INFO msg=\"并行填充：退回单流（3 台源里只有 0 台支持分片）\""
+   ],
+   "parallel_decline_detail": [
+    "time=2026-12-23T14:22:59.632+08:00 level=INFO msg=\"并行填充：dockerproxy.net:443 不参与分片（HTTP 200，Content-Range=\\\"\\\"）\"",
+    "time=2026-12-23T14:22:59.632+08:00 level=INFO msg=\"并行填充：退回单流（3 台源里只有 0 台支持分片）\""
+   ]
+  },
+  "three_states": {
+   "parallel_prefetch_complete": false,
+   "frontier_delivery_complete": true,
+   "handover_genuinely_complete": false
+  },
+  "process_exited_after_stop": true,
+  "pid": 466513,
+  "port": 45837
+ },
+ "off_attempt": {
+  "instance": "r3-off",
+  "binary": "/opt/data/cache/scratch/g7-357/bin/mirror-lens-cur",
+  "switch_line": "false",
+  "surgery_rows": {
+   "rows": [
+    [
+     3,
+     "dockerproxy.net",
+     1,
+     "usable",
+     1,
+     1
+    ],
+    [
+     39,
+     "hub4.nat.tf",
+     1,
+     "usable",
+     1,
+     1
+    ]
+   ],
+   "realm31": [
+    [
+     39,
+     "docker.io",
+     "https://hub4.nat.tf",
+     "[\"https://auth.docker.io\"]"
+    ],
+    [
+     39,
+     "ghcr.io",
+     "https://hub4.nat.tf",
+     "[\"https://ghcr.io\"]"
+    ]
+   ],
+   "caps31": [
+    [
+     39,
+     "docker.io",
+     1,
+     "Supported",
+     "native"
+    ],
+    [
+     39,
+     "ghcr.io",
+     1,
+     "Unknown",
+     ""
+    ]
+   ]
+  },
+  "start_ok": true,
+  "login": {
+   "must_change_before": true,
+   "login_path": "setup",
+   "login_status": 200,
+   "version": "3.5.37"
+  },
+  "download": {
+   "http": 200,
+   "headers": {
+    "Accept-Ranges": "bytes",
+    "Cache-Control": "public, max-age=31536000, immutable",
+    "Content-Length": "29795825",
+    "Content-Type": "application/octet-stream",
+    "Etag": "sha256:973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55",
+    "X-Ml-Cache": "MISS",
+    "X-Ml-Source": "dockerproxy.net",
+    "X-Request-Id": "a493272e20f96599",
+    "Date": "Wed, 23 Dec 2026 06:23:21 GMT"
+   },
+   "bytes": 29795825,
+   "sha256": "973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55",
+   "sha_ok": true,
+   "ttfb_s": 2.113,
+   "total_s": 11.442,
+   "milestones": [
+    {
+     "bytes": 4194304,
+     "t_s": 3.467
+    },
+    {
+     "bytes": 8388608,
+     "t_s": 4.606
+    },
+    {
+     "bytes": 12582912,
+     "t_s": 6.385
+    },
+    {
+     "bytes": 16777216,
+     "t_s": 7.789
+    },
+    {
+     "bytes": 20971520,
+     "t_s": 8.817
+    },
+    {
+     "bytes": 25165824,
+     "t_s": 10.126
+    },
+    {
+     "bytes": 29360128,
+     "t_s": 11.44
+    }
+   ],
+   "t_start_epoch": 1798006999.010228
+  },
+  "log_features": {
+   "handover_count": 0,
+   "handover_lines": [],
+   "probe_start_lines": [],
+   "abandon_lines": [],
+   "failure_lines": [],
+   "parallel_done_lines": [],
+   "parallel_decline_lines": [
+    "time=2026-12-23T14:23:19.952+08:00 level=INFO msg=\"并行填充：退回单流（3 台源里只有 0 台支持分片）\""
+   ],
+   "parallel_decline_detail": [
+    "time=2026-12-23T14:23:19.951+08:00 level=INFO msg=\"并行填充：dockerproxy.net:443 不参与分片（HTTP 200，Content-Range=\\\"\\\"）\"",
+    "time=2026-12-23T14:23:19.952+08:00 level=INFO msg=\"并行填充：退回单流（3 台源里只有 0 台支持分片）\""
+   ]
+  },
+  "three_states": {
+   "parallel_prefetch_complete": false,
+   "frontier_delivery_complete": true,
+   "handover_genuinely_complete": false
+  },
+  "process_exited_after_stop": true,
+  "pid": 466558,
+  "port": 56281
+ },
+ "fb_attempt": {
+  "instance": "r3-fb",
+  "binary": "/opt/data/cache/scratch/g7-357/bin/mirror-lens-fb",
+  "switch_line": "false",
+  "surgery_rows": {
+   "rows": [
+    [
+     3,
+     "dockerproxy.net",
+     1,
+     "usable",
+     1,
+     1
+    ],
+    [
+     39,
+     "hub4.nat.tf",
+     1,
+     "usable",
+     1,
+     1
+    ]
+   ],
+   "realm31": [
+    [
+     39,
+     "docker.io",
+     "https://hub4.nat.tf",
+     "[\"https://auth.docker.io\"]"
+    ],
+    [
+     39,
+     "ghcr.io",
+     "https://hub4.nat.tf",
+     "[\"https://ghcr.io\"]"
+    ]
+   ],
+   "caps31": [
+    [
+     39,
+     "docker.io",
+     1,
+     "Supported",
+     "native"
+    ],
+    [
+     39,
+     "ghcr.io",
+     1,
+     "Unknown",
+     ""
+    ]
+   ]
+  },
+  "start_ok": true,
+  "login": {
+   "must_change_before": true,
+   "login_path": "setup",
+   "login_status": 200,
+   "version": "3.5.36"
+  },
+  "download": {
+   "http": 200,
+   "headers": {
+    "Accept-Ranges": "bytes",
+    "Cache-Control": "public, max-age=31536000, immutable",
+    "Content-Length": "29795825",
+    "Content-Type": "application/octet-stream",
+    "Etag": "sha256:973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55",
+    "X-Ml-Cache": "MISS",
+    "X-Ml-Source": "dockerproxy.net",
+    "X-Request-Id": "984635dd8f982f9e",
+    "Date": "Wed, 23 Dec 2026 06:23:34 GMT"
+   },
+   "bytes": 29795825,
+   "sha256": "973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55",
+   "sha_ok": true,
+   "ttfb_s": 3.012,
+   "total_s": 11.203,
+   "milestones": [
+    {
+     "bytes": 4194304,
+     "t_s": 5.246
+    },
+    {
+     "bytes": 8388608,
+     "t_s": 6.226
+    },
+    {
+     "bytes": 12582912,
+     "t_s": 7.364
+    },
+    {
+     "bytes": 16777216,
+     "t_s": 8.08
+    },
+    {
+     "bytes": 20971520,
+     "t_s": 8.816
+    },
+    {
+     "bytes": 25165824,
+     "t_s": 9.711
+    },
+    {
+     "bytes": 29360128,
+     "t_s": 10.952
+    }
+   ],
+   "t_start_epoch": 1798007011.1717873
+  },
+  "log_features": {
+   "handover_count": 0,
+   "handover_lines": [],
+   "probe_start_lines": [],
+   "abandon_lines": [],
+   "failure_lines": [],
+   "parallel_done_lines": [],
+   "parallel_decline_lines": [
+    "time=2026-12-23T14:23:32.870+08:00 level=INFO msg=\"并行填充：退回单流（3 台源里只有 0 台支持分片）\""
+   ],
+   "parallel_decline_detail": [
+    "time=2026-12-23T14:23:32.870+08:00 level=INFO msg=\"并行填充：dockerproxy.net:443 不参与分片（HTTP 200，Content-Range=\\\"\\\"）\"",
+    "time=2026-12-23T14:23:32.870+08:00 level=INFO msg=\"并行填充：退回单流（3 台源里只有 0 台支持分片）\""
+   ]
+  },
+  "three_states": {
+   "parallel_prefetch_complete": false,
+   "frontier_delivery_complete": true,
+   "handover_genuinely_complete": false
+  },
+  "process_exited_after_stop": true,
+  "pid": 466580,
+  "port": 34327
+ },
+ "pairs": [
+  {
+   "tag": "pair1-on",
+   "pair": 1,
+   "variant": "on",
+   "http": 200,
+   "bytes": 29795825,
+   "sha256": "973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55",
+   "sha_ok": true,
+   "total_s": 9.921,
+   "ttfb_s": 2.389,
+   "handover_count": 0,
+   "handover_lines": [],
+   "probe_start_lines": [],
+   "abandon_lines": [],
+   "failure_lines": [],
+   "parallel_done_lines": [],
+   "parallel_decline_lines": [
+    "time=2026-12-23T14:23:44.400+08:00 level=INFO msg=\"并行填充：退回单流（3 台源里只有 0 台支持分片）\""
+   ],
+   "three_states": {
+    "parallel_prefetch_complete": false,
+    "frontier_delivery_complete": true,
+    "handover_genuinely_complete": false
+   }
+  },
+  {
+   "tag": "pair1-off",
+   "pair": 1,
+   "variant": "off",
+   "http": 200,
+   "bytes": 29795825,
+   "sha256": "973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55",
+   "sha_ok": true,
+   "total_s": 11.392,
+   "ttfb_s": 2.734,
+   "handover_count": 0,
+   "handover_lines": [],
+   "probe_start_lines": [],
+   "abandon_lines": [],
+   "failure_lines": [],
+   "parallel_done_lines": [],
+   "parallel_decline_lines": [
+    "time=2026-12-23T14:23:55.285+08:00 level=INFO msg=\"并行填充：退回单流（3 台源里只有 0 台支持分片）\""
+   ],
+   "three_states": {
+    "parallel_prefetch_complete": false,
+    "frontier_delivery_complete": true,
+    "handover_genuinely_complete": false
+   }
+  },
+  {
+   "tag": "pair2-off",
+   "pair": 2,
+   "variant": "off",
+   "http": 200,
+   "bytes": 29795825,
+   "sha256": "973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55",
+   "sha_ok": true,
+   "total_s": 20.554,
+   "ttfb_s": 2.548,
+   "handover_count": 0,
+   "handover_lines": [],
+   "probe_start_lines": [],
+   "abandon_lines": [],
+   "failure_lines": [],
+   "parallel_done_lines": [],
+   "parallel_decline_lines": [
+    "time=2026-12-23T14:24:06.916+08:00 level=INFO msg=\"并行填充：退回单流（3 台源里只有 0 台支持分片）\""
+   ],
+   "three_states": {
+    "parallel_prefetch_complete": false,
+    "frontier_delivery_complete": true,
+    "handover_genuinely_complete": false
+   }
+  },
+  {
+   "tag": "pair2-on",
+   "pair": 2,
+   "variant": "on",
+   "http": 200,
+   "bytes": 29795825,
+   "sha256": "973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55",
+   "sha_ok": true,
+   "total_s": 10.473,
+   "ttfb_s": 2.229,
+   "handover_count": 0,
+   "handover_lines": [],
+   "probe_start_lines": [],
+   "abandon_lines": [],
+   "failure_lines": [],
+   "parallel_done_lines": [],
+   "parallel_decline_lines": [
+    "time=2026-12-23T14:24:28.521+08:00 level=INFO msg=\"并行填充：退回单流（3 台源里只有 0 台支持分片）\""
+   ],
+   "three_states": {
+    "parallel_prefetch_complete": false,
+    "frontier_delivery_complete": true,
+    "handover_genuinely_complete": false
+   }
+  },
+  {
+   "tag": "pair3-on",
+   "pair": 3,
+   "variant": "on",
+   "http": 200,
+   "bytes": 29795825,
+   "sha256": "973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55",
+   "sha_ok": true,
+   "total_s": 10.815,
+   "ttfb_s": 3.329,
+   "handover_count": 0,
+   "handover_lines": [],
+   "probe_start_lines": [],
+   "abandon_lines": [],
+   "failure_lines": [],
+   "parallel_done_lines": [],
+   "parallel_decline_lines": [
+    "time=2026-12-23T14:24:39.381+08:00 level=INFO msg=\"并行填充：退回单流（3 台源里只有 0 台支持分片）\""
+   ],
+   "three_states": {
+    "parallel_prefetch_complete": false,
+    "frontier_delivery_complete": true,
+    "handover_genuinely_complete": false
+   }
+  },
+  {
+   "tag": "pair3-off",
+   "pair": 3,
+   "variant": "off",
+   "http": 200,
+   "bytes": 29795825,
+   "sha256": "973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55",
+   "sha_ok": true,
+   "total_s": 12.902,
+   "ttfb_s": 4.254,
+   "handover_count": 0,
+   "handover_lines": [],
+   "probe_start_lines": [],
+   "abandon_lines": [],
+   "failure_lines": [],
+   "parallel_done_lines": [],
+   "parallel_decline_lines": [
+    "time=2026-12-23T14:24:51.422+08:00 level=INFO msg=\"并行填充：退回单流（3 台源里只有 0 台支持分片）\""
+   ],
+   "three_states": {
+    "parallel_prefetch_complete": false,
+    "frontier_delivery_complete": true,
+    "handover_genuinely_complete": false
+   }
+  }
+ ],
+ "pair_map": {
+  "1": {
+   "on": {
+    "tag": "pair1-on",
+    "pair": 1,
+    "variant": "on",
+    "http": 200,
+    "bytes": 29795825,
+    "sha256": "973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55",
+    "sha_ok": true,
+    "total_s": 9.921,
+    "ttfb_s": 2.389,
+    "handover_count": 0,
+    "handover_lines": [],
+    "probe_start_lines": [],
+    "abandon_lines": [],
+    "failure_lines": [],
+    "parallel_done_lines": [],
+    "parallel_decline_lines": [
+     "time=2026-12-23T14:23:44.400+08:00 level=INFO msg=\"并行填充：退回单流（3 台源里只有 0 台支持分片）\""
+    ],
+    "three_states": {
+     "parallel_prefetch_complete": false,
+     "frontier_delivery_complete": true,
+     "handover_genuinely_complete": false
+    }
+   },
+   "off": {
+    "tag": "pair1-off",
+    "pair": 1,
+    "variant": "off",
+    "http": 200,
+    "bytes": 29795825,
+    "sha256": "973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55",
+    "sha_ok": true,
+    "total_s": 11.392,
+    "ttfb_s": 2.734,
+    "handover_count": 0,
+    "handover_lines": [],
+    "probe_start_lines": [],
+    "abandon_lines": [],
+    "failure_lines": [],
+    "parallel_done_lines": [],
+    "parallel_decline_lines": [
+     "time=2026-12-23T14:23:55.285+08:00 level=INFO msg=\"并行填充：退回单流（3 台源里只有 0 台支持分片）\""
+    ],
+    "three_states": {
+     "parallel_prefetch_complete": false,
+     "frontier_delivery_complete": true,
+     "handover_genuinely_complete": false
+    }
+   }
+  },
+  "2": {
+   "off": {
+    "tag": "pair2-off",
+    "pair": 2,
+    "variant": "off",
+    "http": 200,
+    "bytes": 29795825,
+    "sha256": "973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55",
+    "sha_ok": true,
+    "total_s": 20.554,
+    "ttfb_s": 2.548,
+    "handover_count": 0,
+    "handover_lines": [],
+    "probe_start_lines": [],
+    "abandon_lines": [],
+    "failure_lines": [],
+    "parallel_done_lines": [],
+    "parallel_decline_lines": [
+     "time=2026-12-23T14:24:06.916+08:00 level=INFO msg=\"并行填充：退回单流（3 台源里只有 0 台支持分片）\""
+    ],
+    "three_states": {
+     "parallel_prefetch_complete": false,
+     "frontier_delivery_complete": true,
+     "handover_genuinely_complete": false
+    }
+   },
+   "on": {
+    "tag": "pair2-on",
+    "pair": 2,
+    "variant": "on",
+    "http": 200,
+    "bytes": 29795825,
+    "sha256": "973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55",
+    "sha_ok": true,
+    "total_s": 10.473,
+    "ttfb_s": 2.229,
+    "handover_count": 0,
+    "handover_lines": [],
+    "probe_start_lines": [],
+    "abandon_lines": [],
+    "failure_lines": [],
+    "parallel_done_lines": [],
+    "parallel_decline_lines": [
+     "time=2026-12-23T14:24:28.521+08:00 level=INFO msg=\"并行填充：退回单流（3 台源里只有 0 台支持分片）\""
+    ],
+    "three_states": {
+     "parallel_prefetch_complete": false,
+     "frontier_delivery_complete": true,
+     "handover_genuinely_complete": false
+    }
+   }
+  },
+  "3": {
+   "on": {
+    "tag": "pair3-on",
+    "pair": 3,
+    "variant": "on",
+    "http": 200,
+    "bytes": 29795825,
+    "sha256": "973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55",
+    "sha_ok": true,
+    "total_s": 10.815,
+    "ttfb_s": 3.329,
+    "handover_count": 0,
+    "handover_lines": [],
+    "probe_start_lines": [],
+    "abandon_lines": [],
+    "failure_lines": [],
+    "parallel_done_lines": [],
+    "parallel_decline_lines": [
+     "time=2026-12-23T14:24:39.381+08:00 level=INFO msg=\"并行填充：退回单流（3 台源里只有 0 台支持分片）\""
+    ],
+    "three_states": {
+     "parallel_prefetch_complete": false,
+     "frontier_delivery_complete": true,
+     "handover_genuinely_complete": false
+    }
+   },
+   "off": {
+    "tag": "pair3-off",
+    "pair": 3,
+    "variant": "off",
+    "http": 200,
+    "bytes": 29795825,
+    "sha256": "973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55",
+    "sha_ok": true,
+    "total_s": 12.902,
+    "ttfb_s": 4.254,
+    "handover_count": 0,
+    "handover_lines": [],
+    "probe_start_lines": [],
+    "abandon_lines": [],
+    "failure_lines": [],
+    "parallel_done_lines": [],
+    "parallel_decline_lines": [
+     "time=2026-12-23T14:24:51.422+08:00 level=INFO msg=\"并行填充：退回单流（3 台源里只有 0 台支持分片）\""
+    ],
+    "three_states": {
+     "parallel_prefetch_complete": false,
+     "frontier_delivery_complete": true,
+     "handover_genuinely_complete": false
+    }
+   }
+  }
+ },
+ "valid_pairs": [],
+ "median_improvement_pct_valid_only": null,
+ "worst_degradation_pct_valid_only": null,
+ "raw_median_on_s_all": 10.473,
+ "raw_median_off_s_all": 12.902,
+ "raw_median_improvement_pct_all": 18.83,
+ "g7_2_verdict": "NOT_TRIGGERED",
+ "g7_8_verdict": "NOT_DEMONSTRATED"
+}
+RC=0
