@@ -1,0 +1,22 @@
+HEAD_PRE=13c928fb4e463c0bb3cff6b61fbf5165556f1758
+gofmt -l .
+RCFMT=0
+go vet ./...
+RCVET=0
+go build ./...
+RCBUILD=0
+check-version.sh --ref-type branch --tag main
+3.5.37
+RCVER=0
+go test ./internal/version ./ -run 'TestReleaseTarget|TestR4ProductionVersion' -count=1 -v
+=== RUN   TestReleaseTarget3535
+--- PASS: TestReleaseTarget3535 (0.00s)
+=== RUN   TestReleaseTargetRejectsBaseline3530
+--- PASS: TestReleaseTargetRejectsBaseline3530 (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/version	0.004s
+=== RUN   TestR4ProductionVersion
+--- PASS: TestR4ProductionVersion (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens	0.002s
+RCTEST=0

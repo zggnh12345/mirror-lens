@@ -1,7 +1,7 @@
-HEAD=b5d59435ace342209dc1010f8295b67858479b19
-argv: python3 regenerate MANIFEST.txt + SHA256SUMS over docs/evidence/3.5.37 excluding self pair (G8 fix trailing ws)
+HEAD=5b059429f858d05505eb92199b08120ada383c77
+argv: python3 regenerate MANIFEST.txt + SHA256SUMS over docs/evidence/3.5.37 excluding self pair (G8 seal g2/g3/final-verdict)
 scope: docs/evidence/3.5.37 全部文件（排除 MANIFEST.txt 与 SHA256SUMS 自身）；sha256sum -c 须 0 FAIL。清单不含自身哈希（自指口径，见 g8/cleanup.txt §10）。二进制未入仓仅 SHA 台账（见 g8/staging-archive/ARCHIVE-MANIFEST.txt, g6/bin-manifest/）。
-file_count=452
+file_count=468
 g0/A-single-stream-handover.md	32371	22c5546d86fe5e35818aca5a86f269316894a55b0c671f72fdf9185e8d01782a
 g0/B-parallel-engine.md	35322	f9a71cb899525a56ccf801807d595e93f3048d4c2395afedfc0860c7f28dc970
 g0/C-recovery-persist.md	17455	c279544661d9c29cf66a7da508285a448de57e821ac6a4caf03093a724cfa3d6
@@ -26,6 +26,20 @@ g1/review-R04-A3.md	10825	89aaeb740dc57a4bc40e34874587ff427a9a99cf9075c4fd84a2da
 g1/review-R04-B.md	17770	f7b124d09b8a4f4276d22da2fae34d2ffdfcdb78661f211d85112d9c390df356
 g1/review-R04-B2.md	10716	5ce881485f6fd41a1d2b52696d384ed1f61628d1b3a0a13dd96394e1f9b866b4
 g1/review-R04-B3.md	16408	a7624d1b925894fe71ef0803460fbb0281af25b05a6602d8cf8fd7f83ebd92f1
+g2/implementation-summary-p1b.md	8355	c4808dfd449443fe627d2a0f8a4ee9a86858ed439446116d65e916a9654ad7a4
+g2/implementation-summary-p2a.md	7692	e28502bd3c3fba05b10bffef8de72bc977bbeb66965a1b439f34fd67463eef1e
+g2/implementation-summary-p2b.md	8524	997a326ad0fa5d853c7c537c56027bb831e45fad11ccf1881f79f977c47ccfab
+g2/implementation-summary-p3.md	8355	c4808dfd449443fe627d2a0f8a4ee9a86858ed439446116d65e916a9654ad7a4
+g2/p4-gates.txt	645	a7b9e9de75d8ce07bf7bcf3a8a3690e8fc8852561f617e1ec3499cf24d30a33b
+g2/review-fix.md	7968	3b9ed81c59416555fbc2c02d8c7e82dcae7d35d4121b3f4ee61760b073cec462
+g2/review-fix2.md	13294	1ed6e9715515285beb683142090e4f7d3a495e0ee199c69ec2ae2ea889bb69e0
+g2/review-p1b.md	24979	5e07c9559d467a0c433ed6cd6af985f63688e08ff5648e9a3a32c9c1a51cd3b6
+g2/review-p2a.md	8925	d04ec5603478c1dc1403dbfe6fd6aa7ca9cdb853a38ea7f6fe4a9c23d6376528
+g2/review-p2b.md	10531	4fe7cce49bcb62ca54d6d6cc56eb77c3ca6f1f4ef144a043314b0d0dd2996a9f
+g2/review-p3.md	14346	404c7eddd0ba999d87f194252218a8e6ff543c559ffef31e41f37c725b5120be
+g3/review-allocfix.md	5605	daf1fc86d1f983720bb0692c14fcead5915be0e40e0c6c3ef10d15fe20dfa603
+g3/review-g5-closure.md	8228	8e79697686cda5f6fcc3598e589e2c9a6612542a81ae7e2ab1f382ee3108ea55
+g3/review-http2.md	4877	3aa62fa2bb5bdfe7cbbf03a2833ab5333154a3338fd32e335773890f353b7bad
 g4/baseline-repro-summary.md	5653	238ff8376e14ace550c2ab538f95427a9e30788fa59d1f6e8e7ac26e20b78895
 g4/build-final.log	123	17299c39e084bdd2644d30ab3369986248044addd7525dd747675050609d8df0
 g4/build-r04.log	304	89020bf0232b771e5faa096eeb0bda7b7d4df20ebd03f1b367d4bc41cc03afda
@@ -352,7 +366,9 @@ g7/round4-slow-target/speed-pairs.jsonl	10538	b3bf245768d08c9578389b73091ecf42d2
 g7/round4-slow-target/superseded-403-caps-recovery/speed-pairs-403.jsonl	6024	f72314af03b1bf5c1629038bbe09e631cf7cae0b13320248125b05f9c7508cce
 g7/round4-slow-target/superseded-403-caps-recovery/takeover-403.json	17999	6bdb0a9e3514248f48dc68e7d7c4640c03f2bdb4ba744134c51c821bc0386f8e
 g7/round4-slow-target/takeover.json	33228	59abdcf4d1754ce8660f77fcdd2b153437c4b6d8d7fa84fe986c2aaed5c62979
+g8/FINAL_GAPCLOSE_VERDICT.txt	28	e669d988fd3635fe66e6c9c6db6441a498f8c4d5550b54d393ef118c2bd207bb
 g8/cleanup.txt	7929	192479f4ffd15c5f778839e487d661e58d15125a24144b438e2d4c52d11f99df
+g8/final-verdict.md	10177	14a87010fd1dee6113ba5bab696021982e6992a7b647c0351898db069161ac07
 g8/gapclose-scripts/ARCHIVE-MANIFEST.txt	5408	f11c6335a179cbedbdccdf7137f190f25e986fbe5b7f6f5d9ca4a988a9d2e5e2
 g8/gapclose-scripts/direct_probe.py	6786	25a981c08b99ebfb0d8756bbbe9f640813d00bfd08962ac83e354d6d01c1190c
 g8/gapclose-scripts/direct_probe2.py	6244	f73481bb544d3b814baf391f85da0ced4b091cf78f273cafc451d7fdc8d5d2af
