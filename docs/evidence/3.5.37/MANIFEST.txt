@@ -1,7 +1,7 @@
-HEAD=f78644369b0fbbc179701acc82b094b91874bdb7
-argv: python3 regenerate MANIFEST.txt + SHA256SUMS over docs/evidence/3.5.37 excluding self pair (R0.6 freeze + G7-6 R0.6 rejudge, re-seal)
+HEAD=c4aff9534ab71f9f45a640b5aad3849d6c338be2
+argv: python3 regenerate MANIFEST.txt + SHA256SUMS over docs/evidence/3.5.37 excluding self pair (G7-8 R0.6 re-run seal)
 scope: docs/evidence/3.5.37 全部文件（排除 MANIFEST.txt 与 SHA256SUMS 自身）；sha256sum -c 须 0 FAIL。清单不含自身哈希（自指口径，见 g8/cleanup.txt §10）。二进制未入仓仅 SHA 台账（见 g8/staging-archive/ARCHIVE-MANIFEST.txt, g6/bin-manifest/）。
-file_count=601
+file_count=616
 g0/A-single-stream-handover.md	32371	22c5546d86fe5e35818aca5a86f269316894a55b0c671f72fdf9185e8d01782a
 g0/B-parallel-engine.md	35322	f9a71cb899525a56ccf801807d595e93f3048d4c2395afedfc0860c7f28dc970
 g0/C-recovery-persist.md	17455	c279544661d9c29cf66a7da508285a448de57e821ac6a4caf03093a724cfa3d6
@@ -406,7 +406,7 @@ g6/run_ttfb.py	5178	4ef3e09345d940cd59fed50db52ea141b7d06d33ccd24dedd3fbfabc9650
 g6/summary.json	24431	ad1c828923b3b1292cb706e220396f7fe46ca92b7958b94e5c57eec2542da23b
 g6/ttfb/samples.jsonl	3889	4bccd1b0206faacd0764b0bf577a226529867284fa1caeece07529dd89a53aab
 g6/ttfb-three-metrics.txt	1818	42bd20f080917f55dbe46d380d6faac9ccc3f117b2ae8d070a619fc266a76a02
-g7/r05-fa17de1/G7.md	8492	f6d3b42694028b18a5f15f4132bcdb76c4bf6a9bd078fe68f159115885de7db9
+g7/r05-fa17de1/G7.md	10170	73c5ac0ef4cb5e4b5a760266e7a2fb8252346d66c5ac4537f71fe3bc3322d591
 g7/r05-fa17de1/bg-timeline.json	3617	61560bbec3ec88b06ec02266ca8f6b8bee5d96b87a8c367271a54c97440938be
 g7/r05-fa17de1/config-path.json	1332	4367dc43e280ea0ac1f09f0d86369bafc9fd5412f85bb32ff1db80608077080a
 g7/r05-fa17de1/diag6-results.json	3663	5a44318d306c82437b41ddc7fea59e40d9cacd94ec1f36411e24e2b0e6c0f0ac
@@ -422,6 +422,7 @@ g7/r05-fa17de1/g7-5-rejection.jsonl	2642	5845ef71a20dd35304e5d59d7d3738377cde391
 g7/r05-fa17de1/g7-6-r06.json	17353	cf419def59c4db945184fdb63333f24c126d7bd2473a12595e7378b81764b143
 g7/r05-fa17de1/g7-6-resource.json	6288	c325bd61b51247265892a55c3d6959dce59630c8824233bbd5cc7c4d66145b64
 g7/r05-fa17de1/g7-7-isolation.json	4807	5f45a122f3f9a645ac03d6a16645350ab9e615a824f0c62e106b8c1d7672f607
+g7/r05-fa17de1/g7-8-r06.json	10440	7636a0ca69f49c670bb721e492bfb3b6837c1d4181c5c7b9fe2273b4771c29d4
 g7/r05-fa17de1/g7-8.json	6686	232b2ed26f702cb0c74a20be10f89bcb723f93cf06b7f5882c040a2d6ca592c1
 g7/r05-fa17de1/g76-floor-r06-redacted.log	2747	e5d4fe89d9bc7bb5c93a97b31181dc6f8bac766338fd4074f6a7a9d0f2a0227f
 g7/r05-fa17de1/g76-loaded-r06-redacted.log	3617	ffcead60b3ae7f1053d46daa6e5949f9f9f6b72726f5cf6f01e37f0abd62e456
@@ -454,6 +455,20 @@ g7/r05-fa17de1/r5-p3-off-redacted.log	2789	7809d54417a4a8f036d9431adfa98ae0333d9
 g7/r05-fa17de1/r5-p3-on-redacted.log	2932	97d1c80a944fcd2563d16edf3dd5883da00358caad9558955bbcc1643e3e84e6
 g7/r05-fa17de1/r5b-off-1-redacted.log	2693	e731fbea78f23ed7dc7023d7490d3a60251f8a038ea046bddf0b631211effa85
 g7/r05-fa17de1/r5b-on-1-redacted.log	2931	f39a8f5df9a09033320949fa8cb97edbf3ed6b04cd8a089faadfc57ab6e71902
+g7/r05-fa17de1/r6-p1-off-full-redacted.log	2736	75865373742b4312cc1eb12888db9eefd5cb37582be8800b527a5fa0bcf9310a
+g7/r05-fa17de1/r6-p1-off-redacted.log	2417	2dfc4c46fdea7d79458e68a02142cdafc58ac40862402143d4aa2643cbc0a381
+g7/r05-fa17de1/r6-p1-on-full-redacted.log	3334	c0134ae683cb237bf26817de66912935acde2d3cb0bc8318f736346c8150bad5
+g7/r05-fa17de1/r6-p1-on-redacted.log	3274	cecd08e0312beca70261831582a936c0859c6636df6cbec73039edbb2604cd9e
+g7/r05-fa17de1/r6-p2-off-full-redacted.log	4038	a20de68115a6a5bc4d160a9ebf35daefdaa04d3a038c6a7003307cb0cab8d6fa
+g7/r05-fa17de1/r6-p2-off-redacted.log	3717	7ed31ad6988b2c4a8af57d23966cfa7ac467ea6e692701600bf373eb0f1cbb08
+g7/r05-fa17de1/r6-p2-on-full-redacted.log	3250	0cf7c57f0c5897f1448d59551834cbd0b3fb3e4bb280d160bb6b1793df4bcfd8
+g7/r05-fa17de1/r6-p2-on-redacted.log	2931	ce5dea6efb6443a65eff5ab4de65ed2e9baa020a3b3fbbb4fdb41aa916de4a9f
+g7/r05-fa17de1/r6-p3-off-full-redacted.log	4411	b27cbd94afc78d27055f701ade979c16b32de8761b02d90c93ea42cb34fab90e
+g7/r05-fa17de1/r6-p3-off-redacted.log	4089	7ce9149fd9a9829e338caa34b6be59934891c078f377007414d4bf68733a66eb
+g7/r05-fa17de1/r6-p3-on-full-redacted.log	3282	be1cf10b5004c520e6e9d3a1f67a97f4d1f3be9f9e78b3512e9d50801aa3fd01
+g7/r05-fa17de1/r6-p3-on-redacted.log	2932	dbce5977e587e86d1543eab95b629d9164ced6dd482f59313cd9846a30473a53
+g7/r05-fa17de1/review-G78-R06.md	10161	dd8690f3b4bcfbb2c0650060812e5984e25153fe5e02a4111c368510d5f507d3
+g7/r05-fa17de1/speed-pairs-r06.jsonl	7023	a73a9d7f94e2665d6e5a1e81360c850f964b88cb6a8d3c6a3cc880910dae7153
 g7/r05-fa17de1/speed-pairs.jsonl	3888	88cded83f70d6ad1c9454a3b27c416dbd7565b2ddde99e31c9528ba9f7ee82f4
 g7/round1-empty-db/G7.md	5261	85bbe06d9c26e076db9ea78f9ec717ac1343a416956f13d441187a62f6a947db
 g7/round1-empty-db/config-path.txt	4801	ef208d242bdc77941cb9a312d9bbbee274213e43f14d884c0c8567bfcba08a52
