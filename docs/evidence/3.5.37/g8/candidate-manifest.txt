@@ -10,7 +10,7 @@ Mirror Lens 3.5.37 候选清单（R0.6 收口）
 工具链：go1.27.3（GOTOOLCHAIN=local；GOPATH/GOCACHE/GOMODCACHE=g0-*；TMPDIR=/tmp；GOFLAGS=-buildvcs=false）
 seamless_switch 默认：false（config.example.yaml:189；internal/config/config.go:234 字段默认零值；G7-4 回读确认）
 基线：fb25614fcc21b2d0c8a5a06c8cbe3cf1e2bd8f9f（3.5.36 生产基线，二进制 1c2b8e69…d737）
-P1–P4 提交：P1-a 3f47d56、P1-b 980890c/55da3c4/16433ed、P2-A 001d655、P2-B e2464b5、P3 fa71e7c（删让行谓词 13c928f）、P4 1c29547（见 g8/final-verdict.md §③ 回源，R0.4 轮终审已核）
+P1–P4 提交：P1-a 3f47d56、P1-b 980890c/55da3c4/16433eb、P2-A 001d655、P2-B e2464b5、P3 fa71e7c（删让行谓词 13c928f）、P4 1c29547（见 g8/final-verdict.md §③ 回源，R0.4 轮终审已核）
 T17/死区修复：fa17de1（T17 跨段 Frontier Owner 晋升与 §3.7 同源跨段样本窗口延续）
 门禁结论（各绑候选 fa17de1）：
   G4 PASS（gofmt/vet/build/test/race/named24/版本/静态二进制/schema diff 空）
