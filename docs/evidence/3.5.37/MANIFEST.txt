@@ -1,7 +1,7 @@
-HEAD=c4aff9534ab71f9f45a640b5aad3849d6c338be2
-argv: python3 regenerate MANIFEST.txt + SHA256SUMS over docs/evidence/3.5.37 excluding self pair (G7-8 R0.6 re-run seal)
+HEAD=1e7fd8c69b36611e6e675c34750bbfe55482073c
+argv: python3 regenerate MANIFEST.txt + SHA256SUMS over docs/evidence/3.5.37 excluding self pair (G8 closeout B1 fix)
 scope: docs/evidence/3.5.37 全部文件（排除 MANIFEST.txt 与 SHA256SUMS 自身）；sha256sum -c 须 0 FAIL。清单不含自身哈希（自指口径，见 g8/cleanup.txt §10）。二进制未入仓仅 SHA 台账（见 g8/staging-archive/ARCHIVE-MANIFEST.txt, g6/bin-manifest/）。
-file_count=616
+file_count=631
 g0/A-single-stream-handover.md	32371	22c5546d86fe5e35818aca5a86f269316894a55b0c671f72fdf9185e8d01782a
 g0/B-parallel-engine.md	35322	f9a71cb899525a56ccf801807d595e93f3048d4c2395afedfc0860c7f28dc970
 g0/C-recovery-persist.md	17455	c279544661d9c29cf66a7da508285a448de57e821ac6a4caf03093a724cfa3d6
@@ -515,6 +515,8 @@ g7/round4-slow-target/takeover.json	33228	59abdcf4d1754ce8660f77fcdd2b153437c4b6
 g7/t17-review/review-b.md	20077	d90bef16a502d02ad951e9f7cef7d19c841b6c7bcc438e1985bb39a8b8a67823
 g7/t17-review/review-verdict.md	20284	e70a49867e97a35a73a9a45538100b023be7608ca39bf1b8eaf3b68eb46ea182
 g8/FINAL_GAPCLOSE_VERDICT.txt	28	e669d988fd3635fe66e6c9c6db6441a498f8c4d5550b54d393ef118c2bd207bb
+g8/candidate-manifest.txt	2649	77a93470b7f37babe65081df2010a8be553c6b24d6b924f21bee5f2c87ec3cf1
+g8/cleanup-r06.txt	3611	ab0132ab7e916df1289626d540ec1c2ecb72c98c88fe689404b744387b5c3454
 g8/cleanup.txt	7929	192479f4ffd15c5f778839e487d661e58d15125a24144b438e2d4c52d11f99df
 g8/final-verdict.md	10177	14a87010fd1dee6113ba5bab696021982e6992a7b647c0351898db069161ac07
 g8/gapclose-scripts/ARCHIVE-MANIFEST.txt	5408	f11c6335a179cbedbdccdf7137f190f25e986fbe5b7f6f5d9ca4a988a9d2e5e2
@@ -527,6 +529,19 @@ g8/gapclose-scripts/g7r2-e3930a10ebf5f196.py	36440	e3930a10ebf5f19642ea54706b236
 g8/gapclose-scripts/g7r2.py	36440	e3930a10ebf5f19642ea54706b2360e3e698ade4f806dd77b70703da017ceb86
 g8/gapclose-scripts/g7r3.py	29234	07bc9baca2eb9450c2c345b2d206908670bd56991acb53ad23af7ed2e0eb6144
 g8/gapclose-scripts/g7r4.py	27199	1eda095739d972293e75e2d477b1a8aac917dcbc9d446d2648f8bfbafe3a6e60
+g8/gapclose-scripts/r06-bgscan.py	1401	4a1c8fb11161bf6653a3f20ab7b31be487871196d0cf88ad161e78c85236afd6
+g8/gapclose-scripts/r06-classify7.py	3992	d8e6fed7b655fab2b85c8c9106c667ef46579b92eedd9255f67431e9adf6851d
+g8/gapclose-scripts/r06-fdprobe.py	2218	d2f637aa9647e2f5b88f0740625464553f182f23b0ddadfeab76e657fa68d4ec
+g8/gapclose-scripts/r06-fdrow.py	3588	3892a52a2ef89a6a0d506721bcebecc75f29711c6b480c452ae0fa4a00ce805e
+g8/gapclose-scripts/r06-fdtrace.py	2206	9cfa697f22aff290acbf86f827b62f695592d61b9b78533c522a67b4dbf904a6
+g8/gapclose-scripts/r06-leakloc.py	3918	8fb9e2a7a648f9ca3510bd6f0036427f5781b206ab04ce34d127b978a0f74860
+g8/gapclose-scripts/r06-matrix2.py	1898	64f7ea0bafd7c5576a310232ddeb38b5d2d2009fe75b6899a5b14f90d362f455
+g8/gapclose-scripts/r06-nonlock.py	2678	7a0d756eced9e6aa1e08e0abd83f11f6e70e35fc924290b748265c1c199200c6
+g8/gapclose-scripts/r06-phaseverify.py	2849	283daaec91455b65d17bafbe88b93fbbb24b19362ef663cf25b6db111a383275
+g8/gapclose-scripts/r06-resource7.py	3762	7b38094adfd219ef3c2c0a46e81e60956597335c385dbadbe886282ac4c7c0ea
+g8/gapclose-scripts/r06-speeddiag.py	1161	fcaeac45248a919d9171fc9e6c124b27153607489b52f985d85e71c57a43c07e
+g8/gapclose-scripts/r06-speedr06.py	4928	3c6e3a3dfec902d8b72fdc36e319830ed996a2f0b18d002e524d25cb2e68c712
+g8/gapclose-scripts/r06-speedsmoke.py	1613	e1af790e534c3524d4a8fddb72272f1c377c02017f1926663ff89b9105d0e640
 g8/gapclose-scripts/repo-g6-analyze_g6.py	12963	f36d5c81dbc646fd4ad1e9a4956643466bc2e728099c32e3b37e6053783dc636
 g8/gapclose-scripts/repo-g6-build_aa_report.py	2973	2407d723fddbe3adaf58b4c856a530348762130dacd57e45866bd0681cfa9a90
 g8/gapclose-scripts/repo-g6-build_equivalence.py	5966	f39fa410be05e5f052df2556ca07258ad59d0733a09ec57a432f719cde105299
