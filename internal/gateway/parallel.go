@@ -67,6 +67,10 @@ func frontierPrefetched(loop *deliveryLoop, area *tempArea, chunk int64) bool {
 	}
 }
 
+// 可达性说明：parConsumeHandover 与 parRebuildFromFrontier 唯一调用点均在
+// tryParallel 的 `if front != nil`（即 zeroStallHandover 开）分支内，
+// 开关关路径（front == nil）不可达，与旧版本关路径等价。
+
 // parConsumeHandover 把接管缓冲与候选正文统一经交付循环直供，不落临时区、
 // 不经段状态机（§3.7）；OwnerPromotion 窗口内每块只做一次归属裁定。
 func (g *Gateway) parConsumeHandover(ctrl *handoverController, loop *deliveryLoop, sw *streamWatch,
@@ -825,7 +829,7 @@ func (g *Gateway) tryParallel(w http.ResponseWriter, r *http.Request, plan *adap
 					if reserved {
 						if err != nil {
 							area.notifyFailed(i, gen.ID(), err)
-						} else if front.slots[i].stored == length {
+						} else if front.slotStored(i) == length {
 							if ok, complete := area.notifyComplete(i, gen.ID(), length); ok {
 								ev = complete
 							} else {

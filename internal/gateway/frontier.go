@@ -166,9 +166,21 @@ func sameMeasurementSource(a, b *fetchTarget) bool {
 }
 
 func (f *parallelFrontier) snapshot() frontierSlot {
+	_, s := f.snapshotOwner()
+	return s
+}
+
+// snapshotOwner returns the owner index and its slot captured under the same
+// lock so callers never pair a newer slot with a stale owner index.
+func (f *parallelFrontier) snapshotOwner() (int, frontierSlot) {
 	f.mu.Lock()
-	s := f.slots[f.owner]
-	changed := s.target != nil && s.target != f.sampled
+	idx := f.owner
+	s := f.slots[idx]
+	// 已完整预取的前沿段不是网络测量源（§3.7）：不把预取 target 写进
+	// sampled（避免它污染后续测量源比较），也不在此 reset 清空既有 samples；
+	// 仅由 evaluate 预取分支清零未落样本的当前累计。测量源判等只对在测 Owner 段发生。
+	prefetched := s.stored >= min(f.chunk, f.loop.total-int64(idx)*f.chunk)
+	changed := s.target != nil && !prefetched && s.target != f.sampled
 	prev := f.sampled
 	if changed {
 		// Update under f.mu: attempt() clears sampled from worker goroutines.
@@ -187,7 +199,19 @@ func (f *parallelFrontier) snapshot() frontierSlot {
 			f.ctrl.SetWinBucket()
 		}
 	}
-	return s
+	return idx, s
+}
+
+func (f *parallelFrontier) currentOwner() int {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.owner
+}
+
+func (f *parallelFrontier) slotStored(id int) int64 {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	return f.slots[id].stored
 }
 
 func (f *parallelFrontier) submit(b []byte, off int64, network bool) error {
@@ -199,11 +223,11 @@ func (f *parallelFrontier) submit(b []byte, off int64, network bool) error {
 		f.ctrl.sw.add(int64(len(b)))
 	}
 	start := time.Now()
-	prev := f.owner
+	prev := f.currentOwner()
 	if err := f.loop.submitOwnerBlock(b, off); err != nil {
 		return err
 	}
-	if prev == f.owner {
+	if prev == f.currentOwner() {
 		f.ctrl.sw.addWrite(time.Since(start))
 	}
 	f.ctrl.AppendRing(off, b)
@@ -215,11 +239,15 @@ func (f *parallelFrontier) evaluate() bool {
 	if f.ctx.Err() != nil || f.loop.stored >= f.loop.total {
 		return false
 	}
-	s := f.snapshot()
-	if s.target == nil || s.stored >= min(f.chunk, f.loop.total-int64(f.owner)*f.chunk) {
+	ownerIdx, s := f.snapshotOwner()
+	if s.target == nil || s.stored >= min(f.chunk, f.loop.total-int64(ownerIdx)*f.chunk) {
 		if s.target != nil && c.sw != nil {
 			// 已完整预取的前沿段不判慢；其交付期间窗口不累积（字节、时长与
 			// 未落样本的当前累计一并清零），保留既有 samples 供后续段延续。
+			// 每次 tick 都把当前未落段的起点推到 now：windowStats 用
+			// time.Since(winStart) 计当前段时长，若不推进 winStart，预取段交付
+			// 耗时会被算进窗口（0 字节 + 长时长造成假慢），且 >1s 时 roll 会落
+			// 入 0 字节样本；推进后既不计预取段时长也不产新样本，samples 原样保留。
 			c.sw.winStart = time.Now()
 			c.sw.lastAt = c.sw.winStart
 			c.sw.winBytes = 0
@@ -299,10 +327,9 @@ func (f *parallelFrontier) deliver(stats []parStat) (bool, error) {
 		if finished == d.segments {
 			break
 		}
-		i := f.owner
+		i, s := f.snapshotOwner()
 		off := int64(i) * f.chunk
 		end := min(off+f.chunk, d.total)
-		s := f.snapshot()
 		if d.stored < off+s.stored {
 			seg, ok := d.area.segment(i)
 			if !ok {
