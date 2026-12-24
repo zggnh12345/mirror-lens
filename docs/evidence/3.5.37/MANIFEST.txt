@@ -1,7 +1,7 @@
-HEAD=556d2b7b1b503578e2d26ca1533ef7c889344e24
-argv: python3 regenerate MANIFEST.txt + SHA256SUMS over docs/evidence/3.5.37 excluding self pair (G8 closeout 4854f72 pre-final-2)
+HEAD=012ac7d074b50bdaea05e24b977f926e37e718b0
+argv: python3 regenerate MANIFEST.txt + SHA256SUMS over docs/evidence/3.5.37 excluding self pair (G8 closeout SEALED 4854f72)
 scope: docs/evidence/3.5.37 全部文件（排除 MANIFEST.txt 与 SHA256SUMS 自身）；sha256sum -c 须 0 FAIL。清单不含自身哈希（自指口径，见 g8/cleanup.txt §10）。二进制未入仓仅 SHA 台账（见 g8/staging-archive/ARCHIVE-MANIFEST.txt, g6/bin-manifest/）。
-file_count=751
+file_count=752
 g0/A-single-stream-handover.md	32371	22c5546d86fe5e35818aca5a86f269316894a55b0c671f72fdf9185e8d01782a
 g0/B-parallel-engine.md	35322	f9a71cb899525a56ccf801807d595e93f3048d4c2395afedfc0860c7f28dc970
 g0/C-recovery-persist.md	17455	c279544661d9c29cf66a7da508285a448de57e821ac6a4caf03093a724cfa3d6
@@ -633,11 +633,12 @@ g7/round4-slow-target/superseded-403-caps-recovery/takeover-403.json	17999	6bdb0
 g7/round4-slow-target/takeover.json	33228	59abdcf4d1754ce8660f77fcdd2b153437c4b6d8d7fa84fe986c2aaed5c62979
 g7/t17-review/review-b.md	20077	d90bef16a502d02ad951e9f7cef7d19c841b6c7bcc438e1985bb39a8b8a67823
 g7/t17-review/review-verdict.md	20284	e70a49867e97a35a73a9a45538100b023be7608ca39bf1b8eaf3b68eb46ea182
-g8/FINAL_GAPCLOSE_VERDICT.txt	214	75003ed2ce0790f7b506f42ed09125141a183abd71012038c9a4abc2632da0ea
-g8/candidate-manifest.txt	2962	6c905caa382263cc78d5af858db44a814d4e274475db5f42b767a5e543f26d26
+g8/FINAL_GAPCLOSE_VERDICT.txt	47	ad0dacee967ccef4ab2417a397f54b7073f8baf384e43aab59b3e5b2d6b1d242
+g8/candidate-manifest.txt	2995	42211b91965fd4095492baa32f2cd03ada500cbddccb7ee79d6e4b05f1eef812
 g8/cleanup-r06-4854.txt	2881	946b8677bbdb3a4a63aa1d854638d2095f60ab1202236a3bfc5ee535e7b0b9ec
 g8/cleanup-r06.txt	3611	ab0132ab7e916df1289626d540ec1c2ecb72c98c88fe689404b744387b5c3454
 g8/cleanup.txt	7929	192479f4ffd15c5f778839e487d661e58d15125a24144b438e2d4c52d11f99df
+g8/final-verdict-r06.md	8847	298ac027449bcae277f3ab4c06c70a49df8212dc76789d1c4ec5f40b22721e11
 g8/final-verdict.md	10281	0c794868eb0e089d9a760d1fda1a936ca9e9669a428a40097ae40bd53b123022
 g8/gapclose-scripts/ARCHIVE-MANIFEST.txt	5408	f11c6335a179cbedbdccdf7137f190f25e986fbe5b7f6f5d9ca4a988a9d2e5e2
 g8/gapclose-scripts/direct_probe.py	6786	25a981c08b99ebfb0d8756bbbe9f640813d00bfd08962ac83e354d6d01c1190c
