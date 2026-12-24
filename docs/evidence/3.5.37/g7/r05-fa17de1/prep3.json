@@ -2,7 +2,7 @@
  "ts_start": "2026-12-24T01:26:32+0800",
  "prod_before": {
   "started_image": "2026-12-22T02:01:10.977269732Z|ghcr.io/zggnh12345/mirror-lens:3.5.36",
-  "mounts": "[{\"Type\":\"bind\",\"Source\":\"/vol1/1000/docker/mirror-lens/data\",\"Destination\":\"/data\",\"Mode\":\"rw\",\"RW\":true,\"Propagation\":\"rprivate\"},{\"Type\":\"bind\",\"Source\":\"/vol1/1000/docker/mirror-lens/config\",\"Destination\":\"/config\",\"Mode\":\"rw\",\"RW\":true,\"Propagation\":\"rprivate\"}]"
+  "mounts": "[{\"Type\":\"bind\",\"Source\":\"/<prod-data>\",\"Destination\":\"/data\",\"Mode\":\"rw\",\"RW\":true,\"Propagation\":\"rprivate\"},{\"Type\":\"bind\",\"Source\":\"/<prod-config>\",\"Destination\":\"/config\",\"Mode\":\"rw\",\"RW\":true,\"Propagation\":\"rprivate\"}]"
  },
  "ready": true,
  "timeline": [
@@ -345,7 +345,7 @@
  "stopped": true,
  "prod_after": {
   "started_image": "2026-12-22T02:01:10.977269732Z|ghcr.io/zggnh12345/mirror-lens:3.5.36",
-  "mounts": "[{\"Type\":\"bind\",\"Source\":\"/vol1/1000/docker/mirror-lens/data\",\"Destination\":\"/data\",\"Mode\":\"rw\",\"RW\":true,\"Propagation\":\"rprivate\"},{\"Type\":\"bind\",\"Source\":\"/vol1/1000/docker/mirror-lens/config\",\"Destination\":\"/config\",\"Mode\":\"rw\",\"RW\":true,\"Propagation\":\"rprivate\"}]"
+  "mounts": "[{\"Type\":\"bind\",\"Source\":\"/<prod-data>\",\"Destination\":\"/data\",\"Mode\":\"rw\",\"RW\":true,\"Propagation\":\"rprivate\"},{\"Type\":\"bind\",\"Source\":\"/<prod-config>\",\"Destination\":\"/config\",\"Mode\":\"rw\",\"RW\":true,\"Propagation\":\"rprivate\"}]"
  },
  "template_db_sha256": "240be08753322711cdbbcbf9e07dd4241cea74606be6130a71c94f2f96a2868e"
 }

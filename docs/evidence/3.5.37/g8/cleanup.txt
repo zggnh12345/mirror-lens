@@ -12,8 +12,8 @@ scratch g7 harness 9 脚本 + repo g6 harness 10 脚本副本，共19，复制�
 
 == 2) staging 精确清理（先归档后删，精确名称，禁模糊批量） ==
 删除前归档: staging-archive/（logs+work 文本80文件逐一 SHA OK；临时二进制仅 SHA 台账未入仓；staging DB 拷贝60文件仅清单未复制，证据摘要已在 g7/）。
-删除前生产容器回读(prod-before): db0a7eef73270cd44d1be5b5cecf2a1f555b03da7b5462c19c104789a26cdf34|/mirror-lens|ghcr.io/zggnh12345/mirror-lens:3.5.36|running|2026-12-22T02:01:10.977269732Z|bind:/vol1/1000/docker/mirror-lens/data->/data;bind:/vol1/1000/docker/mirror-lens/config->/config;
-删除后生产容器回读(prod-after):  db0a7eef73270cd44d1be5b5cecf2a1f555b03da7b5462c19c104789a26cdf34|/mirror-lens|ghcr.io/zggnh12345/mirror-lens:3.5.36|running|2026-12-22T02:01:10.977269732Z|bind:/vol1/1000/docker/mirror-lens/data->/data;bind:/vol1/1000/docker/mirror-lens/config->/config;
+删除前生产容器回读(prod-before): db0a7eef73270cd44d1be5b5cecf2a1f555b03da7b5462c19c104789a26cdf34|/mirror-lens|ghcr.io/zggnh12345/mirror-lens:3.5.36|running|2026-12-22T02:01:10.977269732Z|bind:/<prod-data>->/data;bind:/<prod-config>->/config;
+删除后生产容器回读(prod-after):  db0a7eef73270cd44d1be5b5cecf2a1f555b03da7b5462c19c104789a26cdf34|/mirror-lens|ghcr.io/zggnh12345/mirror-lens:3.5.36|running|2026-12-22T02:01:10.977269732Z|bind:/<prod-data>->/data;bind:/<prod-config>->/config;
 生产不变: YES (Id/Image/Status/StartedAt/Mounts 全等)
 精确删除(逐个 rm -rf -- <精确路径>, rc=0, 删除后 test -e=NO):
   deleted: /opt/data/cache/scratch/g7-357 (412M/231M/289M/271M 删除前 du) exists_now=NO

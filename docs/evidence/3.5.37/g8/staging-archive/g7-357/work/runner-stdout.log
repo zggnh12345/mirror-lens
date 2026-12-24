@@ -1,4 +1,4 @@
-prod_before 2026-12-22T02:01:10.977269732Z|ghcr.io/zggnh12345/mirror-lens:3.5.36|[{"Type":"bind","Source":"/vol1/1000/docker/mirror-lens/data","Destination":"/data","Mode":"rw","RW":true,"Propagation":"rprivate"},{"Type":"bind","Source":"/vol1/1000/docker/mirror-lens/config","Destination":"/config","Mode":"rw",
+prod_before 2026-12-22T02:01:10.977269732Z|ghcr.io/zggnh12345/mirror-lens:3.5.36|[{"Type":"bind","Source":"/<prod-data>","Destination":"/data","Mode":"rw","RW":true,"Propagation":"rprivate"},{"Type":"bind","Source":"/<prod-config>","Destination":"/config","Mode":"rw",
 template start True pid 455734 port 49845
 template login {'me_before_must_change': True, 'setup_or_login_status': 200, 'me_after': False, 'version': '3.5.37'}
 probe trigger 202 b'{"ok":true,"tier":3}\n'

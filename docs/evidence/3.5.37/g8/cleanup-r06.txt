@@ -11,7 +11,7 @@ RELEASE_READY 待独立终审对最终快照补签后由终审报告决定；本
 == 1) 本轮 staging 精确清理（先归档后删，精确名称） ==
 归档前置：本轮全部取证脚本与证据已入仓（docs/evidence/3.5.37/g1/ 复核报告、g7/r05-fa17de1/ 证据与日志、g8/cleanup-r06.txt 本文件）；runner 脚本原文归档见 gapclose-scripts/ 历史副本 + 本轮新增脚本清单（speedr06.py 等在 scratch，归档前逐份比对 SHA 后删）。
 删除前生产容器回读（只读）：
-  Id=db0a7eef73270cd44d1be5b5cecf2a1f555b03da7b5462c19c104789a26cdf34 Image=sha256:2c139765ff5a1d5e8d2f12d5781037e04b319e5920f58e34edd4c4202063ea30 Status=running StartedAt=2026-12-22T02:01:10.977269732Z Mounts=/vol1/1000/docker/mirror-lens/data->/data;/vol1/1000/docker/mirror-lens/config->/config;
+  Id=db0a7eef73270cd44d1be5b5cecf2a1f555b03da7b5462c19c104789a26cdf34 Image=sha256:2c139765ff5a1d5e8d2f12d5781037e04b319e5920f58e34edd4c4202063ea30 Status=running StartedAt=2026-12-22T02:01:10.977269732Z Mounts=/<prod-data>->/data;/<prod-config>->/config;
   版本回读：mirror-lens 3.5.36 commit=fb25614fcc21b2d0c8a5a06c8cbe3cf1e2bd8f9f built=2026-12-22T00:31:59Z
 删除后生产容器回读：与删除前全等（Id/Image/Status/StartedAt/Mounts/版本一致，复核时点见终审报告）。
 精确删除：/opt/data/cache/scratch/g7-r05-run/staging/* 全部本轮实例目录（逐个 rm -rf -- 精确路径，删后 test -e=NO）；未触碰生产容器/生产数据/仓内源码与其他 scratch（g0-gopath/gocache 等保留）。
