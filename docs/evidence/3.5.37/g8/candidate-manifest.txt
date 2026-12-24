@@ -1,0 +1,23 @@
+Mirror Lens 3.5.37 候选清单（R0.6 收口）
+生成时间：2026-12-24T12:00:00+08:00
+候选提交（FINAL_CODE_SHA）：fa17de1bafed8d301ed44e14a1cca98cf72d6746
+文档 HEAD（生成时）：3582b19dbddc38e09df58efa4a751c515aea8d2a（分支 feat/3.5.37-parallel-handover；fa17de1..HEAD 无生产代码差异，机制：git diff --stat fa17de1..HEAD -- '*.go' 'go.mod' 'go.sum' 'config.example.yaml' 为空）
+任务书：docs/3.5.37-unattended-delivery-taskbook-R0.6.md
+任务书 SHA-256：5ae2e17b8685fe4285119e403f991bc8df5631e8a2bdf22e2d22f13d1da336ca
+任务书 git blob：f32b8fc1c4aca11d0c6914ce914a0432637889d1
+版本：3.5.37（internal/version/version.go:13 const Version = "3.5.37"，唯一来源）
+静态二进制 SHA-256：52237da3a984bc22231f485ce7d8d9d382cf4a8c13f4b8762bc0588bc4ba1b76（mirror-lens-cand，CGO_ENABLED=0，--version 回读 commit=fa17de1bafed8d301ed44e14a1cca98cf72d6746 built=2026-12-23T15:07:13Z；二进制本体不入仓，台账见 docs/evidence/3.5.37/g6/bin-manifest/）
+工具链：go1.27.3（GOTOOLCHAIN=local；GOPATH/GOCACHE/GOMODCACHE=g0-*；TMPDIR=/tmp；GOFLAGS=-buildvcs=false）
+seamless_switch 默认：false（config.example.yaml:189；internal/config/config.go:234 字段默认零值；G7-4 回读确认）
+基线：fb25614fcc21b2d0c8a5a06c8cbe3cf1e2bd8f9f（3.5.36 生产基线，二进制 1c2b8e69…d737）
+P1–P4 提交：P1-a 3f47d56、P1-b 980890c/55da3c4/16433ed、P2-A 001d655、P2-B e2464b5、P3 fa71e7c（删让行谓词 13c928f）、P4 1c29547（见 g8/final-verdict.md §③ 回源，R0.4 轮终审已核）
+T17/死区修复：fa17de1（T17 跨段 Frontier Owner 晋升与 §3.7 同源跨段样本窗口延续）
+门禁结论（各绑候选 fa17de1）：
+  G4 PASS（gofmt/vet/build/test/race/named24/版本/静态二进制/schema diff 空）
+  G5 PASS（43 项具名+race DATA_RACE_COUNT=0；机制 PASS，提速在 G5 口径 NOT_DEMONSTRATED 由 G7 承接）
+  G6 PASS（三子门合取：A/A PASS、正式对照 PASS、诊断+TTFB+等价性 PASS）
+  G7 PASS（1–7 PASS + G7-8 重采 PASS，中位改善 80.00%，独立终核 review-G78-R06.md PASS）
+  G8：清理见 cleanup-r06.txt；终审见 final-verdict-r06.md（独立终审对最终快照补签）
+证据摘要：docs/evidence/3.5.37/MANIFEST.txt file_count 以清单内 file_count 行为准；SHA256SUMS 排除自身一对（自指口径见 cleanup-r06.txt §6）
+镜像身份声明：本版不要求绑定镜像；本地静态二进制按上行 SHA 台账。生产容器仍为 3.5.36（commit fb25614），候选未部署。
+外部边界：未 push、未 tag、未 Release、未合并 main、未部署（§12）。
