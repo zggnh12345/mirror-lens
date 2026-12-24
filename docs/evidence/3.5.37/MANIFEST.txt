@@ -1,7 +1,7 @@
-HEAD=5f49027a70028cb705ef6ffe12f43729286818ab
-argv: python3 regenerate MANIFEST.txt + SHA256SUMS over docs/evidence/3.5.37 excluding self pair (G8 closeout 4854f72 final)
+HEAD=45a89d068e7b0326cae0fb89261dc4bb5285f5c8
+argv: python3 regenerate MANIFEST.txt + SHA256SUMS over docs/evidence/3.5.37 excluding self pair (G8 closeout 4854f72 pre-final)
 scope: docs/evidence/3.5.37 全部文件（排除 MANIFEST.txt 与 SHA256SUMS 自身）；sha256sum -c 须 0 FAIL。清单不含自身哈希（自指口径，见 g8/cleanup.txt §10）。二进制未入仓仅 SHA 台账（见 g8/staging-archive/ARCHIVE-MANIFEST.txt, g6/bin-manifest/）。
-file_count=750
+file_count=751
 g0/A-single-stream-handover.md	32371	22c5546d86fe5e35818aca5a86f269316894a55b0c671f72fdf9185e8d01782a
 g0/B-parallel-engine.md	35322	f9a71cb899525a56ccf801807d595e93f3048d4c2395afedfc0860c7f28dc970
 g0/C-recovery-persist.md	17455	c279544661d9c29cf66a7da508285a448de57e821ac6a4caf03093a724cfa3d6
@@ -53,6 +53,7 @@ g2/review-p1b.md	24979	5e07c9559d467a0c433ed6cd6af985f63688e08ff5648e9a3a32c9c1a
 g2/review-p2a.md	8925	d04ec5603478c1dc1403dbfe6fd6aa7ca9cdb853a38ea7f6fe4a9c23d6376528
 g2/review-p2b.md	10531	4fe7cce49bcb62ca54d6d6cc56eb77c3ca6f1f4ef144a043314b0d0dd2996a9f
 g2/review-p3.md	14346	404c7eddd0ba999d87f194252218a8e6ff543c559ffef31e41f37c725b5120be
+g3/review-R06-4854.md	12653	efb079d8eba32fd04744ed9d07801cc2c7f5fb4b8578eaa61864ffc3d1f72531
 g3/review-allocfix.md	5605	daf1fc86d1f983720bb0692c14fcead5915be0e40e0c6c3ef10d15fe20dfa603
 g3/review-g5-closure.md	8228	8e79697686cda5f6fcc3598e589e2c9a6612542a81ae7e2ab1f382ee3108ea55
 g3/review-http2.md	4877	3aa62fa2bb5bdfe7cbbf03a2833ab5333154a3338fd32e335773890f353b7bad
@@ -633,7 +634,7 @@ g7/round4-slow-target/takeover.json	33228	59abdcf4d1754ce8660f77fcdd2b153437c4b6
 g7/t17-review/review-b.md	20077	d90bef16a502d02ad951e9f7cef7d19c841b6c7bcc438e1985bb39a8b8a67823
 g7/t17-review/review-verdict.md	20284	e70a49867e97a35a73a9a45538100b023be7608ca39bf1b8eaf3b68eb46ea182
 g8/FINAL_GAPCLOSE_VERDICT.txt	214	75003ed2ce0790f7b506f42ed09125141a183abd71012038c9a4abc2632da0ea
-g8/candidate-manifest.txt	2861	c1fb6a4037faaf8ae4a0448797c646fed08a7f8813668f3a88d053c722e65186
+g8/candidate-manifest.txt	2917	3cf677aee5f093f66fcc3e606040d44fcfc83aec72a6e60cdf7506076a5d267f
 g8/cleanup-r06-4854.txt	2537	fb1b29efa9c8d056e1828cec46ef825c11140d2ff9a6dbae3eaffb49fd588d68
 g8/cleanup-r06.txt	3611	ab0132ab7e916df1289626d540ec1c2ecb72c98c88fe689404b744387b5c3454
 g8/cleanup.txt	7929	192479f4ffd15c5f778839e487d661e58d15125a24144b438e2d4c52d11f99df
