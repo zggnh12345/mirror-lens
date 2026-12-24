@@ -1,0 +1,20 @@
+time=2026-12-24T19:29:30.877+08:00 level=INFO msg="mirror-lens 3.5.37 commit=4854f7206296442d83fed44a5f743ae5ea31b006 built=2026-12-24T09:07:45Z"
+time=2026-12-24T19:29:30.963+08:00 level=INFO msg="当前仍是默认密码 admin：登录后必须先设置新的账号和密码，其它接口一律拒绝"
+time=2026-12-24T19:29:30.964+08:00 level=INFO msg="已补 2 个源的站点名"
+time=2026-12-24T19:29:30.964+08:00 level=INFO msg="Registry 加速已开: /v2/ → registry-1.docker.io（docker=true ghcr=true 多源范围=9 禁用Host=0）"
+time=2026-12-24T19:29:30.965+08:00 level=INFO msg="仓库凭据对账完成：变更 0 条，隔离 0 个 Host"
+time=2026-12-24T19:29:30.965+08:00 level=INFO msg=私有分片内存窗口 并发文件=2 worker=4 段大小MB=4 最坏MB=32
+time=2026-12-24T19:29:30.965+08:00 level=INFO msg="代理路径匿名放行（auth.require_token=false），面板仍需登录"
+time=2026-12-24T19:29:30.965+08:00 level=INFO msg="成功结论有效期 24h0m0s（ML_RECOVERY_TTL）"
+time=2026-12-24T19:29:30.965+08:00 level=INFO msg="多源调度已开：每个协议最多试 3 个源，速度饱和点 12000 KB/s"
+time=2026-12-24T19:29:30.965+08:00 level=INFO msg="缓存上限 100 GB，磁盘剩余低于 1 GB 时只透传"
+time=2026-12-24T19:29:30.965+08:00 level=INFO msg="入口限流已开: 全局 20/s 并发 200 | 每 IP 300/分 并发 8 | 每 Token 1200/分 并发 32 | 可信代理 [172.16.0.0/12 fd00::/8 127.0.0.1/32 ::1/128]"
+time=2026-12-24T19:29:30.967+08:00 level=INFO msg="Mirror Lens 已启动: http://127.0.0.1:56645"
+time=2026-12-24T19:29:31.392+08:00 level=INFO msg=面板请求 request_id=3095bc6ab21742d4 method=GET path=/api/me status=200 duration_ms=0
+time=2026-12-24T19:29:31.472+08:00 level=INFO msg="初始账号已设置: user=a***(5)"
+time=2026-12-24T19:29:31.472+08:00 level=INFO msg=面板请求 request_id=85c8690817189043 method=POST path=/api/setup status=200 duration_ms=78
+time=2026-12-24T19:29:31.527+08:00 level=INFO msg=面板请求 request_id=7dd221c911c1a0be method=POST path=/api/login status=200 duration_ms=55
+time=2026-12-24T19:29:31.528+08:00 level=INFO msg=面板请求 request_id=133489e5799b4857 method=GET path=/api/me status=200 duration_ms=0
+time=2026-12-24T19:29:42.116+08:00 level=INFO msg="P3 前沿判慢发起探测 offset=542965 source=g7r05q-dockerproxy"
+time=2026-12-24T19:29:42.460+08:00 level=INFO msg="后台交接接管 source=g7r05q-hub4 offset=578629 lead=652464"
+time=2026-12-24T19:29:43.236+08:00 level=INFO msg="runner: tier2 done, 0 checks over 2 sources"

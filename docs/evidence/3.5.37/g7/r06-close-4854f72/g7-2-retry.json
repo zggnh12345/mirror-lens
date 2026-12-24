@@ -1,0 +1,47 @@
+HEAD=4854f7206296442d83fed44a5f743ae5ea31b006
+argv: g72retry2
+ts: 2026-12-24T19:29:48+0800
+
+{
+ "ts_start": "2026-12-24T19:29:30+0800",
+ "prod_before": {
+  "started_image": "2026-12-22T02:01:10.977269732Z|ghcr.io/zggnh12345/mirror-lens:3.5.36",
+  "mounts": "[{\"Type\":\"bind\",\"Source\":\"/vol1/1000/docker/mirror-lens/data\",\"Destination\":\"/data\",\"Mode\":\"rw\",\"RW\":true,\"Propagation\":\"rprivate\"},{\"Type\":\"bind\",\"Source\":\"/vol1/1000/docker/mirror-lens/config\",\"Destination\":\"/config\",\"Mode\":\"rw\",\"RW\":true,\"Propagation\":\"rprivate\"}]"
+ },
+ "attempts": [
+  {
+   "attempt": 1,
+   "tag": "r6c-g72-attempt1",
+   "total_s": 17.26,
+   "bytes": 29795825,
+   "sha_ok": true,
+   "headers": {
+    "Accept-Ranges": "bytes",
+    "Content-Length": "29795825",
+    "Content-Type": "application/octet-stream",
+    "X-Ml-Cache": "MISS",
+    "X-Ml-Source": "g7r05q-dockerproxy,g7r05q-hub4"
+   },
+   "handover_count": 1,
+   "probe_count": 1,
+   "probe_lines": [
+    "time=2026-12-24T19:29:42.116+08:00 level=INFO msg=\"P3 前沿判慢发起探测 offset=542965 source=g7r05q-dockerproxy\""
+   ],
+   "handover_lines": [
+    "time=2026-12-24T19:29:42.460+08:00 level=INFO msg=\"后台交接接管 source=g7r05q-hub4 offset=578629 lead=652464\""
+   ],
+   "three_states": {
+    "parallel_prefetch_complete": false,
+    "frontier_delivery_complete": true,
+    "handover_genuinely_complete": true
+   }
+  }
+ ],
+ "triggered_attempt": 1,
+ "prod_after": {
+  "started_image": "2026-12-22T02:01:10.977269732Z|ghcr.io/zggnh12345/mirror-lens:3.5.36",
+  "mounts": "[{\"Type\":\"bind\",\"Source\":\"/vol1/1000/docker/mirror-lens/data\",\"Destination\":\"/data\",\"Mode\":\"rw\",\"RW\":true,\"Propagation\":\"rprivate\"},{\"Type\":\"bind\",\"Source\":\"/vol1/1000/docker/mirror-lens/config\",\"Destination\":\"/config\",\"Mode\":\"rw\",\"RW\":true,\"Propagation\":\"rprivate\"}]"
+ },
+ "ts_end": "2026-12-24T19:29:48+0800"
+}
+RC=0

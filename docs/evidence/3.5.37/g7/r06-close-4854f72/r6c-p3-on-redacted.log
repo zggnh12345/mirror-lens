@@ -1,0 +1,21 @@
+time=2026-12-24T19:06:54.215+08:00 level=INFO msg="mirror-lens 3.5.37 commit=4854f7206296442d83fed44a5f743ae5ea31b006 built=2026-12-24T09:07:45Z"
+time=2026-12-24T19:06:54.302+08:00 level=INFO msg="当前仍是默认密码 admin：登录后必须先设置新的账号和密码，其它接口一律拒绝"
+time=2026-12-24T19:06:54.303+08:00 level=INFO msg="已补 2 个源的站点名"
+time=2026-12-24T19:06:54.303+08:00 level=INFO msg="Registry 加速已开: /v2/ → registry-1.docker.io（docker=true ghcr=true 多源范围=9 禁用Host=0）"
+time=2026-12-24T19:06:54.303+08:00 level=INFO msg="仓库凭据对账完成：变更 0 条，隔离 0 个 Host"
+time=2026-12-24T19:06:54.303+08:00 level=INFO msg=私有分片内存窗口 并发文件=2 worker=4 段大小MB=4 最坏MB=32
+time=2026-12-24T19:06:54.303+08:00 level=INFO msg="代理路径匿名放行（auth.require_token=false），面板仍需登录"
+time=2026-12-24T19:06:54.303+08:00 level=INFO msg="成功结论有效期 24h0m0s（ML_RECOVERY_TTL）"
+time=2026-12-24T19:06:54.303+08:00 level=INFO msg="多源调度已开：每个协议最多试 3 个源，速度饱和点 12000 KB/s"
+time=2026-12-24T19:06:54.303+08:00 level=INFO msg="缓存上限 100 GB，磁盘剩余低于 1 GB 时只透传"
+time=2026-12-24T19:06:54.303+08:00 level=INFO msg="入口限流已开: 全局 20/s 并发 200 | 每 IP 300/分 并发 8 | 每 Token 1200/分 并发 32 | 可信代理 [172.16.0.0/12 fd00::/8 127.0.0.1/32 ::1/128]"
+time=2026-12-24T19:06:54.304+08:00 level=INFO msg="Mirror Lens 已启动: http://127.0.0.1:57125"
+time=2026-12-24T19:06:54.712+08:00 level=INFO msg=面板请求 request_id=9e9cba10411b264f method=GET path=/api/me status=200 duration_ms=0
+time=2026-12-24T19:06:54.783+08:00 level=INFO msg="初始账号已设置: user=a***(5)"
+time=2026-12-24T19:06:54.783+08:00 level=INFO msg=面板请求 request_id=801087b64e7f545c method=POST path=/api/setup status=200 duration_ms=70
+time=2026-12-24T19:06:54.838+08:00 level=INFO msg=面板请求 request_id=d2233835d52e3f7e method=POST path=/api/login status=200 duration_ms=55
+time=2026-12-24T19:06:54.839+08:00 level=INFO msg=面板请求 request_id=b27ad87ca1a70792 method=GET path=/api/me status=200 duration_ms=0
+time=2026-12-24T19:06:56.433+08:00 level=INFO msg="官方跨 Origin 按 CDN allowlist 放行" request_id=2a8c93262e09a5f5 source_registry=docker.io source_id=0 current_origin=https://registry-1.docker.io:443 candidate_origin=https://production.cloudfront.docker.com:443 matched_rule=allowlist.official.cdn host_pattern=production.cloudfront.docker.com basis=cdn_allowlist
+time=2026-12-24T19:07:03.217+08:00 level=INFO msg="P3 前沿判慢发起探测 offset=4194304 source=g7r05q-dockerproxy"
+time=2026-12-24T19:07:03.662+08:00 level=INFO msg="后台交接接管 source=g7r05q-hub4 offset=4212950 lead=538410"
+time=2026-12-24T19:07:06.190+08:00 level=INFO msg="runner: tier2 done, 0 checks over 2 sources"

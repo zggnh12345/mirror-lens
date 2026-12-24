@@ -1,0 +1,444 @@
+HEAD=4854f7206296442d83fed44a5f743ae5ea31b006
+argv: phase_speed G7-8 batch 2
+ts: 2026-12-24T19:48:49+0800
+
+{
+ "ts_start": "2026-12-24T19:46:55+0800",
+ "prod_before": {
+  "started_image": "2026-12-22T02:01:10.977269732Z|ghcr.io/zggnh12345/mirror-lens:3.5.36",
+  "mounts": "[{\"Type\":\"bind\",\"Source\":\"/vol1/1000/docker/mirror-lens/data\",\"Destination\":\"/data\",\"Mode\":\"rw\",\"RW\":true,\"Propagation\":\"rprivate\"},{\"Type\":\"bind\",\"Source\":\"/vol1/1000/docker/mirror-lens/config\",\"Destination\":\"/config\",\"Mode\":\"rw\",\"RW\":true,\"Propagation\":\"rprivate\"}]"
+ },
+ "batch": 2,
+ "preregistration": {
+  "ts": "2026-12-24T19:46:55+0800",
+  "type": "pre-registration G7-8 autonomous retry batch 2 (same frozen rule)",
+  "n_pairs": 3,
+  "order_pairs": [
+   [
+    "on",
+    "off"
+   ],
+   [
+    "off",
+    "on"
+   ],
+   [
+    "on",
+    "off"
+   ]
+  ],
+  "blob": "sha256:973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55",
+  "size": 29795825,
+  "config": "min_size_mb=8 (ORIGINAL), chunk_mb=4, watch_mbps=10 watch_sec=5 switch_min_file_mib=8; manual docker=[slow,target], target starred; probe periods 86400",
+  "sources": "same template copy per arm (cold cache), same blob",
+  "rule": "median improvement >=10% and no single pair degradation >5% and on-round handover_count>=1 and sha_ok/len_ok both arms; else NOT_DEMONSTRATED. All attempts retained.",
+  "candidate_sha256": "7e33dbed3b44269e75092db8f5d899dbb2e3f1bbcf5e3f95999e0c297ff5dc40"
+ },
+ "speed": {
+  "valid_pairs": [
+   1,
+   2,
+   3
+  ],
+  "imp_pct": -48.34,
+  "worst_rel_pct": 52.61,
+  "verdict": "NOT_DEMONSTRATED",
+  "pairs": {
+   "1": {
+    "on_s": 17.103,
+    "off_s": 11.207,
+    "on_minus_off_rel_pct": 52.61
+   },
+   "2": {
+    "on_s": 11.405,
+    "off_s": 42.13,
+    "on_minus_off_rel_pct": -72.93
+   },
+   "3": {
+    "on_s": 16.625,
+    "off_s": 11.035,
+    "on_minus_off_rel_pct": 50.66
+   }
+  },
+  "pair_map": {
+   "1": {
+    "on": {
+     "tag": "r6e2-p1-on",
+     "variant": "on",
+     "pair": 1,
+     "total_s": 17.103,
+     "ttfb_s": 8.469,
+     "bytes": 29795825,
+     "sha_ok": true,
+     "len_ok": true,
+     "headers": {
+      "Accept-Ranges": "bytes",
+      "Content-Length": "29795825",
+      "Content-Type": "application/octet-stream",
+      "X-Ml-Cache": "MISS",
+      "X-Ml-Source": "g7r05q-dockerproxy,g7r05q-hub4"
+     },
+     "handover_count": 1,
+     "probe_count": 1,
+     "handover_lines": [
+      "time=2026-12-24T19:47:09.820+08:00 level=INFO msg=\"后台交接接管 source=g7r05q-hub4 offset=4194304 lead=1638400\""
+     ],
+     "probe_lines": [
+      "time=2026-12-24T19:47:09.422+08:00 level=INFO msg=\"P3 前沿判慢发起探测 offset=4194304 source=g7r05q-dockerproxy\""
+     ],
+     "parallel_done_lines_full_log": [
+      "time=2026-12-24T19:47:13.561+08:00 level=INFO msg=\"并行填充完成：docker:b:1:sha256:973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55 29795825 字节，8 段 × 2 源，用时 9.245s（g7r05q-dockerproxy 0.0MB/s，g7r05q-hub4 2.9MB/s）\""
+     ],
+     "three_states": {
+      "parallel_prefetch_complete": true,
+      "frontier_delivery_complete": true,
+      "handover_genuinely_complete": true
+     },
+     "milestones": [
+      {
+       "bytes": 4194304,
+       "t_s": 11.308
+      },
+      {
+       "bytes": 8388608,
+       "t_s": 13.88
+      },
+      {
+       "bytes": 12582912,
+       "t_s": 14.41
+      },
+      {
+       "bytes": 16777216,
+       "t_s": 14.964
+      },
+      {
+       "bytes": 20971520,
+       "t_s": 15.635
+      },
+      {
+       "bytes": 25165824,
+       "t_s": 16.398
+      },
+      {
+       "bytes": 29360128,
+       "t_s": 17.102
+      }
+     ]
+    },
+    "off": {
+     "tag": "r6e2-p1-off",
+     "variant": "off",
+     "pair": 1,
+     "total_s": 11.207,
+     "ttfb_s": 5.268,
+     "bytes": 29795825,
+     "sha_ok": true,
+     "len_ok": true,
+     "headers": {
+      "Accept-Ranges": "bytes",
+      "Content-Length": "29795825",
+      "Content-Type": "application/octet-stream",
+      "X-Ml-Cache": "MISS",
+      "X-Ml-Source": "g7r05q-hub4,registry-1.docker.io"
+     },
+     "handover_count": 0,
+     "probe_count": 0,
+     "handover_lines": [],
+     "probe_lines": [],
+     "parallel_done_lines_full_log": [
+      "time=2026-12-24T19:47:25.455+08:00 level=INFO msg=\"并行填充完成：docker:b:1:sha256:973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55 29795825 字节，8 段 × 2 源，用时 5.969s（g7r05q-hub4 1.3MB/s，registry-1.docker.io 0.0MB/s）\""
+     ],
+     "three_states": {
+      "parallel_prefetch_complete": true,
+      "frontier_delivery_complete": true,
+      "handover_genuinely_complete": false
+     },
+     "milestones": [
+      {
+       "bytes": 4194304,
+       "t_s": 6.467
+      },
+      {
+       "bytes": 8388608,
+       "t_s": 7.523
+      },
+      {
+       "bytes": 12582912,
+       "t_s": 8.266
+      },
+      {
+       "bytes": 16777216,
+       "t_s": 9.305
+      },
+      {
+       "bytes": 20971520,
+       "t_s": 9.313
+      },
+      {
+       "bytes": 25165824,
+       "t_s": 10.205
+      },
+      {
+       "bytes": 29360128,
+       "t_s": 11.207
+      }
+     ]
+    }
+   },
+   "2": {
+    "off": {
+     "tag": "r6e2-p2-off",
+     "variant": "off",
+     "pair": 2,
+     "total_s": 42.13,
+     "ttfb_s": 4.321,
+     "bytes": 29795825,
+     "sha_ok": true,
+     "len_ok": true,
+     "headers": {
+      "Accept-Ranges": "bytes",
+      "Content-Length": "29795825",
+      "Content-Type": "application/octet-stream",
+      "X-Ml-Cache": "MISS",
+      "X-Ml-Source": "g7r05q-dockerproxy,g7r05q-hub4"
+     },
+     "handover_count": 0,
+     "probe_count": 0,
+     "handover_lines": [],
+     "probe_lines": [],
+     "parallel_done_lines_full_log": [
+      "time=2026-12-24T19:48:08.270+08:00 level=INFO msg=\"并行填充完成：docker:b:1:sha256:973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55 29795825 字节，8 段 × 2 源，用时 38.86s（g7r05q-dockerproxy 0.3MB/s，g7r05q-hub4 1.2MB/s）\""
+     ],
+     "three_states": {
+      "parallel_prefetch_complete": true,
+      "frontier_delivery_complete": true,
+      "handover_genuinely_complete": false
+     },
+     "milestones": [
+      {
+       "bytes": 4194304,
+       "t_s": 9.382
+      },
+      {
+       "bytes": 8388608,
+       "t_s": 12.617
+      },
+      {
+       "bytes": 12582912,
+       "t_s": 12.62
+      },
+      {
+       "bytes": 16777216,
+       "t_s": 25.13
+      },
+      {
+       "bytes": 20971520,
+       "t_s": 25.133
+      },
+      {
+       "bytes": 25165824,
+       "t_s": 25.135
+      },
+      {
+       "bytes": 29360128,
+       "t_s": 42.129
+      }
+     ]
+    },
+    "on": {
+     "tag": "r6e2-p2-on",
+     "variant": "on",
+     "pair": 2,
+     "total_s": 11.405,
+     "ttfb_s": 5.059,
+     "bytes": 29795825,
+     "sha_ok": true,
+     "len_ok": true,
+     "headers": {
+      "Accept-Ranges": "bytes",
+      "Content-Length": "29795825",
+      "Content-Type": "application/octet-stream",
+      "X-Ml-Cache": "MISS",
+      "X-Ml-Source": "g7r05q-dockerproxy,g7r05q-hub4,registry-1.docker.io"
+     },
+     "handover_count": 1,
+     "probe_count": 1,
+     "handover_lines": [
+      "time=2026-12-24T19:48:18.302+08:00 level=INFO msg=\"后台交接接管 source=g7r05q-hub4 offset=97701 lead=794624\""
+     ],
+     "probe_lines": [
+      "time=2026-12-24T19:48:18.156+08:00 level=INFO msg=\"P3 前沿判慢发起探测 offset=97701 source=g7r05q-dockerproxy\""
+     ],
+     "parallel_done_lines_full_log": [
+      "time=2026-12-24T19:48:20.375+08:00 level=INFO msg=\"并行填充完成：docker:b:1:sha256:973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55 29795825 字节，8 段 × 3 源，用时 7.325s（g7r05q-dockerproxy 0.0MB/s，g7r05q-hub4 4.7MB/s，registry-1.docker.io 0.0MB/s）\""
+     ],
+     "three_states": {
+      "parallel_prefetch_complete": true,
+      "frontier_delivery_complete": true,
+      "handover_genuinely_complete": true
+     },
+     "milestones": [
+      {
+       "bytes": 4194304,
+       "t_s": 9.413
+      },
+      {
+       "bytes": 8388608,
+       "t_s": 9.775
+      },
+      {
+       "bytes": 12582912,
+       "t_s": 10.095
+      },
+      {
+       "bytes": 16777216,
+       "t_s": 10.482
+      },
+      {
+       "bytes": 20971520,
+       "t_s": 10.718
+      },
+      {
+       "bytes": 25165824,
+       "t_s": 11.022
+      },
+      {
+       "bytes": 29360128,
+       "t_s": 11.404
+      }
+     ]
+    }
+   },
+   "3": {
+    "on": {
+     "tag": "r6e2-p3-on",
+     "variant": "on",
+     "pair": 3,
+     "total_s": 16.625,
+     "ttfb_s": 4.655,
+     "bytes": 29795825,
+     "sha_ok": true,
+     "len_ok": true,
+     "headers": {
+      "Accept-Ranges": "bytes",
+      "Content-Length": "29795825",
+      "Content-Type": "application/octet-stream",
+      "X-Ml-Cache": "MISS",
+      "X-Ml-Source": "g7r05q-dockerproxy,g7r05q-hub4"
+     },
+     "handover_count": 1,
+     "probe_count": 1,
+     "handover_lines": [
+      "time=2026-12-24T19:48:29.870+08:00 level=INFO msg=\"后台交接接管 source=g7r05q-hub4 offset=179621 lead=1144480\""
+     ],
+     "probe_lines": [
+      "time=2026-12-24T19:48:29.375+08:00 level=INFO msg=\"P3 前沿判慢发起探测 offset=169029 source=g7r05q-dockerproxy\""
+     ],
+     "parallel_done_lines_full_log": [
+      "time=2026-12-24T19:48:37.690+08:00 level=INFO msg=\"并行填充完成：docker:b:1:sha256:973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55 29795825 字节，8 段 × 2 源，用时 13.371s（g7r05q-dockerproxy 0.0MB/s，g7r05q-hub4 1.9MB/s）\""
+     ],
+     "three_states": {
+      "parallel_prefetch_complete": true,
+      "frontier_delivery_complete": true,
+      "handover_genuinely_complete": true
+     },
+     "milestones": [
+      {
+       "bytes": 4194304,
+       "t_s": 9.697
+      },
+      {
+       "bytes": 8388608,
+       "t_s": 10.699
+      },
+      {
+       "bytes": 12582912,
+       "t_s": 11.761
+      },
+      {
+       "bytes": 16777216,
+       "t_s": 12.807
+      },
+      {
+       "bytes": 20971520,
+       "t_s": 13.88
+      },
+      {
+       "bytes": 25165824,
+       "t_s": 14.948
+      },
+      {
+       "bytes": 29360128,
+       "t_s": 16.625
+      }
+     ]
+    },
+    "off": {
+     "tag": "r6e2-p3-off",
+     "variant": "off",
+     "pair": 3,
+     "total_s": 11.035,
+     "ttfb_s": 5.313,
+     "bytes": 29795825,
+     "sha_ok": true,
+     "len_ok": true,
+     "headers": {
+      "Accept-Ranges": "bytes",
+      "Content-Length": "29795825",
+      "Content-Type": "application/octet-stream",
+      "X-Ml-Cache": "MISS",
+      "X-Ml-Source": "g7r05q-hub4,registry-1.docker.io"
+     },
+     "handover_count": 0,
+     "probe_count": 0,
+     "handover_lines": [],
+     "probe_lines": [],
+     "parallel_done_lines_full_log": [
+      "time=2026-12-24T19:48:49.447+08:00 level=INFO msg=\"并行填充完成：docker:b:1:sha256:973cd1c1109b3f09e66de7df94ff94586a69c1363c6fa3ceee2dc99f975cdd55 29795825 字节，8 段 × 2 源，用时 5.944s（g7r05q-hub4 1.6MB/s，registry-1.docker.io 0.0MB/s）\""
+     ],
+     "three_states": {
+      "parallel_prefetch_complete": true,
+      "frontier_delivery_complete": true,
+      "handover_genuinely_complete": false
+     },
+     "milestones": [
+      {
+       "bytes": 4194304,
+       "t_s": 6.398
+      },
+      {
+       "bytes": 8388608,
+       "t_s": 6.992
+      },
+      {
+       "bytes": 12582912,
+       "t_s": 7.559
+      },
+      {
+       "bytes": 16777216,
+       "t_s": 8.408
+      },
+      {
+       "bytes": 20971520,
+       "t_s": 9.137
+      },
+      {
+       "bytes": 25165824,
+       "t_s": 9.983
+      },
+      {
+       "bytes": 29360128,
+       "t_s": 11.034
+      }
+     ]
+    }
+   }
+  }
+ },
+ "prod_after": {
+  "started_image": "2026-12-22T02:01:10.977269732Z|ghcr.io/zggnh12345/mirror-lens:3.5.36",
+  "mounts": "[{\"Type\":\"bind\",\"Source\":\"/vol1/1000/docker/mirror-lens/config\",\"Destination\":\"/config\",\"Mode\":\"rw\",\"RW\":true,\"Propagation\":\"rprivate\"},{\"Type\":\"bind\",\"Source\":\"/vol1/1000/docker/mirror-lens/data\",\"Destination\":\"/data\",\"Mode\":\"rw\",\"RW\":true,\"Propagation\":\"rprivate\"}]"
+ },
+ "ts_end": "2026-12-24T19:48:49+0800"
+}
+RC=0

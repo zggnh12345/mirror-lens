@@ -1,0 +1,17 @@
+HEAD=4854f7206296442d83fed44a5f743ae5ea31b006
+ARGV=go test -count=20 -timeout 120m ./internal/gateway/... ./internal/scheduler/... ./internal/cache/... ./internal/store/... ./internal/adapter/... ./internal/safehttp/...
+2026-12-24T17:15:06+08:00
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	5206.911s
+ok  	github.com/zggnh12345/mirror-lens/internal/scheduler	227.874s
+ok  	github.com/zggnh12345/mirror-lens/internal/cache	74.151s
+ok  	github.com/zggnh12345/mirror-lens/internal/store	649.653s
+ok  	github.com/zggnh12345/mirror-lens/internal/store/schema	14.381s
+?   	github.com/zggnh12345/mirror-lens/internal/adapter	[no test files]
+ok  	github.com/zggnh12345/mirror-lens/internal/adapter/ghadapter	0.005s
+ok  	github.com/zggnh12345/mirror-lens/internal/adapter/gitadapter	0.005s
+ok  	github.com/zggnh12345/mirror-lens/internal/adapter/httpadapter	0.004s
+ok  	github.com/zggnh12345/mirror-lens/internal/adapter/raw	0.003s
+ok  	github.com/zggnh12345/mirror-lens/internal/adapter/registryadapter	0.017s
+ok  	github.com/zggnh12345/mirror-lens/internal/safehttp	12.096s
+RC=0
+2026-12-24T18:41:54+08:00

@@ -1,0 +1,9 @@
+HEAD=4854f7206296442d83fed44a5f743ae5ea31b006
+ARGV=static build
+2026-12-24T17:07:45+08:00
+BUILD_RC=0
+/opt/data/cache/scratch/g8-close-4854f72/run_fast.sh: line 77: file: command not found
+NO_NEEDED=OK
+mirror-lens 3.5.37 commit=4854f7206296442d83fed44a5f743ae5ea31b006 built=2026-12-24T09:07:45Z
+7e33dbed3b44269e75092db8f5d899dbb2e3f1bbcf5e3f95999e0c297ff5dc40  /opt/data/cache/scratch/g8-close-4854f72/bin/mirror-lens-cand
+2026-12-24T17:07:47+08:00

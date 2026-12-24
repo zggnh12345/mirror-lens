@@ -1,0 +1,33 @@
+HEAD=4854f7206296442d83fed44a5f743ae5ea31b006
+ARGV=version gate
+2026-12-24T17:07:45+08:00
+./internal/gateway/handover_named_test.go:3:// 3.5.36 冻结任务书 §11 具名测试矩阵（组件级）。
+./internal/gateway/handover_named2_test.go:3:// 3.5.36 冻结具名测试矩阵补充（结算分类、默认路径、身份）。
+./internal/gateway/ho_missing_a_test.go:23:// ---- hoa* helpers (3.5.36 §11 named tests in this file only) ----
+./internal/gateway/ho_missing_c1_test.go:23:// ---- hoc1* helpers (3.5.36 §11.4 named tests in this file only) ----
+./internal/gateway/stream_g6_bench_test.go:20:// 3.5.36 新增符号，同一份字节必须能在基线树与候选树分别编译运行。
+./internal/gateway/stream_g6_bench_test.go:30:// 一致（cmp + sha256sum 核验，见 docs/evidence/3.5.36/g6/PLAN-G6-FREEZE.txt）。
+./internal/gateway/stream_g6_bench_test.go:72:// （共享 fixture，冻结名见任务书 §15.2）。不引用 3.5.36 新增生产符号。
+./internal/gateway/g6_diag_bench_test.go:12:// G6 候选专属诊断 benchmark（任务书 §15.1/§15.2）：三项都引用 3.5.36 新增
+./internal/gateway/g6_diag_bench_test.go:15:// 对照；预算上界冻结在 docs/evidence/3.5.36/g6/PLAN-G6-FREEZE.txt。
+./internal/gateway/handover.go:3:// 3.5.36 P1b/P2：Docker Blob 零停顿后台追赶引擎。
+./internal/gateway/gateway.go:105:	zeroStallHandover  bool                                       // 3.5.36 Blob 零停顿交接内部测试开关（默认 false）
+./internal/gateway/watch.go:134:// 与旧策略（熔断/换源次数/进度上限/giveUp）解耦，供 3.5.36 A1 触发使用。
+./internal/gateway/stream.go:1040:	// 3.5.36：sealed 承载的语义拆为四个独立概念，互不影响。
+./internal/gateway/stream.go:1053:	// 3.5.36 P1：reader generation 注册表与交接运行态统一迁至 handoverController。
+./internal/gateway/stream.go:1109:			// 3.5.36 P1：屏障顺序固定为 cancel/Close 全部 generation →
+./internal/gateway/stream.go:1214:		// 3.5.36：零停顿交接前沿控制器（三类线接口：观测输入 / 控制命令 / 异步事件）。
+./internal/gateway/stream.go:1332:		// 3.5.36：A1 后台探测在此独立求值，不受旧换源禁用影响。
+./internal/gateway/stream.go:1463:		// 3.5.36 P1：Body 按值捕获，goroutine 内不得读会被换源改写的 resp。
+./internal/gateway/stream.go:1523:				// 3.5.36：ring 只在完整成功写完后追加，且早于 putBuf。
+./internal/gateway/handover_controller.go:201:	// P3：并行接入模式。单流路径 parMode=false 时全部谓词/门槛与 3.5.36
+./internal/gateway/parallel.go:1714:// “读满即成功”行为；DEFERRED 供 3.5.36 A1 显式延迟结算（读满不等于内容验证通过）。
+./internal/scheduler/p0_order_test.go:10:// 3.5.36 P0：Sticky 奖励必须有同 kind 新鲜完整 proxy_speed 样本支持，
+./internal/scheduler/probe_token_test.go:9:// 3.5.36 G3-E：ReleaseProbe 后必须清除候选上的 ProbeTok 副本，
+./internal/scheduler/scheduler.go:110:	// StickyEligible / SpeedDegraded 是 3.5.36 P0 排序层输入，构造候选时按同 kind
+./internal/scheduler/scheduler.go:1027:		// 3.5.36 P0：有充分新鲜完整速度样本证实为慢的源进入 degraded 层，
+./internal/store/p0_speed_test.go:9:// 3.5.36 P0：速度证据来自既有 proxy_speed 批量查询——同 kind、16MiB 门槛、
+13:const Version = "3.5.37"
+3.5.37
+RC=0
+2026-12-24T17:07:45+08:00

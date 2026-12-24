@@ -1,0 +1,16 @@
+=== RUN   TestP3SwitchOffEquivalence
+2026/12/24 18:50:50 并行填充完成：docker:blob:abc 9437184 字节，5 段 × 2 源，用时 84ms（镜像A 31.3MB/s，官方 0.0MB/s）
+2026/12/24 18:50:52 分片放弃: range=2097152-4194303 尝试=2 台源 last=Get "http://127.0.0.1:37315/v2/library/x/blobs/sha256:abc": context canceled
+2026/12/24 18:50:52 分片放弃: range=4194304-6291455 尝试=2 台源 last=Get "http://127.0.0.1:37315/v2/library/x/blobs/sha256:abc": context canceled
+2026/12/24 18:50:52 分片放弃: range=6291456-8388607 尝试=2 台源 last=Get "http://127.0.0.1:37315/v2/library/x/blobs/sha256:abc": context canceled
+2026/12/24 18:50:52 分片放弃: range=8388608-9437183 尝试=2 台源 last=Get "http://127.0.0.1:37315/v2/library/x/blobs/sha256:abc": context canceled
+2026/12/24 18:50:52 并行填充：交付第 0 段失败，断开: client gone
+2026/12/24 18:50:54 分片响应异常: 源=127.0.0.1:37929 range=2097152-4194303 status=500 content-range="" content-length=0
+2026/12/24 18:50:54 分片响应异常: 源=127.0.0.1:37929 range=8388608-9437183 status=500 content-range="" content-length=0
+2026/12/24 18:50:54 分片响应异常: 源=127.0.0.1:37929 range=4194304-6291455 status=500 content-range="" content-length=0
+2026/12/24 18:50:54 分片响应异常: 源=127.0.0.1:37929 range=6291456-8388607 status=500 content-range="" content-length=0
+2026/12/24 18:50:54 并行填充完成：docker:blob:abc 9437184 字节，5 段 × 2 源，用时 30ms（镜像A 0.0MB/s，官方 0.0MB/s）
+    p3_equiv_test.go:158: written /opt/data/cache/scratch/g8-close-4854f72/g6/equivalence-cand.json
+--- PASS: TestP3SwitchOffEquivalence (4.39s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	4.400s
