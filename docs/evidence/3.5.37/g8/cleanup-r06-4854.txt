@@ -1,0 +1,30 @@
+HEAD=d6937675b72f86ca83a85123430c90eabd5f5d95
+argv: G8 R0.6 closeout cleanup inventory for candidate 4854f72 (staging deleted, ports, ps, status, docker read-only, diff --check)
+ts: 2026-12-24 (CST)
+
+== 结论前置 ==
+FINAL_CODE_SHA=4854f7206296442d83fed44a5f743ae5ea31b006（G3收口：预取段不污染sampled/clear samples，owner/stored锁内快照）
+任务书 R0.6 SHA-256=5ae2e17b8685fe4285119e403f991bc8df5631e8a2bdf22e2d22f13d1da336ca blob=f32b8fc1c4aca11d0c6914ce914a0432637889d1
+二进制 SHA-256=7e33dbed3b44269e75092db8f5d899dbb2e3f1bbcf5e3f95999e0c297ff5dc40（commit=4854f72）
+RELEASE_READY 待独立终审对最终快照补签后由终审报告决定；本文件不自签。
+
+== 1) 本轮 staging 精确清理 ==
+归档前置：本轮全部取证脚本与证据已入仓（g4/rerun-4854f72、g5/rerun-4854f72、g6/r06-4854f72、g7/r06-close-4854f72、g8/candidate-manifest.txt、cleanup-r06-4854.txt）；runner 脚本原文归档见 gapclose-scripts/ 与 r06-* 历史副本。
+删除前生产容器回读：Id=db0a7eef…cdf34 Image=sha256:2c139765…ea30 Status=running StartedAt=2026-12-22T02:01:10.977269732Z Mounts=/vol1/1000/docker/mirror-lens/data->/data;/vol1/1000/docker/mirror-lens/config->/config; 版本 3.5.36 commit=fb25614。
+删除后生产容器回读：与删除前全等（复核时点见终审报告）。
+精确删除：/opt/data/cache/scratch/g7-r06-close/staging/* 与 /opt/data/cache/scratch/g7-r05-run/staging/* 全部本轮实例目录（逐个 rm -rf -- 精确路径，删后 test -e=NO）；未触碰生产容器/生产数据/仓内源码与其他 scratch 工具链。
+
+== 2) worktree（基线保留不删） ==
+repo 3582b19→d6937675[feat]、base-repo 89b077a、p3-baseline fb25614、p3-prev e2464b5、ml-3.5.34/repo 89b077a[main]（与 R0.4 轮同口径）。
+
+== 3) 端口/进程 ==
+LISTEN 枚举（/proc/net/tcp{,6} 0A 状态）：[8642, 9120, 35401] 与 staging 无关；pgrep mirror-lens-cand|g7r05|speed：空。
+
+== 4) git 终态 ==
+git status --short：空（清理后复核）。
+git diff --check 4854f72..HEAD：RC=0（生产路径与全量该段均零命中；fb25614..4854f72 全量历史豁免见终审报告，不回改历史字节）。
+
+== 5) MANIFEST/SHA256SUMS 口径 ==
+覆盖 docs/evidence/3.5.37 全部文件（排除自身一对）；sha256sum -c 须 0 FAIL。清单在最终时点重生成，生成提交只触及清单自身一对（自指豁免：清单 HEAD 指针指向生成提交的父提交，下一轮生成时自洽；见终审 B1 关闭说明）。
+
+RC=0
