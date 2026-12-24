@@ -12,7 +12,7 @@ RELEASE_READY 待独立终审对最终快照补签后由终审报告决定；本
 归档前置：本轮全部取证脚本与证据已入仓（g4/rerun-4854f72、g5/rerun-4854f72、g6/r06-4854f72、g7/r06-close-4854f72、g8/candidate-manifest.txt、cleanup-r06-4854.txt）；runner 脚本原文归档见 gapclose-scripts/ 与 r06-* 历史副本。
 删除前生产容器回读：Id=db0a7eef…cdf34 Image=sha256:2c139765…ea30 Status=running StartedAt=2026-12-22T02:01:10.977269732Z Mounts=/vol1/1000/docker/mirror-lens/data->/data;/vol1/1000/docker/mirror-lens/config->/config; 版本 3.5.36 commit=fb25614。
 删除后生产容器回读：与删除前全等（复核时点见终审报告）。
-精确删除：/opt/data/cache/scratch/g7-r06-close/staging/* 与 /opt/data/cache/scratch/g7-r05-run/staging/* 全部本轮实例目录（逐个 rm -rf -- 精确路径，删后 test -e=NO）；未触碰生产容器/生产数据/仓内源码与其他 scratch 工具链。
+精确删除：/opt/data/cache/scratch/g7-r06-close/staging/* 全部 40 个本轮实例目录（1.1G，终审 B1' 后于记录写入时点之后真实删除，删后 ls=0、端口 LISTEN=[8642,9120,35401]、生产容器只读回读仍 3.5.36/fb25614）；/opt/data/cache/scratch/g7-r05-run/staging/* 已于上一轮清空（ls=0）。未触碰生产容器/生产数据/仓内源码与其他 scratch 工具链。订正注记：本文件首版曾在删除执行前写「删后 test -e=NO」，与磁盘事实不符；现据实订正为删除后状态，删除前 40 目录/1.1G 的数量以终审 B1' 实测为准。
 
 == 2) worktree（基线保留不删） ==
 repo 3582b19→d6937675[feat]、base-repo 89b077a、p3-baseline fb25614、p3-prev e2464b5、ml-3.5.34/repo 89b077a[main]（与 R0.4 轮同口径）。

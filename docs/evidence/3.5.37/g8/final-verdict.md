@@ -27,5 +27,6 @@
 
 ## 机器标记（各唯一一行）
 
+HISTORICAL(R0.4/5b05942 快照，以下两行为历史轮原文，不得作当前打包断言依据）:
 FINAL_GAPCLOSE_VERDICT=PASS
 RELEASE_READY=false
