@@ -17,7 +17,7 @@ T17/死区修复：fa17de1（T17 跨段 Frontier Owner 晋升与 §3.7 同源跨
   G5 PASS（43 项具名+race DATA_RACE_COUNT=0；机制 PASS，提速在 G5 口径 NOT_DEMONSTRATED 由 G7 承接）
   G6 PASS（三子门合取：A/A PASS、正式对照 PASS、诊断+TTFB+等价性 PASS）
   G7 PASS（新证据 g7/r06-close-4854f72：1 PASS、2 补采触发 PASS、3/4/5/6/7 PASS、8 第3批 PASS 中位改善 61.39%、worst −28.65%）
-  G8：清理见本目录 cleanup-r06.txt（R0.6 轮）与后续 cleanup-r06-4854.txt；终审见 final-verdict-r06.md（独立终审对最终快照补签后以此文件名入仓；未签发前该引用为前向指针）
+  G8：清理见本目录 cleanup-r06.txt（R0.6 轮）与后续 cleanup-r06-4854.txt；终审见 final-verdict-r06.md（独立终审对 489d58c 快照签发 PASS，已以此文件名入仓；同目录 FINAL_GAPCLOSE_VERDICT.txt 为唯一裸绑定行）
 证据摘要：docs/evidence/3.5.37/MANIFEST.txt file_count 以清单内 file_count 行为准；SHA256SUMS 排除自身一对（自指口径见 cleanup-r06.txt §6）
 镜像身份声明：本版不要求绑定镜像；本地静态二进制按上行 SHA 台账。生产容器仍为 3.5.36（commit fb25614），候选未部署。
 外部边界：未 push、未 tag、未 Release、未合并 main、未部署（§12）。
