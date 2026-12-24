@@ -1,0 +1,149 @@
+HEAD=4b783da3f12570f6616b650c2da4b58118a0d970
+argv: phaseverify
+ts: 2026-12-24T07:33:57+0800
+
+{
+ "rounds": [
+  {
+   "round": 1,
+   "quiet_reached": true,
+   "quiet_off": 285.5,
+   "s_hist": [
+    {
+     "off": 135.0,
+     "s": 1,
+     "ns": 10
+    },
+    {
+     "off": 150.0,
+     "s": 1,
+     "ns": 10
+    }
+   ],
+   "before": {
+    "s": 1,
+    "ns": 10,
+    "tot": 11
+   },
+   "dl": {
+    "http": 200,
+    "bytes": 29795825,
+    "sha_ok": true,
+    "total_s": 10.545
+   },
+   "samples": [
+    {
+     "at": 2,
+     "s": 6,
+     "ns": 10,
+     "tot": 16
+    },
+    {
+     "at": 30,
+     "s": 6,
+     "ns": 10,
+     "tot": 16
+    },
+    {
+     "at": 60,
+     "s": 1,
+     "ns": 10,
+     "tot": 11
+    },
+    {
+     "at": 90,
+     "s": 1,
+     "ns": 10,
+     "tot": 11
+    },
+    {
+     "at": 120,
+     "s": 1,
+     "ns": 10,
+     "tot": 11
+    }
+   ]
+  },
+  {
+   "round": 2,
+   "quiet_reached": true,
+   "quiet_off": 283.8,
+   "s_hist": [
+    {
+     "off": 135.0,
+     "s": 1,
+     "ns": 10
+    },
+    {
+     "off": 150.0,
+     "s": 1,
+     "ns": 10
+    }
+   ],
+   "before": {
+    "s": 1,
+    "ns": 10,
+    "tot": 11
+   },
+   "dl": {
+    "http": 200,
+    "bytes": 29795825,
+    "sha_ok": true,
+    "total_s": 8.826
+   },
+   "samples": [
+    {
+     "at": 2,
+     "s": 6,
+     "ns": 10,
+     "tot": 16
+    },
+    {
+     "at": 30,
+     "s": 6,
+     "ns": 10,
+     "tot": 16
+    },
+    {
+     "at": 60,
+     "s": 1,
+     "ns": 10,
+     "tot": 11
+    },
+    {
+     "at": 90,
+     "s": 1,
+     "ns": 10,
+     "tot": 11
+    },
+    {
+     "at": 120,
+     "s": 1,
+     "ns": 10,
+     "tot": 11
+    }
+   ]
+  }
+ ],
+ "evals": [
+  {
+   "round": 1,
+   "at2_s_le_lim": false,
+   "ns_ok": true,
+   "end_s_ok": true,
+   "reached_in_30_60": true,
+   "flat": true,
+   "r06_socket_pass": true
+  },
+  {
+   "round": 2,
+   "at2_s_le_lim": false,
+   "ns_ok": true,
+   "end_s_ok": true,
+   "reached_in_30_60": true,
+   "flat": true,
+   "r06_socket_pass": true
+  }
+ ]
+}
+RC=0

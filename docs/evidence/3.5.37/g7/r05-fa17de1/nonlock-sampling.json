@@ -1,0 +1,207 @@
+HEAD=459c756db0c1cadfcf2bf6b20fe71961d20326c9
+argv: nonlock
+ts: 2026-12-24T07:59:44+0800
+
+[
+ {
+  "round": 1,
+  "quiet": true,
+  "q": [
+   {
+    "target_off": 60,
+    "real_off": 60.0,
+    "s": 37,
+    "ns": 10
+   },
+   {
+    "target_off": 75,
+    "real_off": 75.0,
+    "s": 70,
+    "ns": 10
+   },
+   {
+    "target_off": 90,
+    "real_off": 90.0,
+    "s": 63,
+    "ns": 10
+   },
+   {
+    "target_off": 105,
+    "real_off": 105.0,
+    "s": 57,
+    "ns": 10
+   },
+   {
+    "target_off": 120,
+    "real_off": 120.0,
+    "s": 47,
+    "ns": 10
+   },
+   {
+    "target_off": 135,
+    "real_off": 135.0,
+    "s": 1,
+    "ns": 10
+   },
+   {
+    "target_off": 150,
+    "real_off": 150.0,
+    "s": 1,
+    "ns": 10
+   }
+  ],
+  "before": {
+   "s": 1,
+   "ns": 10
+  },
+  "ss": [
+   {
+    "t": 2,
+    "off": 2.0,
+    "s": 6,
+    "ns": 10
+   },
+   {
+    "t": 23,
+    "off": 23.0,
+    "s": 12,
+    "ns": 10
+   },
+   {
+    "t": 47,
+    "off": 47.0,
+    "s": 6,
+    "ns": 10
+   },
+   {
+    "t": 67,
+    "off": 67.0,
+    "s": 1,
+    "ns": 10
+   },
+   {
+    "t": 91,
+    "off": 91.0,
+    "s": 8,
+    "ns": 10
+   },
+   {
+    "t": 120,
+    "off": 120.0,
+    "s": 8,
+    "ns": 10
+   }
+  ],
+  "dl_ok": true,
+  "eval_floor1": {
+   "c1_ns": true,
+   "at2": false,
+   "reached": true,
+   "flat": false,
+   "c2": false,
+   "end_le_lim": false,
+   "PASS_strict": false
+  }
+ },
+ {
+  "round": 2,
+  "quiet": true,
+  "q": [
+   {
+    "target_off": 60,
+    "real_off": 60.0,
+    "s": 37,
+    "ns": 10
+   },
+   {
+    "target_off": 75,
+    "real_off": 75.0,
+    "s": 66,
+    "ns": 10
+   },
+   {
+    "target_off": 90,
+    "real_off": 90.0,
+    "s": 63,
+    "ns": 10
+   },
+   {
+    "target_off": 105,
+    "real_off": 105.0,
+    "s": 57,
+    "ns": 10
+   },
+   {
+    "target_off": 120,
+    "real_off": 120.0,
+    "s": 47,
+    "ns": 10
+   },
+   {
+    "target_off": 135,
+    "real_off": 135.0,
+    "s": 1,
+    "ns": 10
+   },
+   {
+    "target_off": 150,
+    "real_off": 150.0,
+    "s": 1,
+    "ns": 10
+   }
+  ],
+  "before": {
+   "s": 1,
+   "ns": 10
+  },
+  "ss": [
+   {
+    "t": 2,
+    "off": 2.0,
+    "s": 11,
+    "ns": 10
+   },
+   {
+    "t": 23,
+    "off": 23.0,
+    "s": 6,
+    "ns": 10
+   },
+   {
+    "t": 47,
+    "off": 47.0,
+    "s": 6,
+    "ns": 10
+   },
+   {
+    "t": 67,
+    "off": 67.0,
+    "s": 6,
+    "ns": 10
+   },
+   {
+    "t": 91,
+    "off": 91.0,
+    "s": 6,
+    "ns": 10
+   },
+   {
+    "t": 120,
+    "off": 120.0,
+    "s": 6,
+    "ns": 10
+   }
+  ],
+  "dl_ok": true,
+  "eval_floor1": {
+   "c1_ns": true,
+   "at2": false,
+   "reached": false,
+   "flat": false,
+   "c2": false,
+   "end_le_lim": false,
+   "PASS_strict": false
+  }
+ }
+]
+RC=0

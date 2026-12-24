@@ -1,0 +1,545 @@
+HEAD=b788e0248dd88a01e56ee682bdddc1a45b2926a8
+argv: phase_g76 R0.6
+ts: 2026-12-24T09:51:29+0800
+
+{
+ "ts_start": "2026-12-24T09:44:03+0800",
+ "prod_before": {
+  "started_image": "2026-12-22T02:01:10.977269732Z|ghcr.io/zggnh12345/mirror-lens:3.5.36",
+  "mounts": "[{\"Type\":\"bind\",\"Source\":\"/vol1/1000/docker/mirror-lens/data\",\"Destination\":\"/data\",\"Mode\":\"rw\",\"RW\":true,\"Propagation\":\"rprivate\"},{\"Type\":\"bind\",\"Source\":\"/vol1/1000/docker/mirror-lens/config\",\"Destination\":\"/config\",\"Mode\":\"rw\",\"RW\":true,\"Propagation\":\"rprivate\"}]"
+ },
+ "runner": "phase_g76 R0.6 (fd_g7_verdict 按 §7.3 表 G7 行, fail-closed)",
+ "argv": "python3 g7r05.py g76",
+ "floor": {
+  "series": [
+   {
+    "at_s": 0,
+    "offset_s": 0.0,
+    "counts": {
+     "socket": 3,
+     "file": 7,
+     "pipe": 0,
+     "anon": 2,
+     "dev": 1,
+     "unknown": 0,
+     "file_paths": [
+      "/opt/data/cache/scratch/g7-r05-run/logs/g76-floor-r06.log",
+      "/opt/data/cache/scratch/g7-r05-run/logs/g76-floor-r06.log",
+      "/sys/fs/cgroup/cpu.max",
+      "/opt/data/cache/scratch/g7-r05-run/staging/g76-floor-r06/data/.mirror-lens.lock",
+      "/opt/data/cache/scratch/g7-r05-run/staging/g76-floor-r06/data/mirror-lens.db",
+      "/opt/data/cache/scratch/g7-r05-run/staging/g76-floor-r06/data/mirror-lens.db-wal",
+      "/opt/data/cache/scratch/g7-r05-run/staging/g76-floor-r06/data/mirror-lens.db-shm"
+     ],
+     "non_socket": 10,
+     "total": 13
+    }
+   },
+   {
+    "at_s": 15,
+    "offset_s": 15.0,
+    "counts": {
+     "socket": 22,
+     "file": 7,
+     "pipe": 0,
+     "anon": 2,
+     "dev": 1,
+     "unknown": 0,
+     "file_paths": [
+      "/opt/data/cache/scratch/g7-r05-run/logs/g76-floor-r06.log",
+      "/opt/data/cache/scratch/g7-r05-run/logs/g76-floor-r06.log",
+      "/sys/fs/cgroup/cpu.max",
+      "/opt/data/cache/scratch/g7-r05-run/staging/g76-floor-r06/data/.mirror-lens.lock",
+      "/opt/data/cache/scratch/g7-r05-run/staging/g76-floor-r06/data/mirror-lens.db",
+      "/opt/data/cache/scratch/g7-r05-run/staging/g76-floor-r06/data/mirror-lens.db-wal",
+      "/opt/data/cache/scratch/g7-r05-run/staging/g76-floor-r06/data/mirror-lens.db-shm"
+     ],
+     "non_socket": 10,
+     "total": 32
+    }
+   },
+   {
+    "at_s": 30,
+    "offset_s": 30.0,
+    "counts": {
+     "socket": 22,
+     "file": 7,
+     "pipe": 0,
+     "anon": 2,
+     "dev": 1,
+     "unknown": 0,
+     "file_paths": [
+      "/opt/data/cache/scratch/g7-r05-run/logs/g76-floor-r06.log",
+      "/opt/data/cache/scratch/g7-r05-run/logs/g76-floor-r06.log",
+      "/sys/fs/cgroup/cpu.max",
+      "/opt/data/cache/scratch/g7-r05-run/staging/g76-floor-r06/data/.mirror-lens.lock",
+      "/opt/data/cache/scratch/g7-r05-run/staging/g76-floor-r06/data/mirror-lens.db",
+      "/opt/data/cache/scratch/g7-r05-run/staging/g76-floor-r06/data/mirror-lens.db-wal",
+      "/opt/data/cache/scratch/g7-r05-run/staging/g76-floor-r06/data/mirror-lens.db-shm"
+     ],
+     "non_socket": 10,
+     "total": 32
+    }
+   },
+   {
+    "at_s": 45,
+    "offset_s": 45.0,
+    "counts": {
+     "socket": 26,
+     "file": 7,
+     "pipe": 0,
+     "anon": 2,
+     "dev": 1,
+     "unknown": 0,
+     "file_paths": [
+      "/opt/data/cache/scratch/g7-r05-run/logs/g76-floor-r06.log",
+      "/opt/data/cache/scratch/g7-r05-run/logs/g76-floor-r06.log",
+      "/sys/fs/cgroup/cpu.max",
+      "/opt/data/cache/scratch/g7-r05-run/staging/g76-floor-r06/data/.mirror-lens.lock",
+      "/opt/data/cache/scratch/g7-r05-run/staging/g76-floor-r06/data/mirror-lens.db",
+      "/opt/data/cache/scratch/g7-r05-run/staging/g76-floor-r06/data/mirror-lens.db-wal",
+      "/opt/data/cache/scratch/g7-r05-run/staging/g76-floor-r06/data/mirror-lens.db-shm"
+     ],
+     "non_socket": 10,
+     "total": 36
+    }
+   },
+   {
+    "at_s": 60,
+    "offset_s": 60.0,
+    "counts": {
+     "socket": 33,
+     "file": 7,
+     "pipe": 0,
+     "anon": 2,
+     "dev": 1,
+     "unknown": 0,
+     "file_paths": [
+      "/opt/data/cache/scratch/g7-r05-run/logs/g76-floor-r06.log",
+      "/opt/data/cache/scratch/g7-r05-run/logs/g76-floor-r06.log",
+      "/sys/fs/cgroup/cpu.max",
+      "/opt/data/cache/scratch/g7-r05-run/staging/g76-floor-r06/data/.mirror-lens.lock",
+      "/opt/data/cache/scratch/g7-r05-run/staging/g76-floor-r06/data/mirror-lens.db",
+      "/opt/data/cache/scratch/g7-r05-run/staging/g76-floor-r06/data/mirror-lens.db-wal",
+      "/opt/data/cache/scratch/g7-r05-run/staging/g76-floor-r06/data/mirror-lens.db-shm"
+     ],
+     "non_socket": 10,
+     "total": 43
+    }
+   },
+   {
+    "at_s": 75,
+    "offset_s": 75.0,
+    "counts": {
+     "socket": 13,
+     "file": 7,
+     "pipe": 0,
+     "anon": 2,
+     "dev": 1,
+     "unknown": 0,
+     "file_paths": [
+      "/opt/data/cache/scratch/g7-r05-run/logs/g76-floor-r06.log",
+      "/opt/data/cache/scratch/g7-r05-run/logs/g76-floor-r06.log",
+      "/sys/fs/cgroup/cpu.max",
+      "/opt/data/cache/scratch/g7-r05-run/staging/g76-floor-r06/data/.mirror-lens.lock",
+      "/opt/data/cache/scratch/g7-r05-run/staging/g76-floor-r06/data/mirror-lens.db",
+      "/opt/data/cache/scratch/g7-r05-run/staging/g76-floor-r06/data/mirror-lens.db-wal",
+      "/opt/data/cache/scratch/g7-r05-run/staging/g76-floor-r06/data/mirror-lens.db-shm"
+     ],
+     "non_socket": 10,
+     "total": 23
+    }
+   },
+   {
+    "at_s": 90,
+    "offset_s": 90.0,
+    "counts": {
+     "socket": 12,
+     "file": 7,
+     "pipe": 0,
+     "anon": 2,
+     "dev": 1,
+     "unknown": 0,
+     "file_paths": [
+      "/opt/data/cache/scratch/g7-r05-run/logs/g76-floor-r06.log",
+      "/opt/data/cache/scratch/g7-r05-run/logs/g76-floor-r06.log",
+      "/sys/fs/cgroup/cpu.max",
+      "/opt/data/cache/scratch/g7-r05-run/staging/g76-floor-r06/data/.mirror-lens.lock",
+      "/opt/data/cache/scratch/g7-r05-run/staging/g76-floor-r06/data/mirror-lens.db",
+      "/opt/data/cache/scratch/g7-r05-run/staging/g76-floor-r06/data/mirror-lens.db-wal",
+      "/opt/data/cache/scratch/g7-r05-run/staging/g76-floor-r06/data/mirror-lens.db-shm"
+     ],
+     "non_socket": 10,
+     "total": 22
+    }
+   },
+   {
+    "at_s": 105,
+    "offset_s": 105.0,
+    "counts": {
+     "socket": 12,
+     "file": 7,
+     "pipe": 0,
+     "anon": 2,
+     "dev": 1,
+     "unknown": 0,
+     "file_paths": [
+      "/opt/data/cache/scratch/g7-r05-run/logs/g76-floor-r06.log",
+      "/opt/data/cache/scratch/g7-r05-run/logs/g76-floor-r06.log",
+      "/sys/fs/cgroup/cpu.max",
+      "/opt/data/cache/scratch/g7-r05-run/staging/g76-floor-r06/data/.mirror-lens.lock",
+      "/opt/data/cache/scratch/g7-r05-run/staging/g76-floor-r06/data/mirror-lens.db",
+      "/opt/data/cache/scratch/g7-r05-run/staging/g76-floor-r06/data/mirror-lens.db-wal",
+      "/opt/data/cache/scratch/g7-r05-run/staging/g76-floor-r06/data/mirror-lens.db-shm"
+     ],
+     "non_socket": 10,
+     "total": 22
+    }
+   },
+   {
+    "at_s": 120,
+    "offset_s": 120.0,
+    "counts": {
+     "socket": 1,
+     "file": 7,
+     "pipe": 0,
+     "anon": 2,
+     "dev": 1,
+     "unknown": 0,
+     "file_paths": [
+      "/opt/data/cache/scratch/g7-r05-run/logs/g76-floor-r06.log",
+      "/opt/data/cache/scratch/g7-r05-run/logs/g76-floor-r06.log",
+      "/sys/fs/cgroup/cpu.max",
+      "/opt/data/cache/scratch/g7-r05-run/staging/g76-floor-r06/data/.mirror-lens.lock",
+      "/opt/data/cache/scratch/g7-r05-run/staging/g76-floor-r06/data/mirror-lens.db",
+      "/opt/data/cache/scratch/g7-r05-run/staging/g76-floor-r06/data/mirror-lens.db-wal",
+      "/opt/data/cache/scratch/g7-r05-run/staging/g76-floor-r06/data/mirror-lens.db-shm"
+     ],
+     "non_socket": 10,
+     "total": 11
+    }
+   },
+   {
+    "at_s": 135,
+    "offset_s": 135.0,
+    "counts": {
+     "socket": 1,
+     "file": 7,
+     "pipe": 0,
+     "anon": 2,
+     "dev": 1,
+     "unknown": 0,
+     "file_paths": [
+      "/opt/data/cache/scratch/g7-r05-run/logs/g76-floor-r06.log",
+      "/opt/data/cache/scratch/g7-r05-run/logs/g76-floor-r06.log",
+      "/sys/fs/cgroup/cpu.max",
+      "/opt/data/cache/scratch/g7-r05-run/staging/g76-floor-r06/data/.mirror-lens.lock",
+      "/opt/data/cache/scratch/g7-r05-run/staging/g76-floor-r06/data/mirror-lens.db",
+      "/opt/data/cache/scratch/g7-r05-run/staging/g76-floor-r06/data/mirror-lens.db-wal",
+      "/opt/data/cache/scratch/g7-r05-run/staging/g76-floor-r06/data/mirror-lens.db-shm"
+     ],
+     "non_socket": 10,
+     "total": 11
+    }
+   },
+   {
+    "at_s": 150,
+    "offset_s": 150.0,
+    "counts": {
+     "socket": 1,
+     "file": 7,
+     "pipe": 0,
+     "anon": 2,
+     "dev": 1,
+     "unknown": 0,
+     "file_paths": [
+      "/opt/data/cache/scratch/g7-r05-run/logs/g76-floor-r06.log",
+      "/opt/data/cache/scratch/g7-r05-run/logs/g76-floor-r06.log",
+      "/sys/fs/cgroup/cpu.max",
+      "/opt/data/cache/scratch/g7-r05-run/staging/g76-floor-r06/data/.mirror-lens.lock",
+      "/opt/data/cache/scratch/g7-r05-run/staging/g76-floor-r06/data/mirror-lens.db",
+      "/opt/data/cache/scratch/g7-r05-run/staging/g76-floor-r06/data/mirror-lens.db-wal",
+      "/opt/data/cache/scratch/g7-r05-run/staging/g76-floor-r06/data/mirror-lens.db-shm"
+     ],
+     "non_socket": 10,
+     "total": 11
+    }
+   },
+   {
+    "at_s": 165,
+    "offset_s": 165.0,
+    "counts": {
+     "socket": 1,
+     "file": 7,
+     "pipe": 0,
+     "anon": 2,
+     "dev": 1,
+     "unknown": 0,
+     "file_paths": [
+      "/opt/data/cache/scratch/g7-r05-run/logs/g76-floor-r06.log",
+      "/opt/data/cache/scratch/g7-r05-run/logs/g76-floor-r06.log",
+      "/sys/fs/cgroup/cpu.max",
+      "/opt/data/cache/scratch/g7-r05-run/staging/g76-floor-r06/data/.mirror-lens.lock",
+      "/opt/data/cache/scratch/g7-r05-run/staging/g76-floor-r06/data/mirror-lens.db",
+      "/opt/data/cache/scratch/g7-r05-run/staging/g76-floor-r06/data/mirror-lens.db-wal",
+      "/opt/data/cache/scratch/g7-r05-run/staging/g76-floor-r06/data/mirror-lens.db-shm"
+     ],
+     "non_socket": 10,
+     "total": 11
+    }
+   },
+   {
+    "at_s": 180,
+    "offset_s": 180.0,
+    "counts": {
+     "socket": 1,
+     "file": 7,
+     "pipe": 0,
+     "anon": 2,
+     "dev": 1,
+     "unknown": 0,
+     "file_paths": [
+      "/opt/data/cache/scratch/g7-r05-run/logs/g76-floor-r06.log",
+      "/opt/data/cache/scratch/g7-r05-run/logs/g76-floor-r06.log",
+      "/sys/fs/cgroup/cpu.max",
+      "/opt/data/cache/scratch/g7-r05-run/staging/g76-floor-r06/data/.mirror-lens.lock",
+      "/opt/data/cache/scratch/g7-r05-run/staging/g76-floor-r06/data/mirror-lens.db",
+      "/opt/data/cache/scratch/g7-r05-run/staging/g76-floor-r06/data/mirror-lens.db-wal",
+      "/opt/data/cache/scratch/g7-r05-run/staging/g76-floor-r06/data/mirror-lens.db-shm"
+     ],
+     "non_socket": 10,
+     "total": 11
+    }
+   }
+  ],
+  "last": {
+   "socket": 1,
+   "file": 7,
+   "pipe": 0,
+   "anon": 2,
+   "dev": 1,
+   "unknown": 0,
+   "file_paths": [
+    "/opt/data/cache/scratch/g7-r05-run/logs/g76-floor-r06.log",
+    "/opt/data/cache/scratch/g7-r05-run/logs/g76-floor-r06.log",
+    "/sys/fs/cgroup/cpu.max",
+    "/opt/data/cache/scratch/g7-r05-run/staging/g76-floor-r06/data/.mirror-lens.lock",
+    "/opt/data/cache/scratch/g7-r05-run/staging/g76-floor-r06/data/mirror-lens.db",
+    "/opt/data/cache/scratch/g7-r05-run/staging/g76-floor-r06/data/mirror-lens.db-wal",
+    "/opt/data/cache/scratch/g7-r05-run/staging/g76-floor-r06/data/mirror-lens.db-shm"
+   ],
+   "non_socket": 10,
+   "total": 11
+  },
+  "stable": true
+ },
+ "floor_stop_ok": true,
+ "quiet_series": [
+  {
+   "off": 60.001,
+   "socket": 31
+  },
+  {
+   "off": 75.0,
+   "socket": 18
+  },
+  {
+   "off": 90.0,
+   "socket": 12
+  },
+  {
+   "off": 105.0,
+   "socket": 11
+  },
+  {
+   "off": 120.0,
+   "socket": 1
+  },
+  {
+   "off": 135.0,
+   "socket": 1
+  }
+ ],
+ "quiet_ok": true,
+ "quiet_wait_s": 135.0,
+ "scenario_dl": {
+  "http": 200,
+  "bytes": 29795825,
+  "sha_ok": true,
+  "total_s": 10.051
+ },
+ "scenario_dl_elapsed": 10.051,
+ "before": {
+  "socket": 1,
+  "file": 7,
+  "pipe": 0,
+  "anon": 2,
+  "dev": 1,
+  "unknown": 0,
+  "file_paths": [
+   "/opt/data/cache/scratch/g7-r05-run/logs/g76-loaded-r06.log",
+   "/opt/data/cache/scratch/g7-r05-run/logs/g76-loaded-r06.log",
+   "/sys/fs/cgroup/cpu.max",
+   "/opt/data/cache/scratch/g7-r05-run/staging/g76-loaded-r06/data/.mirror-lens.lock",
+   "/opt/data/cache/scratch/g7-r05-run/staging/g76-loaded-r06/data/mirror-lens.db",
+   "/opt/data/cache/scratch/g7-r05-run/staging/g76-loaded-r06/data/mirror-lens.db-wal",
+   "/opt/data/cache/scratch/g7-r05-run/staging/g76-loaded-r06/data/mirror-lens.db-shm"
+  ],
+  "non_socket": 10,
+  "total": 11
+ },
+ "after_samples": [
+  {
+   "at_s": 2,
+   "offset_s": 2.0,
+   "alive": true,
+   "counts": {
+    "socket": 6,
+    "file": 7,
+    "pipe": 0,
+    "anon": 2,
+    "dev": 1,
+    "unknown": 0,
+    "file_paths": [
+     "/opt/data/cache/scratch/g7-r05-run/logs/g76-loaded-r06.log",
+     "/opt/data/cache/scratch/g7-r05-run/logs/g76-loaded-r06.log",
+     "/sys/fs/cgroup/cpu.max",
+     "/opt/data/cache/scratch/g7-r05-run/staging/g76-loaded-r06/data/.mirror-lens.lock",
+     "/opt/data/cache/scratch/g7-r05-run/staging/g76-loaded-r06/data/mirror-lens.db",
+     "/opt/data/cache/scratch/g7-r05-run/staging/g76-loaded-r06/data/mirror-lens.db-wal",
+     "/opt/data/cache/scratch/g7-r05-run/staging/g76-loaded-r06/data/mirror-lens.db-shm"
+    ],
+    "non_socket": 10,
+    "total": 16
+   }
+  },
+  {
+   "at_s": 30,
+   "offset_s": 30.0,
+   "alive": true,
+   "counts": {
+    "socket": 6,
+    "file": 7,
+    "pipe": 0,
+    "anon": 2,
+    "dev": 1,
+    "unknown": 0,
+    "file_paths": [
+     "/opt/data/cache/scratch/g7-r05-run/logs/g76-loaded-r06.log",
+     "/opt/data/cache/scratch/g7-r05-run/logs/g76-loaded-r06.log",
+     "/sys/fs/cgroup/cpu.max",
+     "/opt/data/cache/scratch/g7-r05-run/staging/g76-loaded-r06/data/.mirror-lens.lock",
+     "/opt/data/cache/scratch/g7-r05-run/staging/g76-loaded-r06/data/mirror-lens.db",
+     "/opt/data/cache/scratch/g7-r05-run/staging/g76-loaded-r06/data/mirror-lens.db-wal",
+     "/opt/data/cache/scratch/g7-r05-run/staging/g76-loaded-r06/data/mirror-lens.db-shm"
+    ],
+    "non_socket": 10,
+    "total": 16
+   }
+  },
+  {
+   "at_s": 60,
+   "offset_s": 60.0,
+   "alive": true,
+   "counts": {
+    "socket": 1,
+    "file": 7,
+    "pipe": 0,
+    "anon": 2,
+    "dev": 1,
+    "unknown": 0,
+    "file_paths": [
+     "/opt/data/cache/scratch/g7-r05-run/logs/g76-loaded-r06.log",
+     "/opt/data/cache/scratch/g7-r05-run/logs/g76-loaded-r06.log",
+     "/sys/fs/cgroup/cpu.max",
+     "/opt/data/cache/scratch/g7-r05-run/staging/g76-loaded-r06/data/.mirror-lens.lock",
+     "/opt/data/cache/scratch/g7-r05-run/staging/g76-loaded-r06/data/mirror-lens.db",
+     "/opt/data/cache/scratch/g7-r05-run/staging/g76-loaded-r06/data/mirror-lens.db-wal",
+     "/opt/data/cache/scratch/g7-r05-run/staging/g76-loaded-r06/data/mirror-lens.db-shm"
+    ],
+    "non_socket": 10,
+    "total": 11
+   }
+  },
+  {
+   "at_s": 90,
+   "offset_s": 90.0,
+   "alive": true,
+   "counts": {
+    "socket": 1,
+    "file": 7,
+    "pipe": 0,
+    "anon": 2,
+    "dev": 1,
+    "unknown": 0,
+    "file_paths": [
+     "/opt/data/cache/scratch/g7-r05-run/logs/g76-loaded-r06.log",
+     "/opt/data/cache/scratch/g7-r05-run/logs/g76-loaded-r06.log",
+     "/sys/fs/cgroup/cpu.max",
+     "/opt/data/cache/scratch/g7-r05-run/staging/g76-loaded-r06/data/.mirror-lens.lock",
+     "/opt/data/cache/scratch/g7-r05-run/staging/g76-loaded-r06/data/mirror-lens.db",
+     "/opt/data/cache/scratch/g7-r05-run/staging/g76-loaded-r06/data/mirror-lens.db-wal",
+     "/opt/data/cache/scratch/g7-r05-run/staging/g76-loaded-r06/data/mirror-lens.db-shm"
+    ],
+    "non_socket": 10,
+    "total": 11
+   }
+  },
+  {
+   "at_s": 120,
+   "offset_s": 120.0,
+   "alive": true,
+   "counts": {
+    "socket": 1,
+    "file": 7,
+    "pipe": 0,
+    "anon": 2,
+    "dev": 1,
+    "unknown": 0,
+    "file_paths": [
+     "/opt/data/cache/scratch/g7-r05-run/logs/g76-loaded-r06.log",
+     "/opt/data/cache/scratch/g7-r05-run/logs/g76-loaded-r06.log",
+     "/sys/fs/cgroup/cpu.max",
+     "/opt/data/cache/scratch/g7-r05-run/staging/g76-loaded-r06/data/.mirror-lens.lock",
+     "/opt/data/cache/scratch/g7-r05-run/staging/g76-loaded-r06/data/mirror-lens.db",
+     "/opt/data/cache/scratch/g7-r05-run/staging/g76-loaded-r06/data/mirror-lens.db-wal",
+     "/opt/data/cache/scratch/g7-r05-run/staging/g76-loaded-r06/data/mirror-lens.db-shm"
+    ],
+    "non_socket": 10,
+    "total": 11
+   }
+  }
+ ],
+ "load_stop_ok": true,
+ "prod_after": {
+  "started_image": "2026-12-22T02:01:10.977269732Z|ghcr.io/zggnh12345/mirror-lens:3.5.36",
+  "mounts": "[{\"Type\":\"bind\",\"Source\":\"/vol1/1000/docker/mirror-lens/data\",\"Destination\":\"/data\",\"Mode\":\"rw\",\"RW\":true,\"Propagation\":\"rprivate\"},{\"Type\":\"bind\",\"Source\":\"/vol1/1000/docker/mirror-lens/config\",\"Destination\":\"/config\",\"Mode\":\"rw\",\"RW\":true,\"Propagation\":\"rprivate\"}]"
+ },
+ "rss_delta_kib": 1356,
+ "fd_g7_verdict": "PASS",
+ "fd_pass": true,
+ "measure_bad": false,
+ "floor_lim_socket": 3,
+ "floor_lim_ns": 12,
+ "c1_ns_le_base_plus2": true,
+ "ns_end120_le_floor_plus2": true,
+ "socket_at2_le_floor_plus2": false,
+ "socket_end120_le_floor_plus2": true,
+ "reached_limit_in_30_60": true,
+ "strict_flat": true,
+ "c2_ok": true,
+ "components_ok": {
+  "dl_ok": true,
+  "proc_alive_all": true,
+  "floor_stop_ok": true,
+  "load_stop_ok": true,
+  "prod_same": true,
+  "floor_stable": true,
+  "quiet_ok": true
+ },
+ "rss_ok": true,
+ "dl_ok": true,
+ "verdict": "PASS",
+ "ts_end": "2026-12-24T09:51:29+0800"
+}
+RC=0
