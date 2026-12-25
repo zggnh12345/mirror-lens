@@ -425,7 +425,7 @@ func FallbackSuppressed(n int) {
 // mode/outcome/vote 都折叠为封闭集合，避免外部输入撑开标签维度；不携带 URL/凭据/源 ID。
 func CrossRun(mode, outcome, vote string) {
 	modes := map[string]bool{"sequential": true, "race": true}
-	outcomes := map[string]bool{"ok": true, "fallback": true, "fail": true}
+	outcomes := map[string]bool{"ok": true, "fallback": true, "fail": true, "noop": true}
 	votes := map[string]bool{"confirmed": true, "mismatch": true, "authority_compare": true, "window_closed": true, "collecting": true, "none": true}
 	if !modes[mode] {
 		mode = "other"

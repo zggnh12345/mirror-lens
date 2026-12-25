@@ -22,7 +22,7 @@ type CrossRunState struct {
 	Sources             int       `json:"sources"`              // 内层实际尝试的 Source 数（A+B 嵌套）
 	Authority           bool      `json:"authority"`            // 本次是否真的问了官方权威
 	CachePut            string    `json:"cache_put"`            // committed / rejected / skipped
-	Outcome             string    `json:"outcome"`              // ok / fallback / fail
+	Outcome             string    `json:"outcome"`              // ok / fallback / fail / noop（3.5.39 F04）
 	VoteState           string    `json:"vote_state"`           // 投票结论：confirmed/mismatch/authority_compare/window_closed/collecting
 	Backfill            int       `json:"backfill"`             // 真实失败补位次数（首轮 C 之外的补位回源）
 	TruncatedCandidates int       `json:"truncated_candidates"` // 被 M 截断的候选数（诊断，不等于补位）

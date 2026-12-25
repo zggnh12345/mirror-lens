@@ -862,6 +862,7 @@ func (g *Gateway) crossRegistryManifest(ctx context.Context, plan *adapter.Plan,
 		return nil, false, nil
 	}
 	if len(targets) < 2 {
+		rec.Outcome = "noop" // 3.5.39 F04：未执行跨站调度（候选不足）不记 fail
 		return nil, false, nil
 	}
 	rec.Candidates = len(targets) - 1 // 权威站 targets[0] 不占候选名额
@@ -1044,6 +1045,7 @@ func (g *Gateway) crossRegistryManifest(ctx context.Context, plan *adapter.Plan,
 		e, cerr := g.commitReplicaArtifact(ctx, plan, art)
 		if cerr != nil {
 			rec.CachePut = "rejected"
+			rec.Outcome = "fail" // 3.5.39 F04：提交失败不保留 ok，与 sequential 对齐
 			return nil, true, cerr
 		}
 		rec.CachePut = "committed"
@@ -1071,6 +1073,7 @@ func (g *Gateway) crossRegistryManifest(ctx context.Context, plan *adapter.Plan,
 		e, cerr := g.commitReplicaArtifact(ctx, plan, art)
 		if cerr != nil {
 			rec.CachePut = "rejected"
+			rec.Outcome = "fail" // 3.5.39 F04：权威兜底提交失败不保留 fallback
 			return nil, true, cerr
 		}
 		rec.CachePut = "committed"
