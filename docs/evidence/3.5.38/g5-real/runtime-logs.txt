@@ -1,41 +1,78 @@
-time=2026-12-25T12:13:49.033+08:00 level=INFO msg="mirror-lens 3.5.38 commit=a318affba6e4acc9d2deaff56530891446f7130f built=2026-12-25T03:46:47Z"
-time=2026-12-25T12:13:49.048+08:00 level=INFO msg="当前仍是默认密码 admin：登录后必须先设置新的账号和密码，其它接口一律拒绝"
-time=2026-12-25T12:13:49.059+08:00 level=INFO msg="已补 2 个源的站点名"
-time=2026-12-25T12:13:49.059+08:00 level=INFO msg="Registry 加速已开: /v2/ → registry-1.docker.io（docker=true ghcr=true 多源范围=9 禁用Host=0）"
-time=2026-12-25T12:13:49.059+08:00 level=INFO msg="仓库凭据对账完成：变更 0 条，隔离 0 个 Host"
-time=2026-12-25T12:13:49.059+08:00 level=INFO msg=私有分片内存窗口 并发文件=2 worker=4 段大小MB=4 最坏MB=32
-time=2026-12-25T12:13:49.059+08:00 level=INFO msg="代理路径匿名放行（auth.require_token=false），面板仍需登录"
-time=2026-12-25T12:13:49.059+08:00 level=INFO msg="成功结论有效期 24h0m0s（ML_RECOVERY_TTL）"
-time=2026-12-25T12:13:49.059+08:00 level=INFO msg="多源调度已开：每个协议最多试 3 个源，速度饱和点 12000 KB/s"
-time=2026-12-25T12:13:49.059+08:00 level=INFO msg="数据库每日快照: /data/backup（保留 7 份）"
-time=2026-12-25T12:13:49.060+08:00 level=INFO msg="缓存上限 100 GB"
-time=2026-12-25T12:13:49.060+08:00 level=INFO msg="入口限流已开: 全局 20/s 并发 200 | 每 IP 300/分 并发 8 | 每 Token 1200/分 并发 32 | 可信代理 [172.16.0.0/12 fd00::/8 127.0.0.1/32 ::1/128]"
-time=2026-12-25T12:13:49.062+08:00 level=INFO msg="Mirror Lens 已启动: http://:8080"
-time=2026-12-25T12:13:59.598+08:00 level=INFO msg="调度：候选为空 kind=docker raw=0 通过TTL=0 出列表=0（guard 之后 0）"
-time=2026-12-25T12:13:59.617+08:00 level=INFO msg="调度：候选为空(缓存) kind=docker 缓存=0 TTL后=0 出列表=0 guard耗尽=0"
-time=2026-12-25T12:14:13.542+08:00 level=INFO msg="调度：候选为空(缓存) kind=docker 缓存=0 TTL后=0 出列表=0 guard耗尽=0"
-time=2026-12-25T12:14:13.545+08:00 level=INFO msg=面板请求 request_id=47140a3980c6738f method=GET path=/api/version status=403 duration_ms=0
-time=2026-12-25T12:14:13.546+08:00 level=INFO msg=面板请求 request_id=d7b9b490a2afca33 method=GET path=/api/meta status=403 duration_ms=0
-time=2026-12-25T12:14:24.272+08:00 level=INFO msg="初始账号已设置: user=a***(6)"
-time=2026-12-25T12:14:24.272+08:00 level=INFO msg=面板请求 request_id=a5d4895d8472637b method=POST path=/api/setup status=200 duration_ms=77
-time=2026-12-25T12:14:31.113+08:00 level=INFO msg="runner: tier2 done, 0 checks over 26 sources"
-time=2026-12-25T12:14:34.079+08:00 level=INFO msg="discover: DaoCloud/public-image-mirror 抓取失败: Get \"https://raw.githubusercontent.com/DaoCloud/public-image-mirror/main/README.md\": 目标地址不允许访问"
-time=2026-12-25T12:14:34.079+08:00 level=INFO msg="discover: dongyubin/DockerHub 抓取失败: Get \"https://raw.githubusercontent.com/dongyubin/DockerHub/main/README.md\": 目标地址不允许访问"
-time=2026-12-25T12:14:34.079+08:00 level=INFO msg="discover: hunshcn/gh-proxy 抓取失败: Get \"https://raw.githubusercontent.com/hunshcn/gh-proxy/master/README.md\": 目标地址不允许访问"
-time=2026-12-25T12:14:34.080+08:00 level=INFO msg="discover: eryajf/Thanks-Mirror 抓取失败: Get \"https://raw.githubusercontent.com/eryajf/Thanks-Mirror/main/README.md\": 目标地址不允许访问"
-time=2026-12-25T12:14:34.080+08:00 level=INFO msg="discover: kubesre/docker-registry-mirrors 抓取失败: Get \"https://raw.githubusercontent.com/kubesre/docker-registry-mirrors/main/README.md\": 目标地址不允许访问"
-time=2026-12-25T12:14:34.258+08:00 level=INFO msg="discover: 1Panel 状态页 抓取失败: Get \"https://status.1panel.top/\": 目标地址不允许访问"
-time=2026-12-25T12:14:34.418+08:00 level=INFO msg="discover: AnyE 状态页 17 条候选"
-time=2026-12-25T12:14:34.436+08:00 level=INFO msg="discover: 新增 13 个候选源"
-time=2026-12-25T12:14:34.436+08:00 level=INFO msg="发现 13 个新候选"
-time=2026-12-25T12:14:38.840+08:00 level=INFO msg=面板请求 request_id=2c462823db8116a8 method=GET path=/api/me status=401 duration_ms=0
-time=2026-12-25T12:14:44.497+08:00 level=INFO msg=面板请求 request_id=673b94138c21e7a1 method=POST path=/api/login status=200 duration_ms=77
-time=2026-12-25T12:14:45.132+08:00 level=INFO msg=面板请求 request_id=2505d7820d4b9336 method=POST path=/api/login status=200 duration_ms=83
-time=2026-12-25T12:14:49.987+08:00 level=INFO msg=面板请求 request_id=d10085e59f5cef3f method=POST path=/api/login status=200 duration_ms=66
-time=2026-12-25T12:14:49.994+08:00 level=INFO msg=面板请求 request_id=ba549a2cadbddb02 method=GET path=/api/me status=200 duration_ms=0
-time=2026-12-25T12:14:49.998+08:00 level=INFO msg=面板请求 request_id=75ed30feb8929cb8 method=GET path=/api/version status=404 duration_ms=0
-time=2026-12-25T12:14:50.006+08:00 level=INFO msg=面板请求 request_id=83525c81230dcfe3 method=GET path=/api/cross-runs status=200 duration_ms=0
-time=2026-12-25T12:15:01.105+08:00 level=INFO msg=面板请求 request_id=2abf4b3b85fb0d62 method=POST path=/api/login status=200 duration_ms=55
-time=2026-12-25T12:15:06.031+08:00 level=INFO msg="runner: tier3 done, 0 checks over 26 sources"
-time=2026-12-25T12:15:10.803+08:00 level=INFO msg=面板请求 request_id=f0c837a3e1fd10f8 method=GET path=/api/me status=200 duration_ms=0
-time=2026-12-25T12:15:11.129+08:00 level=INFO msg=面板请求 request_id=3485adff5f197b4a method=POST path=/api/login status=200 duration_ms=62
+2026/12/25 12:52:27 已生成完整配置模板: /config/config.yaml（改完需重启生效）
+time=2026-12-25T12:52:27.380+08:00 level=INFO msg="mirror-lens 3.5.38 commit=a318affba6e4acc9d2deaff56530891446f7130f built=2026-12-25T03:46:47Z"
+time=2026-12-25T12:52:27.470+08:00 level=INFO msg="当前仍是默认密码 admin：登录后必须先设置新的账号和密码，其它接口一律拒绝"
+time=2026-12-25T12:52:27.479+08:00 level=INFO msg="已写入 26 个内置候选源"
+time=2026-12-25T12:52:27.483+08:00 level=INFO msg="已补 2 个源的站点名"
+time=2026-12-25T12:52:27.483+08:00 level=INFO msg="Registry 加速已开: /v2/ → registry-1.docker.io（docker=true ghcr=true 多源范围=9 禁用Host=0）"
+time=2026-12-25T12:52:27.483+08:00 level=INFO msg="仓库凭据对账完成：变更 0 条，隔离 0 个 Host"
+time=2026-12-25T12:52:27.484+08:00 level=INFO msg="Registry 缓存 epoch 已切换到 1（历史条目不可达）"
+time=2026-12-25T12:52:27.484+08:00 level=INFO msg=私有分片内存窗口 并发文件=2 worker=4 段大小MB=4 最坏MB=32
+time=2026-12-25T12:52:27.484+08:00 level=INFO msg="代理路径匿名放行（auth.require_token=false），面板仍需登录"
+time=2026-12-25T12:52:27.484+08:00 level=INFO msg="成功结论有效期 24h0m0s（ML_RECOVERY_TTL）"
+time=2026-12-25T12:52:27.484+08:00 level=INFO msg="多源调度已开：每个协议最多试 3 个源，速度饱和点 12000 KB/s"
+time=2026-12-25T12:52:27.484+08:00 level=INFO msg="数据库每日快照: /data/backup（保留 7 份）"
+time=2026-12-25T12:52:27.484+08:00 level=INFO msg="缓存上限 100 GB"
+time=2026-12-25T12:52:27.484+08:00 level=INFO msg="入口限流已开: 全局 20/s 并发 200 | 每 IP 300/分 并发 8 | 每 Token 1200/分 并发 32 | 可信代理 [172.16.0.0/12 fd00::/8 127.0.0.1/32 ::1/128]"
+time=2026-12-25T12:52:27.485+08:00 level=INFO msg="Mirror Lens 已启动: http://:8080"
+time=2026-12-25T12:52:31.481+08:00 level=INFO msg="初始账号已设置: user=a***(6)"
+time=2026-12-25T12:52:31.481+08:00 level=INFO msg=面板请求 request_id=f4886452c98db9cf method=POST path=/api/setup status=200 duration_ms=69
+time=2026-12-25T12:52:31.541+08:00 level=INFO msg=面板请求 request_id=2f1094dda763056a method=POST path=/api/login status=200 duration_ms=55
+time=2026-12-25T12:52:39.519+08:00 level=INFO msg="调度：候选为空 kind=docker raw=0 通过TTL=0 出列表=0（guard 之后 0）"
+time=2026-12-25T12:52:44.118+08:00 level=INFO msg="调度：候选为空(缓存) kind=docker 缓存=0 TTL后=0 出列表=0 guard耗尽=0"
+time=2026-12-25T12:52:48.302+08:00 level=INFO msg=面板请求 request_id=20ad6d6c23f42c17 method=GET path=/api/sources status=200 duration_ms=7
+time=2026-12-25T12:53:11.042+08:00 level=INFO msg="runner: tier2 done, 0 checks over 26 sources"
+time=2026-12-25T12:53:12.502+08:00 level=INFO msg="discover: dongyubin/DockerHub 抓取失败: Get \"https://raw.githubusercontent.com/dongyubin/DockerHub/main/README.md\": 目标地址不允许访问"
+time=2026-12-25T12:53:12.502+08:00 level=INFO msg="discover: hunshcn/gh-proxy 抓取失败: Get \"https://raw.githubusercontent.com/hunshcn/gh-proxy/master/README.md\": 目标地址不允许访问"
+time=2026-12-25T12:53:12.503+08:00 level=INFO msg="discover: kubesre/docker-registry-mirrors 抓取失败: Get \"https://raw.githubusercontent.com/kubesre/docker-registry-mirrors/main/README.md\": 目标地址不允许访问"
+time=2026-12-25T12:53:12.504+08:00 level=INFO msg="discover: DaoCloud/public-image-mirror 抓取失败: Get \"https://raw.githubusercontent.com/DaoCloud/public-image-mirror/main/README.md\": 目标地址不允许访问"
+time=2026-12-25T12:53:12.504+08:00 level=INFO msg="discover: eryajf/Thanks-Mirror 抓取失败: Get \"https://raw.githubusercontent.com/eryajf/Thanks-Mirror/main/README.md\": 目标地址不允许访问"
+time=2026-12-25T12:53:12.610+08:00 level=INFO msg="discover: 1Panel 状态页 抓取失败: Get \"https://status.1panel.top/\": 目标地址不允许访问"
+time=2026-12-25T12:53:12.772+08:00 level=INFO msg="discover: AnyE 状态页 17 条候选"
+time=2026-12-25T12:53:12.791+08:00 level=INFO msg="discover: 新增 13 个候选源"
+time=2026-12-25T12:53:12.791+08:00 level=INFO msg="发现 13 个新候选"
+time=2026-12-25T12:53:54.656+08:00 level=INFO msg=面板请求 request_id=6f0d1e18ba966e3d method=GET path=/api/sources status=200 duration_ms=8
+time=2026-12-25T12:53:55.588+08:00 level=INFO msg="runner: tier3 done, 0 checks over 26 sources"
+time=2026-12-25T12:54:01.420+08:00 level=INFO msg="并行填充：docker.m.daocloud.io:443 不参与分片（HTTP 401，Content-Range=\"\"）"
+time=2026-12-25T12:54:01.789+08:00 level=WARN msg="候选源跨 Origin 重定向拒绝" request_id=ba147b0f48e26c17 source_registry=docker.io source_id=2 current_origin=https://docker.1ms.run:443 candidate_origin=https://cloudfront-docker-cf.mrs.1ms.run:443 deny_reason=candidate_cross_origin matched_rule=GW-02.candidate_cross_origin_deny target_class=unknown
+time=2026-12-25T12:54:04.927+08:00 level=INFO msg="并行填充：dockerproxy.net:443 不参与分片（HTTP 200，Content-Range=\"\"）"
+time=2026-12-25T12:54:04.927+08:00 level=INFO msg="并行填充：退回单流（4 台源里只有 0 台支持分片）"
+time=2026-12-25T12:54:26.745+08:00 level=INFO msg="runner: tier3 done, 0 checks over 26 sources"
+time=2026-12-25T12:54:31.866+08:00 level=INFO msg="runner: tier1 done, 0 checks over 38 sources"
+time=2026-12-25T12:54:46.687+08:00 level=INFO msg=面板请求 request_id=845814ff045844ed method=GET path=/api/me status=200 duration_ms=2
+time=2026-12-25T12:54:46.688+08:00 level=INFO msg=面板请求 request_id=dfe022cf301ff9b4 method=GET path=/api/alerts status=200 duration_ms=1
+time=2026-12-25T12:54:46.697+08:00 level=INFO msg="调度：候选为空 kind=git raw=0 通过TTL=0 出列表=0（guard 之后 0）"
+time=2026-12-25T12:54:46.699+08:00 level=INFO msg=面板请求 request_id=a95f6091914a50b7 method=GET path=/api/accel/stats status=200 duration_ms=13
+time=2026-12-25T12:54:46.710+08:00 level=INFO msg=面板请求 request_id=a3e96925e4c3e6fa method=GET path=/api/metrics status=200 duration_ms=24
+time=2026-12-25T12:54:46.713+08:00 level=INFO msg=面板请求 request_id=2848ee4fe1634ab9 method=GET path=/api/sources status=200 duration_ms=28
+time=2026-12-25T12:54:46.714+08:00 level=INFO msg=面板请求 request_id=a319e62e0e04537a method=GET path=/api/trusted status=200 duration_ms=28
+time=2026-12-25T12:54:46.715+08:00 level=INFO msg=面板请求 request_id=8c3311425deda535 method=GET path=/api/groups status=200 duration_ms=0
+time=2026-12-25T12:54:46.731+08:00 level=INFO msg=面板请求 request_id=3c2370b1975e219d method=GET path=/api/cross-registry status=200 duration_ms=2
+time=2026-12-25T12:54:46.732+08:00 level=INFO msg=面板请求 request_id=f2aa5f57f9662d9d method=GET path=/api/cross-runs status=200 duration_ms=0
+time=2026-12-25T12:54:46.735+08:00 level=INFO msg=面板请求 request_id=d8c562527ce60a6e method=GET path=/api/star-race status=200 duration_ms=7
+time=2026-12-25T12:54:46.737+08:00 level=INFO msg=面板请求 request_id=8d9c9ed7c51a1bb1 method=GET path=/api/config status=200 duration_ms=0
+time=2026-12-25T12:55:03.449+08:00 level=INFO msg=面板请求 request_id=f92dd8fef8d77a5b method=GET path=/api/me status=200 duration_ms=0
+time=2026-12-25T12:55:03.453+08:00 level=INFO msg=面板请求 request_id=0819d8cbf28de0b3 method=GET path=/api/sched-order status=200 duration_ms=2
+time=2026-12-25T12:55:03.453+08:00 level=INFO msg=面板请求 request_id=95f9d2057876b9e9 method=GET path=/api/credentials status=200 duration_ms=3
+time=2026-12-25T12:55:03.453+08:00 level=INFO msg=面板请求 request_id=c78a3725a9883288 method=GET path=/api/config status=200 duration_ms=3
+time=2026-12-25T12:55:03.463+08:00 level=INFO msg=面板请求 request_id=e2b687374090e30b method=GET path=/api/settings status=200 duration_ms=2
+time=2026-12-25T12:55:03.474+08:00 level=INFO msg="调度：候选为空 kind=git raw=0 通过TTL=0 出列表=0（guard 之后 0）"
+time=2026-12-25T12:55:03.476+08:00 level=INFO msg=面板请求 request_id=e62f264fba73bd0d method=GET path=/api/trusted status=200 duration_ms=27
+time=2026-12-25T12:55:03.476+08:00 level=INFO msg=面板请求 request_id=30f54cd93087a029 method=GET path=/api/accel/stats status=200 duration_ms=10
+time=2026-12-25T12:55:03.481+08:00 level=INFO msg=面板请求 request_id=2f0398427fb66f0b method=GET path=/api/config status=200 duration_ms=1
+time=2026-12-25T12:55:03.485+08:00 level=INFO msg=面板请求 request_id=72822cda81267348 method=GET path=/api/tokens status=200 duration_ms=5
+time=2026-12-25T12:55:03.486+08:00 level=INFO msg=面板请求 request_id=a1c29f48cedbb4d8 method=GET path=/api/cross-registry status=200 duration_ms=6
+time=2026-12-25T12:55:03.497+08:00 level=INFO msg=面板请求 request_id=ab54580976de3285 method=GET path=/api/sources status=200 duration_ms=35
+time=2026-12-25T12:55:03.502+08:00 level=INFO msg=面板请求 request_id=48fdfe83bdc18612 method=GET path=/api/star-race status=200 duration_ms=22
+time=2026-12-25T12:55:03.506+08:00 level=INFO msg=面板请求 request_id=1c0c3ea1c088e02e method=GET path=/api/sources status=200 duration_ms=17
+time=2026-12-25T12:55:26.472+08:00 level=INFO msg=面板请求 request_id=3b899302d4145e87 method=GET path=/api/me status=200 duration_ms=0
+time=2026-12-25T12:55:26.475+08:00 level=INFO msg=面板请求 request_id=ae7573663f88f8d1 method=GET path=/api/alerts status=200 duration_ms=1
+time=2026-12-25T12:55:26.485+08:00 level=INFO msg="调度：候选为空 kind=git raw=0 通过TTL=0 出列表=0（guard 之后 0）"
+time=2026-12-25T12:55:26.486+08:00 level=INFO msg=面板请求 request_id=97faa490eaca48c8 method=GET path=/api/accel/stats status=200 duration_ms=13
+time=2026-12-25T12:55:26.499+08:00 level=INFO msg=面板请求 request_id=35ba748fa7ec2c80 method=GET path=/api/metrics status=200 duration_ms=26
+time=2026-12-25T12:55:26.501+08:00 level=INFO msg=面板请求 request_id=f1b06109952486b2 method=GET path=/api/sources status=200 duration_ms=29
+time=2026-12-25T12:55:26.503+08:00 level=INFO msg=面板请求 request_id=e4bcebad3fb18617 method=GET path=/api/trusted status=200 duration_ms=30
+time=2026-12-25T12:55:26.504+08:00 level=INFO msg=面板请求 request_id=573a9730f35535c9 method=GET path=/api/groups status=200 duration_ms=0
+time=2026-12-25T12:55:26.510+08:00 level=INFO msg=面板请求 request_id=3e40845326ce57a1 method=GET path=/api/cross-registry status=200 duration_ms=2
+time=2026-12-25T12:55:26.512+08:00 level=INFO msg=面板请求 request_id=adb2ba57b0a8efa6 method=GET path=/api/cross-runs status=200 duration_ms=0
+time=2026-12-25T12:55:26.515+08:00 level=INFO msg=面板请求 request_id=1cb1d355f338e14b method=GET path=/api/star-race status=200 duration_ms=7
+time=2026-12-25T12:55:26.517+08:00 level=INFO msg=面板请求 request_id=1d80b54271bd852a method=GET path=/api/config status=200 duration_ms=0

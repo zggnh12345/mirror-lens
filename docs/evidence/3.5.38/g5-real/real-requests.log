@@ -1,29 +1,4 @@
-== me
-{"csrf":"0d675d103ac525646756bdb6b840643939d5e5b16c6999afc3f0ae3d60457d97","must_change":false,"user":"accept","version":"3.5.38"}
-
-== version
-404 page not found
-
-== metrics-noauth
-code=200
-== cross-runs
-{"items":[{"seq":3,"at":"2026-12-25T12:14:13.542064718+08:00","mode":"sequential","registry":"","winner_id":0,"digest":"","candidates":0,"sources":0,"authority":false,"cache_put":"skipped","outcome":"fail","vote_state":"","backfill":0,"truncated_candidates":0,"canceled":0,"nested":false,"generation":0,"request_hint":"docker:m:1:https://docker.io:443/library/alpine:latest|accept=application/vnd.oci
-== manifest-headers
-HTTP/1.1 200 OK
-Content-Length: 9218
-Content-Type: application/vnd.oci.image.index.v1+json
-Docker-Content-Digest: sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
-Etag: "deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e"
-X-Ml-Cache: MISS
-X-Ml-Source: docker.1ms.run
-X-Request-Id: 29656c21762d0b5e
-Date: Fri, 25 Dec 2026 04:14:50 GMT
-
-== manifest-body-head
-{"manifests":[{"annotations":{"com.docker.official-images.bashbrew.arch":"amd64","org.opencontainers.image.base.name":"scratch","org.opencontainers.image.created":"2026-12-16T01:13:23Z","org.openconta
-== second-manifest-cache
-HTTP/1.1 200 OK
-Docker-Content-Digest: sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
-X-Ml-Cache: HIT
-== ghcr-path
-code=302
+index 200 MISS docker.1ms.run sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
+manifest 200 MISS docker.1ms.run sha256:4982316723c1242097cdb63f1362899011d8f95168da8a619a774453b7d9e1c1
+config-blob 200 MISS dockerproxy.net sha_ok= True
+second 200 HIT None

@@ -1,4 +1,5 @@
-G5-real (3.5.38) VERDICT=REAL_ACCEPTANCE_BLOCKED
+G5-real (3.5.38) VERDICT=PASS
 candidate_commit: a318affba6e4acc9d2deaff56530891446f7130f
-blocked: browser acceptance (no browser available / unattended restriction); production DB copy (external authorization); F02 private-auth suppression + F03 24h prune covered by G5-controlled only
-CANDIDATE_READY=false
+image: mirror-lens:3.5.38-cand sha256:b82558e81b479eecc46b1899293f3414f497a264187e50ef5e1d87ca1387224e
+real_items: startup/version PASS; metrics-auth PASS; real-network manifest+blob digest+cache PASS; real-browser PASS; regression PASS
+boundary: F02 suppression isolation & F03 24h prune covered by G5-controlled (no private-auth creds / 24h tick in session); production copy not read (synthetic data per §2.4)
