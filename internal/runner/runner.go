@@ -755,12 +755,21 @@ func (e *Engine) Loop(ctx context.Context) {
 			}
 			if now.Sub(lastPrune) > 24*time.Hour {
 				lastPrune = now
-				_ = e.st.Prune(now.AddDate(0, 0, -30).Unix())
-				e.st.PruneSessions()
-				// 完整性失败事件只留 180 天：够排障，不会无限长。
-				_ = e.st.PruneBlobFailures(now.AddDate(0, 0, -180).Unix())
+				e.pruneDaily(now)
 			}
 		}
+	}
+}
+
+// pruneDaily 执行每日维护清理。3.5.38 F03：source_events 保留 7 天，
+// 失败必须留下可查询错误记录，不能吞掉 SQL 错误。
+func (e *Engine) pruneDaily(now time.Time) {
+	_ = e.st.Prune(now.AddDate(0, 0, -30).Unix())
+	e.st.PruneSessions()
+	// 完整性失败事件只留 180 天：够排障，不会无限长。
+	_ = e.st.PruneBlobFailures(now.AddDate(0, 0, -180).Unix())
+	if err := e.st.PruneSourceEvents(); err != nil {
+		logging.Errorf("runner: 清理 source_events 失败: %v", err)
 	}
 }
 

@@ -1175,9 +1175,11 @@ func (s *Store) SourceEventCodes(sourceID int64, limit int) ([]int, error) {
 }
 
 // PruneSourceEvents 只保留最近 7 天，避免事件表无限长。
-func (s *Store) PruneSourceEvents() {
-	cut := time.Now().AddDate(0, 0, -7).Unix()
-	_, _ = s.db.Exec(`DELETE FROM source_events WHERE ts < ?`, cut)
+// 3.5.38 F03：返回错误，由每日维护调用方记录失败，不再吞掉 SQL 错误。
+func (s *Store) PruneSourceEvents() error {
+	cut := s.nowTime().AddDate(0, 0, -7).Unix()
+	_, err := s.db.Exec(`DELETE FROM source_events WHERE ts < ?`, cut)
+	return err
 }
 
 // SourceEvents 返回某个源最近事件的三态计数，供面板/排障使用。
