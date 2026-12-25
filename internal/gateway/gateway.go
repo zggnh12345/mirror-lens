@@ -1511,6 +1511,7 @@ func (g *Gateway) settleTarget(ctx context.Context, plan *adapter.Plan, t fetchT
 	// 客户端自己取消（关页面、断网）不算这台源的账。
 	if ctx.Err() == nil {
 		var hint scheduler.Hint
+		hint.Stage = "fetch" // 3.5.39 F05：settleTarget 失败叶子为 fetch 阶段
 		if errors.As(err, &ue) {
 			hint.RetryAfter = ue.RetryAfter
 			hint.Code = ue.Code

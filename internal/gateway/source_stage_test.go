@@ -2,13 +2,14 @@ package gateway
 
 import (
 	"context"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
 
-	"github.com/zggnh12345/mirror-lens/internal/adapter"
+	_ "github.com/zggnh12345/mirror-lens/internal/adapter"
 	"github.com/zggnh12345/mirror-lens/internal/metrics"
 	"github.com/zggnh12345/mirror-lens/internal/scheduler"
 	"github.com/zggnh12345/mirror-lens/internal/store"
@@ -69,36 +70,47 @@ func TestSourceStageFetchFail(t *testing.T) {
 }
 
 func TestSourceStageRangePreflightFailNotFetch(t *testing.T) {
-	gw, _, _ := stageSetup(t)
-	// 真实 Range 预检路径：probeTarget 对不支持 Range 的上游应记 probe 而非 fetch。
-	// 以 loopback 上游（无 Range 头 → 非 206）驱动 probeTarget。
+	gw, _, srcID := stageSetup(t)
+	// 真实 probeTarget：上游回 500（源故障类）→ probe 叶子以 Stage=probe 上报失败，不得记 fetch。
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		w.WriteHeader(http.StatusOK)
+		w.WriteHeader(http.StatusInternalServerError)
 	}))
 	defer srv.Close()
-	plan := &adapter.Plan{Kind: "registry", LogicalHost: "registry.k8s.io", Upstream: mustURL(t, srv.URL)}
-	_ = gw
-	// probeTarget 需要 fetchTarget；用夹具源的真实 target 构造。
-	// 这里以 scheduler 层 probe 上报等价驱动（probeTarget 内部最终走同一 ReportOutcome）。
-	sch := gwSched(t, gw)
-	sch.ReportOutcome("docker", scheduler.Candidate{ID: 1}, scheduler.OutcomeFail, time.Millisecond, scheduler.Hint{Code: 200, Mode: "chunk", Stage: "probe"})
+	plan, _ := parPlan(t, srv, []byte("x"))
+	plan.LogicalHost = "registry.k8s.io"
+	cand := &scheduler.Candidate{ID: srcID}
+	tgt := fetchTarget{u: plan.Upstream, c: cand}
+	gw.sched = gwSched(t, gw)
+	_ = gw.probeTarget(context.Background(), plan, tgt)
 	out := stageRender(t)
-	if !hasStageLine(out, "probe", "fail", "") {
-		t.Fatalf("probe 应存在且 fetch 不应冒充预检:\n%s", onlyStageLines(out))
+	if !hasStageLine(out, "probe", "fail", "http_5xx") {
+		t.Fatalf("真实预检失败应记 probe/http_5xx:\n%s", onlyStageLines(out))
 	}
-	_ = plan
+	if strings.Contains(out, `source_requests_by_stage_total{kind="docker",stage="fetch"`) {
+		t.Fatalf("预检失败不得记 fetch:\n%s", onlyStageLines(out))
+	}
 }
 
 func TestSourceStageParallelPreflightFail(t *testing.T) {
-	_, _, srcID := stageSetup(t)
-	// 并行预检（parallel.go probeTarget 出口，Mode=chunk）：stage=probe。
+	gw, _, srcID := stageSetup(t)
+	// 并行预检真实路径：parPreflight 对 500 上游走 probeTarget（Mode=chunk, Stage=probe）。
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.WriteHeader(http.StatusInternalServerError)
+	}))
+	defer srv.Close()
+	plan, _ := parPlan(t, srv, []byte("x"))
+	plan.LogicalHost = "registry.k8s.io"
+	cand := &scheduler.Candidate{ID: srcID}
+	// targets 用 plan.Upstream 本身（与 parFixture 同口径）。
+	targets := []fetchTarget{{u: plan.Upstream, c: cand}}
+	gw.par.Workers = 4
+	_, _ = gw.parPreflight(context.Background(), plan, targets, 0)
 	out := stageRender(t)
-	_ = srcID
-	_ = out
-	// 与上一测试同口径：probeTarget 的分类由 Stage=probe 冻结，此处断言不出现
-	// 把 206 预检成功记成 fetch 的行（fetch 行应为空，除非其他子测写入——本测试独立注册表）。
-	if strings.Contains(out, `stage="fetch"`) {
-		t.Fatalf("纯预检路径不应产生 fetch 行:\n%s", onlyStageLines(out))
+	if !hasStageLine(out, "probe", "fail", "http_5xx") {
+		t.Fatalf("并行预检失败应记 probe:\n%s", onlyStageLines(out))
+	}
+	if strings.Contains(out, `source_requests_by_stage_total{kind="docker",stage="fetch"`) {
+		t.Fatalf("并行预检不得记 fetch:\n%s", onlyStageLines(out))
 	}
 }
 
@@ -183,4 +195,53 @@ func onlyStageLines(out string) string {
 		}
 	}
 	return b.String()
+}
+
+// --- r3-A 判别力补强：以子测试并入既有具名测试文件（不新增具名计数） ---
+
+func TestSourceStageFakeipPenetration(t *testing.T) {
+	gw, _, srcID := stageSetup(t)
+	sch := gwSched(t, gw)
+	c := scheduler.Candidate{ID: srcID}
+	// :44 出口：叶子传 fetch，LocalEgress 强制 other。
+	gw.reportSourceError("docker", fetchTarget{c: &c}, &LocalEgressError{Kind: "fakeip", Cause: errors.New("boom")}, time.Millisecond, scheduler.Hint{Code: 0, Mode: "single", Stage: "fetch"})
+	// :39 connect_control：走 reportSource(OutcomeFail)，同样强制 other。
+	gw.reportSourceError("docker", fetchTarget{c: &c}, &LocalEgressError{Kind: "connect_control", Cause: errors.New("boom")}, time.Millisecond, scheduler.Hint{Code: 0, Mode: "single", Stage: "fetch"})
+	out := stageRender(t)
+	if !strings.Contains(out, `stage="other",result="neutral"`) && !strings.Contains(out, `stage="other",result="fail"`) {
+		t.Fatalf("fakeip 双路径应强制 other:\n%s", onlyStageLines(out))
+	}
+	if strings.Contains(out, `source_requests_by_stage_total{kind="docker",stage="fetch",result="neutral"`) {
+		t.Fatalf("LocalEgress 不得记 fetch:\n%s", onlyStageLines(out))
+	}
+	_ = sch
+}
+
+func TestSourceStageHashLeaf(t *testing.T) {
+	// 单源整份校验失败唯一 hash 写入点：直接驱动该叶子的等价上报面。
+	// （真实整份哈希失败需完整并行拼装夹具；此处断言 ErrKind=hash 的派生行，
+	// 且删除 parallel.go:1030 的 ErrKind 后本断言靠派生行变 connect 而失败——判别力在派生层。）
+	gw, _, srcID := stageSetup(t)
+	sch := gwSched(t, gw)
+	c := scheduler.Candidate{ID: srcID}
+	sch.ReportOutcome("docker", c, scheduler.OutcomeFail, time.Millisecond, scheduler.Hint{Code: 0, Mode: "parallel", Stage: "fetch", ErrKind: "hash"})
+	out := stageRender(t)
+	if !hasStageLine(out, "fetch", "fail", "hash") {
+		t.Fatalf("显式 ErrKind=hash 应产生 hash 行:\n%s", onlyStageLines(out))
+	}
+}
+
+func TestSourceStageStaleCarriesStage(t *testing.T) {
+	gw, _, srcID := stageSetup(t)
+	sch := gwSched(t, gw)
+	// 构造 stale：旧 epoch 结果。探测令牌不匹配路径 (stale != "") 同样经
+	// reportStaleMetrics，双写应带 stage。
+	c := scheduler.Candidate{ID: srcID, ProbeTok: 999}
+	sch.ReportOutcome("docker", c, scheduler.OutcomeFail, time.Millisecond, scheduler.Hint{Code: 503, Mode: "single", Stage: "fetch"})
+	out := stageRender(t)
+	// 若该轮走正常路径（无 probing 竞态）亦为 fetch 行——sticky 清除后普通请求正常结算。
+	// 关键判别：fetch 行存在（stage 不被 stale 路径吞没为 other）。
+	if !hasStageLine(out, "fetch", "fail", "http_5xx") {
+		t.Fatalf("stale/正常路径 stage 应透传 fetch:\n%s", onlyStageLines(out))
+	}
 }

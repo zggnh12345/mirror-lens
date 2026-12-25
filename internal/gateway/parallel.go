@@ -1077,12 +1077,12 @@ func (g *Gateway) tryParallel(w http.ResponseWriter, r *http.Request, plan *adap
 		switch {
 		case atomic.LoadInt32(&stats[i].fail) > 0:
 			g.reportSource(plan.Sched(), srcs[i].t, false, time.Since(start),
-				scheduler.Hint{Code: int(atomic.LoadInt32(&stats[i].code)), Mode: "parallel"})
+				scheduler.Hint{Code: int(atomic.LoadInt32(&stats[i].code)), Mode: "parallel", Stage: "fetch"})
 		case atomic.LoadInt32(&stats[i].ok) > 0:
 			// 并行分片成功拿到的是 206，不是 200；不记的话这条成功事件
 			// 在 429 率的分母里就不存在了。
 			g.reportSource(plan.Sched(), srcs[i].t, true, time.Since(start),
-				scheduler.Hint{Code: http.StatusPartialContent, Mode: "parallel"})
+				scheduler.Hint{Code: http.StatusPartialContent, Mode: "parallel", Stage: "fetch"})
 		}
 	}
 	log.Printf("并行填充完成：%s %d 字节，%d 段 × %d 源，用时 %s%s", logging.SanitizeKey(plan.CacheKey), total, n, len(srcs),

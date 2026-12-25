@@ -1,8 +1,11 @@
 package gateway
 
 import (
+	"os"
+	"path/filepath"
 	"testing"
 
+	"github.com/zggnh12345/mirror-lens/internal/cache"
 	"github.com/zggnh12345/mirror-lens/internal/store"
 )
 
@@ -78,23 +81,62 @@ func TestCrossRunFallbackUnchanged(t *testing.T) {
 }
 
 func TestCrossRunCommitFailureNotNoop(t *testing.T) {
-	// sequential 提交失败 → fail（既有语义保持，且不得记 noop）。
+	// 真实提交失败路径（非解析失败）：正文下载成功后让 cache.Commit 失败，
+	// commitReplicaArtifact 返回 cerr → rec 必须为 fail 且不得为 noop。
+	// sequentail 与 race 两条提交失败落点各断言一次（删任一行 outcome 改写均红）。
 	good := []byte(`{"schemaVersion":2,"mediaType":"application/vnd.oci.image.manifest.v1+json","config":{},"layers":[]}`)
-	f := newReplicaFixture(t, good, good)
-	f.gw.replica = "sequential"
-	// 让缓存写入必失败：把缓存目录关掉后提交应 rejected→fail。
-	f.st.Close()
-	if _, handled, _ := f.gw.crossRegistryManifest(f.ctx(), f.plan, nil); handled {
-		// 若目标解析在关库后仍走通且提交失败，handled=true 且 outcome=fail；
-		// 若解析先失败则 outcome=fail 同样成立（配置错误）。两种路径都不得 noop。
+
+	t.Run("sequential", func(t *testing.T) {
+		f := newReplicaFixture(t, good, good)
+		f.gw.replica = "sequential"
+		// 破坏临时文件使 Commit 必失败：把 art.tmp 指向不存在路径需经下载路径，
+		// 这里用只读缓存目录的等价手段——关闭 store 不影响 Commit（文件层），
+		// 故直接替换 cache 目录为文件，使 MkdirAll 失败。
+		f.gw.cache = brokenCache(t)
+		_, handled, err := f.gw.crossRegistryManifest(f.ctx(), f.plan, nil)
+		if !handled || err == nil {
+			t.Fatalf("应触达提交失败分支: handled=%v err=%v", handled, err)
+		}
+		got := crossRunLatest(t, f)
+		if got.Outcome != "fail" {
+			t.Fatalf("sequential 提交失败应记 fail，实际 %q", got.Outcome)
+		}
+	})
+
+	t.Run("race", func(t *testing.T) {
+		f := newReplicaFixture(t, good, good)
+		f.gw.replica = "race"
+		f.gw.cache = brokenCache(t)
+		_, handled, err := f.gw.crossRegistryManifest(f.ctx(), f.plan, nil)
+		if !handled || err == nil {
+			t.Fatalf("应触达 race 提交失败分支: handled=%v err=%v", handled, err)
+		}
+		got := crossRunLatest(t, f)
+		if got.Outcome != "fail" {
+			t.Fatalf("race 胜者提交失败应记 fail（不得保留 ok），实际 %q", got.Outcome)
+		}
+	})
+}
+
+// brokenCache 返回提交必失败的缓存句柄：正常建出 Store 后把其 blobs 子目录
+// 顶替为普通文件——Commit 的 MkdirAll(blobs/<xx>) 必失败（cache.New 的
+// 探针在建店时已通过，故障注入点在 Commit 而非建店）。
+func brokenCache(t *testing.T) *cache.Store {
+	t.Helper()
+	root := t.TempDir()
+	cs, err := cache.New(root)
+	if err != nil {
+		t.Fatalf("建缓存: %v", err)
 	}
-	got := crossRunLatest(t, f)
-	if got.Outcome == "noop" {
-		t.Fatal("提交/配置失败不得记 noop")
+	blobs := filepath.Join(root, "blobs")
+	if err := os.RemoveAll(blobs); err != nil {
+		t.Fatalf("删 blobs 目录: %v", err)
 	}
-	if got.Outcome != "fail" {
-		t.Fatalf("失败应记 fail，实际 %q", got.Outcome)
+	if err := os.WriteFile(blobs, []byte("x"), 0o644); err != nil {
+		t.Fatalf("顶替 blobs 为文件: %v", err)
 	}
+	t.Cleanup(func() { _ = os.RemoveAll(root) })
+	return cs
 }
 
 func TestCrossRunOutcomeConsumersConsistent(t *testing.T) {
