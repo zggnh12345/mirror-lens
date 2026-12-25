@@ -8,3 +8,5 @@ prior_baseline: v3.5.37 55aa964bef6bdacef2730e6c18cabe5b4a387034
 n38=24 n39=27 total=51 EXPECT_RUNS=55
 count20.cmd.txt: NAMED_RE + T=7300 (source docs/evidence/3.5.39/g1/count20.cmd.txt)
 dependency: 3.5.38 CANDIDATE_READY (g8/final-review-r2.md CANDIDATE_READY_3.5.38=PASS)
+
+ERRATA (appended at v2 freeze): r1 count20 had 51 members (missing 4 existing tests); corrected count20.cmd.txt has 55 members/54 pipes. Freeze filename corrected to PLAN-FREEZE-R0.11.txt per taskbook. See PLAN-FREEZE-R0.11.txt.
