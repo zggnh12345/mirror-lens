@@ -1,0 +1,11 @@
+G6 PLAN FREEZE r4 (call-graph attribution + targeted enlarged retest prereq, 3.5.39)
+frozen_at: 2026-12-25T20:01:31+08:00
+supersedes: r1 79609cbc / r2 d82d521e / r3 aef61abf — formal evidence unchanged (r3 formal 7-round samples remain the formal record: 23/24 equal, BenchmarkSourceResultOldAPI significant slower p_holm=0.021).
+purpose: execute performance-gate §3.1.1: (1) call-graph attribution for BenchmarkSourceResultOldAPI, (2) enlarged-sample confirmatory retest (25x25 single benchmark, same binaries, taskset), (3) mechanical recompute. No full rerun, no threshold change, no MW/Holm change.
+callgraph_files: internal/metrics/metrics.go, internal/metrics/oldapi_bench_test.go (byte-identical check), internal/metrics/metrics_test.go (not in call path)
+prereq: SourceResult body diff base..cand (queue) — see CALLGRAPH-ATTRIBUTION.txt
+retest: 25 interleaved rounds x {base,cand} metrics pair binaries (g6-r3/bin), same env GOMAXPROCS=1 GOGC=100 taskset -c 0, -benchtime=1s -benchmem -count=1 -cpu=1; median comparison + exact MW recompute in confirm script (pre-declared: exact enumeration over labelings via rank-sum DP, Holm over the 1-item exploratory family); scratch raw kept, archived copies + script + results.json into docs/evidence/3.5.39/g6-r4
+taskbook_sha256: 9717c95a8c60489180037f3f713b4166a97a8621335ccd67be7e6937265df2ee
+base_commit: 42fc9042a108cd9f399fecfdc224c8613a9d4e86 cand_commit: 441f94c69a9afab36d663163bb41819ec79a5dd8
+binaries: g6-r3/bin/base-metrics.test + cand-metrics.test (sha in BINARIES-SHA256.txt of g6-r3)
+aaf6f43cfffffaa69099bb3ddf52e99034ab91948aa2cbfe742b39f2b359883c  docs/evidence/3.5.39/g6-r4/PLAN-G6-FREEZE.txt

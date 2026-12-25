@@ -1,0 +1,35 @@
+CALL-GRAPH ATTRIBUTION (BenchmarkSourceResultOldAPI)
+entry: internal/metrics/oldapi_bench_test.go:11 BenchmarkSourceResultOldAPI -> metrics.SourceResult(kind string, res SourceOK, code 200, mode, d=1ms)
+production call chain: SourceResult (metrics.go) -> current.Load() (atomic.Pointer, stdlib) -> srcReq[srcKey]++ (map, stdlib) -> srcResp/src429 (map) -> srcDur[srcDurKey].observe (metrics.go hist.observe -> sort.SearchFloat64s stdlib)
+in-package files in chain: metrics.go ONLY (SourceResultKind.label same file; hist.observe same file). No other internal package in call path (go list -deps ./internal/metrics = stdlib only beyond metrics itself).
+diff base..cand for chain files:
+ internal/metrics/metrics.go           | 258 +++++++++++++++++++++++++++++++++-
+ internal/metrics/oldapi_bench_test.go |  27 ++++
+ 2 files changed, 280 insertions(+), 5 deletions(-)
+SourceResult body diff:
+@@ -46,6 +46,18 @@ type srcDurKey struct {
+@@ -85,10 +97,13 @@ type Registry struct {
+@@ -135,6 +150,10 @@ type Registry struct {
+@@ -207,6 +226,8 @@ func New() *Registry {
+@@ -237,6 +258,8 @@ func New() *Registry {
+@@ -378,6 +401,85 @@ func SourceResult(kind string, res SourceResultKind, code int, mode string, d ti
+@@ -425,7 +527,7 @@ func FallbackSuppressed(n int) {
+@@ -696,6 +798,53 @@ func SourceBytes(id int64, kind string, n int64) {
+@@ -1029,6 +1178,9 @@ func (r *Registry) Handler() http.Handler {
+@@ -1127,6 +1279,13 @@ func (r *Registry) render() []byte {
+@@ -1294,6 +1453,15 @@ func (r *Registry) render() []byte {
+@@ -1429,6 +1597,86 @@ func writeHistBody2(b *strings.Builder, name, kind, mode string, h *hist, bucket
+benchmark fixture byte compare:
+f9e4a0583784d232b135324503719b7153fd4c287c05d9847a80ff8f0103a00d  /opt/data/cache/scratch/ml39-base/internal/metrics/oldapi_bench_test.go
+f9e4a0583784d232b135324503719b7153fd4c287c05d9847a80ff8f0103a00d  internal/metrics/oldapi_bench_test.go
+FIXTURE_IDENTICAL
+package init diff (hist.observe, buckets vars):
++			h = newHist(durBuckets)
++		h.observe(d.Seconds(), durBuckets)
++		h = newHist(candBuckets)
++	h.observe(float64(n), candBuckets)
++		for i, le := range durBuckets {
++		cum += h.counts[len(durBuckets)]
++		for i, le := range candBuckets {
++		cum += h.counts[len(candBuckets)]
+CONCLUSION: only in-chain production change is added Registry fields (srcStage/srcStageDur/candByMode/staleOut) shifting field offsets + added functions (SourceResultStage, cand/stale emitters) changing code layout. No added operation inside SourceResult body.
