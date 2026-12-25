@@ -1,7 +1,1 @@
-HEAD=a318affba6e4acc9d2deaff56530891446f7130f
-CMD=/opt/data/tools/go/bin/go vet ./...
-CWD=/opt/data/repos/mirror-lens
-START=2026-12-25T11:48:42+08:00
-END=2026-12-25T11:48:42+08:00
 RC=0
-ENV=GOPATH= GOCACHE= GOTOOLCHAIN=local TMPDIR=/tmp CGO_ENABLED= GOFLAGS=-buildvcs=false

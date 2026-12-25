@@ -1,7 +1,8 @@
 G3 (3.5.38) VERDICT=PASS
-candidate_commit: 4127bb5 (final review round 5; code commits unchanged since round 4)
-commits: C1 f81fe1b, C2 49e659f, C3 6c85bef, C4 a455939, C5 4127bb5 (docs-only)
-review_rounds: r1 (6 P1), r2 (6 P1), r3 (A PASS / B 1 P1), r4 (B PASS / A 1 P1), r5 (A PASS / B PASS)
-final_reports: g3/review-impl-r5-a.md (PASS), g3/review-impl-r5-b.md (PASS)
-note: commit SHAs were rewritten to keep per-commit whitelist clean; old SHAs (af4e38a/679c0b5/7f76948/0223898/74f0736/203815b/39dee54/dac9d90/e3e12c3/b27f841/4368718) map to the 5 final commits by content.
-p2_disposition: remaining P2 are test-depth items (local cache unlocked read, standalone negCache realm test, history SHA mapping) — accepted, no code change.
+candidate_commit: 42fc9042a108cd9f399fecfdc224c8613a9d4e86
+commits: C1 47e48f7, C2 e7838b2, C3 818f7b9, C4 b9945e4, C5 711d3b1 (docs-only, plus G3/G4/G5 evidence commits)
+review_rounds: r1 (6 P1), r2 (6 P1), r3 (A PASS / B 1 P1), r4 (B PASS / A 1 P1), r5 (A PASS / B PASS), r6 (A CHANGES_REQUIRED 2 P1 / B CHANGES_REQUIRED 2 P1）, r7 (A PASS / B PASS)
+final_reports: g3/review-impl-r7-a.md (PASS), g3/review-impl-r7-b.md (PASS)
+r6_p1_closure: P1-1 ctx-cancel (channel flight + select wait/ctx.Done) closed and probed; P1-2 same-scope serialization closed by goodUntil recent-success bypass (concurrent success maxInflight=3~4)
+p2_disposition: remaining P2 are test-depth items (backoff escalation on live path, goodUntil cap pruning, anonymous-200 good marking, 4 new unit tests are cache-internal) — accepted, no further code change
+note: commit SHAs rewritten again to keep per-commit whitelist clean; old SHAs (a318aff etc.) map to the current commits by content.

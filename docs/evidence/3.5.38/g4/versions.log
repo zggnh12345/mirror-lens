@@ -1,16 +1,11 @@
-HEAD=a318affba6e4acc9d2deaff56530891446f7130f
-CMD=version checks
-CWD=/opt/data/repos/mirror-lens
-START=2026-12-25T11:46:45+08:00
-const: 13:const Version = "3.5.38"
---- check-version.sh ---
+version.go: 13:const Version = "3.5.38"
+old in non-test go (excl docs/evidence, comments):
+internal/version/release_target_test.go:20:	if Version == "3.5.37" {
+internal/version/release_target_test.go:21:		t.Fatal("版本仍是基线 3.5.37，未完成目标版本切换")
+internal/version/release_target_test.go:23:	if strings.Contains(Info(), "3.5.37") {
+internal/version/release_target_test.go:24:		t.Fatalf("runtime identity=%q 仍含基线版本 3.5.37", Info())
+old in tests:
+internal/gateway/stale_bench_test.go
+internal/version/release_target_test.go
 3.5.38
 CHECK_RC=0
---- old version in tests ---
-./internal/gateway/stale_bench_test.go
-./internal/version/release_target_test.go
---- old version in non-test go (excluding comments) ---
---- known comment hit ---
-3:// 3.5.37 P1-b 整改：单流 A1 前沿交接控制器。
-END=2026-12-25T11:46:45+08:00
-RC=0

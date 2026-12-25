@@ -1,0 +1,24 @@
+KIND=aa ROUND=4 SIDE=aa PKG=store
+BIN=aa-store.test SHA=5cfb545bab5c258c6129320b48f13bb8d4fc7098ee044bd51308c74bc6c58f11
+CMD=/opt/data/repos/mirror-lens/docs/evidence/3.5.38/g6/bin/aa-store.test -test.run '^$' -test.bench '^(BenchmarkAddSourceHostG6|BenchmarkDockerCandidates300|BenchmarkG6CommitEndpointProbe200EP|BenchmarkG6ListDueEndpointProbes200EP|BenchmarkG6NodeEndpoints1EP|BenchmarkG6NodeEndpoints2EP|BenchmarkG6OnboardNode1EP|BenchmarkG6OnboardNode8EP|BenchmarkG6RegistryCandidates10|BenchmarkG6SelectEndpoint2EP|BenchmarkG6SetEndpointPreferred|BenchmarkLegacyPerSourceSamples300|BenchmarkRegistryCandidates300)$' -test.benchtime=1s -test.benchmem -test.count=1 -test.cpu=1
+START=2026-12-25T13:07:18+08:00
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/store
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkG6NodeEndpoints1EP           	    9321	    129220 ns/op	    5880 B/op	     100 allocs/op
+BenchmarkG6NodeEndpoints2EP           	    8569	    136276 ns/op	    7520 B/op	     121 allocs/op
+BenchmarkG6SelectEndpoint2EP          	    8548	    138713 ns/op	    7520 B/op	     121 allocs/op
+BenchmarkG6ListDueEndpointProbes200EP 	    2394	    509511 ns/op	  110568 B/op	    1838 allocs/op
+BenchmarkG6CommitEndpointProbe200EP   	    6104	    193224 ns/op	    1976 B/op	      51 allocs/op
+BenchmarkG6OnboardNode8EP             	     184	   6416424 ns/op	  188044 B/op	    5052 allocs/op
+BenchmarkG6OnboardNode1EP             	    2923	    527474 ns/op	   13039 B/op	     326 allocs/op
+BenchmarkG6SetEndpointPreferred       	   49062	     24214 ns/op	    1760 B/op	      56 allocs/op
+BenchmarkG6RegistryCandidates10       	    2408	    493204 ns/op	   23176 B/op	     314 allocs/op
+BenchmarkAddSourceHostG6              	    1422	    950436 ns/op	   17208 B/op	     457 allocs/op
+BenchmarkRegistryCandidates300        	     402	   2973569 ns/op	  473680 B/op	    4854 allocs/op
+BenchmarkDockerCandidates300          	     470	   2564848 ns/op	  470753 B/op	    4552 allocs/op
+BenchmarkLegacyPerSourceSamples300    	      55	  21961877 ns/op	 1157520 B/op	   28080 allocs/op
+PASS
+RC=0
+END=2026-12-25T13:07:41+08:00
