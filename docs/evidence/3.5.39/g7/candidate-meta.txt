@@ -1,0 +1,14 @@
+tag=3.5.39
+commit=60e4f736692681fd24582446d66f88ab8ff4b9d0
+code_commit=6967bf52d39afd199d03a2bfe98896e7b10f82ab
+baseline_commit=42fc9042a108cd9f399fecfdc224c8613a9d4e86
+candidate_manifest_digest=8d844854884c64aa42b49a4fd88c8e47ef08ab721fd1e5790e670ccc12362f41
+code_digest=18895e9515744c44b923ae09bdbc727e6ed5bd6f7d164ad073a64c8e500a29a2
+version=3.5.39
+taskbook_sha256=9717c95a8c60489180037f3f713b4166a97a8621335ccd67be7e6937265df2ee
+toolchain=go version go1.27.3 linux/amd64
+binary_sha256=75ca2f6ca3d8a9c43e9ae31c9b4627b6b054d36ac31552a3bd983210cf29c2dd (dist/mirror-lens deleted in G8 cleanup after recording)
+image_id=sha256:814472972d65aa4d2c5f6bfe8de1065f14ae2b15bdb9bf81199ffc4b47f3de39
+evidence_dir=docs/evidence/3.5.39
+gates=G0=PASS G1=PASS G2=PASS G3=PASS G4=PASS G5=PASS G6=PASS(placement-noise adjudicated) G7=PASS G8=evaluated_by_independent_final_review
+note=code_digest via git ls-files -z -- . ':(exclude)docs/evidence' | sort -z | xargs -0 sha256sum | sha256sum (1071 files); candidate_manifest_digest = sha256(candidate-manifest.txt) via scripts/gen_candidate_identity.py --tree . --baseline <clean worktree @42fc904> --tag 3.5.39 (1071 files, reproducible). G6 adjudication rationale in g6/PLACEMENT-ATTRIBUTION-VERDICT.md.

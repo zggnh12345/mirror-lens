@@ -1,0 +1,8 @@
+G8 CLEANUP (3.5.39) — executed before G7 final seal
+1. Temporary containers/volumes/networks: none remaining (ml-3539-accept and volumes ml-3539-data/config, network ml3539net removed; ml-3538-accept also removed/absent; verified zero matches via docker ps -a, docker volume ls, docker network ls).
+2. Cookies/temp auth files: /opt/data/cache/scratch/gw39_cookies.txt and gw_cookies.txt removed (or none left in repo); /tmp/csrf39.txt, /tmp/me39.json removed.
+3. Git worktrees: only main worktree /opt/data/repos/mirror-lens remains (ml38-base, ml38-cand, ml39-base, ml39-rb*, ml39-base-clean removed; git worktree prune done).
+4. Build artifacts: dist/ directory deleted (static binary sha256 recorded in g7/candidate-meta.txt; image mirror-lens:3.5.39-cand retained). Benchmark test binaries (g6-r3/bin, ~215M) removed from git/evidence tree (hashes preserved in g6-r3/BINARIES-SHA256.txt); scratch large binary dirs g6-39-bin-r2, g6-bin, g6-bin-r2 all removed.
+5. Candidate image retained: mirror-lens:3.5.39-cand (sha256:814472972d65aa4d2c5f6bfe8de1065f14ae2b15bdb9bf81199ffc4b47f3de39, labels version=3.5.39 revision=6967bf52d39afd199d03a2bfe98896e7b10f82ab).
+6. Production untouched: /mirror-lens running ghcr.io/zggnh12345/mirror-lens:3.5.37 (sha256:2f9c11c14806466bf849015f84b2bf0bab7c61369ce68d58e30790c875d57c6e).
+7. Ports 18080/18081 closed (checked via curl connection failure).
