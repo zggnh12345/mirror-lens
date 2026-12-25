@@ -1,0 +1,2895 @@
+=== RUN   TestAuthFailChallengeNotFinalFailure
+--- PASS: TestAuthFailChallengeNotFinalFailure (0.06s)
+=== RUN   TestAuthFailClearedOnAuthSuccess
+--- PASS: TestAuthFailClearedOnAuthSuccess (0.00s)
+=== RUN   TestAuthFailSuppressRepeatedInvalidPreflight
+--- PASS: TestAuthFailSuppressRepeatedInvalidPreflight (0.06s)
+=== RUN   TestAuthFailIsolatedPerRepository
+--- PASS: TestAuthFailIsolatedPerRepository (0.11s)
+=== RUN   TestAuthFailIsolatedPerCredContext
+--- PASS: TestAuthFailIsolatedPerCredContext (0.16s)
+=== RUN   TestAuthFailInvalidatedOnCredChange
+--- PASS: TestAuthFailInvalidatedOnCredChange (0.00s)
+=== RUN   TestAuthFailNoBlockAfterSuccess
+--- PASS: TestAuthFailNoBlockAfterSuccess (0.06s)
+=== RUN   TestAuthFail403NotCredInvalid
+--- PASS: TestAuthFail403NotCredInvalid (0.04s)
+=== RUN   TestAuthFail404410Neutral
+--- PASS: TestAuthFail404410Neutral (0.00s)
+=== RUN   TestAuthFail4084295xxUnchanged
+--- PASS: TestAuthFail4084295xxUnchanged (0.00s)
+=== RUN   TestAuthFailConcurrentSingleflight
+--- PASS: TestAuthFailConcurrentSingleflight (0.05s)
+=== RUN   TestAuthFailEvictionReauthOnly
+--- PASS: TestAuthFailEvictionReauthOnly (0.04s)
+=== RUN   TestAuthFailNoSecretInLogsDBMetrics
+--- PASS: TestAuthFailNoSecretInLogsDBMetrics (0.05s)
+=== RUN   TestAuthFailRangeCapIsolated
+2026/12/25 17:52:49 并行填充：127.0.0.1:34981 不参与分片（HTTP 401，Content-Range=""）
+--- PASS: TestAuthFailRangeCapIsolated (0.00s)
+=== RUN   TestAuthFailAnonymousPathIsolated
+2026/12/25 17:52:49 INFO 源要求鉴权，换下一个 request_id="" kind=docker cache_key="docker:manifest:http://registry.test:80/library/alpine:latest|accept=application/vnd.docker.distribution.manifest.v2+json" error_code=AUTH_TOKEN_INVALID source=registry.test status=401
+--- PASS: TestAuthFailAnonymousPathIsolated (0.04s)
+=== RUN   TestAuthFailRealmDeniedSuppressNoBypass
+--- PASS: TestAuthFailRealmDeniedSuppressNoBypass (0.05s)
+=== RUN   TestAuthFailRealmDeniedInvalidatedOnPolicyGen
+--- PASS: TestAuthFailRealmDeniedInvalidatedOnPolicyGen (0.00s)
+=== RUN   TestCrossRunNoopInsufficientCandidates
+--- PASS: TestCrossRunNoopInsufficientCandidates (0.06s)
+=== RUN   TestCrossRunConfigErrorStillFail
+2026/12/25 17:52:49 WARN 副本候选解析失败，回到顺序路径 request_id="" kind=registry cache_key="registry|manifest|registry.k8s.io/kube-apiserver:v1.30.0|accept=x" error_code=CACHE_COMMIT_FAILED error="sql: database is closed"
+--- PASS: TestCrossRunConfigErrorStillFail (0.05s)
+=== RUN   TestCrossRunSuccessStillOk
+--- PASS: TestCrossRunSuccessStillOk (0.08s)
+=== RUN   TestCrossRunFallbackUnchanged
+--- PASS: TestCrossRunFallbackUnchanged (0.06s)
+=== RUN   TestCrossRunCommitFailureNotNoop
+=== RUN   TestCrossRunCommitFailureNotNoop/sequential
+=== RUN   TestCrossRunCommitFailureNotNoop/fallback
+=== RUN   TestCrossRunCommitFailureNotNoop/race
+--- PASS: TestCrossRunCommitFailureNotNoop (0.32s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/sequential (0.09s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/fallback (0.09s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/race (0.14s)
+=== RUN   TestCrossRunOutcomeConsumersConsistent
+--- PASS: TestCrossRunOutcomeConsumersConsistent (0.07s)
+=== RUN   TestPrivateAuthWrongPasswordNegativeCache
+--- PASS: TestPrivateAuthWrongPasswordNegativeCache (0.08s)
+=== RUN   TestSourceStageFetchOK
+--- PASS: TestSourceStageFetchOK (0.06s)
+=== RUN   TestSourceStageFetchFail
+=== RUN   TestSourceStageFetchFail/hashleaf
+2026/12/25 17:52:50 并行填充：整份校验失败，不入缓存：期望 5442747d5b57527d04199d7fae7335a74332192c51d3101fe01a913934719294 实得 35ecc12050aa969d7d86e679ffbe998f109f3ae871a83c100f781326673aea93 ([镜像A 官方])
+--- PASS: TestSourceStageFetchFail (0.22s)
+    --- PASS: TestSourceStageFetchFail/hashleaf (0.17s)
+=== RUN   TestSourceStageRangePreflightFailNotFetch
+2026/12/25 17:52:50 并行填充：127.0.0.1:42717 不参与分片（HTTP 500，Content-Range=""）
+--- PASS: TestSourceStageRangePreflightFailNotFetch (0.06s)
+=== RUN   TestSourceStageParallelPreflightFail
+2026/12/25 17:52:50 并行填充：127.0.0.1:46207 不参与分片（HTTP 500，Content-Range=""）
+--- PASS: TestSourceStageParallelPreflightFail (0.07s)
+=== RUN   TestSourceStageNeutral401403404410
+=== RUN   TestSourceStageNeutral401403404410/fakeip
+=== RUN   TestSourceStageNeutral401403404410/fakeip/localEgress44
+2026/12/25 17:52:50 gateway local egress failure kind=fakeip source_id=1 (source health neutral)
+=== RUN   TestSourceStageNeutral401403404410/fakeip/connectControl39
+--- PASS: TestSourceStageNeutral401403404410 (0.18s)
+    --- PASS: TestSourceStageNeutral401403404410/fakeip (0.13s)
+        --- PASS: TestSourceStageNeutral401403404410/fakeip/localEgress44 (0.05s)
+        --- PASS: TestSourceStageNeutral401403404410/fakeip/connectControl39 (0.08s)
+=== RUN   TestSourceStage429Denominator
+--- PASS: TestSourceStage429Denominator (0.06s)
+=== RUN   TestSourceStageNoStatusErrorNotHTTP
+=== RUN   TestSourceStageNoStatusErrorNotHTTP/stale
+--- PASS: TestSourceStageNoStatusErrorNotHTTP (0.11s)
+    --- PASS: TestSourceStageNoStatusErrorNotHTTP/stale (0.05s)
+=== RUN   TestSourceLegacyMetricUnchanged
+--- PASS: TestSourceLegacyMetricUnchanged (0.06s)
+=== RUN   TestAuthFailChallengeNotFinalFailure
+--- PASS: TestAuthFailChallengeNotFinalFailure (0.04s)
+=== RUN   TestAuthFailClearedOnAuthSuccess
+--- PASS: TestAuthFailClearedOnAuthSuccess (0.00s)
+=== RUN   TestAuthFailSuppressRepeatedInvalidPreflight
+--- PASS: TestAuthFailSuppressRepeatedInvalidPreflight (0.04s)
+=== RUN   TestAuthFailIsolatedPerRepository
+--- PASS: TestAuthFailIsolatedPerRepository (0.11s)
+=== RUN   TestAuthFailIsolatedPerCredContext
+--- PASS: TestAuthFailIsolatedPerCredContext (0.16s)
+=== RUN   TestAuthFailInvalidatedOnCredChange
+--- PASS: TestAuthFailInvalidatedOnCredChange (0.00s)
+=== RUN   TestAuthFailNoBlockAfterSuccess
+--- PASS: TestAuthFailNoBlockAfterSuccess (0.06s)
+=== RUN   TestAuthFail403NotCredInvalid
+--- PASS: TestAuthFail403NotCredInvalid (0.06s)
+=== RUN   TestAuthFail404410Neutral
+--- PASS: TestAuthFail404410Neutral (0.00s)
+=== RUN   TestAuthFail4084295xxUnchanged
+--- PASS: TestAuthFail4084295xxUnchanged (0.00s)
+=== RUN   TestAuthFailConcurrentSingleflight
+--- PASS: TestAuthFailConcurrentSingleflight (0.07s)
+=== RUN   TestAuthFailEvictionReauthOnly
+--- PASS: TestAuthFailEvictionReauthOnly (0.06s)
+=== RUN   TestAuthFailNoSecretInLogsDBMetrics
+--- PASS: TestAuthFailNoSecretInLogsDBMetrics (0.05s)
+=== RUN   TestAuthFailRangeCapIsolated
+2026/12/25 17:52:51 并行填充：127.0.0.1:38591 不参与分片（HTTP 401，Content-Range=""）
+--- PASS: TestAuthFailRangeCapIsolated (0.00s)
+=== RUN   TestAuthFailAnonymousPathIsolated
+2026/12/25 17:52:51 INFO 源要求鉴权，换下一个 request_id="" kind=docker cache_key="docker:manifest:http://registry.test:80/library/alpine:latest|accept=application/vnd.docker.distribution.manifest.v2+json" error_code=AUTH_TOKEN_INVALID source=registry.test status=401
+--- PASS: TestAuthFailAnonymousPathIsolated (0.05s)
+=== RUN   TestAuthFailRealmDeniedSuppressNoBypass
+--- PASS: TestAuthFailRealmDeniedSuppressNoBypass (0.06s)
+=== RUN   TestAuthFailRealmDeniedInvalidatedOnPolicyGen
+--- PASS: TestAuthFailRealmDeniedInvalidatedOnPolicyGen (0.00s)
+=== RUN   TestCrossRunNoopInsufficientCandidates
+--- PASS: TestCrossRunNoopInsufficientCandidates (0.05s)
+=== RUN   TestCrossRunConfigErrorStillFail
+2026/12/25 17:52:51 WARN 副本候选解析失败，回到顺序路径 request_id="" kind=registry cache_key="registry|manifest|registry.k8s.io/kube-apiserver:v1.30.0|accept=x" error_code=CACHE_COMMIT_FAILED error="sql: database is closed"
+--- PASS: TestCrossRunConfigErrorStillFail (0.06s)
+=== RUN   TestCrossRunSuccessStillOk
+--- PASS: TestCrossRunSuccessStillOk (0.08s)
+=== RUN   TestCrossRunFallbackUnchanged
+--- PASS: TestCrossRunFallbackUnchanged (0.07s)
+=== RUN   TestCrossRunCommitFailureNotNoop
+=== RUN   TestCrossRunCommitFailureNotNoop/sequential
+=== RUN   TestCrossRunCommitFailureNotNoop/fallback
+=== RUN   TestCrossRunCommitFailureNotNoop/race
+--- PASS: TestCrossRunCommitFailureNotNoop (0.24s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/sequential (0.08s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/fallback (0.08s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/race (0.07s)
+=== RUN   TestCrossRunOutcomeConsumersConsistent
+--- PASS: TestCrossRunOutcomeConsumersConsistent (0.05s)
+=== RUN   TestPrivateAuthWrongPasswordNegativeCache
+--- PASS: TestPrivateAuthWrongPasswordNegativeCache (0.04s)
+=== RUN   TestSourceStageFetchOK
+--- PASS: TestSourceStageFetchOK (0.05s)
+=== RUN   TestSourceStageFetchFail
+=== RUN   TestSourceStageFetchFail/hashleaf
+2026/12/25 17:52:52 并行填充：整份校验失败，不入缓存：期望 5442747d5b57527d04199d7fae7335a74332192c51d3101fe01a913934719294 实得 35ecc12050aa969d7d86e679ffbe998f109f3ae871a83c100f781326673aea93 ([镜像A 官方])
+--- PASS: TestSourceStageFetchFail (0.22s)
+    --- PASS: TestSourceStageFetchFail/hashleaf (0.17s)
+=== RUN   TestSourceStageRangePreflightFailNotFetch
+2026/12/25 17:52:52 并行填充：127.0.0.1:36705 不参与分片（HTTP 500，Content-Range=""）
+--- PASS: TestSourceStageRangePreflightFailNotFetch (0.06s)
+=== RUN   TestSourceStageParallelPreflightFail
+2026/12/25 17:52:52 并行填充：127.0.0.1:45397 不参与分片（HTTP 500，Content-Range=""）
+--- PASS: TestSourceStageParallelPreflightFail (0.06s)
+=== RUN   TestSourceStageNeutral401403404410
+=== RUN   TestSourceStageNeutral401403404410/fakeip
+=== RUN   TestSourceStageNeutral401403404410/fakeip/localEgress44
+2026/12/25 17:52:52 gateway local egress failure kind=fakeip source_id=1 (source health neutral)
+=== RUN   TestSourceStageNeutral401403404410/fakeip/connectControl39
+--- PASS: TestSourceStageNeutral401403404410 (0.19s)
+    --- PASS: TestSourceStageNeutral401403404410/fakeip (0.12s)
+        --- PASS: TestSourceStageNeutral401403404410/fakeip/localEgress44 (0.06s)
+        --- PASS: TestSourceStageNeutral401403404410/fakeip/connectControl39 (0.06s)
+=== RUN   TestSourceStage429Denominator
+--- PASS: TestSourceStage429Denominator (0.05s)
+=== RUN   TestSourceStageNoStatusErrorNotHTTP
+=== RUN   TestSourceStageNoStatusErrorNotHTTP/stale
+--- PASS: TestSourceStageNoStatusErrorNotHTTP (0.10s)
+    --- PASS: TestSourceStageNoStatusErrorNotHTTP/stale (0.05s)
+=== RUN   TestSourceLegacyMetricUnchanged
+--- PASS: TestSourceLegacyMetricUnchanged (0.06s)
+=== RUN   TestAuthFailChallengeNotFinalFailure
+--- PASS: TestAuthFailChallengeNotFinalFailure (0.04s)
+=== RUN   TestAuthFailClearedOnAuthSuccess
+--- PASS: TestAuthFailClearedOnAuthSuccess (0.00s)
+=== RUN   TestAuthFailSuppressRepeatedInvalidPreflight
+--- PASS: TestAuthFailSuppressRepeatedInvalidPreflight (0.05s)
+=== RUN   TestAuthFailIsolatedPerRepository
+--- PASS: TestAuthFailIsolatedPerRepository (0.13s)
+=== RUN   TestAuthFailIsolatedPerCredContext
+--- PASS: TestAuthFailIsolatedPerCredContext (0.23s)
+=== RUN   TestAuthFailInvalidatedOnCredChange
+--- PASS: TestAuthFailInvalidatedOnCredChange (0.00s)
+=== RUN   TestAuthFailNoBlockAfterSuccess
+--- PASS: TestAuthFailNoBlockAfterSuccess (0.07s)
+=== RUN   TestAuthFail403NotCredInvalid
+--- PASS: TestAuthFail403NotCredInvalid (0.06s)
+=== RUN   TestAuthFail404410Neutral
+--- PASS: TestAuthFail404410Neutral (0.00s)
+=== RUN   TestAuthFail4084295xxUnchanged
+--- PASS: TestAuthFail4084295xxUnchanged (0.00s)
+=== RUN   TestAuthFailConcurrentSingleflight
+--- PASS: TestAuthFailConcurrentSingleflight (0.04s)
+=== RUN   TestAuthFailEvictionReauthOnly
+--- PASS: TestAuthFailEvictionReauthOnly (0.06s)
+=== RUN   TestAuthFailNoSecretInLogsDBMetrics
+--- PASS: TestAuthFailNoSecretInLogsDBMetrics (0.05s)
+=== RUN   TestAuthFailRangeCapIsolated
+2026/12/25 17:52:53 并行填充：127.0.0.1:44267 不参与分片（HTTP 401，Content-Range=""）
+--- PASS: TestAuthFailRangeCapIsolated (0.00s)
+=== RUN   TestAuthFailAnonymousPathIsolated
+2026/12/25 17:52:53 INFO 源要求鉴权，换下一个 request_id="" kind=docker cache_key="docker:manifest:http://registry.test:80/library/alpine:latest|accept=application/vnd.docker.distribution.manifest.v2+json" error_code=AUTH_TOKEN_INVALID source=registry.test status=401
+--- PASS: TestAuthFailAnonymousPathIsolated (0.06s)
+=== RUN   TestAuthFailRealmDeniedSuppressNoBypass
+--- PASS: TestAuthFailRealmDeniedSuppressNoBypass (0.05s)
+=== RUN   TestAuthFailRealmDeniedInvalidatedOnPolicyGen
+--- PASS: TestAuthFailRealmDeniedInvalidatedOnPolicyGen (0.00s)
+=== RUN   TestCrossRunNoopInsufficientCandidates
+--- PASS: TestCrossRunNoopInsufficientCandidates (0.07s)
+=== RUN   TestCrossRunConfigErrorStillFail
+2026/12/25 17:52:53 WARN 副本候选解析失败，回到顺序路径 request_id="" kind=registry cache_key="registry|manifest|registry.k8s.io/kube-apiserver:v1.30.0|accept=x" error_code=CACHE_COMMIT_FAILED error="sql: database is closed"
+--- PASS: TestCrossRunConfigErrorStillFail (0.06s)
+=== RUN   TestCrossRunSuccessStillOk
+--- PASS: TestCrossRunSuccessStillOk (0.27s)
+=== RUN   TestCrossRunFallbackUnchanged
+--- PASS: TestCrossRunFallbackUnchanged (0.07s)
+=== RUN   TestCrossRunCommitFailureNotNoop
+=== RUN   TestCrossRunCommitFailureNotNoop/sequential
+=== RUN   TestCrossRunCommitFailureNotNoop/fallback
+=== RUN   TestCrossRunCommitFailureNotNoop/race
+--- PASS: TestCrossRunCommitFailureNotNoop (0.23s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/sequential (0.07s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/fallback (0.08s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/race (0.08s)
+=== RUN   TestCrossRunOutcomeConsumersConsistent
+--- PASS: TestCrossRunOutcomeConsumersConsistent (0.06s)
+=== RUN   TestPrivateAuthWrongPasswordNegativeCache
+--- PASS: TestPrivateAuthWrongPasswordNegativeCache (0.06s)
+=== RUN   TestSourceStageFetchOK
+--- PASS: TestSourceStageFetchOK (0.05s)
+=== RUN   TestSourceStageFetchFail
+=== RUN   TestSourceStageFetchFail/hashleaf
+2026/12/25 17:52:54 并行填充：整份校验失败，不入缓存：期望 5442747d5b57527d04199d7fae7335a74332192c51d3101fe01a913934719294 实得 35ecc12050aa969d7d86e679ffbe998f109f3ae871a83c100f781326673aea93 ([镜像A 官方])
+--- PASS: TestSourceStageFetchFail (0.23s)
+    --- PASS: TestSourceStageFetchFail/hashleaf (0.16s)
+=== RUN   TestSourceStageRangePreflightFailNotFetch
+2026/12/25 17:52:54 并行填充：127.0.0.1:41115 不参与分片（HTTP 500，Content-Range=""）
+--- PASS: TestSourceStageRangePreflightFailNotFetch (0.06s)
+=== RUN   TestSourceStageParallelPreflightFail
+2026/12/25 17:52:55 并行填充：127.0.0.1:46221 不参与分片（HTTP 500，Content-Range=""）
+--- PASS: TestSourceStageParallelPreflightFail (0.07s)
+=== RUN   TestSourceStageNeutral401403404410
+=== RUN   TestSourceStageNeutral401403404410/fakeip
+=== RUN   TestSourceStageNeutral401403404410/fakeip/localEgress44
+2026/12/25 17:52:55 gateway local egress failure kind=fakeip source_id=1 (source health neutral)
+=== RUN   TestSourceStageNeutral401403404410/fakeip/connectControl39
+--- PASS: TestSourceStageNeutral401403404410 (0.21s)
+    --- PASS: TestSourceStageNeutral401403404410/fakeip (0.13s)
+        --- PASS: TestSourceStageNeutral401403404410/fakeip/localEgress44 (0.07s)
+        --- PASS: TestSourceStageNeutral401403404410/fakeip/connectControl39 (0.06s)
+=== RUN   TestSourceStage429Denominator
+--- PASS: TestSourceStage429Denominator (0.06s)
+=== RUN   TestSourceStageNoStatusErrorNotHTTP
+=== RUN   TestSourceStageNoStatusErrorNotHTTP/stale
+--- PASS: TestSourceStageNoStatusErrorNotHTTP (0.12s)
+    --- PASS: TestSourceStageNoStatusErrorNotHTTP/stale (0.06s)
+=== RUN   TestSourceLegacyMetricUnchanged
+--- PASS: TestSourceLegacyMetricUnchanged (0.06s)
+=== RUN   TestAuthFailChallengeNotFinalFailure
+--- PASS: TestAuthFailChallengeNotFinalFailure (0.06s)
+=== RUN   TestAuthFailClearedOnAuthSuccess
+--- PASS: TestAuthFailClearedOnAuthSuccess (0.00s)
+=== RUN   TestAuthFailSuppressRepeatedInvalidPreflight
+--- PASS: TestAuthFailSuppressRepeatedInvalidPreflight (0.05s)
+=== RUN   TestAuthFailIsolatedPerRepository
+--- PASS: TestAuthFailIsolatedPerRepository (0.11s)
+=== RUN   TestAuthFailIsolatedPerCredContext
+--- PASS: TestAuthFailIsolatedPerCredContext (0.18s)
+=== RUN   TestAuthFailInvalidatedOnCredChange
+--- PASS: TestAuthFailInvalidatedOnCredChange (0.00s)
+=== RUN   TestAuthFailNoBlockAfterSuccess
+--- PASS: TestAuthFailNoBlockAfterSuccess (0.06s)
+=== RUN   TestAuthFail403NotCredInvalid
+--- PASS: TestAuthFail403NotCredInvalid (0.06s)
+=== RUN   TestAuthFail404410Neutral
+--- PASS: TestAuthFail404410Neutral (0.00s)
+=== RUN   TestAuthFail4084295xxUnchanged
+--- PASS: TestAuthFail4084295xxUnchanged (0.00s)
+=== RUN   TestAuthFailConcurrentSingleflight
+--- PASS: TestAuthFailConcurrentSingleflight (0.05s)
+=== RUN   TestAuthFailEvictionReauthOnly
+--- PASS: TestAuthFailEvictionReauthOnly (0.05s)
+=== RUN   TestAuthFailNoSecretInLogsDBMetrics
+--- PASS: TestAuthFailNoSecretInLogsDBMetrics (0.05s)
+=== RUN   TestAuthFailRangeCapIsolated
+2026/12/25 17:52:56 并行填充：127.0.0.1:41223 不参与分片（HTTP 401，Content-Range=""）
+--- PASS: TestAuthFailRangeCapIsolated (0.00s)
+=== RUN   TestAuthFailAnonymousPathIsolated
+2026/12/25 17:52:56 INFO 源要求鉴权，换下一个 request_id="" kind=docker cache_key="docker:manifest:http://registry.test:80/library/alpine:latest|accept=application/vnd.docker.distribution.manifest.v2+json" error_code=AUTH_TOKEN_INVALID source=registry.test status=401
+--- PASS: TestAuthFailAnonymousPathIsolated (0.06s)
+=== RUN   TestAuthFailRealmDeniedSuppressNoBypass
+--- PASS: TestAuthFailRealmDeniedSuppressNoBypass (0.36s)
+=== RUN   TestAuthFailRealmDeniedInvalidatedOnPolicyGen
+--- PASS: TestAuthFailRealmDeniedInvalidatedOnPolicyGen (0.00s)
+=== RUN   TestCrossRunNoopInsufficientCandidates
+--- PASS: TestCrossRunNoopInsufficientCandidates (0.05s)
+=== RUN   TestCrossRunConfigErrorStillFail
+2026/12/25 17:52:56 WARN 副本候选解析失败，回到顺序路径 request_id="" kind=registry cache_key="registry|manifest|registry.k8s.io/kube-apiserver:v1.30.0|accept=x" error_code=CACHE_COMMIT_FAILED error="sql: database is closed"
+--- PASS: TestCrossRunConfigErrorStillFail (0.06s)
+=== RUN   TestCrossRunSuccessStillOk
+--- PASS: TestCrossRunSuccessStillOk (0.07s)
+=== RUN   TestCrossRunFallbackUnchanged
+--- PASS: TestCrossRunFallbackUnchanged (0.06s)
+=== RUN   TestCrossRunCommitFailureNotNoop
+=== RUN   TestCrossRunCommitFailureNotNoop/sequential
+=== RUN   TestCrossRunCommitFailureNotNoop/fallback
+=== RUN   TestCrossRunCommitFailureNotNoop/race
+--- PASS: TestCrossRunCommitFailureNotNoop (0.26s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/sequential (0.07s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/fallback (0.10s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/race (0.09s)
+=== RUN   TestCrossRunOutcomeConsumersConsistent
+--- PASS: TestCrossRunOutcomeConsumersConsistent (0.07s)
+=== RUN   TestPrivateAuthWrongPasswordNegativeCache
+--- PASS: TestPrivateAuthWrongPasswordNegativeCache (0.06s)
+=== RUN   TestSourceStageFetchOK
+--- PASS: TestSourceStageFetchOK (0.06s)
+=== RUN   TestSourceStageFetchFail
+=== RUN   TestSourceStageFetchFail/hashleaf
+2026/12/25 17:52:57 并行填充：整份校验失败，不入缓存：期望 5442747d5b57527d04199d7fae7335a74332192c51d3101fe01a913934719294 实得 35ecc12050aa969d7d86e679ffbe998f109f3ae871a83c100f781326673aea93 ([镜像A 官方])
+--- PASS: TestSourceStageFetchFail (0.23s)
+    --- PASS: TestSourceStageFetchFail/hashleaf (0.19s)
+=== RUN   TestSourceStageRangePreflightFailNotFetch
+2026/12/25 17:52:57 并行填充：127.0.0.1:44735 不参与分片（HTTP 500，Content-Range=""）
+--- PASS: TestSourceStageRangePreflightFailNotFetch (0.05s)
+=== RUN   TestSourceStageParallelPreflightFail
+2026/12/25 17:52:57 并行填充：127.0.0.1:35453 不参与分片（HTTP 500，Content-Range=""）
+--- PASS: TestSourceStageParallelPreflightFail (0.05s)
+=== RUN   TestSourceStageNeutral401403404410
+=== RUN   TestSourceStageNeutral401403404410/fakeip
+=== RUN   TestSourceStageNeutral401403404410/fakeip/localEgress44
+2026/12/25 17:52:57 gateway local egress failure kind=fakeip source_id=1 (source health neutral)
+=== RUN   TestSourceStageNeutral401403404410/fakeip/connectControl39
+--- PASS: TestSourceStageNeutral401403404410 (0.18s)
+    --- PASS: TestSourceStageNeutral401403404410/fakeip (0.12s)
+        --- PASS: TestSourceStageNeutral401403404410/fakeip/localEgress44 (0.06s)
+        --- PASS: TestSourceStageNeutral401403404410/fakeip/connectControl39 (0.06s)
+=== RUN   TestSourceStage429Denominator
+--- PASS: TestSourceStage429Denominator (0.06s)
+=== RUN   TestSourceStageNoStatusErrorNotHTTP
+=== RUN   TestSourceStageNoStatusErrorNotHTTP/stale
+--- PASS: TestSourceStageNoStatusErrorNotHTTP (0.13s)
+    --- PASS: TestSourceStageNoStatusErrorNotHTTP/stale (0.07s)
+=== RUN   TestSourceLegacyMetricUnchanged
+--- PASS: TestSourceLegacyMetricUnchanged (0.06s)
+=== RUN   TestAuthFailChallengeNotFinalFailure
+--- PASS: TestAuthFailChallengeNotFinalFailure (0.05s)
+=== RUN   TestAuthFailClearedOnAuthSuccess
+--- PASS: TestAuthFailClearedOnAuthSuccess (0.00s)
+=== RUN   TestAuthFailSuppressRepeatedInvalidPreflight
+--- PASS: TestAuthFailSuppressRepeatedInvalidPreflight (0.06s)
+=== RUN   TestAuthFailIsolatedPerRepository
+--- PASS: TestAuthFailIsolatedPerRepository (0.11s)
+=== RUN   TestAuthFailIsolatedPerCredContext
+--- PASS: TestAuthFailIsolatedPerCredContext (0.19s)
+=== RUN   TestAuthFailInvalidatedOnCredChange
+--- PASS: TestAuthFailInvalidatedOnCredChange (0.00s)
+=== RUN   TestAuthFailNoBlockAfterSuccess
+--- PASS: TestAuthFailNoBlockAfterSuccess (0.07s)
+=== RUN   TestAuthFail403NotCredInvalid
+--- PASS: TestAuthFail403NotCredInvalid (0.06s)
+=== RUN   TestAuthFail404410Neutral
+--- PASS: TestAuthFail404410Neutral (0.00s)
+=== RUN   TestAuthFail4084295xxUnchanged
+--- PASS: TestAuthFail4084295xxUnchanged (0.00s)
+=== RUN   TestAuthFailConcurrentSingleflight
+--- PASS: TestAuthFailConcurrentSingleflight (0.06s)
+=== RUN   TestAuthFailEvictionReauthOnly
+--- PASS: TestAuthFailEvictionReauthOnly (0.07s)
+=== RUN   TestAuthFailNoSecretInLogsDBMetrics
+--- PASS: TestAuthFailNoSecretInLogsDBMetrics (0.06s)
+=== RUN   TestAuthFailRangeCapIsolated
+2026/12/25 17:52:58 并行填充：127.0.0.1:46135 不参与分片（HTTP 401，Content-Range=""）
+--- PASS: TestAuthFailRangeCapIsolated (0.00s)
+=== RUN   TestAuthFailAnonymousPathIsolated
+2026/12/25 17:52:58 INFO 源要求鉴权，换下一个 request_id="" kind=docker cache_key="docker:manifest:http://registry.test:80/library/alpine:latest|accept=application/vnd.docker.distribution.manifest.v2+json" error_code=AUTH_TOKEN_INVALID source=registry.test status=401
+--- PASS: TestAuthFailAnonymousPathIsolated (0.05s)
+=== RUN   TestAuthFailRealmDeniedSuppressNoBypass
+--- PASS: TestAuthFailRealmDeniedSuppressNoBypass (0.06s)
+=== RUN   TestAuthFailRealmDeniedInvalidatedOnPolicyGen
+--- PASS: TestAuthFailRealmDeniedInvalidatedOnPolicyGen (0.00s)
+=== RUN   TestCrossRunNoopInsufficientCandidates
+--- PASS: TestCrossRunNoopInsufficientCandidates (0.05s)
+=== RUN   TestCrossRunConfigErrorStillFail
+2026/12/25 17:52:58 WARN 副本候选解析失败，回到顺序路径 request_id="" kind=registry cache_key="registry|manifest|registry.k8s.io/kube-apiserver:v1.30.0|accept=x" error_code=CACHE_COMMIT_FAILED error="sql: database is closed"
+--- PASS: TestCrossRunConfigErrorStillFail (0.06s)
+=== RUN   TestCrossRunSuccessStillOk
+--- PASS: TestCrossRunSuccessStillOk (0.08s)
+=== RUN   TestCrossRunFallbackUnchanged
+--- PASS: TestCrossRunFallbackUnchanged (0.07s)
+=== RUN   TestCrossRunCommitFailureNotNoop
+=== RUN   TestCrossRunCommitFailureNotNoop/sequential
+=== RUN   TestCrossRunCommitFailureNotNoop/fallback
+=== RUN   TestCrossRunCommitFailureNotNoop/race
+--- PASS: TestCrossRunCommitFailureNotNoop (0.23s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/sequential (0.08s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/fallback (0.08s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/race (0.08s)
+=== RUN   TestCrossRunOutcomeConsumersConsistent
+--- PASS: TestCrossRunOutcomeConsumersConsistent (0.05s)
+=== RUN   TestPrivateAuthWrongPasswordNegativeCache
+--- PASS: TestPrivateAuthWrongPasswordNegativeCache (0.05s)
+=== RUN   TestSourceStageFetchOK
+--- PASS: TestSourceStageFetchOK (0.05s)
+=== RUN   TestSourceStageFetchFail
+=== RUN   TestSourceStageFetchFail/hashleaf
+2026/12/25 17:52:59 并行填充：整份校验失败，不入缓存：期望 5442747d5b57527d04199d7fae7335a74332192c51d3101fe01a913934719294 实得 35ecc12050aa969d7d86e679ffbe998f109f3ae871a83c100f781326673aea93 ([镜像A 官方])
+--- PASS: TestSourceStageFetchFail (0.25s)
+    --- PASS: TestSourceStageFetchFail/hashleaf (0.17s)
+=== RUN   TestSourceStageRangePreflightFailNotFetch
+2026/12/25 17:52:59 并行填充：127.0.0.1:44729 不参与分片（HTTP 500，Content-Range=""）
+--- PASS: TestSourceStageRangePreflightFailNotFetch (0.06s)
+=== RUN   TestSourceStageParallelPreflightFail
+2026/12/25 17:52:59 并行填充：127.0.0.1:33631 不参与分片（HTTP 500，Content-Range=""）
+--- PASS: TestSourceStageParallelPreflightFail (0.06s)
+=== RUN   TestSourceStageNeutral401403404410
+=== RUN   TestSourceStageNeutral401403404410/fakeip
+=== RUN   TestSourceStageNeutral401403404410/fakeip/localEgress44
+2026/12/25 17:52:59 gateway local egress failure kind=fakeip source_id=1 (source health neutral)
+=== RUN   TestSourceStageNeutral401403404410/fakeip/connectControl39
+--- PASS: TestSourceStageNeutral401403404410 (0.21s)
+    --- PASS: TestSourceStageNeutral401403404410/fakeip (0.15s)
+        --- PASS: TestSourceStageNeutral401403404410/fakeip/localEgress44 (0.08s)
+        --- PASS: TestSourceStageNeutral401403404410/fakeip/connectControl39 (0.07s)
+=== RUN   TestSourceStage429Denominator
+--- PASS: TestSourceStage429Denominator (0.05s)
+=== RUN   TestSourceStageNoStatusErrorNotHTTP
+=== RUN   TestSourceStageNoStatusErrorNotHTTP/stale
+--- PASS: TestSourceStageNoStatusErrorNotHTTP (0.11s)
+    --- PASS: TestSourceStageNoStatusErrorNotHTTP/stale (0.06s)
+=== RUN   TestSourceLegacyMetricUnchanged
+--- PASS: TestSourceLegacyMetricUnchanged (0.06s)
+=== RUN   TestAuthFailChallengeNotFinalFailure
+--- PASS: TestAuthFailChallengeNotFinalFailure (0.05s)
+=== RUN   TestAuthFailClearedOnAuthSuccess
+--- PASS: TestAuthFailClearedOnAuthSuccess (0.00s)
+=== RUN   TestAuthFailSuppressRepeatedInvalidPreflight
+--- PASS: TestAuthFailSuppressRepeatedInvalidPreflight (0.06s)
+=== RUN   TestAuthFailIsolatedPerRepository
+--- PASS: TestAuthFailIsolatedPerRepository (0.10s)
+=== RUN   TestAuthFailIsolatedPerCredContext
+--- PASS: TestAuthFailIsolatedPerCredContext (0.20s)
+=== RUN   TestAuthFailInvalidatedOnCredChange
+--- PASS: TestAuthFailInvalidatedOnCredChange (0.00s)
+=== RUN   TestAuthFailNoBlockAfterSuccess
+--- PASS: TestAuthFailNoBlockAfterSuccess (0.27s)
+=== RUN   TestAuthFail403NotCredInvalid
+--- PASS: TestAuthFail403NotCredInvalid (0.05s)
+=== RUN   TestAuthFail404410Neutral
+--- PASS: TestAuthFail404410Neutral (0.00s)
+=== RUN   TestAuthFail4084295xxUnchanged
+--- PASS: TestAuthFail4084295xxUnchanged (0.00s)
+=== RUN   TestAuthFailConcurrentSingleflight
+--- PASS: TestAuthFailConcurrentSingleflight (0.05s)
+=== RUN   TestAuthFailEvictionReauthOnly
+--- PASS: TestAuthFailEvictionReauthOnly (0.09s)
+=== RUN   TestAuthFailNoSecretInLogsDBMetrics
+--- PASS: TestAuthFailNoSecretInLogsDBMetrics (0.07s)
+=== RUN   TestAuthFailRangeCapIsolated
+2026/12/25 17:53:01 并行填充：127.0.0.1:35195 不参与分片（HTTP 401，Content-Range=""）
+--- PASS: TestAuthFailRangeCapIsolated (0.00s)
+=== RUN   TestAuthFailAnonymousPathIsolated
+2026/12/25 17:53:01 INFO 源要求鉴权，换下一个 request_id="" kind=docker cache_key="docker:manifest:http://registry.test:80/library/alpine:latest|accept=application/vnd.docker.distribution.manifest.v2+json" error_code=AUTH_TOKEN_INVALID source=registry.test status=401
+--- PASS: TestAuthFailAnonymousPathIsolated (0.05s)
+=== RUN   TestAuthFailRealmDeniedSuppressNoBypass
+--- PASS: TestAuthFailRealmDeniedSuppressNoBypass (0.06s)
+=== RUN   TestAuthFailRealmDeniedInvalidatedOnPolicyGen
+--- PASS: TestAuthFailRealmDeniedInvalidatedOnPolicyGen (0.00s)
+=== RUN   TestCrossRunNoopInsufficientCandidates
+--- PASS: TestCrossRunNoopInsufficientCandidates (0.06s)
+=== RUN   TestCrossRunConfigErrorStillFail
+2026/12/25 17:53:01 WARN 副本候选解析失败，回到顺序路径 request_id="" kind=registry cache_key="registry|manifest|registry.k8s.io/kube-apiserver:v1.30.0|accept=x" error_code=CACHE_COMMIT_FAILED error="sql: database is closed"
+--- PASS: TestCrossRunConfigErrorStillFail (0.05s)
+=== RUN   TestCrossRunSuccessStillOk
+--- PASS: TestCrossRunSuccessStillOk (0.08s)
+=== RUN   TestCrossRunFallbackUnchanged
+--- PASS: TestCrossRunFallbackUnchanged (0.06s)
+=== RUN   TestCrossRunCommitFailureNotNoop
+=== RUN   TestCrossRunCommitFailureNotNoop/sequential
+=== RUN   TestCrossRunCommitFailureNotNoop/fallback
+=== RUN   TestCrossRunCommitFailureNotNoop/race
+--- PASS: TestCrossRunCommitFailureNotNoop (0.27s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/sequential (0.09s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/fallback (0.08s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/race (0.10s)
+=== RUN   TestCrossRunOutcomeConsumersConsistent
+--- PASS: TestCrossRunOutcomeConsumersConsistent (0.08s)
+=== RUN   TestPrivateAuthWrongPasswordNegativeCache
+--- PASS: TestPrivateAuthWrongPasswordNegativeCache (0.08s)
+=== RUN   TestSourceStageFetchOK
+--- PASS: TestSourceStageFetchOK (0.06s)
+=== RUN   TestSourceStageFetchFail
+=== RUN   TestSourceStageFetchFail/hashleaf
+2026/12/25 17:53:02 并行填充：整份校验失败，不入缓存：期望 5442747d5b57527d04199d7fae7335a74332192c51d3101fe01a913934719294 实得 35ecc12050aa969d7d86e679ffbe998f109f3ae871a83c100f781326673aea93 ([镜像A 官方])
+--- PASS: TestSourceStageFetchFail (0.25s)
+    --- PASS: TestSourceStageFetchFail/hashleaf (0.19s)
+=== RUN   TestSourceStageRangePreflightFailNotFetch
+2026/12/25 17:53:02 并行填充：127.0.0.1:37803 不参与分片（HTTP 500，Content-Range=""）
+--- PASS: TestSourceStageRangePreflightFailNotFetch (0.05s)
+=== RUN   TestSourceStageParallelPreflightFail
+2026/12/25 17:53:02 并行填充：127.0.0.1:45465 不参与分片（HTTP 500，Content-Range=""）
+--- PASS: TestSourceStageParallelPreflightFail (0.08s)
+=== RUN   TestSourceStageNeutral401403404410
+=== RUN   TestSourceStageNeutral401403404410/fakeip
+=== RUN   TestSourceStageNeutral401403404410/fakeip/localEgress44
+2026/12/25 17:53:02 gateway local egress failure kind=fakeip source_id=1 (source health neutral)
+=== RUN   TestSourceStageNeutral401403404410/fakeip/connectControl39
+--- PASS: TestSourceStageNeutral401403404410 (0.15s)
+    --- PASS: TestSourceStageNeutral401403404410/fakeip (0.10s)
+        --- PASS: TestSourceStageNeutral401403404410/fakeip/localEgress44 (0.05s)
+        --- PASS: TestSourceStageNeutral401403404410/fakeip/connectControl39 (0.05s)
+=== RUN   TestSourceStage429Denominator
+--- PASS: TestSourceStage429Denominator (0.05s)
+=== RUN   TestSourceStageNoStatusErrorNotHTTP
+=== RUN   TestSourceStageNoStatusErrorNotHTTP/stale
+--- PASS: TestSourceStageNoStatusErrorNotHTTP (0.10s)
+    --- PASS: TestSourceStageNoStatusErrorNotHTTP/stale (0.05s)
+=== RUN   TestSourceLegacyMetricUnchanged
+--- PASS: TestSourceLegacyMetricUnchanged (0.05s)
+=== RUN   TestAuthFailChallengeNotFinalFailure
+--- PASS: TestAuthFailChallengeNotFinalFailure (0.05s)
+=== RUN   TestAuthFailClearedOnAuthSuccess
+--- PASS: TestAuthFailClearedOnAuthSuccess (0.00s)
+=== RUN   TestAuthFailSuppressRepeatedInvalidPreflight
+--- PASS: TestAuthFailSuppressRepeatedInvalidPreflight (0.05s)
+=== RUN   TestAuthFailIsolatedPerRepository
+--- PASS: TestAuthFailIsolatedPerRepository (0.09s)
+=== RUN   TestAuthFailIsolatedPerCredContext
+--- PASS: TestAuthFailIsolatedPerCredContext (0.19s)
+=== RUN   TestAuthFailInvalidatedOnCredChange
+--- PASS: TestAuthFailInvalidatedOnCredChange (0.00s)
+=== RUN   TestAuthFailNoBlockAfterSuccess
+--- PASS: TestAuthFailNoBlockAfterSuccess (0.07s)
+=== RUN   TestAuthFail403NotCredInvalid
+--- PASS: TestAuthFail403NotCredInvalid (0.05s)
+=== RUN   TestAuthFail404410Neutral
+--- PASS: TestAuthFail404410Neutral (0.00s)
+=== RUN   TestAuthFail4084295xxUnchanged
+--- PASS: TestAuthFail4084295xxUnchanged (0.00s)
+=== RUN   TestAuthFailConcurrentSingleflight
+--- PASS: TestAuthFailConcurrentSingleflight (0.06s)
+=== RUN   TestAuthFailEvictionReauthOnly
+--- PASS: TestAuthFailEvictionReauthOnly (0.05s)
+=== RUN   TestAuthFailNoSecretInLogsDBMetrics
+--- PASS: TestAuthFailNoSecretInLogsDBMetrics (0.04s)
+=== RUN   TestAuthFailRangeCapIsolated
+2026/12/25 17:53:03 并行填充：127.0.0.1:39957 不参与分片（HTTP 401，Content-Range=""）
+--- PASS: TestAuthFailRangeCapIsolated (0.00s)
+=== RUN   TestAuthFailAnonymousPathIsolated
+2026/12/25 17:53:03 INFO 源要求鉴权，换下一个 request_id="" kind=docker cache_key="docker:manifest:http://registry.test:80/library/alpine:latest|accept=application/vnd.docker.distribution.manifest.v2+json" error_code=AUTH_TOKEN_INVALID source=registry.test status=401
+--- PASS: TestAuthFailAnonymousPathIsolated (0.05s)
+=== RUN   TestAuthFailRealmDeniedSuppressNoBypass
+--- PASS: TestAuthFailRealmDeniedSuppressNoBypass (0.05s)
+=== RUN   TestAuthFailRealmDeniedInvalidatedOnPolicyGen
+--- PASS: TestAuthFailRealmDeniedInvalidatedOnPolicyGen (0.00s)
+=== RUN   TestCrossRunNoopInsufficientCandidates
+--- PASS: TestCrossRunNoopInsufficientCandidates (0.05s)
+=== RUN   TestCrossRunConfigErrorStillFail
+2026/12/25 17:53:03 WARN 副本候选解析失败，回到顺序路径 request_id="" kind=registry cache_key="registry|manifest|registry.k8s.io/kube-apiserver:v1.30.0|accept=x" error_code=CACHE_COMMIT_FAILED error="sql: database is closed"
+--- PASS: TestCrossRunConfigErrorStillFail (0.07s)
+=== RUN   TestCrossRunSuccessStillOk
+--- PASS: TestCrossRunSuccessStillOk (0.08s)
+=== RUN   TestCrossRunFallbackUnchanged
+--- PASS: TestCrossRunFallbackUnchanged (0.07s)
+=== RUN   TestCrossRunCommitFailureNotNoop
+=== RUN   TestCrossRunCommitFailureNotNoop/sequential
+=== RUN   TestCrossRunCommitFailureNotNoop/fallback
+=== RUN   TestCrossRunCommitFailureNotNoop/race
+--- PASS: TestCrossRunCommitFailureNotNoop (0.26s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/sequential (0.07s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/fallback (0.10s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/race (0.09s)
+=== RUN   TestCrossRunOutcomeConsumersConsistent
+--- PASS: TestCrossRunOutcomeConsumersConsistent (0.05s)
+=== RUN   TestPrivateAuthWrongPasswordNegativeCache
+--- PASS: TestPrivateAuthWrongPasswordNegativeCache (0.05s)
+=== RUN   TestSourceStageFetchOK
+--- PASS: TestSourceStageFetchOK (0.06s)
+=== RUN   TestSourceStageFetchFail
+=== RUN   TestSourceStageFetchFail/hashleaf
+2026/12/25 17:53:04 并行填充：整份校验失败，不入缓存：期望 5442747d5b57527d04199d7fae7335a74332192c51d3101fe01a913934719294 实得 35ecc12050aa969d7d86e679ffbe998f109f3ae871a83c100f781326673aea93 ([镜像A 官方])
+--- PASS: TestSourceStageFetchFail (0.25s)
+    --- PASS: TestSourceStageFetchFail/hashleaf (0.19s)
+=== RUN   TestSourceStageRangePreflightFailNotFetch
+2026/12/25 17:53:04 并行填充：127.0.0.1:46333 不参与分片（HTTP 500，Content-Range=""）
+--- PASS: TestSourceStageRangePreflightFailNotFetch (0.05s)
+=== RUN   TestSourceStageParallelPreflightFail
+2026/12/25 17:53:04 并行填充：127.0.0.1:40871 不参与分片（HTTP 500，Content-Range=""）
+--- PASS: TestSourceStageParallelPreflightFail (0.05s)
+=== RUN   TestSourceStageNeutral401403404410
+=== RUN   TestSourceStageNeutral401403404410/fakeip
+=== RUN   TestSourceStageNeutral401403404410/fakeip/localEgress44
+2026/12/25 17:53:04 gateway local egress failure kind=fakeip source_id=1 (source health neutral)
+=== RUN   TestSourceStageNeutral401403404410/fakeip/connectControl39
+--- PASS: TestSourceStageNeutral401403404410 (0.19s)
+    --- PASS: TestSourceStageNeutral401403404410/fakeip (0.12s)
+        --- PASS: TestSourceStageNeutral401403404410/fakeip/localEgress44 (0.06s)
+        --- PASS: TestSourceStageNeutral401403404410/fakeip/connectControl39 (0.07s)
+=== RUN   TestSourceStage429Denominator
+--- PASS: TestSourceStage429Denominator (0.05s)
+=== RUN   TestSourceStageNoStatusErrorNotHTTP
+=== RUN   TestSourceStageNoStatusErrorNotHTTP/stale
+--- PASS: TestSourceStageNoStatusErrorNotHTTP (0.13s)
+    --- PASS: TestSourceStageNoStatusErrorNotHTTP/stale (0.05s)
+=== RUN   TestSourceLegacyMetricUnchanged
+--- PASS: TestSourceLegacyMetricUnchanged (0.05s)
+=== RUN   TestAuthFailChallengeNotFinalFailure
+--- PASS: TestAuthFailChallengeNotFinalFailure (0.06s)
+=== RUN   TestAuthFailClearedOnAuthSuccess
+--- PASS: TestAuthFailClearedOnAuthSuccess (0.00s)
+=== RUN   TestAuthFailSuppressRepeatedInvalidPreflight
+--- PASS: TestAuthFailSuppressRepeatedInvalidPreflight (0.05s)
+=== RUN   TestAuthFailIsolatedPerRepository
+--- PASS: TestAuthFailIsolatedPerRepository (0.09s)
+=== RUN   TestAuthFailIsolatedPerCredContext
+--- PASS: TestAuthFailIsolatedPerCredContext (0.27s)
+=== RUN   TestAuthFailInvalidatedOnCredChange
+--- PASS: TestAuthFailInvalidatedOnCredChange (0.00s)
+=== RUN   TestAuthFailNoBlockAfterSuccess
+--- PASS: TestAuthFailNoBlockAfterSuccess (0.05s)
+=== RUN   TestAuthFail403NotCredInvalid
+--- PASS: TestAuthFail403NotCredInvalid (0.05s)
+=== RUN   TestAuthFail404410Neutral
+--- PASS: TestAuthFail404410Neutral (0.00s)
+=== RUN   TestAuthFail4084295xxUnchanged
+--- PASS: TestAuthFail4084295xxUnchanged (0.00s)
+=== RUN   TestAuthFailConcurrentSingleflight
+--- PASS: TestAuthFailConcurrentSingleflight (0.05s)
+=== RUN   TestAuthFailEvictionReauthOnly
+--- PASS: TestAuthFailEvictionReauthOnly (0.05s)
+=== RUN   TestAuthFailNoSecretInLogsDBMetrics
+--- PASS: TestAuthFailNoSecretInLogsDBMetrics (0.05s)
+=== RUN   TestAuthFailRangeCapIsolated
+2026/12/25 17:53:05 并行填充：127.0.0.1:38215 不参与分片（HTTP 401，Content-Range=""）
+--- PASS: TestAuthFailRangeCapIsolated (0.00s)
+=== RUN   TestAuthFailAnonymousPathIsolated
+2026/12/25 17:53:05 INFO 源要求鉴权，换下一个 request_id="" kind=docker cache_key="docker:manifest:http://registry.test:80/library/alpine:latest|accept=application/vnd.docker.distribution.manifest.v2+json" error_code=AUTH_TOKEN_INVALID source=registry.test status=401
+--- PASS: TestAuthFailAnonymousPathIsolated (0.06s)
+=== RUN   TestAuthFailRealmDeniedSuppressNoBypass
+--- PASS: TestAuthFailRealmDeniedSuppressNoBypass (0.08s)
+=== RUN   TestAuthFailRealmDeniedInvalidatedOnPolicyGen
+--- PASS: TestAuthFailRealmDeniedInvalidatedOnPolicyGen (0.00s)
+=== RUN   TestCrossRunNoopInsufficientCandidates
+--- PASS: TestCrossRunNoopInsufficientCandidates (0.05s)
+=== RUN   TestCrossRunConfigErrorStillFail
+2026/12/25 17:53:06 WARN 副本候选解析失败，回到顺序路径 request_id="" kind=registry cache_key="registry|manifest|registry.k8s.io/kube-apiserver:v1.30.0|accept=x" error_code=CACHE_COMMIT_FAILED error="sql: database is closed"
+--- PASS: TestCrossRunConfigErrorStillFail (0.04s)
+=== RUN   TestCrossRunSuccessStillOk
+--- PASS: TestCrossRunSuccessStillOk (0.08s)
+=== RUN   TestCrossRunFallbackUnchanged
+--- PASS: TestCrossRunFallbackUnchanged (0.07s)
+=== RUN   TestCrossRunCommitFailureNotNoop
+=== RUN   TestCrossRunCommitFailureNotNoop/sequential
+=== RUN   TestCrossRunCommitFailureNotNoop/fallback
+=== RUN   TestCrossRunCommitFailureNotNoop/race
+--- PASS: TestCrossRunCommitFailureNotNoop (0.23s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/sequential (0.07s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/fallback (0.07s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/race (0.08s)
+=== RUN   TestCrossRunOutcomeConsumersConsistent
+--- PASS: TestCrossRunOutcomeConsumersConsistent (0.05s)
+=== RUN   TestPrivateAuthWrongPasswordNegativeCache
+--- PASS: TestPrivateAuthWrongPasswordNegativeCache (0.05s)
+=== RUN   TestSourceStageFetchOK
+--- PASS: TestSourceStageFetchOK (0.05s)
+=== RUN   TestSourceStageFetchFail
+=== RUN   TestSourceStageFetchFail/hashleaf
+2026/12/25 17:53:06 并行填充：整份校验失败，不入缓存：期望 5442747d5b57527d04199d7fae7335a74332192c51d3101fe01a913934719294 实得 35ecc12050aa969d7d86e679ffbe998f109f3ae871a83c100f781326673aea93 ([镜像A 官方])
+--- PASS: TestSourceStageFetchFail (0.21s)
+    --- PASS: TestSourceStageFetchFail/hashleaf (0.16s)
+=== RUN   TestSourceStageRangePreflightFailNotFetch
+2026/12/25 17:53:06 并行填充：127.0.0.1:44723 不参与分片（HTTP 500，Content-Range=""）
+--- PASS: TestSourceStageRangePreflightFailNotFetch (0.07s)
+=== RUN   TestSourceStageParallelPreflightFail
+2026/12/25 17:53:06 并行填充：127.0.0.1:35923 不参与分片（HTTP 500，Content-Range=""）
+--- PASS: TestSourceStageParallelPreflightFail (0.06s)
+=== RUN   TestSourceStageNeutral401403404410
+=== RUN   TestSourceStageNeutral401403404410/fakeip
+=== RUN   TestSourceStageNeutral401403404410/fakeip/localEgress44
+2026/12/25 17:53:06 gateway local egress failure kind=fakeip source_id=1 (source health neutral)
+=== RUN   TestSourceStageNeutral401403404410/fakeip/connectControl39
+--- PASS: TestSourceStageNeutral401403404410 (0.15s)
+    --- PASS: TestSourceStageNeutral401403404410/fakeip (0.10s)
+        --- PASS: TestSourceStageNeutral401403404410/fakeip/localEgress44 (0.05s)
+        --- PASS: TestSourceStageNeutral401403404410/fakeip/connectControl39 (0.05s)
+=== RUN   TestSourceStage429Denominator
+--- PASS: TestSourceStage429Denominator (0.06s)
+=== RUN   TestSourceStageNoStatusErrorNotHTTP
+=== RUN   TestSourceStageNoStatusErrorNotHTTP/stale
+--- PASS: TestSourceStageNoStatusErrorNotHTTP (0.11s)
+    --- PASS: TestSourceStageNoStatusErrorNotHTTP/stale (0.06s)
+=== RUN   TestSourceLegacyMetricUnchanged
+--- PASS: TestSourceLegacyMetricUnchanged (0.06s)
+=== RUN   TestAuthFailChallengeNotFinalFailure
+--- PASS: TestAuthFailChallengeNotFinalFailure (0.06s)
+=== RUN   TestAuthFailClearedOnAuthSuccess
+--- PASS: TestAuthFailClearedOnAuthSuccess (0.00s)
+=== RUN   TestAuthFailSuppressRepeatedInvalidPreflight
+--- PASS: TestAuthFailSuppressRepeatedInvalidPreflight (0.04s)
+=== RUN   TestAuthFailIsolatedPerRepository
+--- PASS: TestAuthFailIsolatedPerRepository (0.10s)
+=== RUN   TestAuthFailIsolatedPerCredContext
+--- PASS: TestAuthFailIsolatedPerCredContext (0.29s)
+=== RUN   TestAuthFailInvalidatedOnCredChange
+--- PASS: TestAuthFailInvalidatedOnCredChange (0.00s)
+=== RUN   TestAuthFailNoBlockAfterSuccess
+--- PASS: TestAuthFailNoBlockAfterSuccess (0.05s)
+=== RUN   TestAuthFail403NotCredInvalid
+--- PASS: TestAuthFail403NotCredInvalid (0.05s)
+=== RUN   TestAuthFail404410Neutral
+--- PASS: TestAuthFail404410Neutral (0.00s)
+=== RUN   TestAuthFail4084295xxUnchanged
+--- PASS: TestAuthFail4084295xxUnchanged (0.00s)
+=== RUN   TestAuthFailConcurrentSingleflight
+--- PASS: TestAuthFailConcurrentSingleflight (0.07s)
+=== RUN   TestAuthFailEvictionReauthOnly
+--- PASS: TestAuthFailEvictionReauthOnly (0.06s)
+=== RUN   TestAuthFailNoSecretInLogsDBMetrics
+--- PASS: TestAuthFailNoSecretInLogsDBMetrics (0.06s)
+=== RUN   TestAuthFailRangeCapIsolated
+2026/12/25 17:53:08 并行填充：127.0.0.1:46865 不参与分片（HTTP 401，Content-Range=""）
+--- PASS: TestAuthFailRangeCapIsolated (0.00s)
+=== RUN   TestAuthFailAnonymousPathIsolated
+2026/12/25 17:53:08 INFO 源要求鉴权，换下一个 request_id="" kind=docker cache_key="docker:manifest:http://registry.test:80/library/alpine:latest|accept=application/vnd.docker.distribution.manifest.v2+json" error_code=AUTH_TOKEN_INVALID source=registry.test status=401
+--- PASS: TestAuthFailAnonymousPathIsolated (0.06s)
+=== RUN   TestAuthFailRealmDeniedSuppressNoBypass
+--- PASS: TestAuthFailRealmDeniedSuppressNoBypass (0.05s)
+=== RUN   TestAuthFailRealmDeniedInvalidatedOnPolicyGen
+--- PASS: TestAuthFailRealmDeniedInvalidatedOnPolicyGen (0.00s)
+=== RUN   TestCrossRunNoopInsufficientCandidates
+--- PASS: TestCrossRunNoopInsufficientCandidates (0.06s)
+=== RUN   TestCrossRunConfigErrorStillFail
+2026/12/25 17:53:08 WARN 副本候选解析失败，回到顺序路径 request_id="" kind=registry cache_key="registry|manifest|registry.k8s.io/kube-apiserver:v1.30.0|accept=x" error_code=CACHE_COMMIT_FAILED error="sql: database is closed"
+--- PASS: TestCrossRunConfigErrorStillFail (0.06s)
+=== RUN   TestCrossRunSuccessStillOk
+--- PASS: TestCrossRunSuccessStillOk (0.06s)
+=== RUN   TestCrossRunFallbackUnchanged
+--- PASS: TestCrossRunFallbackUnchanged (0.06s)
+=== RUN   TestCrossRunCommitFailureNotNoop
+=== RUN   TestCrossRunCommitFailureNotNoop/sequential
+=== RUN   TestCrossRunCommitFailureNotNoop/fallback
+=== RUN   TestCrossRunCommitFailureNotNoop/race
+--- PASS: TestCrossRunCommitFailureNotNoop (0.25s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/sequential (0.08s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/fallback (0.08s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/race (0.08s)
+=== RUN   TestCrossRunOutcomeConsumersConsistent
+--- PASS: TestCrossRunOutcomeConsumersConsistent (0.05s)
+=== RUN   TestPrivateAuthWrongPasswordNegativeCache
+--- PASS: TestPrivateAuthWrongPasswordNegativeCache (0.05s)
+=== RUN   TestSourceStageFetchOK
+--- PASS: TestSourceStageFetchOK (0.06s)
+=== RUN   TestSourceStageFetchFail
+=== RUN   TestSourceStageFetchFail/hashleaf
+2026/12/25 17:53:08 并行填充：整份校验失败，不入缓存：期望 5442747d5b57527d04199d7fae7335a74332192c51d3101fe01a913934719294 实得 35ecc12050aa969d7d86e679ffbe998f109f3ae871a83c100f781326673aea93 ([镜像A 官方])
+--- PASS: TestSourceStageFetchFail (0.23s)
+    --- PASS: TestSourceStageFetchFail/hashleaf (0.18s)
+=== RUN   TestSourceStageRangePreflightFailNotFetch
+2026/12/25 17:53:09 并行填充：127.0.0.1:38851 不参与分片（HTTP 500，Content-Range=""）
+--- PASS: TestSourceStageRangePreflightFailNotFetch (0.05s)
+=== RUN   TestSourceStageParallelPreflightFail
+2026/12/25 17:53:09 并行填充：127.0.0.1:42695 不参与分片（HTTP 500，Content-Range=""）
+--- PASS: TestSourceStageParallelPreflightFail (0.05s)
+=== RUN   TestSourceStageNeutral401403404410
+=== RUN   TestSourceStageNeutral401403404410/fakeip
+=== RUN   TestSourceStageNeutral401403404410/fakeip/localEgress44
+2026/12/25 17:53:09 gateway local egress failure kind=fakeip source_id=1 (source health neutral)
+=== RUN   TestSourceStageNeutral401403404410/fakeip/connectControl39
+--- PASS: TestSourceStageNeutral401403404410 (0.17s)
+    --- PASS: TestSourceStageNeutral401403404410/fakeip (0.11s)
+        --- PASS: TestSourceStageNeutral401403404410/fakeip/localEgress44 (0.05s)
+        --- PASS: TestSourceStageNeutral401403404410/fakeip/connectControl39 (0.06s)
+=== RUN   TestSourceStage429Denominator
+--- PASS: TestSourceStage429Denominator (0.06s)
+=== RUN   TestSourceStageNoStatusErrorNotHTTP
+=== RUN   TestSourceStageNoStatusErrorNotHTTP/stale
+--- PASS: TestSourceStageNoStatusErrorNotHTTP (0.11s)
+    --- PASS: TestSourceStageNoStatusErrorNotHTTP/stale (0.05s)
+=== RUN   TestSourceLegacyMetricUnchanged
+--- PASS: TestSourceLegacyMetricUnchanged (0.05s)
+=== RUN   TestAuthFailChallengeNotFinalFailure
+--- PASS: TestAuthFailChallengeNotFinalFailure (0.05s)
+=== RUN   TestAuthFailClearedOnAuthSuccess
+--- PASS: TestAuthFailClearedOnAuthSuccess (0.00s)
+=== RUN   TestAuthFailSuppressRepeatedInvalidPreflight
+--- PASS: TestAuthFailSuppressRepeatedInvalidPreflight (0.08s)
+=== RUN   TestAuthFailIsolatedPerRepository
+--- PASS: TestAuthFailIsolatedPerRepository (0.11s)
+=== RUN   TestAuthFailIsolatedPerCredContext
+--- PASS: TestAuthFailIsolatedPerCredContext (0.15s)
+=== RUN   TestAuthFailInvalidatedOnCredChange
+--- PASS: TestAuthFailInvalidatedOnCredChange (0.00s)
+=== RUN   TestAuthFailNoBlockAfterSuccess
+--- PASS: TestAuthFailNoBlockAfterSuccess (0.07s)
+=== RUN   TestAuthFail403NotCredInvalid
+--- PASS: TestAuthFail403NotCredInvalid (0.05s)
+=== RUN   TestAuthFail404410Neutral
+--- PASS: TestAuthFail404410Neutral (0.00s)
+=== RUN   TestAuthFail4084295xxUnchanged
+--- PASS: TestAuthFail4084295xxUnchanged (0.00s)
+=== RUN   TestAuthFailConcurrentSingleflight
+--- PASS: TestAuthFailConcurrentSingleflight (0.05s)
+=== RUN   TestAuthFailEvictionReauthOnly
+--- PASS: TestAuthFailEvictionReauthOnly (0.05s)
+=== RUN   TestAuthFailNoSecretInLogsDBMetrics
+--- PASS: TestAuthFailNoSecretInLogsDBMetrics (0.05s)
+=== RUN   TestAuthFailRangeCapIsolated
+2026/12/25 17:53:10 并行填充：127.0.0.1:39853 不参与分片（HTTP 401，Content-Range=""）
+--- PASS: TestAuthFailRangeCapIsolated (0.00s)
+=== RUN   TestAuthFailAnonymousPathIsolated
+2026/12/25 17:53:10 INFO 源要求鉴权，换下一个 request_id="" kind=docker cache_key="docker:manifest:http://registry.test:80/library/alpine:latest|accept=application/vnd.docker.distribution.manifest.v2+json" error_code=AUTH_TOKEN_INVALID source=registry.test status=401
+--- PASS: TestAuthFailAnonymousPathIsolated (0.05s)
+=== RUN   TestAuthFailRealmDeniedSuppressNoBypass
+--- PASS: TestAuthFailRealmDeniedSuppressNoBypass (0.05s)
+=== RUN   TestAuthFailRealmDeniedInvalidatedOnPolicyGen
+--- PASS: TestAuthFailRealmDeniedInvalidatedOnPolicyGen (0.00s)
+=== RUN   TestCrossRunNoopInsufficientCandidates
+--- PASS: TestCrossRunNoopInsufficientCandidates (0.05s)
+=== RUN   TestCrossRunConfigErrorStillFail
+2026/12/25 17:53:10 WARN 副本候选解析失败，回到顺序路径 request_id="" kind=registry cache_key="registry|manifest|registry.k8s.io/kube-apiserver:v1.30.0|accept=x" error_code=CACHE_COMMIT_FAILED error="sql: database is closed"
+--- PASS: TestCrossRunConfigErrorStillFail (0.06s)
+=== RUN   TestCrossRunSuccessStillOk
+--- PASS: TestCrossRunSuccessStillOk (0.06s)
+=== RUN   TestCrossRunFallbackUnchanged
+--- PASS: TestCrossRunFallbackUnchanged (0.08s)
+=== RUN   TestCrossRunCommitFailureNotNoop
+=== RUN   TestCrossRunCommitFailureNotNoop/sequential
+=== RUN   TestCrossRunCommitFailureNotNoop/fallback
+=== RUN   TestCrossRunCommitFailureNotNoop/race
+--- PASS: TestCrossRunCommitFailureNotNoop (0.25s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/sequential (0.08s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/fallback (0.10s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/race (0.08s)
+=== RUN   TestCrossRunOutcomeConsumersConsistent
+--- PASS: TestCrossRunOutcomeConsumersConsistent (0.06s)
+=== RUN   TestPrivateAuthWrongPasswordNegativeCache
+--- PASS: TestPrivateAuthWrongPasswordNegativeCache (0.05s)
+=== RUN   TestSourceStageFetchOK
+--- PASS: TestSourceStageFetchOK (0.05s)
+=== RUN   TestSourceStageFetchFail
+=== RUN   TestSourceStageFetchFail/hashleaf
+2026/12/25 17:53:11 并行填充：整份校验失败，不入缓存：期望 5442747d5b57527d04199d7fae7335a74332192c51d3101fe01a913934719294 实得 35ecc12050aa969d7d86e679ffbe998f109f3ae871a83c100f781326673aea93 ([镜像A 官方])
+--- PASS: TestSourceStageFetchFail (0.24s)
+    --- PASS: TestSourceStageFetchFail/hashleaf (0.18s)
+=== RUN   TestSourceStageRangePreflightFailNotFetch
+2026/12/25 17:53:11 并行填充：127.0.0.1:43741 不参与分片（HTTP 500，Content-Range=""）
+--- PASS: TestSourceStageRangePreflightFailNotFetch (0.06s)
+=== RUN   TestSourceStageParallelPreflightFail
+2026/12/25 17:53:11 并行填充：127.0.0.1:39967 不参与分片（HTTP 500，Content-Range=""）
+--- PASS: TestSourceStageParallelPreflightFail (0.06s)
+=== RUN   TestSourceStageNeutral401403404410
+=== RUN   TestSourceStageNeutral401403404410/fakeip
+=== RUN   TestSourceStageNeutral401403404410/fakeip/localEgress44
+2026/12/25 17:53:11 gateway local egress failure kind=fakeip source_id=1 (source health neutral)
+=== RUN   TestSourceStageNeutral401403404410/fakeip/connectControl39
+--- PASS: TestSourceStageNeutral401403404410 (0.18s)
+    --- PASS: TestSourceStageNeutral401403404410/fakeip (0.13s)
+        --- PASS: TestSourceStageNeutral401403404410/fakeip/localEgress44 (0.06s)
+        --- PASS: TestSourceStageNeutral401403404410/fakeip/connectControl39 (0.06s)
+=== RUN   TestSourceStage429Denominator
+--- PASS: TestSourceStage429Denominator (0.05s)
+=== RUN   TestSourceStageNoStatusErrorNotHTTP
+=== RUN   TestSourceStageNoStatusErrorNotHTTP/stale
+--- PASS: TestSourceStageNoStatusErrorNotHTTP (0.13s)
+    --- PASS: TestSourceStageNoStatusErrorNotHTTP/stale (0.06s)
+=== RUN   TestSourceLegacyMetricUnchanged
+--- PASS: TestSourceLegacyMetricUnchanged (0.06s)
+=== RUN   TestAuthFailChallengeNotFinalFailure
+--- PASS: TestAuthFailChallengeNotFinalFailure (0.05s)
+=== RUN   TestAuthFailClearedOnAuthSuccess
+--- PASS: TestAuthFailClearedOnAuthSuccess (0.00s)
+=== RUN   TestAuthFailSuppressRepeatedInvalidPreflight
+--- PASS: TestAuthFailSuppressRepeatedInvalidPreflight (0.06s)
+=== RUN   TestAuthFailIsolatedPerRepository
+--- PASS: TestAuthFailIsolatedPerRepository (0.12s)
+=== RUN   TestAuthFailIsolatedPerCredContext
+--- PASS: TestAuthFailIsolatedPerCredContext (0.15s)
+=== RUN   TestAuthFailInvalidatedOnCredChange
+--- PASS: TestAuthFailInvalidatedOnCredChange (0.00s)
+=== RUN   TestAuthFailNoBlockAfterSuccess
+--- PASS: TestAuthFailNoBlockAfterSuccess (0.05s)
+=== RUN   TestAuthFail403NotCredInvalid
+--- PASS: TestAuthFail403NotCredInvalid (0.05s)
+=== RUN   TestAuthFail404410Neutral
+--- PASS: TestAuthFail404410Neutral (0.00s)
+=== RUN   TestAuthFail4084295xxUnchanged
+--- PASS: TestAuthFail4084295xxUnchanged (0.00s)
+=== RUN   TestAuthFailConcurrentSingleflight
+--- PASS: TestAuthFailConcurrentSingleflight (0.04s)
+=== RUN   TestAuthFailEvictionReauthOnly
+--- PASS: TestAuthFailEvictionReauthOnly (0.04s)
+=== RUN   TestAuthFailNoSecretInLogsDBMetrics
+--- PASS: TestAuthFailNoSecretInLogsDBMetrics (0.05s)
+=== RUN   TestAuthFailRangeCapIsolated
+2026/12/25 17:53:12 并行填充：127.0.0.1:33515 不参与分片（HTTP 401，Content-Range=""）
+--- PASS: TestAuthFailRangeCapIsolated (0.00s)
+=== RUN   TestAuthFailAnonymousPathIsolated
+2026/12/25 17:53:12 INFO 源要求鉴权，换下一个 request_id="" kind=docker cache_key="docker:manifest:http://registry.test:80/library/alpine:latest|accept=application/vnd.docker.distribution.manifest.v2+json" error_code=AUTH_TOKEN_INVALID source=registry.test status=401
+--- PASS: TestAuthFailAnonymousPathIsolated (0.05s)
+=== RUN   TestAuthFailRealmDeniedSuppressNoBypass
+--- PASS: TestAuthFailRealmDeniedSuppressNoBypass (0.05s)
+=== RUN   TestAuthFailRealmDeniedInvalidatedOnPolicyGen
+--- PASS: TestAuthFailRealmDeniedInvalidatedOnPolicyGen (0.00s)
+=== RUN   TestCrossRunNoopInsufficientCandidates
+--- PASS: TestCrossRunNoopInsufficientCandidates (0.06s)
+=== RUN   TestCrossRunConfigErrorStillFail
+2026/12/25 17:53:12 WARN 副本候选解析失败，回到顺序路径 request_id="" kind=registry cache_key="registry|manifest|registry.k8s.io/kube-apiserver:v1.30.0|accept=x" error_code=CACHE_COMMIT_FAILED error="sql: database is closed"
+--- PASS: TestCrossRunConfigErrorStillFail (0.06s)
+=== RUN   TestCrossRunSuccessStillOk
+--- PASS: TestCrossRunSuccessStillOk (0.06s)
+=== RUN   TestCrossRunFallbackUnchanged
+--- PASS: TestCrossRunFallbackUnchanged (0.07s)
+=== RUN   TestCrossRunCommitFailureNotNoop
+=== RUN   TestCrossRunCommitFailureNotNoop/sequential
+=== RUN   TestCrossRunCommitFailureNotNoop/fallback
+=== RUN   TestCrossRunCommitFailureNotNoop/race
+--- PASS: TestCrossRunCommitFailureNotNoop (0.29s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/sequential (0.08s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/fallback (0.09s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/race (0.12s)
+=== RUN   TestCrossRunOutcomeConsumersConsistent
+--- PASS: TestCrossRunOutcomeConsumersConsistent (0.14s)
+=== RUN   TestPrivateAuthWrongPasswordNegativeCache
+--- PASS: TestPrivateAuthWrongPasswordNegativeCache (0.05s)
+=== RUN   TestSourceStageFetchOK
+--- PASS: TestSourceStageFetchOK (0.06s)
+=== RUN   TestSourceStageFetchFail
+=== RUN   TestSourceStageFetchFail/hashleaf
+2026/12/25 17:53:13 并行填充：整份校验失败，不入缓存：期望 5442747d5b57527d04199d7fae7335a74332192c51d3101fe01a913934719294 实得 35ecc12050aa969d7d86e679ffbe998f109f3ae871a83c100f781326673aea93 ([镜像A 官方])
+--- PASS: TestSourceStageFetchFail (0.22s)
+    --- PASS: TestSourceStageFetchFail/hashleaf (0.16s)
+=== RUN   TestSourceStageRangePreflightFailNotFetch
+2026/12/25 17:53:13 并行填充：127.0.0.1:44535 不参与分片（HTTP 500，Content-Range=""）
+--- PASS: TestSourceStageRangePreflightFailNotFetch (0.05s)
+=== RUN   TestSourceStageParallelPreflightFail
+2026/12/25 17:53:13 并行填充：127.0.0.1:42647 不参与分片（HTTP 500，Content-Range=""）
+--- PASS: TestSourceStageParallelPreflightFail (0.05s)
+=== RUN   TestSourceStageNeutral401403404410
+=== RUN   TestSourceStageNeutral401403404410/fakeip
+=== RUN   TestSourceStageNeutral401403404410/fakeip/localEgress44
+2026/12/25 17:53:13 gateway local egress failure kind=fakeip source_id=1 (source health neutral)
+=== RUN   TestSourceStageNeutral401403404410/fakeip/connectControl39
+--- PASS: TestSourceStageNeutral401403404410 (0.18s)
+    --- PASS: TestSourceStageNeutral401403404410/fakeip (0.12s)
+        --- PASS: TestSourceStageNeutral401403404410/fakeip/localEgress44 (0.05s)
+        --- PASS: TestSourceStageNeutral401403404410/fakeip/connectControl39 (0.07s)
+=== RUN   TestSourceStage429Denominator
+--- PASS: TestSourceStage429Denominator (0.06s)
+=== RUN   TestSourceStageNoStatusErrorNotHTTP
+=== RUN   TestSourceStageNoStatusErrorNotHTTP/stale
+--- PASS: TestSourceStageNoStatusErrorNotHTTP (0.11s)
+    --- PASS: TestSourceStageNoStatusErrorNotHTTP/stale (0.05s)
+=== RUN   TestSourceLegacyMetricUnchanged
+--- PASS: TestSourceLegacyMetricUnchanged (0.05s)
+=== RUN   TestAuthFailChallengeNotFinalFailure
+--- PASS: TestAuthFailChallengeNotFinalFailure (0.05s)
+=== RUN   TestAuthFailClearedOnAuthSuccess
+--- PASS: TestAuthFailClearedOnAuthSuccess (0.00s)
+=== RUN   TestAuthFailSuppressRepeatedInvalidPreflight
+--- PASS: TestAuthFailSuppressRepeatedInvalidPreflight (0.05s)
+=== RUN   TestAuthFailIsolatedPerRepository
+--- PASS: TestAuthFailIsolatedPerRepository (0.12s)
+=== RUN   TestAuthFailIsolatedPerCredContext
+--- PASS: TestAuthFailIsolatedPerCredContext (0.18s)
+=== RUN   TestAuthFailInvalidatedOnCredChange
+--- PASS: TestAuthFailInvalidatedOnCredChange (0.00s)
+=== RUN   TestAuthFailNoBlockAfterSuccess
+--- PASS: TestAuthFailNoBlockAfterSuccess (0.05s)
+=== RUN   TestAuthFail403NotCredInvalid
+--- PASS: TestAuthFail403NotCredInvalid (0.04s)
+=== RUN   TestAuthFail404410Neutral
+--- PASS: TestAuthFail404410Neutral (0.00s)
+=== RUN   TestAuthFail4084295xxUnchanged
+--- PASS: TestAuthFail4084295xxUnchanged (0.00s)
+=== RUN   TestAuthFailConcurrentSingleflight
+--- PASS: TestAuthFailConcurrentSingleflight (0.04s)
+=== RUN   TestAuthFailEvictionReauthOnly
+--- PASS: TestAuthFailEvictionReauthOnly (0.05s)
+=== RUN   TestAuthFailNoSecretInLogsDBMetrics
+--- PASS: TestAuthFailNoSecretInLogsDBMetrics (0.06s)
+=== RUN   TestAuthFailRangeCapIsolated
+2026/12/25 17:53:14 并行填充：127.0.0.1:46589 不参与分片（HTTP 401，Content-Range=""）
+--- PASS: TestAuthFailRangeCapIsolated (0.00s)
+=== RUN   TestAuthFailAnonymousPathIsolated
+2026/12/25 17:53:14 INFO 源要求鉴权，换下一个 request_id="" kind=docker cache_key="docker:manifest:http://registry.test:80/library/alpine:latest|accept=application/vnd.docker.distribution.manifest.v2+json" error_code=AUTH_TOKEN_INVALID source=registry.test status=401
+--- PASS: TestAuthFailAnonymousPathIsolated (0.05s)
+=== RUN   TestAuthFailRealmDeniedSuppressNoBypass
+--- PASS: TestAuthFailRealmDeniedSuppressNoBypass (0.06s)
+=== RUN   TestAuthFailRealmDeniedInvalidatedOnPolicyGen
+--- PASS: TestAuthFailRealmDeniedInvalidatedOnPolicyGen (0.00s)
+=== RUN   TestCrossRunNoopInsufficientCandidates
+--- PASS: TestCrossRunNoopInsufficientCandidates (0.05s)
+=== RUN   TestCrossRunConfigErrorStillFail
+2026/12/25 17:53:14 WARN 副本候选解析失败，回到顺序路径 request_id="" kind=registry cache_key="registry|manifest|registry.k8s.io/kube-apiserver:v1.30.0|accept=x" error_code=CACHE_COMMIT_FAILED error="sql: database is closed"
+--- PASS: TestCrossRunConfigErrorStillFail (0.06s)
+=== RUN   TestCrossRunSuccessStillOk
+--- PASS: TestCrossRunSuccessStillOk (0.07s)
+=== RUN   TestCrossRunFallbackUnchanged
+--- PASS: TestCrossRunFallbackUnchanged (0.06s)
+=== RUN   TestCrossRunCommitFailureNotNoop
+=== RUN   TestCrossRunCommitFailureNotNoop/sequential
+=== RUN   TestCrossRunCommitFailureNotNoop/fallback
+=== RUN   TestCrossRunCommitFailureNotNoop/race
+--- PASS: TestCrossRunCommitFailureNotNoop (0.21s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/sequential (0.07s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/fallback (0.07s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/race (0.07s)
+=== RUN   TestCrossRunOutcomeConsumersConsistent
+--- PASS: TestCrossRunOutcomeConsumersConsistent (0.05s)
+=== RUN   TestPrivateAuthWrongPasswordNegativeCache
+--- PASS: TestPrivateAuthWrongPasswordNegativeCache (0.05s)
+=== RUN   TestSourceStageFetchOK
+--- PASS: TestSourceStageFetchOK (0.06s)
+=== RUN   TestSourceStageFetchFail
+=== RUN   TestSourceStageFetchFail/hashleaf
+2026/12/25 17:53:15 并行填充：整份校验失败，不入缓存：期望 5442747d5b57527d04199d7fae7335a74332192c51d3101fe01a913934719294 实得 35ecc12050aa969d7d86e679ffbe998f109f3ae871a83c100f781326673aea93 ([镜像A 官方])
+--- PASS: TestSourceStageFetchFail (0.27s)
+    --- PASS: TestSourceStageFetchFail/hashleaf (0.19s)
+=== RUN   TestSourceStageRangePreflightFailNotFetch
+2026/12/25 17:53:15 并行填充：127.0.0.1:43429 不参与分片（HTTP 500，Content-Range=""）
+--- PASS: TestSourceStageRangePreflightFailNotFetch (0.05s)
+=== RUN   TestSourceStageParallelPreflightFail
+2026/12/25 17:53:15 并行填充：127.0.0.1:43379 不参与分片（HTTP 500，Content-Range=""）
+--- PASS: TestSourceStageParallelPreflightFail (0.05s)
+=== RUN   TestSourceStageNeutral401403404410
+=== RUN   TestSourceStageNeutral401403404410/fakeip
+=== RUN   TestSourceStageNeutral401403404410/fakeip/localEgress44
+2026/12/25 17:53:15 gateway local egress failure kind=fakeip source_id=1 (source health neutral)
+=== RUN   TestSourceStageNeutral401403404410/fakeip/connectControl39
+--- PASS: TestSourceStageNeutral401403404410 (0.16s)
+    --- PASS: TestSourceStageNeutral401403404410/fakeip (0.10s)
+        --- PASS: TestSourceStageNeutral401403404410/fakeip/localEgress44 (0.05s)
+        --- PASS: TestSourceStageNeutral401403404410/fakeip/connectControl39 (0.05s)
+=== RUN   TestSourceStage429Denominator
+--- PASS: TestSourceStage429Denominator (0.16s)
+=== RUN   TestSourceStageNoStatusErrorNotHTTP
+=== RUN   TestSourceStageNoStatusErrorNotHTTP/stale
+--- PASS: TestSourceStageNoStatusErrorNotHTTP (0.12s)
+    --- PASS: TestSourceStageNoStatusErrorNotHTTP/stale (0.06s)
+=== RUN   TestSourceLegacyMetricUnchanged
+--- PASS: TestSourceLegacyMetricUnchanged (0.06s)
+=== RUN   TestAuthFailChallengeNotFinalFailure
+--- PASS: TestAuthFailChallengeNotFinalFailure (0.07s)
+=== RUN   TestAuthFailClearedOnAuthSuccess
+--- PASS: TestAuthFailClearedOnAuthSuccess (0.00s)
+=== RUN   TestAuthFailSuppressRepeatedInvalidPreflight
+--- PASS: TestAuthFailSuppressRepeatedInvalidPreflight (0.06s)
+=== RUN   TestAuthFailIsolatedPerRepository
+--- PASS: TestAuthFailIsolatedPerRepository (0.11s)
+=== RUN   TestAuthFailIsolatedPerCredContext
+--- PASS: TestAuthFailIsolatedPerCredContext (0.17s)
+=== RUN   TestAuthFailInvalidatedOnCredChange
+--- PASS: TestAuthFailInvalidatedOnCredChange (0.00s)
+=== RUN   TestAuthFailNoBlockAfterSuccess
+--- PASS: TestAuthFailNoBlockAfterSuccess (0.05s)
+=== RUN   TestAuthFail403NotCredInvalid
+--- PASS: TestAuthFail403NotCredInvalid (0.05s)
+=== RUN   TestAuthFail404410Neutral
+--- PASS: TestAuthFail404410Neutral (0.00s)
+=== RUN   TestAuthFail4084295xxUnchanged
+--- PASS: TestAuthFail4084295xxUnchanged (0.00s)
+=== RUN   TestAuthFailConcurrentSingleflight
+--- PASS: TestAuthFailConcurrentSingleflight (0.07s)
+=== RUN   TestAuthFailEvictionReauthOnly
+--- PASS: TestAuthFailEvictionReauthOnly (0.06s)
+=== RUN   TestAuthFailNoSecretInLogsDBMetrics
+--- PASS: TestAuthFailNoSecretInLogsDBMetrics (0.04s)
+=== RUN   TestAuthFailRangeCapIsolated
+2026/12/25 17:53:16 并行填充：127.0.0.1:39349 不参与分片（HTTP 401，Content-Range=""）
+--- PASS: TestAuthFailRangeCapIsolated (0.00s)
+=== RUN   TestAuthFailAnonymousPathIsolated
+2026/12/25 17:53:16 INFO 源要求鉴权，换下一个 request_id="" kind=docker cache_key="docker:manifest:http://registry.test:80/library/alpine:latest|accept=application/vnd.docker.distribution.manifest.v2+json" error_code=AUTH_TOKEN_INVALID source=registry.test status=401
+--- PASS: TestAuthFailAnonymousPathIsolated (0.07s)
+=== RUN   TestAuthFailRealmDeniedSuppressNoBypass
+--- PASS: TestAuthFailRealmDeniedSuppressNoBypass (0.06s)
+=== RUN   TestAuthFailRealmDeniedInvalidatedOnPolicyGen
+--- PASS: TestAuthFailRealmDeniedInvalidatedOnPolicyGen (0.00s)
+=== RUN   TestCrossRunNoopInsufficientCandidates
+--- PASS: TestCrossRunNoopInsufficientCandidates (0.07s)
+=== RUN   TestCrossRunConfigErrorStillFail
+2026/12/25 17:53:17 WARN 副本候选解析失败，回到顺序路径 request_id="" kind=registry cache_key="registry|manifest|registry.k8s.io/kube-apiserver:v1.30.0|accept=x" error_code=CACHE_COMMIT_FAILED error="sql: database is closed"
+--- PASS: TestCrossRunConfigErrorStillFail (0.05s)
+=== RUN   TestCrossRunSuccessStillOk
+--- PASS: TestCrossRunSuccessStillOk (0.07s)
+=== RUN   TestCrossRunFallbackUnchanged
+--- PASS: TestCrossRunFallbackUnchanged (0.07s)
+=== RUN   TestCrossRunCommitFailureNotNoop
+=== RUN   TestCrossRunCommitFailureNotNoop/sequential
+=== RUN   TestCrossRunCommitFailureNotNoop/fallback
+=== RUN   TestCrossRunCommitFailureNotNoop/race
+--- PASS: TestCrossRunCommitFailureNotNoop (0.27s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/sequential (0.08s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/fallback (0.10s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/race (0.09s)
+=== RUN   TestCrossRunOutcomeConsumersConsistent
+--- PASS: TestCrossRunOutcomeConsumersConsistent (0.05s)
+=== RUN   TestPrivateAuthWrongPasswordNegativeCache
+--- PASS: TestPrivateAuthWrongPasswordNegativeCache (0.06s)
+=== RUN   TestSourceStageFetchOK
+--- PASS: TestSourceStageFetchOK (0.06s)
+=== RUN   TestSourceStageFetchFail
+=== RUN   TestSourceStageFetchFail/hashleaf
+2026/12/25 17:53:17 并行填充：整份校验失败，不入缓存：期望 5442747d5b57527d04199d7fae7335a74332192c51d3101fe01a913934719294 实得 35ecc12050aa969d7d86e679ffbe998f109f3ae871a83c100f781326673aea93 ([镜像A 官方])
+--- PASS: TestSourceStageFetchFail (0.21s)
+    --- PASS: TestSourceStageFetchFail/hashleaf (0.16s)
+=== RUN   TestSourceStageRangePreflightFailNotFetch
+2026/12/25 17:53:17 并行填充：127.0.0.1:34829 不参与分片（HTTP 500，Content-Range=""）
+--- PASS: TestSourceStageRangePreflightFailNotFetch (0.06s)
+=== RUN   TestSourceStageParallelPreflightFail
+2026/12/25 17:53:17 并行填充：127.0.0.1:33997 不参与分片（HTTP 500，Content-Range=""）
+--- PASS: TestSourceStageParallelPreflightFail (0.05s)
+=== RUN   TestSourceStageNeutral401403404410
+=== RUN   TestSourceStageNeutral401403404410/fakeip
+=== RUN   TestSourceStageNeutral401403404410/fakeip/localEgress44
+2026/12/25 17:53:18 gateway local egress failure kind=fakeip source_id=1 (source health neutral)
+=== RUN   TestSourceStageNeutral401403404410/fakeip/connectControl39
+--- PASS: TestSourceStageNeutral401403404410 (0.46s)
+    --- PASS: TestSourceStageNeutral401403404410/fakeip (0.41s)
+        --- PASS: TestSourceStageNeutral401403404410/fakeip/localEgress44 (0.36s)
+        --- PASS: TestSourceStageNeutral401403404410/fakeip/connectControl39 (0.05s)
+=== RUN   TestSourceStage429Denominator
+--- PASS: TestSourceStage429Denominator (0.06s)
+=== RUN   TestSourceStageNoStatusErrorNotHTTP
+=== RUN   TestSourceStageNoStatusErrorNotHTTP/stale
+--- PASS: TestSourceStageNoStatusErrorNotHTTP (0.11s)
+    --- PASS: TestSourceStageNoStatusErrorNotHTTP/stale (0.05s)
+=== RUN   TestSourceLegacyMetricUnchanged
+--- PASS: TestSourceLegacyMetricUnchanged (0.05s)
+=== RUN   TestAuthFailChallengeNotFinalFailure
+--- PASS: TestAuthFailChallengeNotFinalFailure (0.05s)
+=== RUN   TestAuthFailClearedOnAuthSuccess
+--- PASS: TestAuthFailClearedOnAuthSuccess (0.00s)
+=== RUN   TestAuthFailSuppressRepeatedInvalidPreflight
+--- PASS: TestAuthFailSuppressRepeatedInvalidPreflight (0.06s)
+=== RUN   TestAuthFailIsolatedPerRepository
+--- PASS: TestAuthFailIsolatedPerRepository (0.10s)
+=== RUN   TestAuthFailIsolatedPerCredContext
+--- PASS: TestAuthFailIsolatedPerCredContext (0.18s)
+=== RUN   TestAuthFailInvalidatedOnCredChange
+--- PASS: TestAuthFailInvalidatedOnCredChange (0.00s)
+=== RUN   TestAuthFailNoBlockAfterSuccess
+--- PASS: TestAuthFailNoBlockAfterSuccess (0.05s)
+=== RUN   TestAuthFail403NotCredInvalid
+--- PASS: TestAuthFail403NotCredInvalid (0.07s)
+=== RUN   TestAuthFail404410Neutral
+--- PASS: TestAuthFail404410Neutral (0.00s)
+=== RUN   TestAuthFail4084295xxUnchanged
+--- PASS: TestAuthFail4084295xxUnchanged (0.00s)
+=== RUN   TestAuthFailConcurrentSingleflight
+--- PASS: TestAuthFailConcurrentSingleflight (0.05s)
+=== RUN   TestAuthFailEvictionReauthOnly
+--- PASS: TestAuthFailEvictionReauthOnly (0.05s)
+=== RUN   TestAuthFailNoSecretInLogsDBMetrics
+--- PASS: TestAuthFailNoSecretInLogsDBMetrics (0.05s)
+=== RUN   TestAuthFailRangeCapIsolated
+2026/12/25 17:53:19 并行填充：127.0.0.1:36515 不参与分片（HTTP 401，Content-Range=""）
+--- PASS: TestAuthFailRangeCapIsolated (0.00s)
+=== RUN   TestAuthFailAnonymousPathIsolated
+2026/12/25 17:53:19 INFO 源要求鉴权，换下一个 request_id="" kind=docker cache_key="docker:manifest:http://registry.test:80/library/alpine:latest|accept=application/vnd.docker.distribution.manifest.v2+json" error_code=AUTH_TOKEN_INVALID source=registry.test status=401
+--- PASS: TestAuthFailAnonymousPathIsolated (0.08s)
+=== RUN   TestAuthFailRealmDeniedSuppressNoBypass
+--- PASS: TestAuthFailRealmDeniedSuppressNoBypass (0.06s)
+=== RUN   TestAuthFailRealmDeniedInvalidatedOnPolicyGen
+--- PASS: TestAuthFailRealmDeniedInvalidatedOnPolicyGen (0.00s)
+=== RUN   TestCrossRunNoopInsufficientCandidates
+--- PASS: TestCrossRunNoopInsufficientCandidates (0.07s)
+=== RUN   TestCrossRunConfigErrorStillFail
+2026/12/25 17:53:19 WARN 副本候选解析失败，回到顺序路径 request_id="" kind=registry cache_key="registry|manifest|registry.k8s.io/kube-apiserver:v1.30.0|accept=x" error_code=CACHE_COMMIT_FAILED error="sql: database is closed"
+--- PASS: TestCrossRunConfigErrorStillFail (0.07s)
+=== RUN   TestCrossRunSuccessStillOk
+--- PASS: TestCrossRunSuccessStillOk (0.08s)
+=== RUN   TestCrossRunFallbackUnchanged
+--- PASS: TestCrossRunFallbackUnchanged (0.07s)
+=== RUN   TestCrossRunCommitFailureNotNoop
+=== RUN   TestCrossRunCommitFailureNotNoop/sequential
+=== RUN   TestCrossRunCommitFailureNotNoop/fallback
+=== RUN   TestCrossRunCommitFailureNotNoop/race
+--- PASS: TestCrossRunCommitFailureNotNoop (0.24s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/sequential (0.09s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/fallback (0.07s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/race (0.08s)
+=== RUN   TestCrossRunOutcomeConsumersConsistent
+--- PASS: TestCrossRunOutcomeConsumersConsistent (0.05s)
+=== RUN   TestPrivateAuthWrongPasswordNegativeCache
+--- PASS: TestPrivateAuthWrongPasswordNegativeCache (0.06s)
+=== RUN   TestSourceStageFetchOK
+--- PASS: TestSourceStageFetchOK (0.06s)
+=== RUN   TestSourceStageFetchFail
+=== RUN   TestSourceStageFetchFail/hashleaf
+2026/12/25 17:53:20 并行填充：整份校验失败，不入缓存：期望 5442747d5b57527d04199d7fae7335a74332192c51d3101fe01a913934719294 实得 35ecc12050aa969d7d86e679ffbe998f109f3ae871a83c100f781326673aea93 ([镜像A 官方])
+--- PASS: TestSourceStageFetchFail (0.22s)
+    --- PASS: TestSourceStageFetchFail/hashleaf (0.17s)
+=== RUN   TestSourceStageRangePreflightFailNotFetch
+2026/12/25 17:53:20 并行填充：127.0.0.1:40647 不参与分片（HTTP 500，Content-Range=""）
+--- PASS: TestSourceStageRangePreflightFailNotFetch (0.07s)
+=== RUN   TestSourceStageParallelPreflightFail
+2026/12/25 17:53:20 并行填充：127.0.0.1:41235 不参与分片（HTTP 500，Content-Range=""）
+--- PASS: TestSourceStageParallelPreflightFail (0.07s)
+=== RUN   TestSourceStageNeutral401403404410
+=== RUN   TestSourceStageNeutral401403404410/fakeip
+=== RUN   TestSourceStageNeutral401403404410/fakeip/localEgress44
+2026/12/25 17:53:20 gateway local egress failure kind=fakeip source_id=1 (source health neutral)
+=== RUN   TestSourceStageNeutral401403404410/fakeip/connectControl39
+--- PASS: TestSourceStageNeutral401403404410 (0.20s)
+    --- PASS: TestSourceStageNeutral401403404410/fakeip (0.13s)
+        --- PASS: TestSourceStageNeutral401403404410/fakeip/localEgress44 (0.08s)
+        --- PASS: TestSourceStageNeutral401403404410/fakeip/connectControl39 (0.05s)
+=== RUN   TestSourceStage429Denominator
+--- PASS: TestSourceStage429Denominator (0.07s)
+=== RUN   TestSourceStageNoStatusErrorNotHTTP
+=== RUN   TestSourceStageNoStatusErrorNotHTTP/stale
+--- PASS: TestSourceStageNoStatusErrorNotHTTP (0.13s)
+    --- PASS: TestSourceStageNoStatusErrorNotHTTP/stale (0.06s)
+=== RUN   TestSourceLegacyMetricUnchanged
+--- PASS: TestSourceLegacyMetricUnchanged (0.06s)
+=== RUN   TestAuthFailChallengeNotFinalFailure
+--- PASS: TestAuthFailChallengeNotFinalFailure (0.06s)
+=== RUN   TestAuthFailClearedOnAuthSuccess
+--- PASS: TestAuthFailClearedOnAuthSuccess (0.00s)
+=== RUN   TestAuthFailSuppressRepeatedInvalidPreflight
+--- PASS: TestAuthFailSuppressRepeatedInvalidPreflight (0.05s)
+=== RUN   TestAuthFailIsolatedPerRepository
+--- PASS: TestAuthFailIsolatedPerRepository (0.11s)
+=== RUN   TestAuthFailIsolatedPerCredContext
+--- PASS: TestAuthFailIsolatedPerCredContext (0.15s)
+=== RUN   TestAuthFailInvalidatedOnCredChange
+--- PASS: TestAuthFailInvalidatedOnCredChange (0.00s)
+=== RUN   TestAuthFailNoBlockAfterSuccess
+--- PASS: TestAuthFailNoBlockAfterSuccess (0.05s)
+=== RUN   TestAuthFail403NotCredInvalid
+--- PASS: TestAuthFail403NotCredInvalid (0.06s)
+=== RUN   TestAuthFail404410Neutral
+--- PASS: TestAuthFail404410Neutral (0.00s)
+=== RUN   TestAuthFail4084295xxUnchanged
+--- PASS: TestAuthFail4084295xxUnchanged (0.00s)
+=== RUN   TestAuthFailConcurrentSingleflight
+--- PASS: TestAuthFailConcurrentSingleflight (0.05s)
+=== RUN   TestAuthFailEvictionReauthOnly
+--- PASS: TestAuthFailEvictionReauthOnly (0.05s)
+=== RUN   TestAuthFailNoSecretInLogsDBMetrics
+--- PASS: TestAuthFailNoSecretInLogsDBMetrics (0.04s)
+=== RUN   TestAuthFailRangeCapIsolated
+2026/12/25 17:53:21 并行填充：127.0.0.1:39909 不参与分片（HTTP 401，Content-Range=""）
+--- PASS: TestAuthFailRangeCapIsolated (0.00s)
+=== RUN   TestAuthFailAnonymousPathIsolated
+2026/12/25 17:53:21 INFO 源要求鉴权，换下一个 request_id="" kind=docker cache_key="docker:manifest:http://registry.test:80/library/alpine:latest|accept=application/vnd.docker.distribution.manifest.v2+json" error_code=AUTH_TOKEN_INVALID source=registry.test status=401
+--- PASS: TestAuthFailAnonymousPathIsolated (0.05s)
+=== RUN   TestAuthFailRealmDeniedSuppressNoBypass
+--- PASS: TestAuthFailRealmDeniedSuppressNoBypass (0.05s)
+=== RUN   TestAuthFailRealmDeniedInvalidatedOnPolicyGen
+--- PASS: TestAuthFailRealmDeniedInvalidatedOnPolicyGen (0.00s)
+=== RUN   TestCrossRunNoopInsufficientCandidates
+--- PASS: TestCrossRunNoopInsufficientCandidates (0.06s)
+=== RUN   TestCrossRunConfigErrorStillFail
+2026/12/25 17:53:21 WARN 副本候选解析失败，回到顺序路径 request_id="" kind=registry cache_key="registry|manifest|registry.k8s.io/kube-apiserver:v1.30.0|accept=x" error_code=CACHE_COMMIT_FAILED error="sql: database is closed"
+--- PASS: TestCrossRunConfigErrorStillFail (0.05s)
+=== RUN   TestCrossRunSuccessStillOk
+--- PASS: TestCrossRunSuccessStillOk (0.07s)
+=== RUN   TestCrossRunFallbackUnchanged
+--- PASS: TestCrossRunFallbackUnchanged (0.08s)
+=== RUN   TestCrossRunCommitFailureNotNoop
+=== RUN   TestCrossRunCommitFailureNotNoop/sequential
+=== RUN   TestCrossRunCommitFailureNotNoop/fallback
+=== RUN   TestCrossRunCommitFailureNotNoop/race
+--- PASS: TestCrossRunCommitFailureNotNoop (0.26s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/sequential (0.09s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/fallback (0.09s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/race (0.09s)
+=== RUN   TestCrossRunOutcomeConsumersConsistent
+--- PASS: TestCrossRunOutcomeConsumersConsistent (0.05s)
+=== RUN   TestPrivateAuthWrongPasswordNegativeCache
+--- PASS: TestPrivateAuthWrongPasswordNegativeCache (0.05s)
+=== RUN   TestSourceStageFetchOK
+--- PASS: TestSourceStageFetchOK (0.05s)
+=== RUN   TestSourceStageFetchFail
+=== RUN   TestSourceStageFetchFail/hashleaf
+2026/12/25 17:53:22 并行填充：整份校验失败，不入缓存：期望 5442747d5b57527d04199d7fae7335a74332192c51d3101fe01a913934719294 实得 35ecc12050aa969d7d86e679ffbe998f109f3ae871a83c100f781326673aea93 ([镜像A 官方])
+--- PASS: TestSourceStageFetchFail (0.27s)
+    --- PASS: TestSourceStageFetchFail/hashleaf (0.22s)
+=== RUN   TestSourceStageRangePreflightFailNotFetch
+2026/12/25 17:53:22 并行填充：127.0.0.1:40969 不参与分片（HTTP 500，Content-Range=""）
+--- PASS: TestSourceStageRangePreflightFailNotFetch (0.06s)
+=== RUN   TestSourceStageParallelPreflightFail
+2026/12/25 17:53:22 并行填充：127.0.0.1:46451 不参与分片（HTTP 500，Content-Range=""）
+--- PASS: TestSourceStageParallelPreflightFail (0.05s)
+=== RUN   TestSourceStageNeutral401403404410
+=== RUN   TestSourceStageNeutral401403404410/fakeip
+=== RUN   TestSourceStageNeutral401403404410/fakeip/localEgress44
+2026/12/25 17:53:22 gateway local egress failure kind=fakeip source_id=1 (source health neutral)
+=== RUN   TestSourceStageNeutral401403404410/fakeip/connectControl39
+--- PASS: TestSourceStageNeutral401403404410 (0.15s)
+    --- PASS: TestSourceStageNeutral401403404410/fakeip (0.10s)
+        --- PASS: TestSourceStageNeutral401403404410/fakeip/localEgress44 (0.06s)
+        --- PASS: TestSourceStageNeutral401403404410/fakeip/connectControl39 (0.04s)
+=== RUN   TestSourceStage429Denominator
+--- PASS: TestSourceStage429Denominator (0.06s)
+=== RUN   TestSourceStageNoStatusErrorNotHTTP
+=== RUN   TestSourceStageNoStatusErrorNotHTTP/stale
+--- PASS: TestSourceStageNoStatusErrorNotHTTP (0.11s)
+    --- PASS: TestSourceStageNoStatusErrorNotHTTP/stale (0.05s)
+=== RUN   TestSourceLegacyMetricUnchanged
+--- PASS: TestSourceLegacyMetricUnchanged (0.06s)
+=== RUN   TestAuthFailChallengeNotFinalFailure
+--- PASS: TestAuthFailChallengeNotFinalFailure (0.06s)
+=== RUN   TestAuthFailClearedOnAuthSuccess
+--- PASS: TestAuthFailClearedOnAuthSuccess (0.00s)
+=== RUN   TestAuthFailSuppressRepeatedInvalidPreflight
+--- PASS: TestAuthFailSuppressRepeatedInvalidPreflight (0.07s)
+=== RUN   TestAuthFailIsolatedPerRepository
+--- PASS: TestAuthFailIsolatedPerRepository (0.11s)
+=== RUN   TestAuthFailIsolatedPerCredContext
+--- PASS: TestAuthFailIsolatedPerCredContext (0.16s)
+=== RUN   TestAuthFailInvalidatedOnCredChange
+--- PASS: TestAuthFailInvalidatedOnCredChange (0.00s)
+=== RUN   TestAuthFailNoBlockAfterSuccess
+--- PASS: TestAuthFailNoBlockAfterSuccess (0.07s)
+=== RUN   TestAuthFail403NotCredInvalid
+--- PASS: TestAuthFail403NotCredInvalid (0.05s)
+=== RUN   TestAuthFail404410Neutral
+--- PASS: TestAuthFail404410Neutral (0.00s)
+=== RUN   TestAuthFail4084295xxUnchanged
+--- PASS: TestAuthFail4084295xxUnchanged (0.00s)
+=== RUN   TestAuthFailConcurrentSingleflight
+--- PASS: TestAuthFailConcurrentSingleflight (0.05s)
+=== RUN   TestAuthFailEvictionReauthOnly
+--- PASS: TestAuthFailEvictionReauthOnly (0.05s)
+=== RUN   TestAuthFailNoSecretInLogsDBMetrics
+--- PASS: TestAuthFailNoSecretInLogsDBMetrics (0.06s)
+=== RUN   TestAuthFailRangeCapIsolated
+2026/12/25 17:53:23 并行填充：127.0.0.1:33347 不参与分片（HTTP 401，Content-Range=""）
+--- PASS: TestAuthFailRangeCapIsolated (0.00s)
+=== RUN   TestAuthFailAnonymousPathIsolated
+2026/12/25 17:53:23 INFO 源要求鉴权，换下一个 request_id="" kind=docker cache_key="docker:manifest:http://registry.test:80/library/alpine:latest|accept=application/vnd.docker.distribution.manifest.v2+json" error_code=AUTH_TOKEN_INVALID source=registry.test status=401
+--- PASS: TestAuthFailAnonymousPathIsolated (0.05s)
+=== RUN   TestAuthFailRealmDeniedSuppressNoBypass
+--- PASS: TestAuthFailRealmDeniedSuppressNoBypass (0.06s)
+=== RUN   TestAuthFailRealmDeniedInvalidatedOnPolicyGen
+--- PASS: TestAuthFailRealmDeniedInvalidatedOnPolicyGen (0.00s)
+=== RUN   TestCrossRunNoopInsufficientCandidates
+--- PASS: TestCrossRunNoopInsufficientCandidates (0.05s)
+=== RUN   TestCrossRunConfigErrorStillFail
+2026/12/25 17:53:24 WARN 副本候选解析失败，回到顺序路径 request_id="" kind=registry cache_key="registry|manifest|registry.k8s.io/kube-apiserver:v1.30.0|accept=x" error_code=CACHE_COMMIT_FAILED error="sql: database is closed"
+--- PASS: TestCrossRunConfigErrorStillFail (0.05s)
+=== RUN   TestCrossRunSuccessStillOk
+--- PASS: TestCrossRunSuccessStillOk (0.07s)
+=== RUN   TestCrossRunFallbackUnchanged
+--- PASS: TestCrossRunFallbackUnchanged (0.07s)
+=== RUN   TestCrossRunCommitFailureNotNoop
+=== RUN   TestCrossRunCommitFailureNotNoop/sequential
+=== RUN   TestCrossRunCommitFailureNotNoop/fallback
+=== RUN   TestCrossRunCommitFailureNotNoop/race
+--- PASS: TestCrossRunCommitFailureNotNoop (0.26s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/sequential (0.08s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/fallback (0.09s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/race (0.08s)
+=== RUN   TestCrossRunOutcomeConsumersConsistent
+--- PASS: TestCrossRunOutcomeConsumersConsistent (0.07s)
+=== RUN   TestPrivateAuthWrongPasswordNegativeCache
+--- PASS: TestPrivateAuthWrongPasswordNegativeCache (0.05s)
+=== RUN   TestSourceStageFetchOK
+--- PASS: TestSourceStageFetchOK (0.06s)
+=== RUN   TestSourceStageFetchFail
+=== RUN   TestSourceStageFetchFail/hashleaf
+2026/12/25 17:53:24 并行填充：整份校验失败，不入缓存：期望 5442747d5b57527d04199d7fae7335a74332192c51d3101fe01a913934719294 实得 35ecc12050aa969d7d86e679ffbe998f109f3ae871a83c100f781326673aea93 ([镜像A 官方])
+--- PASS: TestSourceStageFetchFail (0.34s)
+    --- PASS: TestSourceStageFetchFail/hashleaf (0.28s)
+=== RUN   TestSourceStageRangePreflightFailNotFetch
+2026/12/25 17:53:24 并行填充：127.0.0.1:46427 不参与分片（HTTP 500，Content-Range=""）
+--- PASS: TestSourceStageRangePreflightFailNotFetch (0.05s)
+=== RUN   TestSourceStageParallelPreflightFail
+2026/12/25 17:53:25 并行填充：127.0.0.1:44825 不参与分片（HTTP 500，Content-Range=""）
+--- PASS: TestSourceStageParallelPreflightFail (0.06s)
+=== RUN   TestSourceStageNeutral401403404410
+=== RUN   TestSourceStageNeutral401403404410/fakeip
+=== RUN   TestSourceStageNeutral401403404410/fakeip/localEgress44
+2026/12/25 17:53:25 gateway local egress failure kind=fakeip source_id=1 (source health neutral)
+=== RUN   TestSourceStageNeutral401403404410/fakeip/connectControl39
+--- PASS: TestSourceStageNeutral401403404410 (0.17s)
+    --- PASS: TestSourceStageNeutral401403404410/fakeip (0.12s)
+        --- PASS: TestSourceStageNeutral401403404410/fakeip/localEgress44 (0.05s)
+        --- PASS: TestSourceStageNeutral401403404410/fakeip/connectControl39 (0.06s)
+=== RUN   TestSourceStage429Denominator
+--- PASS: TestSourceStage429Denominator (0.07s)
+=== RUN   TestSourceStageNoStatusErrorNotHTTP
+=== RUN   TestSourceStageNoStatusErrorNotHTTP/stale
+--- PASS: TestSourceStageNoStatusErrorNotHTTP (0.11s)
+    --- PASS: TestSourceStageNoStatusErrorNotHTTP/stale (0.05s)
+=== RUN   TestSourceLegacyMetricUnchanged
+--- PASS: TestSourceLegacyMetricUnchanged (0.05s)
+=== RUN   TestAuthFailChallengeNotFinalFailure
+--- PASS: TestAuthFailChallengeNotFinalFailure (0.05s)
+=== RUN   TestAuthFailClearedOnAuthSuccess
+--- PASS: TestAuthFailClearedOnAuthSuccess (0.00s)
+=== RUN   TestAuthFailSuppressRepeatedInvalidPreflight
+--- PASS: TestAuthFailSuppressRepeatedInvalidPreflight (0.06s)
+=== RUN   TestAuthFailIsolatedPerRepository
+--- PASS: TestAuthFailIsolatedPerRepository (0.19s)
+=== RUN   TestAuthFailIsolatedPerCredContext
+--- PASS: TestAuthFailIsolatedPerCredContext (0.20s)
+=== RUN   TestAuthFailInvalidatedOnCredChange
+--- PASS: TestAuthFailInvalidatedOnCredChange (0.00s)
+=== RUN   TestAuthFailNoBlockAfterSuccess
+--- PASS: TestAuthFailNoBlockAfterSuccess (0.06s)
+=== RUN   TestAuthFail403NotCredInvalid
+--- PASS: TestAuthFail403NotCredInvalid (0.05s)
+=== RUN   TestAuthFail404410Neutral
+--- PASS: TestAuthFail404410Neutral (0.00s)
+=== RUN   TestAuthFail4084295xxUnchanged
+--- PASS: TestAuthFail4084295xxUnchanged (0.00s)
+=== RUN   TestAuthFailConcurrentSingleflight
+--- PASS: TestAuthFailConcurrentSingleflight (0.06s)
+=== RUN   TestAuthFailEvictionReauthOnly
+--- PASS: TestAuthFailEvictionReauthOnly (0.06s)
+=== RUN   TestAuthFailNoSecretInLogsDBMetrics
+--- PASS: TestAuthFailNoSecretInLogsDBMetrics (0.06s)
+=== RUN   TestAuthFailRangeCapIsolated
+2026/12/25 17:53:26 并行填充：127.0.0.1:35369 不参与分片（HTTP 401，Content-Range=""）
+--- PASS: TestAuthFailRangeCapIsolated (0.00s)
+=== RUN   TestAuthFailAnonymousPathIsolated
+2026/12/25 17:53:26 INFO 源要求鉴权，换下一个 request_id="" kind=docker cache_key="docker:manifest:http://registry.test:80/library/alpine:latest|accept=application/vnd.docker.distribution.manifest.v2+json" error_code=AUTH_TOKEN_INVALID source=registry.test status=401
+--- PASS: TestAuthFailAnonymousPathIsolated (0.07s)
+=== RUN   TestAuthFailRealmDeniedSuppressNoBypass
+--- PASS: TestAuthFailRealmDeniedSuppressNoBypass (0.07s)
+=== RUN   TestAuthFailRealmDeniedInvalidatedOnPolicyGen
+--- PASS: TestAuthFailRealmDeniedInvalidatedOnPolicyGen (0.00s)
+=== RUN   TestCrossRunNoopInsufficientCandidates
+--- PASS: TestCrossRunNoopInsufficientCandidates (0.05s)
+=== RUN   TestCrossRunConfigErrorStillFail
+2026/12/25 17:53:26 WARN 副本候选解析失败，回到顺序路径 request_id="" kind=registry cache_key="registry|manifest|registry.k8s.io/kube-apiserver:v1.30.0|accept=x" error_code=CACHE_COMMIT_FAILED error="sql: database is closed"
+--- PASS: TestCrossRunConfigErrorStillFail (0.06s)
+=== RUN   TestCrossRunSuccessStillOk
+--- PASS: TestCrossRunSuccessStillOk (0.09s)
+=== RUN   TestCrossRunFallbackUnchanged
+--- PASS: TestCrossRunFallbackUnchanged (0.07s)
+=== RUN   TestCrossRunCommitFailureNotNoop
+=== RUN   TestCrossRunCommitFailureNotNoop/sequential
+=== RUN   TestCrossRunCommitFailureNotNoop/fallback
+=== RUN   TestCrossRunCommitFailureNotNoop/race
+--- PASS: TestCrossRunCommitFailureNotNoop (0.26s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/sequential (0.09s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/fallback (0.09s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/race (0.08s)
+=== RUN   TestCrossRunOutcomeConsumersConsistent
+--- PASS: TestCrossRunOutcomeConsumersConsistent (0.06s)
+=== RUN   TestPrivateAuthWrongPasswordNegativeCache
+--- PASS: TestPrivateAuthWrongPasswordNegativeCache (0.05s)
+=== RUN   TestSourceStageFetchOK
+--- PASS: TestSourceStageFetchOK (0.07s)
+=== RUN   TestSourceStageFetchFail
+=== RUN   TestSourceStageFetchFail/hashleaf
+2026/12/25 17:53:27 并行填充：整份校验失败，不入缓存：期望 5442747d5b57527d04199d7fae7335a74332192c51d3101fe01a913934719294 实得 35ecc12050aa969d7d86e679ffbe998f109f3ae871a83c100f781326673aea93 ([镜像A 官方])
+--- PASS: TestSourceStageFetchFail (0.26s)
+    --- PASS: TestSourceStageFetchFail/hashleaf (0.20s)
+=== RUN   TestSourceStageRangePreflightFailNotFetch
+2026/12/25 17:53:27 并行填充：127.0.0.1:36655 不参与分片（HTTP 500，Content-Range=""）
+--- PASS: TestSourceStageRangePreflightFailNotFetch (0.05s)
+=== RUN   TestSourceStageParallelPreflightFail
+2026/12/25 17:53:27 并行填充：127.0.0.1:39107 不参与分片（HTTP 500，Content-Range=""）
+--- PASS: TestSourceStageParallelPreflightFail (0.06s)
+=== RUN   TestSourceStageNeutral401403404410
+=== RUN   TestSourceStageNeutral401403404410/fakeip
+=== RUN   TestSourceStageNeutral401403404410/fakeip/localEgress44
+2026/12/25 17:53:27 gateway local egress failure kind=fakeip source_id=1 (source health neutral)
+=== RUN   TestSourceStageNeutral401403404410/fakeip/connectControl39
+--- PASS: TestSourceStageNeutral401403404410 (0.16s)
+    --- PASS: TestSourceStageNeutral401403404410/fakeip (0.10s)
+        --- PASS: TestSourceStageNeutral401403404410/fakeip/localEgress44 (0.05s)
+        --- PASS: TestSourceStageNeutral401403404410/fakeip/connectControl39 (0.05s)
+=== RUN   TestSourceStage429Denominator
+--- PASS: TestSourceStage429Denominator (0.05s)
+=== RUN   TestSourceStageNoStatusErrorNotHTTP
+=== RUN   TestSourceStageNoStatusErrorNotHTTP/stale
+--- PASS: TestSourceStageNoStatusErrorNotHTTP (0.10s)
+    --- PASS: TestSourceStageNoStatusErrorNotHTTP/stale (0.05s)
+=== RUN   TestSourceLegacyMetricUnchanged
+--- PASS: TestSourceLegacyMetricUnchanged (0.06s)
+=== RUN   TestAuthFailChallengeNotFinalFailure
+--- PASS: TestAuthFailChallengeNotFinalFailure (0.05s)
+=== RUN   TestAuthFailClearedOnAuthSuccess
+--- PASS: TestAuthFailClearedOnAuthSuccess (0.00s)
+=== RUN   TestAuthFailSuppressRepeatedInvalidPreflight
+--- PASS: TestAuthFailSuppressRepeatedInvalidPreflight (0.05s)
+=== RUN   TestAuthFailIsolatedPerRepository
+--- PASS: TestAuthFailIsolatedPerRepository (0.12s)
+=== RUN   TestAuthFailIsolatedPerCredContext
+--- PASS: TestAuthFailIsolatedPerCredContext (0.20s)
+=== RUN   TestAuthFailInvalidatedOnCredChange
+--- PASS: TestAuthFailInvalidatedOnCredChange (0.00s)
+=== RUN   TestAuthFailNoBlockAfterSuccess
+--- PASS: TestAuthFailNoBlockAfterSuccess (0.05s)
+=== RUN   TestAuthFail403NotCredInvalid
+--- PASS: TestAuthFail403NotCredInvalid (0.05s)
+=== RUN   TestAuthFail404410Neutral
+--- PASS: TestAuthFail404410Neutral (0.00s)
+=== RUN   TestAuthFail4084295xxUnchanged
+--- PASS: TestAuthFail4084295xxUnchanged (0.00s)
+=== RUN   TestAuthFailConcurrentSingleflight
+--- PASS: TestAuthFailConcurrentSingleflight (0.05s)
+=== RUN   TestAuthFailEvictionReauthOnly
+--- PASS: TestAuthFailEvictionReauthOnly (0.05s)
+=== RUN   TestAuthFailNoSecretInLogsDBMetrics
+--- PASS: TestAuthFailNoSecretInLogsDBMetrics (0.05s)
+=== RUN   TestAuthFailRangeCapIsolated
+2026/12/25 17:53:28 并行填充：127.0.0.1:41555 不参与分片（HTTP 401，Content-Range=""）
+--- PASS: TestAuthFailRangeCapIsolated (0.00s)
+=== RUN   TestAuthFailAnonymousPathIsolated
+2026/12/25 17:53:28 INFO 源要求鉴权，换下一个 request_id="" kind=docker cache_key="docker:manifest:http://registry.test:80/library/alpine:latest|accept=application/vnd.docker.distribution.manifest.v2+json" error_code=AUTH_TOKEN_INVALID source=registry.test status=401
+--- PASS: TestAuthFailAnonymousPathIsolated (0.06s)
+=== RUN   TestAuthFailRealmDeniedSuppressNoBypass
+--- PASS: TestAuthFailRealmDeniedSuppressNoBypass (0.05s)
+=== RUN   TestAuthFailRealmDeniedInvalidatedOnPolicyGen
+--- PASS: TestAuthFailRealmDeniedInvalidatedOnPolicyGen (0.00s)
+=== RUN   TestCrossRunNoopInsufficientCandidates
+--- PASS: TestCrossRunNoopInsufficientCandidates (0.07s)
+=== RUN   TestCrossRunConfigErrorStillFail
+2026/12/25 17:53:28 WARN 副本候选解析失败，回到顺序路径 request_id="" kind=registry cache_key="registry|manifest|registry.k8s.io/kube-apiserver:v1.30.0|accept=x" error_code=CACHE_COMMIT_FAILED error="sql: database is closed"
+--- PASS: TestCrossRunConfigErrorStillFail (0.06s)
+=== RUN   TestCrossRunSuccessStillOk
+--- PASS: TestCrossRunSuccessStillOk (0.07s)
+=== RUN   TestCrossRunFallbackUnchanged
+--- PASS: TestCrossRunFallbackUnchanged (0.05s)
+=== RUN   TestCrossRunCommitFailureNotNoop
+=== RUN   TestCrossRunCommitFailureNotNoop/sequential
+=== RUN   TestCrossRunCommitFailureNotNoop/fallback
+=== RUN   TestCrossRunCommitFailureNotNoop/race
+--- PASS: TestCrossRunCommitFailureNotNoop (0.26s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/sequential (0.09s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/fallback (0.07s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/race (0.10s)
+=== RUN   TestCrossRunOutcomeConsumersConsistent
+--- PASS: TestCrossRunOutcomeConsumersConsistent (0.06s)
+=== RUN   TestPrivateAuthWrongPasswordNegativeCache
+--- PASS: TestPrivateAuthWrongPasswordNegativeCache (0.05s)
+=== RUN   TestSourceStageFetchOK
+--- PASS: TestSourceStageFetchOK (0.06s)
+=== RUN   TestSourceStageFetchFail
+=== RUN   TestSourceStageFetchFail/hashleaf
+2026/12/25 17:53:29 并行填充：整份校验失败，不入缓存：期望 5442747d5b57527d04199d7fae7335a74332192c51d3101fe01a913934719294 实得 35ecc12050aa969d7d86e679ffbe998f109f3ae871a83c100f781326673aea93 ([镜像A 官方])
+--- PASS: TestSourceStageFetchFail (0.27s)
+    --- PASS: TestSourceStageFetchFail/hashleaf (0.17s)
+=== RUN   TestSourceStageRangePreflightFailNotFetch
+2026/12/25 17:53:29 并行填充：127.0.0.1:35937 不参与分片（HTTP 500，Content-Range=""）
+--- PASS: TestSourceStageRangePreflightFailNotFetch (0.04s)
+=== RUN   TestSourceStageParallelPreflightFail
+2026/12/25 17:53:29 并行填充：127.0.0.1:46115 不参与分片（HTTP 500，Content-Range=""）
+--- PASS: TestSourceStageParallelPreflightFail (0.05s)
+=== RUN   TestSourceStageNeutral401403404410
+=== RUN   TestSourceStageNeutral401403404410/fakeip
+=== RUN   TestSourceStageNeutral401403404410/fakeip/localEgress44
+2026/12/25 17:53:29 gateway local egress failure kind=fakeip source_id=1 (source health neutral)
+=== RUN   TestSourceStageNeutral401403404410/fakeip/connectControl39
+--- PASS: TestSourceStageNeutral401403404410 (0.28s)
+    --- PASS: TestSourceStageNeutral401403404410/fakeip (0.17s)
+        --- PASS: TestSourceStageNeutral401403404410/fakeip/localEgress44 (0.11s)
+        --- PASS: TestSourceStageNeutral401403404410/fakeip/connectControl39 (0.07s)
+=== RUN   TestSourceStage429Denominator
+--- PASS: TestSourceStage429Denominator (0.07s)
+=== RUN   TestSourceStageNoStatusErrorNotHTTP
+=== RUN   TestSourceStageNoStatusErrorNotHTTP/stale
+--- PASS: TestSourceStageNoStatusErrorNotHTTP (0.12s)
+    --- PASS: TestSourceStageNoStatusErrorNotHTTP/stale (0.07s)
+=== RUN   TestSourceLegacyMetricUnchanged
+--- PASS: TestSourceLegacyMetricUnchanged (0.06s)
+=== RUN   TestAuthFailChallengeNotFinalFailure
+--- PASS: TestAuthFailChallengeNotFinalFailure (0.05s)
+=== RUN   TestAuthFailClearedOnAuthSuccess
+--- PASS: TestAuthFailClearedOnAuthSuccess (0.00s)
+=== RUN   TestAuthFailSuppressRepeatedInvalidPreflight
+--- PASS: TestAuthFailSuppressRepeatedInvalidPreflight (0.05s)
+=== RUN   TestAuthFailIsolatedPerRepository
+--- PASS: TestAuthFailIsolatedPerRepository (0.10s)
+=== RUN   TestAuthFailIsolatedPerCredContext
+--- PASS: TestAuthFailIsolatedPerCredContext (0.15s)
+=== RUN   TestAuthFailInvalidatedOnCredChange
+--- PASS: TestAuthFailInvalidatedOnCredChange (0.00s)
+=== RUN   TestAuthFailNoBlockAfterSuccess
+--- PASS: TestAuthFailNoBlockAfterSuccess (0.05s)
+=== RUN   TestAuthFail403NotCredInvalid
+--- PASS: TestAuthFail403NotCredInvalid (0.06s)
+=== RUN   TestAuthFail404410Neutral
+--- PASS: TestAuthFail404410Neutral (0.00s)
+=== RUN   TestAuthFail4084295xxUnchanged
+--- PASS: TestAuthFail4084295xxUnchanged (0.00s)
+=== RUN   TestAuthFailConcurrentSingleflight
+--- PASS: TestAuthFailConcurrentSingleflight (0.06s)
+=== RUN   TestAuthFailEvictionReauthOnly
+--- PASS: TestAuthFailEvictionReauthOnly (0.05s)
+=== RUN   TestAuthFailNoSecretInLogsDBMetrics
+--- PASS: TestAuthFailNoSecretInLogsDBMetrics (0.06s)
+=== RUN   TestAuthFailRangeCapIsolated
+2026/12/25 17:53:30 并行填充：127.0.0.1:46431 不参与分片（HTTP 401，Content-Range=""）
+--- PASS: TestAuthFailRangeCapIsolated (0.00s)
+=== RUN   TestAuthFailAnonymousPathIsolated
+2026/12/25 17:53:30 INFO 源要求鉴权，换下一个 request_id="" kind=docker cache_key="docker:manifest:http://registry.test:80/library/alpine:latest|accept=application/vnd.docker.distribution.manifest.v2+json" error_code=AUTH_TOKEN_INVALID source=registry.test status=401
+--- PASS: TestAuthFailAnonymousPathIsolated (0.07s)
+=== RUN   TestAuthFailRealmDeniedSuppressNoBypass
+--- PASS: TestAuthFailRealmDeniedSuppressNoBypass (0.06s)
+=== RUN   TestAuthFailRealmDeniedInvalidatedOnPolicyGen
+--- PASS: TestAuthFailRealmDeniedInvalidatedOnPolicyGen (0.00s)
+=== RUN   TestCrossRunNoopInsufficientCandidates
+--- PASS: TestCrossRunNoopInsufficientCandidates (0.06s)
+=== RUN   TestCrossRunConfigErrorStillFail
+2026/12/25 17:53:31 WARN 副本候选解析失败，回到顺序路径 request_id="" kind=registry cache_key="registry|manifest|registry.k8s.io/kube-apiserver:v1.30.0|accept=x" error_code=CACHE_COMMIT_FAILED error="sql: database is closed"
+--- PASS: TestCrossRunConfigErrorStillFail (0.06s)
+=== RUN   TestCrossRunSuccessStillOk
+--- PASS: TestCrossRunSuccessStillOk (0.07s)
+=== RUN   TestCrossRunFallbackUnchanged
+--- PASS: TestCrossRunFallbackUnchanged (0.06s)
+=== RUN   TestCrossRunCommitFailureNotNoop
+=== RUN   TestCrossRunCommitFailureNotNoop/sequential
+=== RUN   TestCrossRunCommitFailureNotNoop/fallback
+=== RUN   TestCrossRunCommitFailureNotNoop/race
+--- PASS: TestCrossRunCommitFailureNotNoop (0.31s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/sequential (0.06s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/fallback (0.12s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/race (0.12s)
+=== RUN   TestCrossRunOutcomeConsumersConsistent
+--- PASS: TestCrossRunOutcomeConsumersConsistent (0.06s)
+=== RUN   TestPrivateAuthWrongPasswordNegativeCache
+--- PASS: TestPrivateAuthWrongPasswordNegativeCache (0.05s)
+=== RUN   TestSourceStageFetchOK
+--- PASS: TestSourceStageFetchOK (0.06s)
+=== RUN   TestSourceStageFetchFail
+=== RUN   TestSourceStageFetchFail/hashleaf
+2026/12/25 17:53:31 并行填充：整份校验失败，不入缓存：期望 5442747d5b57527d04199d7fae7335a74332192c51d3101fe01a913934719294 实得 35ecc12050aa969d7d86e679ffbe998f109f3ae871a83c100f781326673aea93 ([镜像A 官方])
+--- PASS: TestSourceStageFetchFail (0.21s)
+    --- PASS: TestSourceStageFetchFail/hashleaf (0.16s)
+=== RUN   TestSourceStageRangePreflightFailNotFetch
+2026/12/25 17:53:31 并行填充：127.0.0.1:33659 不参与分片（HTTP 500，Content-Range=""）
+--- PASS: TestSourceStageRangePreflightFailNotFetch (0.05s)
+=== RUN   TestSourceStageParallelPreflightFail
+2026/12/25 17:53:31 并行填充：127.0.0.1:38017 不参与分片（HTTP 500，Content-Range=""）
+--- PASS: TestSourceStageParallelPreflightFail (0.06s)
+=== RUN   TestSourceStageNeutral401403404410
+=== RUN   TestSourceStageNeutral401403404410/fakeip
+=== RUN   TestSourceStageNeutral401403404410/fakeip/localEgress44
+2026/12/25 17:53:32 gateway local egress failure kind=fakeip source_id=1 (source health neutral)
+=== RUN   TestSourceStageNeutral401403404410/fakeip/connectControl39
+--- PASS: TestSourceStageNeutral401403404410 (0.15s)
+    --- PASS: TestSourceStageNeutral401403404410/fakeip (0.10s)
+        --- PASS: TestSourceStageNeutral401403404410/fakeip/localEgress44 (0.05s)
+        --- PASS: TestSourceStageNeutral401403404410/fakeip/connectControl39 (0.05s)
+=== RUN   TestSourceStage429Denominator
+--- PASS: TestSourceStage429Denominator (0.05s)
+=== RUN   TestSourceStageNoStatusErrorNotHTTP
+=== RUN   TestSourceStageNoStatusErrorNotHTTP/stale
+--- PASS: TestSourceStageNoStatusErrorNotHTTP (0.17s)
+    --- PASS: TestSourceStageNoStatusErrorNotHTTP/stale (0.09s)
+=== RUN   TestSourceLegacyMetricUnchanged
+--- PASS: TestSourceLegacyMetricUnchanged (0.07s)
+=== RUN   TestAuthFailChallengeNotFinalFailure
+--- PASS: TestAuthFailChallengeNotFinalFailure (0.05s)
+=== RUN   TestAuthFailClearedOnAuthSuccess
+--- PASS: TestAuthFailClearedOnAuthSuccess (0.00s)
+=== RUN   TestAuthFailSuppressRepeatedInvalidPreflight
+--- PASS: TestAuthFailSuppressRepeatedInvalidPreflight (0.05s)
+=== RUN   TestAuthFailIsolatedPerRepository
+--- PASS: TestAuthFailIsolatedPerRepository (0.09s)
+=== RUN   TestAuthFailIsolatedPerCredContext
+--- PASS: TestAuthFailIsolatedPerCredContext (0.17s)
+=== RUN   TestAuthFailInvalidatedOnCredChange
+--- PASS: TestAuthFailInvalidatedOnCredChange (0.00s)
+=== RUN   TestAuthFailNoBlockAfterSuccess
+--- PASS: TestAuthFailNoBlockAfterSuccess (0.06s)
+=== RUN   TestAuthFail403NotCredInvalid
+--- PASS: TestAuthFail403NotCredInvalid (0.06s)
+=== RUN   TestAuthFail404410Neutral
+--- PASS: TestAuthFail404410Neutral (0.00s)
+=== RUN   TestAuthFail4084295xxUnchanged
+--- PASS: TestAuthFail4084295xxUnchanged (0.00s)
+=== RUN   TestAuthFailConcurrentSingleflight
+--- PASS: TestAuthFailConcurrentSingleflight (0.05s)
+=== RUN   TestAuthFailEvictionReauthOnly
+--- PASS: TestAuthFailEvictionReauthOnly (0.05s)
+=== RUN   TestAuthFailNoSecretInLogsDBMetrics
+--- PASS: TestAuthFailNoSecretInLogsDBMetrics (0.06s)
+=== RUN   TestAuthFailRangeCapIsolated
+2026/12/25 17:53:33 并行填充：127.0.0.1:37829 不参与分片（HTTP 401，Content-Range=""）
+--- PASS: TestAuthFailRangeCapIsolated (0.00s)
+=== RUN   TestAuthFailAnonymousPathIsolated
+2026/12/25 17:53:33 INFO 源要求鉴权，换下一个 request_id="" kind=docker cache_key="docker:manifest:http://registry.test:80/library/alpine:latest|accept=application/vnd.docker.distribution.manifest.v2+json" error_code=AUTH_TOKEN_INVALID source=registry.test status=401
+--- PASS: TestAuthFailAnonymousPathIsolated (0.05s)
+=== RUN   TestAuthFailRealmDeniedSuppressNoBypass
+--- PASS: TestAuthFailRealmDeniedSuppressNoBypass (0.06s)
+=== RUN   TestAuthFailRealmDeniedInvalidatedOnPolicyGen
+--- PASS: TestAuthFailRealmDeniedInvalidatedOnPolicyGen (0.00s)
+=== RUN   TestCrossRunNoopInsufficientCandidates
+--- PASS: TestCrossRunNoopInsufficientCandidates (0.06s)
+=== RUN   TestCrossRunConfigErrorStillFail
+2026/12/25 17:53:33 WARN 副本候选解析失败，回到顺序路径 request_id="" kind=registry cache_key="registry|manifest|registry.k8s.io/kube-apiserver:v1.30.0|accept=x" error_code=CACHE_COMMIT_FAILED error="sql: database is closed"
+--- PASS: TestCrossRunConfigErrorStillFail (0.09s)
+=== RUN   TestCrossRunSuccessStillOk
+--- PASS: TestCrossRunSuccessStillOk (0.08s)
+=== RUN   TestCrossRunFallbackUnchanged
+--- PASS: TestCrossRunFallbackUnchanged (0.11s)
+=== RUN   TestCrossRunCommitFailureNotNoop
+=== RUN   TestCrossRunCommitFailureNotNoop/sequential
+=== RUN   TestCrossRunCommitFailureNotNoop/fallback
+=== RUN   TestCrossRunCommitFailureNotNoop/race
+--- PASS: TestCrossRunCommitFailureNotNoop (0.29s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/sequential (0.11s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/fallback (0.08s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/race (0.11s)
+=== RUN   TestCrossRunOutcomeConsumersConsistent
+--- PASS: TestCrossRunOutcomeConsumersConsistent (0.05s)
+=== RUN   TestPrivateAuthWrongPasswordNegativeCache
+--- PASS: TestPrivateAuthWrongPasswordNegativeCache (0.05s)
+=== RUN   TestSourceStageFetchOK
+--- PASS: TestSourceStageFetchOK (0.05s)
+=== RUN   TestSourceStageFetchFail
+=== RUN   TestSourceStageFetchFail/hashleaf
+2026/12/25 17:53:34 并行填充：整份校验失败，不入缓存：期望 5442747d5b57527d04199d7fae7335a74332192c51d3101fe01a913934719294 实得 35ecc12050aa969d7d86e679ffbe998f109f3ae871a83c100f781326673aea93 ([镜像A 官方])
+--- PASS: TestSourceStageFetchFail (0.22s)
+    --- PASS: TestSourceStageFetchFail/hashleaf (0.17s)
+=== RUN   TestSourceStageRangePreflightFailNotFetch
+2026/12/25 17:53:34 并行填充：127.0.0.1:33001 不参与分片（HTTP 500，Content-Range=""）
+--- PASS: TestSourceStageRangePreflightFailNotFetch (0.05s)
+=== RUN   TestSourceStageParallelPreflightFail
+2026/12/25 17:53:34 并行填充：127.0.0.1:37545 不参与分片（HTTP 500，Content-Range=""）
+--- PASS: TestSourceStageParallelPreflightFail (0.08s)
+=== RUN   TestSourceStageNeutral401403404410
+=== RUN   TestSourceStageNeutral401403404410/fakeip
+=== RUN   TestSourceStageNeutral401403404410/fakeip/localEgress44
+2026/12/25 17:53:34 gateway local egress failure kind=fakeip source_id=1 (source health neutral)
+=== RUN   TestSourceStageNeutral401403404410/fakeip/connectControl39
+--- PASS: TestSourceStageNeutral401403404410 (0.16s)
+    --- PASS: TestSourceStageNeutral401403404410/fakeip (0.11s)
+        --- PASS: TestSourceStageNeutral401403404410/fakeip/localEgress44 (0.05s)
+        --- PASS: TestSourceStageNeutral401403404410/fakeip/connectControl39 (0.06s)
+=== RUN   TestSourceStage429Denominator
+--- PASS: TestSourceStage429Denominator (0.07s)
+=== RUN   TestSourceStageNoStatusErrorNotHTTP
+=== RUN   TestSourceStageNoStatusErrorNotHTTP/stale
+--- PASS: TestSourceStageNoStatusErrorNotHTTP (0.14s)
+    --- PASS: TestSourceStageNoStatusErrorNotHTTP/stale (0.08s)
+=== RUN   TestSourceLegacyMetricUnchanged
+--- PASS: TestSourceLegacyMetricUnchanged (0.06s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	46.185s
+=== RUN   TestStaleEventLedgerBounded
+--- PASS: TestStaleEventLedgerBounded (0.00s)
+=== RUN   TestStaleOutcomeRecorded
+--- PASS: TestStaleOutcomeRecorded (0.00s)
+=== RUN   TestStaleOutcomeRingCapacity
+--- PASS: TestStaleOutcomeRingCapacity (0.00s)
+=== RUN   TestStaleOutcomeOrderAndNoDup
+--- PASS: TestStaleOutcomeOrderAndNoDup (0.00s)
+=== RUN   TestStaleOutcomeConcurrentSnapshot
+--- PASS: TestStaleOutcomeConcurrentSnapshot (0.00s)
+=== RUN   TestStaleOutcomeQueryFailureNoBlock
+--- PASS: TestStaleOutcomeQueryFailureNoBlock (0.00s)
+=== RUN   TestStaleEventLedgerBounded
+--- PASS: TestStaleEventLedgerBounded (0.00s)
+=== RUN   TestStaleOutcomeRecorded
+--- PASS: TestStaleOutcomeRecorded (0.00s)
+=== RUN   TestStaleOutcomeRingCapacity
+--- PASS: TestStaleOutcomeRingCapacity (0.00s)
+=== RUN   TestStaleOutcomeOrderAndNoDup
+--- PASS: TestStaleOutcomeOrderAndNoDup (0.00s)
+=== RUN   TestStaleOutcomeConcurrentSnapshot
+--- PASS: TestStaleOutcomeConcurrentSnapshot (0.00s)
+=== RUN   TestStaleOutcomeQueryFailureNoBlock
+--- PASS: TestStaleOutcomeQueryFailureNoBlock (0.00s)
+=== RUN   TestStaleEventLedgerBounded
+--- PASS: TestStaleEventLedgerBounded (0.00s)
+=== RUN   TestStaleOutcomeRecorded
+--- PASS: TestStaleOutcomeRecorded (0.00s)
+=== RUN   TestStaleOutcomeRingCapacity
+--- PASS: TestStaleOutcomeRingCapacity (0.00s)
+=== RUN   TestStaleOutcomeOrderAndNoDup
+--- PASS: TestStaleOutcomeOrderAndNoDup (0.00s)
+=== RUN   TestStaleOutcomeConcurrentSnapshot
+--- PASS: TestStaleOutcomeConcurrentSnapshot (0.00s)
+=== RUN   TestStaleOutcomeQueryFailureNoBlock
+--- PASS: TestStaleOutcomeQueryFailureNoBlock (0.00s)
+=== RUN   TestStaleEventLedgerBounded
+--- PASS: TestStaleEventLedgerBounded (0.00s)
+=== RUN   TestStaleOutcomeRecorded
+--- PASS: TestStaleOutcomeRecorded (0.00s)
+=== RUN   TestStaleOutcomeRingCapacity
+--- PASS: TestStaleOutcomeRingCapacity (0.00s)
+=== RUN   TestStaleOutcomeOrderAndNoDup
+--- PASS: TestStaleOutcomeOrderAndNoDup (0.00s)
+=== RUN   TestStaleOutcomeConcurrentSnapshot
+--- PASS: TestStaleOutcomeConcurrentSnapshot (0.01s)
+=== RUN   TestStaleOutcomeQueryFailureNoBlock
+--- PASS: TestStaleOutcomeQueryFailureNoBlock (0.00s)
+=== RUN   TestStaleEventLedgerBounded
+--- PASS: TestStaleEventLedgerBounded (0.00s)
+=== RUN   TestStaleOutcomeRecorded
+--- PASS: TestStaleOutcomeRecorded (0.00s)
+=== RUN   TestStaleOutcomeRingCapacity
+--- PASS: TestStaleOutcomeRingCapacity (0.00s)
+=== RUN   TestStaleOutcomeOrderAndNoDup
+--- PASS: TestStaleOutcomeOrderAndNoDup (0.00s)
+=== RUN   TestStaleOutcomeConcurrentSnapshot
+--- PASS: TestStaleOutcomeConcurrentSnapshot (0.00s)
+=== RUN   TestStaleOutcomeQueryFailureNoBlock
+--- PASS: TestStaleOutcomeQueryFailureNoBlock (0.00s)
+=== RUN   TestStaleEventLedgerBounded
+--- PASS: TestStaleEventLedgerBounded (0.00s)
+=== RUN   TestStaleOutcomeRecorded
+--- PASS: TestStaleOutcomeRecorded (0.00s)
+=== RUN   TestStaleOutcomeRingCapacity
+--- PASS: TestStaleOutcomeRingCapacity (0.00s)
+=== RUN   TestStaleOutcomeOrderAndNoDup
+--- PASS: TestStaleOutcomeOrderAndNoDup (0.00s)
+=== RUN   TestStaleOutcomeConcurrentSnapshot
+--- PASS: TestStaleOutcomeConcurrentSnapshot (0.02s)
+=== RUN   TestStaleOutcomeQueryFailureNoBlock
+--- PASS: TestStaleOutcomeQueryFailureNoBlock (0.00s)
+=== RUN   TestStaleEventLedgerBounded
+--- PASS: TestStaleEventLedgerBounded (0.00s)
+=== RUN   TestStaleOutcomeRecorded
+--- PASS: TestStaleOutcomeRecorded (0.00s)
+=== RUN   TestStaleOutcomeRingCapacity
+--- PASS: TestStaleOutcomeRingCapacity (0.00s)
+=== RUN   TestStaleOutcomeOrderAndNoDup
+--- PASS: TestStaleOutcomeOrderAndNoDup (0.00s)
+=== RUN   TestStaleOutcomeConcurrentSnapshot
+--- PASS: TestStaleOutcomeConcurrentSnapshot (0.01s)
+=== RUN   TestStaleOutcomeQueryFailureNoBlock
+--- PASS: TestStaleOutcomeQueryFailureNoBlock (0.00s)
+=== RUN   TestStaleEventLedgerBounded
+--- PASS: TestStaleEventLedgerBounded (0.00s)
+=== RUN   TestStaleOutcomeRecorded
+--- PASS: TestStaleOutcomeRecorded (0.00s)
+=== RUN   TestStaleOutcomeRingCapacity
+--- PASS: TestStaleOutcomeRingCapacity (0.00s)
+=== RUN   TestStaleOutcomeOrderAndNoDup
+--- PASS: TestStaleOutcomeOrderAndNoDup (0.00s)
+=== RUN   TestStaleOutcomeConcurrentSnapshot
+--- PASS: TestStaleOutcomeConcurrentSnapshot (0.02s)
+=== RUN   TestStaleOutcomeQueryFailureNoBlock
+--- PASS: TestStaleOutcomeQueryFailureNoBlock (0.00s)
+=== RUN   TestStaleEventLedgerBounded
+--- PASS: TestStaleEventLedgerBounded (0.00s)
+=== RUN   TestStaleOutcomeRecorded
+--- PASS: TestStaleOutcomeRecorded (0.00s)
+=== RUN   TestStaleOutcomeRingCapacity
+--- PASS: TestStaleOutcomeRingCapacity (0.00s)
+=== RUN   TestStaleOutcomeOrderAndNoDup
+--- PASS: TestStaleOutcomeOrderAndNoDup (0.00s)
+=== RUN   TestStaleOutcomeConcurrentSnapshot
+--- PASS: TestStaleOutcomeConcurrentSnapshot (0.02s)
+=== RUN   TestStaleOutcomeQueryFailureNoBlock
+--- PASS: TestStaleOutcomeQueryFailureNoBlock (0.00s)
+=== RUN   TestStaleEventLedgerBounded
+--- PASS: TestStaleEventLedgerBounded (0.00s)
+=== RUN   TestStaleOutcomeRecorded
+--- PASS: TestStaleOutcomeRecorded (0.00s)
+=== RUN   TestStaleOutcomeRingCapacity
+--- PASS: TestStaleOutcomeRingCapacity (0.00s)
+=== RUN   TestStaleOutcomeOrderAndNoDup
+--- PASS: TestStaleOutcomeOrderAndNoDup (0.00s)
+=== RUN   TestStaleOutcomeConcurrentSnapshot
+--- PASS: TestStaleOutcomeConcurrentSnapshot (0.01s)
+=== RUN   TestStaleOutcomeQueryFailureNoBlock
+--- PASS: TestStaleOutcomeQueryFailureNoBlock (0.00s)
+=== RUN   TestStaleEventLedgerBounded
+--- PASS: TestStaleEventLedgerBounded (0.00s)
+=== RUN   TestStaleOutcomeRecorded
+--- PASS: TestStaleOutcomeRecorded (0.00s)
+=== RUN   TestStaleOutcomeRingCapacity
+--- PASS: TestStaleOutcomeRingCapacity (0.00s)
+=== RUN   TestStaleOutcomeOrderAndNoDup
+--- PASS: TestStaleOutcomeOrderAndNoDup (0.00s)
+=== RUN   TestStaleOutcomeConcurrentSnapshot
+--- PASS: TestStaleOutcomeConcurrentSnapshot (0.00s)
+=== RUN   TestStaleOutcomeQueryFailureNoBlock
+--- PASS: TestStaleOutcomeQueryFailureNoBlock (0.01s)
+=== RUN   TestStaleEventLedgerBounded
+--- PASS: TestStaleEventLedgerBounded (0.00s)
+=== RUN   TestStaleOutcomeRecorded
+--- PASS: TestStaleOutcomeRecorded (0.00s)
+=== RUN   TestStaleOutcomeRingCapacity
+--- PASS: TestStaleOutcomeRingCapacity (0.00s)
+=== RUN   TestStaleOutcomeOrderAndNoDup
+--- PASS: TestStaleOutcomeOrderAndNoDup (0.00s)
+=== RUN   TestStaleOutcomeConcurrentSnapshot
+--- PASS: TestStaleOutcomeConcurrentSnapshot (0.00s)
+=== RUN   TestStaleOutcomeQueryFailureNoBlock
+--- PASS: TestStaleOutcomeQueryFailureNoBlock (0.00s)
+=== RUN   TestStaleEventLedgerBounded
+--- PASS: TestStaleEventLedgerBounded (0.00s)
+=== RUN   TestStaleOutcomeRecorded
+--- PASS: TestStaleOutcomeRecorded (0.00s)
+=== RUN   TestStaleOutcomeRingCapacity
+--- PASS: TestStaleOutcomeRingCapacity (0.00s)
+=== RUN   TestStaleOutcomeOrderAndNoDup
+--- PASS: TestStaleOutcomeOrderAndNoDup (0.00s)
+=== RUN   TestStaleOutcomeConcurrentSnapshot
+--- PASS: TestStaleOutcomeConcurrentSnapshot (0.01s)
+=== RUN   TestStaleOutcomeQueryFailureNoBlock
+--- PASS: TestStaleOutcomeQueryFailureNoBlock (0.00s)
+=== RUN   TestStaleEventLedgerBounded
+--- PASS: TestStaleEventLedgerBounded (0.00s)
+=== RUN   TestStaleOutcomeRecorded
+--- PASS: TestStaleOutcomeRecorded (0.00s)
+=== RUN   TestStaleOutcomeRingCapacity
+--- PASS: TestStaleOutcomeRingCapacity (0.00s)
+=== RUN   TestStaleOutcomeOrderAndNoDup
+--- PASS: TestStaleOutcomeOrderAndNoDup (0.00s)
+=== RUN   TestStaleOutcomeConcurrentSnapshot
+--- PASS: TestStaleOutcomeConcurrentSnapshot (0.01s)
+=== RUN   TestStaleOutcomeQueryFailureNoBlock
+--- PASS: TestStaleOutcomeQueryFailureNoBlock (0.00s)
+=== RUN   TestStaleEventLedgerBounded
+--- PASS: TestStaleEventLedgerBounded (0.00s)
+=== RUN   TestStaleOutcomeRecorded
+--- PASS: TestStaleOutcomeRecorded (0.00s)
+=== RUN   TestStaleOutcomeRingCapacity
+--- PASS: TestStaleOutcomeRingCapacity (0.00s)
+=== RUN   TestStaleOutcomeOrderAndNoDup
+--- PASS: TestStaleOutcomeOrderAndNoDup (0.00s)
+=== RUN   TestStaleOutcomeConcurrentSnapshot
+--- PASS: TestStaleOutcomeConcurrentSnapshot (0.02s)
+=== RUN   TestStaleOutcomeQueryFailureNoBlock
+--- PASS: TestStaleOutcomeQueryFailureNoBlock (0.00s)
+=== RUN   TestStaleEventLedgerBounded
+--- PASS: TestStaleEventLedgerBounded (0.00s)
+=== RUN   TestStaleOutcomeRecorded
+--- PASS: TestStaleOutcomeRecorded (0.00s)
+=== RUN   TestStaleOutcomeRingCapacity
+--- PASS: TestStaleOutcomeRingCapacity (0.00s)
+=== RUN   TestStaleOutcomeOrderAndNoDup
+--- PASS: TestStaleOutcomeOrderAndNoDup (0.00s)
+=== RUN   TestStaleOutcomeConcurrentSnapshot
+--- PASS: TestStaleOutcomeConcurrentSnapshot (0.01s)
+=== RUN   TestStaleOutcomeQueryFailureNoBlock
+--- PASS: TestStaleOutcomeQueryFailureNoBlock (0.00s)
+=== RUN   TestStaleEventLedgerBounded
+--- PASS: TestStaleEventLedgerBounded (0.00s)
+=== RUN   TestStaleOutcomeRecorded
+--- PASS: TestStaleOutcomeRecorded (0.00s)
+=== RUN   TestStaleOutcomeRingCapacity
+--- PASS: TestStaleOutcomeRingCapacity (0.00s)
+=== RUN   TestStaleOutcomeOrderAndNoDup
+--- PASS: TestStaleOutcomeOrderAndNoDup (0.00s)
+=== RUN   TestStaleOutcomeConcurrentSnapshot
+--- PASS: TestStaleOutcomeConcurrentSnapshot (0.01s)
+=== RUN   TestStaleOutcomeQueryFailureNoBlock
+--- PASS: TestStaleOutcomeQueryFailureNoBlock (0.00s)
+=== RUN   TestStaleEventLedgerBounded
+--- PASS: TestStaleEventLedgerBounded (0.00s)
+=== RUN   TestStaleOutcomeRecorded
+--- PASS: TestStaleOutcomeRecorded (0.00s)
+=== RUN   TestStaleOutcomeRingCapacity
+--- PASS: TestStaleOutcomeRingCapacity (0.00s)
+=== RUN   TestStaleOutcomeOrderAndNoDup
+--- PASS: TestStaleOutcomeOrderAndNoDup (0.00s)
+=== RUN   TestStaleOutcomeConcurrentSnapshot
+--- PASS: TestStaleOutcomeConcurrentSnapshot (0.01s)
+=== RUN   TestStaleOutcomeQueryFailureNoBlock
+--- PASS: TestStaleOutcomeQueryFailureNoBlock (0.00s)
+=== RUN   TestStaleEventLedgerBounded
+--- PASS: TestStaleEventLedgerBounded (0.00s)
+=== RUN   TestStaleOutcomeRecorded
+--- PASS: TestStaleOutcomeRecorded (0.00s)
+=== RUN   TestStaleOutcomeRingCapacity
+--- PASS: TestStaleOutcomeRingCapacity (0.00s)
+=== RUN   TestStaleOutcomeOrderAndNoDup
+--- PASS: TestStaleOutcomeOrderAndNoDup (0.00s)
+=== RUN   TestStaleOutcomeConcurrentSnapshot
+--- PASS: TestStaleOutcomeConcurrentSnapshot (0.01s)
+=== RUN   TestStaleOutcomeQueryFailureNoBlock
+--- PASS: TestStaleOutcomeQueryFailureNoBlock (0.00s)
+=== RUN   TestStaleEventLedgerBounded
+--- PASS: TestStaleEventLedgerBounded (0.00s)
+=== RUN   TestStaleOutcomeRecorded
+--- PASS: TestStaleOutcomeRecorded (0.00s)
+=== RUN   TestStaleOutcomeRingCapacity
+--- PASS: TestStaleOutcomeRingCapacity (0.00s)
+=== RUN   TestStaleOutcomeOrderAndNoDup
+--- PASS: TestStaleOutcomeOrderAndNoDup (0.00s)
+=== RUN   TestStaleOutcomeConcurrentSnapshot
+--- PASS: TestStaleOutcomeConcurrentSnapshot (0.02s)
+=== RUN   TestStaleOutcomeQueryFailureNoBlock
+--- PASS: TestStaleOutcomeQueryFailureNoBlock (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/scheduler	0.241s
+=== RUN   TestPruneSourceEvents7DayBoundary
+--- PASS: TestPruneSourceEvents7DayBoundary (0.03s)
+=== RUN   TestPruneSourceEventsIdempotent
+--- PASS: TestPruneSourceEventsIdempotent (0.03s)
+=== RUN   TestPruneSourceEventsReturnsSQLError
+--- PASS: TestPruneSourceEventsReturnsSQLError (0.03s)
+=== RUN   TestPruneSourceEventsLockContention
+--- PASS: TestPruneSourceEventsLockContention (5.04s)
+=== RUN   TestPruneSourceEventsNoCrossTableDeletion
+--- PASS: TestPruneSourceEventsNoCrossTableDeletion (0.04s)
+=== RUN   TestPruneSourceEvents7DayBoundary
+--- PASS: TestPruneSourceEvents7DayBoundary (0.03s)
+=== RUN   TestPruneSourceEventsIdempotent
+--- PASS: TestPruneSourceEventsIdempotent (0.03s)
+=== RUN   TestPruneSourceEventsReturnsSQLError
+--- PASS: TestPruneSourceEventsReturnsSQLError (0.03s)
+=== RUN   TestPruneSourceEventsLockContention
+--- PASS: TestPruneSourceEventsLockContention (5.05s)
+=== RUN   TestPruneSourceEventsNoCrossTableDeletion
+--- PASS: TestPruneSourceEventsNoCrossTableDeletion (0.03s)
+=== RUN   TestPruneSourceEvents7DayBoundary
+--- PASS: TestPruneSourceEvents7DayBoundary (0.04s)
+=== RUN   TestPruneSourceEventsIdempotent
+--- PASS: TestPruneSourceEventsIdempotent (0.03s)
+=== RUN   TestPruneSourceEventsReturnsSQLError
+--- PASS: TestPruneSourceEventsReturnsSQLError (0.03s)
+=== RUN   TestPruneSourceEventsLockContention
+--- PASS: TestPruneSourceEventsLockContention (5.05s)
+=== RUN   TestPruneSourceEventsNoCrossTableDeletion
+--- PASS: TestPruneSourceEventsNoCrossTableDeletion (0.03s)
+=== RUN   TestPruneSourceEvents7DayBoundary
+--- PASS: TestPruneSourceEvents7DayBoundary (0.03s)
+=== RUN   TestPruneSourceEventsIdempotent
+--- PASS: TestPruneSourceEventsIdempotent (0.03s)
+=== RUN   TestPruneSourceEventsReturnsSQLError
+--- PASS: TestPruneSourceEventsReturnsSQLError (0.03s)
+=== RUN   TestPruneSourceEventsLockContention
+--- PASS: TestPruneSourceEventsLockContention (5.03s)
+=== RUN   TestPruneSourceEventsNoCrossTableDeletion
+--- PASS: TestPruneSourceEventsNoCrossTableDeletion (0.03s)
+=== RUN   TestPruneSourceEvents7DayBoundary
+--- PASS: TestPruneSourceEvents7DayBoundary (0.03s)
+=== RUN   TestPruneSourceEventsIdempotent
+--- PASS: TestPruneSourceEventsIdempotent (0.03s)
+=== RUN   TestPruneSourceEventsReturnsSQLError
+--- PASS: TestPruneSourceEventsReturnsSQLError (0.03s)
+=== RUN   TestPruneSourceEventsLockContention
+--- PASS: TestPruneSourceEventsLockContention (5.05s)
+=== RUN   TestPruneSourceEventsNoCrossTableDeletion
+--- PASS: TestPruneSourceEventsNoCrossTableDeletion (0.04s)
+=== RUN   TestPruneSourceEvents7DayBoundary
+--- PASS: TestPruneSourceEvents7DayBoundary (0.03s)
+=== RUN   TestPruneSourceEventsIdempotent
+--- PASS: TestPruneSourceEventsIdempotent (0.04s)
+=== RUN   TestPruneSourceEventsReturnsSQLError
+--- PASS: TestPruneSourceEventsReturnsSQLError (0.03s)
+=== RUN   TestPruneSourceEventsLockContention
+--- PASS: TestPruneSourceEventsLockContention (5.05s)
+=== RUN   TestPruneSourceEventsNoCrossTableDeletion
+--- PASS: TestPruneSourceEventsNoCrossTableDeletion (0.03s)
+=== RUN   TestPruneSourceEvents7DayBoundary
+--- PASS: TestPruneSourceEvents7DayBoundary (0.03s)
+=== RUN   TestPruneSourceEventsIdempotent
+--- PASS: TestPruneSourceEventsIdempotent (0.03s)
+=== RUN   TestPruneSourceEventsReturnsSQLError
+--- PASS: TestPruneSourceEventsReturnsSQLError (0.03s)
+=== RUN   TestPruneSourceEventsLockContention
+--- PASS: TestPruneSourceEventsLockContention (5.04s)
+=== RUN   TestPruneSourceEventsNoCrossTableDeletion
+--- PASS: TestPruneSourceEventsNoCrossTableDeletion (0.03s)
+=== RUN   TestPruneSourceEvents7DayBoundary
+--- PASS: TestPruneSourceEvents7DayBoundary (0.02s)
+=== RUN   TestPruneSourceEventsIdempotent
+--- PASS: TestPruneSourceEventsIdempotent (0.02s)
+=== RUN   TestPruneSourceEventsReturnsSQLError
+--- PASS: TestPruneSourceEventsReturnsSQLError (0.02s)
+=== RUN   TestPruneSourceEventsLockContention
+--- PASS: TestPruneSourceEventsLockContention (5.04s)
+=== RUN   TestPruneSourceEventsNoCrossTableDeletion
+--- PASS: TestPruneSourceEventsNoCrossTableDeletion (0.02s)
+=== RUN   TestPruneSourceEvents7DayBoundary
+--- PASS: TestPruneSourceEvents7DayBoundary (0.02s)
+=== RUN   TestPruneSourceEventsIdempotent
+--- PASS: TestPruneSourceEventsIdempotent (0.02s)
+=== RUN   TestPruneSourceEventsReturnsSQLError
+--- PASS: TestPruneSourceEventsReturnsSQLError (0.03s)
+=== RUN   TestPruneSourceEventsLockContention
+--- PASS: TestPruneSourceEventsLockContention (5.04s)
+=== RUN   TestPruneSourceEventsNoCrossTableDeletion
+--- PASS: TestPruneSourceEventsNoCrossTableDeletion (0.03s)
+=== RUN   TestPruneSourceEvents7DayBoundary
+--- PASS: TestPruneSourceEvents7DayBoundary (0.02s)
+=== RUN   TestPruneSourceEventsIdempotent
+--- PASS: TestPruneSourceEventsIdempotent (0.02s)
+=== RUN   TestPruneSourceEventsReturnsSQLError
+--- PASS: TestPruneSourceEventsReturnsSQLError (0.03s)
+=== RUN   TestPruneSourceEventsLockContention
+--- PASS: TestPruneSourceEventsLockContention (5.04s)
+=== RUN   TestPruneSourceEventsNoCrossTableDeletion
+--- PASS: TestPruneSourceEventsNoCrossTableDeletion (0.02s)
+=== RUN   TestPruneSourceEvents7DayBoundary
+--- PASS: TestPruneSourceEvents7DayBoundary (0.03s)
+=== RUN   TestPruneSourceEventsIdempotent
+--- PASS: TestPruneSourceEventsIdempotent (0.03s)
+=== RUN   TestPruneSourceEventsReturnsSQLError
+--- PASS: TestPruneSourceEventsReturnsSQLError (0.02s)
+=== RUN   TestPruneSourceEventsLockContention
+--- PASS: TestPruneSourceEventsLockContention (5.04s)
+=== RUN   TestPruneSourceEventsNoCrossTableDeletion
+--- PASS: TestPruneSourceEventsNoCrossTableDeletion (0.02s)
+=== RUN   TestPruneSourceEvents7DayBoundary
+--- PASS: TestPruneSourceEvents7DayBoundary (0.02s)
+=== RUN   TestPruneSourceEventsIdempotent
+--- PASS: TestPruneSourceEventsIdempotent (0.02s)
+=== RUN   TestPruneSourceEventsReturnsSQLError
+--- PASS: TestPruneSourceEventsReturnsSQLError (0.02s)
+=== RUN   TestPruneSourceEventsLockContention
+--- PASS: TestPruneSourceEventsLockContention (5.04s)
+=== RUN   TestPruneSourceEventsNoCrossTableDeletion
+--- PASS: TestPruneSourceEventsNoCrossTableDeletion (0.03s)
+=== RUN   TestPruneSourceEvents7DayBoundary
+--- PASS: TestPruneSourceEvents7DayBoundary (0.03s)
+=== RUN   TestPruneSourceEventsIdempotent
+--- PASS: TestPruneSourceEventsIdempotent (0.03s)
+=== RUN   TestPruneSourceEventsReturnsSQLError
+--- PASS: TestPruneSourceEventsReturnsSQLError (0.02s)
+=== RUN   TestPruneSourceEventsLockContention
+--- PASS: TestPruneSourceEventsLockContention (5.04s)
+=== RUN   TestPruneSourceEventsNoCrossTableDeletion
+--- PASS: TestPruneSourceEventsNoCrossTableDeletion (0.03s)
+=== RUN   TestPruneSourceEvents7DayBoundary
+--- PASS: TestPruneSourceEvents7DayBoundary (0.02s)
+=== RUN   TestPruneSourceEventsIdempotent
+--- PASS: TestPruneSourceEventsIdempotent (0.02s)
+=== RUN   TestPruneSourceEventsReturnsSQLError
+--- PASS: TestPruneSourceEventsReturnsSQLError (0.03s)
+=== RUN   TestPruneSourceEventsLockContention
+--- PASS: TestPruneSourceEventsLockContention (5.04s)
+=== RUN   TestPruneSourceEventsNoCrossTableDeletion
+--- PASS: TestPruneSourceEventsNoCrossTableDeletion (0.05s)
+=== RUN   TestPruneSourceEvents7DayBoundary
+--- PASS: TestPruneSourceEvents7DayBoundary (0.04s)
+=== RUN   TestPruneSourceEventsIdempotent
+--- PASS: TestPruneSourceEventsIdempotent (0.04s)
+=== RUN   TestPruneSourceEventsReturnsSQLError
+--- PASS: TestPruneSourceEventsReturnsSQLError (0.04s)
+=== RUN   TestPruneSourceEventsLockContention
+--- PASS: TestPruneSourceEventsLockContention (5.06s)
+=== RUN   TestPruneSourceEventsNoCrossTableDeletion
+--- PASS: TestPruneSourceEventsNoCrossTableDeletion (0.04s)
+=== RUN   TestPruneSourceEvents7DayBoundary
+--- PASS: TestPruneSourceEvents7DayBoundary (0.03s)
+=== RUN   TestPruneSourceEventsIdempotent
+--- PASS: TestPruneSourceEventsIdempotent (0.03s)
+=== RUN   TestPruneSourceEventsReturnsSQLError
+--- PASS: TestPruneSourceEventsReturnsSQLError (0.05s)
+=== RUN   TestPruneSourceEventsLockContention
+--- PASS: TestPruneSourceEventsLockContention (5.06s)
+=== RUN   TestPruneSourceEventsNoCrossTableDeletion
+--- PASS: TestPruneSourceEventsNoCrossTableDeletion (0.03s)
+=== RUN   TestPruneSourceEvents7DayBoundary
+--- PASS: TestPruneSourceEvents7DayBoundary (0.03s)
+=== RUN   TestPruneSourceEventsIdempotent
+--- PASS: TestPruneSourceEventsIdempotent (0.03s)
+=== RUN   TestPruneSourceEventsReturnsSQLError
+--- PASS: TestPruneSourceEventsReturnsSQLError (0.03s)
+=== RUN   TestPruneSourceEventsLockContention
+--- PASS: TestPruneSourceEventsLockContention (5.05s)
+=== RUN   TestPruneSourceEventsNoCrossTableDeletion
+--- PASS: TestPruneSourceEventsNoCrossTableDeletion (0.03s)
+=== RUN   TestPruneSourceEvents7DayBoundary
+--- PASS: TestPruneSourceEvents7DayBoundary (0.03s)
+=== RUN   TestPruneSourceEventsIdempotent
+--- PASS: TestPruneSourceEventsIdempotent (0.03s)
+=== RUN   TestPruneSourceEventsReturnsSQLError
+--- PASS: TestPruneSourceEventsReturnsSQLError (0.04s)
+=== RUN   TestPruneSourceEventsLockContention
+--- PASS: TestPruneSourceEventsLockContention (5.05s)
+=== RUN   TestPruneSourceEventsNoCrossTableDeletion
+--- PASS: TestPruneSourceEventsNoCrossTableDeletion (0.03s)
+=== RUN   TestPruneSourceEvents7DayBoundary
+--- PASS: TestPruneSourceEvents7DayBoundary (0.03s)
+=== RUN   TestPruneSourceEventsIdempotent
+--- PASS: TestPruneSourceEventsIdempotent (0.03s)
+=== RUN   TestPruneSourceEventsReturnsSQLError
+--- PASS: TestPruneSourceEventsReturnsSQLError (0.04s)
+=== RUN   TestPruneSourceEventsLockContention
+--- PASS: TestPruneSourceEventsLockContention (5.05s)
+=== RUN   TestPruneSourceEventsNoCrossTableDeletion
+--- PASS: TestPruneSourceEventsNoCrossTableDeletion (0.03s)
+=== RUN   TestPruneSourceEvents7DayBoundary
+--- PASS: TestPruneSourceEvents7DayBoundary (0.03s)
+=== RUN   TestPruneSourceEventsIdempotent
+--- PASS: TestPruneSourceEventsIdempotent (0.03s)
+=== RUN   TestPruneSourceEventsReturnsSQLError
+--- PASS: TestPruneSourceEventsReturnsSQLError (0.03s)
+=== RUN   TestPruneSourceEventsLockContention
+--- PASS: TestPruneSourceEventsLockContention (5.05s)
+=== RUN   TestPruneSourceEventsNoCrossTableDeletion
+--- PASS: TestPruneSourceEventsNoCrossTableDeletion (0.02s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/store	103.278s
+=== RUN   TestCrossRunClosedLabels
+--- PASS: TestCrossRunClosedLabels (0.00s)
+=== RUN   TestSourceCandidatesHistogram
+--- PASS: TestSourceCandidatesHistogram (0.00s)
+=== RUN   TestCandidateCountModeLabel
+--- PASS: TestCandidateCountModeLabel (0.00s)
+=== RUN   TestCandidateCountKindLabel
+--- PASS: TestCandidateCountKindLabel (0.00s)
+=== RUN   TestCandidateCountUnknownModeOther
+--- PASS: TestCandidateCountUnknownModeOther (0.00s)
+=== RUN   TestCandidateCountBoundedCardinality
+--- PASS: TestCandidateCountBoundedCardinality (0.00s)
+=== RUN   TestCandidateCountHistogramConsistent
+--- PASS: TestCandidateCountHistogramConsistent (0.00s)
+=== RUN   TestCandidateCountLegacyCompat
+--- PASS: TestCandidateCountLegacyCompat (0.00s)
+=== RUN   TestCrossRunClosedLabels
+--- PASS: TestCrossRunClosedLabels (0.00s)
+=== RUN   TestSourceCandidatesHistogram
+--- PASS: TestSourceCandidatesHistogram (0.00s)
+=== RUN   TestCandidateCountModeLabel
+--- PASS: TestCandidateCountModeLabel (0.00s)
+=== RUN   TestCandidateCountKindLabel
+--- PASS: TestCandidateCountKindLabel (0.00s)
+=== RUN   TestCandidateCountUnknownModeOther
+--- PASS: TestCandidateCountUnknownModeOther (0.00s)
+=== RUN   TestCandidateCountBoundedCardinality
+--- PASS: TestCandidateCountBoundedCardinality (0.00s)
+=== RUN   TestCandidateCountHistogramConsistent
+--- PASS: TestCandidateCountHistogramConsistent (0.00s)
+=== RUN   TestCandidateCountLegacyCompat
+--- PASS: TestCandidateCountLegacyCompat (0.00s)
+=== RUN   TestCrossRunClosedLabels
+--- PASS: TestCrossRunClosedLabels (0.00s)
+=== RUN   TestSourceCandidatesHistogram
+--- PASS: TestSourceCandidatesHistogram (0.00s)
+=== RUN   TestCandidateCountModeLabel
+--- PASS: TestCandidateCountModeLabel (0.00s)
+=== RUN   TestCandidateCountKindLabel
+--- PASS: TestCandidateCountKindLabel (0.00s)
+=== RUN   TestCandidateCountUnknownModeOther
+--- PASS: TestCandidateCountUnknownModeOther (0.00s)
+=== RUN   TestCandidateCountBoundedCardinality
+--- PASS: TestCandidateCountBoundedCardinality (0.00s)
+=== RUN   TestCandidateCountHistogramConsistent
+--- PASS: TestCandidateCountHistogramConsistent (0.00s)
+=== RUN   TestCandidateCountLegacyCompat
+--- PASS: TestCandidateCountLegacyCompat (0.00s)
+=== RUN   TestCrossRunClosedLabels
+--- PASS: TestCrossRunClosedLabels (0.00s)
+=== RUN   TestSourceCandidatesHistogram
+--- PASS: TestSourceCandidatesHistogram (0.00s)
+=== RUN   TestCandidateCountModeLabel
+--- PASS: TestCandidateCountModeLabel (0.00s)
+=== RUN   TestCandidateCountKindLabel
+--- PASS: TestCandidateCountKindLabel (0.00s)
+=== RUN   TestCandidateCountUnknownModeOther
+--- PASS: TestCandidateCountUnknownModeOther (0.00s)
+=== RUN   TestCandidateCountBoundedCardinality
+--- PASS: TestCandidateCountBoundedCardinality (0.00s)
+=== RUN   TestCandidateCountHistogramConsistent
+--- PASS: TestCandidateCountHistogramConsistent (0.00s)
+=== RUN   TestCandidateCountLegacyCompat
+--- PASS: TestCandidateCountLegacyCompat (0.00s)
+=== RUN   TestCrossRunClosedLabels
+--- PASS: TestCrossRunClosedLabels (0.00s)
+=== RUN   TestSourceCandidatesHistogram
+--- PASS: TestSourceCandidatesHistogram (0.00s)
+=== RUN   TestCandidateCountModeLabel
+--- PASS: TestCandidateCountModeLabel (0.00s)
+=== RUN   TestCandidateCountKindLabel
+--- PASS: TestCandidateCountKindLabel (0.00s)
+=== RUN   TestCandidateCountUnknownModeOther
+--- PASS: TestCandidateCountUnknownModeOther (0.00s)
+=== RUN   TestCandidateCountBoundedCardinality
+--- PASS: TestCandidateCountBoundedCardinality (0.00s)
+=== RUN   TestCandidateCountHistogramConsistent
+--- PASS: TestCandidateCountHistogramConsistent (0.00s)
+=== RUN   TestCandidateCountLegacyCompat
+--- PASS: TestCandidateCountLegacyCompat (0.00s)
+=== RUN   TestCrossRunClosedLabels
+--- PASS: TestCrossRunClosedLabels (0.00s)
+=== RUN   TestSourceCandidatesHistogram
+--- PASS: TestSourceCandidatesHistogram (0.00s)
+=== RUN   TestCandidateCountModeLabel
+--- PASS: TestCandidateCountModeLabel (0.00s)
+=== RUN   TestCandidateCountKindLabel
+--- PASS: TestCandidateCountKindLabel (0.00s)
+=== RUN   TestCandidateCountUnknownModeOther
+--- PASS: TestCandidateCountUnknownModeOther (0.00s)
+=== RUN   TestCandidateCountBoundedCardinality
+--- PASS: TestCandidateCountBoundedCardinality (0.00s)
+=== RUN   TestCandidateCountHistogramConsistent
+--- PASS: TestCandidateCountHistogramConsistent (0.00s)
+=== RUN   TestCandidateCountLegacyCompat
+--- PASS: TestCandidateCountLegacyCompat (0.00s)
+=== RUN   TestCrossRunClosedLabels
+--- PASS: TestCrossRunClosedLabels (0.00s)
+=== RUN   TestSourceCandidatesHistogram
+--- PASS: TestSourceCandidatesHistogram (0.00s)
+=== RUN   TestCandidateCountModeLabel
+--- PASS: TestCandidateCountModeLabel (0.00s)
+=== RUN   TestCandidateCountKindLabel
+--- PASS: TestCandidateCountKindLabel (0.00s)
+=== RUN   TestCandidateCountUnknownModeOther
+--- PASS: TestCandidateCountUnknownModeOther (0.00s)
+=== RUN   TestCandidateCountBoundedCardinality
+--- PASS: TestCandidateCountBoundedCardinality (0.00s)
+=== RUN   TestCandidateCountHistogramConsistent
+--- PASS: TestCandidateCountHistogramConsistent (0.00s)
+=== RUN   TestCandidateCountLegacyCompat
+--- PASS: TestCandidateCountLegacyCompat (0.00s)
+=== RUN   TestCrossRunClosedLabels
+--- PASS: TestCrossRunClosedLabels (0.00s)
+=== RUN   TestSourceCandidatesHistogram
+--- PASS: TestSourceCandidatesHistogram (0.00s)
+=== RUN   TestCandidateCountModeLabel
+--- PASS: TestCandidateCountModeLabel (0.00s)
+=== RUN   TestCandidateCountKindLabel
+--- PASS: TestCandidateCountKindLabel (0.00s)
+=== RUN   TestCandidateCountUnknownModeOther
+--- PASS: TestCandidateCountUnknownModeOther (0.00s)
+=== RUN   TestCandidateCountBoundedCardinality
+--- PASS: TestCandidateCountBoundedCardinality (0.00s)
+=== RUN   TestCandidateCountHistogramConsistent
+--- PASS: TestCandidateCountHistogramConsistent (0.00s)
+=== RUN   TestCandidateCountLegacyCompat
+--- PASS: TestCandidateCountLegacyCompat (0.00s)
+=== RUN   TestCrossRunClosedLabels
+--- PASS: TestCrossRunClosedLabels (0.00s)
+=== RUN   TestSourceCandidatesHistogram
+--- PASS: TestSourceCandidatesHistogram (0.00s)
+=== RUN   TestCandidateCountModeLabel
+--- PASS: TestCandidateCountModeLabel (0.00s)
+=== RUN   TestCandidateCountKindLabel
+--- PASS: TestCandidateCountKindLabel (0.00s)
+=== RUN   TestCandidateCountUnknownModeOther
+--- PASS: TestCandidateCountUnknownModeOther (0.00s)
+=== RUN   TestCandidateCountBoundedCardinality
+--- PASS: TestCandidateCountBoundedCardinality (0.00s)
+=== RUN   TestCandidateCountHistogramConsistent
+--- PASS: TestCandidateCountHistogramConsistent (0.00s)
+=== RUN   TestCandidateCountLegacyCompat
+--- PASS: TestCandidateCountLegacyCompat (0.00s)
+=== RUN   TestCrossRunClosedLabels
+--- PASS: TestCrossRunClosedLabels (0.00s)
+=== RUN   TestSourceCandidatesHistogram
+--- PASS: TestSourceCandidatesHistogram (0.00s)
+=== RUN   TestCandidateCountModeLabel
+--- PASS: TestCandidateCountModeLabel (0.00s)
+=== RUN   TestCandidateCountKindLabel
+--- PASS: TestCandidateCountKindLabel (0.00s)
+=== RUN   TestCandidateCountUnknownModeOther
+--- PASS: TestCandidateCountUnknownModeOther (0.00s)
+=== RUN   TestCandidateCountBoundedCardinality
+--- PASS: TestCandidateCountBoundedCardinality (0.00s)
+=== RUN   TestCandidateCountHistogramConsistent
+--- PASS: TestCandidateCountHistogramConsistent (0.00s)
+=== RUN   TestCandidateCountLegacyCompat
+--- PASS: TestCandidateCountLegacyCompat (0.00s)
+=== RUN   TestCrossRunClosedLabels
+--- PASS: TestCrossRunClosedLabels (0.00s)
+=== RUN   TestSourceCandidatesHistogram
+--- PASS: TestSourceCandidatesHistogram (0.00s)
+=== RUN   TestCandidateCountModeLabel
+--- PASS: TestCandidateCountModeLabel (0.00s)
+=== RUN   TestCandidateCountKindLabel
+--- PASS: TestCandidateCountKindLabel (0.00s)
+=== RUN   TestCandidateCountUnknownModeOther
+--- PASS: TestCandidateCountUnknownModeOther (0.00s)
+=== RUN   TestCandidateCountBoundedCardinality
+--- PASS: TestCandidateCountBoundedCardinality (0.00s)
+=== RUN   TestCandidateCountHistogramConsistent
+--- PASS: TestCandidateCountHistogramConsistent (0.00s)
+=== RUN   TestCandidateCountLegacyCompat
+--- PASS: TestCandidateCountLegacyCompat (0.00s)
+=== RUN   TestCrossRunClosedLabels
+--- PASS: TestCrossRunClosedLabels (0.00s)
+=== RUN   TestSourceCandidatesHistogram
+--- PASS: TestSourceCandidatesHistogram (0.00s)
+=== RUN   TestCandidateCountModeLabel
+--- PASS: TestCandidateCountModeLabel (0.00s)
+=== RUN   TestCandidateCountKindLabel
+--- PASS: TestCandidateCountKindLabel (0.00s)
+=== RUN   TestCandidateCountUnknownModeOther
+--- PASS: TestCandidateCountUnknownModeOther (0.00s)
+=== RUN   TestCandidateCountBoundedCardinality
+--- PASS: TestCandidateCountBoundedCardinality (0.00s)
+=== RUN   TestCandidateCountHistogramConsistent
+--- PASS: TestCandidateCountHistogramConsistent (0.00s)
+=== RUN   TestCandidateCountLegacyCompat
+--- PASS: TestCandidateCountLegacyCompat (0.00s)
+=== RUN   TestCrossRunClosedLabels
+--- PASS: TestCrossRunClosedLabels (0.00s)
+=== RUN   TestSourceCandidatesHistogram
+--- PASS: TestSourceCandidatesHistogram (0.00s)
+=== RUN   TestCandidateCountModeLabel
+--- PASS: TestCandidateCountModeLabel (0.00s)
+=== RUN   TestCandidateCountKindLabel
+--- PASS: TestCandidateCountKindLabel (0.00s)
+=== RUN   TestCandidateCountUnknownModeOther
+--- PASS: TestCandidateCountUnknownModeOther (0.00s)
+=== RUN   TestCandidateCountBoundedCardinality
+--- PASS: TestCandidateCountBoundedCardinality (0.00s)
+=== RUN   TestCandidateCountHistogramConsistent
+--- PASS: TestCandidateCountHistogramConsistent (0.00s)
+=== RUN   TestCandidateCountLegacyCompat
+--- PASS: TestCandidateCountLegacyCompat (0.00s)
+=== RUN   TestCrossRunClosedLabels
+--- PASS: TestCrossRunClosedLabels (0.00s)
+=== RUN   TestSourceCandidatesHistogram
+--- PASS: TestSourceCandidatesHistogram (0.00s)
+=== RUN   TestCandidateCountModeLabel
+--- PASS: TestCandidateCountModeLabel (0.00s)
+=== RUN   TestCandidateCountKindLabel
+--- PASS: TestCandidateCountKindLabel (0.00s)
+=== RUN   TestCandidateCountUnknownModeOther
+--- PASS: TestCandidateCountUnknownModeOther (0.00s)
+=== RUN   TestCandidateCountBoundedCardinality
+--- PASS: TestCandidateCountBoundedCardinality (0.00s)
+=== RUN   TestCandidateCountHistogramConsistent
+--- PASS: TestCandidateCountHistogramConsistent (0.00s)
+=== RUN   TestCandidateCountLegacyCompat
+--- PASS: TestCandidateCountLegacyCompat (0.00s)
+=== RUN   TestCrossRunClosedLabels
+--- PASS: TestCrossRunClosedLabels (0.00s)
+=== RUN   TestSourceCandidatesHistogram
+--- PASS: TestSourceCandidatesHistogram (0.00s)
+=== RUN   TestCandidateCountModeLabel
+--- PASS: TestCandidateCountModeLabel (0.00s)
+=== RUN   TestCandidateCountKindLabel
+--- PASS: TestCandidateCountKindLabel (0.00s)
+=== RUN   TestCandidateCountUnknownModeOther
+--- PASS: TestCandidateCountUnknownModeOther (0.00s)
+=== RUN   TestCandidateCountBoundedCardinality
+--- PASS: TestCandidateCountBoundedCardinality (0.00s)
+=== RUN   TestCandidateCountHistogramConsistent
+--- PASS: TestCandidateCountHistogramConsistent (0.00s)
+=== RUN   TestCandidateCountLegacyCompat
+--- PASS: TestCandidateCountLegacyCompat (0.00s)
+=== RUN   TestCrossRunClosedLabels
+--- PASS: TestCrossRunClosedLabels (0.00s)
+=== RUN   TestSourceCandidatesHistogram
+--- PASS: TestSourceCandidatesHistogram (0.00s)
+=== RUN   TestCandidateCountModeLabel
+--- PASS: TestCandidateCountModeLabel (0.00s)
+=== RUN   TestCandidateCountKindLabel
+--- PASS: TestCandidateCountKindLabel (0.00s)
+=== RUN   TestCandidateCountUnknownModeOther
+--- PASS: TestCandidateCountUnknownModeOther (0.00s)
+=== RUN   TestCandidateCountBoundedCardinality
+--- PASS: TestCandidateCountBoundedCardinality (0.00s)
+=== RUN   TestCandidateCountHistogramConsistent
+--- PASS: TestCandidateCountHistogramConsistent (0.00s)
+=== RUN   TestCandidateCountLegacyCompat
+--- PASS: TestCandidateCountLegacyCompat (0.00s)
+=== RUN   TestCrossRunClosedLabels
+--- PASS: TestCrossRunClosedLabels (0.00s)
+=== RUN   TestSourceCandidatesHistogram
+--- PASS: TestSourceCandidatesHistogram (0.00s)
+=== RUN   TestCandidateCountModeLabel
+--- PASS: TestCandidateCountModeLabel (0.00s)
+=== RUN   TestCandidateCountKindLabel
+--- PASS: TestCandidateCountKindLabel (0.00s)
+=== RUN   TestCandidateCountUnknownModeOther
+--- PASS: TestCandidateCountUnknownModeOther (0.00s)
+=== RUN   TestCandidateCountBoundedCardinality
+--- PASS: TestCandidateCountBoundedCardinality (0.00s)
+=== RUN   TestCandidateCountHistogramConsistent
+--- PASS: TestCandidateCountHistogramConsistent (0.00s)
+=== RUN   TestCandidateCountLegacyCompat
+--- PASS: TestCandidateCountLegacyCompat (0.00s)
+=== RUN   TestCrossRunClosedLabels
+--- PASS: TestCrossRunClosedLabels (0.00s)
+=== RUN   TestSourceCandidatesHistogram
+--- PASS: TestSourceCandidatesHistogram (0.00s)
+=== RUN   TestCandidateCountModeLabel
+--- PASS: TestCandidateCountModeLabel (0.00s)
+=== RUN   TestCandidateCountKindLabel
+--- PASS: TestCandidateCountKindLabel (0.00s)
+=== RUN   TestCandidateCountUnknownModeOther
+--- PASS: TestCandidateCountUnknownModeOther (0.00s)
+=== RUN   TestCandidateCountBoundedCardinality
+--- PASS: TestCandidateCountBoundedCardinality (0.00s)
+=== RUN   TestCandidateCountHistogramConsistent
+--- PASS: TestCandidateCountHistogramConsistent (0.00s)
+=== RUN   TestCandidateCountLegacyCompat
+--- PASS: TestCandidateCountLegacyCompat (0.00s)
+=== RUN   TestCrossRunClosedLabels
+--- PASS: TestCrossRunClosedLabels (0.00s)
+=== RUN   TestSourceCandidatesHistogram
+--- PASS: TestSourceCandidatesHistogram (0.00s)
+=== RUN   TestCandidateCountModeLabel
+--- PASS: TestCandidateCountModeLabel (0.00s)
+=== RUN   TestCandidateCountKindLabel
+--- PASS: TestCandidateCountKindLabel (0.00s)
+=== RUN   TestCandidateCountUnknownModeOther
+--- PASS: TestCandidateCountUnknownModeOther (0.00s)
+=== RUN   TestCandidateCountBoundedCardinality
+--- PASS: TestCandidateCountBoundedCardinality (0.00s)
+=== RUN   TestCandidateCountHistogramConsistent
+--- PASS: TestCandidateCountHistogramConsistent (0.00s)
+=== RUN   TestCandidateCountLegacyCompat
+--- PASS: TestCandidateCountLegacyCompat (0.00s)
+=== RUN   TestCrossRunClosedLabels
+--- PASS: TestCrossRunClosedLabels (0.00s)
+=== RUN   TestSourceCandidatesHistogram
+--- PASS: TestSourceCandidatesHistogram (0.00s)
+=== RUN   TestCandidateCountModeLabel
+--- PASS: TestCandidateCountModeLabel (0.00s)
+=== RUN   TestCandidateCountKindLabel
+--- PASS: TestCandidateCountKindLabel (0.00s)
+=== RUN   TestCandidateCountUnknownModeOther
+--- PASS: TestCandidateCountUnknownModeOther (0.00s)
+=== RUN   TestCandidateCountBoundedCardinality
+--- PASS: TestCandidateCountBoundedCardinality (0.00s)
+=== RUN   TestCandidateCountHistogramConsistent
+--- PASS: TestCandidateCountHistogramConsistent (0.00s)
+=== RUN   TestCandidateCountLegacyCompat
+--- PASS: TestCandidateCountLegacyCompat (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/metrics	0.009s
+=== RUN   TestStaleOutcomeAPIGuardAndSnapshot
+2026/12/25 17:55:19 INFO 面板请求 request_id=6bf309c2aa0abc68 method=GET path=/api/stale-outcomes status=403 duration_ms=0
+2026/12/25 17:55:19 INFO 面板请求 request_id=9a8a1c2490ce685f method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 17:55:19 初始账号已设置: user=a***(4)
+2026/12/25 17:55:19 INFO 面板请求 request_id=0a85be750dfaf2f1 method=POST path=/api/setup status=200 duration_ms=55
+2026/12/25 17:55:19 INFO 面板请求 request_id=676b08af10b72ae3 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 17:55:19 INFO 面板请求 request_id=a0315379cbf511ed method=GET path=/api/stale-outcomes status=200 duration_ms=0
+--- PASS: TestStaleOutcomeAPIGuardAndSnapshot (0.20s)
+=== RUN   TestStaleOutcomeNoTokenInResponse
+2026/12/25 17:55:19 INFO 面板请求 request_id=42f3bf9b39c5229f method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 17:55:19 初始账号已设置: user=a***(4)
+2026/12/25 17:55:19 INFO 面板请求 request_id=d99045d0a21ff4a7 method=POST path=/api/setup status=200 duration_ms=55
+2026/12/25 17:55:19 INFO 面板请求 request_id=7f9ff21c3c688197 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 17:55:19 INFO 面板请求 request_id=0d609dd9ada4c0d7 method=GET path=/api/stale-outcomes status=200 duration_ms=0
+--- PASS: TestStaleOutcomeNoTokenInResponse (0.20s)
+=== RUN   TestStaleOutcomeAPIGuardAndSnapshot
+2026/12/25 17:55:19 INFO 面板请求 request_id=1a6ab67ad32ecbfd method=GET path=/api/stale-outcomes status=403 duration_ms=0
+2026/12/25 17:55:20 INFO 面板请求 request_id=e7c8967f05aa562c method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 17:55:20 初始账号已设置: user=a***(4)
+2026/12/25 17:55:20 INFO 面板请求 request_id=dcbe7efac35321f3 method=POST path=/api/setup status=200 duration_ms=55
+2026/12/25 17:55:20 INFO 面板请求 request_id=d8b534f44d2e70ec method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 17:55:20 INFO 面板请求 request_id=a978ea5f5f5b2aaf method=GET path=/api/stale-outcomes status=200 duration_ms=0
+--- PASS: TestStaleOutcomeAPIGuardAndSnapshot (0.20s)
+=== RUN   TestStaleOutcomeNoTokenInResponse
+2026/12/25 17:55:20 INFO 面板请求 request_id=dc1a6c051e0a2d3c method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 17:55:20 初始账号已设置: user=a***(4)
+2026/12/25 17:55:20 INFO 面板请求 request_id=3c2d357faf69ca54 method=POST path=/api/setup status=200 duration_ms=55
+2026/12/25 17:55:20 INFO 面板请求 request_id=93c1977236d82621 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 17:55:20 INFO 面板请求 request_id=187182213dca5d4e method=GET path=/api/stale-outcomes status=200 duration_ms=0
+--- PASS: TestStaleOutcomeNoTokenInResponse (0.21s)
+=== RUN   TestStaleOutcomeAPIGuardAndSnapshot
+2026/12/25 17:55:20 INFO 面板请求 request_id=8ecabb877d1e0a36 method=GET path=/api/stale-outcomes status=403 duration_ms=0
+2026/12/25 17:55:20 INFO 面板请求 request_id=12244c4ea7ec939e method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 17:55:20 初始账号已设置: user=a***(4)
+2026/12/25 17:55:20 INFO 面板请求 request_id=f5603ead45c9830f method=POST path=/api/setup status=200 duration_ms=55
+2026/12/25 17:55:20 INFO 面板请求 request_id=03e6fca520ce0445 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 17:55:20 INFO 面板请求 request_id=c0b76c51d6a3b2c1 method=GET path=/api/stale-outcomes status=200 duration_ms=0
+--- PASS: TestStaleOutcomeAPIGuardAndSnapshot (0.21s)
+=== RUN   TestStaleOutcomeNoTokenInResponse
+2026/12/25 17:55:20 INFO 面板请求 request_id=0f5118109536be50 method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 17:55:20 初始账号已设置: user=a***(4)
+2026/12/25 17:55:20 INFO 面板请求 request_id=6035cbcdb2285be6 method=POST path=/api/setup status=200 duration_ms=55
+2026/12/25 17:55:20 INFO 面板请求 request_id=d8167b7610c887c1 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 17:55:20 INFO 面板请求 request_id=01e9739129219b84 method=GET path=/api/stale-outcomes status=200 duration_ms=0
+--- PASS: TestStaleOutcomeNoTokenInResponse (0.21s)
+=== RUN   TestStaleOutcomeAPIGuardAndSnapshot
+2026/12/25 17:55:20 INFO 面板请求 request_id=4151129b5b90b966 method=GET path=/api/stale-outcomes status=403 duration_ms=0
+2026/12/25 17:55:20 INFO 面板请求 request_id=b46267f8d6479b8c method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 17:55:20 初始账号已设置: user=a***(4)
+2026/12/25 17:55:20 INFO 面板请求 request_id=38a9361fba6098d6 method=POST path=/api/setup status=200 duration_ms=55
+2026/12/25 17:55:20 INFO 面板请求 request_id=06f7d25f72b52d00 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 17:55:20 INFO 面板请求 request_id=65b5e3924d6cc670 method=GET path=/api/stale-outcomes status=200 duration_ms=0
+--- PASS: TestStaleOutcomeAPIGuardAndSnapshot (0.20s)
+=== RUN   TestStaleOutcomeNoTokenInResponse
+2026/12/25 17:55:21 INFO 面板请求 request_id=e487eeb7c988b02d method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 17:55:21 初始账号已设置: user=a***(4)
+2026/12/25 17:55:21 INFO 面板请求 request_id=422f3296927714ba method=POST path=/api/setup status=200 duration_ms=55
+2026/12/25 17:55:21 INFO 面板请求 request_id=37edc2e81a596df0 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 17:55:21 INFO 面板请求 request_id=fe902e386ea6379a method=GET path=/api/stale-outcomes status=200 duration_ms=0
+--- PASS: TestStaleOutcomeNoTokenInResponse (0.20s)
+=== RUN   TestStaleOutcomeAPIGuardAndSnapshot
+2026/12/25 17:55:21 INFO 面板请求 request_id=d6c5fdd2fff456be method=GET path=/api/stale-outcomes status=403 duration_ms=0
+2026/12/25 17:55:21 INFO 面板请求 request_id=94b61a4c9bc5107c method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 17:55:21 初始账号已设置: user=a***(4)
+2026/12/25 17:55:21 INFO 面板请求 request_id=37d7a524ac11b818 method=POST path=/api/setup status=200 duration_ms=55
+2026/12/25 17:55:21 INFO 面板请求 request_id=3e777c8251a362fc method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 17:55:21 INFO 面板请求 request_id=01d8f97e4930aef3 method=GET path=/api/stale-outcomes status=200 duration_ms=0
+--- PASS: TestStaleOutcomeAPIGuardAndSnapshot (0.20s)
+=== RUN   TestStaleOutcomeNoTokenInResponse
+2026/12/25 17:55:21 INFO 面板请求 request_id=b5f23c6d9d84188d method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 17:55:21 初始账号已设置: user=a***(4)
+2026/12/25 17:55:21 INFO 面板请求 request_id=a83d7878f187550c method=POST path=/api/setup status=200 duration_ms=55
+2026/12/25 17:55:21 INFO 面板请求 request_id=52d9d606095491df method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 17:55:21 INFO 面板请求 request_id=db25bcdbde4bf89c method=GET path=/api/stale-outcomes status=200 duration_ms=0
+--- PASS: TestStaleOutcomeNoTokenInResponse (0.20s)
+=== RUN   TestStaleOutcomeAPIGuardAndSnapshot
+2026/12/25 17:55:21 INFO 面板请求 request_id=8d3b306ac0364a85 method=GET path=/api/stale-outcomes status=403 duration_ms=0
+2026/12/25 17:55:21 INFO 面板请求 request_id=bd70bbc8ab9f0ec4 method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 17:55:21 初始账号已设置: user=a***(4)
+2026/12/25 17:55:21 INFO 面板请求 request_id=f638f09f27373772 method=POST path=/api/setup status=200 duration_ms=55
+2026/12/25 17:55:21 INFO 面板请求 request_id=80a7d7c941597daa method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 17:55:21 INFO 面板请求 request_id=f73e01b5117cb440 method=GET path=/api/stale-outcomes status=200 duration_ms=0
+--- PASS: TestStaleOutcomeAPIGuardAndSnapshot (0.20s)
+=== RUN   TestStaleOutcomeNoTokenInResponse
+2026/12/25 17:55:21 INFO 面板请求 request_id=353cdec9f14f69ec method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 17:55:21 初始账号已设置: user=a***(4)
+2026/12/25 17:55:21 INFO 面板请求 request_id=3e9ca905eb749fe2 method=POST path=/api/setup status=200 duration_ms=54
+2026/12/25 17:55:21 INFO 面板请求 request_id=38fbd67b005cdb6a method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 17:55:21 INFO 面板请求 request_id=f1623089a8155659 method=GET path=/api/stale-outcomes status=200 duration_ms=0
+--- PASS: TestStaleOutcomeNoTokenInResponse (0.21s)
+=== RUN   TestStaleOutcomeAPIGuardAndSnapshot
+2026/12/25 17:55:21 INFO 面板请求 request_id=8b7cb1d0ca6d7315 method=GET path=/api/stale-outcomes status=403 duration_ms=0
+2026/12/25 17:55:22 INFO 面板请求 request_id=18e82f62216ba61f method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 17:55:22 初始账号已设置: user=a***(4)
+2026/12/25 17:55:22 INFO 面板请求 request_id=85412a5161965ebd method=POST path=/api/setup status=200 duration_ms=54
+2026/12/25 17:55:22 INFO 面板请求 request_id=f69c606281e25f47 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 17:55:22 INFO 面板请求 request_id=76c702e58c539510 method=GET path=/api/stale-outcomes status=200 duration_ms=0
+--- PASS: TestStaleOutcomeAPIGuardAndSnapshot (0.21s)
+=== RUN   TestStaleOutcomeNoTokenInResponse
+2026/12/25 17:55:22 INFO 面板请求 request_id=b53f92939ef91422 method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 17:55:22 初始账号已设置: user=a***(4)
+2026/12/25 17:55:22 INFO 面板请求 request_id=f217a8c76dbbf663 method=POST path=/api/setup status=200 duration_ms=54
+2026/12/25 17:55:22 INFO 面板请求 request_id=2d26df3b94932f2c method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 17:55:22 INFO 面板请求 request_id=3cd8bc2bfb58e915 method=GET path=/api/stale-outcomes status=200 duration_ms=0
+--- PASS: TestStaleOutcomeNoTokenInResponse (0.21s)
+=== RUN   TestStaleOutcomeAPIGuardAndSnapshot
+2026/12/25 17:55:22 INFO 面板请求 request_id=2fa34cf2e605cfd0 method=GET path=/api/stale-outcomes status=403 duration_ms=0
+2026/12/25 17:55:22 INFO 面板请求 request_id=062917095b45239e method=POST path=/api/login status=200 duration_ms=54
+2026/12/25 17:55:22 初始账号已设置: user=a***(4)
+2026/12/25 17:55:22 INFO 面板请求 request_id=10ab71ba3298075a method=POST path=/api/setup status=200 duration_ms=55
+2026/12/25 17:55:22 INFO 面板请求 request_id=a857328e9922fbc8 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 17:55:22 INFO 面板请求 request_id=87f4e75fe994d55a method=GET path=/api/stale-outcomes status=200 duration_ms=0
+--- PASS: TestStaleOutcomeAPIGuardAndSnapshot (0.23s)
+=== RUN   TestStaleOutcomeNoTokenInResponse
+2026/12/25 17:55:22 INFO 面板请求 request_id=0b239abac603ac32 method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 17:55:22 初始账号已设置: user=a***(4)
+2026/12/25 17:55:22 INFO 面板请求 request_id=10e97b727f9d7bb9 method=POST path=/api/setup status=200 duration_ms=55
+2026/12/25 17:55:22 INFO 面板请求 request_id=e8860e88883c22d3 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 17:55:22 INFO 面板请求 request_id=1df224d56f4483f7 method=GET path=/api/stale-outcomes status=200 duration_ms=0
+--- PASS: TestStaleOutcomeNoTokenInResponse (0.20s)
+=== RUN   TestStaleOutcomeAPIGuardAndSnapshot
+2026/12/25 17:55:22 INFO 面板请求 request_id=1de34d4db19a4e74 method=GET path=/api/stale-outcomes status=403 duration_ms=0
+2026/12/25 17:55:22 INFO 面板请求 request_id=e6d3609597315975 method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 17:55:22 初始账号已设置: user=a***(4)
+2026/12/25 17:55:22 INFO 面板请求 request_id=994f18b40001149b method=POST path=/api/setup status=200 duration_ms=54
+2026/12/25 17:55:22 INFO 面板请求 request_id=7393c1093ba83b30 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 17:55:22 INFO 面板请求 request_id=cdf81553d3b479ac method=GET path=/api/stale-outcomes status=200 duration_ms=0
+--- PASS: TestStaleOutcomeAPIGuardAndSnapshot (0.20s)
+=== RUN   TestStaleOutcomeNoTokenInResponse
+2026/12/25 17:55:23 INFO 面板请求 request_id=57b998007529e9cc method=POST path=/api/login status=200 duration_ms=54
+2026/12/25 17:55:23 初始账号已设置: user=a***(4)
+2026/12/25 17:55:23 INFO 面板请求 request_id=73c149dd24825764 method=POST path=/api/setup status=200 duration_ms=54
+2026/12/25 17:55:23 INFO 面板请求 request_id=03d352cfee4c3e73 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 17:55:23 INFO 面板请求 request_id=f633f5c2ee5c33eb method=GET path=/api/stale-outcomes status=200 duration_ms=0
+--- PASS: TestStaleOutcomeNoTokenInResponse (0.21s)
+=== RUN   TestStaleOutcomeAPIGuardAndSnapshot
+2026/12/25 17:55:23 INFO 面板请求 request_id=8e0828e87ffa870b method=GET path=/api/stale-outcomes status=403 duration_ms=0
+2026/12/25 17:55:23 INFO 面板请求 request_id=f34a249b2f261ae1 method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 17:55:23 初始账号已设置: user=a***(4)
+2026/12/25 17:55:23 INFO 面板请求 request_id=a32190435ba8db10 method=POST path=/api/setup status=200 duration_ms=55
+2026/12/25 17:55:23 INFO 面板请求 request_id=84e0f36fd828a0af method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 17:55:23 INFO 面板请求 request_id=e7c71f515f55f577 method=GET path=/api/stale-outcomes status=200 duration_ms=0
+--- PASS: TestStaleOutcomeAPIGuardAndSnapshot (0.21s)
+=== RUN   TestStaleOutcomeNoTokenInResponse
+2026/12/25 17:55:23 INFO 面板请求 request_id=0143451fd1a51c08 method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 17:55:23 初始账号已设置: user=a***(4)
+2026/12/25 17:55:23 INFO 面板请求 request_id=a42dff616b5d060e method=POST path=/api/setup status=200 duration_ms=54
+2026/12/25 17:55:23 INFO 面板请求 request_id=f98a57a62aa0b313 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 17:55:23 INFO 面板请求 request_id=fe1e96bc70dfaa8f method=GET path=/api/stale-outcomes status=200 duration_ms=0
+--- PASS: TestStaleOutcomeNoTokenInResponse (0.20s)
+=== RUN   TestStaleOutcomeAPIGuardAndSnapshot
+2026/12/25 17:55:23 INFO 面板请求 request_id=c2634bcfc98505bf method=GET path=/api/stale-outcomes status=403 duration_ms=0
+2026/12/25 17:55:23 INFO 面板请求 request_id=c48e153927e5336e method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 17:55:23 初始账号已设置: user=a***(4)
+2026/12/25 17:55:23 INFO 面板请求 request_id=9eafac74dfb2295b method=POST path=/api/setup status=200 duration_ms=54
+2026/12/25 17:55:23 INFO 面板请求 request_id=e72e8174445127d3 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 17:55:23 INFO 面板请求 request_id=d24dfd205f7c8981 method=GET path=/api/stale-outcomes status=200 duration_ms=0
+--- PASS: TestStaleOutcomeAPIGuardAndSnapshot (0.21s)
+=== RUN   TestStaleOutcomeNoTokenInResponse
+2026/12/25 17:55:23 INFO 面板请求 request_id=a57f83b43c1f363e method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 17:55:23 初始账号已设置: user=a***(4)
+2026/12/25 17:55:23 INFO 面板请求 request_id=0631013c763c4f06 method=POST path=/api/setup status=200 duration_ms=55
+2026/12/25 17:55:23 INFO 面板请求 request_id=8895c707c81e7331 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 17:55:23 INFO 面板请求 request_id=a8e8376b5fe53dbc method=GET path=/api/stale-outcomes status=200 duration_ms=0
+--- PASS: TestStaleOutcomeNoTokenInResponse (0.20s)
+=== RUN   TestStaleOutcomeAPIGuardAndSnapshot
+2026/12/25 17:55:24 INFO 面板请求 request_id=431e9112f0b377cf method=GET path=/api/stale-outcomes status=403 duration_ms=0
+2026/12/25 17:55:24 INFO 面板请求 request_id=a83b6ea7a654ac9e method=POST path=/api/login status=200 duration_ms=54
+2026/12/25 17:55:24 初始账号已设置: user=a***(4)
+2026/12/25 17:55:24 INFO 面板请求 request_id=ede8e759b0baa626 method=POST path=/api/setup status=200 duration_ms=54
+2026/12/25 17:55:24 INFO 面板请求 request_id=fa0aa981d24d7f3d method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 17:55:24 INFO 面板请求 request_id=192b14f376b8324d method=GET path=/api/stale-outcomes status=200 duration_ms=0
+--- PASS: TestStaleOutcomeAPIGuardAndSnapshot (0.21s)
+=== RUN   TestStaleOutcomeNoTokenInResponse
+2026/12/25 17:55:24 INFO 面板请求 request_id=6ca3d933863d92a1 method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 17:55:24 初始账号已设置: user=a***(4)
+2026/12/25 17:55:24 INFO 面板请求 request_id=92303d9ab3866e4d method=POST path=/api/setup status=200 duration_ms=55
+2026/12/25 17:55:24 INFO 面板请求 request_id=f6b227bb5ac9ba0c method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 17:55:24 INFO 面板请求 request_id=418e11cc1417e580 method=GET path=/api/stale-outcomes status=200 duration_ms=0
+--- PASS: TestStaleOutcomeNoTokenInResponse (0.20s)
+=== RUN   TestStaleOutcomeAPIGuardAndSnapshot
+2026/12/25 17:55:24 INFO 面板请求 request_id=a99d6a0887231271 method=GET path=/api/stale-outcomes status=403 duration_ms=0
+2026/12/25 17:55:24 INFO 面板请求 request_id=8149aa47474350fd method=POST path=/api/login status=200 duration_ms=54
+2026/12/25 17:55:24 初始账号已设置: user=a***(4)
+2026/12/25 17:55:24 INFO 面板请求 request_id=7d29f709364e9b47 method=POST path=/api/setup status=200 duration_ms=54
+2026/12/25 17:55:24 INFO 面板请求 request_id=ca95d55817ef4584 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 17:55:24 INFO 面板请求 request_id=a9770ec1790c24a4 method=GET path=/api/stale-outcomes status=200 duration_ms=0
+--- PASS: TestStaleOutcomeAPIGuardAndSnapshot (0.21s)
+=== RUN   TestStaleOutcomeNoTokenInResponse
+2026/12/25 17:55:24 INFO 面板请求 request_id=cbe1280836ebac14 method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 17:55:24 初始账号已设置: user=a***(4)
+2026/12/25 17:55:24 INFO 面板请求 request_id=59e28b191de06ddb method=POST path=/api/setup status=200 duration_ms=55
+2026/12/25 17:55:24 INFO 面板请求 request_id=66a6d08aa2ee8f4b method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 17:55:24 INFO 面板请求 request_id=9ee0a124feea4261 method=GET path=/api/stale-outcomes status=200 duration_ms=0
+--- PASS: TestStaleOutcomeNoTokenInResponse (0.21s)
+=== RUN   TestStaleOutcomeAPIGuardAndSnapshot
+2026/12/25 17:55:24 INFO 面板请求 request_id=4ee292bf17ef9cfd method=GET path=/api/stale-outcomes status=403 duration_ms=0
+2026/12/25 17:55:24 INFO 面板请求 request_id=222f5a113f87275f method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 17:55:25 初始账号已设置: user=a***(4)
+2026/12/25 17:55:25 INFO 面板请求 request_id=aa4894eaab0b2b3a method=POST path=/api/setup status=200 duration_ms=55
+2026/12/25 17:55:25 INFO 面板请求 request_id=670c57066f381cf1 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 17:55:25 INFO 面板请求 request_id=58e54805e827e056 method=GET path=/api/stale-outcomes status=200 duration_ms=0
+--- PASS: TestStaleOutcomeAPIGuardAndSnapshot (0.20s)
+=== RUN   TestStaleOutcomeNoTokenInResponse
+2026/12/25 17:55:25 INFO 面板请求 request_id=11187137ef1b7b00 method=POST path=/api/login status=200 duration_ms=54
+2026/12/25 17:55:25 初始账号已设置: user=a***(4)
+2026/12/25 17:55:25 INFO 面板请求 request_id=5d0ee6fa2b4899e4 method=POST path=/api/setup status=200 duration_ms=55
+2026/12/25 17:55:25 INFO 面板请求 request_id=671c685a870a2ebb method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 17:55:25 INFO 面板请求 request_id=bec9e05a1b7fe17f method=GET path=/api/stale-outcomes status=200 duration_ms=0
+--- PASS: TestStaleOutcomeNoTokenInResponse (0.20s)
+=== RUN   TestStaleOutcomeAPIGuardAndSnapshot
+2026/12/25 17:55:25 INFO 面板请求 request_id=6e9a41417cf4af18 method=GET path=/api/stale-outcomes status=403 duration_ms=0
+2026/12/25 17:55:25 INFO 面板请求 request_id=a4f550983575ab85 method=POST path=/api/login status=200 duration_ms=54
+2026/12/25 17:55:25 初始账号已设置: user=a***(4)
+2026/12/25 17:55:25 INFO 面板请求 request_id=f298a95eef9838b0 method=POST path=/api/setup status=200 duration_ms=55
+2026/12/25 17:55:25 INFO 面板请求 request_id=132bec1d58a93d22 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 17:55:25 INFO 面板请求 request_id=ae8614172ce8e0cf method=GET path=/api/stale-outcomes status=200 duration_ms=0
+--- PASS: TestStaleOutcomeAPIGuardAndSnapshot (0.22s)
+=== RUN   TestStaleOutcomeNoTokenInResponse
+2026/12/25 17:55:25 INFO 面板请求 request_id=f40fcfc295f44230 method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 17:55:25 初始账号已设置: user=a***(4)
+2026/12/25 17:55:25 INFO 面板请求 request_id=4781ac145a2a12fb method=POST path=/api/setup status=200 duration_ms=54
+2026/12/25 17:55:25 INFO 面板请求 request_id=e776343b64a1ac82 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 17:55:25 INFO 面板请求 request_id=1835c80182667b43 method=GET path=/api/stale-outcomes status=200 duration_ms=0
+--- PASS: TestStaleOutcomeNoTokenInResponse (0.20s)
+=== RUN   TestStaleOutcomeAPIGuardAndSnapshot
+2026/12/25 17:55:25 INFO 面板请求 request_id=a0f005ce333736cb method=GET path=/api/stale-outcomes status=403 duration_ms=0
+2026/12/25 17:55:25 INFO 面板请求 request_id=959f81f2ca8a1d91 method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 17:55:25 初始账号已设置: user=a***(4)
+2026/12/25 17:55:25 INFO 面板请求 request_id=9c7b64c5bc8d0d73 method=POST path=/api/setup status=200 duration_ms=54
+2026/12/25 17:55:25 INFO 面板请求 request_id=33c43ad3e29741a3 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 17:55:25 INFO 面板请求 request_id=2bc0286bed22ebf0 method=GET path=/api/stale-outcomes status=200 duration_ms=0
+--- PASS: TestStaleOutcomeAPIGuardAndSnapshot (0.20s)
+=== RUN   TestStaleOutcomeNoTokenInResponse
+2026/12/25 17:55:25 INFO 面板请求 request_id=72e57956d267c727 method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 17:55:26 初始账号已设置: user=a***(4)
+2026/12/25 17:55:26 INFO 面板请求 request_id=e573bd2774df1c06 method=POST path=/api/setup status=200 duration_ms=54
+2026/12/25 17:55:26 INFO 面板请求 request_id=1e9d4cb52a19de35 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 17:55:26 INFO 面板请求 request_id=690824d87de77845 method=GET path=/api/stale-outcomes status=200 duration_ms=0
+--- PASS: TestStaleOutcomeNoTokenInResponse (0.20s)
+=== RUN   TestStaleOutcomeAPIGuardAndSnapshot
+2026/12/25 17:55:26 INFO 面板请求 request_id=bee8727bbf3226d2 method=GET path=/api/stale-outcomes status=403 duration_ms=0
+2026/12/25 17:55:26 INFO 面板请求 request_id=f5ccb9c76bc037a2 method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 17:55:26 初始账号已设置: user=a***(4)
+2026/12/25 17:55:26 INFO 面板请求 request_id=0d6a54ff08e73b5d method=POST path=/api/setup status=200 duration_ms=54
+2026/12/25 17:55:26 INFO 面板请求 request_id=c0968102bbbefbd9 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 17:55:26 INFO 面板请求 request_id=d7f650dbd92de3a2 method=GET path=/api/stale-outcomes status=200 duration_ms=0
+--- PASS: TestStaleOutcomeAPIGuardAndSnapshot (0.22s)
+=== RUN   TestStaleOutcomeNoTokenInResponse
+2026/12/25 17:55:26 INFO 面板请求 request_id=07571471934e481e method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 17:55:26 初始账号已设置: user=a***(4)
+2026/12/25 17:55:26 INFO 面板请求 request_id=f83d9d87e2e9dbe3 method=POST path=/api/setup status=200 duration_ms=55
+2026/12/25 17:55:26 INFO 面板请求 request_id=d820c0d41186dafe method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 17:55:26 INFO 面板请求 request_id=8d7d086e6b1b41bb method=GET path=/api/stale-outcomes status=200 duration_ms=0
+--- PASS: TestStaleOutcomeNoTokenInResponse (0.31s)
+=== RUN   TestStaleOutcomeAPIGuardAndSnapshot
+2026/12/25 17:55:26 INFO 面板请求 request_id=200773b405c72cf5 method=GET path=/api/stale-outcomes status=403 duration_ms=0
+2026/12/25 17:55:26 INFO 面板请求 request_id=9d329b6ac50885c2 method=POST path=/api/login status=200 duration_ms=54
+2026/12/25 17:55:26 初始账号已设置: user=a***(4)
+2026/12/25 17:55:26 INFO 面板请求 request_id=9b848b3983151b2c method=POST path=/api/setup status=200 duration_ms=55
+2026/12/25 17:55:26 INFO 面板请求 request_id=ebb69568ceb146ed method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 17:55:26 INFO 面板请求 request_id=47951ec57c10f570 method=GET path=/api/stale-outcomes status=200 duration_ms=0
+--- PASS: TestStaleOutcomeAPIGuardAndSnapshot (0.22s)
+=== RUN   TestStaleOutcomeNoTokenInResponse
+2026/12/25 17:55:26 INFO 面板请求 request_id=7bffe851f165ba8d method=POST path=/api/login status=200 duration_ms=54
+2026/12/25 17:55:26 初始账号已设置: user=a***(4)
+2026/12/25 17:55:26 INFO 面板请求 request_id=02032abaa399e4a5 method=POST path=/api/setup status=200 duration_ms=54
+2026/12/25 17:55:26 INFO 面板请求 request_id=61ea7b35edbdfe48 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 17:55:26 INFO 面板请求 request_id=6424f7603a5273b7 method=GET path=/api/stale-outcomes status=200 duration_ms=0
+--- PASS: TestStaleOutcomeNoTokenInResponse (0.20s)
+=== RUN   TestStaleOutcomeAPIGuardAndSnapshot
+2026/12/25 17:55:27 INFO 面板请求 request_id=b37a9f87eac7c5bc method=GET path=/api/stale-outcomes status=403 duration_ms=0
+2026/12/25 17:55:27 INFO 面板请求 request_id=59088a566c989aaa method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 17:55:27 初始账号已设置: user=a***(4)
+2026/12/25 17:55:27 INFO 面板请求 request_id=7ac4d18cce0d141d method=POST path=/api/setup status=200 duration_ms=54
+2026/12/25 17:55:27 INFO 面板请求 request_id=ffbd22b85ad99b02 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 17:55:27 INFO 面板请求 request_id=4741bca817115cbb method=GET path=/api/stale-outcomes status=200 duration_ms=0
+--- PASS: TestStaleOutcomeAPIGuardAndSnapshot (0.20s)
+=== RUN   TestStaleOutcomeNoTokenInResponse
+2026/12/25 17:55:27 INFO 面板请求 request_id=7ff1bc7b725b61af method=POST path=/api/login status=200 duration_ms=54
+2026/12/25 17:55:27 初始账号已设置: user=a***(4)
+2026/12/25 17:55:27 INFO 面板请求 request_id=97f9a912f5b2ee80 method=POST path=/api/setup status=200 duration_ms=54
+2026/12/25 17:55:27 INFO 面板请求 request_id=1dedf6cc9edb4ba6 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 17:55:27 INFO 面板请求 request_id=a7ec5013ce7f5a4d method=GET path=/api/stale-outcomes status=200 duration_ms=0
+--- PASS: TestStaleOutcomeNoTokenInResponse (0.20s)
+=== RUN   TestStaleOutcomeAPIGuardAndSnapshot
+2026/12/25 17:55:27 INFO 面板请求 request_id=ece4bc362e26a63e method=GET path=/api/stale-outcomes status=403 duration_ms=0
+2026/12/25 17:55:27 INFO 面板请求 request_id=0ebeee9ef321e675 method=POST path=/api/login status=200 duration_ms=54
+2026/12/25 17:55:27 初始账号已设置: user=a***(4)
+2026/12/25 17:55:27 INFO 面板请求 request_id=10e3a5bfd2e45ef2 method=POST path=/api/setup status=200 duration_ms=54
+2026/12/25 17:55:27 INFO 面板请求 request_id=e12fdd52b8da58de method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 17:55:27 INFO 面板请求 request_id=8f00311e687a5a92 method=GET path=/api/stale-outcomes status=200 duration_ms=0
+--- PASS: TestStaleOutcomeAPIGuardAndSnapshot (0.22s)
+=== RUN   TestStaleOutcomeNoTokenInResponse
+2026/12/25 17:55:27 INFO 面板请求 request_id=d196aff9c0d4b98a method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 17:55:27 初始账号已设置: user=a***(4)
+2026/12/25 17:55:27 INFO 面板请求 request_id=490438e0bf5d280f method=POST path=/api/setup status=200 duration_ms=55
+2026/12/25 17:55:27 INFO 面板请求 request_id=3a6c9b205672bd7c method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 17:55:27 INFO 面板请求 request_id=cacc846afb47dfd6 method=GET path=/api/stale-outcomes status=200 duration_ms=0
+--- PASS: TestStaleOutcomeNoTokenInResponse (0.21s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/api	8.333s
+=== RUN   TestRunnerPruneSourceEventsLogsError
+--- PASS: TestRunnerPruneSourceEventsLogsError (0.03s)
+=== RUN   TestDailyMaintenanceCallsPruneSourceEvents
+--- PASS: TestDailyMaintenanceCallsPruneSourceEvents (0.03s)
+=== RUN   TestRunnerPruneSourceEventsLogsError
+--- PASS: TestRunnerPruneSourceEventsLogsError (0.03s)
+=== RUN   TestDailyMaintenanceCallsPruneSourceEvents
+--- PASS: TestDailyMaintenanceCallsPruneSourceEvents (0.03s)
+=== RUN   TestRunnerPruneSourceEventsLogsError
+--- PASS: TestRunnerPruneSourceEventsLogsError (0.03s)
+=== RUN   TestDailyMaintenanceCallsPruneSourceEvents
+--- PASS: TestDailyMaintenanceCallsPruneSourceEvents (0.04s)
+=== RUN   TestRunnerPruneSourceEventsLogsError
+--- PASS: TestRunnerPruneSourceEventsLogsError (0.05s)
+=== RUN   TestDailyMaintenanceCallsPruneSourceEvents
+--- PASS: TestDailyMaintenanceCallsPruneSourceEvents (0.04s)
+=== RUN   TestRunnerPruneSourceEventsLogsError
+--- PASS: TestRunnerPruneSourceEventsLogsError (0.04s)
+=== RUN   TestDailyMaintenanceCallsPruneSourceEvents
+--- PASS: TestDailyMaintenanceCallsPruneSourceEvents (0.04s)
+=== RUN   TestRunnerPruneSourceEventsLogsError
+--- PASS: TestRunnerPruneSourceEventsLogsError (0.04s)
+=== RUN   TestDailyMaintenanceCallsPruneSourceEvents
+--- PASS: TestDailyMaintenanceCallsPruneSourceEvents (0.04s)
+=== RUN   TestRunnerPruneSourceEventsLogsError
+--- PASS: TestRunnerPruneSourceEventsLogsError (0.04s)
+=== RUN   TestDailyMaintenanceCallsPruneSourceEvents
+--- PASS: TestDailyMaintenanceCallsPruneSourceEvents (0.03s)
+=== RUN   TestRunnerPruneSourceEventsLogsError
+--- PASS: TestRunnerPruneSourceEventsLogsError (0.03s)
+=== RUN   TestDailyMaintenanceCallsPruneSourceEvents
+--- PASS: TestDailyMaintenanceCallsPruneSourceEvents (0.03s)
+=== RUN   TestRunnerPruneSourceEventsLogsError
+--- PASS: TestRunnerPruneSourceEventsLogsError (0.04s)
+=== RUN   TestDailyMaintenanceCallsPruneSourceEvents
+--- PASS: TestDailyMaintenanceCallsPruneSourceEvents (0.15s)
+=== RUN   TestRunnerPruneSourceEventsLogsError
+--- PASS: TestRunnerPruneSourceEventsLogsError (0.03s)
+=== RUN   TestDailyMaintenanceCallsPruneSourceEvents
+--- PASS: TestDailyMaintenanceCallsPruneSourceEvents (0.03s)
+=== RUN   TestRunnerPruneSourceEventsLogsError
+--- PASS: TestRunnerPruneSourceEventsLogsError (0.04s)
+=== RUN   TestDailyMaintenanceCallsPruneSourceEvents
+--- PASS: TestDailyMaintenanceCallsPruneSourceEvents (0.04s)
+=== RUN   TestRunnerPruneSourceEventsLogsError
+--- PASS: TestRunnerPruneSourceEventsLogsError (0.04s)
+=== RUN   TestDailyMaintenanceCallsPruneSourceEvents
+--- PASS: TestDailyMaintenanceCallsPruneSourceEvents (0.04s)
+=== RUN   TestRunnerPruneSourceEventsLogsError
+--- PASS: TestRunnerPruneSourceEventsLogsError (0.03s)
+=== RUN   TestDailyMaintenanceCallsPruneSourceEvents
+--- PASS: TestDailyMaintenanceCallsPruneSourceEvents (0.04s)
+=== RUN   TestRunnerPruneSourceEventsLogsError
+--- PASS: TestRunnerPruneSourceEventsLogsError (0.04s)
+=== RUN   TestDailyMaintenanceCallsPruneSourceEvents
+--- PASS: TestDailyMaintenanceCallsPruneSourceEvents (0.04s)
+=== RUN   TestRunnerPruneSourceEventsLogsError
+--- PASS: TestRunnerPruneSourceEventsLogsError (0.03s)
+=== RUN   TestDailyMaintenanceCallsPruneSourceEvents
+--- PASS: TestDailyMaintenanceCallsPruneSourceEvents (0.02s)
+=== RUN   TestRunnerPruneSourceEventsLogsError
+--- PASS: TestRunnerPruneSourceEventsLogsError (0.02s)
+=== RUN   TestDailyMaintenanceCallsPruneSourceEvents
+--- PASS: TestDailyMaintenanceCallsPruneSourceEvents (0.03s)
+=== RUN   TestRunnerPruneSourceEventsLogsError
+--- PASS: TestRunnerPruneSourceEventsLogsError (0.03s)
+=== RUN   TestDailyMaintenanceCallsPruneSourceEvents
+--- PASS: TestDailyMaintenanceCallsPruneSourceEvents (0.05s)
+=== RUN   TestRunnerPruneSourceEventsLogsError
+--- PASS: TestRunnerPruneSourceEventsLogsError (0.06s)
+=== RUN   TestDailyMaintenanceCallsPruneSourceEvents
+--- PASS: TestDailyMaintenanceCallsPruneSourceEvents (0.04s)
+=== RUN   TestRunnerPruneSourceEventsLogsError
+--- PASS: TestRunnerPruneSourceEventsLogsError (0.03s)
+=== RUN   TestDailyMaintenanceCallsPruneSourceEvents
+--- PASS: TestDailyMaintenanceCallsPruneSourceEvents (0.04s)
+=== RUN   TestRunnerPruneSourceEventsLogsError
+--- PASS: TestRunnerPruneSourceEventsLogsError (0.03s)
+=== RUN   TestDailyMaintenanceCallsPruneSourceEvents
+--- PASS: TestDailyMaintenanceCallsPruneSourceEvents (0.02s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/runner	1.542s
+testing: warning: no tests to run
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/version	0.001s [no tests to run]

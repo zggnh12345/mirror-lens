@@ -1,0 +1,159 @@
+=== RUN   TestAuthFailChallengeNotFinalFailure
+--- PASS: TestAuthFailChallengeNotFinalFailure (0.07s)
+=== RUN   TestAuthFailClearedOnAuthSuccess
+--- PASS: TestAuthFailClearedOnAuthSuccess (0.00s)
+=== RUN   TestAuthFailSuppressRepeatedInvalidPreflight
+--- PASS: TestAuthFailSuppressRepeatedInvalidPreflight (0.05s)
+=== RUN   TestAuthFailIsolatedPerRepository
+--- PASS: TestAuthFailIsolatedPerRepository (0.12s)
+=== RUN   TestAuthFailIsolatedPerCredContext
+--- PASS: TestAuthFailIsolatedPerCredContext (0.17s)
+=== RUN   TestAuthFailInvalidatedOnCredChange
+--- PASS: TestAuthFailInvalidatedOnCredChange (0.00s)
+=== RUN   TestAuthFailNoBlockAfterSuccess
+--- PASS: TestAuthFailNoBlockAfterSuccess (0.05s)
+=== RUN   TestAuthFail403NotCredInvalid
+--- PASS: TestAuthFail403NotCredInvalid (0.05s)
+=== RUN   TestAuthFail404410Neutral
+--- PASS: TestAuthFail404410Neutral (0.00s)
+=== RUN   TestAuthFail4084295xxUnchanged
+--- PASS: TestAuthFail4084295xxUnchanged (0.00s)
+=== RUN   TestAuthFailConcurrentSingleflight
+--- PASS: TestAuthFailConcurrentSingleflight (0.05s)
+=== RUN   TestAuthFailEvictionReauthOnly
+--- PASS: TestAuthFailEvictionReauthOnly (0.06s)
+=== RUN   TestAuthFailNoSecretInLogsDBMetrics
+--- PASS: TestAuthFailNoSecretInLogsDBMetrics (0.05s)
+=== RUN   TestAuthFailRangeCapIsolated
+2026/12/25 17:52:38 并行填充：127.0.0.1:34323 不参与分片（HTTP 401，Content-Range=""）
+--- PASS: TestAuthFailRangeCapIsolated (0.00s)
+=== RUN   TestAuthFailAnonymousPathIsolated
+2026/12/25 17:52:38 INFO 源要求鉴权，换下一个 request_id="" kind=docker cache_key="docker:manifest:http://registry.test:80/library/alpine:latest|accept=application/vnd.docker.distribution.manifest.v2+json" error_code=AUTH_TOKEN_INVALID source=registry.test status=401
+--- PASS: TestAuthFailAnonymousPathIsolated (0.05s)
+=== RUN   TestAuthFailRealmDeniedSuppressNoBypass
+--- PASS: TestAuthFailRealmDeniedSuppressNoBypass (0.06s)
+=== RUN   TestAuthFailRealmDeniedInvalidatedOnPolicyGen
+--- PASS: TestAuthFailRealmDeniedInvalidatedOnPolicyGen (0.00s)
+=== RUN   TestCrossRunNoopInsufficientCandidates
+--- PASS: TestCrossRunNoopInsufficientCandidates (0.05s)
+=== RUN   TestCrossRunConfigErrorStillFail
+2026/12/25 17:52:38 WARN 副本候选解析失败，回到顺序路径 request_id="" kind=registry cache_key="registry|manifest|registry.k8s.io/kube-apiserver:v1.30.0|accept=x" error_code=CACHE_COMMIT_FAILED error="sql: database is closed"
+--- PASS: TestCrossRunConfigErrorStillFail (0.05s)
+=== RUN   TestCrossRunSuccessStillOk
+--- PASS: TestCrossRunSuccessStillOk (0.06s)
+=== RUN   TestCrossRunFallbackUnchanged
+--- PASS: TestCrossRunFallbackUnchanged (0.06s)
+=== RUN   TestCrossRunCommitFailureNotNoop
+=== RUN   TestCrossRunCommitFailureNotNoop/sequential
+=== RUN   TestCrossRunCommitFailureNotNoop/fallback
+=== RUN   TestCrossRunCommitFailureNotNoop/race
+--- PASS: TestCrossRunCommitFailureNotNoop (0.27s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/sequential (0.09s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/fallback (0.10s)
+    --- PASS: TestCrossRunCommitFailureNotNoop/race (0.08s)
+=== RUN   TestCrossRunOutcomeConsumersConsistent
+--- PASS: TestCrossRunOutcomeConsumersConsistent (0.06s)
+=== RUN   TestPrivateAuthWrongPasswordNegativeCache
+--- PASS: TestPrivateAuthWrongPasswordNegativeCache (0.05s)
+=== RUN   TestSourceStageFetchOK
+--- PASS: TestSourceStageFetchOK (0.05s)
+=== RUN   TestSourceStageFetchFail
+=== RUN   TestSourceStageFetchFail/hashleaf
+2026/12/25 17:52:39 并行填充：整份校验失败，不入缓存：期望 5442747d5b57527d04199d7fae7335a74332192c51d3101fe01a913934719294 实得 35ecc12050aa969d7d86e679ffbe998f109f3ae871a83c100f781326673aea93 ([镜像A 官方])
+--- PASS: TestSourceStageFetchFail (0.23s)
+    --- PASS: TestSourceStageFetchFail/hashleaf (0.17s)
+=== RUN   TestSourceStageRangePreflightFailNotFetch
+2026/12/25 17:52:39 并行填充：127.0.0.1:43965 不参与分片（HTTP 500，Content-Range=""）
+--- PASS: TestSourceStageRangePreflightFailNotFetch (0.07s)
+=== RUN   TestSourceStageParallelPreflightFail
+2026/12/25 17:52:39 并行填充：127.0.0.1:38049 不参与分片（HTTP 500，Content-Range=""）
+--- PASS: TestSourceStageParallelPreflightFail (0.06s)
+=== RUN   TestSourceStageNeutral401403404410
+=== RUN   TestSourceStageNeutral401403404410/fakeip
+=== RUN   TestSourceStageNeutral401403404410/fakeip/localEgress44
+2026/12/25 17:52:39 gateway local egress failure kind=fakeip source_id=1 (source health neutral)
+=== RUN   TestSourceStageNeutral401403404410/fakeip/connectControl39
+--- PASS: TestSourceStageNeutral401403404410 (0.17s)
+    --- PASS: TestSourceStageNeutral401403404410/fakeip (0.12s)
+        --- PASS: TestSourceStageNeutral401403404410/fakeip/localEgress44 (0.06s)
+        --- PASS: TestSourceStageNeutral401403404410/fakeip/connectControl39 (0.06s)
+=== RUN   TestSourceStage429Denominator
+--- PASS: TestSourceStage429Denominator (0.06s)
+=== RUN   TestSourceStageNoStatusErrorNotHTTP
+=== RUN   TestSourceStageNoStatusErrorNotHTTP/stale
+--- PASS: TestSourceStageNoStatusErrorNotHTTP (0.09s)
+    --- PASS: TestSourceStageNoStatusErrorNotHTTP/stale (0.05s)
+=== RUN   TestSourceLegacyMetricUnchanged
+--- PASS: TestSourceLegacyMetricUnchanged (0.04s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	2.187s
+=== RUN   TestStaleEventLedgerBounded
+--- PASS: TestStaleEventLedgerBounded (0.00s)
+=== RUN   TestStaleOutcomeRecorded
+--- PASS: TestStaleOutcomeRecorded (0.00s)
+=== RUN   TestStaleOutcomeRingCapacity
+--- PASS: TestStaleOutcomeRingCapacity (0.00s)
+=== RUN   TestStaleOutcomeOrderAndNoDup
+--- PASS: TestStaleOutcomeOrderAndNoDup (0.00s)
+=== RUN   TestStaleOutcomeConcurrentSnapshot
+--- PASS: TestStaleOutcomeConcurrentSnapshot (0.00s)
+=== RUN   TestStaleOutcomeQueryFailureNoBlock
+--- PASS: TestStaleOutcomeQueryFailureNoBlock (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/scheduler	0.006s
+=== RUN   TestPruneSourceEvents7DayBoundary
+--- PASS: TestPruneSourceEvents7DayBoundary (0.03s)
+=== RUN   TestPruneSourceEventsIdempotent
+--- PASS: TestPruneSourceEventsIdempotent (0.03s)
+=== RUN   TestPruneSourceEventsReturnsSQLError
+--- PASS: TestPruneSourceEventsReturnsSQLError (0.03s)
+=== RUN   TestPruneSourceEventsLockContention
+--- PASS: TestPruneSourceEventsLockContention (5.05s)
+=== RUN   TestPruneSourceEventsNoCrossTableDeletion
+--- PASS: TestPruneSourceEventsNoCrossTableDeletion (0.03s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/store	5.172s
+=== RUN   TestCrossRunClosedLabels
+--- PASS: TestCrossRunClosedLabels (0.00s)
+=== RUN   TestSourceCandidatesHistogram
+--- PASS: TestSourceCandidatesHistogram (0.00s)
+=== RUN   TestCandidateCountModeLabel
+--- PASS: TestCandidateCountModeLabel (0.00s)
+=== RUN   TestCandidateCountKindLabel
+--- PASS: TestCandidateCountKindLabel (0.00s)
+=== RUN   TestCandidateCountUnknownModeOther
+--- PASS: TestCandidateCountUnknownModeOther (0.00s)
+=== RUN   TestCandidateCountBoundedCardinality
+--- PASS: TestCandidateCountBoundedCardinality (0.00s)
+=== RUN   TestCandidateCountHistogramConsistent
+--- PASS: TestCandidateCountHistogramConsistent (0.00s)
+=== RUN   TestCandidateCountLegacyCompat
+--- PASS: TestCandidateCountLegacyCompat (0.00s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/metrics	0.008s
+=== RUN   TestStaleOutcomeAPIGuardAndSnapshot
+2026/12/25 17:52:46 INFO 面板请求 request_id=bea420dd98a8330d method=GET path=/api/stale-outcomes status=403 duration_ms=0
+2026/12/25 17:52:46 INFO 面板请求 request_id=a9f69790b0b0b95b method=POST path=/api/login status=200 duration_ms=63
+2026/12/25 17:52:46 初始账号已设置: user=a***(4)
+2026/12/25 17:52:46 INFO 面板请求 request_id=0483b2fff41243e2 method=POST path=/api/setup status=200 duration_ms=61
+2026/12/25 17:52:46 INFO 面板请求 request_id=64e72336e8079a19 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 17:52:46 INFO 面板请求 request_id=44b9e34948dde123 method=GET path=/api/stale-outcomes status=200 duration_ms=0
+--- PASS: TestStaleOutcomeAPIGuardAndSnapshot (0.25s)
+=== RUN   TestStaleOutcomeNoTokenInResponse
+2026/12/25 17:52:46 INFO 面板请求 request_id=2e5c9f972d511a10 method=POST path=/api/login status=200 duration_ms=57
+2026/12/25 17:52:46 初始账号已设置: user=a***(4)
+2026/12/25 17:52:46 INFO 面板请求 request_id=4c21e736f0968af0 method=POST path=/api/setup status=200 duration_ms=57
+2026/12/25 17:52:46 INFO 面板请求 request_id=dac93f774d900a96 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 17:52:46 INFO 面板请求 request_id=2af909aa4b5e2856 method=GET path=/api/stale-outcomes status=200 duration_ms=0
+--- PASS: TestStaleOutcomeNoTokenInResponse (0.23s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/api	0.493s
+=== RUN   TestRunnerPruneSourceEventsLogsError
+--- PASS: TestRunnerPruneSourceEventsLogsError (0.04s)
+=== RUN   TestDailyMaintenanceCallsPruneSourceEvents
+--- PASS: TestDailyMaintenanceCallsPruneSourceEvents (0.04s)
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/runner	0.080s
+testing: warning: no tests to run
+PASS
+ok  	github.com/zggnh12345/mirror-lens/internal/version	0.003s [no tests to run]

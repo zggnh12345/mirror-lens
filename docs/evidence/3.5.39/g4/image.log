@@ -1,0 +1,4 @@
+DOCKER_BUILD_RC=0
+ID=sha256:814472972d65aa4d2c5f6bfe8de1065f14ae2b15bdb9bf81199ffc4b47f3de39 LABELS={"org.opencontainers.image.created":"2026-12-25T09:55:32Z","org.opencontainers.image.revision":"6967bf52d39afd199d03a2bfe98896e7b10f82ab","org.opencontainers.image.title":"mirror-lens","org.opencontainers.image.version":"3.5.39"}
+mirror-lens 3.5.39 commit=6967bf52d39afd199d03a2bfe98896e7b10f82ab built=2026-12-25T09:55:32Z
+IMAGE_VER_RC=0

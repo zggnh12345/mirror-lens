@@ -1,0 +1,11 @@
+version.go: 13:const Version = "3.5.39"
+old in non-test go (excl docs/evidence, comments):
+internal/version/release_target_test.go:20:	if Version == "3.5.38" {
+internal/version/release_target_test.go:21:		t.Fatal("版本仍是基线 3.5.38，未完成目标版本切换")
+internal/version/release_target_test.go:23:	if strings.Contains(Info(), "3.5.38") {
+internal/version/release_target_test.go:24:		t.Fatalf("runtime identity=%q 仍含基线版本 3.5.38", Info())
+old in tests:
+internal/metrics/oldapi_bench_test.go
+internal/version/release_target_test.go
+3.5.39
+CHECK_RC=0

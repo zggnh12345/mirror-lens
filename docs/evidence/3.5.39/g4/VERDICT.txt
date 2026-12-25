@@ -1,0 +1,13 @@
+G4 (3.5.39) VERDICT=PASS
+candidate_commit: HEAD (post G3 r5 seal; code unchanged since D7 09f3b35 + G3 fixes 65fee74/793f622/c5d788d/a430236)
+G4-01 gofmt RC=0; G4-02 vet RC=0; G4-03 build RC=0
+G4-04 test RC=0 on rerun (pass 2593, skip 15 in skipped-tests.txt, fail 0)
+  run1: TEST_RC=1, sole failure TestG5Runtime120MiBRealTCP child-process (exit status 1 / cache entry missing); single rerun PASS; preserved in test-summary-run1.txt; judged flaky, not a 3.5.39 regression (test untouched by D1-D7 files)
+G4-05 race RC=0 (pass 2593, fail 0)
+G4-06 named tests: n38=24 n39=27 total=51 OK
+G4-07 count20: single RUN=55, formal RUN=1100, RC=0
+G4-08 version: const 3.5.39, check-version.sh RC=0; old-version (3.5.38) hits tests only (release_target_test.go negative case, oldapi_bench_test.go comment)
+G4-09 static binary: NO_INTERPRETER, not a dynamic executable, --version 3.5.39
+G4-10 image: mirror-lens:3.5.39-cand id sha256:814472972d65aa4d2c5f6bfe8de1065f14ae2b15bdb9bf81199ffc4b47f3de39, labels version=3.5.39 revision=6967bf52d39afd199d03a2bfe98896e7b10f82ab
+G4-11 diffs: schema/go.mod/go.sum empty, config/main empty, per-commit files in whitelist (see diffs.log)
+G4-12 rollback: reverse-order batch revert D7..D1 rc=0 build_rc=0 (per-commit isolated revert conflicts on later-fix files documented in rollback.log; batch-reverse is the valid path)

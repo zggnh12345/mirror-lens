@@ -1,0 +1,82 @@
+== schema/go.mod/go.sum ==
+== config/main ==
+== per-commit files ==
+-- 04492a2 docs(3.5.39): G1 计划 v4（ErrKind 可达子集 + fakeip:39 单列 + D1 补登）
+docs/3.5.39-plan.md
+docs/evidence/3.5.39/g1/PLAN-FREEZE-R0.11.txt
+docs/evidence/3.5.39/g1/review-plan-39-r2-a.md
+docs/evidence/3.5.39/g1/review-plan-39-r2-b.md
+-- 5de1ae4 docs(3.5.39): G1 计划 v5（ErrKind 死值/唯一hash点订正，关闭 r3-A P1）
+docs/3.5.39-plan.md
+docs/evidence/3.5.39/g1/PLAN-FREEZE-R0.11.txt
+docs/evidence/3.5.39/g1/review-plan-39-r3-a.md
+-- 5baf31c docs(3.5.39): G1 r4 双审 PASS 封存
+docs/evidence/3.5.39/g1/review-plan-39-r4-a.md
+docs/evidence/3.5.39/g1/review-plan-39-r4-b.md
+-- ebc8725 feat(3.5.39): F04 CrossRun noop + 提交失败 fail（race/fallback 与 sequential 对齐）
+internal/api/crossrun_outcome_test.go
+internal/gateway/crossrun.go
+internal/gateway/crossrun_noop_test.go
+internal/gateway/replica.go
+internal/metrics/metrics.go
+-- 9f14ff3 feat(3.5.39): F05 源请求阶段隔离（stage/error_code 新指标，旧指标不变）
+internal/gateway/fakeip_errors.go
+internal/gateway/gateway.go
+internal/gateway/handover.go
+internal/gateway/midparallel.go
+internal/gateway/parallel.go
+internal/gateway/registry.go
+internal/gateway/registryrace.go
+internal/gateway/source_stage_test.go
+internal/gateway/stream.go
+internal/metrics/metrics.go
+internal/scheduler/scheduler.go
+-- e12cdb5 feat(3.5.39): F06 stale 诊断出口（guard 只读 API + stale_outcomes_total）
+internal/api/api.go
+internal/api/crossregistry.go
+internal/api/stale_outcomes_test.go
+internal/scheduler/stale_outcomes_test.go
+-- 0c50c64 test(3.5.39): F07 候选源维度测试（mode/kind 枚举与旧指标兼容）
+internal/metrics/source_candidates_mode_test.go
+-- 2b1626f docs(3.5.39): D5 指标兼容说明（新旧并存与可达性登记）
+docs/3.5.39-metrics-compat.md
+-- d8943be test(3.5.39): D6 G6 前置 benchmark（旧 API 等价热路径）
+internal/metrics/oldapi_bench_test.go
+-- 09f3b35 chore(3.5.39): 版本常量与身份断言更新到 3.5.39
+internal/version/release_target_test.go
+internal/version/version.go
+main_r4_test.go
+scripts/gen_candidate_identity.py
+-- 65fee74 fix(3.5.39): G3 r1 修复（3 叶子补 Stage、T39-05 真实提交失败、fakeip/hash/stale 判别、F06 mux guard 测试）
+docs/3.5.39-plan.md
+docs/evidence/3.5.39/g1/PLAN-FREEZE-R0.11.txt
+docs/evidence/3.5.39/g3/review-impl-39-r1-a.md
+docs/evidence/3.5.39/g3/review-impl-39-r1-b.md
+internal/api/stale_outcomes_test.go
+internal/gateway/crossrun_noop_test.go
+internal/gateway/gateway.go
+internal/gateway/parallel.go
+internal/gateway/source_stage_test.go
+-- 793f622 fix(3.5.39): G3 r2 修复（fakeip 分路径断言、hash 死值订正、哨兵并入具名轮）
+docs/3.5.39-plan.md
+docs/evidence/3.5.39/g1/PLAN-FREEZE-R0.11.txt
+docs/evidence/3.5.39/g3/review-impl-39-r2-a.md
+internal/api/stale_outcomes_test.go
+internal/gateway/source_stage_test.go
+-- c5d788d fix(3.5.39): G3 r3 收尾（hash 文案统一死值、哨兵改名 helper、兜底提交失败子例）
+docs/3.5.39-plan.md
+docs/evidence/3.5.39/g1/PLAN-FREEZE-R0.11.txt
+docs/evidence/3.5.39/g3/review-impl-39-r3-a.md
+internal/gateway/crossrun_noop_test.go
+internal/gateway/source_stage_test.go
+-- a430236 fix(3.5.39): G3 r4 收尾（midparallel 单源面订正可达、hashleaf 草稿注释清理）
+docs/3.5.39-plan.md
+docs/evidence/3.5.39/g1/PLAN-FREEZE-R0.11.txt
+docs/evidence/3.5.39/g3/review-impl-39-r4-a.md
+docs/evidence/3.5.39/g3/review-impl-39-r4-b.md
+internal/gateway/source_stage_test.go
+-- 6967bf5 docs(3.5.39): G3 r5 双审 P1=0 封存 + 测试注释残留清理
+docs/evidence/3.5.39/g3/VERDICT.txt
+docs/evidence/3.5.39/g3/review-impl-39-r5-a.md
+docs/evidence/3.5.39/g3/review-impl-39-r5-b.md
+internal/gateway/source_stage_test.go

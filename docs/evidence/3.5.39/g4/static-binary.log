@@ -1,0 +1,5 @@
+BUILD_RC=0
+mirror-lens 3.5.39 commit=6967bf52d39afd199d03a2bfe98896e7b10f82ab built=2026-12-25T09:55:29Z
+VER_RC=0
+NO_INTERPRETER
+	not a dynamic executable

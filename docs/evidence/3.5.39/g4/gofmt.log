@@ -1,0 +1,3 @@
+CMD=/opt/data/tools/go/bin/gofmt -l . (CI: gofmt -l . | grep -v vendor)
+
+RC=0
