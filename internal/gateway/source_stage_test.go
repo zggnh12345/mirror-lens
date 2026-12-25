@@ -252,21 +252,16 @@ func stageHashLeaf(t *testing.T) {
 	g.parTargets = func(*adapter.Plan) []fetchTarget { return targets }
 	g.par.Enabled = true
 	g.par.Workers = 2
-	// 带 Scope 的请求：预算只够 keep=1（segments*targets 超限后 rangeAdmit 截断到 1？
-	// rangeAdmit 无 Scope 时 keep=len 不截断；有 Scope 且 Reserve 失败时 admitted=false。
-	// 故此处验证的是：无 Scope 两台拼装校验失败不产生 hash 行（len!=1），
-	// 单台归因分支只能在 keep=1 时命中——keep=1 仅在 targets>MaxRangeTargets(4) 时截断。
-	// 因此扩 targets 到 5 台（镜像×1 + 官方×4 替身），keep 截断为 4？仍非 1。
-	// 结论：keep 截断到 1 在现有 rangeAdmit 下不可达（截断下限为 MaxRangeTargets=4），
-	// :1030 的 len==1 分支实践上不可达——本测试改断言该真实结论：
-	// 两台拼装整份校验失败时不产生 hash 行（failSrc=nil 不归因），hash 行不存在。
+	// 无 Scope 时 rangeAdmit keep=len(srcs) 不截断；keep 截断下限为 MaxRangeTargets=4，
+	// 故拼装期恒有 ≥2 台，:1030 的 len==1 归因门不可达（计划 ERRATA hash 可达性订正）。
+	// 本测试断言真实结论：两台拼装整份校验失败不产生 hash 行（failSrc=nil 不归因）。
 	rec := parRun(g, plan)
 	_ = rec
 	out := stageRender(t)
 	if strings.Contains(out, `error_code="hash"`) {
 		t.Fatalf("两台拼装校验失败不应归因 hash（failSrc 应为 nil）:\n%s", onlyStageLines(out))
 	}
-	// 反向判别：直接驱动叶子等价上报面（该分支若被改成无条件归因，本断言 + 上行_errKind 删除变异共同守门）。
+	// 派生层等价面：显式 ErrKind=hash 产生 hash 行（判定层能力，叶子不可达的补注）。
 	gw2, _, srcID2 := stageSetup(t)
 	sch := gwSched(t, gw2)
 	sch.ReportOutcome("docker", scheduler.Candidate{ID: srcID2}, scheduler.OutcomeFail, time.Millisecond, scheduler.Hint{Code: 0, Mode: "parallel", Stage: "fetch", ErrKind: "hash"})
@@ -284,8 +279,7 @@ func stageStaleCarries(t *testing.T) {
 	c := scheduler.Candidate{ID: srcID, ProbeTok: 999}
 	sch.ReportOutcome("docker", c, scheduler.OutcomeFail, time.Millisecond, scheduler.Hint{Code: 503, Mode: "single", Stage: "fetch"})
 	out := stageRender(t)
-	// 若该轮走正常路径（无 probing 竞态）亦为 fetch 行——sticky 清除后普通请求正常结算。
-	// 关键判别：fetch 行存在（stage 不被 stale 路径吞没为 other）。
+	// ProbeTok 不匹配必走 stale 分支（reportStaleMetrics 双写）：stage 不被吞为 other。
 	if !hasStageLine(out, "fetch", "fail", "http_5xx") {
 		t.Fatalf("stale/正常路径 stage 应透传 fetch:\n%s", onlyStageLines(out))
 	}
