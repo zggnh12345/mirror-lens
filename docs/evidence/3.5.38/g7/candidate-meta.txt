@@ -1,0 +1,13 @@
+tag=3.5.38
+commit=42fc9042a108cd9f399fecfdc224c8613a9d4e86
+baseline_commit=55aa964bef6bdacef2730e6c18cabe5b4a387034
+candidate_manifest_digest=a58f70f4480d6de71356953f6387e5916428350611cc4a60cda5220bb4f1b957
+code_digest=2726bdde5fd7d79b5d1c4665d332f8cdef9ca6a13a83d5a38562b6c1b213b7b3
+version=3.5.38
+taskbook_sha256=9717c95a8c60489180037f3f713b4166a97a8621335ccd67be7e6937265df2ee
+toolchain=go version go1.27.3 linux/amd64
+binary_sha256=231d46e924b6485ab28b21571e6b706e7862ead9a9f4ac34e918bab59064594d
+image_id=sha256:253a1f672dcf9b4ec3991f307e857bd2801e8855713fd246d235c276d2dfb4fe
+evidence_dir=docs/evidence/3.5.38
+gates=G0=PASS G1=PASS G2=PASS G3=PASS G4=PASS G5=PASS_PENDING_BROWSER_REVERIFY G6=PASS G7=PASSED_LOCAL G8=NOT_STARTED
+note=code_digest via git ls-files -z -- . ':(exclude)docs/evidence' | sort -z | xargs -0 sha256sum | sha256sum (1063 files); candidate_manifest_digest via scripts/gen_candidate_identity.py --tree . --baseline <base worktree> --tag 3.5.38 (1063 files, reproducible). Two digests are intentionally different (taskbook §6.8).

@@ -1,0 +1,19 @@
+{
+  "id": "G4-01",
+  "argv": "gofmt -l .",
+  "cwd": "/opt/data/repos/mirror-lens",
+  "exit_code": 0,
+  "candidate_tree_sha256": "42fc9042a108cd9f399fecfdc224c8613a9d4e86",
+  "code_digest": "2726bdde5fd7d79b5d1c4665d332f8cdef9ca6a13a83d5a38562b6c1b213b7b3",
+  "environment": {
+    "TMPDIR": "/tmp",
+    "GOTOOLCHAIN": "local",
+    "GOFLAGS": "-buildvcs=false"
+  },
+  "files": {
+    "gofmt.log": {
+      "sha256": "db7c8d2655f247f87737cdbd3a9fdd7bf9e904e70102fd702e6e60a1b9434e08",
+      "bytes": 78
+    }
+  }
+}

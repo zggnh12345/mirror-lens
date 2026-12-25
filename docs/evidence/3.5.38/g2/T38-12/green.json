@@ -1,0 +1,12 @@
+{
+  "ID": "T38-12",
+  "Package": "gateway",
+  "TestName": "TestAuthFailEvictionReauthOnly",
+  "ProductionEntry": "internal/gateway/registryprivate.go",
+  "Owner": "C1",
+  "Command": "go test ./internal/gateway -run ^(TestAuthFailEvictionReauthOnly)$ -count=1 -v",
+  "Evidence": "g4/count20.log",
+  "ExitCode": 0,
+  "Tree": "42fc9042a108cd9f399fecfdc224c8613a9d4e86",
+  "HEAD": "831e04699520dd40d64c7c805c610c76305aa024"
+}

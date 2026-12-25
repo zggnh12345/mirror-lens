@@ -1,0 +1,19 @@
+{
+  "id": "G4-09",
+  "argv": "CGO_ENABLED=0 go build -trimpath -o dist/mirror-lens .",
+  "cwd": "/opt/data/repos/mirror-lens",
+  "exit_code": 0,
+  "candidate_tree_sha256": "42fc9042a108cd9f399fecfdc224c8613a9d4e86",
+  "code_digest": "2726bdde5fd7d79b5d1c4665d332f8cdef9ca6a13a83d5a38562b6c1b213b7b3",
+  "environment": {
+    "TMPDIR": "/tmp",
+    "GOTOOLCHAIN": "local",
+    "GOFLAGS": "-buildvcs=false"
+  },
+  "files": {
+    "static-binary.log": {
+      "sha256": "95099effd8b25b3ce851f692bc34cf393ce7c45523762f0b92de1119536b13f6",
+      "bytes": 155
+    }
+  }
+}

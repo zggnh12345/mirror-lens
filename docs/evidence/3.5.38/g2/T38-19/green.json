@@ -1,0 +1,12 @@
+{
+  "ID": "T38-19",
+  "Package": "store",
+  "TestName": "TestPruneSourceEventsIdempotent",
+  "ProductionEntry": "internal/runner/runner.go",
+  "Owner": "C2",
+  "Command": "go test ./internal/store -run ^(TestPruneSourceEventsIdempotent)$ -count=1 -v",
+  "Evidence": "g4/count20.log",
+  "ExitCode": 0,
+  "Tree": "42fc9042a108cd9f399fecfdc224c8613a9d4e86",
+  "HEAD": "831e04699520dd40d64c7c805c610c76305aa024"
+}

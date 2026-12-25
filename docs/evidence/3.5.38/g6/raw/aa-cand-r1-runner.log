@@ -1,0 +1,12 @@
+KIND=aa ROUND=1 SIDE=cand PKG=runner
+BIN=cand-runner.test SHA=26ac239af0350fc7e75773b0d897c59fc15ec5ac0553db97a5d62debc842cae5
+CMD=/opt/data/repos/mirror-lens/docs/evidence/3.5.38/g6/bin/cand-runner.test -test.run '^$' -test.bench '^(BenchmarkG6RoundLifecycle100)$' -test.benchtime=1s -test.benchmem -test.count=1 -test.cpu=1
+START=2026-12-25T14:35:33+08:00
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/runner
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkG6RoundLifecycle100 	   70528	     17243 ns/op	   17584 B/op	     123 allocs/op
+PASS
+RC=0
+END=2026-12-25T14:35:35+08:00
