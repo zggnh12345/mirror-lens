@@ -1,3 +1,7 @@
-HEAD=a12611709ea3d59848a2c2365b0a672add7d67e1
-CMD=go test -list '^Test' ./...
-2543
+HEAD=40fc4c14378d01850adf9c4f3f3c1c959e84276d
+CMD=go test -list '^Test' ./... | grep '^Test' | sort -u | wc -l
+CWD=/opt/data/repos/mirror-lens
+ENV=PATH=/opt/data/tools/go/bin TMPDIR=/tmp GOTOOLCHAIN=local GOFLAGS=-buildvcs=false
+COUNT=2543
+RC=0
+ARCHIVE=docs/evidence/3.5.38/g0/top-level-tests.txt

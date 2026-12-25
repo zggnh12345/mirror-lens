@@ -15,3 +15,4 @@ errata (non-blocking, taskbook bytes unchanged):
  - G4-04 top-level pass count expected value: G1 plan must record it (equals total top-level tests in passed packages).
  - G1 plan §4 whitelist is the G4-11 basis (taskbook §4.2 new-file registration satisfied by plan §4 full paths).
  - F05 error_code uses the frozen 7-value enum only: success and neutral 4xx map to `other` (result label carries neutral); no enum extension.
+ - F05 stage per-call-site freeze follows g0/callgraph-39.md §2.4; HEAD (registry.go) frozen as `probe`; 408/429 -> http_5xx is a naming compromise inside the frozen 7-value enum; T39-07..T39-14 live in internal/gateway/source_stage_test.go (avoid gateway->metrics->gateway import cycle).
