@@ -1,0 +1,23 @@
+Mirror Lens 3.5.38 发布、合并与生产切换回执（2026-12-25）
+
+1. 发布身份
+- 发布分支 release/3.5.38 与 annotated tag v3.5.38：commit 8f50afcd9dc656315a5b52418b1caa144539c64e（tree 35bcc4f20b985a74572ce40d2253573e75286195，与门禁通过的分支树逐字节一致；代码候选 42fc9042a108cd9f399fecfdc224c8613a9d4e86 非 docs/evidence 差异为 0）。
+- 历史瘦身说明：原未推送历史中间提交 831e046 曾短暂纳入 g6/bin 下 3 个编译测试二进制（~68MB），导致直推 GitHub 上传触发 HTTP 408；仅对纯 docs 末端提交做 filter-branch 剔除该历史目录后重推，新 HEAD tree 与原 HEAD 完全相同、代码提交 42fc904 SHA 不变。
+- GitHub Release: https://github.com/zggnh12345/mirror-lens/releases/tag/v3.5.38 (id=497388177)
+- CI docker.yml (tag v3.5.38): run id=51797575748 completed/success
+
+2. GHCR 多架构镜像（CI 构建为唯一发布制品）
+- image tag: ghcr.io/zggnh12345/mirror-lens:3.5.38
+- index RepoDigest: sha256:ab274b4df464ee1331b37a88adb1e5496e596df7ad697ab638c385e6528fc2e8
+- labels: version=3.5.38 revision=8f50afcd9dc656315a5b52418b1caa144539c64e
+
+3. 合并 main
+- origin/main 由 55aa964bef6bdacef2730e6c18cabe5b4a387034 快进至 8f50afcd9dc656315a5b52418b1caa144539c64e（ls-remote 与 GitHub API 双向核对一致）。
+
+4. 生产切换（mirror-lens 容器）
+- 切换前备份：/opt/data/cache/scratch/pub38/mirror-lens-pre-3538-inspect.json (chmod 600)；旧镜像 ghcr.io/zggnh12345/mirror-lens:3.5.37 (id sha256:2f9c11c14806466bf849015f84b2bf0bab7c61369ce68d58e30790c875d57c6e) 保留。
+- 首次尝试因未复刻原容器的 --user 1000:1000（新镜像默认 USER lens=10001 导致 /config/config.yaml permission denied 无法迁移配置）自动回滚成功并恢复线上 3.5.37；补 --user 1000:1000 后第二次切换成功。
+- 当前生产容器：mirror-lens | sha256:c84b58a07161a11fdb442f1a74efc2c9314e3ab40dd40af9c8bf94b3c042f0b4 | labels={"org.opencontainers.image.version": "3.5.38", "org.opencontainers.image.revision": "8f50afcd9dc656315a5b52418b1caa144539c64e"}
+- 四件套回读：--version = mirror-lens 3.5.38 commit=8f50afcd9dc656315a5b52418b1caa144539c64e built=2026-12-25T14:11:15Z；/healthz = {"busy":false,"ok":true,"ts":1798208577}；镜像 RepoDigest == sha256:ab274b4df464ee1331b37a88adb1e5496e596df7ad697ab638c385e6528fc2e8；公网 https://ml.xnat.cc:3333/healthz HTTP=200 body={"busy":false,"ok":true,"ts":1798208577}
+。
+- 回滚兜底：旧容器改名停驻保留为 mirror-lens-bak-pre-3538（镜像 3.5.37，已 Exited 0），观察期确认稳定后再删除。
