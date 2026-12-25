@@ -9,6 +9,7 @@ import (
 	"sort"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/zggnh12345/mirror-lens/internal/adapter"
@@ -75,6 +76,7 @@ type negCache struct {
 	now   func() time.Time
 	base  time.Duration
 	limit time.Duration
+	cap   int
 }
 
 type negEntry struct {
@@ -83,7 +85,7 @@ type negEntry struct {
 }
 
 func newNegCache() *negCache {
-	return &negCache{m: map[string]negEntry{}, now: time.Now, base: 30 * time.Second, limit: 5 * time.Minute}
+	return &negCache{m: map[string]negEntry{}, now: time.Now, base: 30 * time.Second, limit: 5 * time.Minute, cap: 256}
 }
 
 func (c *negCache) blocked(key string) bool {
@@ -108,6 +110,12 @@ func (c *negCache) fail(key string) {
 	}
 	c.mu.Lock()
 	defer c.mu.Unlock()
+	now := c.now()
+	for k, v := range c.m {
+		if !now.Before(v.until) {
+			delete(c.m, k)
+		}
+	}
 	e := c.m[key]
 	e.failures++
 	d := c.base
@@ -118,7 +126,19 @@ func (c *negCache) fail(key string) {
 			break
 		}
 	}
-	e.until = c.now().Add(d)
+	e.until = now.Add(d)
+	if _, exists := c.m[key]; !exists && c.cap > 0 && len(c.m) >= c.cap {
+		var oldestKey string
+		var oldest time.Time
+		for k, v := range c.m {
+			if oldestKey == "" || v.until.Before(oldest) {
+				oldestKey, oldest = k, v.until
+			}
+		}
+		if oldestKey != "" {
+			delete(c.m, oldestKey)
+		}
+	}
 	c.m[key] = e
 	metrics.AuthNegativeCache(len(c.m))
 }
@@ -155,16 +175,21 @@ func (c *negCache) clearHost(host string) {
 //  4. 认证后仍 401 ⇒ 失效 Token、重取一次、重试一次，不循环；
 //  5. 认证失败不回退匿名缓存（缓存绕过在 Gateway 层已保证）。
 type registryAuthTransport struct {
-	base         http.RoundTripper
-	tokenRT      http.RoundTripper
-	tokens       *tokenCache
-	priv         PrivateAuthOptions
-	neg          *negCache
-	resolver     v2auth.PolicyResolver
-	now          func() time.Time
-	ua           string
-	guardGen     uint64
-	transportGen uint64
+	base           http.RoundTripper
+	tokenRT        http.RoundTripper
+	tokens         *tokenCache
+	priv           PrivateAuthOptions
+	neg            *negCache
+	authFailPtr    atomic.Pointer[authFailCache]
+	keyMu          sync.RWMutex
+	scopeCache     map[scopeCacheKey]string
+	negKeyCache    map[negKeyParts]string
+	realmNormCache map[string]string
+	resolver       v2auth.PolicyResolver
+	now            func() time.Time
+	ua             string
+	guardGen       uint64
+	transportGen   uint64
 }
 
 func (t *registryAuthTransport) tokenEndpoint() http.RoundTripper {
@@ -201,6 +226,144 @@ func tokenCacheKeyWithGen(p v2auth.PolicySnapshot, realm, service, scope string,
 		GuardGen:     guardGen,
 		TransportGen: transportGen,
 	}
+}
+
+func (t *registryAuthTransport) authFailFor() *authFailCache {
+	if c := t.authFailPtr.Load(); c != nil {
+		return c
+	}
+	c := newAuthFailCache()
+	if !t.authFailPtr.CompareAndSwap(nil, c) {
+		return t.authFailPtr.Load()
+	}
+	return c
+}
+
+type scopeCacheKey struct{ host, path string }
+
+type negKeyParts struct {
+	host, mode, realm, scope string
+	policyGen, credGen       int64
+}
+
+// scopeFromPathCached 缓存 path→scope 映射，避免每请求重复拼接 repository:<name>:pull。
+func (t *registryAuthTransport) scopeFromPathCached(path, logicalHost string) string {
+	k := scopeCacheKey{logicalHost, path}
+	t.keyMu.RLock()
+	s, ok := t.scopeCache[k]
+	t.keyMu.RUnlock()
+	if ok {
+		return s
+	}
+	s = scopeFromPath(path, logicalHost)
+	t.keyMu.Lock()
+	if t.scopeCache == nil {
+		t.scopeCache = map[scopeCacheKey]string{}
+	}
+	if len(t.scopeCache) < 1024 {
+		t.scopeCache[k] = s
+	}
+	t.keyMu.Unlock()
+	return s
+}
+
+// normRealmCached 缓存 raw realm -> 归一化 realm，避免每请求 url.Parse；等价变体共用槽位。
+func (t *registryAuthTransport) normRealmCached(raw string) string {
+	t.keyMu.RLock()
+	v, ok := t.realmNormCache[raw]
+	t.keyMu.RUnlock()
+	if ok {
+		return v
+	}
+	v = normalizeRealmKey(raw)
+	t.keyMu.Lock()
+	if t.realmNormCache == nil {
+		t.realmNormCache = map[string]string{}
+	}
+	if len(t.realmNormCache) < 256 {
+		t.realmNormCache[raw] = v
+	}
+	t.keyMu.Unlock()
+	return v
+}
+
+// negKeyCached 缓存负缓存键（host|mode|realm|scope|pg|cg），热路径命中零分配。
+func (t *registryAuthTransport) negKeyCached(host, mode, realm, scope string, policyGen, credGen int64) string {
+	nrealm := t.normRealmCached(realm)
+	k := negKeyParts{host: normalizeHostKey(host), mode: mode, realm: nrealm, scope: scope, policyGen: policyGen, credGen: credGen}
+	t.keyMu.RLock()
+	s, ok := t.negKeyCache[k]
+	t.keyMu.RUnlock()
+	if ok {
+		return s
+	}
+	s = fmt.Sprintf("%s|%s|%s|%s|pg%d|cg%d", k.host, k.mode, k.realm, k.scope, k.policyGen, k.credGen)
+	t.keyMu.Lock()
+	if t.negKeyCache == nil {
+		t.negKeyCache = map[negKeyParts]string{}
+	}
+	if len(t.negKeyCache) < 1024 {
+		t.negKeyCache[k] = s
+	}
+	t.keyMu.Unlock()
+	return s
+}
+
+// authOutcomeSuccess 认证成功终态：响应非 4xx/5xx（404/410/5xx 不清除抑制，避免放大重认证）。
+func authOutcomeSuccess(code int) bool { return code < 400 }
+
+// indexRealmParam 在 Challenge 头里大小写不敏感地查找 "realm=" 的起始位置（零分配）。
+func indexRealmParam(raw string) int {
+	const needle = "realm="
+	for i := 0; i+len(needle) <= len(raw); i++ {
+		ok := true
+		for j := 0; j < len(needle); j++ {
+			c := raw[i+j]
+			if c >= 'A' && c <= 'Z' {
+				c += 'a' - 'A'
+			}
+			if c != needle[j] {
+				ok = false
+				break
+			}
+		}
+		if ok {
+			return i
+		}
+	}
+	return -1
+}
+
+// basicChallengeRealm 从 Basic Challenge 中提取 realm 参数；缺失时用 "basic"。
+func basicChallengeRealm(raw string) string {
+	if i := indexRealmParam(raw); i >= 0 {
+		rest := strings.TrimSpace(raw[i+6:])
+		if strings.HasPrefix(rest, "\"") {
+			rest = rest[1:]
+			if j := strings.Index(rest, "\""); j >= 0 {
+				rest = rest[:j]
+			}
+		} else if j := strings.IndexAny(rest, ", "); j >= 0 {
+			rest = rest[:j]
+		}
+		if rest != "" {
+			return rest
+		}
+	}
+	return "basic"
+}
+
+// hasCredFor 判断该策略上下文是否有可用凭据，仅用于选择抑制键形态（含/不含 CredGen）。
+func (t *registryAuthTransport) hasCredFor(policy v2auth.PolicySnapshot) bool {
+	if t.priv.Creds == nil || !t.priv.hostEnabled(policy.LogicalHost) {
+		return false
+	}
+	host := policy.CredentialTargetHost
+	if host == "" {
+		host = policy.LogicalHost
+	}
+	v, err := t.priv.Creds.CredentialView(host)
+	return err == nil && v.HasCredential
 }
 
 func (t *registryAuthTransport) RoundTrip(req *http.Request) (*http.Response, error) {
@@ -240,6 +403,35 @@ func (t *registryAuthTransport) RoundTrip(req *http.Request) (*http.Response, er
 		metrics.AuthIdentityMissing()
 		return authErrorResponse(req, http.StatusServiceUnavailable, "auth_policy_missing"), nil
 	}
+	// 3.5.38 F02：认证失败抑制（按授权上下文 + realm 隔离，有界、退避、singleflight）。
+	// 检查点在任何上游请求之前，覆盖匿名与有凭据两条路径。
+	pathScope := scopeFromPath(req.URL.Path, policy.LogicalHost)
+	scopeKey := authFailScopeKeyAnon(policy.SourceID, policy.LogicalHost, pathScope, policy.PolicyGen)
+	if t.hasCredFor(policy) {
+		scopeKey = authFailScopeKey(policy.SourceID, policy.LogicalHost, pathScope, policy.PolicyGen, policy.CredGen)
+	}
+	af := t.authFailFor()
+	if af.suppressed(scopeKey) {
+		metrics.AuthFailSuppressed("realm_denied")
+		return authErrorResponse(req, http.StatusUnauthorized, "auth_backoff"), nil
+	}
+	// 未知/刚失败的 scope 才进入 singleflight；recent-success scope 直通，不串行化正常请求。
+	if !af.good(scopeKey) {
+		leader, wait := af.enter(scopeKey)
+		if !leader {
+			select {
+			case <-wait:
+			case <-req.Context().Done():
+				return nil, req.Context().Err()
+			}
+			if af.suppressed(scopeKey) {
+				metrics.AuthFailSuppressed("realm_denied")
+				return authErrorResponse(req, http.StatusUnauthorized, "auth_backoff"), nil
+			}
+		} else {
+			defer af.leave(scopeKey)
+		}
+	}
 	// 匿名优先：上游请求一律先不带认证头。
 	anon := req.Clone(req.Context())
 	anon.Header.Del("Authorization")
@@ -272,6 +464,7 @@ func (t *registryAuthTransport) RoundTrip(req *http.Request) (*http.Response, er
 		return withAuthCode(resp, "auth_challenge_missing"), nil
 	}
 	if aerr := policy.Allows(ru); aerr != nil {
+		af.fail(scopeKey, ch.Realm)
 		metrics.AuthRealmDenied()
 		return withAuthCode(resp, "auth_realm_denied"), nil
 	}
@@ -288,6 +481,19 @@ func (t *registryAuthTransport) RoundTrip(req *http.Request) (*http.Response, er
 			return nil, dec
 		}
 		return authErrorResponse(req, authStatusFor(cerr), authCodeFor(cerr)), nil
+	}
+	// 以 authSnapshot 的真实 hasCred 校正抑制键；键变化时按真实键再查一次。
+	realKey := authFailScopeKeyAnon(policy.SourceID, policy.LogicalHost, pathScope, policy.PolicyGen)
+	if hasCred {
+		realKey = authFailScopeKey(policy.SourceID, policy.LogicalHost, pathScope, policy.PolicyGen, policy.CredGen)
+	}
+	if realKey != scopeKey {
+		scopeKey = realKey
+		if af.suppressed(scopeKey) {
+			drainClose(resp)
+			metrics.AuthFailSuppressed("realm_denied")
+			return authErrorResponse(req, http.StatusUnauthorized, "auth_backoff"), nil
+		}
 	}
 	makeKey := func(p v2auth.PolicySnapshot) tokenKey {
 		return tokenCacheKeyWithGen(p, ch.Realm, ch.Service, scope, t.guardGen, t.transportGen)
@@ -316,12 +522,19 @@ func (t *registryAuthTransport) RoundTrip(req *http.Request) (*http.Response, er
 		r2 := req.Clone(req.Context())
 		r2.Header.Del("Authorization")
 		r2.Header.Set("Authorization", "Bearer "+tok)
-		return t.base.RoundTrip(r2)
+		out, rerr := t.base.RoundTrip(r2)
+		if rerr != nil {
+			return out, rerr
+		}
+		if authOutcomeSuccess(out.StatusCode) {
+			af.clear(scopeKey)
+		}
+		return out, nil
 	}
 
 	mode := snap.Credentials.AuthMode()
-	// 负缓存 key 带 gen：凭据变更后旧 key 自然失效，不依赖显式清理。
-	negKey := fmt.Sprintf("%s|%s|%d", normalizeHostKey(policy.LogicalHost), mode, policy.CredGen)
+	// 负缓存 key 带 realm/scope/gen：按授权上下文隔离，凭据或策略变更后旧 key 自然失效。
+	negKey := t.negKeyCached(policy.LogicalHost, string(mode), ch.Realm, pathScope, policy.PolicyGen, policy.CredGen)
 	if t.neg.blocked(negKey) {
 		drainClose(resp)
 		metrics.AuthNegativeHit()
@@ -347,6 +560,10 @@ func (t *registryAuthTransport) RoundTrip(req *http.Request) (*http.Response, er
 			t.neg.fail(negKey)
 			metrics.AuthFailed()
 			return withAuthCode(out, "auth_failed"), nil
+		}
+		if authOutcomeSuccess(out.StatusCode) {
+			t.neg.clear(negKey)
+			af.clear(scopeKey)
 		}
 		return out, nil
 	case v2auth.ModeBearerTokenBasic, v2auth.ModeBearerTokenNone:
@@ -410,6 +627,10 @@ func (t *registryAuthTransport) RoundTrip(req *http.Request) (*http.Response, er
 			}
 			metrics.AuthFailed()
 			return withAuthCode(out, "auth_forbidden"), nil
+		}
+		if authOutcomeSuccess(out.StatusCode) {
+			t.neg.clear(negKey)
+			af.clear(scopeKey)
 		}
 		return out, nil
 	default:
@@ -749,7 +970,8 @@ func (t *registryAuthTransport) directBasic(req *http.Request, resp *http.Respon
 		drainClose(resp)
 		return authErrorResponse(req, http.StatusUnauthorized, "auth_challenge_missing"), nil
 	}
-	negKey := fmt.Sprintf("%s|basic|%d", normalizeHostKey(policy.LogicalHost), policy.CredGen)
+	basicScope := t.scopeFromPathCached(req.URL.Path, policy.LogicalHost)
+	negKey := t.negKeyCached(policy.LogicalHost, "basic", basicChallengeRealm(resp.Header.Get("Www-Authenticate")), basicScope, policy.PolicyGen, policy.CredGen)
 	if t.neg.blocked(negKey) {
 		drainClose(resp)
 		metrics.AuthNegativeHit()
@@ -770,6 +992,10 @@ func (t *registryAuthTransport) directBasic(req *http.Request, resp *http.Respon
 		t.neg.fail(negKey)
 		metrics.AuthFailed()
 		return withAuthCode(out, "auth_failed"), nil
+	}
+	if authOutcomeSuccess(out.StatusCode) {
+		t.neg.clear(negKey)
+		t.authFailFor().clear(authFailScopeKey(policy.SourceID, policy.LogicalHost, basicScope, policy.PolicyGen, policy.CredGen))
 	}
 	return out, nil
 }

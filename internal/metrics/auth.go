@@ -93,14 +93,48 @@ func TokenRefreshError() { authTokenRefreshErr.Add(1) }
 
 // Token Cache 观测。Entries/Capacity 是 gauge，其余是 counter。
 // 3.5.15：门禁拒绝、认证失败、Realm 拒绝、负缓存与缓存绕过。
-func AuthDenied()              { authDenied.Add(1) }
-func AuthFailed()              { authFailed.Add(1) }
-func AuthRealmDenied()         { authRealmDenied.Add(1) }
-func AuthNegativeHit()         { authNegHits.Add(1) }
-func AuthNegativeCache(n int)  { authNegEntries.Store(uint64(n)) }
-func PrivateBypass()           { privBypassReqs.Add(1) }
-func PrivateTokenInvalidated() { privTokenInvalid.Add(1) }
-func AuthCrossOriginDenied()   { authCrossOriginDeny.Add(1) }
+func AuthDenied()      { authDenied.Add(1) }
+func AuthFailed()      { authFailed.Add(1) }
+func AuthRealmDenied() { authRealmDenied.Add(1) }
+
+// AuthRealmDeniedTotal 返回 realm 白名单拒绝的累计次数，供具名单测断言不双计不吞计。
+func AuthRealmDeniedTotal() uint64 { return authRealmDenied.Load() }
+func AuthNegativeHit()             { authNegHits.Add(1) }
+func AuthNegativeCache(n int)      { authNegEntries.Store(uint64(n)) }
+func PrivateBypass()               { privBypassReqs.Add(1) }
+func PrivateTokenInvalidated()     { privTokenInvalid.Add(1) }
+func AuthCrossOriginDenied()       { authCrossOriginDeny.Add(1) }
+
+// 3.5.38 F02：认证失败抑制命中计数。reason 为封闭枚举，未知值落 other。
+var (
+	authFailSupMu sync.Mutex
+	authFailSup   = map[string]uint64{}
+)
+
+var authFailReasons = map[string]bool{
+	"realm_denied": true, // realm 白名单拒绝后的重复请求被抑制
+	"other":        true,
+}
+
+func AuthFailSuppressed(reason string) {
+	if !authFailReasons[reason] {
+		reason = "other"
+	}
+	authFailSupMu.Lock()
+	authFailSup[reason]++
+	authFailSupMu.Unlock()
+}
+
+// AuthFailSuppressedCounts 返回按 reason 的抑制命中快照，供具名单测断言。
+func AuthFailSuppressedCounts() map[string]uint64 {
+	authFailSupMu.Lock()
+	defer authFailSupMu.Unlock()
+	out := make(map[string]uint64, len(authFailSup))
+	for k, v := range authFailSup {
+		out[k] = v
+	}
+	return out
+}
 
 func TokenCacheHit()           { tokenCacheHits.Add(1) }
 func TokenCacheMiss()          { tokenCacheMisses.Add(1) }
@@ -170,6 +204,23 @@ func (r *Registry) writeAuth(b *strings.Builder) {
 	b.WriteString("# HELP " + prefix + "auth_redirect_cross_origin_denied_total 候选源跨 Origin 重定向拒绝次数\n")
 	b.WriteString("# TYPE " + prefix + "auth_redirect_cross_origin_denied_total counter\n")
 	fmt.Fprintf(b, "%sauth_redirect_cross_origin_denied_total %d\n", prefix, authCrossOriginDeny.Load())
+	authFailSupMu.Lock()
+	supKeys := make([]string, 0, len(authFailSup))
+	for k := range authFailSup {
+		supKeys = append(supKeys, k)
+	}
+	authFailSupMu.Unlock()
+	if len(supKeys) > 0 {
+		sort.Strings(supKeys)
+		b.WriteString("# HELP " + prefix + "auth_fail_suppressed_total 认证失败抑制命中次数（按原因）\n")
+		b.WriteString("# TYPE " + prefix + "auth_fail_suppressed_total counter\n")
+		for _, k := range supKeys {
+			authFailSupMu.Lock()
+			v := authFailSup[k]
+			authFailSupMu.Unlock()
+			fmt.Fprintf(b, "%sauth_fail_suppressed_total{reason=%q} %d\n", prefix, k, v)
+		}
+	}
 	b.WriteString("# HELP " + prefix + "auth_cache_capacity 认证缓存容量上限\n")
 	b.WriteString("# TYPE " + prefix + "auth_cache_capacity gauge\n")
 	fmt.Fprintf(b, "%sauth_cache_capacity %d\n", prefix, tokenCacheCapacity.Load())
