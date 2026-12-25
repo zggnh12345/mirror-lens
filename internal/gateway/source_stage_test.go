@@ -233,10 +233,8 @@ func stageFakeipPenetration(t *testing.T) {
 }
 
 func stageHashLeaf(t *testing.T) {
-	// 真实叶子：单台拼装源整份校验失败 → parallel.go:1018 分支以 ErrKind=hash 上报。
-	// 构造：镜像损坏 + 官方被 keep 截断（Scope 预算只 admits 1 台）——需 Scope。
-	// tryParallel 的 len(srcs)<2 在拼装前拦截（两台进门），keep 在拼装循环前截断，
-	// 故两台进门、keep=1 后拼装只有镜像一台（srcs[:1]），校验失败时 len==1 命中。
+	// 真实拼装（两台）整份校验失败不产生 hash 行（:1030 len==1 门不可达，见计划 errata）；
+	// 并断言显式 ErrKind=hash 的派生行存在（判定层可达面）。
 	metrics.Enable()
 	t.Cleanup(metrics.Disable)
 	g, st, _, body, origin, mirror, osSrv, msSrv := parFixture(t, 9<<20)
