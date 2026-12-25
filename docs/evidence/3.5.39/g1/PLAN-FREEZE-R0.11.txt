@@ -4,11 +4,13 @@ taskbook: docs/3.5.38-3.5.39-unattended-delivery-taskbook-R0.11.md
 taskbook_sha256: 9717c95a8c60489180037f3f713b4166a97a8621335ccd67be7e6937265df2ee
 taskbook_git_blob: b4b0dfc8321dc30785719569ea9b97d9049454ab
 taskbook_commit: 20912e40001ac5be0c11b6e6f02ef597fdb0d899
-plan: docs/3.5.39-plan.md sha256=2f81b78035657041c3666c924da80b90b5473e7478aa01261f1641bafe9e901a
+plan: docs/3.5.39-plan.md sha256=35b7ef9b360248c3c16b26299c19d4f33d2f414b18313999034e9ffcf15d43b4
 baseline_tag: v3.5.38 baseline_commit: 42fc9042a108cd9f399fecfdc224c8613a9d4e86
 prior_baseline: v3.5.37 55aa964bef6bdacef2730e6c18cabe5b4a387034
 counts: n38=24 n39=27 named_total=51 existing4=4 EXPECT_RUNS=55 (51+4; NAMED_RE members=55, pipes=54)
 count20.cmd.txt: NAMED_RE + T=7300 (source docs/evidence/3.5.39/g1/count20.cmd.txt); T=7300 == ceil5(20*335+600), 335 from docs/evidence/3.5.38/g0/count20-baseline.txt ELAPSED=335s (shared baseline tree, reused)
 dependency: 3.5.38 CANDIDATE_READY (docs/evidence/3.5.38/g8/final-review-r2.md line CANDIDATE_READY_3.5.38=PASS)
-review_paths: docs/evidence/3.5.39/g1/review-plan-39-r1-a.md, docs/evidence/3.5.39/g1/review-plan-39-r1-b.md (superseded by r2 after v3 plan)
+review_paths: docs/evidence/3.5.39/g1/review-plan-39-r1-a.md, docs/evidence/3.5.39/g1/review-plan-39-r1-b.md, docs/evidence/3.5.39/g1/review-plan-39-r2-a.md, docs/evidence/3.5.39/g1/review-plan-39-r2-b.md (plan v4 errata below)
 supersedes: PLAN-FREEZE-3.5.39.txt (r1, 51-member count20 error + wrong freeze filename; retained as errata)
+
+ERRATA v4 (appended): plan sha updated to v4 (ErrKind reachable-subset freeze: cancel/lease_timeout are frozen dead values with no production write point; hash/body leaf table completed; fakeip :39 own force-other clause; D1 whitelist adds internal/api/crossrun_outcome_test.go; §10 T39-06 gap registry added). Supersedes v3 plan sha 2f81b780….
