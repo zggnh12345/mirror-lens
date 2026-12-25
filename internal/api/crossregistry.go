@@ -5,9 +5,11 @@ import (
 	"net/http"
 	"sort"
 	"strconv"
+	"time"
 
 	"github.com/zggnh12345/mirror-lens/internal/auth"
 	"github.com/zggnh12345/mirror-lens/internal/gateway"
+	"github.com/zggnh12345/mirror-lens/internal/scheduler"
 )
 
 // 3.5.17 B17 / B20：跨站副本的两档模式与参选勾选。
@@ -134,6 +136,52 @@ func (s *Server) crossRuns(w http.ResponseWriter, r *http.Request) {
 	}
 	if items == nil {
 		items = []gateway.CrossRunState{}
+	}
+	writeJSON(w, 200, map[string]any{"items": items})
+}
+
+// staleOutcomeDTO 是 stale 诊断出口的专用 DTO（3.5.39 F06）：显式排除 Token 字段。
+type staleOutcomeDTO struct {
+	SourceID int64     `json:"source_id"`
+	Kind     string    `json:"kind"`
+	Outcome  string    `json:"outcome"`
+	Code     int       `json:"code"`
+	At       time.Time `json:"at"`
+	Epoch    uint64    `json:"epoch"`
+	Gen      uint64    `json:"gen"`
+	Rev      int64     `json:"rev"`
+}
+
+func staleOutcomeLabel(o scheduler.Outcome) string {
+	switch o {
+	case scheduler.OutcomeOK:
+		return "ok"
+	case scheduler.OutcomeFail:
+		return "fail"
+	case scheduler.OutcomeMiss, scheduler.OutcomeAuth, scheduler.OutcomeLocalEgress:
+		return "neutral"
+	default:
+		return "other"
+	}
+}
+
+// staleOutcomes 只读诊断出口（3.5.39 F06）：复用 256 条有界环形快照，挂 guard()。
+// 这是有界快照、旧事件会被新事件覆盖，不是持久化审计日志（见 docs/3.5.39-metrics-compat.md）。
+// 查询失败不阻断下载主路径（只读、无副作用）。
+func (s *Server) staleOutcomes(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodGet {
+		w.Header().Set("Allow", "GET")
+		writeJSON(w, 405, map[string]string{"error": "method"})
+		return
+	}
+	items := []staleOutcomeDTO{}
+	if s.sch != nil {
+		for _, e := range s.sch.StaleOutcomeEvents() {
+			items = append(items, staleOutcomeDTO{
+				SourceID: e.SourceID, Kind: e.Kind, Outcome: staleOutcomeLabel(e.Outcome),
+				Code: e.Code, At: e.At, Epoch: e.Epoch, Gen: e.Gen, Rev: e.Rev,
+			})
+		}
 	}
 	writeJSON(w, 200, map[string]any{"items": items})
 }
