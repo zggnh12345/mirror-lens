@@ -1,0 +1,26 @@
+代码基线 commit：42fc9042a108cd9f399fecfdc224c8613a9d4e86
+# git rev-parse <commit>:<path> 42fc904 实测，SAME/DIFF 对照 55aa964
+8c771bd1b0e636c4ed0704f0ff2a55bce78422e6  internal/gateway/parallel.go  SAME-as-55aa964
+11d5dbb9860f2df59a8bf37055cccc203dd133b4  internal/gateway/registryauth.go  SAME-as-55aa964
+e32656947958f688fafe88a9eed178f11f199a0d  internal/gateway/registryprivate.go  DIFF-from-55aa964
+6fa88c524837cbf084d754f62b7e63b629418c08  internal/gateway/authfail.go  DIFF-from-55aa964
+a37c5de0a4cd4514dd64ce1f95aca31f00ed4b76  internal/store/sources.go  DIFF-from-55aa964
+b4cb271416416eb9b9ad309a89ab052af5bacf2e  internal/runner/runner.go  DIFF-from-55aa964
+1176e29f2693ae392798d4bd65b70ed16ca81500  internal/gateway/replica.go  SAME-as-55aa964
+0329b480217a297c8de8758c172deb10943c403c  internal/gateway/crossrun.go  SAME-as-55aa964
+62c089a27ae5ad7abb77197989ba146ba77bd0bd  internal/metrics/metrics.go  SAME-as-55aa964
+f1e1de0da49b4a575586ff0b8b355ebc23be609e  internal/metrics/preflight.go  SAME-as-55aa964
+e6e16624a42de7bbe553b28e299097d68d5484d7  internal/metrics/auth.go  DIFF-from-55aa964
+46635ff7e57db193ea1746fe97f552b27eca8227  internal/scheduler/scheduler.go  SAME-as-55aa964
+fde84cd969200b25075a146bf07ef95a7d1b8643  internal/api/api.go  SAME-as-55aa964
+d89d8f8398bdcd85095a70cde174b56ca4f9b7c6  internal/api/crossregistry.go  SAME-as-55aa964
+b3df203a240f682e710f3decb6c1ce76aecf6607  internal/api/web/index.html  SAME-as-55aa964
+2291fefc710eeb68ec7d1ecab8edb3b2704f3c92  internal/config/config.go  SAME-as-55aa964
+94933658559d4613113fa2d79f6a3d3ea1b6c7d3  internal/version/version.go  DIFF-from-55aa964
+6c3524f579be18aaf4e4be82315c4138c1ec5b24  internal/version/release_target_test.go  DIFF-from-55aa964
+469a36dffbd17573f8dbb422a7ace29ec13cf960  main_r4_test.go  DIFF-from-55aa964
+2b485c10f01b01b07a4e9b4a718e4d5158e83945  scripts/gen_candidate_identity.py  DIFF-from-55aa964
+484a679192d56d7ddd116d5ed7f1ac47717cda72  internal/gateway/gateway.go  SAME-as-55aa964
+8c74a9935b2fb23563679249dbe49df9cce6cd15  internal/adapter/adapter.go  SAME-as-55aa964
+5515870480977264130455242f1be83106c12c69  internal/adapter/registryadapter/registry.go  SAME-as-55aa964
+b4b0dfc8321dc30785719569ea9b97d9049454ab  docs/3.5.38-3.5.39-unattended-delivery-taskbook-R0.11.md  DIFF-from-55aa964

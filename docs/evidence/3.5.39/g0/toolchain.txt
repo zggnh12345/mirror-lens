@@ -1,0 +1,22 @@
+HEAD=42fc9042a108cd9f399fecfdc224c8613a9d4e86
+ENV=PATH(Go bin=/opt/data/tools/go/bin) TMPDIR=/tmp GOTOOLCHAIN=local GOFLAGS=-buildvcs=false
+go.mod:
+go 1.27.3
+CI go-version lines:
+/opt/data/repos/mirror-lens/.github/workflows/test.yml:17:          go-version-file: go.mod
+go version: go version go1.27.3 linux/amd64
+gofmt: /opt/data/tools/go/bin/gofmt
+-rwx------ 1 hermes hermes 3144728 Oct 20 06:20 /opt/data/tools/go/bin/gofmt
+go binary sha256: 5f5eb6d0b2fb6aa0bb5d5f8c5f1c944e0de955c925f0111af92a9d8f79680b5b  /opt/data/tools/go/bin/go
+TMPDIR default btrfs (/opt/data/cache/scratch) TestMigrateModePreserved:
+btrfs_test_RC=1
+--- FAIL: TestMigrateModePreservedDeterministic (0.01s)
+    migrate_mode_test.go:23: 迁移后权限 = 700，期望 640
+--- FAIL: TestMigrateModePreserved (0.01s)
+    migrate_test.go:464: 迁移后权限 = 700，期望 640
+FAIL
+FAIL	github.com/zggnh12345/mirror-lens/internal/config	0.028s
+FAIL
+TMPDIR=/tmp same tests:
+tmp_test_RC=0
+ok  	github.com/zggnh12345/mirror-lens/internal/config	0.023s

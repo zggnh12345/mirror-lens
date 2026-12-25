@@ -1,0 +1,619 @@
+
+--- TEST ---
+2026/12/25 23:12:37 INFO 面板请求 request_id=ebfef9ec6b605033 method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 23:12:37 初始账号已设置: user=a***(4)
+2026/12/25 23:12:37 INFO 面板请求 request_id=a1d4fa187e8ec66c method=POST path=/api/setup status=200 duration_ms=54
+2026/12/25 23:12:37 INFO 面板请求 request_id=1a148a0f7993e949 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:37 INFO 面板请求 request_id=bedac731390aef38 method=POST path=/api/sources status=200 duration_ms=0
+2026/12/25 23:12:37 runner: route endpoint 1: sql: database is closed
+2026/12/25 23:12:37 INFO 面板请求 request_id=d882e226448151c7 method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 23:12:38 初始账号已设置: user=a***(4)
+2026/12/25 23:12:38 INFO 面板请求 request_id=d04835eb8d5b0a6a method=POST path=/api/setup status=200 duration_ms=54
+2026/12/25 23:12:38 INFO 面板请求 request_id=25b40dea0b2c81dc method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:38 INFO 面板请求 request_id=f7d94c5fecc5bb45 method=POST path=/api/sources status=400 duration_ms=0
+2026/12/25 23:12:38 INFO 面板请求 request_id=eaf4af22809aa7aa method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 23:12:38 初始账号已设置: user=a***(4)
+2026/12/25 23:12:38 INFO 面板请求 request_id=1116dbc91eecb06b method=POST path=/api/setup status=200 duration_ms=55
+2026/12/25 23:12:38 INFO 面板请求 request_id=8b19db9e9b11e12a method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:38 INFO 面板请求 request_id=d180b3d6996b22f9 method=POST path=/api/sources status=400 duration_ms=0
+2026/12/25 23:12:38 INFO 面板请求 request_id=25090588fb38c868 method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 23:12:38 初始账号已设置: user=a***(4)
+2026/12/25 23:12:38 INFO 面板请求 request_id=50fa92c74623536f method=POST path=/api/setup status=200 duration_ms=55
+2026/12/25 23:12:38 INFO 面板请求 request_id=4f3855d3da6ad082 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:38 INFO 面板请求 request_id=e9cbb5e6d0ab272c method=POST path=/api/sources status=400 duration_ms=0
+2026/12/25 23:12:38 INFO 面板请求 request_id=141c565783c75ba2 method=POST path=/api/sources status=400 duration_ms=0
+2026/12/25 23:12:38 INFO 面板请求 request_id=d7eaa4572f51e645 method=POST path=/api/sources status=200 duration_ms=0
+2026/12/25 23:12:38 INFO 面板请求 request_id=2aa3bfe883a443b0 method=POST path=/api/sources status=400 duration_ms=0
+2026/12/25 23:12:38 INFO 面板请求 request_id=407bcc73ad351adf method=POST path=/api/sources status=200 duration_ms=0
+2026/12/25 23:12:38 runner: route endpoint 1: sql: database is closed
+2026/12/25 23:12:38 INFO 面板请求 request_id=eb7cbf730bcc4de7 method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 23:12:38 初始账号已设置: user=a***(4)
+2026/12/25 23:12:38 INFO 面板请求 request_id=cab4476165c0cdf2 method=POST path=/api/setup status=200 duration_ms=55
+2026/12/25 23:12:38 INFO 面板请求 request_id=f3994bcf7e9cfec4 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:38 INFO 面板请求 request_id=fb1643bf63721f62 method=POST path=/api/sources status=200 duration_ms=0
+2026/12/25 23:12:38 INFO 面板请求 request_id=3a218895ec719d50 method=PATCH path=/api/sources/1 status=400 duration_ms=0
+2026/12/25 23:12:38 INFO 面板请求 request_id=598ba324ca6d728c method=PATCH path=/api/sources/1 status=400 duration_ms=0
+2026/12/25 23:12:38 INFO 面板请求 request_id=b26e4b50c67f3942 method=PATCH path=/api/sources/1 status=400 duration_ms=0
+2026/12/25 23:12:38 INFO 面板请求 request_id=ef87590d07d16bd5 method=PATCH path=/api/sources/1 status=200 duration_ms=1
+2026/12/25 23:12:38 INFO 面板请求 request_id=4615a8a21dadf2a3 method=PATCH path=/api/sources/1 status=400 duration_ms=0
+2026/12/25 23:12:38 runner: route endpoint 1: sql: database is closed
+2026/12/25 23:12:38 INFO 面板请求 request_id=5b3c517ebfc3ce65 method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 23:12:38 初始账号已设置: user=a***(4)
+2026/12/25 23:12:38 INFO 面板请求 request_id=fe64c9e68b53c4d9 method=POST path=/api/setup status=200 duration_ms=55
+2026/12/25 23:12:38 INFO 面板请求 request_id=7adb6c880efa2bc8 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:38 INFO 面板请求 request_id=95f4fe8ec2a02660 method=POST path=/api/sources status=200 duration_ms=0
+2026/12/25 23:12:38 INFO 面板请求 request_id=6a21a89b983f705c method=POST path=/api/sources/1/hosts status=400 duration_ms=0
+2026/12/25 23:12:38 INFO 面板请求 request_id=cc65017593fe5675 method=POST path=/api/sources/1/hosts status=400 duration_ms=0
+2026/12/25 23:12:38 INFO 面板请求 request_id=1926028df5bb17da method=POST path=/api/sources/1/hosts status=400 duration_ms=0
+2026/12/25 23:12:38 INFO 面板请求 request_id=a1a0549f338558f4 method=POST path=/api/sources/1/hosts status=400 duration_ms=0
+2026/12/25 23:12:38 INFO 面板请求 request_id=c9614c7a3497e6f0 method=POST path=/api/sources/1/hosts status=400 duration_ms=0
+2026/12/25 23:12:38 INFO 面板请求 request_id=6858f75e975e42bb method=POST path=/api/sources/1/hosts status=200 duration_ms=0
+2026/12/25 23:12:38 INFO 面板请求 request_id=9b04797d6193df95 method=POST path=/api/sources/1/hosts status=200 duration_ms=0
+2026/12/25 23:12:38 runner: add check 1/github: sql: database is closed
+2026/12/25 23:12:38 runner: add check 1/docker: sql: database is closed
+2026/12/25 23:12:38 runner: add check 1/ghcr: sql: database is closed
+2026/12/25 23:12:38 runner: bump source generation 1: sql: database is closed
+2026/12/25 23:12:39 INFO 面板请求 request_id=21499b1b087d89e3 method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 23:12:39 初始账号已设置: user=a***(4)
+2026/12/25 23:12:39 INFO 面板请求 request_id=4c63d43240a136c3 method=POST path=/api/setup status=200 duration_ms=54
+2026/12/25 23:12:39 INFO 面板请求 request_id=7cb3700dc8b54c3e method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:39 INFO 面板请求 request_id=e1f2768bac51b452 method=POST path=/api/sources status=400 duration_ms=0
+2026/12/25 23:12:39 INFO 面板请求 request_id=472887d8adff3ddb method=POST path=/api/login status=200 duration_ms=54
+2026/12/25 23:12:39 初始账号已设置: user=a***(4)
+2026/12/25 23:12:39 INFO 面板请求 request_id=602877be1d9e2316 method=POST path=/api/setup status=200 duration_ms=54
+2026/12/25 23:12:39 INFO 面板请求 request_id=8a97c2e6176cabef method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:39 INFO 面板请求 request_id=ee6a06bb42a9bae2 method=PATCH path=/api/sources/1 status=400 duration_ms=0
+2026/12/25 23:12:39 INFO 面板请求 request_id=2444a554511b535c method=PATCH path=/api/sources/1 status=200 duration_ms=1
+2026/12/25 23:12:39 INFO 面板请求 request_id=1eff9750c6f969fa method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 23:12:39 初始账号已设置: user=a***(4)
+2026/12/25 23:12:39 INFO 面板请求 request_id=4edf24ed44fd9a61 method=POST path=/api/setup status=200 duration_ms=55
+2026/12/25 23:12:39 INFO 面板请求 request_id=5dfa1f73c891e9ca method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:39 INFO 面板请求 request_id=15b6c1e3b95f2a3d method=GET path=/api/sources status=403 duration_ms=0
+2026/12/25 23:12:39 INFO 面板请求 request_id=16cd6175db359d62 method=GET path=/api/tokens status=403 duration_ms=0
+2026/12/25 23:12:39 WARN 回源失败 request_id=3a4abb56f4c5ee8a kind=raw cache_key=raw:o/r/main/f.txt error_code=UPSTREAM_CONNECT_FAILED error="Get \"https://raw.githubusercontent.com/o/r/main/f.txt\": 目标地址不允许访问"
+2026/12/25 23:12:40 INFO 面板请求 request_id=4ac130b7f24fecd2 method=POST path=/api/login status=200 duration_ms=54
+2026/12/25 23:12:40 初始账号已设置: user=a***(4)
+2026/12/25 23:12:40 INFO 面板请求 request_id=c082e85e7ad77ef6 method=POST path=/api/setup status=200 duration_ms=54
+2026/12/25 23:12:40 INFO 面板请求 request_id=e9af134a2b01c95a method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:40 INFO 面板请求 request_id=31935e9d42605c7f method=GET path=/api/credentials status=401 duration_ms=0
+2026/12/25 23:12:40 INFO 面板请求 request_id=e785b691ec29de9b method=PUT path=/api/credentials/quay.io status=403 duration_ms=0
+2026/12/25 23:12:40 INFO 面板请求 request_id=6e1b8c783e0ef4ba method=PUT path=/api/credentials/quay.io status=403 duration_ms=0
+2026/12/25 23:12:40 INFO 面板请求 request_id=da9da236afa6b1e7 method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 23:12:40 初始账号已设置: user=a***(4)
+2026/12/25 23:12:40 INFO 面板请求 request_id=7083f397422d2283 method=POST path=/api/setup status=200 duration_ms=55
+2026/12/25 23:12:40 INFO 面板请求 request_id=97d29dd62d7e3990 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:40 INFO 面板请求 request_id=d23caa59b1c8093e method=PUT path=/api/credentials/quay.io status=200 duration_ms=12
+2026/12/25 23:12:40 INFO 面板请求 request_id=8efc293a1b6bc9b8 method=PUT path=/api/credentials/quay.io status=409 duration_ms=0
+2026/12/25 23:12:40 INFO 面板请求 request_id=1a335f066ee40b8f method=PUT path=/api/credentials/quay.io status=409 duration_ms=0
+2026/12/25 23:12:40 INFO 面板请求 request_id=32dd5e0567582f4a method=PUT path=/api/credentials/quay.io status=200 duration_ms=3
+2026/12/25 23:12:40 INFO 面板请求 request_id=7792260aa4f4cdcc method=GET path=/api/credentials status=200 duration_ms=0
+2026/12/25 23:12:40 INFO 面板请求 request_id=b1dc61c54002a961 method=DELETE path=/api/credentials/quay.io status=204 duration_ms=2
+2026/12/25 23:12:40 INFO 面板请求 request_id=77c9e81f995c774b method=DELETE path=/api/credentials/quay.io status=204 duration_ms=0
+2026/12/25 23:12:40 INFO 面板请求 request_id=de3495ad3c1ea8ee method=POST path=/api/login status=200 duration_ms=54
+2026/12/25 23:12:40 初始账号已设置: user=a***(4)
+2026/12/25 23:12:40 INFO 面板请求 request_id=342ffe5c33428ae0 method=POST path=/api/setup status=200 duration_ms=54
+2026/12/25 23:12:40 INFO 面板请求 request_id=cd24b2ccd3718036 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:40 INFO 面板请求 request_id=126f83dfd17917a9 method=PUT path=/api/credentials/lscr.io status=400 duration_ms=0
+2026/12/25 23:12:40 INFO 面板请求 request_id=60202e76e2d27b2f method=PUT path=/api/credentials/registry.gitlab.com status=400 duration_ms=0
+2026/12/25 23:12:40 INFO 面板请求 request_id=a612114b64b8dca6 method=PUT path=/api/credentials/asia-east1-docker.pkg.dev status=400 duration_ms=0
+2026/12/25 23:12:40 INFO 面板请求 request_id=cbdbe3c00e5ee913 method=PUT path=/api/credentials/docker.io status=400 duration_ms=0
+2026/12/25 23:12:41 INFO 面板请求 request_id=117061b0dbb1bc64 method=GET path=/api/cross-registry status=403 duration_ms=0
+2026/12/25 23:12:41 INFO 面板请求 request_id=c649e56b2d6621a1 method=PUT path=/api/cross-registry status=403 duration_ms=0
+2026/12/25 23:12:41 INFO 面板请求 request_id=a2846ea92fd7349d method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 23:12:41 初始账号已设置: user=a***(4)
+2026/12/25 23:12:41 INFO 面板请求 request_id=0570988ee1798bec method=POST path=/api/setup status=200 duration_ms=55
+2026/12/25 23:12:41 INFO 面板请求 request_id=d9ebe3df12c25030 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:41 INFO 面板请求 request_id=c1610e2b0dc65942 method=GET path=/api/cross-registry status=200 duration_ms=0
+2026/12/25 23:12:41 INFO 面板请求 request_id=c3731707919fad6f method=PUT path=/api/cross-registry status=200 duration_ms=0
+2026/12/25 23:12:41 INFO 面板请求 request_id=8c1f3636fede6436 method=GET path=/api/cross-registry status=200 duration_ms=0
+2026/12/25 23:12:41 INFO 面板请求 request_id=46cc16044f857c6a method=PUT path=/api/cross-registry status=400 duration_ms=0
+2026/12/25 23:12:41 INFO 面板请求 request_id=09115810fd94862a method=POST path=/api/login status=200 duration_ms=54
+2026/12/25 23:12:41 初始账号已设置: user=a***(4)
+2026/12/25 23:12:41 INFO 面板请求 request_id=4adeda98627c82fb method=POST path=/api/setup status=200 duration_ms=55
+2026/12/25 23:12:41 INFO 面板请求 request_id=92b2df8531f297a8 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:41 INFO 面板请求 request_id=f964ae6158469b4e method=PUT path=/api/cross-registry status=400 duration_ms=0
+2026/12/25 23:12:41 INFO 面板请求 request_id=edfa2dba31a450d9 method=PUT path=/api/cross-registry status=200 duration_ms=0
+2026/12/25 23:12:41 INFO 面板请求 request_id=bfce4e1e4add3b8d method=PUT path=/api/cross-registry status=200 duration_ms=0
+2026/12/25 23:12:41 INFO 面板请求 request_id=2d23112e8a795a38 method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 23:12:41 初始账号已设置: user=a***(4)
+2026/12/25 23:12:41 INFO 面板请求 request_id=bb356a6e5349f7eb method=POST path=/api/setup status=200 duration_ms=54
+2026/12/25 23:12:41 INFO 面板请求 request_id=1fd975e356b634d1 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:41 INFO 面板请求 request_id=2bca30ffe3246d4f method=GET path=/api/cross-registry status=200 duration_ms=0
+2026/12/25 23:12:41 INFO 面板请求 request_id=bf668491ae01d0f9 method=PUT path=/api/cross-registry status=200 duration_ms=0
+2026/12/25 23:12:41 INFO 面板请求 request_id=2915202d3b643521 method=GET path=/api/cross-registry status=200 duration_ms=0
+2026/12/25 23:12:41 INFO 面板请求 request_id=e934ff9d1f521298 method=PUT path=/api/cross-registry status=200 duration_ms=0
+2026/12/25 23:12:41 INFO 面板请求 request_id=afaa58609986f953 method=GET path=/api/cross-registry status=200 duration_ms=0
+2026/12/25 23:12:41 INFO 面板请求 request_id=57f4f35273d478b0 method=PUT path=/api/cross-registry status=400 duration_ms=0
+2026/12/25 23:12:41 INFO 面板请求 request_id=f2de94ae95dd6246 method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 23:12:41 初始账号已设置: user=a***(4)
+2026/12/25 23:12:41 INFO 面板请求 request_id=d35b5cab414a86cb method=POST path=/api/setup status=200 duration_ms=54
+2026/12/25 23:12:41 INFO 面板请求 request_id=c3fe25f36e7d2c6c method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:41 INFO 面板请求 request_id=e1c40c1892e26ea1 method=GET path=/api/cross-registry status=200 duration_ms=0
+2026/12/25 23:12:41 INFO 面板请求 request_id=702b0f8d11fbf756 method=PUT path=/api/cross-registry status=200 duration_ms=0
+2026/12/25 23:12:41 INFO 面板请求 request_id=a2646265fdcbf62b method=GET path=/api/cross-registry status=200 duration_ms=0
+2026/12/25 23:12:41 INFO 面板请求 request_id=83ce8ef2e6912c58 method=GET path=/api/cross-runs status=403 duration_ms=0
+2026/12/25 23:12:41 INFO 面板请求 request_id=95ec0ef416418667 method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 23:12:42 初始账号已设置: user=a***(4)
+2026/12/25 23:12:42 INFO 面板请求 request_id=035d8b75714e9096 method=POST path=/api/setup status=200 duration_ms=55
+2026/12/25 23:12:42 INFO 面板请求 request_id=74074e5963f74be0 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:42 INFO 面板请求 request_id=ce5f5a2bf3677d0d method=GET path=/api/cross-runs status=200 duration_ms=0
+2026/12/25 23:12:42 INFO 面板请求 request_id=268a25fd158a8454 method=PUT path=/api/cross-runs status=405 duration_ms=0
+2026/12/25 23:12:42 INFO 面板请求 request_id=d1f30120aa2d6130 method=POST path=/api/login status=200 duration_ms=54
+2026/12/25 23:12:42 初始账号已设置: user=a***(4)
+2026/12/25 23:12:42 INFO 面板请求 request_id=a74d743f8e32a6db method=POST path=/api/setup status=200 duration_ms=54
+2026/12/25 23:12:42 INFO 面板请求 request_id=29a89a32d0d6ce29 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:42 INFO 面板请求 request_id=789cc515b6a05877 method=GET path=/api/cross-runs status=200 duration_ms=0
+2026/12/25 23:12:42 INFO 面板请求 request_id=1da59e37127a8b30 method=POST path=/api/login status=200 duration_ms=54
+2026/12/25 23:12:42 INFO 面板请求 request_id=a3fc8601abc87b91 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:42 INFO 面板请求 request_id=8fbcd7368cba0acb method=PUT path=/api/settings status=403 duration_ms=0
+2026/12/25 23:12:42 INFO 面板请求 request_id=e8c7c8be407bc5eb method=PUT path=/api/settings status=403 duration_ms=0
+2026/12/25 23:12:42 INFO 面板请求 request_id=1525f83998075186 method=PUT path=/api/settings status=200 duration_ms=0
+2026/12/25 23:12:42 INFO 面板请求 request_id=92a3cb965aa7a3bf method=GET path=/api/settings status=200 duration_ms=0
+2026/12/25 23:12:42 INFO 面板请求 request_id=dbefcc0ba3b69144 method=POST path=/api/login status=200 duration_ms=54
+2026/12/25 23:12:42 INFO 面板请求 request_id=fc2b954e82d8a002 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:42 INFO 面板请求 request_id=227c11bf0667b0bf method=PUT path=/api/settings status=403 duration_ms=0
+2026/12/25 23:12:42 INFO 面板请求 request_id=78f8b906f90fc578 method=PUT path=/api/settings status=200 duration_ms=0
+2026/12/25 23:12:42 INFO 面板请求 request_id=c9ec8b70f032336e method=POST path=/api/login status=403 duration_ms=0
+2026/12/25 23:12:42 INFO 面板请求 request_id=164500a49450d279 method=POST path=/api/login status=200 duration_ms=54
+2026/12/25 23:12:42 INFO 面板请求 request_id=b36ccce6639d0eff method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:42 INFO 面板请求 request_id=2efbecf752cd95da method=PUT path=/api/settings status=200 duration_ms=0
+2026/12/25 23:12:42 INFO 面板请求 request_id=0c9fc287446dec38 method=PUT path=/api/settings status=403 duration_ms=0
+2026/12/25 23:12:42 INFO 面板请求 request_id=829562d4af304633 method=PUT path=/api/settings status=403 duration_ms=0
+2026/12/25 23:12:42 INFO 面板请求 request_id=b287f045fae6f657 method=PUT path=/api/settings status=403 duration_ms=0
+2026/12/25 23:12:42 INFO 面板请求 request_id=f408e40a5d58ef77 method=PUT path=/api/settings status=200 duration_ms=0
+2026/12/25 23:12:43 INFO 面板请求 request_id=c22536aabe5260d5 method=POST path=/api/login status=200 duration_ms=54
+2026/12/25 23:12:43 INFO 面板请求 request_id=586ae8fac75a989e method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:43 INFO 面板请求 request_id=d4aa6009ad620004 method=PUT path=/api/settings status=200 duration_ms=0
+2026/12/25 23:12:43 INFO 面板请求 request_id=50e60f4e912bd854 method=PUT path=/api/settings status=403 duration_ms=0
+2026/12/25 23:12:43 INFO 面板请求 request_id=722a29b5b5261acc method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 23:12:43 INFO 面板请求 request_id=89776c42a2d6ef65 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:43 INFO 面板请求 request_id=62f896640f2d0220 method=GET path=/api/probe status=405 duration_ms=0
+2026/12/25 23:12:43 INFO 面板请求 request_id=a913e82f2dc93fb2 method=GET path=/api/discover status=405 duration_ms=0
+2026/12/25 23:12:43 登录失败: 192.0.2.1:1234 user=a***(5)
+2026/12/25 23:12:43 INFO 面板请求 request_id=84e055f57b90840f method=POST path=/api/login status=401 duration_ms=55
+2026/12/25 23:12:43 WARN 信任中转 DNS 与已确认钉住地址不一致（保持原 pin，不自动切换） source=relay pinned=1.1.1.1 resolved=8.8.8.8
+2026/12/25 23:12:43 INFO 面板请求 request_id=0b5f747c2957d248 method=POST path=/api/login status=200 duration_ms=54
+2026/12/25 23:12:43 INFO 面板请求 request_id=b43079d94b779fe7 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:43 INFO 面板请求 request_id=5933969a34e3e0ef method=POST path=/api/sources status=200 duration_ms=0
+2026/12/25 23:12:43 INFO 面板请求 request_id=9d8434dc38844bbf method=POST path=/api/sources status=200 duration_ms=1
+2026/12/25 23:12:43 INFO 面板请求 request_id=811f226fb2110368 method=POST path=/api/sources/1/endpoints status=405 duration_ms=0
+2026/12/25 23:12:43 INFO 面板请求 request_id=f65fc416dd344a2a method=GET path=/api/sources/1/endpoints status=200 duration_ms=0
+2026/12/25 23:12:43 INFO 面板请求 request_id=408ca2aaad5712b2 method=PUT path=/api/sources/1/endpoints status=200 duration_ms=1
+2026/12/25 23:12:43 INFO 面板请求 request_id=515c1858b784e29a method=GET path=/api/sources/1/endpoints status=200 duration_ms=0
+2026/12/25 23:12:43 runner: add check 1/github: sql: database is closed
+2026/12/25 23:12:43 runner: add check 1/ghcr: sql: database is closed
+2026/12/25 23:12:43 runner: add check 1/docker: sql: database is closed
+2026/12/25 23:12:43 runner: bump source generation 1: sql: database is closed
+2026/12/25 23:12:43 runner: add check 2/github: sql: database is closed
+2026/12/25 23:12:43 runner: add check 2/ghcr: sql: database is closed
+2026/12/25 23:12:43 runner: add check 2/docker: sql: database is closed
+2026/12/25 23:12:43 runner: bump source generation 2: sql: database is closed
+2026/12/25 23:12:43 INFO 面板请求 request_id=6b090c43bb1d1d50 method=POST path=/api/login status=200 duration_ms=54
+2026/12/25 23:12:43 INFO 面板请求 request_id=89334027af501540 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:43 INFO 面板请求 request_id=a3f8f7fcf443d807 method=POST path=/api/sources status=200 duration_ms=0
+2026/12/25 23:12:43 INFO 面板请求 request_id=faaae3cf024332e9 method=POST path=/api/sources status=200 duration_ms=0
+2026/12/25 23:12:43 INFO 面板请求 request_id=9d74411c63b383c5 method=GET path=/api/sources/1/endpoints status=200 duration_ms=1
+2026/12/25 23:12:43 INFO 面板请求 request_id=03f6d4619e70adf3 method=PUT path=/api/sources/1/endpoints status=200 duration_ms=1
+2026/12/25 23:12:43 INFO 面板请求 request_id=87269c3da9523c59 method=GET path=/api/sources/1/endpoints status=200 duration_ms=0
+2026/12/25 23:12:43 INFO 面板请求 request_id=dada78b8a3e421a2 method=PUT path=/api/sources/1/endpoints status=409 duration_ms=0
+2026/12/25 23:12:43 runner: add check 2/docker: sql: database is closed
+2026/12/25 23:12:43 runner: add check 2/github: sql: database is closed
+2026/12/25 23:12:43 runner: add check 2/ghcr: sql: database is closed
+2026/12/25 23:12:43 runner: bump source generation 2: sql: database is closed
+2026/12/25 23:12:43 runner: add check 1/github: sql: database is closed
+2026/12/25 23:12:43 runner: add check 1/ghcr: sql: database is closed
+2026/12/25 23:12:43 runner: add check 1/docker: sql: database is closed
+2026/12/25 23:12:43 runner: bump source generation 1: sql: database is closed
+2026/12/25 23:12:44 INFO 面板请求 request_id=36ab1679276cc0bc method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 23:12:44 初始账号已设置: user=a***(4)
+2026/12/25 23:12:44 INFO 面板请求 request_id=c1cbda5abdd54c79 method=POST path=/api/setup status=200 duration_ms=55
+2026/12/25 23:12:44 INFO 面板请求 request_id=74454be93282fbcf method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:44 INFO 面板请求 request_id=a532094cb797c90e method=PATCH path=/api/sources/1 status=400 duration_ms=0
+2026/12/25 23:12:44 INFO 面板请求 request_id=fa21c796d52deedd method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 23:12:44 初始账号已设置: user=a***(4)
+2026/12/25 23:12:44 INFO 面板请求 request_id=527d71b0b39c11c8 method=POST path=/api/setup status=200 duration_ms=55
+2026/12/25 23:12:44 INFO 面板请求 request_id=314947ed2ec0b611 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:44 INFO 面板请求 request_id=7e7d8b76c8bbc279 method=PATCH path=/api/sources/1 status=200 duration_ms=0
+2026/12/25 23:12:44 INFO 面板请求 request_id=3c29560af7ad6f13 method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 23:12:44 初始账号已设置: user=a***(4)
+2026/12/25 23:12:44 INFO 面板请求 request_id=f9389a007a448f68 method=POST path=/api/setup status=200 duration_ms=54
+2026/12/25 23:12:44 INFO 面板请求 request_id=0b52486dda8edfe4 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:44 INFO 面板请求 request_id=12aa188d253dc28c method=PATCH path=/api/sources/1 status=400 duration_ms=0
+2026/12/25 23:12:44 INFO 面板请求 request_id=230f6e13a8b88b3d method=POST path=/api/login status=200 duration_ms=54
+2026/12/25 23:12:44 初始账号已设置: user=a***(4)
+2026/12/25 23:12:44 INFO 面板请求 request_id=61e55310d782ecdc method=POST path=/api/setup status=200 duration_ms=54
+2026/12/25 23:12:44 INFO 面板请求 request_id=0e20b2535ceb7f5f method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:44 INFO 面板请求 request_id=af28e983c77359f2 method=PATCH path=/api/sources/1 status=200 duration_ms=0
+2026/12/25 23:12:44 INFO 面板请求 request_id=0ed86b0460014fe6 method=PATCH path=/api/nodes/1 status=400 duration_ms=0
+2026/12/25 23:12:44 INFO 面板请求 request_id=ea0d70153159c666 method=POST path=/api/login status=200 duration_ms=54
+2026/12/25 23:12:44 初始账号已设置: user=a***(4)
+2026/12/25 23:12:44 INFO 面板请求 request_id=d1a1d7777f184298 method=POST path=/api/setup status=200 duration_ms=55
+2026/12/25 23:12:45 INFO 面板请求 request_id=4647be5c3d78ff08 method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 23:12:45 INFO 面板请求 request_id=01e4096c760fdbc8 method=GET path=/api/export status=200 duration_ms=0
+2026/12/25 23:12:45 INFO 面板请求 request_id=79248cfe136818f5 method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 23:12:45 初始账号已设置: user=a***(4)
+2026/12/25 23:12:45 INFO 面板请求 request_id=29d6d936e11a43fd method=POST path=/api/setup status=200 duration_ms=55
+2026/12/25 23:12:45 INFO 面板请求 request_id=7fafb65d9a05289a method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:45 INFO 面板请求 request_id=c6497e7ec34e1696 method=PATCH path=/api/sources/1 status=400 duration_ms=0
+2026/12/25 23:12:45 INFO 面板请求 request_id=c91cd21d59c7fe7f method=PATCH path=/api/sources/1 status=200 duration_ms=0
+2026/12/25 23:12:45 INFO 面板请求 request_id=3f12e18117d45563 method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 23:12:45 初始账号已设置: user=a***(4)
+2026/12/25 23:12:45 INFO 面板请求 request_id=abfe0b45992a7135 method=POST path=/api/setup status=200 duration_ms=55
+2026/12/25 23:12:45 INFO 面板请求 request_id=c702bf1a8646b900 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:45 INFO 面板请求 request_id=b91976470774de87 method=POST path=/api/sched-order status=200 duration_ms=1
+2026/12/25 23:12:45 INFO 面板请求 request_id=42327fd6747aca65 method=POST path=/api/login status=200 duration_ms=54
+2026/12/25 23:12:45 初始账号已设置: user=a***(4)
+2026/12/25 23:12:45 INFO 面板请求 request_id=cddb23cfddbaaa26 method=POST path=/api/setup status=200 duration_ms=54
+2026/12/25 23:12:45 INFO 面板请求 request_id=5f81cb285a86098b method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:45 INFO 面板请求 request_id=06e69e1c1763fad6 method=POST path=/api/sched-order status=200 duration_ms=0
+2026/12/25 23:12:45 INFO 面板请求 request_id=12ec5f3ffb038f35 method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 23:12:45 初始账号已设置: user=a***(4)
+2026/12/25 23:12:45 INFO 面板请求 request_id=f25a9dc097e61b01 method=POST path=/api/setup status=200 duration_ms=55
+2026/12/25 23:12:45 INFO 面板请求 request_id=77a76a7552abf72a method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:45 调度：候选为空 kind=git raw=0 通过TTL=0 出列表=0（guard 之后 0）
+2026/12/25 23:12:45 调度：候选为空(缓存) kind=git 缓存=0 TTL后=0 出列表=0 guard耗尽=0
+2026/12/25 23:12:45 调度：候选为空(缓存) kind=git 缓存=0 TTL后=0 出列表=0 guard耗尽=0
+2026/12/25 23:12:45 调度：候选为空(缓存) kind=git 缓存=0 TTL后=0 出列表=0 guard耗尽=0
+2026/12/25 23:12:45 调度：候选为空(缓存) kind=git 缓存=0 TTL后=0 出列表=0 guard耗尽=0
+2026/12/25 23:12:45 调度：候选为空(缓存) kind=git 缓存=0 TTL后=0 出列表=0 guard耗尽=0
+2026/12/25 23:12:45 调度：候选为空(缓存) kind=git 缓存=0 TTL后=0 出列表=0 guard耗尽=0
+2026/12/25 23:12:45 调度：候选为空(缓存) kind=git 缓存=0 TTL后=0 出列表=0 guard耗尽=0
+2026/12/25 23:12:45 调度：候选为空(缓存) kind=git 缓存=0 TTL后=0 出列表=0 guard耗尽=0
+2026/12/25 23:12:45 调度：候选为空(缓存) kind=git 缓存=0 TTL后=0 出列表=0 guard耗尽=0
+2026/12/25 23:12:45 调度：候选为空(缓存) kind=git 缓存=0 TTL后=0 出列表=0 guard耗尽=0
+2026/12/25 23:12:45 调度：候选为空(缓存) kind=git 缓存=0 TTL后=0 出列表=0 guard耗尽=0
+2026/12/25 23:12:45 调度：候选为空(缓存) kind=git 缓存=0 TTL后=0 出列表=0 guard耗尽=0
+2026/12/25 23:12:45 调度：候选为空(缓存) kind=git 缓存=0 TTL后=0 出列表=0 guard耗尽=0
+2026/12/25 23:12:45 调度：候选为空(缓存) kind=git 缓存=0 TTL后=0 出列表=0 guard耗尽=0
+2026/12/25 23:12:45 调度：候选为空(缓存) kind=git 缓存=0 TTL后=0 出列表=0 guard耗尽=0
+2026/12/25 23:12:45 调度：候选为空(缓存) kind=git 缓存=0 TTL后=0 出列表=0 guard耗尽=0
+2026/12/25 23:12:45 调度：候选为空(缓存) kind=git 缓存=0 TTL后=0 出列表=0 guard耗尽=0
+2026/12/25 23:12:45 调度：候选为空(缓存) kind=git 缓存=0 TTL后=0 出列表=0 guard耗尽=0
+2026/12/25 23:12:45 调度：候选为空(缓存) kind=git 缓存=0 TTL后=0 出列表=0 guard耗尽=0
+2026/12/25 23:12:45 INFO 面板请求 request_id=0c89613744a9a327 method=GET path=/api/accel/stats status=200 duration_ms=7
+2026/12/25 23:12:45 INFO 面板请求 request_id=651b0858c1b08001 method=GET path=/api/accel/stats status=200 duration_ms=7
+2026/12/25 23:12:45 INFO 面板请求 request_id=e48878bdcf61e218 method=GET path=/api/accel/stats status=200 duration_ms=7
+2026/12/25 23:12:45 INFO 面板请求 request_id=b57093e5dfb47d0e method=GET path=/api/accel/stats status=200 duration_ms=7
+2026/12/25 23:12:45 INFO 面板请求 request_id=7c913e1f06683ba4 method=GET path=/api/accel/stats status=200 duration_ms=7
+2026/12/25 23:12:45 INFO 面板请求 request_id=130ba05e1bba8c54 method=GET path=/api/accel/stats status=200 duration_ms=7
+2026/12/25 23:12:45 INFO 面板请求 request_id=8a45b5de292f33d6 method=GET path=/api/accel/stats status=200 duration_ms=7
+2026/12/25 23:12:45 INFO 面板请求 request_id=650db403726bf9e0 method=GET path=/api/accel/stats status=200 duration_ms=7
+2026/12/25 23:12:45 INFO 面板请求 request_id=eb9deb8412d3af9e method=GET path=/api/accel/stats status=200 duration_ms=7
+2026/12/25 23:12:45 INFO 面板请求 request_id=fb737f5be8095e0e method=GET path=/api/accel/stats status=200 duration_ms=7
+2026/12/25 23:12:45 INFO 面板请求 request_id=d0cbe3c350392474 method=GET path=/api/accel/stats status=200 duration_ms=7
+2026/12/25 23:12:45 INFO 面板请求 request_id=e2ba2b7257ae0d08 method=GET path=/api/accel/stats status=200 duration_ms=7
+2026/12/25 23:12:45 INFO 面板请求 request_id=6f2c53c9a58488e3 method=GET path=/api/accel/stats status=200 duration_ms=7
+2026/12/25 23:12:45 INFO 面板请求 request_id=26d58bb5075a8330 method=GET path=/api/accel/stats status=200 duration_ms=7
+2026/12/25 23:12:45 INFO 面板请求 request_id=103f840359eae1a0 method=GET path=/api/accel/stats status=200 duration_ms=7
+2026/12/25 23:12:45 INFO 面板请求 request_id=69a6f8d670062b6c method=GET path=/api/accel/stats status=200 duration_ms=7
+2026/12/25 23:12:45 INFO 面板请求 request_id=10ba16d1915d546b method=GET path=/api/accel/stats status=200 duration_ms=7
+2026/12/25 23:12:45 INFO 面板请求 request_id=21da87b10f8b14ed method=GET path=/api/accel/stats status=200 duration_ms=7
+2026/12/25 23:12:45 INFO 面板请求 request_id=99501de05110aec7 method=GET path=/api/accel/stats status=200 duration_ms=7
+2026/12/25 23:12:45 INFO 面板请求 request_id=2c387929a938d7e2 method=GET path=/api/accel/stats status=200 duration_ms=7
+2026/12/25 23:12:46 INFO 面板请求 request_id=1b3c056edc64fa49 method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 23:12:46 初始账号已设置: user=a***(4)
+2026/12/25 23:12:46 INFO 面板请求 request_id=b2931efc3131ad61 method=POST path=/api/setup status=200 duration_ms=55
+2026/12/25 23:12:46 INFO 面板请求 request_id=d72c43d78bd3f258 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:46 INFO 面板请求 request_id=0186a2fb8407c79a method=POST path=/api/sched-order status=200 duration_ms=0
+2026/12/25 23:12:46 INFO 面板请求 request_id=1eea75fcb1aae8c1 method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 23:12:46 初始账号已设置: user=a***(4)
+2026/12/25 23:12:46 INFO 面板请求 request_id=25640d877ed1e825 method=POST path=/api/setup status=200 duration_ms=54
+2026/12/25 23:12:46 INFO 面板请求 request_id=90167e1c105ac4fc method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:46 INFO 面板请求 request_id=898e79ea4e2ed682 method=POST path=/api/sched-order status=200 duration_ms=0
+2026/12/25 23:12:46 INFO 面板请求 request_id=e83ea30bcef371a2 method=POST path=/api/sched-order status=200 duration_ms=0
+2026/12/25 23:12:46 INFO 面板请求 request_id=70273987e611ebc5 method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 23:12:46 初始账号已设置: user=a***(4)
+2026/12/25 23:12:46 INFO 面板请求 request_id=70e8de19e8588cfe method=POST path=/api/setup status=200 duration_ms=54
+2026/12/25 23:12:46 INFO 面板请求 request_id=7fee596dc81536b6 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:46 INFO 面板请求 request_id=be318ebe0478b933 method=POST path=/api/sched-order status=200 duration_ms=1
+2026/12/25 23:12:46 INFO 面板请求 request_id=66c4ba1ca744f33e method=POST path=/api/sched-order status=200 duration_ms=1
+2026/12/25 23:12:46 INFO 面板请求 request_id=603ea6f2f304ba0b method=POST path=/api/login status=200 duration_ms=54
+2026/12/25 23:12:46 初始账号已设置: user=a***(4)
+2026/12/25 23:12:46 INFO 面板请求 request_id=faf43ea7b3959444 method=POST path=/api/setup status=200 duration_ms=55
+2026/12/25 23:12:46 INFO 面板请求 request_id=68c0dc2bebef1b6b method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:46 INFO 面板请求 request_id=da401b6c177e4d05 method=POST path=/api/sources status=400 duration_ms=0
+2026/12/25 23:12:46 INFO 面板请求 request_id=c2fde932bb0e9088 method=POST path=/api/sources status=400 duration_ms=0
+2026/12/25 23:12:46 INFO 面板请求 request_id=d7ae97b98508b314 method=POST path=/api/sources status=400 duration_ms=0
+2026/12/25 23:12:46 INFO 面板请求 request_id=f70df8f5142307e2 method=POST path=/api/sources status=400 duration_ms=0
+2026/12/25 23:12:46 INFO 面板请求 request_id=e8e05ef2cf6831cd method=POST path=/api/sources status=400 duration_ms=0
+2026/12/25 23:12:46 INFO 面板请求 request_id=8f551f70ea2839b2 method=POST path=/api/sources status=400 duration_ms=0
+2026/12/25 23:12:46 INFO 面板请求 request_id=c7b6011245408ea0 method=POST path=/api/login status=200 duration_ms=54
+2026/12/25 23:12:46 初始账号已设置: user=a***(4)
+2026/12/25 23:12:46 INFO 面板请求 request_id=d83c87da49f10e83 method=POST path=/api/setup status=200 duration_ms=54
+2026/12/25 23:12:46 INFO 面板请求 request_id=734dfe49d38ab763 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:46 INFO 面板请求 request_id=ea03891d74869875 method=POST path=/api/sources status=400 duration_ms=0
+2026/12/25 23:12:46 INFO 面板请求 request_id=bef1ad87df6e15e6 method=POST path=/api/sources status=400 duration_ms=0
+2026/12/25 23:12:47 INFO 面板请求 request_id=04d18646894a4a2a method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 23:12:47 初始账号已设置: user=a***(4)
+2026/12/25 23:12:47 INFO 面板请求 request_id=6724cc02dd5b262b method=POST path=/api/setup status=200 duration_ms=55
+2026/12/25 23:12:47 INFO 面板请求 request_id=9caab2ca3d3e2fc1 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:47 INFO 面板请求 request_id=463d63103556d1f2 method=POST path=/api/sources status=400 duration_ms=0
+2026/12/25 23:12:47 INFO 面板请求 request_id=e8eb50fff1c3fc9c method=POST path=/api/sources status=400 duration_ms=0
+2026/12/25 23:12:47 INFO 面板请求 request_id=a76d0f33a5ed9a5b method=POST path=/api/sources status=400 duration_ms=0
+2026/12/25 23:12:47 INFO 面板请求 request_id=96a06f23ecd3fb03 method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 23:12:47 初始账号已设置: user=a***(4)
+2026/12/25 23:12:47 INFO 面板请求 request_id=61c214e9190ee839 method=POST path=/api/setup status=200 duration_ms=54
+2026/12/25 23:12:47 INFO 面板请求 request_id=e26a3258d558c5f4 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:47 INFO 面板请求 request_id=ca62b2cb617b0341 method=POST path=/api/sources status=200 duration_ms=0
+2026/12/25 23:12:47 INFO 面板请求 request_id=f13b85c5e36b69fd method=PATCH path=/api/sources/1 status=400 duration_ms=0
+2026/12/25 23:12:47 INFO 面板请求 request_id=35efdb4089dc7c93 method=PATCH path=/api/sources/1 status=400 duration_ms=0
+2026/12/25 23:12:47 INFO 面板请求 request_id=758a9250de733ee8 method=PATCH path=/api/sources/1 status=400 duration_ms=0
+2026/12/25 23:12:47 INFO 面板请求 request_id=7c5caa30c4802d38 method=PATCH path=/api/sources/1 status=400 duration_ms=0
+2026/12/25 23:12:47 INFO 面板请求 request_id=2230d657c4b07a08 method=PATCH path=/api/sources/1 status=400 duration_ms=0
+2026/12/25 23:12:47 INFO 面板请求 request_id=81ba8e865bb65107 method=PATCH path=/api/sources/1 status=400 duration_ms=0
+2026/12/25 23:12:47 INFO 面板请求 request_id=c137c0aa1c7b6a49 method=PATCH path=/api/sources/1 status=400 duration_ms=0
+2026/12/25 23:12:47 runner: route endpoint 1: sql: database is closed
+2026/12/25 23:12:47 INFO 面板请求 request_id=dd508afc2dd233be method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 23:12:47 初始账号已设置: user=a***(4)
+2026/12/25 23:12:47 INFO 面板请求 request_id=2dcc9b4750279d02 method=POST path=/api/setup status=200 duration_ms=55
+2026/12/25 23:12:47 INFO 面板请求 request_id=160a189b38a2c82c method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:47 INFO 面板请求 request_id=e93c1706ee9e6500 method=POST path=/api/sources status=200 duration_ms=0
+2026/12/25 23:12:47 INFO 面板请求 request_id=548322cc55edaa0c method=POST path=/api/sources/1/hosts status=200 duration_ms=1
+2026/12/25 23:12:47 INFO 面板请求 request_id=1b0dad4eedf0f48e method=POST path=/api/sources/1/hosts status=200 duration_ms=0
+2026/12/25 23:12:47 INFO 面板请求 request_id=ccf9951817ad2c09 method=POST path=/api/sources/1/hosts status=200 duration_ms=0
+2026/12/25 23:12:47 INFO 面板请求 request_id=8ac8d6bfe4b4d913 method=POST path=/api/sources/1/hosts status=200 duration_ms=0
+2026/12/25 23:12:47 INFO 面板请求 request_id=d7dc578c2cbeefc1 method=POST path=/api/sources/1/hosts status=400 duration_ms=0
+2026/12/25 23:12:47 INFO 面板请求 request_id=35339efc108e65e8 method=POST path=/api/sources/1/hosts status=400 duration_ms=0
+2026/12/25 23:12:47 INFO 面板请求 request_id=cf88776f8dc71076 method=POST path=/api/sources/1/hosts status=400 duration_ms=0
+2026/12/25 23:12:47 INFO 面板请求 request_id=8ce5b1aecc86790b method=POST path=/api/sources/1/hosts status=400 duration_ms=0
+2026/12/25 23:12:47 INFO 面板请求 request_id=9503afec3dcbf3f6 method=POST path=/api/sources/1/hosts status=400 duration_ms=0
+2026/12/25 23:12:47 runner: add check 1/github: sql: database is closed
+2026/12/25 23:12:47 runner: add check 1/docker: sql: database is closed
+2026/12/25 23:12:47 runner: add check 1/ghcr: sql: database is closed
+2026/12/25 23:12:47 runner: bump source generation 1: sql: database is closed
+2026/12/25 23:12:47 INFO 面板请求 request_id=8e778df3b9c529c0 method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 23:12:47 初始账号已设置: user=a***(4)
+2026/12/25 23:12:47 INFO 面板请求 request_id=66c6bcacdda24a0c method=POST path=/api/setup status=200 duration_ms=55
+2026/12/25 23:12:47 INFO 面板请求 request_id=eff75ef83da2355f method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:47 INFO 面板请求 request_id=e3daf7a05c9ce443 method=PATCH path=/api/sources/1 status=200 duration_ms=0
+2026/12/25 23:12:47 调度：候选为空 kind=docker raw=0 通过TTL=0 出列表=0（guard 之后 0）
+2026/12/25 23:12:47 INFO 面板请求 request_id=2208265211f32da2 method=PATCH path=/api/sources/1 status=200 duration_ms=0
+2026/12/25 23:12:47 INFO 面板请求 request_id=f18ad1fe55add146 method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 23:12:48 初始账号已设置: user=a***(4)
+2026/12/25 23:12:48 INFO 面板请求 request_id=1b59ac5e69c7291a method=POST path=/api/setup status=200 duration_ms=55
+2026/12/25 23:12:48 INFO 面板请求 request_id=c7e98fc5ed26fa6e method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:48 INFO 面板请求 request_id=449c0c45a1201887 method=PATCH path=/api/sources/1 status=200 duration_ms=0
+2026/12/25 23:12:48 INFO 面板请求 request_id=8a4a0b2e2d8bef27 method=PATCH path=/api/sources/1 status=400 duration_ms=0
+2026/12/25 23:12:48 INFO 面板请求 request_id=bb58099a7acf5fdf method=PATCH path=/api/sources/1 status=400 duration_ms=0
+2026/12/25 23:12:48 INFO 面板请求 request_id=7f07da31ddd6bb99 method=POST path=/api/login status=200 duration_ms=54
+2026/12/25 23:12:48 初始账号已设置: user=a***(4)
+2026/12/25 23:12:48 INFO 面板请求 request_id=66085793dc2e2199 method=POST path=/api/setup status=200 duration_ms=54
+2026/12/25 23:12:48 INFO 面板请求 request_id=60b56be41f956495 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:48 INFO 面板请求 request_id=67a7b2962c613732 method=GET path=/api/sources status=200 duration_ms=0
+2026/12/25 23:12:48 INFO 面板请求 request_id=54de50c0a40d8999 method=POST path=/api/login status=200 duration_ms=54
+2026/12/25 23:12:48 初始账号已设置: user=a***(4)
+2026/12/25 23:12:48 INFO 面板请求 request_id=e99d82d2cfa9f974 method=POST path=/api/setup status=200 duration_ms=54
+2026/12/25 23:12:48 INFO 面板请求 request_id=219933a7ad5df8a1 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:48 INFO 面板请求 request_id=e07fae1d7a5781f6 method=GET path=/api/merge/plan status=400 duration_ms=0
+2026/12/25 23:12:48 INFO 面板请求 request_id=950c69edf1336eae method=GET path=/api/merge/plan status=200 duration_ms=0
+2026/12/25 23:12:48 INFO 面板请求 request_id=863e1ac97eaee7c1 method=GET path=/api/merge/plan status=404 duration_ms=0
+2026/12/25 23:12:48 INFO 面板请求 request_id=2ea49394d1ce04c3 method=POST path=/api/login status=200 duration_ms=54
+2026/12/25 23:12:48 INFO 面板请求 request_id=3a200a8958567a1e method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:48 INFO 面板请求 request_id=f318b48ab78eedf1 method=POST path=/api/sources status=200 duration_ms=0
+2026/12/25 23:12:48 INFO 面板请求 request_id=22c9518d52070606 method=POST path=/api/sources status=200 duration_ms=0
+2026/12/25 23:12:48 INFO 面板请求 request_id=d1cf395be1431774 method=POST path=/api/sources/1/merge status=403 duration_ms=0
+2026/12/25 23:12:48 INFO 面板请求 request_id=54e80299daa01292 method=POST path=/api/sources/1/merge status=400 duration_ms=0
+2026/12/25 23:12:48 INFO 面板请求 request_id=5d8c3c233839d55a method=POST path=/api/sources/1/merge status=400 duration_ms=0
+2026/12/25 23:12:48 INFO 面板请求 request_id=490250bb2f7ea749 method=POST path=/api/sources/1/merge status=400 duration_ms=0
+2026/12/25 23:12:48 INFO 面板请求 request_id=3303108918f4ebeb method=POST path=/api/sources/1/merge status=404 duration_ms=0
+2026/12/25 23:12:48 INFO 面板请求 request_id=9272bc8124cdc1d6 method=POST path=/api/sources/1/merge status=409 duration_ms=0
+2026/12/25 23:12:48 runner: route endpoint 1: sql: database is closed
+2026/12/25 23:12:48 runner: route endpoint 2: sql: database is closed
+2026/12/25 23:12:49 INFO 面板请求 request_id=f9d6aa644def43ce method=POST path=/api/login status=200 duration_ms=54
+2026/12/25 23:12:49 INFO 面板请求 request_id=f1179991f7bd3fc7 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:49 INFO 面板请求 request_id=77bf27b6af2feaf2 method=POST path=/api/sources status=200 duration_ms=0
+2026/12/25 23:12:49 INFO 面板请求 request_id=0f6aa6773cec6e45 method=POST path=/api/sources status=200 duration_ms=0
+2026/12/25 23:12:49 INFO 面板请求 request_id=54f76cb712e0b2f9 method=PATCH path=/api/sources/2 status=410 duration_ms=0
+2026/12/25 23:12:49 INFO 面板请求 request_id=4780e0a8c40dbbc1 method=PATCH path=/api/sources/1 status=200 duration_ms=0
+2026/12/25 23:12:49 runner: route endpoint 1: sql: database is closed
+2026/12/25 23:12:49 runner: route endpoint 2: sql: database is closed
+2026/12/25 23:12:49 INFO 面板请求 request_id=a3de542eb3d96301 method=POST path=/api/login status=200 duration_ms=54
+2026/12/25 23:12:49 初始账号已设置: user=a***(4)
+2026/12/25 23:12:49 INFO 面板请求 request_id=4de57bb18e487ce2 method=POST path=/api/setup status=200 duration_ms=54
+2026/12/25 23:12:49 INFO 面板请求 request_id=859e9f3b56f9b17f method=GET path=/api/metrics status=200 duration_ms=0
+2026/12/25 23:12:49 INFO 面板请求 request_id=185dd0f9587ca7fc method=GET path=/api/metrics status=200 duration_ms=0
+2026/12/25 23:12:49 INFO 面板请求 request_id=f7c0dc2b3716a9ed method=GET path=/api/metrics status=401 duration_ms=0
+2026/12/25 23:12:49 INFO 面板请求 request_id=bbd4be55dfda9da1 method=POST path=/api/login status=200 duration_ms=54
+2026/12/25 23:12:49 INFO 面板请求 request_id=8ff69fa4ed9d9275 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:49 INFO 面板请求 request_id=6a3a2479e929c049 method=POST path=/api/sources status=200 duration_ms=0
+2026/12/25 23:12:49 INFO 面板请求 request_id=88c0e521b1025c39 method=POST path=/api/sources status=200 duration_ms=1
+2026/12/25 23:12:49 INFO 面板请求 request_id=b1e8f69f84f1b680 method=GET path=/api/nodes status=200 duration_ms=1
+2026/12/25 23:12:49 INFO 面板请求 request_id=01f60267f13fe4b1 method=GET path=/api/sources status=200 duration_ms=1
+2026/12/25 23:12:49 INFO 面板请求 request_id=5b1f11f96ff3f21c method=GET path=/api/nodes/1/endpoints status=200 duration_ms=0
+2026/12/25 23:12:49 INFO 面板请求 request_id=2b6dfdea791302ad method=POST path=/api/nodes/merge status=403 duration_ms=0
+2026/12/25 23:12:49 INFO 面板请求 request_id=683551f15129edc0 method=POST path=/api/nodes/merge status=400 duration_ms=0
+2026/12/25 23:12:49 INFO 面板请求 request_id=b8371eac7f31aa10 method=POST path=/api/nodes/merge status=400 duration_ms=0
+2026/12/25 23:12:49 INFO 面板请求 request_id=17bbf6554f5e6169 method=POST path=/api/nodes/merge status=409 duration_ms=0
+2026/12/25 23:12:49 INFO 面板请求 request_id=949c16d10b632d1c method=GET path=/api/nodes/2 status=410 duration_ms=0
+2026/12/25 23:12:49 runner: add check 1/ghcr: sql: database is closed
+2026/12/25 23:12:49 runner: add check 1/docker: sql: database is closed
+2026/12/25 23:12:49 runner: add check 1/github: sql: database is closed
+2026/12/25 23:12:49 runner: bump source generation 1: sql: database is closed
+2026/12/25 23:12:49 runner: add check 2/github: sql: database is closed
+2026/12/25 23:12:49 runner: add check 2/docker: sql: database is closed
+2026/12/25 23:12:49 runner: add check 2/ghcr: sql: database is closed
+2026/12/25 23:12:49 runner: bump source generation 2: sql: database is closed
+2026/12/25 23:12:49 INFO 面板请求 request_id=d2be32e631612493 method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 23:12:50 初始账号已设置: user=a***(4)
+2026/12/25 23:12:50 INFO 面板请求 request_id=2581e158a194fc4b method=POST path=/api/setup status=200 duration_ms=54
+2026/12/25 23:12:50 INFO 面板请求 request_id=6002c5b15abad8db method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:50 INFO 面板请求 request_id=4ced16c508d0adbe method=POST path=/api/sources status=400 duration_ms=0
+2026/12/25 23:12:50 INFO 面板请求 request_id=95281e63ed85b0bc method=POST path=/api/sources status=400 duration_ms=0
+2026/12/25 23:12:50 INFO 面板请求 request_id=826dc06fb9005e2d method=POST path=/api/sources status=400 duration_ms=0
+2026/12/25 23:12:50 INFO 面板请求 request_id=613484bc7c8df503 method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 23:12:50 初始账号已设置: user=a***(4)
+2026/12/25 23:12:50 INFO 面板请求 request_id=9baf78106568cf29 method=POST path=/api/setup status=200 duration_ms=55
+2026/12/25 23:12:50 INFO 面板请求 request_id=950e3d4a11b1c3b6 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:50 INFO 面板请求 request_id=899f7d7223894169 method=POST path=/api/sources status=200 duration_ms=0
+2026/12/25 23:12:50 runner: route endpoint 1: sql: database is closed
+2026/12/25 23:12:50 INFO 面板请求 request_id=a1aa85ecef3e4bbb method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 23:12:50 初始账号已设置: user=a***(4)
+2026/12/25 23:12:50 INFO 面板请求 request_id=92d6d0ccda67385b method=POST path=/api/setup status=200 duration_ms=55
+2026/12/25 23:12:50 INFO 面板请求 request_id=b126c2b9fbf714ee method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:50 INFO 面板请求 request_id=5ead48a50977c21f method=POST path=/api/sources status=200 duration_ms=0
+2026/12/25 23:12:50 INFO 面板请求 request_id=6264f7033452d019 method=PATCH path=/api/sources/1 status=400 duration_ms=0
+2026/12/25 23:12:50 runner: route endpoint 1: sql: database is closed
+2026/12/25 23:12:50 INFO 面板请求 request_id=5b733ecf83cb7902 method=POST path=/api/login status=200 duration_ms=54
+2026/12/25 23:12:50 初始账号已设置: user=a***(4)
+2026/12/25 23:12:50 INFO 面板请求 request_id=586e470cc276ddc4 method=POST path=/api/setup status=200 duration_ms=52
+2026/12/25 23:12:50 INFO 面板请求 request_id=658e3d6b0469ba50 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:50 INFO 面板请求 request_id=1a438d010270bd85 method=GET path=/api/policies status=200 duration_ms=0
+2026/12/25 23:12:50 INFO 面板请求 request_id=2a9412a27b7da71b method=GET path=/api/policies status=200 duration_ms=0
+2026/12/25 23:12:50 INFO 面板请求 request_id=4882e5beab4b297e method=PUT path=/api/policies/1 status=409 duration_ms=0
+2026/12/25 23:12:50 INFO 面板请求 request_id=c2ca6b0ecf506fd3 method=DELETE path=/api/policies/1 status=409 duration_ms=0
+2026/12/25 23:12:50 INFO 面板请求 request_id=2bbf08ce2d56681e method=PUT path=/api/sources/1/endpoints/1/realm-policy status=200 duration_ms=0
+2026/12/25 23:12:50 INFO 面板请求 request_id=5622ef60299f88df method=PATCH path=/api/sources/1/endpoints/1/realm-policy status=200 duration_ms=0
+2026/12/25 23:12:50 INFO 面板请求 request_id=6dd2c5c060708a23 method=GET path=/api/policy-audit status=200 duration_ms=0
+2026/12/25 23:12:50 INFO 面板请求 request_id=1f24ebde9380d746 method=DELETE path=/api/sources/1/endpoints/1/realm-policy status=400 duration_ms=0
+2026/12/25 23:12:50 INFO 面板请求 request_id=de7a99e395825cb9 method=DELETE path=/api/sources/1/endpoints/1/realm-policy status=200 duration_ms=0
+2026/12/25 23:12:50 INFO 面板请求 request_id=c2f69d539030544b method=POST path=/api/login status=200 duration_ms=54
+2026/12/25 23:12:50 初始账号已设置: user=a***(4)
+2026/12/25 23:12:50 INFO 面板请求 request_id=6efeea1d37ca7960 method=POST path=/api/setup status=200 duration_ms=55
+2026/12/25 23:12:50 INFO 面板请求 request_id=af5c082e1a73e274 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:50 INFO 面板请求 request_id=7c5b05dceaab3072 method=PUT path=/api/sources/1/endpoints/1/realm-policy status=403 duration_ms=0
+2026/12/25 23:12:51 INFO 面板请求 request_id=74d58592207f93c7 method=POST path=/api/login status=200 duration_ms=54
+2026/12/25 23:12:51 初始账号已设置: user=a***(4)
+2026/12/25 23:12:51 INFO 面板请求 request_id=36b16eb0e23ab6e8 method=POST path=/api/setup status=200 duration_ms=54
+2026/12/25 23:12:51 INFO 面板请求 request_id=d3b3b0173ec47dd4 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:51 INFO 面板请求 request_id=d7f452331cd76d88 method=PATCH path=/api/sources/1 status=200 duration_ms=0
+2026/12/25 23:12:51 INFO 面板请求 request_id=c4b7b30924bd6663 method=PATCH path=/api/sources/1 status=200 duration_ms=0
+2026/12/25 23:12:51 INFO 面板请求 request_id=eb227d37aa41670f method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 23:12:51 初始账号已设置: user=a***(4)
+2026/12/25 23:12:51 INFO 面板请求 request_id=bb5e5e9dddca9e71 method=POST path=/api/setup status=200 duration_ms=54
+2026/12/25 23:12:51 INFO 面板请求 request_id=bef52910282ad10d method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:51 INFO 面板请求 request_id=bc439ae15856b245 method=PATCH path=/api/sources/1 status=200 duration_ms=0
+2026/12/25 23:12:51 INFO 面板请求 request_id=cd615ba4a04623f1 method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 23:12:51 初始账号已设置: user=a***(4)
+2026/12/25 23:12:51 INFO 面板请求 request_id=bcacd29d135e49a3 method=POST path=/api/setup status=200 duration_ms=54
+2026/12/25 23:12:51 INFO 面板请求 request_id=8e28ad327dbb0718 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:51 INFO 面板请求 request_id=fd4f2a801812b77b method=DELETE path=/api/sources/1/endpoints/1/realm-policy status=400 duration_ms=0
+2026/12/25 23:12:51 INFO 面板请求 request_id=6d3ecb08e5b11b72 method=DELETE path=/api/sources/1/endpoints/1/realm-policy status=400 duration_ms=0
+2026/12/25 23:12:51 INFO 面板请求 request_id=c77bbd81698b101b method=DELETE path=/api/sources/1/endpoints/1/realm-policy status=400 duration_ms=0
+2026/12/25 23:12:51 INFO 面板请求 request_id=276678a0efee307a method=DELETE path=/api/sources/1/endpoints/1/realm-policy status=400 duration_ms=0
+2026/12/25 23:12:51 INFO 面板请求 request_id=3c496c005fe379f6 method=DELETE path=/api/sources/1/endpoints/1/realm-policy status=400 duration_ms=0
+2026/12/25 23:12:51 INFO 面板请求 request_id=ca868ee3d8d63e9b method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 23:12:51 初始账号已设置: user=a***(4)
+2026/12/25 23:12:51 INFO 面板请求 request_id=3f4d18b30cafe843 method=POST path=/api/setup status=200 duration_ms=54
+2026/12/25 23:12:51 INFO 面板请求 request_id=889b4e1c3217c9eb method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:51 INFO 面板请求 request_id=a5d06922d186e116 method=DELETE path=/api/sources/1/endpoints/1/realm-policy status=400 duration_ms=0
+2026/12/25 23:12:51 INFO 面板请求 request_id=6f58608ee9ca614d method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 23:12:52 初始账号已设置: user=a***(4)
+2026/12/25 23:12:52 INFO 面板请求 request_id=e0360798dd8c0e6c method=POST path=/api/setup status=200 duration_ms=54
+2026/12/25 23:12:52 INFO 面板请求 request_id=8197afcd6a197c8a method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:52 INFO 面板请求 request_id=6ccb376edeaf35df method=DELETE path=/api/sources/1/endpoints/1/realm-policy status=400 duration_ms=0
+2026/12/25 23:12:52 INFO 面板请求 request_id=410bb5110e762d02 method=POST path=/api/login status=200 duration_ms=54
+2026/12/25 23:12:52 初始账号已设置: user=a***(4)
+2026/12/25 23:12:52 INFO 面板请求 request_id=eed0fa15713e0b8e method=POST path=/api/setup status=200 duration_ms=55
+2026/12/25 23:12:52 INFO 面板请求 request_id=a044cd11d29990ed method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:52 INFO 面板请求 request_id=03def5167114f90a method=DELETE path=/api/sources/1/endpoints/1/realm-policy status=400 duration_ms=0
+2026/12/25 23:12:52 INFO 面板请求 request_id=64aec3f0384456a3 method=DELETE path=/api/sources/1/endpoints/1/realm-policy status=200 duration_ms=0
+2026/12/25 23:12:52 INFO 面板请求 request_id=a1bf3ab3d7f6ff2e method=POST path=/api/login status=200 duration_ms=54
+2026/12/25 23:12:52 初始账号已设置: user=a***(4)
+2026/12/25 23:12:52 INFO 面板请求 request_id=7419611aebe5d837 method=POST path=/api/setup status=200 duration_ms=55
+2026/12/25 23:12:52 INFO 面板请求 request_id=e311c8c47e6429d8 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:52 INFO 面板请求 request_id=d8c3dc04cf789636 method=GET path=/api/sources/1/endpoints/1/realm-policy status=400 duration_ms=0
+2026/12/25 23:12:52 INFO 面板请求 request_id=f94c979cc82a73c5 method=DELETE path=/api/sources/1/endpoints/1/realm-policy status=400 duration_ms=0
+2026/12/25 23:12:52 INFO 面板请求 request_id=7f1ec2c4f265ac4a method=POST path=/api/login status=200 duration_ms=54
+2026/12/25 23:12:52 初始账号已设置: user=a***(4)
+2026/12/25 23:12:52 INFO 面板请求 request_id=a5e34bc9378eab53 method=POST path=/api/setup status=200 duration_ms=55
+2026/12/25 23:12:52 INFO 面板请求 request_id=6eb2d94b2400e222 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:52 INFO 面板请求 request_id=0e63ab0b493de87b method=PUT path=/api/sources/1/endpoints/1/realm-policy status=400 duration_ms=0
+2026/12/25 23:12:52 INFO 面板请求 request_id=5a2cd59767fb81b3 method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 23:12:52 初始账号已设置: user=a***(4)
+2026/12/25 23:12:52 INFO 面板请求 request_id=b3698d0cab104ad8 method=POST path=/api/setup status=200 duration_ms=55
+2026/12/25 23:12:52 INFO 面板请求 request_id=400830839945009c method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:52 INFO 面板请求 request_id=d3d2e69577372fd5 method=PUT path=/api/sources/1/endpoints/1/realm-policy status=400 duration_ms=0
+2026/12/25 23:12:53 INFO 面板请求 request_id=d333c2e750cf16dd method=POST path=/api/login status=200 duration_ms=54
+2026/12/25 23:12:53 初始账号已设置: user=a***(4)
+2026/12/25 23:12:53 INFO 面板请求 request_id=1f846d2d5a69bf35 method=POST path=/api/setup status=200 duration_ms=54
+2026/12/25 23:12:53 INFO 面板请求 request_id=73fc8371ec5e58ae method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:53 INFO 面板请求 request_id=e780e5dfc832e329 method=PATCH path=/api/sources/1/endpoints/1/realm-policy status=400 duration_ms=0
+2026/12/25 23:12:53 INFO 面板请求 request_id=7126558dbd6fbeb1 method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 23:12:53 初始账号已设置: user=a***(4)
+2026/12/25 23:12:53 INFO 面板请求 request_id=e27d99bb018daca4 method=POST path=/api/setup status=200 duration_ms=54
+2026/12/25 23:12:53 INFO 面板请求 request_id=9b6cf7f200881d86 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:53 INFO 面板请求 request_id=00acff1f924fba5e method=GET path=/api/sources/1/endpoints/1/realm-policy status=404 duration_ms=0
+2026/12/25 23:12:53 INFO 面板请求 request_id=a10d3357d115d5e3 method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 23:12:53 初始账号已设置: user=a***(4)
+2026/12/25 23:12:53 INFO 面板请求 request_id=ac71777bcfb5499e method=POST path=/api/setup status=200 duration_ms=55
+2026/12/25 23:12:53 INFO 面板请求 request_id=dc7fcfa5378a5c67 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:53 INFO 面板请求 request_id=deb8720bb790f4b1 method=PUT path=/api/sources/1/endpoints/1/realm-policy status=404 duration_ms=0
+2026/12/25 23:12:53 INFO 面板请求 request_id=56f9b522872aeb51 method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 23:12:53 初始账号已设置: user=a***(4)
+2026/12/25 23:12:53 INFO 面板请求 request_id=ea27906d91c97560 method=POST path=/api/setup status=200 duration_ms=54
+2026/12/25 23:12:53 INFO 面板请求 request_id=2c0c2cbf21b217bc method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:53 INFO 面板请求 request_id=13c09adcff304ff8 method=PATCH path=/api/sources/1/endpoints/1/realm-policy status=404 duration_ms=0
+2026/12/25 23:12:53 INFO 面板请求 request_id=af4d0153ef27cfa5 method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 23:12:53 初始账号已设置: user=a***(4)
+2026/12/25 23:12:53 INFO 面板请求 request_id=a23f6b2bdbe91788 method=POST path=/api/setup status=200 duration_ms=55
+2026/12/25 23:12:53 INFO 面板请求 request_id=2c1103f9dc2c602b method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:53 INFO 面板请求 request_id=c125d7f9e4659ad9 method=DELETE path=/api/sources/1/endpoints/1/realm-policy status=404 duration_ms=0
+2026/12/25 23:12:54 INFO 面板请求 request_id=98741532294292c2 method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 23:12:54 初始账号已设置: user=a***(4)
+2026/12/25 23:12:54 INFO 面板请求 request_id=3ffc3d68704a22d9 method=POST path=/api/setup status=200 duration_ms=54
+2026/12/25 23:12:54 INFO 面板请求 request_id=eae7997a3f1c912a method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:54 INFO 面板请求 request_id=d648d4f7ac3f877f method=DELETE path=/api/sources/1/endpoints/1/realm-policy status=409 duration_ms=0
+2026/12/25 23:12:54 INFO 面板请求 request_id=21c6668658dbf634 method=DELETE path=/api/sources/1/endpoints/1/realm-policy status=200 duration_ms=0
+2026/12/25 23:12:54 INFO 面板请求 request_id=a640159dcf4919f2 method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 23:12:54 初始账号已设置: user=a***(4)
+2026/12/25 23:12:54 INFO 面板请求 request_id=02e1b37e8442c17e method=POST path=/api/setup status=200 duration_ms=55
+2026/12/25 23:12:54 INFO 面板请求 request_id=36dc7c61e1c98800 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:54 INFO 面板请求 request_id=894e3860e6e1e4ba method=PUT path=/api/credentials/quay.io status=200 duration_ms=11
+2026/12/25 23:12:54 INFO 面板请求 request_id=0f8a52e966ca146f method=POST path=/api/login status=200 duration_ms=54
+2026/12/25 23:12:54 初始账号已设置: user=a***(4)
+2026/12/25 23:12:54 INFO 面板请求 request_id=00bc63bcdcbcdad0 method=POST path=/api/setup status=200 duration_ms=54
+2026/12/25 23:12:54 INFO 面板请求 request_id=0cf124c070631e95 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:54 INFO 面板请求 request_id=f7d2b803b6a6acd3 method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 23:12:54 INFO 面板请求 request_id=5b8bf273c6a47d6b method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:55 INFO 面板请求 request_id=aa58a92d9f977708 method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 23:12:55 初始账号已设置: user=a***(4)
+2026/12/25 23:12:55 INFO 面板请求 request_id=73a64831622dda0c method=POST path=/api/setup status=200 duration_ms=55
+2026/12/25 23:12:55 INFO 面板请求 request_id=336b5f6ce616fb7c method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:55 INFO 面板请求 request_id=803480a5d271b495 method=GET path=/api/sources/1/endpoints/1/realm-policy status=404 duration_ms=0
+2026/12/25 23:12:55 INFO 面板请求 request_id=38536c7c172ce0b1 method=PUT path=/api/sources/1/endpoints/1/realm-policy status=201 duration_ms=0
+2026/12/25 23:12:55 INFO 面板请求 request_id=741d93da99206668 method=PATCH path=/api/sources/1/endpoints/1/realm-policy status=400 duration_ms=0
+2026/12/25 23:12:55 INFO 面板请求 request_id=688238e48cbf912e method=PUT path=/api/sources/1/endpoints/1/realm-policy status=400 duration_ms=0
+2026/12/25 23:12:55 INFO 面板请求 request_id=6d58511c20d9fbff method=GET path=/api/sources/1/endpoints/1/realm-policy status=400 duration_ms=0
+2026/12/25 23:12:55 INFO 面板请求 request_id=130428a4d60f1384 method=GET path=/api/sources/1/endpoints/1000/realm-policy status=404 duration_ms=0
+2026/12/25 23:12:55 INFO 面板请求 request_id=53d9376dde0f9140 method=PUT path=/api/sources/1/endpoints/1/realm-policy status=409 duration_ms=0
+2026/12/25 23:12:55 INFO 面板请求 request_id=697eb9c070f5dc82 method=GET path=/api/sources/1/endpoints/1/realm-policy status=409 duration_ms=0
+2026/12/25 23:12:55 INFO 面板请求 request_id=83f136a3f5a3baab method=POST path=/api/login status=200 duration_ms=54
+2026/12/25 23:12:55 初始账号已设置: user=a***(4)
+2026/12/25 23:12:55 INFO 面板请求 request_id=db363ff31b4e32a5 method=POST path=/api/setup status=200 duration_ms=54
+2026/12/25 23:12:55 INFO 面板请求 request_id=6c8500fcdee15d03 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:55 INFO 面板请求 request_id=450f787644ace0a5 method=GET path=/api/policies status=500 duration_ms=0
+2026/12/25 23:12:55 INFO 面板请求 request_id=fc4f07cca8713613 method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 23:12:55 初始账号已设置: user=a***(4)
+2026/12/25 23:12:55 INFO 面板请求 request_id=0d5730b9b071389e method=POST path=/api/setup status=200 duration_ms=55
+2026/12/25 23:12:55 INFO 面板请求 request_id=987429e1156903b0 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:55 INFO 面板请求 request_id=cc4ad957129fe770 method=GET path=/api/policies/1 status=500 duration_ms=0
+2026/12/25 23:12:56 INFO 面板请求 request_id=a407fa740eb898a9 method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 23:12:56 初始账号已设置: user=a***(4)
+2026/12/25 23:12:56 INFO 面板请求 request_id=6f8f6871c4eaf9fd method=POST path=/api/setup status=200 duration_ms=54
+2026/12/25 23:12:56 INFO 面板请求 request_id=9be30d16d4f24fc7 method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:56 INFO 面板请求 request_id=610aba80268d00c0 method=DELETE path=/api/sources/1/endpoints/1/realm-policy status=400 duration_ms=0
+2026/12/25 23:12:56 INFO 面板请求 request_id=bb94ee8c60d81630 method=PUT path=/api/policies/1 status=409 duration_ms=0
+2026/12/25 23:12:56 INFO 面板请求 request_id=2be0776682fb443c method=POST path=/api/login status=200 duration_ms=55
+2026/12/25 23:12:56 初始账号已设置: user=a***(4)
+2026/12/25 23:12:56 INFO 面板请求 request_id=2d6e4ac8676ced97 method=POST path=/api/setup status=200 duration_ms=54
+2026/12/25 23:12:56 INFO 面板请求 request_id=0447f083100a8f0a method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:56 INFO 面板请求 request_id=59dbb1c21a5bd67e method=PUT path=/api/sources/1/endpoints/1/realm-policy status=200 duration_ms=0
+2026/12/25 23:12:56 信任中转 relay 旧 pin_host 已自动补全为 relay.example:443：旧钉住 IP 与当前解析一致，保持 confirmed
+2026/12/25 23:12:56 WARN 信任中转旧 pin_host 已补全，但旧钉住 IP 未通过一致校验，已清空旧 IP 并按当前解析转 pending（待确认） source=relay pin_host=relay.example:443
+2026/12/25 23:12:56 WARN 信任中转旧 pin_host 已补全，但解析失败，进入迁移窗口 source=relay pin_host=relay.example:443 error="dns down" until="2026-12-26 23:12"
+2026/12/25 23:12:56 ERROR 信任中转 relay 仍解析失败：dns down；继续沿用系统解析至 2026-12-26 23:12
+2026/12/25 23:12:56 WARN 信任中转 DNS 与已确认钉住地址不一致（保持原 pin，不自动切换） source=relay pinned=1.1.1.1 resolved=8.8.8.8
+2026/12/25 23:12:56 INFO 面板请求 request_id=e695458597f048d3 method=POST path=/api/login status=200 duration_ms=54
+2026/12/25 23:12:56 初始账号已设置: user=a***(4)
+2026/12/25 23:12:56 INFO 面板请求 request_id=936d3e17a7323285 method=POST path=/api/setup status=200 duration_ms=54
+2026/12/25 23:12:56 INFO 面板请求 request_id=c9a9d59ec0fff82a method=GET path=/api/me status=200 duration_ms=0
+2026/12/25 23:12:56 INFO 面板请求 request_id=61552accdad478fa method=GET path=/api/trusted status=200 duration_ms=0
+2026/12/25 23:12:57 WARN 信任中转旧 pin_host 已补全，但旧钉住 IP 未通过一致校验，已清空旧 IP 并按当前解析转 pending（待确认） source=relay pin_host=relay.example:443
+--- FAIL: TestStaleOutcomeAPIGuardAndSnapshot (0.21s)
+    stale_outcomes_test.go:54: 登录后应 200，实际 404: 404 page not found
+--- FAIL: TestStaleOutcomeNoTokenInResponse (0.24s)
+    stale_outcomes_test.go:80: 应 200，实际 404
+FAIL
+FAIL	github.com/zggnh12345/mirror-lens/internal/api	29.141s
+ok  	github.com/zggnh12345/mirror-lens/internal/scheduler	9.428s
+FAIL

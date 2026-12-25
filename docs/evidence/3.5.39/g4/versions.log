@@ -9,3 +9,8 @@ internal/metrics/oldapi_bench_test.go
 internal/version/release_target_test.go
 3.5.39
 CHECK_RC=0
+
+POST_REVIEW addendum (G4-08 test-only-orig archive, baseline 42fc904 original bytes):
+test-only-orig/internal_version_release_target_test.go.orig sha256=2dcb22b7a0f9e65605b86d0c71d175176acd7efe373ef194a46c767fff974dea
+test-only-orig/main_r4_test.go.orig sha256=0d27ac6d90c5c4ea35c7bc3b995c5845229e803a08b0f33b206eb5b90148c80c
+changed test files for version switch: internal/version/release_target_test.go, main_r4_test.go (TestReleaseTarget->TestReleaseTarget3539 etc per plan)

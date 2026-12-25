@@ -1,0 +1,75 @@
+diff --git a/internal/version/release_target_test.go b/internal/version/release_target_test.go
+index 34cfa32..6c3524f 100644
+--- a/internal/version/release_target_test.go
++++ b/internal/version/release_target_test.go
+@@ -6,21 +6,21 @@ import (
+ )
+ 
+ // 候选必须标识目标版本，而不是其基线。
+-func TestReleaseTarget3539(t *testing.T) {
+-	if Version != "3.5.39" {
+-		t.Fatalf("candidate version=%q, want 3.5.39", Version)
++func TestReleaseTarget(t *testing.T) {
++	if Version != "3.5.38" {
++		t.Fatalf("candidate version=%q, want 3.5.38", Version)
+ 	}
+-	if !strings.HasPrefix(Info(), "mirror-lens 3.5.39 ") {
++	if !strings.HasPrefix(Info(), "mirror-lens 3.5.38 ") {
+ 		t.Fatalf("runtime identity=%q", Info())
+ 	}
+ }
+ 
+ // 负例：基线版本标签不得残留。它只断言“不是旧值”，不削弱上面的正例。
+-func TestReleaseTargetRejectsBaseline3538(t *testing.T) {
+-	if Version == "3.5.38" {
+-		t.Fatal("版本仍是基线 3.5.38，未完成目标版本切换")
++func TestReleaseTargetRejectsBaseline(t *testing.T) {
++	if Version == "3.5.37" {
++		t.Fatal("版本仍是基线 3.5.37，未完成目标版本切换")
+ 	}
+-	if strings.Contains(Info(), "3.5.38") {
+-		t.Fatalf("runtime identity=%q 仍含基线版本 3.5.38", Info())
++	if strings.Contains(Info(), "3.5.37") {
++		t.Fatalf("runtime identity=%q 仍含基线版本 3.5.37", Info())
+ 	}
+ }
+diff --git a/internal/version/version.go b/internal/version/version.go
+index 2efc383..9493365 100644
+--- a/internal/version/version.go
++++ b/internal/version/version.go
+@@ -10,7 +10,7 @@ import "fmt"
+ //
+ // 发布流程按 Tag 校验它（scripts/check-version.sh）；不要在 main.go、
+ // Dockerfile 或 workflow 里重复硬编码版本号。
+-const Version = "3.5.39"
++const Version = "3.5.38"
+ 
+ // Commit 与 BuildDate 由构建时通过 ldflags 注入：
+ //
+diff --git a/main_r4_test.go b/main_r4_test.go
+index e0dd4e0..469a36d 100644
+--- a/main_r4_test.go
++++ b/main_r4_test.go
+@@ -7,7 +7,7 @@ import (
+ )
+ 
+ func TestR4ProductionVersion(t *testing.T) {
+-	if version.Version != "3.5.39" {
+-		t.Fatalf("version=%q, want 3.5.39", version.Version)
++	if version.Version != "3.5.38" {
++		t.Fatalf("version=%q, want 3.5.38", version.Version)
+ 	}
+ }
+diff --git a/scripts/gen_candidate_identity.py b/scripts/gen_candidate_identity.py
+index 5b06072..2b485c1 100644
+--- a/scripts/gen_candidate_identity.py
++++ b/scripts/gen_candidate_identity.py
+@@ -75,7 +75,7 @@ def main() -> int:
+     ap.add_argument("--tree", default=".")
+     ap.add_argument("--baseline", default="<workdir>/ml3529")
+     ap.add_argument("--out", required=True)
+-    ap.add_argument("--tag", default="3.5.39")
++    ap.add_argument("--tag", default="3.5.38")
+     a = ap.parse_args()
+ 
+     tree = os.path.realpath(a.tree)

@@ -1,0 +1,173 @@
+diff --git a/internal/api/api.go b/internal/api/api.go
+index 95074bd..fde84cd 100644
+--- a/internal/api/api.go
++++ b/internal/api/api.go
+@@ -276,7 +276,6 @@ func New(st *store.Store, eng *runner.Engine, gw *gateway.Gateway, j *janitor.Ja
+ 	mux.HandleFunc("/api/cross-registry", guard(csrf(s.crossRegistry)))
+ 	// 3.5.18 18f：跨 Registry 运行时状态（只读，内存有界环形缓冲）。
+ 	mux.HandleFunc("/api/cross-runs", guard(s.crossRuns))
+-	mux.HandleFunc("/api/stale-outcomes", guard(s.staleOutcomes)) // 3.5.39 F06 只读诊断
+ 	mux.HandleFunc("/api/groups", guard(csrf(s.groups)))
+ 	mux.HandleFunc("/api/sched-order", guard(csrf(s.schedOrder)))
+ 	mux.HandleFunc("/api/groups/order", guard(csrf(s.reorderGroups)))
+diff --git a/internal/api/crossregistry.go b/internal/api/crossregistry.go
+index ef1a778..d89d8f8 100644
+--- a/internal/api/crossregistry.go
++++ b/internal/api/crossregistry.go
+@@ -5,11 +5,9 @@ import (
+ 	"net/http"
+ 	"sort"
+ 	"strconv"
+-	"time"
+ 
+ 	"github.com/zggnh12345/mirror-lens/internal/auth"
+ 	"github.com/zggnh12345/mirror-lens/internal/gateway"
+-	"github.com/zggnh12345/mirror-lens/internal/scheduler"
+ )
+ 
+ // 3.5.17 B17 / B20：跨站副本的两档模式与参选勾选。
+@@ -139,49 +137,3 @@ func (s *Server) crossRuns(w http.ResponseWriter, r *http.Request) {
+ 	}
+ 	writeJSON(w, 200, map[string]any{"items": items})
+ }
+-
+-// staleOutcomeDTO 是 stale 诊断出口的专用 DTO（3.5.39 F06）：显式排除 Token 字段。
+-type staleOutcomeDTO struct {
+-	SourceID int64     `json:"source_id"`
+-	Kind     string    `json:"kind"`
+-	Outcome  string    `json:"outcome"`
+-	Code     int       `json:"code"`
+-	At       time.Time `json:"at"`
+-	Epoch    uint64    `json:"epoch"`
+-	Gen      uint64    `json:"gen"`
+-	Rev      int64     `json:"rev"`
+-}
+-
+-func staleOutcomeLabel(o scheduler.Outcome) string {
+-	switch o {
+-	case scheduler.OutcomeOK:
+-		return "ok"
+-	case scheduler.OutcomeFail:
+-		return "fail"
+-	case scheduler.OutcomeMiss, scheduler.OutcomeAuth, scheduler.OutcomeLocalEgress:
+-		return "neutral"
+-	default:
+-		return "other"
+-	}
+-}
+-
+-// staleOutcomes 只读诊断出口（3.5.39 F06）：复用 256 条有界环形快照，挂 guard()。
+-// 这是有界快照、旧事件会被新事件覆盖，不是持久化审计日志（见 docs/3.5.39-metrics-compat.md）。
+-// 查询失败不阻断下载主路径（只读、无副作用）。
+-func (s *Server) staleOutcomes(w http.ResponseWriter, r *http.Request) {
+-	if r.Method != http.MethodGet {
+-		w.Header().Set("Allow", "GET")
+-		writeJSON(w, 405, map[string]string{"error": "method"})
+-		return
+-	}
+-	items := []staleOutcomeDTO{}
+-	if s.sch != nil {
+-		for _, e := range s.sch.StaleOutcomeEvents() {
+-			items = append(items, staleOutcomeDTO{
+-				SourceID: e.SourceID, Kind: e.Kind, Outcome: staleOutcomeLabel(e.Outcome),
+-				Code: e.Code, At: e.At, Epoch: e.Epoch, Gen: e.Gen, Rev: e.Rev,
+-			})
+-		}
+-	}
+-	writeJSON(w, 200, map[string]any{"items": items})
+-}
+diff --git a/internal/scheduler/stale_outcomes_test.go b/internal/scheduler/stale_outcomes_test.go
+deleted file mode 100644
+index 9322f1b..0000000
+--- a/internal/scheduler/stale_outcomes_test.go
++++ /dev/null
+@@ -1,89 +0,0 @@
+-package scheduler
+-
+-import (
+-	"sync"
+-	"testing"
+-	"time"
+-)
+-
+-// 3.5.39 F06：stale 诊断计数（scheduler 侧）。
+-
+-func TestStaleOutcomeRecorded(t *testing.T) {
+-	s := New(nil, Config{Enabled: true})
+-	c := Candidate{ID: 991001, ProbeTok: 7}
+-	s.noteStaleOutcome("docker", c, OutcomeFail, 503, 1, time.Now())
+-	evs := s.StaleOutcomeEvents()
+-	if len(evs) != 1 {
+-		t.Fatalf("应记录 1 条，实际 %d", len(evs))
+-	}
+-	if evs[0].Outcome != OutcomeFail || evs[0].Code != 503 {
+-		t.Fatalf("记录字段不对: %+v", evs[0])
+-	}
+-}
+-
+-func TestStaleOutcomeRingCapacity(t *testing.T) {
+-	s := New(nil, Config{Enabled: true})
+-	for i := 0; i < 300; i++ {
+-		s.noteStaleOutcome("docker", Candidate{ID: int64(991100 + i)}, OutcomeFail, 500, int64(i), time.Now())
+-	}
+-	evs := s.StaleOutcomeEvents()
+-	if len(evs) > 256 {
+-		t.Fatalf("环形容量应 ≤256，实际 %d", len(evs))
+-	}
+-	// 第 257 条覆盖最旧：首条应为后段记录。
+-	if evs[0].SourceID < 991100+43 {
+-		t.Fatalf("最旧事件应已被覆盖，首条 SourceID=%d", evs[0].SourceID)
+-	}
+-}
+-
+-func TestStaleOutcomeOrderAndNoDup(t *testing.T) {
+-	s := New(nil, Config{Enabled: true})
+-	for i := 0; i < 5; i++ {
+-		s.noteStaleOutcome("docker", Candidate{ID: int64(992000 + i)}, OutcomeMiss, 404, int64(i), time.Now())
+-	}
+-	evs := s.StaleOutcomeEvents()
+-	if len(evs) != 5 {
+-		t.Fatalf("应 5 条，实际 %d", len(evs))
+-	}
+-	seen := map[int64]bool{}
+-	for i, e := range evs {
+-		if seen[e.SourceID] {
+-			t.Fatalf("重复条目 %d", e.SourceID)
+-		}
+-		seen[e.SourceID] = true
+-		if e.SourceID != int64(992000+i) {
+-			t.Fatalf("顺序错: idx=%d id=%d", i, e.SourceID)
+-		}
+-	}
+-}
+-
+-func TestStaleOutcomeConcurrentSnapshot(t *testing.T) {
+-	s := New(nil, Config{Enabled: true})
+-	var wg sync.WaitGroup
+-	for g := 0; g < 8; g++ {
+-		wg.Add(1)
+-		go func(g int) {
+-			defer wg.Done()
+-			for i := 0; i < 50; i++ {
+-				s.noteStaleOutcome("docker", Candidate{ID: int64(993000 + g*100 + i)}, OutcomeFail, 500, int64(i), time.Now())
+-				_ = s.StaleOutcomeEvents()
+-			}
+-		}(g)
+-	}
+-	wg.Wait()
+-	if len(s.StaleOutcomeEvents()) > 256 {
+-		t.Fatal("并发后仍应 ≤256")
+-	}
+-}
+-
+-func TestStaleOutcomeQueryFailureNoBlock(t *testing.T) {
+-	// 查询路径只读快照：空调度器与 nil 接收者均不 panic、不阻断。
+-	var s *Scheduler
+-	if evs := s.StaleOutcomeEvents(); evs != nil {
+-		t.Fatalf("nil 调度器应返回 nil，实际 %v", evs)
+-	}
+-	s2 := New(nil, Config{Enabled: true})
+-	if evs := s2.StaleOutcomeEvents(); len(evs) != 0 {
+-		t.Fatalf("空环应为空，实际 %d", len(evs))
+-	}
+-}

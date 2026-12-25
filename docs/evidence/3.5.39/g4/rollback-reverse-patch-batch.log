@@ -1,0 +1,94 @@
+65fee74.reverse.patch conflict_markers=True size=32504
+793f622.reverse.patch conflict_markers=True size=14136
+c5d788d.reverse.patch conflict_markers=True size=17534
+9f14ff3.reverse.patch conflict_markers=False size=29873
+ebc8725.reverse.patch conflict_markers=False size=4243
+e12cdb5.reverse.patch conflict_markers=False size=5293
+6967bf5 apply rc=0
+6967bf5 intermediate build ok
+a430236 apply rc=0
+a430236 intermediate build ok
+c5d788d apply rc=1 (will resolve --ours):  conflicts.
+Falling back to direct application...
+Applied patch to 'internal/gateway/crossrun_noop_test.go' cleanly.
+Applied patch to 'internal/gateway/source_stage_test.go' with conflicts.
+U docs/3.5.39-plan.md
+U docs/evidence/3.5.39/g1/PLAN-FREEZE-R0.11.txt
+U internal/gateway/source_stage_test.go
+
+c5d788d retry rc=1 3
+error: internal/gateway/crossrun_noop_test.go: patch does not apply
+error: patch failed: internal/gateway/source_stage_test.go:232
+error: internal/gateway/source_stage_test.go: patch does not apply
+
+c5d788d intermediate build ok
+793f622 apply rc=1 (will resolve --ours): error: docs/3.5.39-plan.md: does not match index
+error: docs/evidence/3.5.39/g1/PLAN-FREEZE-R0.11.txt: does not match index
+Falling back to direct application...
+Applied patch to 'internal/api/stale_outcomes_test.go' cleanly.
+error: internal/gateway/source_stage_test.go: does not match index
+
+793f622 retry rc=0 
+793f622 intermediate build ok
+65fee74 apply rc=1 (will resolve --ours): nal/api/stale_outcomes_test.go: does not match index
+Applied patch to 'internal/gateway/crossrun_noop_test.go' cleanly.
+Applied patch to 'internal/gateway/gateway.go' cleanly.
+Applied patch to 'internal/gateway/parallel.go' cleanly.
+error: internal/gateway/source_stage_test.go: does not match index
+
+65fee74 retry rc=0 
+65fee74 INTERMEDIATE build FAIL: internal/api/stale_outcomes_test.go:6:1: missing import path
+
+batch-final small pkgs rc=0
+ok  	github.com/zggnh12345/mirror-lens/internal/version	0.001s
+ok  	github.com/zggnh12345/mirror-lens/internal/metrics	0.077s
+
+
+batch-final diff vs 42fc904 (worktree uncommitted vs HEAD):
+docs/3.5.39-metrics-compat.md
+docs/3.5.39-plan.md
+docs/evidence/3.5.39/g1/PLAN-FREEZE-3.5.39.txt
+docs/evidence/3.5.39/g1/PLAN-FREEZE-R0.11.txt
+docs/evidence/3.5.39/g1/count20.cmd.txt
+docs/evidence/3.5.39/g1/named-38.tsv
+docs/evidence/3.5.39/g1/named-39.tsv
+docs/evidence/3.5.39/g1/review-plan-39-r1-a.md
+docs/evidence/3.5.39/g1/review-plan-39-r1-b.md
+docs/evidence/3.5.39/g1/review-plan-39-r2-a.md
+docs/evidence/3.5.39/g1/review-plan-39-r2-b.md
+docs/evidence/3.5.39/g1/review-plan-39-r3-a.md
+docs/evidence/3.5.39/g1/review-plan-39-r4-a.md
+docs/evidence/3.5.39/g1/review-plan-39-r4-b.md
+docs/evidence/3.5.39/g3/VERDICT.txt
+docs/evidence/3.5.39/g3/review-impl-39-r2-a.md
+docs/evidence/3.5.39/g3/review-impl-39-r3-a.md
+docs/evidence/3.5.39/g3/review-impl-39-r4-a.md
+docs/evidence/3.5.39/g3/review-impl-39-r4-b.md
+docs/evidence/3.5.39/g3/review-impl-39-r5-a.md
+docs/evidence/3.5.39/g3/review-impl-39-r5-b.md
+internal/api/api.go
+internal/api/crossregistry.go
+internal/api/crossrun_outcome_test.go
+internal/api/stale_outcomes_test.go
+internal/gateway/crossrun.go
+internal/gateway/crossrun_noop_test.go
+internal/gateway/fakeip_errors.go
+internal/gateway/gateway.go
+internal/gateway/handover.go
+internal/gateway/midparallel.go
+internal/gateway/parallel.go
+internal/gateway/registry.go
+internal/gateway/registryrace.go
+internal/gateway/replica.go
+internal/gateway/source_stage_test.go
+internal/gateway/stream.go
+internal/metrics/metrics.go
+internal/metrics/oldapi_bench_test.go
+internal/metrics/source_candidates_mode_test.go
+internal/scheduler/scheduler.go
+internal/scheduler/stale_outcomes_test.go
+internal/version/release_target_test.go
+internal/version/version.go
+main_r4_test.go
+scripts/gen_candidate_identity.py
+

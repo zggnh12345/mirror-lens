@@ -6,3 +6,5 @@ G8 CLEANUP (3.5.39) — executed before G7 final seal
 5. Candidate image retained: mirror-lens:3.5.39-cand (sha256:814472972d65aa4d2c5f6bfe8de1065f14ae2b15bdb9bf81199ffc4b47f3de39, labels version=3.5.39 revision=6967bf52d39afd199d03a2bfe98896e7b10f82ab).
 6. Production untouched: /mirror-lens running ghcr.io/zggnh12345/mirror-lens:3.5.37 (sha256:2f9c11c14806466bf849015f84b2bf0bab7c61369ce68d58e30790c875d57c6e).
 7. Ports 18080/18081 closed (checked via curl connection failure).
+
+ADDENDUM (2026-12-25 ops): /mirror-lens production container was later switched by master (under owner passphrase) from ghcr.io/zggnh12345/mirror-lens:3.5.37 to :3.5.38 (verified RepoDigest sha256:ab274b4df464ee1331b37a88adb1e5496e596df7ad697ab638c385e6528fc2e8, healthz 200). That switch is ops-managed via GHCR published image and binds section 6 above as historical state (before the switch); it does NOT change the running container on the production host's ml3539* test volumes/network context here.

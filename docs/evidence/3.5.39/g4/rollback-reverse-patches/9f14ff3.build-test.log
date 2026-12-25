@@ -1,0 +1,34 @@
+# github.com/zggnh12345/mirror-lens/internal/gateway
+internal/gateway/gateway.go:1512:8: hint.Stage undefined (type scheduler.Hint has no field or method Stage)
+internal/gateway/parallel.go:1080:83: unknown field Stage in struct literal of type scheduler.Hint
+internal/gateway/parallel.go:1085:71: unknown field Stage in struct literal of type scheduler.Hint
+
+--- TEST ---
+FAIL	github.com/zggnh12345/mirror-lens/internal/gateway [build failed]
+FAIL	github.com/zggnh12345/mirror-lens/internal/metrics [build failed]
+ok  	github.com/zggnh12345/mirror-lens/internal/scheduler	9.825s
+FAIL
+# github.com/zggnh12345/mirror-lens/internal/gateway [github.com/zggnh12345/mirror-lens/internal/gateway.test]
+internal/gateway/gateway.go:1512:8: hint.Stage undefined (type scheduler.Hint has no field or method Stage)
+internal/gateway/parallel.go:1080:83: unknown field Stage in struct literal of type scheduler.Hint
+internal/gateway/parallel.go:1085:71: unknown field Stage in struct literal of type scheduler.Hint
+internal/gateway/source_stage_test.go:27:11: r.String undefined (type *metrics.Registry has no field or method String)
+internal/gateway/source_stage_test.go:53:114: unknown field Stage in struct literal of type scheduler.Hint
+internal/gateway/source_stage_test.go:65:116: unknown field Stage in struct literal of type scheduler.Hint
+internal/gateway/source_stage_test.go:123:118: unknown field Stage in struct literal of type scheduler.Hint
+internal/gateway/source_stage_test.go:137:116: unknown field Stage in struct literal of type scheduler.Hint
+internal/gateway/source_stage_test.go:150:114: unknown field Stage in struct literal of type scheduler.Hint
+internal/gateway/source_stage_test.go:162:132: unknown field Stage in struct literal of type scheduler.Hint
+internal/gateway/source_stage_test.go:162:132: too many errors
+# github.com/zggnh12345/mirror-lens/internal/metrics [github.com/zggnh12345/mirror-lens/internal/metrics.test]
+internal/metrics/source_candidates_mode_test.go:13:2: undefined: SourceCandidatesByMode
+internal/metrics/source_candidates_mode_test.go:14:2: undefined: SourceCandidatesByMode
+internal/metrics/source_candidates_mode_test.go:27:2: undefined: SourceCandidatesByMode
+internal/metrics/source_candidates_mode_test.go:28:2: undefined: SourceCandidatesByMode
+internal/metrics/source_candidates_mode_test.go:52:2: undefined: SourceCandidatesByMode
+internal/metrics/source_candidates_mode_test.go:53:2: undefined: SourceCandidatesByMode
+internal/metrics/source_candidates_mode_test.go:67:3: undefined: SourceCandidatesByMode
+internal/metrics/source_candidates_mode_test.go:70:3: undefined: SourceCandidatesByMode
+internal/metrics/source_candidates_mode_test.go:90:2: undefined: SourceCandidatesByMode
+internal/metrics/source_candidates_mode_test.go:91:2: undefined: SourceCandidatesByMode
+internal/metrics/source_candidates_mode_test.go:91:2: too many errors

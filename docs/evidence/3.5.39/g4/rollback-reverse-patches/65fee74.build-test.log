@@ -1,0 +1,10 @@
+internal/api/stale_outcomes_test.go:6:1: missing import path
+
+--- TEST ---
+FAIL	github.com/zggnh12345/mirror-lens/internal/api [setup failed]
+FAIL	github.com/zggnh12345/mirror-lens/internal/gateway [setup failed]
+FAIL
+# github.com/zggnh12345/mirror-lens/internal/api
+internal/api/stale_outcomes_test.go:6:1: missing import path
+# github.com/zggnh12345/mirror-lens/internal/gateway
+internal/gateway/crossrun_noop_test.go:81:1: expected statement, found '<<'

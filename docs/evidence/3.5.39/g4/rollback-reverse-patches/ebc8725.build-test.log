@@ -1,0 +1,39 @@
+
+--- TEST ---
+ok  	github.com/zggnh12345/mirror-lens/internal/api	29.552s
+2026/12/25 23:07:46 中途并行跳过：当前连接无法异常终止（HTTP/2 或不支持 Hijack）
+2026/12/25 23:07:46 分片请求失败: 源=mirror.invalid range=0-65535 err=Get "http://mirror.invalid/blob": context canceled
+2026/12/25 23:07:46 分片放弃: range=0-65535 尝试=1 台源 last=Get "http://mirror.invalid/blob": context canceled
+2026/12/25 23:07:46 分片短读: 源=mirror.invalid range=0-65535 got=1024 want=65536 err=attempt cancelled
+2026/12/25 23:07:46 分片放弃: range=0-65535 尝试=1 台源 last=attempt cancelled
+2026/12/25 23:07:46 分片短读: 源=mirror.invalid range=0-65535 got=10 want=65536 err=<nil>
+2026/12/25 23:07:47 分片响应异常: 源=mirror.invalid range=0-32767 status=200 content-range="" content-length=0
+2026/12/25 23:07:47 分片放弃: range=0-32767 尝试=1 台源 last=分段响应对不上：mirror.invalid 返回 200 ""
+2026/12/25 23:07:47 WARN 本地写入失败，转透传 request_id="" kind=raw cache_key=raw:o/r/main/a.txt error_code=CACHE_COMMIT_FAILED error="创建临时文件失败: open /tmp/TestDiskFailureNotBlamedOnSource2934287020/001/cache/tmp/dl-1939981874: not a directory"
+2026/12/25 23:07:47 WARN 源不可用，换下一个 request_id="" kind=raw cache_key=raw:o/r/main/a.txt error_code=UPSTREAM_HTTP_ERROR error="上游返回 500" source=bad
+2026/12/25 23:07:47 并行填充：127.0.0.1:45271 不参与分片（HTTP 401，Content-Range=""）
+2026/12/25 23:07:47 INFO 源要求鉴权，换下一个 request_id="" kind=docker cache_key="docker:manifest:http://registry.test:80/library/alpine:latest|accept=application/vnd.docker.distribution.manifest.v2+json" error_code=AUTH_TOKEN_INVALID source=registry.test status=401
+2026/12/25 23:07:48 长度不符，丢弃：期望 31 实得 15 (http://registry.test/v2/library/alpine/blobs/sha256:4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25)
+2026/12/25 23:07:48 恢复缓存发布失败: 502 恢复目标校验失败
+2026/12/25 23:07:49 内容校验失败，不入缓存：期望 4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25 实得 7862e806d79518cc57d381588bd594643d647337e3470c08246893cccfe1d954 (http://registry.test/v2/library/alpine/blobs/sha256:4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25)
+2026/12/25 23:07:49 内容校验失败，不入缓存：期望 4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25 实得 2ccdc9642c5c85916cef34079893e74f9067a9fc6c49998d544de0aa2aec8ec8 (http://registry.test/v2/library/alpine/blobs/sha256:4165341f4fe8bf7f8dae8d82258ba573db1ec0eb999f6a385c49bc98f8254f25)
+2026/12/25 23:07:50 WARN 本地写入失败，转透传 request_id="" kind=raw cache_key=raw:o/r/main/a.txt error_code=CACHE_COMMIT_FAILED error="提交缓存失败: rename /tmp/TestCacheCommitFailureServesWithoutIndex595635992/001/cache/tmp/dl-4229366517 /tmp/TestCacheCommitFailureServesWithoutIndex595635992/001/cache/blobs/2c/2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824: file exists"
+2026/12/25 23:07:50 缓存落盘失败: rename /tmp/TestCacheCommitFailureServesWithoutIndex595635992/001/cache/partial/88a3828d1455920543554654441c5792aa25f714.part /tmp/TestCacheCommitFailureServesWithoutIndex595635992/001/cache/blobs/2c/2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824: file exists
+2026/12/25 23:07:50 WARN 缓存文件丢失 cache_key=raw:o/r/main/a.txt sha256=2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824 error="open /tmp/TestCacheMissingBlobDropsIndexAndRefetches1583515691/001/cache/blobs/2c/2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824: no such file or directory" error_code=CACHE_READ_FAILED
+2026/12/25 23:07:50 WARN 回源失败 request_id="" kind=raw cache_key=raw:o/r/main/a.txt error_code=UPSTREAM_CONNECT_FAILED error="读取上游中断: unexpected EOF"
+2026/12/25 23:07:50 并行填充：退回单流（Range 负缓存排除后不足两台源，跳过冷拉预检）
+2026/12/25 23:07:50 并行填充完成：docker:blob:abc 1048576 字节，2 段 × 2 源，用时 10ms（不认Range 310.1MB/s，官方 0.0MB/s）
+--- FAIL: TestCrossRunNoopInsufficientCandidates (0.04s)
+    crossrun_noop_test.go:36: 候选不足应记 noop，实际 "fail"
+2026/12/25 23:07:50 WARN 副本候选解析失败，回到顺序路径 request_id="" kind=registry cache_key="registry|manifest|registry.k8s.io/kube-apiserver:v1.30.0|accept=x" error_code=CACHE_COMMIT_FAILED error="sql: database is closed"
+--- FAIL: TestCrossRunCommitFailureNotNoop (0.17s)
+    --- FAIL: TestCrossRunCommitFailureNotNoop/fallback (0.06s)
+        crossrun_noop_test.go:120: 权威兜底提交失败应记 fail（不得保留 fallback），实际 "fallback"
+    --- FAIL: TestCrossRunCommitFailureNotNoop/race (0.06s)
+        crossrun_noop_test.go:134: race 胜者提交失败应记 fail（不得保留 ok），实际 "ok"
+--- FAIL: TestCrossRunOutcomeConsumersConsistent (0.05s)
+    crossrun_noop_test.go:171: ring 应为 noop，实际 "fail"
+FAIL
+FAIL	github.com/zggnh12345/mirror-lens/internal/gateway	258.086s
+ok  	github.com/zggnh12345/mirror-lens/internal/metrics	0.030s
+FAIL

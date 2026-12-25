@@ -1,10 +1,9 @@
-# G0 测试清单（3.5.39 F04–F07 相关既有测试）
+# G0 测试清单（3.5.39 F04-F07 相关既有测试，42fc904 重做）
 
-- 基线：`v3.5.37` = `55aa964`；当前 HEAD `2587700` 的 `internal/` 与基线一致。
-- 本文件只登记既有测试与断言摘要，**未运行**（主控后台执行门禁）。
-- 行号均指向当前工作树（与 `55aa964` 同 blob）。
+- 代码基线 commit：`42fc9042a108cd9f399fecfdc224c8613a9d4e86`（v3.5.38 代码候选；F04-F07 文件与旧基线 55aa964 同 blob，测试文件同步核对）
+- 本文件只登记既有测试与断言摘要，**未运行**（任务禁止重测试，避免与后台基线计时冲突）；行号均指向 42fc904 工作树
+- 任务书 T39-01..27 均为新增测试，在 42fc904 源码 grep 无命中（TestCrossRunNoopInsufficientCandidates 等 0 命中），对照表见文末
 
----
 
 ## F04 CrossRun
 
@@ -81,3 +80,43 @@ F07 缺口：无 mode/kind 维度、未知归 `other`、基数有界、`_bucket/
 
 - `internal/store/sources.go:254` `Store.SourceCandidates` 的测试集中在 `internal/store/*_test.go`（如 `sources_test.go:78`、`health_scope_test.go:29`、`registry_candidates_test.go:83`），与 `metrics.SourceCandidates` 同名不同函数，不涉及本任务指标维度。
 - `internal/api/web_crossruns_test.go:38` 断言 `/api/cross-runs` 必须挂 `guard`；新增 stale 查询 API 可复用同一模式。
+---
+
+## T39-01..27 对照（任务书 §5.7，全部为 G2 新增，42fc904 均不存在）
+
+| ID | 新增测试 | 对应既有基线测试/缺口 |
+| --- | --- | --- |
+| T39-01 | TestCrossRunNoopInsufficientCandidates | 缺口：replica_test.go 现有跳过路径不断言 Outcome（replica.go:864-865） |
+| T39-02 | TestCrossRunConfigErrorStillFail | 缺口：:861-862 配置错误保持 fail 无断言 |
+| T39-03 | TestCrossRunSuccessStillOk | 邻近：TestReplicaRaceConfirmsOnAgreement (replica_test.go:191) 不断言 Outcome |
+| T39-04 | TestCrossRunFallbackUnchanged | 邻近：TestReplicaRaceMismatchFallsBackToAuthority (:223) |
+| T39-05 | TestCrossRunCommitFailureNotNoop | 缺口：:1046-1047/:1073-1074 提交失败 Outcome 不一致无断言 |
+| T39-06 | TestCrossRunOutcomeConsumersConsistent | 邻近：TestCrossRunClosedLabels (metrics/crossrun_test.go:9)、TestCrossRunsAPI (api/crossruns_test.go:12)、TestWebCrossRunsAuditPanel (api/web_crossruns_test.go:10) |
+| T39-07 | TestSourceStageFetchOK | 缺口：无 stage 维度；邻近 TestSourceMetrics (metrics_test.go:86) |
+| T39-08 | TestSourceStageFetchFail | 缺口：无 error_code 维度 |
+| T39-09 | TestSourceStageRangePreflightFailNotFetch | 缺口：probeTarget (parallel.go:1350/1370/1389) 与正文混流无断言 |
+| T39-10 | TestSourceStageParallelPreflightFail | 缺口：parallel.go:1539 共同出口阶段分类 |
+| T39-11 | TestSourceStageNeutral401403404410 | 邻近：TestMissIsNeutral/TestAuthIsNeutral (outcome_test.go:12/51)、TestNeutralResultNotIn429Denominator (neutral_test.go:10) |
+| T39-12 | TestSourceStage429Denominator | 邻近：Test429DenominatorCountsOnlyRealResponses (metrics_test.go:115) |
+| T39-13 | TestSourceStageNoStatusErrorNotHTTP | 缺口：code=0 stage 级断言（metrics.go:366-368 仅分母逻辑） |
+| T39-14 | TestSourceLegacyMetricUnchanged | 邻近：TestSourceMetrics、TestNeutralResultNotIn429Denominator（kind 含 registry:quay.io 为反例基线） |
+| T39-15 | TestStaleOutcomeRecorded | 邻近：TestStaleEventLedgerBounded (g3_fix_test.go:243)、TestT43SharedBreakerAcrossEntries (g1_a_test.go:515) |
+| T39-16 | TestStaleOutcomeAPIGuardAndSnapshot | 缺口：无 stale API；邻近 TestCrossRunsAPI guard 模式 |
+| T39-17 | TestStaleOutcomeRingCapacity | 邻近：g3_fix_test.go:243 只断言 len<=256，非第 257 条精确覆盖 |
+| T39-18 | TestStaleOutcomeOrderAndNoDup | 缺口：顺序/无重复断言 |
+| T39-19 | TestStaleOutcomeConcurrentSnapshot | 缺口：并发快照 -race 断言（现有 TestReportOutcomeConcurrent outcome_test.go:150 非 stale） |
+| T39-20 | TestStaleOutcomeQueryFailureNoBlock | 缺口：诊断失败不阻断主路径 |
+| T39-21 | TestStaleOutcomeNoTokenInResponse | 缺口：DTO 排除 Token (scheduler.go:137) 无测试 |
+| T39-22 | TestCandidateCountModeLabel | 缺口：邻近 TestSourceCandidatesHistogram (p0_test.go:40) 无 mode |
+| T39-23 | TestCandidateCountKindLabel | 缺口：无 kind 维度 |
+| T39-24 | TestCandidateCountUnknownModeOther | 缺口：未知归 other |
+| T39-25 | TestCandidateCountBoundedCardinality | 缺口：序列数不随 Host/URL 增长 |
+| T39-26 | TestCandidateCountHistogramConsistent | 邻近：p0_test.go:40 断言 count/+Inf |
+| T39-27 | TestCandidateCountLegacyCompat | 邻近：p0_test.go:40 旧 source_candidate_count 兼容 |
+
+## 42fc904 新增测试登记（F02/F03，属 3.5.38 已落地，供防混入核对）
+
+- F02：`internal/gateway/auth_suppression_test.go` 共 21 个 Test*（:119-:680，含 TestAuthFail* 系列），分布见 callgraph-38.md。
+- F03：`internal/store/source_events_prune_test.go` 5 个（:37-108）、`internal/runner/prune_source_events_test.go` 2 个（:24/:38）。
+- Benchmark：`internal/gateway/stale_bench_test.go:14` BenchmarkReportOutcomeStalePath（818f7b9 新增，23 存量清单成员）。
+- 上述约 27 个新测试中，F04-F07 相关核心文件（crossrun/metrics/scheduler outcome/api crossruns 等）清单在上文各节；相关文件内 Test* 函数总数实测 68（gateway crossrun 3 + metrics crossrun 2 + api crossruns 2 + web 1 + metrics 18 + neutral 2 + p0 相关 + scheduler outcome 8 + pass_stats 2 + ttfb 1 + auth_suppression 21 + prune 7 等，grep `^func Test` 于相关文件）。

@@ -1,0 +1,7 @@
+
+--- TEST ---
+FAIL	github.com/zggnh12345/mirror-lens/internal/gateway [setup failed]
+ok  	github.com/zggnh12345/mirror-lens/internal/api	29.827s
+FAIL
+# github.com/zggnh12345/mirror-lens/internal/gateway
+internal/gateway/source_stage_test.go:70:1: expected statement, found '<<'

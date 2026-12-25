@@ -1,0 +1,6 @@
+
+--- TEST ---
+FAIL	github.com/zggnh12345/mirror-lens/internal/gateway [setup failed]
+FAIL
+# github.com/zggnh12345/mirror-lens/internal/gateway
+internal/gateway/source_stage_test.go:235:1: expected declaration, found '<<'

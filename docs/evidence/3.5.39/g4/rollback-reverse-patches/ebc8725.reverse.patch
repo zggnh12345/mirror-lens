@@ -1,0 +1,101 @@
+diff --git a/internal/api/crossrun_outcome_test.go b/internal/api/crossrun_outcome_test.go
+deleted file mode 100644
+index 1f9bb5d..0000000
+--- a/internal/api/crossrun_outcome_test.go
++++ /dev/null
+@@ -1,41 +0,0 @@
+-package api
+-
+-import (
+-	"encoding/json"
+-	"net/http"
+-	"net/http/httptest"
+-	"strings"
+-	"testing"
+-
+-	"github.com/zggnh12345/mirror-lens/internal/gateway"
+-)
+-
+-// 3.5.39 F04/T39-06：/api/cross-runs 对 noop 的透传断言（API 子断言，落 api 包）。
+-
+-func TestCrossRunOutcomeConsumersConsistentAPI(t *testing.T) {
+-	s := &Server{}
+-	rec := httptest.NewRecorder()
+-	s.crossRuns(rec, httptest.NewRequest(http.MethodGet, "/api/cross-runs?limit=1", nil))
+-	if rec.Code != http.StatusOK {
+-		t.Fatalf("应 200，实际 %d", rec.Code)
+-	}
+-	var body struct {
+-		Items []gateway.CrossRunState `json:"items"`
+-	}
+-	if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
+-		t.Fatalf("响应应为 JSON: %v", err)
+-	}
+-	if body.Items == nil {
+-		t.Fatal("items 不应为 null（应为 []）")
+-	}
+-	// noop 为合法 outcome 枚举：handler 原样透传 CrossRunState，不折叠不改写。
+-	// （noop 的产生由 gateway 具名测试断言；此处断言 API 层不吞该值。）
+-	for _, it := range body.Items {
+-		if it.Outcome != "ok" && it.Outcome != "fallback" && it.Outcome != "fail" && it.Outcome != "noop" {
+-			t.Fatalf("未知 outcome %q 不应透传（应已在写账层折叠）", it.Outcome)
+-		}
+-	}
+-	if strings.Contains(rec.Body.String(), `"outcome":"unknown"`) {
+-		t.Fatal("不应出现 unknown outcome 字面量")
+-	}
+-}
+diff --git a/internal/gateway/crossrun.go b/internal/gateway/crossrun.go
+index ed4c7a0..0329b48 100644
+--- a/internal/gateway/crossrun.go
++++ b/internal/gateway/crossrun.go
+@@ -22,7 +22,7 @@ type CrossRunState struct {
+ 	Sources             int       `json:"sources"`              // 内层实际尝试的 Source 数（A+B 嵌套）
+ 	Authority           bool      `json:"authority"`            // 本次是否真的问了官方权威
+ 	CachePut            string    `json:"cache_put"`            // committed / rejected / skipped
+-	Outcome             string    `json:"outcome"`              // ok / fallback / fail / noop（3.5.39 F04）
++	Outcome             string    `json:"outcome"`              // ok / fallback / fail
+ 	VoteState           string    `json:"vote_state"`           // 投票结论：confirmed/mismatch/authority_compare/window_closed/collecting
+ 	Backfill            int       `json:"backfill"`             // 真实失败补位次数（首轮 C 之外的补位回源）
+ 	TruncatedCandidates int       `json:"truncated_candidates"` // 被 M 截断的候选数（诊断，不等于补位）
+diff --git a/internal/gateway/replica.go b/internal/gateway/replica.go
+index 72e4756..1176e29 100644
+--- a/internal/gateway/replica.go
++++ b/internal/gateway/replica.go
+@@ -862,7 +862,6 @@ func (g *Gateway) crossRegistryManifest(ctx context.Context, plan *adapter.Plan,
+ 		return nil, false, nil
+ 	}
+ 	if len(targets) < 2 {
+-		rec.Outcome = "noop" // 3.5.39 F04：未执行跨站调度（候选不足）不记 fail
+ 		return nil, false, nil
+ 	}
+ 	rec.Candidates = len(targets) - 1 // 权威站 targets[0] 不占候选名额
+@@ -1045,7 +1044,6 @@ func (g *Gateway) crossRegistryManifest(ctx context.Context, plan *adapter.Plan,
+ 		e, cerr := g.commitReplicaArtifact(ctx, plan, art)
+ 		if cerr != nil {
+ 			rec.CachePut = "rejected"
+-			rec.Outcome = "fail" // 3.5.39 F04：提交失败不保留 ok，与 sequential 对齐
+ 			return nil, true, cerr
+ 		}
+ 		rec.CachePut = "committed"
+@@ -1073,7 +1071,6 @@ func (g *Gateway) crossRegistryManifest(ctx context.Context, plan *adapter.Plan,
+ 		e, cerr := g.commitReplicaArtifact(ctx, plan, art)
+ 		if cerr != nil {
+ 			rec.CachePut = "rejected"
+-			rec.Outcome = "fail" // 3.5.39 F04：权威兜底提交失败不保留 fallback
+ 			return nil, true, cerr
+ 		}
+ 		rec.CachePut = "committed"
+diff --git a/internal/metrics/metrics.go b/internal/metrics/metrics.go
+index 6549487..8c59196 100644
+--- a/internal/metrics/metrics.go
++++ b/internal/metrics/metrics.go
+@@ -527,7 +527,7 @@ func FallbackSuppressed(n int) {
+ // mode/outcome/vote 都折叠为封闭集合，避免外部输入撑开标签维度；不携带 URL/凭据/源 ID。
+ func CrossRun(mode, outcome, vote string) {
+ 	modes := map[string]bool{"sequential": true, "race": true}
+-	outcomes := map[string]bool{"ok": true, "fallback": true, "fail": true, "noop": true}
++	outcomes := map[string]bool{"ok": true, "fallback": true, "fail": true}
+ 	votes := map[string]bool{"confirmed": true, "mismatch": true, "authority_compare": true, "window_closed": true, "collecting": true, "none": true}
+ 	if !modes[mode] {
+ 		mode = "other"

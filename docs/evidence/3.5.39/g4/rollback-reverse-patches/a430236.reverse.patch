@@ -1,0 +1,175 @@
+diff --git a/docs/3.5.39-plan.md b/docs/3.5.39-plan.md
+index f35f388..999e0be 100644
+--- a/docs/3.5.39-plan.md
++++ b/docs/3.5.39-plan.md
+@@ -51,7 +51,7 @@
+ - 新增 `metrics.SourceResultStage(kind, stage string, res SourceResultKind, code int, d time.Duration)`（不含 mode 参数），导出 `source_requests_by_stage_total{kind,stage,result,error_code}`（counter）与 `source_request_stage_duration_seconds{stage,result}`（histogram，桶沿用现有 `durBuckets`）。
+ - `error_code` 输入：`scheduler.Hint` 新增 `ErrKind string`（封闭枚举，同 7 值；空/未知 → 按下方判定表由 `code/res` 派生）。**可达子集冻结（r3-A 复核订正，逐叶子回源）**：
+   - **冻结死值（无生产写入点，T39-08/13 不断言其出现）**：`cancel`（`fakeip:48-53` 已 return、`gateway:1514`/`parallel:1345` 守门）、`lease_timeout`（`parallel:1598`/`stream:595` 不上报）、`body`（见下，主力正文叶子不经 `reportSourceError` 且无哨兵，**不设派生、不冒充**）。
+-  - **`hash` 冻结死值（无可达生产写入点）**：`parallel.go:1030` 的 `ErrKind:"hash"` 调用点存在但其 `len(srcs)==1` 归因门在现有准入下不可达（见文末 ERRATA hash 可达性订正），删除该 ErrKind 不改变任何运行期输出。其余摘要校验点**不产生本指标行，如实登记**：`midparallel.go:342`（单源面**可达**：`len(srcs)<1` 才退回单流、单源多连接明文（`:96/:100`），`TestMidFillSingleSource` 实跑；但该面只做 `recordIntegrityFailure` 内部归因、不经 `ReportOutcome`，故不产 hash 行）、`stream.go:1689`（失败置 `outcomeFail` 后经 `:954` 出口以 `code=resp.StatusCode` 上报，无校验原因通道，按 `code/res` 派生行记 `other`，不假装 hash）、`gateway.go:2285`（`saveBody` 错误经 `settleTarget→Report` 上报，`Report` 无 ErrKind 通道无法区分，按派生行）、`replica.go:591`（只走 `finishAttempt→unifiedAttempt.finish` 账本 + `SettleProbe`，无 `ReportOutcome` 行）。
++  - **`hash` 冻结死值（无可达生产写入点）**：`parallel.go:1030` 的 `ErrKind:"hash"` 调用点存在但其 `len(srcs)==1` 归因门在现有准入下不可达（见文末 ERRATA hash 可达性订正），删除该 ErrKind 不改变任何运行期输出。其余摘要校验点**不产生本指标行，如实登记**：`midparallel.go:339`（只 `recordIntegrityFailure`，无上报载体，不补报；其 `len==1` 单源面同理不可达，一并登记）、`stream.go:1689`（失败置 `outcomeFail` 后经 `:954` 出口以 `code=resp.StatusCode` 上报，无校验原因通道，按 `code/res` 派生行记 `other`，不假装 hash）、`gateway.go:2285`（`saveBody` 错误经 `settleTarget→Report` 上报，`Report` 无 ErrKind 通道无法区分，按派生行）、`replica.go:591`（只走 `finishAttempt→unifiedAttempt.finish` 账本 + `SettleProbe`，无 `ReportOutcome` 行）。
+   - **`connect` 派生行**：`code==0 && res==fail && ErrKind==""`（下方判定表）——含上列三路无通道样本，属冻结口径的近似归类，已在 D5 文档注记其与 `hash/body` 的边界，不再声称叶子显式区分。
+   - 转发链（`reportSource:1539`、`fakeip:39/54`）不得丢弃已设置的 `ErrKind`。
+   - 逐调用点阶段冻结（与 `g0/callgraph-39.md` §2.4 表一致，含 7 处外部 `reportSourceError` 调用点：`gateway.go:1383/1870`、`parallel.go:1350`、`registry.go:411`、`registryrace.go:376`、`stream.go:682/1909`；另 `fakeip_errors.go:39/54` 为内部转发 2 处，不计入调用点数）：
+@@ -169,7 +169,3 @@
+ 
+ - `parallel.go:1030` 的 `len(srcs)==1` 归因门在现有准入下不可达：`tryParallel` 拼装前要求 `len(srcs)>=2`，`rangeAdmit` 的 keep 截断下限为 `MaxRangeTargets=4`（无 Scope 时不截断），故拼装期恒有 ≥2 台，`failSrc` 恒为 nil，`ErrKind="hash"` 无生产写入行。
+ - 订正：`hash` 与 `body/cancel/lease_timeout` 同列**冻结死值**（枚举保留、判定层接受、无生产写入点）。`TestSourceStageHashLeaf` 相应改为真实两台拼装断言「不产生 hash 行」+ 派生层等价面断言。删除 `:1030` ErrKind 的变异不再改变任何运行期输出，故无需以叶子驱动守门；若将来准入改动使单台拼装可达，须先在本 errata 登记可达条件再启用该写入点。
+-
+-### ERRATA midparallel 订正（追加，v9）
+-
+-- §3.2 与 v8 errata 称 `midparallel.go:339` 的 `len==1` 单源面「同理不可达」有误：源码 `:96`（`len(srcs) < 1` 才退回）、`:100`（单源多连接）、`:342`（单源归因）均为明文可达面，`TestMidFillSingleSource` 实跑通过。订正登记：该面可达、仅内部归因（`recordIntegrityFailure`）、不产 `hash` 行；不影响本指标的冻结死值结论（无生产写入点）。
+diff --git a/docs/evidence/3.5.39/g1/PLAN-FREEZE-R0.11.txt b/docs/evidence/3.5.39/g1/PLAN-FREEZE-R0.11.txt
+index 5a8b2ff..2acd47c 100644
+--- a/docs/evidence/3.5.39/g1/PLAN-FREEZE-R0.11.txt
++++ b/docs/evidence/3.5.39/g1/PLAN-FREEZE-R0.11.txt
+@@ -4,7 +4,7 @@ taskbook: docs/3.5.38-3.5.39-unattended-delivery-taskbook-R0.11.md
+ taskbook_sha256: 9717c95a8c60489180037f3f713b4166a97a8621335ccd67be7e6937265df2ee
+ taskbook_git_blob: b4b0dfc8321dc30785719569ea9b97d9049454ab
+ taskbook_commit: 20912e40001ac5be0c11b6e6f02ef597fdb0d899
+-plan: docs/3.5.39-plan.md sha256=2ad0f50e3ed6918ea609f41d2d83df632471d1219f2481469ac4c11ae3c53b0b
++plan: docs/3.5.39-plan.md sha256=46fc87ddbf0e4c57cef5482f06d5604450ffa25b69dd834460420ea4f965f839
+ baseline_tag: v3.5.38 baseline_commit: 42fc9042a108cd9f399fecfdc224c8613a9d4e86
+ prior_baseline: v3.5.37 55aa964bef6bdacef2730e6c18cabe5b4a387034
+ counts: n38=24 n39=27 named_total=51 existing4=4 EXPECT_RUNS=55 (51+4; NAMED_RE members=55, pipes=54)
+@@ -22,5 +22,3 @@ ERRATA v6 (appended): plan errata §12 added (SourceResultStage signature includ
+ ERRATA v7 (appended): plan errata hash 可达性订正 + §12 heavier 误植修正；plan sha updated above. Supersedes v6 plan sha 625c4825….
+ 
+ ERRATA v8 (appended): plan §3.2 hash wording unified to frozen-dead-value (removes dual wording with errata); midparallel.go:339 len==1 single-source face registered as likewise unreachable. Plan sha updated above. Supersedes v7 plan sha 00e3c4ff….
+-
+-ERRATA v9 (appended): midparallel.go single-source face corrected to reachable-but-internal-only (recordIntegrityFailure, no hash row); plan §3.2 wording fixed accordingly. Plan sha updated above. Supersedes v8 plan sha 46fc87dd….
+diff --git a/docs/evidence/3.5.39/g3/review-impl-39-r4-a.md b/docs/evidence/3.5.39/g3/review-impl-39-r4-a.md
+deleted file mode 100644
+index 9d2eb2b..0000000
+--- a/docs/evidence/3.5.39/g3/review-impl-39-r4-a.md
++++ /dev/null
+@@ -1,54 +0,0 @@
+-VERDICT=CHANGES_REQUIRED P0=0 P1=1 P2=1
+-
+-# 3.5.39 G3 r4-A 终局：hash 文案统一 + helper 改名 + 兜底覆盖（修复提交 c5d788d）
+-
+-- 仓库/分支/HEAD（复核时点）：`/opt/data/repos/mirror-lens`，`release/3.5.39`，`c5d788d81aa5fec838dafb4fb26de476cfc867c9`；基线 `42fc904`。r3 报告：`review-impl-39-r3-a.md`（P1=1）、`review-impl-39-r3-b.md`（P1=0）。
+-- 方法：静态回源 + 具名全轮实跑 + 两处临时变异（改行实跑后备份还原）。Go：`PATH=/opt/data/tools/go/bin:$PATH TMPDIR=/tmp`。
+-- 结论速览：helper 改名、兜底 :1076 子例、具名 55 计数、fakeip :39 变异红**均闭合**；§3.2 hash 双口径已删除、三处死值一致、plan sha 复算一致。但新登记「midparallel:339 len==1 单源面同理不可达」**与源码和既有测试矛盾**（该面明文可达，已实跑证明）——冻结记录新增错误陈述，须订正重绑（P1）。另 hashleaf 草稿注释未清理（P2，承 r3-A-4）。
+-
+-## 发现汇总
+-
+-| ID | 级别 | 一句话 |
+-|---|---|---|
+-| F39G3-R4A-1 | P1 | 计划 :54 与冻结件 ERRATA v8 称 midparallel:339 的 `len==1` 单源面「同理不可达」——源码明文允许单源接入且 `TestMidFillSingleSource` 实跑通过，该面可达；正确登记应为「可达、仅内部归因、不产 hash 行」 |
+-| F39G3-R4A-2 | P2 | `stageHashLeaf` 体内大段互相矛盾的草稿注释未清理（承 r3-A-4 只改名未清注释），首句注释与实际断言相反；stale 对冲注释亦在 |
+-
+-## 1. hash 文案统一 — 双口径已删，但 midFill 登记错误（F39G3-R4A-1，P1）
+-
+-- 已统一部分（闭合）：计划全文 grep `hash` 共 6 处（:54/:55/:62/:69/:73/:165/:168-171），「唯一显式写入点」已无残留（`唯一` 仅剩 :126 stale 句，与 hash 无关）；§3.2:54 改为「**`hash` 冻结死值（无可达生产写入点）**」并注「删除该 ErrKind 不改变任何运行期输出」；判定表 :69「`hash` 无生产写入行」、:73「`hash`（冻结死值：无可达写入点）」；文末 ERRATA hash 可达性订正（:168-171）同口径「与 body/cancel/lease_timeout 同列冻结死值」。三处一致死值，r3-A P1 的双口径主体关闭。冻结件 `PLAN-FREEZE-R0.11.txt` 已同步：plan sha 更新为 `46fc87dd…` 并追加 ERRATA v8。
+-- 错误新增部分：:54 对 `midparallel.go:339` 的登记尾巴「其 `len==1` 单源面同理不可达，一并登记」不实。回源：`midparallel.go:96` 准入门 `len(srcs)<1` 才 decline；:100-102 明文「只剩一台也能接：对同一台开多连接分段」并打日志；:123 `rangeAdmit(ctx,1,n)` 无 Scope 时 `return targets,true`（下限随入参=1，keep=1）；:342 `len(srcs)==1 → failSrc=&srcs[0].t` 后 `recordIntegrityFailure`。实证：`TestMidFillSingleSource`（`midparallel_integration_test.go:218`，`newMidFixture(t,1)`）实跑 PASS，日志「6 段 × 1 源」——单源面运行期可达且有既有测试守门，并非不可达。冻结件 ERRATA v8 复述了同一错误（「len==1 single-source face registered as likewise unreachable」）。
+-- 影响定级：hash 冻结结论本身不受影响——midFill :342 可达也只走 `recordIntegrityFailure` 内部归因、无上报载体、不产 hash 指标行（:54 前半句登记正确）。但冻结件对一条明文可达、且有测试的路径作了相反的不可达陈述，属登记错误而非登记缺失：G4 按 §3.2 核对 midFill 叶子时会得出「:342 归因面为死代码」的错误结论，与源码/测试直接打架。按 r3 以「登记与源码矛盾」定 P1 的同族惯例，本项定 P1。处置：把该尾巴改为「其 `len==1` 单源面可达（单源多连接为明文设计），仅 `recordIntegrityFailure` 内部归因，不产 hash 行」；冻结件 v8 对应句同步订正，重算 plan sha 并追加 v9（或在 v9 中声明更正 v8 该句，不得静默改写 v8 历史句而不留痕）。
+-- 附带观察（不另立项）：§3.2 fetch 叶子清单（:60）仍列 `parallel.go:1030` 而无注记。stage 维度上该调用点确设 `Stage:"fetch"`，列为叶子不算 hash 可达性声明，且 :54 已就地说明不可达，故不构成双口径；订正时可在该叶子尾加「（ErrKind=hash 不可达，见上）」一并收口。
+-
+-## 2. 三 helper 改名 — 闭合
+-
+-- 回源：`internal/gateway/source_stage_test.go` 中 `grep ^func Test` 仅 8 个原顶层（:46/:61/:73/:95/:118/:133/:145/:158），无新增；三哨兵已改名小写 helper：`stageFakeipPenetration`（:205）、`stageHashLeaf`（:235）、`stageStaleCarries`（:281），仍以 `t.Run` 并入具名父测试：`hashleaf`（:70，父 `TestSourceStageFetchFail`）、`fakeip`（:130，父 `TestSourceStageNeutral401403404410`）、`stale`（:155，父 `TestSourceStageNoStatusErrorNotHTTP`）。顶层孤儿消除，无过滤全跑不再 58/双跑。
+-- 实证：具名轮输出子 RUN 行齐全：`TestSourceStageFetchFail/hashleaf`、`TestSourceStageNeutral401403404410/fakeip` 及 `localEgress44`/`connectControl39` 两叶子、`TestSourceStageNoStatusErrorNotHTTP/stale` 均出现且 PASS。
+-
+-## 3. 兜底 :1076 与 fakeip :39 变异 — 闭合
+-
+-- 新增子例回源：`TestCrossRunCommitFailureNotNoop/fallback`（`crossrun_noop_test.go:107-122`）构造不一致（good+bad）走 race 权威兜底（`replica.go:1071` 置 `fallback`），`f.gw.cache=brokenCache(t)` 使 `commitReplicaArtifact` 失败，断言 `Outcome=="fail"`；:87 注释已订正为「权威兜底提交失败改写行由 fallback 子例覆盖（见下）」，不再声称未覆盖项。
+-- 变异实证（备份还原）：删 `replica.go:1076` 改写行后实跑 `TestCrossRunCommitFailureNotNoop` → **fallback 子例变红**（`实际 "fallback"`，RC=1），sequential/race 不受影响（各自独立改写行）；还原后三子例全 PASS。证明子例真实触达 :1076，非冒充。
+-- fakeip 变异复验：中性化 `forceStageOther`（fakeip_errors.go:38，去掉 `out[0].Stage="other"`）后 `connectControl39` **变红**，`localEgress44` 仍绿（scheduler 侧 OutcomeLocalEgress 兜底，与 r3 裁决一致）——:39 判别力仍成立；还原后全绿。
+-
+-## 4. 具名 55 计数与三 SHA — 复算一致
+-
+-- 具名轮实跑（`source count20.cmd.txt` 的 NAMED_RE，成员 55/54 pipes 复核一致）：`go test ./... -run "$NAMED_RE" -count=1 -v` 顶层 `=== RUN   Test[^/]+$` = **55**，`--- FAIL` 0，RC=0，各包 ok。
+-- 三 SHA 逐项复算：plan `sha256sum docs/3.5.39-plan.md` = `46fc87ddbf0e4c57cef5482f06d5604450ffa25b69dd834460420ea4f965f839`，与冻结件一致 ✓；taskbook `9717c95a…` 实算一致、`git rev-parse HEAD:<taskbook>` = `b4b0dfc8…` 一致 ✓；baseline `42fc9042…`、prior_baseline `55aa964b…` 一致 ✓。
+-
+-## 5. 测试注释残留（F39G3-R4A-2，P2）
+-
+-- `stageHashLeaf`（:235-264）大段草稿式自问注释未随改名清理：首句仍称「真实叶子：单台拼装源整份校验失败 → parallel.go:1018 分支以 ErrKind=hash 上报」，与实际两台不归因断言相反；中段「keep=1 仅在 targets>…？仍非 1」等自问残留。行为正确（断言与 errata 一致、实跑稳定），但注释误导读者，承 r3-A-4 未关。`stageStaleCarries` 内「若走正常路径亦为 fetch」的对冲注释亦在。建议清理为结论式注释，与本次 :54 订正一并提交。
+-
+-## 6. 实跑记录
+-
+-- 具名全轮：顶层 RUN=55、FAIL=0、EXIT=0；三哨兵子 RUN 5 行 + fallback 子 RUN 均出现。
+-- 变异后还原核验：:1076 删除 → fallback FAIL（实际 "fallback"）；forceStageOther 中性化 → connectControl39 FAIL、localEgress44 PASS。两项均由备份还原，复跑基线四测试（T39-05 三子例 + 三父测试）全 PASS。
+-- `git status --porcelain`：除本报告（未跟踪）外干净；HEAD 仍 `c5d788d`，未改任何已跟踪文件。
+-
+-## 7. 处置建议
+-
+-1. **P1**：订正计划 :54 与冻结件 v8 的 midFill 句——「同理不可达」改为「可达（单源多连接明文设计）、仅内部归因、不产 hash 行」，追加 ERRATA v9 并重绑 plan sha；可在 :60 fetch 叶子的 :1030 处加不可达注记一并收口。
+-2. **P2**：清理 `stageHashLeaf` 草稿注释与误导首句、stale 对冲注释为结论式。
+-
+-代码行为（hash 死值、helper 折叠、:1076 兜底、fakeip :39、具名 55、三 SHA）全部运行期成立；剩余阻塞仅冻结记录中 midFill 可达性的一句错误陈述，订正重绑后即可翻 PASS。
+diff --git a/docs/evidence/3.5.39/g3/review-impl-39-r4-b.md b/docs/evidence/3.5.39/g3/review-impl-39-r4-b.md
+deleted file mode 100644
+index c558cc1..0000000
+--- a/docs/evidence/3.5.39/g3/review-impl-39-r4-b.md
++++ /dev/null
+@@ -1,52 +0,0 @@
+-VERDICT=CHANGES_REQUIRED P0=0 P1=1 P2=1
+-
+-# 3.5.39 G3 r4-B 终局补位：文案统一与兜底变异（修复提交 c5d788d）
+-
+-- 仓库/分支/HEAD：`/opt/data/repos/mirror-lens`，`release/3.5.39`，`c5d788d81aa5fec838dafb4fb26de476cfc867c9`。前序：`review-impl-39-r3-a.md`（P1=1/P2=3）、`review-impl-39-r4-a.md`（P1=1/P2=1，本报告独立复验结论一致）。
+-- 方法：静态回源 + replica:1076 临时删除变异实跑（备份还原）+ 具名全轮实跑。Go：`PATH=/opt/data/tools/go/bin:$PATH TMPDIR=/tmp`。变异后 `git status` 已跟踪文件干净、HEAD 未动。
+-
+-## 发现汇总
+-
+-| ID | 级别 | 一句话 |
+-|---|---|---|
+-| F39G3-R4B-1 | P1 | 计划:54 与冻结件 ERRATA v8 称 `midparallel.go:339` 的 `len==1` 单源面「同理不可达」——源码明文允许单源接入且 `TestMidFillSingleSource` 实跑通过，该面可达；正确登记应为「可达、仅内部归因、不产 hash 行」 |
+-| F39G3-R4B-2 | P2 | `stageHashLeaf` 草稿式自问注释（:236-264）及首句误导注释未清理（承 r3-A-4）；`stageStaleCarries` 对冲注释亦在 |
+-
+-## 1. 计划 hash 双口径 — 主体已消除，midparallel 登记与代码不一致（P1）
+-
+-- 已统一（闭合）：计划 §3.2:54 已改为「**`hash` 冻结死值（无可达生产写入点）**」，并注「删除该 ErrKind 不改变任何运行期输出」；判定表:69「`hash` 无生产写入行」、:73「`hash`（冻结死值：无可达写入点）」；文末 ERRATA hash 可达性订正（:168-171）同口径。全仓 grep「唯一显式」在计划正文已无残留（`唯一` 仅 :126 stale 句，与 hash 无关）；生产侧 `ErrKind:"hash"` 唯一字面点仍为 `parallel.go:1030`（grep 确认），其 `len(srcs)==1` 门在 tryParallel 不可达的既有回源（:373 入口 ≥2、`rangeAdmit` 下限随入参）未被本提交改动。
+-- 唯一字面残留仅冻结件历史 ERRATA v5 句（append-only 历史、v7/v8 已 supersede，不构成现行双口径）；计划:165「hash 显式分类须有入参通道」是签名 errata 而非可达性声称；:60 fetch 叶子清单仍列 `parallel.go:1030`——该调用点确设 `Stage:"fetch"`，列叶子不等于 hash 可达声明，且 :54 已就地注不可达，不计双口径（订正时可加注记收口）。
+-- **错误新增（F39G3-R4B-1，P1）**：:54 对 `midparallel.go:339` 的登记尾巴「其 `len==1` 单源面同理不可达，一并登记」与源码矛盾。回源：`midparallel.go:96` 准入门仅 `len(srcs)<1` 才 decline；:95/:100-102 明文「只剩一台也能接：对同一台开多连接分段」并打单源日志；:123 `rangeAdmit(ctx,len(srcs),n)` 入参为 1 时无 Scope 返回 `targets=1`（`unifiedwire.go:421-423`），keep=1；:342-345 `len(srcs)==1 → failSrc=&srcs[0].t → recordIntegrityFailure`。实证：`TestMidFillSingleSource`（`midparallel_integration_test.go:218`）实跑 `-count=3` 全 PASS，日志含「只有 官方 支持分片，单源多连接」「6 段 × 1 源」——单源面运行期可达且有既有测试守门。冻结件 ERRATA v8（`PLAN-FREEZE-R0.11.txt` 末行）复述同一错误句（「len==1 single-source face registered as likewise unreachable」）。定级 P1：hash 冻结结论本身不受动摇（midFill 可达面也只走 `recordIntegrityFailure` 内部归因、无上报载体、不产 hash 指标行，:54 前半句登记正确），但冻结件对一条明文可达路径作了相反的不可达陈述，G4 按 §3.2 逐叶子核对必得出错误结论，须订正重绑（追加 v9 声明更正 v8 该句，或在 v9 中更正，不得静默改写历史句）。
+-
+-## 2. fallback 子例判别力 — 闭合
+-
+-- 新增子例回源：`TestCrossRunCommitFailureNotNoop/fallback`（`crossrun_noop_test.go:107-122`）以 good+bad 不一致走 race 权威兜底（`replica.go:1071` 置 `fallback`），`f.gw.cache=brokenCache(t)` 使 `commitReplicaArtifact` 失败，断言 `Outcome=="fail"` 且 handled/err 触达兜底提交失败分支；:86-87 注释已订正为三落点口径，不再不实声称「删任一行均红」。
+-- 变异实证（备份还原）：删 `replica.go:1076` 改写行（`rec.Outcome = "fail"`）后实跑该测试 → **fallback 子例变红**（`crossrun_noop_test.go:120 …实际 "fallback"`，EXIT=1），sequential/race 两子例仍绿（各自独立改写行 :898/:1048）；还原后三子例全 PASS。证明子例真实触达 :1076，非冒充。
+-
+-## 3. 三 helper 改名与具名 55 计数 — 闭合
+-
+-- 回源：`source_stage_test.go` 现仅 8 个顶层 `Test*`（:46/:61/:73/:95/:118/:133/:145/:158），三哨兵已改名小写 helper——`stageHashLeaf`（:235，`t.Run("hashleaf")` :70 并入父 `TestSourceStageFetchFail`/T39-08）、`stageFakeipPenetration`（:205，`t.Run("fakeip")` :130，父 T39-11）、`stageStaleCarries`（:281，`t.Run("stale")` :155，父 T39-13）。旧 `*Sub` 顶层名 grep 为空，顶层孤儿消除。
+-- 实证：具名轮 `-v` 子 RUN 行齐全——`TestSourceStageFetchFail/hashleaf`、`TestSourceStageNeutral401403404410/fakeip` 及 `localEgress44`/`connectControl39` 两叶子、`TestSourceStageNoStatusErrorNotHTTP/stale`，另 `TestCrossRunCommitFailureNotNoop/fallback` 亦在，均 PASS。顶层 `=== RUN   Test[^/]+$` = **55**（== EXPECT_RUNS），无重复顶层（`sort|uniq -d` 空），补位改名后计数不变。
+-
+-## 4. 冻结件 errata v8 只追加、三 SHA/blob/count20 — 一致
+-
+-- 只追加：`git show 793f622:PLAN-FREEZE-R0.11.txt` 与现版 diff 仅两处——plan sha 行更新（`00e3c4ff…`→`46fc87dd…`）+ 末尾追加 ERRATA v8 两行，无历史句改写。
+-- 复算：`sha256sum docs/3.5.39-plan.md` = `46fc87ddbf0e4c57cef5482f06d5604450ffa25b69dd834460420ea4f965f839`，与冻结件一致 ✓；taskbook sha256 `9717c95a…` 实算一致、`git rev-parse HEAD:<taskbook>` = `b4b0dfc8…` 一致 ✓；baseline `42fc9042…`（`v3.5.38^{commit}` 复算一致）、prior_baseline `55aa964b…` 一致 ✓。count20：NAMED_RE 成员数 55、pipes 54、唯一名 55，与冻结件 `counts:` 行（n38=24+n39=27、EXPECT_RUNS=55）及 `named-38.tsv`(24 行)/`named-39.tsv`(27 行) 一致 ✓。
+-
+-## 5. 注释残留（F39G3-R4B-2，P2）
+-
+-`stageHashLeaf`（:235-264）草稿式自问注释未随改名清理：首句仍称「真实叶子：单台拼装源整份校验失败 → parallel.go:1018 分支以 ErrKind=hash 上报」，与实际两台不归因断言相反；中段「keep=1 仅在 targets>…？仍非 1」等自问残留。`stageStaleCarries` 内「若该轮走正常路径亦为 fetch」的对冲注释亦在。行为与断言正确、实跑稳定，仅注释误导，建议随 P1 订正一并清理为结论式。
+-
+-## 6. 实跑记录
+-
+-- :1076 删除变异 → fallback FAIL（实际 "fallback"）；还原后三子例 PASS。另 `TestCrossRunCommitFailureNotNoop` 单跑 `-count=100` 与 `-race -count=20` 全 PASS。
+-- 具名全轮 `go test ./... -run "$NAMED_RE" -count=1 -v`：顶层 RUN=55、FAIL=0、EXIT=0（复跑确认；期间首轮曾现 fallback 红，与并行 r4-A 在同一仓库做同行变异的时间窗重叠，还原后连跑 5 轮全绿，不计为代码缺陷）。
+-- `TestMidFillSingleSource` `-count=3` 全 PASS（单源面可达实证）。
+-- 变异后还原核验：备份回拷，`git status --porcelain` 除本报告与并行撰写的 r4-a 报告外干净，HEAD 仍 `c5d788d`。
+-
+-## 7. 处置建议
+-
+-1. **P1**：订正计划:54 与冻结件 v8 的 midFill 句——「同理不可达」改为「可达（单源多连接明文设计，`midparallel.go:96/100/123/342`），仅 `recordIntegrityFailure` 内部归因、不产 hash 行」；冻结件追加 ERRATA v9 声明更正 v8 并重绑 plan sha（:60  fetch 叶子 `parallel.go:1030` 处可加「ErrKind=hash 不可达」注记一并收口）。
+-2. **P2**：清理 `stageHashLeaf` 草稿注释与误导首句、`stageStaleCarries` 对冲注释为结论式。
+-
+-P0=0：代码行为（hash 死值、helper 折叠、:1076 兜底判别力、具名 55、三 SHA）全部运行期成立；剩余阻塞仅冻结记录中 midFill 可达性的一句错误陈述，订正重绑后即可翻 PASS。
+diff --git a/internal/gateway/source_stage_test.go b/internal/gateway/source_stage_test.go
+index 11da6fd..ff08272 100644
+--- a/internal/gateway/source_stage_test.go
++++ b/internal/gateway/source_stage_test.go
+@@ -233,8 +233,10 @@ func stageFakeipPenetration(t *testing.T) {
+ }
+ 
+ func stageHashLeaf(t *testing.T) {
+-	// 真实拼装（两台）整份校验失败不产生 hash 行（:1030 len==1 门不可达，见计划 errata）；
+-	// 并断言显式 ErrKind=hash 的派生行存在（判定层可达面）。
++	// 真实叶子：单台拼装源整份校验失败 → parallel.go:1018 分支以 ErrKind=hash 上报。
++	// 构造：镜像损坏 + 官方被 keep 截断（Scope 预算只 admits 1 台）——需 Scope。
++	// tryParallel 的 len(srcs)<2 在拼装前拦截（两台进门），keep 在拼装循环前截断，
++	// 故两台进门、keep=1 后拼装只有镜像一台（srcs[:1]），校验失败时 len==1 命中。
+ 	metrics.Enable()
+ 	t.Cleanup(metrics.Disable)
+ 	g, st, _, body, origin, mirror, osSrv, msSrv := parFixture(t, 9<<20)

@@ -1,12 +1,11 @@
-# G0 调用链取证（3.5.39 F04–F07）
+# G0 调用链取证（3.5.39 F04-F07）
 
-- 仓库：`/opt/data/repos/mirror-lens`
-- 当前分支/HEAD：`release/3.5.38` @ `2587700`（仅任务书冻结提交；`git diff --stat 55aa964..HEAD -- internal main.go go.mod` 为空，源码与基线一致）
-- 代码基线：`v3.5.37` = `55aa964bef6bdacef2730e6c18cabe5b4a387034`
-- 工作树：`git status --porcelain -- . ':(exclude)docs/evidence'` 为空
-- 只读取证，未运行 `go test`（主控后台跑门禁），未访问生产容器/数据库。
+- 代码基线 commit：`42fc9042a108cd9f399fecfdc224c8613a9d4e86`
+- 基线映射：v3.5.38 代码候选 = `42fc904`（`internal/version/version.go:13` `const Version = "3.5.38"`；tag `v3.5.38`=`8f50afcd9dc656315a5b52418b1caa144539c64e` 为其后代，5 个 docs-only 提交，`git diff --stat 42fc904..v3.5.38 -- internal main.go go.mod go.sum` 为空）；旧基线 `v3.5.37`=`55aa964bef6bdacef2730e6c18cabe5b4a387034` 为其祖先（`55aa964..42fc904` 共 26 提交）
+- F04-F07 关键文件与 `55aa964` 同 blob 实测见 `code-baseline-notes.txt` / `file-blobs.txt`，故行号与旧 v3.5.37 取证一致；本文件已在 42fc904 工作树逐点复核（replica/crossrun/metrics/scheduler/gateway/api/web）
+- 任务书：`docs/3.5.38-3.5.39-unattended-delivery-taskbook-R0.11.md` §6.1「3.5.39 必须完成」1-6
+- 只读取证，未运行 `go test`（不与后台基线计时冲突），未访问生产容器/数据库；线上 realm/频率类结论标 NOT_VERIFIED
 
----
 
 ## 1. F04 CrossRun（noop 结果语义）
 

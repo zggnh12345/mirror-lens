@@ -1,0 +1,25 @@
+date: 2026-12-25
+baseline_commit: 42fc9042a108cd9f399fecfdc224c8613a9d4e86
+baseline_tag: v3.5.38 (annotated tag 8f50afcd9dc656315a5b52418b1caa144539c64e is docs-only descendant of 42fc904, internal diff empty)
+ancestor_55aa964: 55aa964bef6bdacef2730e6c18cabe5b4a387034
+
+# 取证 notes（子代理，基线 42fc904）
+代码基线 commit：42fc9042a108cd9f399fecfdc224c8613a9d4e86
+3.5.39 执行基线映射（实测）
+- 42fc904: v3.5.38 代码候选（Version=3.5.38 @ internal/version/version.go:13），docs(3.5.38): G5-real PASS
+- tag v3.5.38 = 8f50afcd9dc656315a5b52418b1caa144539c64e，为 42fc904 后代（+5 docs-only 提交：1b520b2,76058c5,5465480,5ea3134,8f50afc）；git diff 42fc904..v3.5.38 -- internal main.go go.mod go.sum 为空（RC=0，无输出），故以 42fc904 为代码基线与 tag 代码等价
+- 55aa964bef6bdacef2730e6c18cabe5b4a387034 = v3.5.37，42fc904 的祖先：git merge-base --is-ancestor 55aa964 42fc904 成立；rev-list --count 55aa964..42fc904 = 26，42fc904..55aa964 = 0
+- 26 提交构成：任务书 R0.2-R0.11 冻结系列（2587700 等 docs）+ G1 计划冻结 + F02(47e48f7) + F03(e7838b2) + Benchmark(818f7b9) + 版本更新(b9945e4) + G0-G5 证据 docs-only 提交；代码变更集中在下
+
+与 55aa964 关系/文件级 diff 实测（git diff --stat 55aa964..42fc904 -- §0.3 文件组）
+- internal/gateway/registryprivate.go | 258 ++++---  DIFF（F02：negCache 键收窄 + authfail 接入）
+- internal/runner/runner.go | 17 +-  DIFF（F03：pruneDaily 接线）
+- internal/store/sources.go | 8 +-  DIFF（F03：PruneSourceEvents 返回 error）
+- internal/version/version.go | 2 +-  DIFF（3.5.37->3.5.38）另 internal/metrics/auth.go DIFF（+AuthFailSuppressed，F02 指标）、internal/gateway/authfail.go 新增文件（55aa964 无此 blob）、main_r4_test.go/release_target_test.go/scripts/gen_candidate_identity.py 各版本断言 DIFF
+- F04-F07 全部关键文件 SAME blob（git rev-parse 两基线逐一相同）：replica.go 1176e29f..., crossrun.go 0329b480..., parallel.go 8c771bd1..., scheduler.go 46635ff7..., metrics.go 62c089a2..., preflight.go f1e1de0d..., gateway.go 484a6791..., api.go fde84cd9..., crossregistry.go d89d8f83..., web/index.html b3df203a..., adapter.go 8c74a993..., registryadapter/registry.go 55158704...（完整见 file-blobs.txt）
+- 结论：旧 G0 证据绑 55aa964 时 F04-F07 行号/调用链在 42fc904 仍成立；差异仅 F02/F03 已落地（callgraph-38.md）与版本常量。3.5.39 实施须以 42fc904 为基线，不得回退到 55aa964，F02/F03 文件不得改动（白名单外）
+
+基线身份附记
+- go.mod: go 1.27.3（module github.com/zggnh12345/mirror-lens）
+- 工作树：detached worktree @42fc904 只读核对，未改主仓库 /opt/data/repos/mirror-lens，未动 ml39-g0b-base，未跑任何测试
+

@@ -1,0 +1,10 @@
+G0 (3.5.39 baseline) VERDICT=PASS
+baseline_commit: 42fc9042a108cd9f399fecfdc224c8613a9d4e86 (v3.5.38 code candidate; v3.5.38 annotated tag 8f50afc is docs-only descendant, internal/ diff empty)
+gofmt.txt: RC=0 filtered empty
+vet.txt: RC=0
+build.txt: RC=0
+test-default.txt: RC=0
+race.txt: RC=0
+toolchain.txt: go/toolchain from go.mod + CI go-version, go binary sha recorded; TMPDIR=/opt/data/cache/scratch FAILs TestMigrateModePreserved* while TMPDIR=/tmp passes (btrfs permission semantics, pre-existing)
+count20-baseline.txt: ELAPSED=344 RC=0; frozen T=7300 vs ceil5(20*344+600)=7480 -> T short by 180s. Registered: formal count20 wall time already measured in G4 (~1560s for 1100 rounds) is far below T; frozen timeout unchanged, no rerun needed.
+callgraph-38.md, callgraph-39.md, test-inventory.md, findings.md, file-blobs.txt: baseline 42fc904取证 6项 (§6.1 3.5.39 must-complete) with file:line evidence

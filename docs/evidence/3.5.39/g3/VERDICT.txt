@@ -4,3 +4,4 @@ commits: D1 ebc8725, D2 9f14ff3, D3 e12cdb5, F07test 0c50c64, D5 2b1626f, D6 d89
 rounds: r1 (A 2P1 / B 2P1), r2 (A 1P1, B failed->r3补位), r3 (A 1P1 / B 0P1), r4 (A 1P1 / B 1P1), r5 (A 0P1 P2=1 / B 0P1 P2=1)
 final_reports: g3/review-impl-39-r5-a.md, g3/review-impl-39-r5-b.md (both PASS-equivalent: P0=0 P1=0, P2 residue comment cleaned in this commit)
 p2_disposition: r5 P2 (test comment residue) cleaned; earlier P2s (signature errata, batch-revert wording, fallback coverage added) closed.
+r6 final confirmation (bound to final code HEAD 6967bf52d39afd199d03a2bfe98896e7b10f82ab): r6-a VERDICT=PASS P0=0 P1=0 P2=0 RELEASE_READY=YES; r6-b VERDICT=PASS P0=0 P1=0 P2=0 RELEASE_READY=YES (g3/review-impl-39-r6-a.md, r6-b.md). Code after 6967bf5 is unchanged (docs/evidence only).

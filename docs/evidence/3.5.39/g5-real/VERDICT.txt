@@ -1,5 +1,5 @@
 G5-real (3.5.39) VERDICT=PASS
-candidate_commit: b4a4541 (code HEAD 6967bf5; image revision=6967bf5)
+candidate_commit: d9a5fa704c8a4486bd915e8e9a64d6d2e025d4b7(code HEAD 6967bf52d39afd199d03a2bfe98896e7b10f82ab) (code HEAD 6967bf5; image revision=6967bf5)
 image: mirror-lens:3.5.39-cand sha256:814472972d65aa4d2c5f6bfe8de1065f14ae2b15bdb9bf81199ffc4b47f3de39
 real_items: startup/version PASS; metrics-auth PASS; real-network manifest+blob digest+cache PASS; real-browser PASS (recaptured on 3.5.39 image: overview/settings/cross DOM+PNG, v3.5.39 in DOM); stale-outcomes guard PASS (anon 401/authed 200); cross-runs noop PASS; regression PASS
 boundary: F05 dead values & no-channel samples per plan reachable-subset; production copy not read (synthetic data per §2.4)

@@ -1,0 +1,4 @@
+HEAD=42fc9042a108cd9f399fecfdc224c8613a9d4e86
+ARGV=/opt/data/tools/go/bin/go vet ./...
+ENV=PATH(Go bin=/opt/data/tools/go/bin) TMPDIR=/tmp GOTOOLCHAIN=local GOFLAGS=-buildvcs=false
+RC=0

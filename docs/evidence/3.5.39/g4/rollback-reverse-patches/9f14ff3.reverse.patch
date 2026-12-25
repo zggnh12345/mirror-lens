@@ -1,0 +1,735 @@
+diff --git a/internal/gateway/fakeip_errors.go b/internal/gateway/fakeip_errors.go
+index 20ec00c..2133835 100644
+--- a/internal/gateway/fakeip_errors.go
++++ b/internal/gateway/fakeip_errors.go
+@@ -31,28 +31,17 @@ func IsNeutralEgressError(err error) bool {
+ 	return IsLocalEgressError(err) || errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded)
+ }
+ 
+-// forceStageOther 复制 hints 并写死 Stage=other（3.5.39 F05 本地出站强制点）。
+-func forceStageOther(hints []scheduler.Hint) []scheduler.Hint {
+-	out := make([]scheduler.Hint, len(hints))
+-	copy(out, hints)
+-	if len(out) > 0 {
+-		out[0].Stage = "other"
+-	}
+-	return out
+-}
+-
+ func (g *Gateway) reportSourceError(kind string, t fetchTarget, err error, d time.Duration, hints ...scheduler.Hint) {
+ 	if IsLocalEgressError(err) {
+ 		var local *LocalEgressError
+ 		errors.As(err, &local)
+ 		if local.Kind == "connect_control" {
+-			// :39 单独强制 other（不经 :44 改写点）。
+-			g.reportSource(kind, t, false, d, forceStageOther(hints)...)
++			g.reportSource(kind, t, false, d, hints...)
+ 			return
+ 		}
+ 		log.Printf("gateway local egress failure kind=%s source_id=%d (source health neutral)", local.Kind, sourceIDFor(t))
+ 		if g.sched != nil && t.c != nil {
+-			g.sched.ReportOutcome(kind, *t.c, scheduler.OutcomeLocalEgress, d, forceStageOther(hints)...)
++			g.sched.ReportOutcome(kind, *t.c, scheduler.OutcomeLocalEgress, d, hints...)
+ 		}
+ 		return
+ 	}
+diff --git a/internal/gateway/gateway.go b/internal/gateway/gateway.go
+index 4d0fa92..6d349c4 100644
+--- a/internal/gateway/gateway.go
++++ b/internal/gateway/gateway.go
+@@ -1157,7 +1157,6 @@ func (g *Gateway) targets(plan *adapter.Plan, prev *store.CacheEntry) []fetchTar
+ 	}
+ 	cands := g.sched.Candidates(plan.Sched())
+ 	metrics.SourceCandidates(len(cands))
+-	metrics.SourceCandidatesByMode(plan.Sched(), "normal", len(cands)) // 3.5.39 F07
+ 	if len(cands) == 0 {
+ 		loggw(slog.LevelDebug, "目标组装：候选 0 个", context.Background(), plan, "", nil)
+ 	}
+@@ -1214,7 +1213,6 @@ func (g *Gateway) parallelTargetsN(plan *adapter.Plan, want int) []fetchTarget {
+ 	var head []fetchTarget
+ 	cands := g.sched.CandidatesN(plan.Sched(), n)
+ 	metrics.SourceCandidates(len(cands))
+-	metrics.SourceCandidatesByMode(plan.Sched(), "parallel", len(cands)) // 3.5.39 F07
+ 	for _, c := range cands {
+ 		cc := c
+ 		u, ok := g.sched.Rewrite(plan.Sched(), base, cc)
+@@ -1382,7 +1380,7 @@ func (g *Gateway) settleTarget(ctx context.Context, plan *adapter.Plan, t fetchT
+ 		return settleNext, nil, false, err
+ 	}
+ 	if IsLocalEgressError(err) {
+-		g.reportSourceError(plan.Sched(), t, err, time.Since(start), scheduler.Hint{Stage: "fetch"})
++		g.reportSourceError(plan.Sched(), t, err, time.Since(start))
+ 		return settleAbort, nil, false, err
+ 	}
+ 	if errors.Is(err, errHedgeCanceled) {
+@@ -1418,7 +1416,7 @@ func (g *Gateway) settleTarget(ctx context.Context, plan *adapter.Plan, t fetchT
+ 		if t.c != nil {
+ 			// 成功也要记状态码：429 率的分母要含真实响应，
+ 			// 不记 200 的话分母里只剩失败请求。
+-			g.sched.Report(plan.Sched(), *t.c, true, time.Since(start), scheduler.Hint{Code: code, Mode: "single", Stage: "fetch"})
++			g.sched.Report(plan.Sched(), *t.c, true, time.Since(start), scheduler.Hint{Code: code, Mode: "single"})
+ 			if e != nil {
+ 				// 吞吐样本只喂给带宽控制器，不写库：一次回源一条记录就够了。
+ 				g.sched.Observe(t.c.ID, e.Size, time.Since(start), true, code)
+@@ -1442,7 +1440,7 @@ func (g *Gateway) settleTarget(ctx context.Context, plan *adapter.Plan, t fetchT
+ 	var ue *upstreamError
+ 	if errors.As(err, &ue) && isMiss(ue.Code) {
+ 		if t.c != nil {
+-			g.sched.ReportOutcome(plan.Sched(), *t.c, scheduler.OutcomeMiss, time.Since(start), scheduler.Hint{Code: ue.Code, Mode: "single", Stage: "fetch"})
++			g.sched.ReportOutcome(plan.Sched(), *t.c, scheduler.OutcomeMiss, time.Since(start), scheduler.Hint{Code: ue.Code, Mode: "single"})
+ 		}
+ 		metrics.SourceMiss(plan.Kind, ue.Code)
+ 		name := t.u.Host
+@@ -1456,7 +1454,7 @@ func (g *Gateway) settleTarget(ctx context.Context, plan *adapter.Plan, t fetchT
+ 	// Auth 同样是中性结果：留事件，但不建粘性、不进冷却、不稀释 429 率。
+ 	if errors.As(err, &ue) && isAuthDenied(ue.Code) {
+ 		if t.c != nil {
+-			g.sched.ReportOutcome(plan.Sched(), *t.c, scheduler.OutcomeAuth, time.Since(start), scheduler.Hint{Code: ue.Code, Mode: "single", Stage: "fetch"})
++			g.sched.ReportOutcome(plan.Sched(), *t.c, scheduler.OutcomeAuth, time.Since(start), scheduler.Hint{Code: ue.Code, Mode: "single"})
+ 		}
+ 		name := t.u.Host
+ 		if t.c != nil {
+@@ -1870,7 +1868,7 @@ func (g *Gateway) pickUpstream(ctx context.Context, plan *adapter.Plan, prev *st
+ 				if !errors.Is(r.err, errHedgeCanceled) && ctx.Err() == nil {
+ 					if t := targets[r.idx]; t.c != nil && t.c.ProbeTok != 0 &&
+ 						!errors.Is(r.err, errProbeBusy) {
+-						g.reportSourceError(plan.Sched(), t, r.err, time.Since(r.start), scheduler.Hint{Mode: "hedge", Stage: "fetch"})
++						g.reportSourceError(plan.Sched(), t, r.err, time.Since(r.start), scheduler.Hint{Mode: "hedge"})
+ 					}
+ 					if errors.Is(r.err, v2auth.ErrPolicyMissing) && policyErr == nil {
+ 						policyErr = r.err
+@@ -1924,7 +1922,6 @@ func (g *Gateway) pickUpstream(ctx context.Context, plan *adapter.Plan, prev *st
+ 				code := r.up.resp.StatusCode
+ 				var hint scheduler.Hint
+ 				hint.Code = code
+-				hint.Stage = "fetch"
+ 				hint.RetryAfter = retryAfterHeader(r.up.resp.Header)
+ 				// 404/410、401/403 是中性结果：答得正常，只是没文件/没资格。
+ 				// 先结算再取消释放，避免 AfterFunc 的令牌回收把本次结果变 stale。
+diff --git a/internal/gateway/handover.go b/internal/gateway/handover.go
+index 93dc40b..5aa5a86 100644
+--- a/internal/gateway/handover.go
++++ b/internal/gateway/handover.go
+@@ -292,7 +292,7 @@ func (h *handoverProbe) fail(reason string, code int) {
+ 		tgt.c = h.cand
+ 	}
+ 	h.g.reportSource(planSched(h.plan), tgt, false, time.Since(h.start),
+-		scheduler.Hint{Code: code, Mode: "handover_probe", RetryAfter: h.retryAfter, Stage: "probe"})
++		scheduler.Hint{Code: code, Mode: "handover_probe", RetryAfter: h.retryAfter})
+ 	h.cancel()
+ 	if b := h.body.Load(); b != nil {
+ 		_ = b.Close()
+diff --git a/internal/gateway/midparallel.go b/internal/gateway/midparallel.go
+index c0c62b3..e1e61eb 100644
+--- a/internal/gateway/midparallel.go
++++ b/internal/gateway/midparallel.go
+@@ -383,10 +383,10 @@ func (g *Gateway) midFill(out io.Writer, plan *adapter.Plan, part *os.File,
+ 		switch {
+ 		case atomic.LoadInt32(&stats[i].fail) > 0:
+ 			g.reportSource(plan.Sched(), srcs[i].t, false, time.Since(start),
+-				scheduler.Hint{Code: int(atomic.LoadInt32(&stats[i].code)), Mode: "midparallel", Stage: "fetch"})
++				scheduler.Hint{Code: int(atomic.LoadInt32(&stats[i].code)), Mode: "midparallel"})
+ 		case atomic.LoadInt32(&stats[i].ok) > 0:
+ 			g.reportSource(plan.Sched(), srcs[i].t, true, time.Since(start),
+-				scheduler.Hint{Code: http.StatusPartialContent, Mode: "midparallel", Stage: "fetch"})
++				scheduler.Hint{Code: http.StatusPartialContent, Mode: "midparallel"})
+ 		}
+ 	}
+ 	log.Printf("中途并行完成：%s %d 字节（%d 起），%d 段 × %d 源，用时 %s",
+diff --git a/internal/gateway/parallel.go b/internal/gateway/parallel.go
+index 368a968..35d8335 100644
+--- a/internal/gateway/parallel.go
++++ b/internal/gateway/parallel.go
+@@ -1027,7 +1027,7 @@ func (g *Gateway) tryParallel(w http.ResponseWriter, r *http.Request, plan *adap
+ 		// 拼错只证明「组合」错了：单源才归因记失败，
+ 		// 多源时不动评分，免得正常源被熔断。
+ 		if len(srcs) == 1 {
+-			g.reportSource(plan.Sched(), srcs[0].t, false, time.Since(start), scheduler.Hint{Stage: "fetch", ErrKind: "hash"})
++			g.reportSource(plan.Sched(), srcs[0].t, false, time.Since(start))
+ 		}
+ 		log.Printf("并行填充：整份校验失败，不入缓存：期望 %s 实得 %s (%s)", plan.ExpectSHA, sha, parNames(srcs))
+ 		return true
+@@ -1347,7 +1347,7 @@ func (g *Gateway) probeTarget(ctx context.Context, plan *adapter.Plan, t fetchTa
+ 			return parProbe{}
+ 		}
+ 		metrics.PreflightProbe("transport_fail")
+-		g.reportSourceError(plan.Sched(), t, err, time.Since(st), scheduler.Hint{Stage: "probe"})
++		g.reportSourceError(plan.Sched(), t, err, time.Since(st))
+ 		return parProbe{}
+ 	}
+ 	start, _, tot, perr := parseContentRange(resp.Header.Get("Content-Range"))
+@@ -1367,7 +1367,7 @@ func (g *Gateway) probeTarget(ctx context.Context, plan *adapter.Plan, t fetchTa
+ 					log.Printf("并行填充：%s 限流，Retry-After=%s", t.u.Host, ra)
+ 				}
+ 			}
+-			g.reportSource(plan.Sched(), t, false, time.Since(st), scheduler.Hint{RetryAfter: ra, Code: resp.StatusCode, Mode: "chunk", Stage: "probe"})
++			g.reportSource(plan.Sched(), t, false, time.Since(st), scheduler.Hint{RetryAfter: ra, Code: resp.StatusCode, Mode: "chunk"})
+ 		}
+ 		if resp.StatusCode == http.StatusOK && resp.Header.Get("Content-Range") == "" {
+ 			// 200 全量 = 明确不认 Range，记下来免得下次再白拉一遍。
+@@ -1386,7 +1386,7 @@ func (g *Gateway) probeTarget(ctx context.Context, plan *adapter.Plan, t fetchTa
+ 		// 是协议响应本身有问题，按源故障记。
+ 		metrics.PreflightProbe("bad_range")
+ 		if ctx.Err() == nil {
+-			g.reportSource(plan.Sched(), t, false, time.Since(st), scheduler.Hint{Code: resp.StatusCode, Mode: "chunk", Stage: "probe"})
++			g.reportSource(plan.Sched(), t, false, time.Since(st), scheduler.Hint{Code: resp.StatusCode, Mode: "chunk"})
+ 		}
+ 		log.Printf("并行填充：%s 返回异常 Range 响应（Content-Range=%q）",
+ 			t.u.Host, resp.Header.Get("Content-Range"))
+diff --git a/internal/gateway/registry.go b/internal/gateway/registry.go
+index 41a14f9..2a7b41d 100644
+--- a/internal/gateway/registry.go
++++ b/internal/gateway/registry.go
+@@ -408,14 +408,14 @@ func (g *Gateway) headBlob(w http.ResponseWriter, r *http.Request, plan *adapter
+ 		code, hdr, err := g.headOnce(r.Context(), plan, t.u, sourceIDFor(t), logicalHostFor(t, plan))
+ 		if err != nil {
+ 			lastErr = err
+-			g.reportSourceError(plan.Sched(), t, err, time.Since(start), scheduler.Hint{Mode: "head", Stage: "probe"})
++			g.reportSourceError(plan.Sched(), t, err, time.Since(start), scheduler.Hint{Mode: "head"})
+ 			continue
+ 		}
+ 		lastCode, lastHdr = code, hdr
+ 		switch {
+ 		case code == http.StatusOK:
+ 			g.reportSource(plan.Sched(), t, true, time.Since(start),
+-				scheduler.Hint{Code: code, Mode: "head", Stage: "probe"})
++				scheduler.Hint{Code: code, Mode: "head"})
+ 			// HEAD 没有 Body，真实的外源流量只有响应头。
+ 			g.st.RecordTraffic(store.TrafficBypass, store.KindOfKey(plan.CacheKey), headerBytes(hdr))
+ 			g.writeHeadOK(w, plan, t, hdr)
+@@ -425,7 +425,7 @@ func (g *Gateway) headBlob(w http.ResponseWriter, r *http.Request, plan *adapter
+ 			// 官方 401 才由下面 t.c == nil 分支透传。候选 401/403 记中性，
+ 			// 不进冷却。这样 HEAD 与 GET 的候选失败语义一致。
+ 			g.reportSource(plan.Sched(), t, true, time.Since(start),
+-				scheduler.Hint{Code: code, Mode: "head", Stage: "probe"})
++				scheduler.Hint{Code: code, Mode: "head"})
+ 			if t.c == nil {
+ 				g.writeHeadStatus(w, hdr, code)
+ 				return
+@@ -436,10 +436,10 @@ func (g *Gateway) headBlob(w http.ResponseWriter, r *http.Request, plan *adapter
+ 			// 未命中不是源故障：只记事件，不冷却（与透传路径同口径）。
+ 			metrics.SourceMiss(plan.Kind, code)
+ 			g.reportSource(plan.Sched(), t, true, time.Since(start),
+-				scheduler.Hint{Code: code, Mode: "head", Stage: "probe"})
++				scheduler.Hint{Code: code, Mode: "head"})
+ 		default:
+ 			g.reportSource(plan.Sched(), t, false, time.Since(start),
+-				scheduler.Hint{Code: code, Mode: "head", RetryAfter: retryAfterHeader(hdr), Stage: "probe"})
++				scheduler.Hint{Code: code, Mode: "head", RetryAfter: retryAfterHeader(hdr)})
+ 		}
+ 	}
+ 
+diff --git a/internal/gateway/registryrace.go b/internal/gateway/registryrace.go
+index a242e7b..a667d95 100644
+--- a/internal/gateway/registryrace.go
++++ b/internal/gateway/registryrace.go
+@@ -373,7 +373,7 @@ func (g *Gateway) raceManifest(ctx context.Context, plan *adapter.Plan, prev *st
+ 				return
+ 			}
+ 			if up == nil && err != nil && t.c != nil && g.sched != nil {
+-				g.reportSourceError(plan.Sched(), t, err, time.Since(st), scheduler.Hint{Mode: "race", Stage: "fetch"})
++				g.reportSourceError(plan.Sched(), t, err, time.Since(st), scheduler.Hint{Mode: "race"})
+ 				g.sched.ReleaseProbe(plan.Sched(), t.c)
+ 			}
+ 			ch <- raceResult{slot: slot, up: up, start: st, err: err, dialed: dialed}
+@@ -485,7 +485,7 @@ func (g *Gateway) raceManifest(ctx context.Context, plan *adapter.Plan, prev *st
+ 				case isAuthDenied(code):
+ 					o = scheduler.OutcomeAuth
+ 				}
+-				g.sched.ReportOutcome(plan.Sched(), *t.c, o, time.Since(r.start), scheduler.Hint{Code: code, Stage: "fetch"})
++				g.sched.ReportOutcome(plan.Sched(), *t.c, o, time.Since(r.start), scheduler.Hint{Code: code})
+ 				if o == scheduler.OutcomeFail {
+ 					g.sched.Observe(t.c.ID, 0, 0, false, code)
+ 				}
+diff --git a/internal/gateway/stream.go b/internal/gateway/stream.go
+index b44985c..3f8f009 100644
+--- a/internal/gateway/stream.go
++++ b/internal/gateway/stream.go
+@@ -679,7 +679,7 @@ func (g *Gateway) upstreamRequestFrom(ctx context.Context, plan *adapter.Plan, p
+ 					g.sched.ReleaseProbe(plan.Sched(), t.c)
+ 				}
+ 			} else {
+-				g.reportSourceError(plan.Sched(), t, err, time.Since(start), scheduler.Hint{Stage: "fetch"})
++				g.reportSourceError(plan.Sched(), t, err, time.Since(start))
+ 			}
+ 			loggw(slog.LevelWarn, "源连不上，换下一个", ctx, plan, codeFor(err), err, "source", t.c.Name)
+ 			lastErr = err
+@@ -691,7 +691,7 @@ func (g *Gateway) upstreamRequestFrom(ctx context.Context, plan *adapter.Plan, p
+ 			io.CopyN(io.Discard, resp.Body, 4096)
+ 			resp.Body.Close()
+ 			metrics.SourceMiss(plan.Kind, resp.StatusCode)
+-			g.reportSource(plan.Sched(), t, true, time.Since(start), scheduler.Hint{Code: resp.StatusCode, Mode: "stream", Stage: "fetch"})
++			g.reportSource(plan.Sched(), t, true, time.Since(start), scheduler.Hint{Code: resp.StatusCode, Mode: "stream"})
+ 			loggw(slog.LevelInfo, "源未命中，换下一个", ctx, plan, "", nil, "source", t.c.Name, "status", resp.StatusCode)
+ 			lastErr = &upstreamError{Code: resp.StatusCode, RetryAfter: retryAfterHeader(resp.Header)}
+ 			// F01：提交前中性 continue 必须显式归还租约一次，避免名额残留。
+@@ -705,7 +705,7 @@ func (g *Gateway) upstreamRequestFrom(ctx context.Context, plan *adapter.Plan, p
+ 			// 401/403 是「没资格问」，换源不代表这台源坏了，别冷却它；
+ 			// 429/5xx 才是源自身故障，要记失败。ok=true 且带 code 时
+ 			// reportSource 会把 401/403 归为 neutral。
+-			g.reportSource(plan.Sched(), t, isAuthDenied(ue.Code), time.Since(start), scheduler.Hint{RetryAfter: ue.RetryAfter, Code: ue.Code, Stage: "fetch"})
++			g.reportSource(plan.Sched(), t, isAuthDenied(ue.Code), time.Since(start), scheduler.Hint{RetryAfter: ue.RetryAfter, Code: ue.Code})
+ 			if ue.RetryAfter > 0 {
+ 				loggw(slog.LevelInfo, "源限流，换下一个", ctx, plan, logging.UpstreamRateLimited, nil, "source", t.c.Name, "status", resp.StatusCode, "retry_after_s", int(ue.RetryAfter.Seconds()))
+ 			} else {
+@@ -951,7 +951,7 @@ func (g *Gateway) streamBody(w http.ResponseWriter, r *http.Request, plan *adapt
+ 		// 只有整份传完才记成功，否则「握手快、传输慢」的源会一直粘着流量。
+ 		// 调度记整次耗时（非 TTFB），TTFB 另记 source_ttfb_seconds 供监控。
+ 		metrics.SourceTTFB(plan.Kind, "stream", ttfb)
+-		g.reportSource(plan.Sched(), *tgt, outcome == outcomeOK, ttfb+time.Since(t0), scheduler.Hint{Code: resp.StatusCode, Mode: "stream", Stage: "fetch"})
++		g.reportSource(plan.Sched(), *tgt, outcome == outcomeOK, ttfb+time.Since(t0), scheduler.Hint{Code: resp.StatusCode, Mode: "stream"})
+ 	}()
+ 
+ 	total := resp.ContentLength
+@@ -1906,7 +1906,7 @@ func (g *Gateway) passThrough(w http.ResponseWriter, r *http.Request, plan *adap
+ 		if err != nil {
+ 			// 失败也由 reportSourceError → ReportOutcome 结算探测资格：
+ 			// 先 gate() 释放会把令牌清零，随后的失败被当成无主结果丢弃。
+-			g.reportSourceError(plan.Sched(), tt, err, time.Since(start), scheduler.Hint{Mode: "pass", Stage: "fetch"})
++			g.reportSourceError(plan.Sched(), tt, err, time.Since(start), scheduler.Hint{Mode: "pass"})
+ 			continue
+ 		}
+ 		// 裸格式（Docker Hub 名）的 401/403 说明镜像不在 Hub 上：
+@@ -2030,7 +2030,7 @@ func passOK(code int) bool {
+ 
+ // reportPass 记一次直通回源结果；官方源（t.c == nil）无可归因，自动跳过。
+ func (g *Gateway) reportPass(kind string, t fetchTarget, start time.Time, code int, ra time.Duration, ok bool) {
+-	g.reportSource(kind, t, ok, time.Since(start), scheduler.Hint{Code: code, Mode: "pass", RetryAfter: ra, Stage: "fetch"})
++	g.reportSource(kind, t, ok, time.Since(start), scheduler.Hint{Code: code, Mode: "pass", RetryAfter: ra})
+ }
+ 
+ func (g *Gateway) fail(w http.ResponseWriter, r *http.Request, plan *adapter.Plan, prev *store.CacheEntry, err error) {
+diff --git a/internal/metrics/metrics.go b/internal/metrics/metrics.go
+index 6549487..0d0be01 100644
+--- a/internal/metrics/metrics.go
++++ b/internal/metrics/metrics.go
+@@ -46,18 +46,6 @@ type srcDurKey struct {
+ 	mode string
+ }
+ 
+-type srcStageKey struct {
+-	kind      string
+-	stage     string
+-	result    string
+-	errorCode string
+-}
+-
+-type srcStageDurKey struct {
+-	stage  string
+-	result string
+-}
+-
+ type srcBytesKey struct {
+ 	id   int64
+ 	kind string
+@@ -97,13 +85,10 @@ type Registry struct {
+ 	cache map[cacheKey]uint64
+ 	tp    map[string]*hist
+ 
+-	srcReq map[srcKey]uint64
+-	// 3.5.39 F05：按阶段统计（新旧并存，不得相加；见 docs/3.5.39-metrics-compat.md）。
+-	srcStage    map[srcStageKey]uint64
+-	srcStageDur map[srcStageDurKey]*hist
+-	srcResp     map[string]uint64 // 收到真实响应的次数（429 率分母）
+-	src429      map[string]uint64
+-	srcMiss     map[srcMissKey]uint64
++	srcReq  map[srcKey]uint64
++	srcResp map[string]uint64 // 收到真实响应的次数（429 率分母）
++	src429  map[string]uint64
++	srcMiss map[srcMissKey]uint64
+ 
+ 	// 响应头对冲：触发次数、按排名统计的胜出次数、额外发出的上游请求。
+ 	hedgeTrigger uint64
+@@ -150,10 +135,6 @@ type Registry struct {
+ 	// 每源实际写出的字节数，按协议分。
+ 	srcBytes map[srcBytesKey]uint64
+ 	cand     *hist
+-	// 3.5.39 F07：按 kind/mode 的候选数（旧 cand 不变，双写）。
+-	candByMode map[candModeKey]*hist
+-	// 3.5.39 F06：stale 结果计数（低基数 outcome 枚举）。
+-	staleOut map[string]uint64
+ 	// forgotten 记住已删除的源：在途请求的迟到回调不能再把序列写回来。
+ 	forgotten map[int64]bool
+ 	limited   map[string]uint64
+@@ -226,8 +207,6 @@ func New() *Registry {
+ 		cache:          map[cacheKey]uint64{},
+ 		tp:             map[string]*hist{},
+ 		srcReq:         map[srcKey]uint64{},
+-		srcStage:       map[srcStageKey]uint64{},
+-		srcStageDur:    map[srcStageDurKey]*hist{},
+ 		srcResp:        map[string]uint64{},
+ 		src429:         map[string]uint64{},
+ 		srcMiss:        map[srcMissKey]uint64{},
+@@ -258,8 +237,6 @@ func New() *Registry {
+ 		leaseWait:          map[int64]*hist{},
+ 		srcBytes:           map[srcBytesKey]uint64{},
+ 		cand:               newHist(candBuckets),
+-		candByMode:         map[candModeKey]*hist{},
+-		staleOut:           map[string]uint64{},
+ 		hprSched:           map[string]uint64{},
+ 		hprReject:          map[string]uint64{},
+ 		hprDelay:           newHist(hostProbeRetryBuckets),
+@@ -401,85 +378,6 @@ func SourceResult(kind string, res SourceResultKind, code int, mode string, d ti
+ 	}
+ }
+ 
+-// NormalizeSourceKind 把运行期 kind 归一为封闭协议族枚举（3.5.39 F05/F07 共用）。
+-// registry:<host> → registry；已知协议原样；其余 → other。旧指标不经此函数（保持不变）。
+-func NormalizeSourceKind(kind string) string {
+-	if strings.HasPrefix(kind, "registry:") {
+-		return "registry"
+-	}
+-	switch kind {
+-	case "docker", "ghcr", "github", "git", "raw", "registry":
+-		return kind
+-	default:
+-		return "other"
+-	}
+-}
+-
+-func normStage(stage string) string {
+-	switch stage {
+-	case "probe", "fetch", "other":
+-		return stage
+-	default:
+-		return "other"
+-	}
+-}
+-
+-var errCodeEnums = map[string]bool{
+-	"connect": true, "http_5xx": true, "body": true, "hash": true,
+-	"cancel": true, "lease_timeout": true, "other": true,
+-}
+-
+-// deriveErrorCode 在 ErrKind 为空/未知的样本上按 code/result 派生（冻结判定表）。
+-// ErrKind 非空且在枚举内直接采用（含唯一显式写入点 parallel.go:1030 的 hash）。
+-func deriveErrorCode(errKind string, res SourceResultKind, code int) string {
+-	if errCodeEnums[errKind] {
+-		return errKind
+-	}
+-	if res == SourceOK {
+-		return "other"
+-	}
+-	switch code {
+-	case 401, 403, 404, 410:
+-		return "other"
+-	}
+-	if code == 408 || code == 429 || (code >= 500 && code <= 599) {
+-		return "http_5xx"
+-	}
+-	if code == 0 && res == SourceFail {
+-		return "connect"
+-	}
+-	return "other"
+-}
+-
+-// SourceResultStage 记一次带阶段的回源结果（3.5.39 F05 新增）。
+-// 与旧 SourceResult 双写并存：旧指标语义不变；本函数只写新指标，两者不得相加。
+-// errKind 为调用方显式分类（仅 parallel.go:1030 写 hash）；空/未知按 code/res 派生。
+-// cancel/lease_timeout/body 在本指标内暂无生产写入点（见计划可达子集），枚举保留。
+-func SourceResultStage(kind, stage string, res SourceResultKind, code int, errKind string, d time.Duration) {
+-	r := current.Load()
+-	if r == nil {
+-		return
+-	}
+-	k := srcStageKey{
+-		kind:      NormalizeSourceKind(kind),
+-		stage:     normStage(stage),
+-		result:    res.label(),
+-		errorCode: deriveErrorCode(errKind, res, code),
+-	}
+-	r.mu.Lock()
+-	defer r.mu.Unlock()
+-	r.srcStage[k]++
+-	if d > 0 {
+-		dk := srcStageDurKey{stage: k.stage, result: k.result}
+-		h := r.srcStageDur[dk]
+-		if h == nil {
+-			h = newHist(durBuckets)
+-			r.srcStageDur[dk] = h
+-		}
+-		h.observe(d.Seconds(), durBuckets)
+-	}
+-}
+-
+ // srcMissKey 的 code 只有 404/410，由 SourceMiss 把关，保证标签封闭。
+ type srcMissKey struct {
+ 	kind string
+@@ -798,53 +696,6 @@ func SourceBytes(id int64, kind string, n int64) {
+ 	r.srcBytes[srcBytesKey{id, kind}] += uint64(n)
+ }
+ 
+-type candModeKey struct {
+-	kind string
+-	mode string
+-}
+-
+-var candModeEnums = map[string]bool{"normal": true, "parallel": true, "other": true}
+-
+-func normCandMode(mode string) string {
+-	if candModeEnums[mode] {
+-		return mode
+-	}
+-	return "other"
+-}
+-
+-// SourceCandidatesByMode 按 kind/mode 记候选数（与旧 SourceCandidates 双写，互不影响）。
+-func SourceCandidatesByMode(kind, mode string, n int) {
+-	r := current.Load()
+-	if r == nil || n < 0 {
+-		return
+-	}
+-	k := candModeKey{kind: NormalizeSourceKind(kind), mode: normCandMode(mode)}
+-	r.mu.Lock()
+-	defer r.mu.Unlock()
+-	h := r.candByMode[k]
+-	if h == nil {
+-		h = newHist(candBuckets)
+-		r.candByMode[k] = h
+-	}
+-	h.observe(float64(n), candBuckets)
+-}
+-
+-// StaleOutcomeInc 记一次 stale 结果（outcome 封闭枚举折叠）(3.5.39 F06)。
+-func StaleOutcomeInc(outcome string) {
+-	switch outcome {
+-	case "ok", "fail", "neutral":
+-	default:
+-		outcome = "other"
+-	}
+-	r := current.Load()
+-	if r == nil {
+-		return
+-	}
+-	r.mu.Lock()
+-	r.staleOut[outcome]++
+-	r.mu.Unlock()
+-}
+-
+ // SourceCandidates 记一次选源拿到的候选数量。
+ func SourceCandidates(n int) {
+ 	r := current.Load()
+@@ -1178,9 +1029,6 @@ func (r *Registry) Handler() http.Handler {
+ 	})
+ }
+ 
+-// String 返回当前注册表的 Prometheus 文本（测试与诊断用）。
+-func (r *Registry) String() string { return string(r.render()) }
+-
+ func (r *Registry) render() []byte {
+ 	r.mu.Lock()
+ 	defer r.mu.Unlock()
+@@ -1279,13 +1127,6 @@ func (r *Registry) render() []byte {
+ 			fmt.Fprintf(&b, "%ssource_requests_total{kind=%q,result=%q} %d\n", prefix, k.kind, k.result, r.srcReq[k])
+ 		}
+ 	}
+-	if len(r.srcStage) > 0 {
+-		b.WriteString("# HELP " + prefix + "source_requests_by_stage_total 回源结果（按阶段，与旧指标并存、不得相加）\n")
+-		b.WriteString("# TYPE " + prefix + "source_requests_by_stage_total counter\n")
+-		for _, k := range sortedSrcStage(r.srcStage) {
+-			fmt.Fprintf(&b, "%ssource_requests_by_stage_total{kind=%q,stage=%q,result=%q,error_code=%q} %d\n", prefix, k.kind, k.stage, k.result, k.errorCode, r.srcStage[k])
+-		}
+-	}
+ 	if len(r.src429) > 0 {
+ 		b.WriteString("# HELP " + prefix + "source_429_total 上游返回 429 的次数\n")
+ 		b.WriteString("# TYPE " + prefix + "source_429_total counter\n")
+@@ -1453,15 +1294,6 @@ func (r *Registry) render() []byte {
+ 		fmt.Fprintf(&b, "%ssource_candidate_count_sum %s\n", prefix, trimFloat(r.cand.sum))
+ 		fmt.Fprintf(&b, "%ssource_candidate_count_count %d\n", prefix, r.cand.n)
+ 	}
+-	if len(r.staleOut) > 0 {
+-		b.WriteString("# HELP " + prefix + "stale_outcomes_total stale 结果次数（按 outcome 封闭枚举）\n")
+-		b.WriteString("# TYPE " + prefix + "stale_outcomes_total counter\n")
+-		for _, k := range sortedKeys(r.staleOut) {
+-			fmt.Fprintf(&b, "%sstale_outcomes_total{outcome=%q} %d\n", prefix, k, r.staleOut[k])
+-		}
+-	}
+-	writeHistStageDur(&b, r.srcStageDur)
+-	writeHistCandByMode(&b, r)
+ 	if len(r.inflightAvg) > 0 {
+ 		aids := make([]int64, 0, len(r.inflightAvg))
+ 		for id := range r.inflightAvg {
+@@ -1597,86 +1429,6 @@ func writeHistBody2(b *strings.Builder, name, kind, mode string, h *hist, bucket
+ 	fmt.Fprintf(b, "%s_count{kind=%q,mode=%q} %d\n", name, kind, mode, h.n)
+ }
+ 
+-func writeHistStageDur(b *strings.Builder, m map[srcStageDurKey]*hist) {
+-	if len(m) == 0 {
+-		return
+-	}
+-	keys := make([]srcStageDurKey, 0, len(m))
+-	for k := range m {
+-		keys = append(keys, k)
+-	}
+-	sort.Slice(keys, func(i, j int) bool {
+-		if keys[i].stage != keys[j].stage {
+-			return keys[i].stage < keys[j].stage
+-		}
+-		return keys[i].result < keys[j].result
+-	})
+-	name := prefix + "source_request_stage_duration_seconds"
+-	fmt.Fprintf(b, "# HELP %s 回源耗时（按阶段，与旧 source 耗时并存）\n# TYPE %s histogram\n", name, name)
+-	for _, k := range keys {
+-		h := m[k]
+-		var cum uint64
+-		for i, le := range durBuckets {
+-			cum += h.counts[i]
+-			fmt.Fprintf(b, "%s_bucket{stage=%q,result=%q,le=%q} %d\n", name, k.stage, k.result, trimFloat(le), cum)
+-		}
+-		cum += h.counts[len(durBuckets)]
+-		fmt.Fprintf(b, "%s_bucket{stage=%q,result=%q,le=\"+Inf\"} %d\n", name, k.stage, k.result, cum)
+-		fmt.Fprintf(b, "%s_sum{stage=%q,result=%q} %s\n", name, k.stage, k.result, trimFloat(h.sum))
+-		fmt.Fprintf(b, "%s_count{stage=%q,result=%q} %d\n", name, k.stage, k.result, h.n)
+-	}
+-}
+-
+-func writeHistCandByMode(b *strings.Builder, r *Registry) {
+-	if len(r.candByMode) == 0 {
+-		return
+-	}
+-	keys := make([]candModeKey, 0, len(r.candByMode))
+-	for k := range r.candByMode {
+-		keys = append(keys, k)
+-	}
+-	sort.Slice(keys, func(i, j int) bool {
+-		if keys[i].kind != keys[j].kind {
+-			return keys[i].kind < keys[j].kind
+-		}
+-		return keys[i].mode < keys[j].mode
+-	})
+-	name := prefix + "source_candidate_count_by_mode"
+-	fmt.Fprintf(b, "# HELP %s 每次选源候选数量（按 kind/mode，与旧 source_candidate_count 并存）\n# TYPE %s histogram\n", name, name)
+-	for _, k := range keys {
+-		h := r.candByMode[k]
+-		var cum uint64
+-		for i, le := range candBuckets {
+-			cum += h.counts[i]
+-			fmt.Fprintf(b, "%s_bucket{kind=%q,mode=%q,le=%q} %d\n", name, k.kind, k.mode, trimFloat(le), cum)
+-		}
+-		cum += h.counts[len(candBuckets)]
+-		fmt.Fprintf(b, "%s_bucket{kind=%q,mode=%q,le=\"+Inf\"} %d\n", name, k.kind, k.mode, cum)
+-		fmt.Fprintf(b, "%s_sum{kind=%q,mode=%q} %s\n", name, k.kind, k.mode, trimFloat(h.sum))
+-		fmt.Fprintf(b, "%s_count{kind=%q,mode=%q} %d\n", name, k.kind, k.mode, h.n)
+-	}
+-}
+-
+-func sortedSrcStage(m map[srcStageKey]uint64) []srcStageKey {
+-	out := make([]srcStageKey, 0, len(m))
+-	for k := range m {
+-		out = append(out, k)
+-	}
+-	sort.Slice(out, func(i, j int) bool {
+-		if out[i].kind != out[j].kind {
+-			return out[i].kind < out[j].kind
+-		}
+-		if out[i].stage != out[j].stage {
+-			return out[i].stage < out[j].stage
+-		}
+-		if out[i].result != out[j].result {
+-			return out[i].result < out[j].result
+-		}
+-		return out[i].errorCode < out[j].errorCode
+-	})
+-	return out
+-}
+-
+ // trimFloat 用定点格式：比 1.048576e+06 好读，
+ // 也避开个别客户端对指数写法的解析差异。
+ func trimFloat(f float64) string {
+diff --git a/internal/scheduler/scheduler.go b/internal/scheduler/scheduler.go
+index b57f45a..46635ff 100644
+--- a/internal/scheduler/scheduler.go
++++ b/internal/scheduler/scheduler.go
+@@ -1368,13 +1368,6 @@ type Hint struct {
+ 	Mode string
+ 
+ 	RetryAfter time.Duration
+-
+-	// Stage 是请求阶段（3.5.39 F05）：probe / fetch；未设置 → other。
+-	Stage string
+-
+-	// ErrKind 是显式错误分类（3.5.39 F05）；空/未知按 code/res 派生。
+-	// 唯一生产写入点：parallel 整份哈希失败（hash）。其余样本按派生口径。
+-	ErrKind string
+ }
+ 
+ // Outcome 是一次回源的调度语义。Miss/Auth 是中性结果：既不是成功，
+@@ -1413,7 +1406,6 @@ func (s *Scheduler) noteStaleOutcome(kind string, c Candidate, o Outcome, code i
+ 		copy(s.staleEvents, s.staleEvents[len(s.staleEvents)-staleEventMax+1:])
+ 		s.staleEvents = s.staleEvents[:staleEventMax-1]
+ 	}
+-	metrics.StaleOutcomeInc(staleOutcomeLabel(o))
+ 	s.staleEvents = append(s.staleEvents, StaleOutcomeEvent{
+ 		SourceID: c.ID, Kind: kind, Epoch: c.Epoch, Gen: c.Gen,
+ 		Outcome: o, Code: code, Rev: rev, Token: c.ProbeTok, At: at,
+@@ -1421,21 +1413,7 @@ func (s *Scheduler) noteStaleOutcome(kind string, c Candidate, o Outcome, code i
+ 	s.staleMu.Unlock()
+ }
+ 
+-// staleOutcomeLabel 把 Outcome 折叠为 stale_outcomes_total 的封闭标签（3.5.39 F06）。
+-func staleOutcomeLabel(o Outcome) string {
+-	switch o {
+-	case OutcomeOK:
+-		return "ok"
+-	case OutcomeFail:
+-		return "fail"
+-	case OutcomeMiss, OutcomeAuth, OutcomeLocalEgress:
+-		return "neutral"
+-	default:
+-		return "other"
+-	}
+-}
+-
+-func (s *Scheduler) reportStaleMetrics(kind string, o Outcome, code int, mode string, d time.Duration, stage, errKind string) {
++func (s *Scheduler) reportStaleMetrics(kind string, o Outcome, code int, mode string, d time.Duration) {
+ 	res := metrics.SourceNeutral
+ 	switch o {
+ 	case OutcomeOK:
+@@ -1444,7 +1422,6 @@ func (s *Scheduler) reportStaleMetrics(kind string, o Outcome, code int, mode st
+ 		res = metrics.SourceFail
+ 	}
+ 	metrics.SourceResult(kind, res, code, mode, d)
+-	metrics.SourceResultStage(kind, stage, res, code, errKind, d)
+ }
+ 
+ // ReportOutcome 记录一次实际回源结果。
+@@ -1458,14 +1435,8 @@ func (s *Scheduler) ReportOutcome(kind string, c Candidate, o Outcome, d time.Du
+ 	}
+ 	k := pkey(kind, c.ID)
+ 	code, mode := 0, ""
+-	stage, errKind := "", ""
+ 	if len(hints) > 0 {
+ 		code, mode = hints[0].Code, hints[0].Mode
+-		stage, errKind = hints[0].Stage, hints[0].ErrKind
+-	}
+-	// 3.5.39 F05：LocalEgress 强制 other（fakeip 出口兜底，与 gateway 强制点双保险）。
+-	if o == OutcomeLocalEgress {
+-		stage = "other"
+ 	}
+ 	if mode == "" {
+ 		mode = "other"
+@@ -1529,14 +1500,14 @@ func (s *Scheduler) ReportOutcome(kind string, c Candidate, o Outcome, d time.Du
+ 		rev, at := s.brev[k], s.now()
+ 		s.mu.Unlock()
+ 		s.noteStaleOutcome(kind, c, o, code, rev, at)
+-		s.reportStaleMetrics(kind, o, code, mode, d, stage, errKind)
++		s.reportStaleMetrics(kind, o, code, mode, d)
+ 		return
+ 	}
+ 	if stale != "" {
+ 		rev, at := s.brev[k], s.now()
+ 		s.mu.Unlock()
+ 		s.noteStaleOutcome(kind, c, o, code, rev, at)
+-		s.reportStaleMetrics(kind, o, code, mode, d, stage, errKind)
++		s.reportStaleMetrics(kind, o, code, mode, d)
+ 		return
+ 	}
+ 	now = s.now()
+@@ -1602,7 +1573,6 @@ func (s *Scheduler) ReportOutcome(kind string, c Candidate, o Outcome, d time.Du
+ 		res = metrics.SourceFail
+ 	}
+ 	metrics.SourceResult(kind, res, code, mode, d)
+-	metrics.SourceResultStage(kind, stage, res, code, errKind, d)
+ 	// 事件与熔断状态一个事务落库：只写进一件，重启后就会按错误的那半恢复。
+ 	if s.persistBarrier != nil {
+ 		s.persistBarrier()

@@ -18,3 +18,8 @@
 | 回归 | PASS | 面板可用、源 7 usable、无 panic（runtime-logs） |
 
 清理：容器/卷/网络/cookie 验收后删除；候选镜像保留；生产未动。
+
+## HTTP 版本（候选镜像 real-requests.log 补充）
+
+start with code `6967bf5`; index `200 MISS docker.1ms.run sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e`; manifest `200 MISS docker.1ms.run sha256:4982316723c1242097cdb63f1362899011d8f95168da8a619a774453b7d9e1c1`; config-blob `200 MISS dockerproxy.net sha_ok=True`; second `200 HIT`; metrics `200`; stale-outcomes anon `401` authed `200` `{"items":[]}`; cross-runs 2 items `outcome=noop mode=sequential`.
+
