@@ -1,0 +1,46 @@
+== worktrees
+/opt/data/repos/mirror-lens        ebbff1f [release/3.5.38]
+/opt/data/cache/scratch/ml38-base  55aa964 (detached HEAD)
+/opt/data/cache/scratch/ml38-cand  42fc904 (detached HEAD)
+== docker
+hermes Up 13 hours nousresearch/hermes-agent:latest
+workbuddy2api Up 13 hours ghcr.io/misakano7545/workbuddy2api-panel:latest
+agent2api Up 13 hours (healthy) aimodcc/agent2api:latest
+moviepilot Up 13 hours (healthy) jxxghp/moviepilot-v3:latest
+mirror-lens Up 16 hours ghcr.io/zggnh12345/mirror-lens:3.5.37
+clouddrive Up 37 hours cloudnas/clouddrive2
+homeassistant Up 37 hours linuxserver/homeassistant
+mtphotos Up 2 days mtphotos/mt-photos:nodb-latest
+== prod
+/mirror-lens running ghcr.io/zggnh12345/mirror-lens:3.5.37 sha256:2f9c11c14806466bf849015f84b2bf0bab7c61369ce68d58e30790c875d57c6e
+== volumes
+none
+== networks
+none
+== clean check
+== procs
+== worktree remove (G6 sampling trees)
+/opt/data/repos/mirror-lens  ebbff1f [release/3.5.38]
+== dist (gitignored build artifact)
+total 16380
+drwx------ 1 hermes hermes       22 Dec 25 14:28 .
+drwx------ 1 hermes hermes      424 Dec 25 14:32 ..
+-rwx------ 1 hermes hermes 16765088 Dec 25 14:28 mirror-lens
+== scratch artifacts
+aa-gateway.test
+aa-runner.test
+aa-store.test
+192M	/opt/data/cache/scratch/g6-bin-r2
+192M	/opt/data/cache/scratch/g6-bin
+== port 18080
+000
+closed
+== G8 cleanup round 2 (2026-12-25)
+container ml-3538-accept: removed
+volumes ml-3538-data/ml-3538-config: removed
+network ml3538net: removed
+cookie gw_cookies.txt: removed
+prod mirror-lens: running ghcr.io/zggnh12345/mirror-lens:3.5.37
+candidate image: sha256:253a1f672dcf9b4ec3991f307e857bd2801e8855713fd246d235c276d2dfb4fe retained
+worktrees:
+/opt/data/repos/mirror-lens  ebbff1f [release/3.5.38]

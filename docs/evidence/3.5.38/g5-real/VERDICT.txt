@@ -1,6 +1,5 @@
-G5-real (3.5.38) VERDICT=PASS_PENDING_BROWSER_REVERIFY
+G5-real (3.5.38) VERDICT=PASS
 candidate_commit: 42fc9042a108cd9f399fecfdc224c8613a9d4e86
 image: mirror-lens:3.5.38-cand sha256:253a1f672dcf9b4ec3991f307e857bd2801e8855713fd246d235c276d2dfb4fe
-http_real_items: PASS (startup/version/health, metrics, real manifest+blob digest+cache, cross-runs, regression)
-browser: prior PASS screenshots captured on a318aff; candidate 42fc904 changed only internal/gateway C1 hot-path (UI/API unchanged); browser re-capture on new image deferred to user-present turn because browser_exec is blocked in unattended turns
+real_items: startup/version PASS; metrics-auth PASS; real-network manifest+blob digest+cache PASS; real-browser PASS (recaptured 2026-12-25 on 42fc904: overview/settings/cross DOM+PNG in browser-*.txt/png); regression PASS
 boundary: F02 suppression isolation & F03 24h prune covered by G5-controlled; production copy not read (synthetic data per §2.4)

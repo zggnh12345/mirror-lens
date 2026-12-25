@@ -1,6 +1,7 @@
-HEAD=42fc9042a108cd9f399fecfdc224c8613a9d4e86
+HEAD=ebbff1f (code 42fc904)
 container=running mirror-lens:3.5.38-cand
 version=mirror-lens 3.5.38 commit=42fc9042a108cd9f399fecfdc224c8613a9d4e86 built=2026-12-25T06:28:48Z
 healthz=200
 api_me=version=3.5.38 must_change=False
 metrics_anon=200
+browser: overview/settings/cross captured 2026-12-25 on image sha256:253a1f67 (v3.5.38 shown in DOM)
