@@ -1,0 +1,28 @@
+Mirror Lens 3.5.39 发布、合并与生产切换回执（2026-12-26）
+
+1. 发布身份
+- 发布分支 release/3.5.39 与 annotated tag v3.5.39：commit bc969f47df1e9684a9fdd6d12b37115c42e491af（docs-only 后代于代码候选 6967bf52d39afd199d03a2bfe98896e7b10f82ab，非 docs/evidence 差异为 0）。
+- CI docker.yml (tag v3.5.39): run id=51862969781 completed/success；GitHub Release: https://github.com/zggnh12345/mirror-lens/releases/tag/v3.5.39 (id=497819812)。
+- 发布前脱敏：相对 origin/main 的 824 个文档与 24 个代码文件的凭据形命中为 0（仅=userinfo 误报计数 12，属文档中正则示例文本，无真实凭据），代码与配置文件零真实凭据。
+
+2. GHCR 多架构镜像（CI 构建为唯一发布制品）
+- ghcr.io/zggnh12345/mirror-lens:3.5.39 index RepoDigest: sha256:9c0a33590e0bbcb799efbdca35316efe46d4d57c551b5e05c16093d76a8cb22e
+- labels: version=3.5.39 revision=bc969f47df1e9684a9fdd6d12b37115c42e491af
+
+3. 合并 main（分叉合并）
+- release/3.5.39 基线 42fc904 与 origin/main 在 8f50afc 处分叉（main 多的 5 提交均为 3.5.38 docs/evidence 收尾，代码面与基线一致）；
+- 试合并验证无冲突后，正式将 origin/main(8f50afc) 以 merge commit f88ea50f664582119d6db7b0c4cbfa75cfa7fa3c 合入 release/3.5.39 并快进推送 origin/main（ls-remote 与 GitHub API 双核对一致）。
+
+4. 生产切换（mirror-lens 容器）
+- 切换前备份：/opt/data/cache/scratch/pub39/mirror-lens-pre-3539-inspect.json (chmod 600)；旧镜像 ghcr.io/zggnh12345/mirror-lens:3.5.38 保留，旧 3.5.37 容器已清理（镜像仍可拉回滚）。
+- 复刻原参数：--user 1000:1000、网络 traefik、/data 与 /config bind、restart unless-stopped、全部 Traefik labels。
+- 当前生产容器：mirror-lens (sha256:08fa7806066b734a4013f2e4c3c5268a2caf6d61a50ca63213905a60cef9bf74) version=mirror-lens 3.5.39 commit=bc969f47df1e9684a9fdd6d12b37115c42e491af built=2026-12-25T23:16:57Z。
+- 四件套回读：--version 含 3.5.39 与 commit bc969f47；容器 /healthz ok；RepoDigest == sha256:9c0a33590e0bbcb799efbdca35316efe46d4d57c551b5e05c16093d76a8cb22e；公网 https://ml.xnat.cc:3333/healthz HTTP=200 body={"busy":false,"ok":true,"ts":1798241070}
+。
+- 功能抽查（切换后公开拉取触发）：一次匿名 alpine manifest 请求 HTTP 200 后，/metrics 立即出现
+  `source_requests_by_stage_total{kind="docker",stage="fetch",result="ok",error_code="other"} 1` 与
+  `cross_run_total{mode="race",outcome="noop",vote="none"} 1`，且有 `source_candidate_count_by_mode` histogram —— F04/F05/F07 与旧指标并存正常。
+- 回滚兜底：旧 3.5.38 容器改名停驻 mirror-lens-bak-pre-3539（Exited 0）；稳定后可删除该容器（镜像保留）。
+
+5. 代码候选绑定核验
+- 镜像 revision=tag commit bc969f47（CI 以 github.sha 构建），其 tree 与代码候选 6967bf5 的非 docs/evidence 文件零差异。
