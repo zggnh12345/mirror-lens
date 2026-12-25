@@ -1,0 +1,6 @@
+G6 r3 (measurement remediation rerun) VERDICT=INCONCLUSIVE
+formal: 23/24 equal; BenchmarkSourceResultOldAPI ns/op significant slower (p_holm=0.021, base_med 49.59 -> cand_med 51.01, +2.9%)
+cross-run evidence: r1 equal (49.85->51.18 p=0.147), r2 equal (50.17->50.91 p=0.881), r3 slower (p=0.021)
+A/A: FAIL again (AddSourceHostG6 allocs median 457 vs 456; OnboardNode1EP P50 5.75%; OnboardNode8EP P50 5.06%; ReportOutcomeStalePath P50 5.41%)
+SourceResult body is byte-identical to baseline (git diff shows no change inside SourceResult); candidate binary layout/inlining differs (new code in package) -> ~50ns/call function is sensitive to code alignment (same effect seen in r1/r2 medians drifting up ~1-1.3ns without significance).
+Per taskbook G6 disposition (FAIL -> register true conclusion, owner decides rollback/scope; do not lower thresholds): G6 FAIL/INCONCLUSIVE, CANDIDATE_READY=false. No further silent reruns; owner decision required (accept alignment noise with evidence, or accept performance fix task).

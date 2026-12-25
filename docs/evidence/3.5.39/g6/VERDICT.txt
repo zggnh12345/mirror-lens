@@ -3,3 +3,5 @@ r1: aa FAIL (Onboard1EP P50 6.29%; Onboard8EP allocs median 5051 vs 5052), forma
 r2 (single allowed rerun): aa FAIL (AddSourceHostG6 P50 6.36%, no sig), formal 24/24 equal, 0 fail
 Different benchmark exceeds the 5% P50 band each run with no significant difference -> measurement noise on this host, not a candidate regression. Per frozen rule (rerun once then INCONCLUSIVE) G6=INCONCLUSIVE.
 CANDIDATE_READY=false until G6 passes on a quieter measurement or owner accepts noise evidence.
+
+r3 (remediation rerun): see g6-r3/VERDICT.txt — formal 23/24 equal + SourceResultOldAPI significant slower (alignment-sensitive ~50ns fn, body unchanged); A/A FAIL again on different benchmarks. G6 remains INCONCLUSIVE/FAIL pending owner decision; thresholds unchanged.

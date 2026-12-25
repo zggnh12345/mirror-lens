@@ -1,0 +1,9 @@
+G6 PLAN FREEZE r3 (measurement-noise remediation, 3.5.39)
+frozen_at: 2026-12-25T19:20:43+08:00
+supersedes: r1 (79609cbc) + r2 (d82d521e) both INCONCLUSIVE on A/A P50 band with different benchmarks exceeding (OnboardNode1EP 6.29%, AddSourceHostG6 6.36%), no significant diff, formal 24/24 equal both runs.
+change: measurement-only remediation per taskbook G6 failure disposition 'A/A 超带先修测量' — (1) background Hermes gateway idle check (load <1.0), (2) 3 discarded warmup runs per binary before sampling, (3) same 7-round interleaved formal + A/A, same thresholds (no threshold change).
+taskbook_sha256: 9717c95a8c60489180037f3f713b4166a97a8621335ccd67be7e6937265df2ee
+base_commit: 42fc9042a108cd9f399fecfdc224c8613a9d4e86 cand_commit: 93606437247dda0fd3d4eba80066a88f91fe3d52
+benchmark_count: 25
+flags/env/stat/A-A-gate: identical to r1 freeze
+aef61abf8374f786038984e532a77121dcaa9e98c907fd8e71711dba8cdadcdc  docs/evidence/3.5.39/g6-r3/PLAN-G6-FREEZE.txt

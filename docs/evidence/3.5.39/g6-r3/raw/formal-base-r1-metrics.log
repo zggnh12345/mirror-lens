@@ -1,0 +1,13 @@
+KIND=formal ROUND=1 SIDE=base PKG=metrics
+BIN=base-metrics.test SHA=877a9047bcea5230650398973fc390c369ec466b170fb40181f410dccaa50380
+CMD=/opt/data/repos/mirror-lens/docs/evidence/3.5.39/g6-r3/bin/base-metrics.test -test.run '^\$' -test.bench '^(BenchmarkSourceResultOldAPI|BenchmarkSourceCandidatesOldAPI)\$' -test.benchtime=1s -test.benchmem -test.count=1 -test.cpu=1
+START=2026-12-25T19:22:20+08:00
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/metrics
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkSourceResultOldAPI     	23502064	        50.57 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSourceCandidatesOldAPI 	78758275	        15.10 ns/op	       0 B/op	       0 allocs/op
+PASS
+RC=0
+END=2026-12-25T19:22:22+08:00

@@ -1,0 +1,20 @@
+G6 PLAN FREEZE (3.5.39)
+frozen_at: 2026-12-25T18:37:51+08:00
+taskbook: docs/3.5.38-3.5.39-unattended-delivery-taskbook-R0.11.md
+taskbook_sha256: 9717c95a8c60489180037f3f713b4166a97a8621335ccd67be7e6937265df2ee
+base_commit: 42fc9042a108cd9f399fecfdc224c8613a9d4e86
+cand_commit: 51bc87a0fa019e67ea86859e3621b23653643b19
+benchmark_count: 25 (23 inherited + BenchmarkSourceResultOldAPI + BenchmarkSourceCandidatesOldAPI)
+packages:
+  internal/gateway(9): BenchmarkHandoverRingAppendAndCompare BenchmarkProbeBufferAppendAndDrain BenchmarkRecoveryOwnedWriteChunk BenchmarkRegistryAnonymousCacheHit BenchmarkRegistryPrivateBypass BenchmarkReplicaTargetsFourReplicas BenchmarkReplicaTargetsNoSelection BenchmarkReportOutcomeStalePath BenchmarkStreamBodySingleSourceNoHandover
+  internal/store(13): BenchmarkAddSourceHostG6 BenchmarkDockerCandidates300 BenchmarkG6CommitEndpointProbe200EP BenchmarkG6ListDueEndpointProbes200EP BenchmarkG6NodeEndpoints1EP BenchmarkG6NodeEndpoints2EP BenchmarkG6OnboardNode1EP BenchmarkG6OnboardNode8EP BenchmarkG6RegistryCandidates10 BenchmarkG6SelectEndpoint2EP BenchmarkG6SetEndpointPreferred BenchmarkLegacyPerSourceSamples300 BenchmarkRegistryCandidates300
+  internal/runner(1): BenchmarkG6RoundLifecycle100
+  internal/metrics(2): BenchmarkSourceResultOldAPI BenchmarkSourceCandidatesOldAPI
+metrics: ns/op P50/P95, B/op, allocs/op
+sampling: 7 rounds interleaved (odd base->cand, even cand->base); A/A = 7 rounds cand vs byte-identical copy (odd cand->aa, even aa->cand)
+flags: -test.run '^$' -test.bench '^(...)$' -test.benchtime=1s -test.benchmem -test.count=1 -test.cpu=1
+env: GOMAXPROCS=1 GOGC=100 TMPDIR=/tmp GOTOOLCHAIN=local GOFLAGS=-buildvcs=false
+stat: one-sided exact Mann-Whitney (candidate slower) + Holm alpha=0.05; any significant slowdown -> FAIL; no diff -> equal
+A/A gate: no significant diff; P50 rel diff <=5%; B/op median diff <=1%; allocs/op median equal; fail -> rerun once then INCONCLUSIVE
+paths: raw logs g6/raw/, binaries g6/bin/, BINARIES-SHA256.txt, report g6/PERFORMANCE.md, results g6/results.json
+79609cbc64858ecfc26987e4e7e2423184fb6b49f4d248bccb7a6b00fa63031e  docs/evidence/3.5.39/g6/PLAN-G6-FREEZE.txt
