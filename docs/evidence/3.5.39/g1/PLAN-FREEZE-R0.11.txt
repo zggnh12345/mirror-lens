@@ -4,7 +4,7 @@ taskbook: docs/3.5.38-3.5.39-unattended-delivery-taskbook-R0.11.md
 taskbook_sha256: 9717c95a8c60489180037f3f713b4166a97a8621335ccd67be7e6937265df2ee
 taskbook_git_blob: b4b0dfc8321dc30785719569ea9b97d9049454ab
 taskbook_commit: 20912e40001ac5be0c11b6e6f02ef597fdb0d899
-plan: docs/3.5.39-plan.md sha256=00e3c4ff3469af69e2b69e7974b0dd4190b49999edf04715df38dd3f28343b69
+plan: docs/3.5.39-plan.md sha256=46fc87ddbf0e4c57cef5482f06d5604450ffa25b69dd834460420ea4f965f839
 baseline_tag: v3.5.38 baseline_commit: 42fc9042a108cd9f399fecfdc224c8613a9d4e86
 prior_baseline: v3.5.37 55aa964bef6bdacef2730e6c18cabe5b4a387034
 counts: n38=24 n39=27 named_total=51 existing4=4 EXPECT_RUNS=55 (51+4; NAMED_RE members=55, pipes=54)
@@ -20,3 +20,5 @@ ERRATA v5 (appended): plan v5 sha updated. ErrKind reachable-subset corrected pe
 ERRATA v6 (appended): plan errata §12 added (SourceResultStage signature includes errKind; revert wording narrowed to per-batch). Plan sha updated above. Supersedes v5 plan sha 42a01b5b….
 
 ERRATA v7 (appended): plan errata hash 可达性订正 + §12 heavier 误植修正；plan sha updated above. Supersedes v6 plan sha 625c4825….
+
+ERRATA v8 (appended): plan §3.2 hash wording unified to frozen-dead-value (removes dual wording with errata); midparallel.go:339 len==1 single-source face registered as likewise unreachable. Plan sha updated above. Supersedes v7 plan sha 00e3c4ff….

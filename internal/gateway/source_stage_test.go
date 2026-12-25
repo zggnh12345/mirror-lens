@@ -67,7 +67,7 @@ func TestSourceStageFetchFail(t *testing.T) {
 	if !hasStageLine(out, "fetch", "fail", "http_5xx") {
 		t.Fatalf("fetch/fail/http_5xx 应存在:\n%s", onlyStageLines(out))
 	}
-	t.Run("hashleaf", func(t *testing.T) { TestSourceStageHashLeafSub(t) })
+	t.Run("hashleaf", func(t *testing.T) { stageHashLeaf(t) })
 }
 
 func TestSourceStageRangePreflightFailNotFetch(t *testing.T) {
@@ -127,7 +127,7 @@ func TestSourceStageNeutral401403404410(t *testing.T) {
 	if !strings.Contains(out, `result="neutral",error_code="other"`) {
 		t.Fatalf("中性行应为 neutral/other:\n%s", onlyStageLines(out))
 	}
-	t.Run("fakeip", func(t *testing.T) { TestSourceStageFakeipPenetrationSub(t) })
+	t.Run("fakeip", func(t *testing.T) { stageFakeipPenetration(t) })
 }
 
 func TestSourceStage429Denominator(t *testing.T) {
@@ -152,7 +152,7 @@ func TestSourceStageNoStatusErrorNotHTTP(t *testing.T) {
 	if !hasStageLine(out, "fetch", "fail", "connect") {
 		t.Fatalf("code=0 应落 connect:\n%s", onlyStageLines(out))
 	}
-	t.Run("stale", func(t *testing.T) { TestSourceStageStaleCarriesStageSub(t) })
+	t.Run("stale", func(t *testing.T) { stageStaleCarries(t) })
 }
 
 func TestSourceLegacyMetricUnchanged(t *testing.T) {
@@ -202,7 +202,7 @@ func onlyStageLines(out string) string {
 
 // --- r3-A 判别力补强：以子测试并入既有具名测试文件（不新增具名计数） ---
 
-func TestSourceStageFakeipPenetrationSub(t *testing.T) {
+func stageFakeipPenetration(t *testing.T) {
 	// :44 与 :39 各自独立断言（变异 forceStageOther 时对应子例必红；
 	// scheduler 侧 OutcomeLocalEgress 兜底只覆盖 :44，故 :39 子例是唯一哨兵）。
 	t.Run("localEgress44", func(t *testing.T) {
@@ -232,7 +232,7 @@ func TestSourceStageFakeipPenetrationSub(t *testing.T) {
 	})
 }
 
-func TestSourceStageHashLeafSub(t *testing.T) {
+func stageHashLeaf(t *testing.T) {
 	// 真实叶子：单台拼装源整份校验失败 → parallel.go:1018 分支以 ErrKind=hash 上报。
 	// 构造：镜像损坏 + 官方被 keep 截断（Scope 预算只 admits 1 台）——需 Scope。
 	// tryParallel 的 len(srcs)<2 在拼装前拦截（两台进门），keep 在拼装循环前截断，
@@ -278,7 +278,7 @@ func TestSourceStageHashLeafSub(t *testing.T) {
 	}
 }
 
-func TestSourceStageStaleCarriesStageSub(t *testing.T) {
+func stageStaleCarries(t *testing.T) {
 	gw, _, srcID := stageSetup(t)
 	sch := gwSched(t, gw)
 	// 构造 stale：旧 epoch 结果。探测令牌不匹配路径 (stale != "") 同样经

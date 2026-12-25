@@ -83,7 +83,8 @@ func TestCrossRunFallbackUnchanged(t *testing.T) {
 func TestCrossRunCommitFailureNotNoop(t *testing.T) {
 	// 真实提交失败路径（非解析失败）：正文下载成功后让 cache.Commit 失败，
 	// commitReplicaArtifact 返回 cerr → rec 必须为 fail 且不得为 noop。
-	// sequentail 与 race 两条提交失败落点各断言一次（删任一行 outcome 改写均红）。
+	// sequential 走既有改写行，race 胜者走新增改写行（删之变红）；
+	// 权威兜底提交失败改写行由 fallback 子例覆盖（见下）。
 	good := []byte(`{"schemaVersion":2,"mediaType":"application/vnd.oci.image.manifest.v1+json","config":{},"layers":[]}`)
 
 	t.Run("sequential", func(t *testing.T) {
@@ -100,6 +101,23 @@ func TestCrossRunCommitFailureNotNoop(t *testing.T) {
 		got := crossRunLatest(t, f)
 		if got.Outcome != "fail" {
 			t.Fatalf("sequential 提交失败应记 fail，实际 %q", got.Outcome)
+		}
+	})
+
+	t.Run("fallback", func(t *testing.T) {
+		// 不一致 → 权威兜底交付正文，但提交失败 → 应记 fail 不得保留 fallback。
+		goodB := []byte(`{"schemaVersion":2,"mediaType":"application/vnd.oci.image.manifest.v1+json","config":{},"layers":[]}`)
+		bad := []byte(`{"schemaVersion":2,"mediaType":"application/vnd.oci.image.manifest.v1+json","config":{},"layers":[{"digest":"sha256:bad"}]}`)
+		f := newReplicaFixture(t, goodB, bad)
+		f.gw.replica = "race"
+		f.gw.cache = brokenCache(t)
+		_, handled, err := f.gw.crossRegistryManifest(f.ctx(), f.plan, nil)
+		if !handled || err == nil {
+			t.Fatalf("应触达兜底提交失败分支: handled=%v err=%v", handled, err)
+		}
+		got := crossRunLatest(t, f)
+		if got.Outcome != "fail" {
+			t.Fatalf("权威兜底提交失败应记 fail（不得保留 fallback），实际 %q", got.Outcome)
 		}
 	})
 
