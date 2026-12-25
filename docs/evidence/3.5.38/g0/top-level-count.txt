@@ -1,0 +1,3 @@
+HEAD=a12611709ea3d59848a2c2365b0a672add7d67e1
+CMD=go test -list '^Test' ./...
+2543
