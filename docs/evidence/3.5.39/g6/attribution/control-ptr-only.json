@@ -1,0 +1,36 @@
+{
+ "description": "Baseline 42fc904 metrics.go vs IDENTICAL baseline + ONE unused pointer field added to Registry (zero logic change, SourceResult source & machine code unchanged)",
+ "samples": {
+  "pure_base": [
+   49.85,
+   49.84,
+   49.91,
+   50.22,
+   50.3,
+   49.92,
+   49.49,
+   52.5,
+   49.71,
+   49.91,
+   50.15,
+   49.99
+  ],
+  "base_plus_1ptr": [
+   51.12,
+   50.81,
+   50.57,
+   50.4,
+   50.62,
+   50.82,
+   50.72,
+   50.86,
+   50.97,
+   50.96,
+   51.74,
+   51.36
+  ]
+ },
+ "pure_base_median": 49.915,
+ "base_plus_1ptr_median": 50.84,
+ "rel_diff_pct": 1.8531503556045363
+}
