@@ -3,7 +3,6 @@ package api
 import (
 	"encoding/json"
 	"net/http"
-	"net/http/httptest"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -97,5 +96,4 @@ func TestStaleOutcomeNoTokenInResponse(t *testing.T) {
 	if len(parsed.Items) == 0 {
 		t.Fatalf("注入后快照应非空（断言前提）: %s", body)
 	}
-	_ = httptest.NewRecorder
 }

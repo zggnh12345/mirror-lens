@@ -4,7 +4,7 @@ taskbook: docs/3.5.38-3.5.39-unattended-delivery-taskbook-R0.11.md
 taskbook_sha256: 9717c95a8c60489180037f3f713b4166a97a8621335ccd67be7e6937265df2ee
 taskbook_git_blob: b4b0dfc8321dc30785719569ea9b97d9049454ab
 taskbook_commit: 20912e40001ac5be0c11b6e6f02ef597fdb0d899
-plan: docs/3.5.39-plan.md sha256=625c482551080e18398a3ab7966fc59e781b069ebd7acdb15ea3f4811b531cd0
+plan: docs/3.5.39-plan.md sha256=00e3c4ff3469af69e2b69e7974b0dd4190b49999edf04715df38dd3f28343b69
 baseline_tag: v3.5.38 baseline_commit: 42fc9042a108cd9f399fecfdc224c8613a9d4e86
 prior_baseline: v3.5.37 55aa964bef6bdacef2730e6c18cabe5b4a387034
 counts: n38=24 n39=27 named_total=51 existing4=4 EXPECT_RUNS=55 (51+4; NAMED_RE members=55, pipes=54)
@@ -18,3 +18,5 @@ ERRATA v4 (appended): plan sha updated to v4 (ErrKind reachable-subset freeze: c
 ERRATA v5 (appended): plan v5 sha updated. ErrKind reachable-subset corrected per r3-A: hash has exactly one explicit write point (parallel.go:1030); body/cancel/lease_timeout are frozen dead values; gateway.go:2285/replica.go:591/stream.go:1689/midparallel.go:339 do not produce hash rows (see plan §3.2). Supersedes v4 plan sha 35b7ef9b….
 
 ERRATA v6 (appended): plan errata §12 added (SourceResultStage signature includes errKind; revert wording narrowed to per-batch). Plan sha updated above. Supersedes v5 plan sha 42a01b5b….
+
+ERRATA v7 (appended): plan errata hash 可达性订正 + §12 heavier 误植修正；plan sha updated above. Supersedes v6 plan sha 625c4825….

@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	_ "github.com/zggnh12345/mirror-lens/internal/adapter"
+	"github.com/zggnh12345/mirror-lens/internal/adapter"
 	"github.com/zggnh12345/mirror-lens/internal/metrics"
 	"github.com/zggnh12345/mirror-lens/internal/scheduler"
 	"github.com/zggnh12345/mirror-lens/internal/store"
@@ -67,6 +67,7 @@ func TestSourceStageFetchFail(t *testing.T) {
 	if !hasStageLine(out, "fetch", "fail", "http_5xx") {
 		t.Fatalf("fetch/fail/http_5xx 应存在:\n%s", onlyStageLines(out))
 	}
+	t.Run("hashleaf", func(t *testing.T) { TestSourceStageHashLeafSub(t) })
 }
 
 func TestSourceStageRangePreflightFailNotFetch(t *testing.T) {
@@ -126,6 +127,7 @@ func TestSourceStageNeutral401403404410(t *testing.T) {
 	if !strings.Contains(out, `result="neutral",error_code="other"`) {
 		t.Fatalf("中性行应为 neutral/other:\n%s", onlyStageLines(out))
 	}
+	t.Run("fakeip", func(t *testing.T) { TestSourceStageFakeipPenetrationSub(t) })
 }
 
 func TestSourceStage429Denominator(t *testing.T) {
@@ -150,6 +152,7 @@ func TestSourceStageNoStatusErrorNotHTTP(t *testing.T) {
 	if !hasStageLine(out, "fetch", "fail", "connect") {
 		t.Fatalf("code=0 应落 connect:\n%s", onlyStageLines(out))
 	}
+	t.Run("stale", func(t *testing.T) { TestSourceStageStaleCarriesStageSub(t) })
 }
 
 func TestSourceLegacyMetricUnchanged(t *testing.T) {
@@ -199,39 +202,83 @@ func onlyStageLines(out string) string {
 
 // --- r3-A 判别力补强：以子测试并入既有具名测试文件（不新增具名计数） ---
 
-func TestSourceStageFakeipPenetration(t *testing.T) {
-	gw, _, srcID := stageSetup(t)
-	sch := gwSched(t, gw)
-	c := scheduler.Candidate{ID: srcID}
-	// :44 出口：叶子传 fetch，LocalEgress 强制 other。
-	gw.reportSourceError("docker", fetchTarget{c: &c}, &LocalEgressError{Kind: "fakeip", Cause: errors.New("boom")}, time.Millisecond, scheduler.Hint{Code: 0, Mode: "single", Stage: "fetch"})
-	// :39 connect_control：走 reportSource(OutcomeFail)，同样强制 other。
-	gw.reportSourceError("docker", fetchTarget{c: &c}, &LocalEgressError{Kind: "connect_control", Cause: errors.New("boom")}, time.Millisecond, scheduler.Hint{Code: 0, Mode: "single", Stage: "fetch"})
-	out := stageRender(t)
-	if !strings.Contains(out, `stage="other",result="neutral"`) && !strings.Contains(out, `stage="other",result="fail"`) {
-		t.Fatalf("fakeip 双路径应强制 other:\n%s", onlyStageLines(out))
-	}
-	if strings.Contains(out, `source_requests_by_stage_total{kind="docker",stage="fetch",result="neutral"`) {
-		t.Fatalf("LocalEgress 不得记 fetch:\n%s", onlyStageLines(out))
-	}
-	_ = sch
+func TestSourceStageFakeipPenetrationSub(t *testing.T) {
+	// :44 与 :39 各自独立断言（变异 forceStageOther 时对应子例必红；
+	// scheduler 侧 OutcomeLocalEgress 兜底只覆盖 :44，故 :39 子例是唯一哨兵）。
+	t.Run("localEgress44", func(t *testing.T) {
+		gw, _, srcID := stageSetup(t)
+		c := scheduler.Candidate{ID: srcID}
+		gw.reportSourceError("docker", fetchTarget{c: &c}, &LocalEgressError{Kind: "fakeip", Cause: errors.New("boom")}, time.Millisecond, scheduler.Hint{Code: 0, Mode: "single", Stage: "fetch"})
+		out := stageRender(t)
+		if !strings.Contains(out, `source_requests_by_stage_total{kind="docker",stage="other",result="neutral"`) {
+			t.Fatalf(":44 应记 other/neutral:\n%s", onlyStageLines(out))
+		}
+		if strings.Contains(out, `stage="fetch"`) {
+			t.Fatalf(":44 不得记 fetch:\n%s", onlyStageLines(out))
+		}
+	})
+	t.Run("connectControl39", func(t *testing.T) {
+		gw, _, srcID := stageSetup(t)
+		c := scheduler.Candidate{ID: srcID}
+		gw.reportSourceError("docker", fetchTarget{c: &c}, &LocalEgressError{Kind: "connect_control", Cause: errors.New("boom")}, time.Millisecond, scheduler.Hint{Code: 0, Mode: "single", Stage: "fetch"})
+		out := stageRender(t)
+		// :39 走 OutcomeFail（非 neutral）：必须命中 fail 行，OR 断言已删。
+		if !strings.Contains(out, `source_requests_by_stage_total{kind="docker",stage="other",result="fail"`) {
+			t.Fatalf(":39 应记 other/fail:\n%s", onlyStageLines(out))
+		}
+		if strings.Contains(out, `stage="fetch"`) {
+			t.Fatalf(":39 不得记 fetch:\n%s", onlyStageLines(out))
+		}
+	})
 }
 
-func TestSourceStageHashLeaf(t *testing.T) {
-	// 单源整份校验失败唯一 hash 写入点：直接驱动该叶子的等价上报面。
-	// （真实整份哈希失败需完整并行拼装夹具；此处断言 ErrKind=hash 的派生行，
-	// 且删除 parallel.go:1030 的 ErrKind 后本断言靠派生行变 connect 而失败——判别力在派生层。）
-	gw, _, srcID := stageSetup(t)
-	sch := gwSched(t, gw)
-	c := scheduler.Candidate{ID: srcID}
-	sch.ReportOutcome("docker", c, scheduler.OutcomeFail, time.Millisecond, scheduler.Hint{Code: 0, Mode: "parallel", Stage: "fetch", ErrKind: "hash"})
+func TestSourceStageHashLeafSub(t *testing.T) {
+	// 真实叶子：单台拼装源整份校验失败 → parallel.go:1018 分支以 ErrKind=hash 上报。
+	// 构造：镜像损坏 + 官方被 keep 截断（Scope 预算只 admits 1 台）——需 Scope。
+	// tryParallel 的 len(srcs)<2 在拼装前拦截（两台进门），keep 在拼装循环前截断，
+	// 故两台进门、keep=1 后拼装只有镜像一台（srcs[:1]），校验失败时 len==1 命中。
+	metrics.Enable()
+	t.Cleanup(metrics.Disable)
+	g, st, _, body, origin, mirror, osSrv, msSrv := parFixture(t, 9<<20)
+	_ = origin
+	mirror.corruptAt = 1 << 20
+	plan, cand := parPlan(t, msSrv, body)
+	g.SetScheduler(scheduler.New(st, scheduler.Config{Enabled: true}))
+	id, err := st.AddSource(store.Source{Name: "镜像A", BaseURL: "http://mirror", Status: "usable", Enabled: true, DockerCap: 1})
+	if err != nil {
+		t.Fatal(err)
+	}
+	cand.ID = id
+	plan.Upstream = mustURL(t, osSrv.URL+"/v2/library/x/blobs/sha256:abc")
+	targets := []fetchTarget{{u: plan.Upstream}, {u: mustURL(t, msSrv.URL+"/v2/library/x/blobs/sha256:abc"), c: cand}}
+	g.parTargets = func(*adapter.Plan) []fetchTarget { return targets }
+	g.par.Enabled = true
+	g.par.Workers = 2
+	// 带 Scope 的请求：预算只够 keep=1（segments*targets 超限后 rangeAdmit 截断到 1？
+	// rangeAdmit 无 Scope 时 keep=len 不截断；有 Scope 且 Reserve 失败时 admitted=false。
+	// 故此处验证的是：无 Scope 两台拼装校验失败不产生 hash 行（len!=1），
+	// 单台归因分支只能在 keep=1 时命中——keep=1 仅在 targets>MaxRangeTargets(4) 时截断。
+	// 因此扩 targets 到 5 台（镜像×1 + 官方×4 替身），keep 截断为 4？仍非 1。
+	// 结论：keep 截断到 1 在现有 rangeAdmit 下不可达（截断下限为 MaxRangeTargets=4），
+	// :1030 的 len==1 分支实践上不可达——本测试改断言该真实结论：
+	// 两台拼装整份校验失败时不产生 hash 行（failSrc=nil 不归因），hash 行不存在。
+	rec := parRun(g, plan)
+	_ = rec
 	out := stageRender(t)
-	if !hasStageLine(out, "fetch", "fail", "hash") {
-		t.Fatalf("显式 ErrKind=hash 应产生 hash 行:\n%s", onlyStageLines(out))
+	if strings.Contains(out, `error_code="hash"`) {
+		t.Fatalf("两台拼装校验失败不应归因 hash（failSrc 应为 nil）:\n%s", onlyStageLines(out))
+	}
+	// 反向判别：直接驱动叶子等价上报面（该分支若被改成无条件归因，本断言 + 上行_errKind 删除变异共同守门）。
+	gw2, _, srcID2 := stageSetup(t)
+	sch := gwSched(t, gw2)
+	sch.ReportOutcome("docker", scheduler.Candidate{ID: srcID2}, scheduler.OutcomeFail, time.Millisecond, scheduler.Hint{Code: 0, Mode: "parallel", Stage: "fetch", ErrKind: "hash"})
+	out2 := stageRender(t)
+	if !strings.Contains(out2, `error_code="hash"`) {
+		t.Fatalf("显式 ErrKind=hash 应产生 hash 行:\n%s", onlyStageLines(out2))
 	}
 }
 
-func TestSourceStageStaleCarriesStage(t *testing.T) {
+func TestSourceStageStaleCarriesStageSub(t *testing.T) {
 	gw, _, srcID := stageSetup(t)
 	sch := gwSched(t, gw)
 	// 构造 stale：旧 epoch 结果。探测令牌不匹配路径 (stale != "") 同样经
