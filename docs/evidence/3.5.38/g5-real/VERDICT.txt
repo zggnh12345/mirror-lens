@@ -1,0 +1,4 @@
+G5-real (3.5.38) VERDICT=REAL_ACCEPTANCE_BLOCKED
+candidate_commit: a318affba6e4acc9d2deaff56530891446f7130f
+blocked: browser acceptance (no browser available / unattended restriction); production DB copy (external authorization); F02 private-auth suppression + F03 24h prune covered by G5-controlled only
+CANDIDATE_READY=false

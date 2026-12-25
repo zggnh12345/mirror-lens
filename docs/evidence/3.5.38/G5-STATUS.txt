@@ -1,0 +1,2 @@
+G5 (3.5.38): G5-controlled=PASS, G5-real=REAL_ACCEPTANCE_BLOCKED -> G5=BLOCKED, CANDIDATE_READY=false
+G6/G7/G8 not entered (gate rule: previous gate not passed cannot proceed).
