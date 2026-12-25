@@ -1157,6 +1157,7 @@ func (g *Gateway) targets(plan *adapter.Plan, prev *store.CacheEntry) []fetchTar
 	}
 	cands := g.sched.Candidates(plan.Sched())
 	metrics.SourceCandidates(len(cands))
+	metrics.SourceCandidatesByMode(plan.Sched(), "normal", len(cands)) // 3.5.39 F07
 	if len(cands) == 0 {
 		loggw(slog.LevelDebug, "目标组装：候选 0 个", context.Background(), plan, "", nil)
 	}
@@ -1213,6 +1214,7 @@ func (g *Gateway) parallelTargetsN(plan *adapter.Plan, want int) []fetchTarget {
 	var head []fetchTarget
 	cands := g.sched.CandidatesN(plan.Sched(), n)
 	metrics.SourceCandidates(len(cands))
+	metrics.SourceCandidatesByMode(plan.Sched(), "parallel", len(cands)) // 3.5.39 F07
 	for _, c := range cands {
 		cc := c
 		u, ok := g.sched.Rewrite(plan.Sched(), base, cc)
@@ -1380,7 +1382,7 @@ func (g *Gateway) settleTarget(ctx context.Context, plan *adapter.Plan, t fetchT
 		return settleNext, nil, false, err
 	}
 	if IsLocalEgressError(err) {
-		g.reportSourceError(plan.Sched(), t, err, time.Since(start))
+		g.reportSourceError(plan.Sched(), t, err, time.Since(start), scheduler.Hint{Stage: "fetch"})
 		return settleAbort, nil, false, err
 	}
 	if errors.Is(err, errHedgeCanceled) {
@@ -1416,7 +1418,7 @@ func (g *Gateway) settleTarget(ctx context.Context, plan *adapter.Plan, t fetchT
 		if t.c != nil {
 			// 成功也要记状态码：429 率的分母要含真实响应，
 			// 不记 200 的话分母里只剩失败请求。
-			g.sched.Report(plan.Sched(), *t.c, true, time.Since(start), scheduler.Hint{Code: code, Mode: "single"})
+			g.sched.Report(plan.Sched(), *t.c, true, time.Since(start), scheduler.Hint{Code: code, Mode: "single", Stage: "fetch"})
 			if e != nil {
 				// 吞吐样本只喂给带宽控制器，不写库：一次回源一条记录就够了。
 				g.sched.Observe(t.c.ID, e.Size, time.Since(start), true, code)
@@ -1440,7 +1442,7 @@ func (g *Gateway) settleTarget(ctx context.Context, plan *adapter.Plan, t fetchT
 	var ue *upstreamError
 	if errors.As(err, &ue) && isMiss(ue.Code) {
 		if t.c != nil {
-			g.sched.ReportOutcome(plan.Sched(), *t.c, scheduler.OutcomeMiss, time.Since(start), scheduler.Hint{Code: ue.Code, Mode: "single"})
+			g.sched.ReportOutcome(plan.Sched(), *t.c, scheduler.OutcomeMiss, time.Since(start), scheduler.Hint{Code: ue.Code, Mode: "single", Stage: "fetch"})
 		}
 		metrics.SourceMiss(plan.Kind, ue.Code)
 		name := t.u.Host
@@ -1454,7 +1456,7 @@ func (g *Gateway) settleTarget(ctx context.Context, plan *adapter.Plan, t fetchT
 	// Auth 同样是中性结果：留事件，但不建粘性、不进冷却、不稀释 429 率。
 	if errors.As(err, &ue) && isAuthDenied(ue.Code) {
 		if t.c != nil {
-			g.sched.ReportOutcome(plan.Sched(), *t.c, scheduler.OutcomeAuth, time.Since(start), scheduler.Hint{Code: ue.Code, Mode: "single"})
+			g.sched.ReportOutcome(plan.Sched(), *t.c, scheduler.OutcomeAuth, time.Since(start), scheduler.Hint{Code: ue.Code, Mode: "single", Stage: "fetch"})
 		}
 		name := t.u.Host
 		if t.c != nil {
@@ -1867,7 +1869,7 @@ func (g *Gateway) pickUpstream(ctx context.Context, plan *adapter.Plan, prev *st
 				if !errors.Is(r.err, errHedgeCanceled) && ctx.Err() == nil {
 					if t := targets[r.idx]; t.c != nil && t.c.ProbeTok != 0 &&
 						!errors.Is(r.err, errProbeBusy) {
-						g.reportSourceError(plan.Sched(), t, r.err, time.Since(r.start), scheduler.Hint{Mode: "hedge"})
+						g.reportSourceError(plan.Sched(), t, r.err, time.Since(r.start), scheduler.Hint{Mode: "hedge", Stage: "fetch"})
 					}
 					if errors.Is(r.err, v2auth.ErrPolicyMissing) && policyErr == nil {
 						policyErr = r.err
@@ -1921,6 +1923,7 @@ func (g *Gateway) pickUpstream(ctx context.Context, plan *adapter.Plan, prev *st
 				code := r.up.resp.StatusCode
 				var hint scheduler.Hint
 				hint.Code = code
+				hint.Stage = "fetch"
 				hint.RetryAfter = retryAfterHeader(r.up.resp.Header)
 				// 404/410、401/403 是中性结果：答得正常，只是没文件/没资格。
 				// 先结算再取消释放，避免 AfterFunc 的令牌回收把本次结果变 stale。

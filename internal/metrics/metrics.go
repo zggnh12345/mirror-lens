@@ -46,6 +46,18 @@ type srcDurKey struct {
 	mode string
 }
 
+type srcStageKey struct {
+	kind      string
+	stage     string
+	result    string
+	errorCode string
+}
+
+type srcStageDurKey struct {
+	stage  string
+	result string
+}
+
 type srcBytesKey struct {
 	id   int64
 	kind string
@@ -85,10 +97,13 @@ type Registry struct {
 	cache map[cacheKey]uint64
 	tp    map[string]*hist
 
-	srcReq  map[srcKey]uint64
-	srcResp map[string]uint64 // 收到真实响应的次数（429 率分母）
-	src429  map[string]uint64
-	srcMiss map[srcMissKey]uint64
+	srcReq map[srcKey]uint64
+	// 3.5.39 F05：按阶段统计（新旧并存，不得相加；见 docs/3.5.39-metrics-compat.md）。
+	srcStage    map[srcStageKey]uint64
+	srcStageDur map[srcStageDurKey]*hist
+	srcResp     map[string]uint64 // 收到真实响应的次数（429 率分母）
+	src429      map[string]uint64
+	srcMiss     map[srcMissKey]uint64
 
 	// 响应头对冲：触发次数、按排名统计的胜出次数、额外发出的上游请求。
 	hedgeTrigger uint64
@@ -135,6 +150,10 @@ type Registry struct {
 	// 每源实际写出的字节数，按协议分。
 	srcBytes map[srcBytesKey]uint64
 	cand     *hist
+	// 3.5.39 F07：按 kind/mode 的候选数（旧 cand 不变，双写）。
+	candByMode map[candModeKey]*hist
+	// 3.5.39 F06：stale 结果计数（低基数 outcome 枚举）。
+	staleOut map[string]uint64
 	// forgotten 记住已删除的源：在途请求的迟到回调不能再把序列写回来。
 	forgotten map[int64]bool
 	limited   map[string]uint64
@@ -207,6 +226,8 @@ func New() *Registry {
 		cache:          map[cacheKey]uint64{},
 		tp:             map[string]*hist{},
 		srcReq:         map[srcKey]uint64{},
+		srcStage:       map[srcStageKey]uint64{},
+		srcStageDur:    map[srcStageDurKey]*hist{},
 		srcResp:        map[string]uint64{},
 		src429:         map[string]uint64{},
 		srcMiss:        map[srcMissKey]uint64{},
@@ -237,6 +258,8 @@ func New() *Registry {
 		leaseWait:          map[int64]*hist{},
 		srcBytes:           map[srcBytesKey]uint64{},
 		cand:               newHist(candBuckets),
+		candByMode:         map[candModeKey]*hist{},
+		staleOut:           map[string]uint64{},
 		hprSched:           map[string]uint64{},
 		hprReject:          map[string]uint64{},
 		hprDelay:           newHist(hostProbeRetryBuckets),
@@ -373,6 +396,85 @@ func SourceResult(kind string, res SourceResultKind, code int, mode string, d ti
 		if h == nil {
 			h = newHist(durBuckets)
 			r.srcDur[k] = h
+		}
+		h.observe(d.Seconds(), durBuckets)
+	}
+}
+
+// NormalizeSourceKind 把运行期 kind 归一为封闭协议族枚举（3.5.39 F05/F07 共用）。
+// registry:<host> → registry；已知协议原样；其余 → other。旧指标不经此函数（保持不变）。
+func NormalizeSourceKind(kind string) string {
+	if strings.HasPrefix(kind, "registry:") {
+		return "registry"
+	}
+	switch kind {
+	case "docker", "ghcr", "github", "git", "raw", "registry":
+		return kind
+	default:
+		return "other"
+	}
+}
+
+func normStage(stage string) string {
+	switch stage {
+	case "probe", "fetch", "other":
+		return stage
+	default:
+		return "other"
+	}
+}
+
+var errCodeEnums = map[string]bool{
+	"connect": true, "http_5xx": true, "body": true, "hash": true,
+	"cancel": true, "lease_timeout": true, "other": true,
+}
+
+// deriveErrorCode 在 ErrKind 为空/未知的样本上按 code/result 派生（冻结判定表）。
+// ErrKind 非空且在枚举内直接采用（含唯一显式写入点 parallel.go:1030 的 hash）。
+func deriveErrorCode(errKind string, res SourceResultKind, code int) string {
+	if errCodeEnums[errKind] {
+		return errKind
+	}
+	if res == SourceOK {
+		return "other"
+	}
+	switch code {
+	case 401, 403, 404, 410:
+		return "other"
+	}
+	if code == 408 || code == 429 || (code >= 500 && code <= 599) {
+		return "http_5xx"
+	}
+	if code == 0 && res == SourceFail {
+		return "connect"
+	}
+	return "other"
+}
+
+// SourceResultStage 记一次带阶段的回源结果（3.5.39 F05 新增）。
+// 与旧 SourceResult 双写并存：旧指标语义不变；本函数只写新指标，两者不得相加。
+// errKind 为调用方显式分类（仅 parallel.go:1030 写 hash）；空/未知按 code/res 派生。
+// cancel/lease_timeout/body 在本指标内暂无生产写入点（见计划可达子集），枚举保留。
+func SourceResultStage(kind, stage string, res SourceResultKind, code int, errKind string, d time.Duration) {
+	r := current.Load()
+	if r == nil {
+		return
+	}
+	k := srcStageKey{
+		kind:      NormalizeSourceKind(kind),
+		stage:     normStage(stage),
+		result:    res.label(),
+		errorCode: deriveErrorCode(errKind, res, code),
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	r.srcStage[k]++
+	if d > 0 {
+		dk := srcStageDurKey{stage: k.stage, result: k.result}
+		h := r.srcStageDur[dk]
+		if h == nil {
+			h = newHist(durBuckets)
+			r.srcStageDur[dk] = h
 		}
 		h.observe(d.Seconds(), durBuckets)
 	}
@@ -694,6 +796,53 @@ func SourceBytes(id int64, kind string, n int64) {
 		return
 	}
 	r.srcBytes[srcBytesKey{id, kind}] += uint64(n)
+}
+
+type candModeKey struct {
+	kind string
+	mode string
+}
+
+var candModeEnums = map[string]bool{"normal": true, "parallel": true, "other": true}
+
+func normCandMode(mode string) string {
+	if candModeEnums[mode] {
+		return mode
+	}
+	return "other"
+}
+
+// SourceCandidatesByMode 按 kind/mode 记候选数（与旧 SourceCandidates 双写，互不影响）。
+func SourceCandidatesByMode(kind, mode string, n int) {
+	r := current.Load()
+	if r == nil || n < 0 {
+		return
+	}
+	k := candModeKey{kind: NormalizeSourceKind(kind), mode: normCandMode(mode)}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	h := r.candByMode[k]
+	if h == nil {
+		h = newHist(candBuckets)
+		r.candByMode[k] = h
+	}
+	h.observe(float64(n), candBuckets)
+}
+
+// StaleOutcomeInc 记一次 stale 结果（outcome 封闭枚举折叠）(3.5.39 F06)。
+func StaleOutcomeInc(outcome string) {
+	switch outcome {
+	case "ok", "fail", "neutral":
+	default:
+		outcome = "other"
+	}
+	r := current.Load()
+	if r == nil {
+		return
+	}
+	r.mu.Lock()
+	r.staleOut[outcome]++
+	r.mu.Unlock()
 }
 
 // SourceCandidates 记一次选源拿到的候选数量。
@@ -1029,6 +1178,9 @@ func (r *Registry) Handler() http.Handler {
 	})
 }
 
+// String 返回当前注册表的 Prometheus 文本（测试与诊断用）。
+func (r *Registry) String() string { return string(r.render()) }
+
 func (r *Registry) render() []byte {
 	r.mu.Lock()
 	defer r.mu.Unlock()
@@ -1125,6 +1277,13 @@ func (r *Registry) render() []byte {
 		b.WriteString("# TYPE " + prefix + "source_requests_total counter\n")
 		for _, k := range sortedSrc(r.srcReq) {
 			fmt.Fprintf(&b, "%ssource_requests_total{kind=%q,result=%q} %d\n", prefix, k.kind, k.result, r.srcReq[k])
+		}
+	}
+	if len(r.srcStage) > 0 {
+		b.WriteString("# HELP " + prefix + "source_requests_by_stage_total 回源结果（按阶段，与旧指标并存、不得相加）\n")
+		b.WriteString("# TYPE " + prefix + "source_requests_by_stage_total counter\n")
+		for _, k := range sortedSrcStage(r.srcStage) {
+			fmt.Fprintf(&b, "%ssource_requests_by_stage_total{kind=%q,stage=%q,result=%q,error_code=%q} %d\n", prefix, k.kind, k.stage, k.result, k.errorCode, r.srcStage[k])
 		}
 	}
 	if len(r.src429) > 0 {
@@ -1294,6 +1453,15 @@ func (r *Registry) render() []byte {
 		fmt.Fprintf(&b, "%ssource_candidate_count_sum %s\n", prefix, trimFloat(r.cand.sum))
 		fmt.Fprintf(&b, "%ssource_candidate_count_count %d\n", prefix, r.cand.n)
 	}
+	if len(r.staleOut) > 0 {
+		b.WriteString("# HELP " + prefix + "stale_outcomes_total stale 结果次数（按 outcome 封闭枚举）\n")
+		b.WriteString("# TYPE " + prefix + "stale_outcomes_total counter\n")
+		for _, k := range sortedKeys(r.staleOut) {
+			fmt.Fprintf(&b, "%sstale_outcomes_total{outcome=%q} %d\n", prefix, k, r.staleOut[k])
+		}
+	}
+	writeHistStageDur(&b, r.srcStageDur)
+	writeHistCandByMode(&b, r)
 	if len(r.inflightAvg) > 0 {
 		aids := make([]int64, 0, len(r.inflightAvg))
 		for id := range r.inflightAvg {
@@ -1427,6 +1595,86 @@ func writeHistBody2(b *strings.Builder, name, kind, mode string, h *hist, bucket
 	fmt.Fprintf(b, "%s_bucket{kind=%q,mode=%q,le=\"+Inf\"} %d\n", name, kind, mode, cum)
 	fmt.Fprintf(b, "%s_sum{kind=%q,mode=%q} %s\n", name, kind, mode, trimFloat(h.sum))
 	fmt.Fprintf(b, "%s_count{kind=%q,mode=%q} %d\n", name, kind, mode, h.n)
+}
+
+func writeHistStageDur(b *strings.Builder, m map[srcStageDurKey]*hist) {
+	if len(m) == 0 {
+		return
+	}
+	keys := make([]srcStageDurKey, 0, len(m))
+	for k := range m {
+		keys = append(keys, k)
+	}
+	sort.Slice(keys, func(i, j int) bool {
+		if keys[i].stage != keys[j].stage {
+			return keys[i].stage < keys[j].stage
+		}
+		return keys[i].result < keys[j].result
+	})
+	name := prefix + "source_request_stage_duration_seconds"
+	fmt.Fprintf(b, "# HELP %s 回源耗时（按阶段，与旧 source 耗时并存）\n# TYPE %s histogram\n", name, name)
+	for _, k := range keys {
+		h := m[k]
+		var cum uint64
+		for i, le := range durBuckets {
+			cum += h.counts[i]
+			fmt.Fprintf(b, "%s_bucket{stage=%q,result=%q,le=%q} %d\n", name, k.stage, k.result, trimFloat(le), cum)
+		}
+		cum += h.counts[len(durBuckets)]
+		fmt.Fprintf(b, "%s_bucket{stage=%q,result=%q,le=\"+Inf\"} %d\n", name, k.stage, k.result, cum)
+		fmt.Fprintf(b, "%s_sum{stage=%q,result=%q} %s\n", name, k.stage, k.result, trimFloat(h.sum))
+		fmt.Fprintf(b, "%s_count{stage=%q,result=%q} %d\n", name, k.stage, k.result, h.n)
+	}
+}
+
+func writeHistCandByMode(b *strings.Builder, r *Registry) {
+	if len(r.candByMode) == 0 {
+		return
+	}
+	keys := make([]candModeKey, 0, len(r.candByMode))
+	for k := range r.candByMode {
+		keys = append(keys, k)
+	}
+	sort.Slice(keys, func(i, j int) bool {
+		if keys[i].kind != keys[j].kind {
+			return keys[i].kind < keys[j].kind
+		}
+		return keys[i].mode < keys[j].mode
+	})
+	name := prefix + "source_candidate_count_by_mode"
+	fmt.Fprintf(b, "# HELP %s 每次选源候选数量（按 kind/mode，与旧 source_candidate_count 并存）\n# TYPE %s histogram\n", name, name)
+	for _, k := range keys {
+		h := r.candByMode[k]
+		var cum uint64
+		for i, le := range candBuckets {
+			cum += h.counts[i]
+			fmt.Fprintf(b, "%s_bucket{kind=%q,mode=%q,le=%q} %d\n", name, k.kind, k.mode, trimFloat(le), cum)
+		}
+		cum += h.counts[len(candBuckets)]
+		fmt.Fprintf(b, "%s_bucket{kind=%q,mode=%q,le=\"+Inf\"} %d\n", name, k.kind, k.mode, cum)
+		fmt.Fprintf(b, "%s_sum{kind=%q,mode=%q} %s\n", name, k.kind, k.mode, trimFloat(h.sum))
+		fmt.Fprintf(b, "%s_count{kind=%q,mode=%q} %d\n", name, k.kind, k.mode, h.n)
+	}
+}
+
+func sortedSrcStage(m map[srcStageKey]uint64) []srcStageKey {
+	out := make([]srcStageKey, 0, len(m))
+	for k := range m {
+		out = append(out, k)
+	}
+	sort.Slice(out, func(i, j int) bool {
+		if out[i].kind != out[j].kind {
+			return out[i].kind < out[j].kind
+		}
+		if out[i].stage != out[j].stage {
+			return out[i].stage < out[j].stage
+		}
+		if out[i].result != out[j].result {
+			return out[i].result < out[j].result
+		}
+		return out[i].errorCode < out[j].errorCode
+	})
+	return out
 }
 
 // trimFloat 用定点格式：比 1.048576e+06 好读，

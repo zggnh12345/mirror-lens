@@ -408,14 +408,14 @@ func (g *Gateway) headBlob(w http.ResponseWriter, r *http.Request, plan *adapter
 		code, hdr, err := g.headOnce(r.Context(), plan, t.u, sourceIDFor(t), logicalHostFor(t, plan))
 		if err != nil {
 			lastErr = err
-			g.reportSourceError(plan.Sched(), t, err, time.Since(start), scheduler.Hint{Mode: "head"})
+			g.reportSourceError(plan.Sched(), t, err, time.Since(start), scheduler.Hint{Mode: "head", Stage: "probe"})
 			continue
 		}
 		lastCode, lastHdr = code, hdr
 		switch {
 		case code == http.StatusOK:
 			g.reportSource(plan.Sched(), t, true, time.Since(start),
-				scheduler.Hint{Code: code, Mode: "head"})
+				scheduler.Hint{Code: code, Mode: "head", Stage: "probe"})
 			// HEAD 没有 Body，真实的外源流量只有响应头。
 			g.st.RecordTraffic(store.TrafficBypass, store.KindOfKey(plan.CacheKey), headerBytes(hdr))
 			g.writeHeadOK(w, plan, t, hdr)
@@ -425,7 +425,7 @@ func (g *Gateway) headBlob(w http.ResponseWriter, r *http.Request, plan *adapter
 			// 官方 401 才由下面 t.c == nil 分支透传。候选 401/403 记中性，
 			// 不进冷却。这样 HEAD 与 GET 的候选失败语义一致。
 			g.reportSource(plan.Sched(), t, true, time.Since(start),
-				scheduler.Hint{Code: code, Mode: "head"})
+				scheduler.Hint{Code: code, Mode: "head", Stage: "probe"})
 			if t.c == nil {
 				g.writeHeadStatus(w, hdr, code)
 				return
@@ -436,10 +436,10 @@ func (g *Gateway) headBlob(w http.ResponseWriter, r *http.Request, plan *adapter
 			// 未命中不是源故障：只记事件，不冷却（与透传路径同口径）。
 			metrics.SourceMiss(plan.Kind, code)
 			g.reportSource(plan.Sched(), t, true, time.Since(start),
-				scheduler.Hint{Code: code, Mode: "head"})
+				scheduler.Hint{Code: code, Mode: "head", Stage: "probe"})
 		default:
 			g.reportSource(plan.Sched(), t, false, time.Since(start),
-				scheduler.Hint{Code: code, Mode: "head", RetryAfter: retryAfterHeader(hdr)})
+				scheduler.Hint{Code: code, Mode: "head", RetryAfter: retryAfterHeader(hdr), Stage: "probe"})
 		}
 	}
 

@@ -373,7 +373,7 @@ func (g *Gateway) raceManifest(ctx context.Context, plan *adapter.Plan, prev *st
 				return
 			}
 			if up == nil && err != nil && t.c != nil && g.sched != nil {
-				g.reportSourceError(plan.Sched(), t, err, time.Since(st), scheduler.Hint{Mode: "race"})
+				g.reportSourceError(plan.Sched(), t, err, time.Since(st), scheduler.Hint{Mode: "race", Stage: "fetch"})
 				g.sched.ReleaseProbe(plan.Sched(), t.c)
 			}
 			ch <- raceResult{slot: slot, up: up, start: st, err: err, dialed: dialed}
@@ -485,7 +485,7 @@ func (g *Gateway) raceManifest(ctx context.Context, plan *adapter.Plan, prev *st
 				case isAuthDenied(code):
 					o = scheduler.OutcomeAuth
 				}
-				g.sched.ReportOutcome(plan.Sched(), *t.c, o, time.Since(r.start), scheduler.Hint{Code: code})
+				g.sched.ReportOutcome(plan.Sched(), *t.c, o, time.Since(r.start), scheduler.Hint{Code: code, Stage: "fetch"})
 				if o == scheduler.OutcomeFail {
 					g.sched.Observe(t.c.ID, 0, 0, false, code)
 				}

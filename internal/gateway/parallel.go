@@ -1027,7 +1027,7 @@ func (g *Gateway) tryParallel(w http.ResponseWriter, r *http.Request, plan *adap
 		// 拼错只证明「组合」错了：单源才归因记失败，
 		// 多源时不动评分，免得正常源被熔断。
 		if len(srcs) == 1 {
-			g.reportSource(plan.Sched(), srcs[0].t, false, time.Since(start))
+			g.reportSource(plan.Sched(), srcs[0].t, false, time.Since(start), scheduler.Hint{Stage: "fetch", ErrKind: "hash"})
 		}
 		log.Printf("并行填充：整份校验失败，不入缓存：期望 %s 实得 %s (%s)", plan.ExpectSHA, sha, parNames(srcs))
 		return true
@@ -1347,7 +1347,7 @@ func (g *Gateway) probeTarget(ctx context.Context, plan *adapter.Plan, t fetchTa
 			return parProbe{}
 		}
 		metrics.PreflightProbe("transport_fail")
-		g.reportSourceError(plan.Sched(), t, err, time.Since(st))
+		g.reportSourceError(plan.Sched(), t, err, time.Since(st), scheduler.Hint{Stage: "probe"})
 		return parProbe{}
 	}
 	start, _, tot, perr := parseContentRange(resp.Header.Get("Content-Range"))
@@ -1367,7 +1367,7 @@ func (g *Gateway) probeTarget(ctx context.Context, plan *adapter.Plan, t fetchTa
 					log.Printf("并行填充：%s 限流，Retry-After=%s", t.u.Host, ra)
 				}
 			}
-			g.reportSource(plan.Sched(), t, false, time.Since(st), scheduler.Hint{RetryAfter: ra, Code: resp.StatusCode, Mode: "chunk"})
+			g.reportSource(plan.Sched(), t, false, time.Since(st), scheduler.Hint{RetryAfter: ra, Code: resp.StatusCode, Mode: "chunk", Stage: "probe"})
 		}
 		if resp.StatusCode == http.StatusOK && resp.Header.Get("Content-Range") == "" {
 			// 200 全量 = 明确不认 Range，记下来免得下次再白拉一遍。
@@ -1386,7 +1386,7 @@ func (g *Gateway) probeTarget(ctx context.Context, plan *adapter.Plan, t fetchTa
 		// 是协议响应本身有问题，按源故障记。
 		metrics.PreflightProbe("bad_range")
 		if ctx.Err() == nil {
-			g.reportSource(plan.Sched(), t, false, time.Since(st), scheduler.Hint{Code: resp.StatusCode, Mode: "chunk"})
+			g.reportSource(plan.Sched(), t, false, time.Since(st), scheduler.Hint{Code: resp.StatusCode, Mode: "chunk", Stage: "probe"})
 		}
 		log.Printf("并行填充：%s 返回异常 Range 响应（Content-Range=%q）",
 			t.u.Host, resp.Header.Get("Content-Range"))

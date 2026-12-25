@@ -1368,6 +1368,13 @@ type Hint struct {
 	Mode string
 
 	RetryAfter time.Duration
+
+	// Stage 是请求阶段（3.5.39 F05）：probe / fetch；未设置 → other。
+	Stage string
+
+	// ErrKind 是显式错误分类（3.5.39 F05）；空/未知按 code/res 派生。
+	// 唯一生产写入点：parallel 整份哈希失败（hash）。其余样本按派生口径。
+	ErrKind string
 }
 
 // Outcome 是一次回源的调度语义。Miss/Auth 是中性结果：既不是成功，
@@ -1406,6 +1413,7 @@ func (s *Scheduler) noteStaleOutcome(kind string, c Candidate, o Outcome, code i
 		copy(s.staleEvents, s.staleEvents[len(s.staleEvents)-staleEventMax+1:])
 		s.staleEvents = s.staleEvents[:staleEventMax-1]
 	}
+	metrics.StaleOutcomeInc(staleOutcomeLabel(o))
 	s.staleEvents = append(s.staleEvents, StaleOutcomeEvent{
 		SourceID: c.ID, Kind: kind, Epoch: c.Epoch, Gen: c.Gen,
 		Outcome: o, Code: code, Rev: rev, Token: c.ProbeTok, At: at,
@@ -1413,7 +1421,21 @@ func (s *Scheduler) noteStaleOutcome(kind string, c Candidate, o Outcome, code i
 	s.staleMu.Unlock()
 }
 
-func (s *Scheduler) reportStaleMetrics(kind string, o Outcome, code int, mode string, d time.Duration) {
+// staleOutcomeLabel 把 Outcome 折叠为 stale_outcomes_total 的封闭标签（3.5.39 F06）。
+func staleOutcomeLabel(o Outcome) string {
+	switch o {
+	case OutcomeOK:
+		return "ok"
+	case OutcomeFail:
+		return "fail"
+	case OutcomeMiss, OutcomeAuth, OutcomeLocalEgress:
+		return "neutral"
+	default:
+		return "other"
+	}
+}
+
+func (s *Scheduler) reportStaleMetrics(kind string, o Outcome, code int, mode string, d time.Duration, stage, errKind string) {
 	res := metrics.SourceNeutral
 	switch o {
 	case OutcomeOK:
@@ -1422,6 +1444,7 @@ func (s *Scheduler) reportStaleMetrics(kind string, o Outcome, code int, mode st
 		res = metrics.SourceFail
 	}
 	metrics.SourceResult(kind, res, code, mode, d)
+	metrics.SourceResultStage(kind, stage, res, code, errKind, d)
 }
 
 // ReportOutcome 记录一次实际回源结果。
@@ -1435,8 +1458,14 @@ func (s *Scheduler) ReportOutcome(kind string, c Candidate, o Outcome, d time.Du
 	}
 	k := pkey(kind, c.ID)
 	code, mode := 0, ""
+	stage, errKind := "", ""
 	if len(hints) > 0 {
 		code, mode = hints[0].Code, hints[0].Mode
+		stage, errKind = hints[0].Stage, hints[0].ErrKind
+	}
+	// 3.5.39 F05：LocalEgress 强制 other（fakeip 出口兜底，与 gateway 强制点双保险）。
+	if o == OutcomeLocalEgress {
+		stage = "other"
 	}
 	if mode == "" {
 		mode = "other"
@@ -1500,14 +1529,14 @@ func (s *Scheduler) ReportOutcome(kind string, c Candidate, o Outcome, d time.Du
 		rev, at := s.brev[k], s.now()
 		s.mu.Unlock()
 		s.noteStaleOutcome(kind, c, o, code, rev, at)
-		s.reportStaleMetrics(kind, o, code, mode, d)
+		s.reportStaleMetrics(kind, o, code, mode, d, stage, errKind)
 		return
 	}
 	if stale != "" {
 		rev, at := s.brev[k], s.now()
 		s.mu.Unlock()
 		s.noteStaleOutcome(kind, c, o, code, rev, at)
-		s.reportStaleMetrics(kind, o, code, mode, d)
+		s.reportStaleMetrics(kind, o, code, mode, d, stage, errKind)
 		return
 	}
 	now = s.now()
@@ -1573,6 +1602,7 @@ func (s *Scheduler) ReportOutcome(kind string, c Candidate, o Outcome, d time.Du
 		res = metrics.SourceFail
 	}
 	metrics.SourceResult(kind, res, code, mode, d)
+	metrics.SourceResultStage(kind, stage, res, code, errKind, d)
 	// 事件与熔断状态一个事务落库：只写进一件，重启后就会按错误的那半恢复。
 	if s.persistBarrier != nil {
 		s.persistBarrier()

@@ -292,7 +292,7 @@ func (h *handoverProbe) fail(reason string, code int) {
 		tgt.c = h.cand
 	}
 	h.g.reportSource(planSched(h.plan), tgt, false, time.Since(h.start),
-		scheduler.Hint{Code: code, Mode: "handover_probe", RetryAfter: h.retryAfter})
+		scheduler.Hint{Code: code, Mode: "handover_probe", RetryAfter: h.retryAfter, Stage: "probe"})
 	h.cancel()
 	if b := h.body.Load(); b != nil {
 		_ = b.Close()

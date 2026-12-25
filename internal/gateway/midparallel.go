@@ -383,10 +383,10 @@ func (g *Gateway) midFill(out io.Writer, plan *adapter.Plan, part *os.File,
 		switch {
 		case atomic.LoadInt32(&stats[i].fail) > 0:
 			g.reportSource(plan.Sched(), srcs[i].t, false, time.Since(start),
-				scheduler.Hint{Code: int(atomic.LoadInt32(&stats[i].code)), Mode: "midparallel"})
+				scheduler.Hint{Code: int(atomic.LoadInt32(&stats[i].code)), Mode: "midparallel", Stage: "fetch"})
 		case atomic.LoadInt32(&stats[i].ok) > 0:
 			g.reportSource(plan.Sched(), srcs[i].t, true, time.Since(start),
-				scheduler.Hint{Code: http.StatusPartialContent, Mode: "midparallel"})
+				scheduler.Hint{Code: http.StatusPartialContent, Mode: "midparallel", Stage: "fetch"})
 		}
 	}
 	log.Printf("中途并行完成：%s %d 字节（%d 起），%d 段 × %d 源，用时 %s",
