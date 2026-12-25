@@ -13,3 +13,4 @@ prior_review_rounds: g1/review-taskbook-r0.3..r0.10-{a,b}.md (archived)
 errata (non-blocking, taskbook bytes unchanged):
  - G4-06 preamble cp uses '|| true': failure is not fatal there, but G4-06 'source $EVD/count20.cmd.txt' fails closed when missing.
  - G4-04 top-level pass count expected value: G1 plan must record it (equals total top-level tests in passed packages).
+ - G1 plan §4 whitelist is the G4-11 basis (taskbook §4.2 new-file registration satisfied by plan §4 full paths).
