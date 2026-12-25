@@ -2,7 +2,7 @@
 
 范围：httptest/受控夹具上的 F02/F03 行为验收（仅证明机制，不代表真机验收）。
 
-- candidate: a318affba6e4acc9d2deaff56530891446f7130f（C1..C5 + G3/G4 证据提交）
+- candidate: 42fc9042a108cd9f399fecfdc224c8613a9d4e86（C1 热路径优化后重跑）
 - 运行：`go test -run '^(TestAuthFail|TestPruneSourceEvents|TestRunnerPruneSourceEventsLogsError|TestDailyMaintenanceCallsPruneSourceEvents|TestPrivateAuthWrongPasswordNegativeCache)' -count=1 -v ./internal/gateway ./internal/store ./internal/runner`
 - 结果：25 项 PASS（17 F02 + 5 F03 store + 2 F03 runner + 1 既有私有认证负缓存），RC=0
 - 日志：`controlled-tests.log`（含 HEAD/CMD/START/END/RC 头）

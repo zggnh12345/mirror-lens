@@ -1,7 +1,7 @@
 # G5-real（3.5.38，真机验收）
 
-- candidate: a318affba6e4acc9d2deaff56530891446f7130f
-- 镜像：`mirror-lens:3.5.38-cand`（id sha256:b82558e8…，labels version=3.5.38 / revision=a318affba6e4acc9d2deaff56530891446f7130f）
+- candidate: 42fc9042a108cd9f399fecfdc224c8613a9d4e86（C1 热路径优化后重跑，HTTP 项已重验）
+- 镜像：`mirror-lens:3.5.38-cand`（id sha256:253a1f67…，labels version=3.5.38 / revision=42fc9042a108cd9f399fecfdc224c8613a9d4e86）
 - 运行时：宿主 Docker 28.5.2；命名卷 `ml-3538-data`→/data、`ml-3538-config`→/config；临时容器 `ml-3538-accept`（网络 ml3538net，`-p 0.0.0.0:18080:8080`，不 bind mount 宿主目录，未触碰生产容器 `mirror-lens`）
 - 数据来源：合成空库 + 26 个内置候选源（首次启动 seed）+ 运行时发现 13 个候选；**未读取生产副本**（§2.4 未授权，按默认合成数据执行）
 - 人为前置：`/config` 卷 `chown -R 10001:10001`；通过 `POST /api/setup` 建立临时验收账号（密码不回显/不落证据）；未修改任何代码或镜像

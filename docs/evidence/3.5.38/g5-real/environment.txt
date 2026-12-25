@@ -1,13 +1,5 @@
-date=2026-12-25T12:15:10+08:00
-uname=Linux 2a1d741158c9 6.18.18.c1274-trim #1274 SMP PREEMPT_DYNAMIC Fri Nov 27 10:43:21 UTC 2026 x86_64 GNU/Linux
-docker=28.5.2
-image=mirror-lens:3.5.38-cand
-sha256:b82558e81b479eecc46b1899293f3414f497a264187e50ef5e1d87ca1387224e {"org.opencontainers.image.created":"2026-12-25T03:46:47Z","org.opencontainers.image.revision":"a318affba6e4acc9d2deaff56530891446f7130f","org.opencontainers.image.title":"mirror-lens","org.opencontainers.image.version":"3.5.38"}
-container=c2d066ce79596f879a4877b73f55ad9696b493d33a434a7caef40c9b68ae0c32 running [{"Destination":"/data","Driver":"local","Mode":"z","Name":"ml-3538-data","Propagation":"","RW":true,"Source":"/vol1/docker/volumes/ml-3538-data/_data","Type":"volume"},{"Destination":"/config","Driver":"local","Mode":"z","Name":"ml-3538-config","Propagation":"","RW":true,"Source":"/vol1/docker/volumes/ml-3538-config/_data","Type":"volume"}]
-candidate_commit=be4397e069c36340affa7c3dff21c21d1723f89a
-== prod container inspect (untouched)
-/mirror-lens running sha256:2f9c11c14806466bf849015f84b2bf0bab7c61369ce68d58e30790c875d57c6e ghcr.io/zggnh12345/mirror-lens:3.5.37
-== staging container
-/ml-3538-accept running mirror-lens:3.5.38-cand
-== image labels
-sha256:b82558e81b479eecc46b1899293f3414f497a264187e50ef5e1d87ca1387224e {"org.opencontainers.image.created":"2026-12-25T03:46:47Z","org.opencontainers.image.revision":"a318affba6e4acc9d2deaff56530891446f7130f","org.opencontainers.image.title":"mirror-lens","org.opencontainers.image.version":"3.5.38"}
+candidate=42fc9042a108cd9f399fecfdc224c8613a9d4e86
+image=mirror-lens:3.5.38-cand id=sha256:253a1f672dcf9b4ec3991f307e857bd2801e8855713fd246d235c276d2dfb4fe
+labels={"org.opencontainers.image.created":"2026-12-25T06:28:48Z","org.opencontainers.image.revision":"42fc9042a108cd9f399fecfdc224c8613a9d4e86","org.opencontainers.image.title":"mirror-lens","org.opencontainers.image.version":"3.5.38"}
+staging=/ml-3538-accept running mirror-lens:3.5.38-cand
+prod=/mirror-lens running ghcr.io/zggnh12345/mirror-lens:3.5.37

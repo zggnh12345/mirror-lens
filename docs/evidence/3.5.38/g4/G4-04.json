@@ -1,0 +1,19 @@
+{
+  "id": "G4-04",
+  "argv": "go test ./... -p 1 -count=1 -json -timeout 10m",
+  "cwd": "/opt/data/repos/mirror-lens",
+  "exit_code": 0,
+  "candidate_tree_sha256": "42fc9042a108cd9f399fecfdc224c8613a9d4e86",
+  "code_digest": "2726bdde5fd7d79b5d1c4665d332f8cdef9ca6a13a83d5a38562b6c1b213b7b3",
+  "environment": {
+    "TMPDIR": "/tmp",
+    "GOTOOLCHAIN": "local",
+    "GOFLAGS": "-buildvcs=false"
+  },
+  "files": {
+    "test-summary.txt": {
+      "sha256": "22baf9629de7698dd8b91b462e192d4cff0135ff55784bf585e7a5b637a48ad3",
+      "bytes": 20
+    }
+  }
+}

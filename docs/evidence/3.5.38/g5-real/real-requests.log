@@ -1,4 +1,13 @@
-index 200 MISS docker.1ms.run sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
-manifest 200 MISS docker.1ms.run sha256:4982316723c1242097cdb63f1362899011d8f95168da8a619a774453b7d9e1c1
-config-blob 200 MISS dockerproxy.net sha_ok= True
-second 200 HIT None
+HEAD=42fc9042a108cd9f399fecfdc224c8613a9d4e86
+image=mirror-lens:3.5.38-cand id=sha256:253a1f672dcf9b4ec3991f307e857bd2801e8855713fd246d235c276d2dfb4fe
+== container HTTP acceptance (2026-12-25 rerun, new image)
+healthz=200
+/api/setup ok=true; /api/login must_change=false
+sources usable=6/39 after L1 probe
+index 200 MISS dockerproxy.net sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
+manifest 200 MISS dockerproxy.net sha256:4982316723c1242097cdb63f1362899011d8f95168da8a619a774453b7d9e1c1
+config-blob 200 MISS dockerproxy.net sha_ok=True
+second 200 HIT
+/api/me version=3.5.38 must_change=False
+/metrics=200
+/api/cross-runs first {seq:2, mode:sequential, outcome:fail, cache_put:skipped, candidates:0, sources:0}

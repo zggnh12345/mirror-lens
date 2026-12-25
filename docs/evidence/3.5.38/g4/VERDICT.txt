@@ -1,13 +1,12 @@
 G4 (3.5.38) VERDICT=PASS
-candidate_commit: a318affba6e4acc9d2deaff56530891446f7130f
+candidate_commit: 42fc9042a108cd9f399fecfdc224c8613a9d4e86
 G4-01 gofmt RC=0; G4-02 vet RC=0; G4-03 build RC=0
-G4-04 test RC=0 (top-level pass 2561, skip 15 registered in skipped-tests.txt, fail 0, total 2576)
-G4-05 race RC=0
-G4-06 count20: single RUN=28 (EXPECT_RUNS=28), formal RUN=560 (20x28), RC=0, T=7300s
-G4-07 named tests: n38=24 n39=27 total=51, diff empty
-G4-08 version: const 3.5.38, check-version.sh RC=0; old-version hits only tests (release_target_test.go, stale_bench_test.go comment) + known comment handover_controller.go:3
-G4-09 static binary: NO_INTERPRETER, not a dynamic executable, --version 3.5.38 commit=a318aff
-G4-10 image: mirror-lens:3.5.38-cand built, labels version=3.5.38 revision=a318aff, container --version ok
+G4-04 test RC=0 (top-level pass 2565, skip 15 in skipped-tests.txt, fail 0)
+G4-05 race RC=0 (pass 2565, fail 0)
+G4-06 named tests: n38=24 n39=27 total=51 OK
+G4-07 count20: single RUN=28, formal RUN=560, RC=0
+G4-08 version: const 3.5.38, check-version.sh RC=0; old-version hits tests only (release_target_test.go, stale_bench_test.go)
+G4-09 static binary: NO_INTERPRETER, not a dynamic executable, --version 3.5.38 commit=42fc904
+G4-10 image: mirror-lens:3.5.38-cand id sha256:253a1f672dcf9b4ec3991f307e857bd2801e8855713fd246d235c276d2dfb4fe, labels version=3.5.38 revision=42fc9042a108cd9f399fecfdc224c8613a9d4e86, container --version ok
 G4-11 diffs: schema/go.mod/go.sum empty, config/main empty, per-commit files in whitelist
-G4-12 rollback: C4/C3/C2/C1 revert rc=0 build=0
-SHA256SUMS: 42 files verified
+G4-12 rollback: C4/C3/C2/C1 revert rc=0 build_rc=0

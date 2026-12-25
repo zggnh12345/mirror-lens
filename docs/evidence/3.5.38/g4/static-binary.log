@@ -1,15 +1,5 @@
-HEAD=a318affba6e4acc9d2deaff56530891446f7130f
-CMD=static build + readelf/ldd/--version
-CWD=/opt/data/repos/mirror-lens
-START=2026-12-25T11:46:45+08:00
-END=2026-12-25T11:46:47+08:00
-RC=0
---- readelf ---
-NO_INTERPRETER
---- ldd ---
-	not a dynamic executable
---- version ---
-mirror-lens 3.5.38 commit=a318affba6e4acc9d2deaff56530891446f7130f built=2026-12-25T03:46:45Z
+BUILD_RC=0
+mirror-lens 3.5.38 commit=42fc9042a108cd9f399fecfdc224c8613a9d4e86 built=2026-12-25T06:28:47Z
 VER_RC=0
---- sha256 ---
-2fbb7e52d0a4df6c0467474c0842d133145483e0304fe63b726117b618bd6e4e  dist/mirror-lens
+NO_INTERPRETER
+	not a dynamic executable

@@ -1,0 +1,19 @@
+{
+  "id": "G4-10",
+  "argv": "docker build --build-arg VERSION=3.5.38 -t mirror-lens:3.5.38-cand .",
+  "cwd": "/opt/data/repos/mirror-lens",
+  "exit_code": 0,
+  "candidate_tree_sha256": "42fc9042a108cd9f399fecfdc224c8613a9d4e86",
+  "code_digest": "2726bdde5fd7d79b5d1c4665d332f8cdef9ca6a13a83d5a38562b6c1b213b7b3",
+  "environment": {
+    "TMPDIR": "/tmp",
+    "GOTOOLCHAIN": "local",
+    "GOFLAGS": "-buildvcs=false"
+  },
+  "files": {
+    "image.log": {
+      "sha256": "bbd65eb793e1ca25eec04b6f8db8a51befe70c4257bec4ec989c2eaeb36e24ef",
+      "bytes": 439
+    }
+  }
+}

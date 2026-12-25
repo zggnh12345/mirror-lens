@@ -1,0 +1,19 @@
+{
+  "id": "G4-12",
+  "argv": "git revert C4..C1 build checks in worktree",
+  "cwd": "/opt/data/repos/mirror-lens",
+  "exit_code": 0,
+  "candidate_tree_sha256": "42fc9042a108cd9f399fecfdc224c8613a9d4e86",
+  "code_digest": "2726bdde5fd7d79b5d1c4665d332f8cdef9ca6a13a83d5a38562b6c1b213b7b3",
+  "environment": {
+    "TMPDIR": "/tmp",
+    "GOTOOLCHAIN": "local",
+    "GOFLAGS": "-buildvcs=false"
+  },
+  "files": {
+    "rollback.log": {
+      "sha256": "426b47abf47335c42ce442b019e9ed7fa7e80aece9b7bd5795fa5db500699fee",
+      "bytes": 138
+    }
+  }
+}

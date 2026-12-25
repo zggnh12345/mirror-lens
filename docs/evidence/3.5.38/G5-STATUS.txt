@@ -1,2 +1,2 @@
-G5 (3.5.38): G5-controlled=PASS, G5-real=PASS (with documented boundaries) -> G5=PASS
-next: G6 performance comparison -> G7 archive -> G8 cleanup
+G5 (3.5.38): G5-controlled=PASS (29/29 on 42fc904), G5-real=PASS on 42fc904 (HTTP + browser recaptured 2026-12-25 on sha256:253a1f67)
+next: G6@42fc904 PASS -> G7 sealed -> G8 final review

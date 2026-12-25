@@ -1,0 +1,19 @@
+G6 PLAN FREEZE (3.5.38)
+frozen_at: 2026-12-25T12:57:40+08:00
+taskbook: docs/3.5.38-3.5.39-unattended-delivery-taskbook-R0.11.md
+taskbook_sha256: 9717c95a8c60489180037f3f713b4166a97a8621335ccd67be7e6937265df2ee
+base_commit: 55aa964bef6bdacef2730e6c18cabe5b4a387034
+cand_commit: a318affba6e4acc9d2deaff56530891446f7130f
+benchmark_count: 23 (22 existing + BenchmarkReportOutcomeStalePath)
+packages:
+  internal/gateway: BenchmarkHandoverRingAppendAndCompare BenchmarkProbeBufferAppendAndDrain BenchmarkRecoveryOwnedWriteChunk BenchmarkRegistryAnonymousCacheHit BenchmarkRegistryPrivateBypass BenchmarkReplicaTargetsFourReplicas BenchmarkReplicaTargetsNoSelection BenchmarkReportOutcomeStalePath BenchmarkStreamBodySingleSourceNoHandover
+  internal/store: BenchmarkAddSourceHostG6 BenchmarkDockerCandidates300 BenchmarkG6CommitEndpointProbe200EP BenchmarkG6ListDueEndpointProbes200EP BenchmarkG6NodeEndpoints1EP BenchmarkG6NodeEndpoints2EP BenchmarkG6OnboardNode1EP BenchmarkG6OnboardNode8EP BenchmarkG6RegistryCandidates10 BenchmarkG6SelectEndpoint2EP BenchmarkG6SetEndpointPreferred BenchmarkLegacyPerSourceSamples300 BenchmarkRegistryCandidates300
+  internal/runner: BenchmarkG6RoundLifecycle100
+metrics: ns/op P50/P95, B/op, allocs/op
+sampling: 7 rounds interleaved (odd base->cand, even cand->base); A/A = 7 rounds cand vs byte-identical copy (odd cand->aa, even aa->cand)
+flags: -test.run '^$' -test.bench '^(...)$' -test.benchtime=1s -test.benchmem -test.count=1 -test.cpu=1
+env: GOMAXPROCS=1 GOGC=100 TMPDIR=/tmp GOTOOLCHAIN=local GOFLAGS=-buildvcs=false
+stat: one-sided exact Mann-Whitney (candidate slower) + Holm alpha=0.05; any significant slowdown -> FAIL; no diff -> equal (never "improved" unless significant faster)
+A/A gate: no significant diff; P50 rel diff <=5%; B/op median diff <=1%; allocs/op median equal; fail -> rerun once then INCONCLUSIVE
+paths: raw logs g6/raw/, binaries g6/bin/, BINARIES-SHA256.txt, report g6/PERFORMANCE.md, results g6/results.json
+1c4eee6585116b66c19836a9b33e1083a4472e0f32024b6ffffff748b87be8ed  docs/evidence/3.5.38/g6/PLAN-G6-FREEZE.txt
