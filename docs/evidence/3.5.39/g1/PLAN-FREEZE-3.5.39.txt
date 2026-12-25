@@ -1,0 +1,10 @@
+PLAN-FREEZE G1 (3.5.39) — FROZEN
+frozen_at: 2026-12-25T15:16:10+08:00
+taskbook: docs/3.5.38-3.5.39-unattended-delivery-taskbook-R0.11.md
+taskbook_sha: 9717c95a8c60489180037f3f713b4166a97a8621335ccd67be7e6937265df2ee
+plan: docs/3.5.39-plan.md sha256=12e0b117c2c787b94915470bb4154e00f2d72addfcd93c25165ff99bb023a6ed
+baseline_tag: v3.5.38 baseline_commit: 42fc9042a108cd9f399fecfdc224c8613a9d4e86
+prior_baseline: v3.5.37 55aa964bef6bdacef2730e6c18cabe5b4a387034
+n38=24 n39=27 total=51 EXPECT_RUNS=55
+count20.cmd.txt: NAMED_RE + T=7300 (source docs/evidence/3.5.39/g1/count20.cmd.txt)
+dependency: 3.5.38 CANDIDATE_READY (g8/final-review-r2.md CANDIDATE_READY_3.5.38=PASS)
