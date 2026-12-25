@@ -20,3 +20,4 @@ errata (non-blocking, plans bytes unchanged):
  - stale branch stage assertions attach to T39-11/T39-13 stale subcases (no extra named test).
  - top-level-count.txt header lacks start/end timestamps; HEAD is a docs commit.
  - 3.5.39 plan §11: G4-04 expected top-level pass = 2594.
+ - G3 fix: C4 release_target_test function names follow taskbook §6.3 (TestReleaseTarget / TestReleaseTargetRejectsBaseline); gen_candidate_identity.py default --tag updated to 3.5.38 (still explicit --tag at G7).
