@@ -1,0 +1,11 @@
+container HTTP acceptance (3.5.39 candidate, 2026-12-25)
+healthz=200; /api/setup ok; /api/login ok; sources usable=7
+index 200 MISS docker.1ms.run sha256:deacde40...
+manifest 200 MISS docker.1ms.run sha256:49823167...
+config-blob 200 MISS dockerproxy.net sha_ok=True
+second 200 HIT
+/api/me version=3.5.39
+/metrics=200 (anon, RequireToken=false default)
+/api/stale-outcomes authed 200 {"items":[]}; anon 401 (guard)
+/api/cross-runs: 2 records outcome=noop mode=sequential
+/metrics series: source_requests_by_stage_total{fetch/ok/other, probe/fail/connect}; cross_run_total{sequential,noop,none}=2; source_candidate_count_by_mode{normal count=3}

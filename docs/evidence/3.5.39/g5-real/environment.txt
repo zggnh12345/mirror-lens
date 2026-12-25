@@ -1,0 +1,5 @@
+candidate=533e066bf2fc062c6d29ef3abb54baf1211f8c4d
+image=mirror-lens:3.5.39-cand id=sha256:814472972d65aa4d2c5f6bfe8de1065f14ae2b15bdb9bf81199ffc4b47f3de39
+labels={"org.opencontainers.image.created":"2026-12-25T09:55:32Z","org.opencontainers.image.revision":"6967bf52d39afd199d03a2bfe98896e7b10f82ab","org.opencontainers.image.title":"mirror-lens","org.opencontainers.image.version":"3.5.39"}
+staging=/ml-3539-accept running mirror-lens:3.5.39-cand
+prod=/mirror-lens running ghcr.io/zggnh12345/mirror-lens:3.5.37

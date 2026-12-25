@@ -1,0 +1,44 @@
+time=2026-12-25T18:14:24.657+08:00 level=INFO msg="mirror-lens 3.5.39 commit=6967bf52d39afd199d03a2bfe98896e7b10f82ab built=2026-12-25T09:55:32Z"
+2026/12/25 18:14:24 已生成完整配置模板: /config/config.yaml（改完需重启生效）
+time=2026-12-25T18:14:24.756+08:00 level=INFO msg="当前仍是默认密码 admin：登录后必须先设置新的账号和密码，其它接口一律拒绝"
+time=2026-12-25T18:14:24.774+08:00 level=INFO msg="已写入 26 个内置候选源"
+time=2026-12-25T18:14:24.786+08:00 level=INFO msg="已补 2 个源的站点名"
+time=2026-12-25T18:14:24.786+08:00 level=INFO msg="Registry 加速已开: /v2/ → registry-1.docker.io（docker=true ghcr=true 多源范围=9 禁用Host=0）"
+time=2026-12-25T18:14:24.786+08:00 level=INFO msg="仓库凭据对账完成：变更 0 条，隔离 0 个 Host"
+time=2026-12-25T18:14:24.786+08:00 level=INFO msg="Registry 缓存 epoch 已切换到 1（历史条目不可达）"
+time=2026-12-25T18:14:24.787+08:00 level=INFO msg=私有分片内存窗口 并发文件=2 worker=4 段大小MB=4 最坏MB=32
+time=2026-12-25T18:14:24.787+08:00 level=INFO msg="代理路径匿名放行（auth.require_token=false），面板仍需登录"
+time=2026-12-25T18:14:24.787+08:00 level=INFO msg="成功结论有效期 24h0m0s（ML_RECOVERY_TTL）"
+time=2026-12-25T18:14:24.787+08:00 level=INFO msg="多源调度已开：每个协议最多试 3 个源，速度饱和点 12000 KB/s"
+time=2026-12-25T18:14:24.787+08:00 level=INFO msg="数据库每日快照: /data/backup（保留 7 份）"
+time=2026-12-25T18:14:24.788+08:00 level=INFO msg="缓存上限 100 GB"
+time=2026-12-25T18:14:24.788+08:00 level=INFO msg="入口限流已开: 全局 20/s 并发 200 | 每 IP 300/分 并发 8 | 每 Token 1200/分 并发 32 | 可信代理 [172.16.0.0/12 fd00::/8 127.0.0.1/32 ::1/128]"
+time=2026-12-25T18:14:24.789+08:00 level=INFO msg="Mirror Lens 已启动: http://:8080"
+time=2026-12-25T18:14:28.741+08:00 level=INFO msg="初始账号已设置: user=a***(6)"
+time=2026-12-25T18:14:28.741+08:00 level=INFO msg=面板请求 request_id=df78c8eb04f3a335 method=POST path=/api/setup status=200 duration_ms=57
+time=2026-12-25T18:14:28.807+08:00 level=INFO msg=面板请求 request_id=a543aeb412cca9bb method=POST path=/api/login status=200 duration_ms=57
+time=2026-12-25T18:14:28.826+08:00 level=INFO msg=面板请求 request_id=00bb0d9c8df95646 method=GET path=/api/me status=200 duration_ms=0
+time=2026-12-25T18:14:28.939+08:00 level=INFO msg=面板请求 request_id=8a6bf197935172d1 method=GET path=/api/me status=200 duration_ms=0
+time=2026-12-25T18:14:29.067+08:00 level=INFO msg=面板请求 request_id=c9986a8058f21cfc method=GET path=/api/sources status=200 duration_ms=8
+time=2026-12-25T18:14:37.195+08:00 level=INFO msg=面板请求 request_id=dac6b39052e627df method=GET path=/api/sources status=200 duration_ms=9
+time=2026-12-25T18:14:45.320+08:00 level=INFO msg=面板请求 request_id=95d862507aa73dfd method=GET path=/api/sources status=200 duration_ms=9
+time=2026-12-25T18:14:53.441+08:00 level=INFO msg=面板请求 request_id=cbca37ba0949b378 method=GET path=/api/sources status=200 duration_ms=8
+time=2026-12-25T18:14:56.247+08:00 level=INFO msg="上游 HTTP/2 连接失效（GET ghproxy.com:443），已降级 HTTP/1.1 重试一次"
+time=2026-12-25T18:15:01.579+08:00 level=INFO msg=面板请求 request_id=685b2eb625b4ecbc method=GET path=/api/sources status=200 duration_ms=11
+time=2026-12-25T18:15:06.868+08:00 level=INFO msg="runner: tier2 done, 0 checks over 26 sources"
+time=2026-12-25T18:15:09.702+08:00 level=INFO msg=面板请求 request_id=4ca90a8ebc201192 method=GET path=/api/sources status=200 duration_ms=11
+time=2026-12-25T18:15:09.798+08:00 level=INFO msg="discover: DaoCloud/public-image-mirror 抓取失败: Get \"https://raw.githubusercontent.com/DaoCloud/public-image-mirror/main/README.md\": 目标地址不允许访问"
+time=2026-12-25T18:15:09.798+08:00 level=INFO msg="discover: eryajf/Thanks-Mirror 抓取失败: Get \"https://raw.githubusercontent.com/eryajf/Thanks-Mirror/main/README.md\": 目标地址不允许访问"
+time=2026-12-25T18:15:09.798+08:00 level=INFO msg="discover: hunshcn/gh-proxy 抓取失败: Get \"https://raw.githubusercontent.com/hunshcn/gh-proxy/master/README.md\": 目标地址不允许访问"
+time=2026-12-25T18:15:09.798+08:00 level=INFO msg="discover: kubesre/docker-registry-mirrors 抓取失败: Get \"https://raw.githubusercontent.com/kubesre/docker-registry-mirrors/main/README.md\": 目标地址不允许访问"
+time=2026-12-25T18:15:09.800+08:00 level=INFO msg="discover: dongyubin/DockerHub 抓取失败: Get \"https://raw.githubusercontent.com/dongyubin/DockerHub/main/README.md\": 目标地址不允许访问"
+time=2026-12-25T18:15:10.095+08:00 level=INFO msg="discover: AnyE 状态页 15 条候选"
+time=2026-12-25T18:15:10.407+08:00 level=INFO msg="discover: 1Panel 状态页 抓取失败: Get \"https://status.1panel.top/\": 目标地址不允许访问"
+time=2026-12-25T18:15:10.413+08:00 level=INFO msg="discover: 新增 11 个候选源"
+time=2026-12-25T18:15:10.413+08:00 level=INFO msg="发现 11 个新候选"
+time=2026-12-25T18:15:10.819+08:00 level=WARN msg="候选源跨 Origin 重定向拒绝" request_id=9f0ccf9f60d71ddd source_registry=docker.io source_id=2 current_origin=https://docker.1ms.run:443 candidate_origin=https://cloudfront-docker-cf.mrs.1ms.run:443 deny_reason=candidate_cross_origin matched_rule=GW-02.candidate_cross_origin_deny target_class=unknown
+time=2026-12-25T18:15:11.317+08:00 level=INFO msg="并行填充：dockerproxy.net:443 不参与分片（HTTP 200，Content-Range=\"\"）"
+time=2026-12-25T18:15:11.317+08:00 level=INFO msg="并行填充：退回单流（5 台源里只有 0 台支持分片）"
+time=2026-12-25T18:15:11.506+08:00 level=INFO msg=面板请求 request_id=28e45d1d8fe8576f method=GET path=/api/stale-outcomes status=200 duration_ms=0
+time=2026-12-25T18:15:11.515+08:00 level=INFO msg=面板请求 request_id=738947543f24b7b3 method=GET path=/api/stale-outcomes status=401 duration_ms=0
+time=2026-12-25T18:15:11.528+08:00 level=INFO msg=面板请求 request_id=979c43e6ad4bdeec method=GET path=/api/cross-runs status=200 duration_ms=0

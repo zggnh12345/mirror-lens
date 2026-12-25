@@ -1,0 +1,6 @@
+G5-real (3.5.39) VERDICT=PASS_PENDING_BROWSER_REVERIFY
+candidate_commit: 533e066bf2fc062c6d29ef3abb54baf1211f8c4d
+image: mirror-lens:3.5.39-cand sha256:814472972d65aa4d2c5f6bfe8de1065f14ae2b15bdb9bf81199ffc4b47f3de39
+http_real_items: PASS (startup/version/health, metrics+new stage/crossrun/candidate series, real manifest+blob digest+cache, stale-outcomes guard 401/200, cross-runs noop, regression)
+browser: pending user-present recapture on this image (browser_exec blocked in unattended turn; container still running on 18081 with cookie prepared)
+boundary: F05 hash/body/cancel/lease dead values & no-channel samples per plan reachable-subset; production copy not read (synthetic data per §2.4)

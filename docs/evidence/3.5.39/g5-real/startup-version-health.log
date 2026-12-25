@@ -1,0 +1,7 @@
+HEAD=533e066bf2fc062c6d29ef3abb54baf1211f8c4d
+container=running mirror-lens:3.5.39-cand
+version=mirror-lens 3.5.39 commit=6967bf52d39afd199d03a2bfe98896e7b10f82ab built=2026-12-25T09:55:32Z
+healthz=200
+api_me=version=3.5.39 must_change=False
+metrics_anon=200
+browser: PENDING user-present recapture (browser_exec blocked in unattended turn)
