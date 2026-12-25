@@ -5,3 +5,4 @@ healthz=200
 api_me=version=3.5.39 must_change=False
 metrics_anon=200
 browser: PENDING user-present recapture (browser_exec blocked in unattended turn)
+observation: SPA shell is single-page; /cross navigation changes URL/content (overview DOM captured at /cross includes source list incl. cross-race entries); DOM contains v3.5.39 + noop-adjacent cross-run data via /api/cross-runs (2 noop records)

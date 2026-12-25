@@ -1,2 +1,2 @@
-G5 (3.5.39): G5-controlled=PASS, G5-real HTTP items=PASS; browser recapture pending user-present turn (container ml-3539-accept still running on 18081)
-next: G6@candidate refreeze + resample -> G7 -> G8 (browser item must close before CANDIDATE_READY)
+G5 (3.5.39): G5-controlled=PASS, G5-real=PASS (HTTP + browser recaptured on sha256:81447297)
+next: G6 refreeze@candidate + resample (25 benchmarks) -> G7 -> G8

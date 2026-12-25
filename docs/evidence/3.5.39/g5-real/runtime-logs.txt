@@ -42,3 +42,47 @@ time=2026-12-25T18:15:11.317+08:00 level=INFO msg="并行填充：退回单流�
 time=2026-12-25T18:15:11.506+08:00 level=INFO msg=面板请求 request_id=28e45d1d8fe8576f method=GET path=/api/stale-outcomes status=200 duration_ms=0
 time=2026-12-25T18:15:11.515+08:00 level=INFO msg=面板请求 request_id=738947543f24b7b3 method=GET path=/api/stale-outcomes status=401 duration_ms=0
 time=2026-12-25T18:15:11.528+08:00 level=INFO msg=面板请求 request_id=979c43e6ad4bdeec method=GET path=/api/cross-runs status=200 duration_ms=0
+time=2026-12-25T18:15:50.714+08:00 level=INFO msg="runner: tier3 done, 0 checks over 26 sources"
+time=2026-12-25T18:16:00.201+08:00 level=INFO msg=面板请求 request_id=af0475f7e0d2aa23 method=GET path=/api/me status=200 duration_ms=0
+time=2026-12-25T18:16:22.777+08:00 level=INFO msg="runner: tier3 done, 0 checks over 26 sources"
+time=2026-12-25T18:16:28.460+08:00 level=INFO msg="runner: tier1 done, 0 checks over 36 sources"
+time=2026-12-25T18:30:30.301+08:00 level=INFO msg=面板请求 request_id=60dd835bbafcc41c method=GET path=/api/me status=200 duration_ms=0
+time=2026-12-25T18:30:30.306+08:00 level=INFO msg=面板请求 request_id=2a1f497f2de5b490 method=GET path=/api/alerts status=200 duration_ms=1
+time=2026-12-25T18:30:30.321+08:00 level=INFO msg="调度：候选为空 kind=git raw=0 通过TTL=0 出列表=0（guard 之后 0）"
+time=2026-12-25T18:30:30.322+08:00 level=INFO msg=面板请求 request_id=c7a53caee90de19e method=GET path=/api/accel/stats status=200 duration_ms=19
+time=2026-12-25T18:30:30.336+08:00 level=INFO msg=面板请求 request_id=03d61a9ec3eab873 method=GET path=/api/metrics status=200 duration_ms=32
+time=2026-12-25T18:30:30.338+08:00 level=INFO msg=面板请求 request_id=c2593d740ec75aeb method=GET path=/api/sources status=200 duration_ms=37
+time=2026-12-25T18:30:30.340+08:00 level=INFO msg=面板请求 request_id=71aa1b0f8763e80c method=GET path=/api/trusted status=200 duration_ms=35
+time=2026-12-25T18:30:30.342+08:00 level=INFO msg=面板请求 request_id=7814148223c2ba91 method=GET path=/api/groups status=200 duration_ms=0
+time=2026-12-25T18:30:30.358+08:00 level=INFO msg=面板请求 request_id=422d0a5f672ec4e1 method=GET path=/api/cross-registry status=200 duration_ms=2
+time=2026-12-25T18:30:30.360+08:00 level=INFO msg=面板请求 request_id=3f07ba02c7eede4d method=GET path=/api/cross-runs status=200 duration_ms=0
+time=2026-12-25T18:30:30.364+08:00 level=INFO msg=面板请求 request_id=55352fef5c576b49 method=GET path=/api/star-race status=200 duration_ms=7
+time=2026-12-25T18:30:30.365+08:00 level=INFO msg=面板请求 request_id=5f017b33d3c1531a method=GET path=/api/config status=200 duration_ms=0
+time=2026-12-25T18:30:32.587+08:00 level=INFO msg=面板请求 request_id=31c47c991578a9fb method=GET path=/api/me status=200 duration_ms=0
+time=2026-12-25T18:30:32.595+08:00 level=INFO msg=面板请求 request_id=c925db5687c84434 method=GET path=/api/credentials status=200 duration_ms=6
+time=2026-12-25T18:30:32.595+08:00 level=INFO msg=面板请求 request_id=959e89026bd42158 method=GET path=/api/sched-order status=200 duration_ms=4
+time=2026-12-25T18:30:32.598+08:00 level=INFO msg=面板请求 request_id=8958aebf68908ab8 method=GET path=/api/config status=200 duration_ms=9
+time=2026-12-25T18:30:32.609+08:00 level=INFO msg=面板请求 request_id=f842c71124ae51dc method=GET path=/api/settings status=200 duration_ms=2
+time=2026-12-25T18:30:32.619+08:00 level=INFO msg="调度：候选为空(缓存) kind=git 缓存=0 TTL后=0 出列表=0 guard耗尽=0"
+time=2026-12-25T18:30:32.620+08:00 level=INFO msg=面板请求 request_id=4f53726610f6b8cd method=GET path=/api/accel/stats status=200 duration_ms=6
+time=2026-12-25T18:30:32.621+08:00 level=INFO msg=面板请求 request_id=83ba4c32981d1dfc method=GET path=/api/trusted status=200 duration_ms=32
+time=2026-12-25T18:30:32.624+08:00 level=INFO msg=面板请求 request_id=e0422dac7c051e8b method=GET path=/api/tokens status=200 duration_ms=1
+time=2026-12-25T18:30:32.625+08:00 level=INFO msg=面板请求 request_id=d61a2c409be26ca0 method=GET path=/api/config status=200 duration_ms=2
+time=2026-12-25T18:30:32.629+08:00 level=INFO msg=面板请求 request_id=a36fc4b2da82a5df method=GET path=/api/cross-registry status=200 duration_ms=6
+time=2026-12-25T18:30:32.644+08:00 level=INFO msg=面板请求 request_id=c893de6de24e19a5 method=GET path=/api/sources status=200 duration_ms=33
+time=2026-12-25T18:30:32.647+08:00 level=INFO msg=面板请求 request_id=1a3741dead23319c method=GET path=/api/star-race status=200 duration_ms=24
+time=2026-12-25T18:30:32.650+08:00 level=INFO msg=面板请求 request_id=b9dedeb61b1b6a57 method=GET path=/api/sources status=200 duration_ms=19
+time=2026-12-25T18:31:11.009+08:00 level=INFO msg=面板请求 request_id=81a672bb83a3923d method=GET path=/api/me status=200 duration_ms=0
+time=2026-12-25T18:31:11.016+08:00 level=INFO msg=面板请求 request_id=dbb6b1c41482c0cc method=GET path=/api/alerts status=200 duration_ms=5
+time=2026-12-25T18:31:11.021+08:00 level=INFO msg="调度：候选为空 kind=git raw=0 通过TTL=0 出列表=0（guard 之后 0）"
+time=2026-12-25T18:31:11.022+08:00 level=INFO msg=面板请求 request_id=33f984ca5c906075 method=GET path=/api/accel/stats status=200 duration_ms=12
+time=2026-12-25T18:31:11.031+08:00 level=INFO msg=面板请求 request_id=b65f07bfe9d06ba0 method=GET path=/api/metrics status=200 duration_ms=21
+time=2026-12-25T18:31:11.036+08:00 level=INFO msg=面板请求 request_id=8d0f90bd3030aead method=GET path=/api/sources status=200 duration_ms=27
+time=2026-12-25T18:31:11.039+08:00 level=INFO msg=面板请求 request_id=8f742c3ee4851e13 method=GET path=/api/groups status=200 duration_ms=0
+time=2026-12-25T18:31:11.040+08:00 level=INFO msg=面板请求 request_id=8041dede62d432d4 method=GET path=/api/trusted status=200 duration_ms=30
+time=2026-12-25T18:31:11.047+08:00 level=INFO msg=面板请求 request_id=b3272f876a4aaae7 method=GET path=/api/cross-registry status=200 duration_ms=2
+time=2026-12-25T18:31:11.049+08:00 level=INFO msg=面板请求 request_id=77316a7bbf5b5ef4 method=GET path=/api/cross-runs status=200 duration_ms=0
+time=2026-12-25T18:31:11.052+08:00 level=INFO msg=面板请求 request_id=0ac3937f8697e057 method=GET path=/api/star-race status=200 duration_ms=8
+time=2026-12-25T18:31:11.054+08:00 level=INFO msg=面板请求 request_id=d33f2defc0a5abd3 method=GET path=/api/config status=200 duration_ms=0
+time=2026-12-25T18:31:29.502+08:00 level=INFO msg="runner: tier1 done, 0 checks over 36 sources"
+time=2026-12-25T18:31:41.734+08:00 level=INFO msg=面板请求 request_id=d42e1f86afdf99f5 method=GET path=/api/alerts status=200 duration_ms=0
