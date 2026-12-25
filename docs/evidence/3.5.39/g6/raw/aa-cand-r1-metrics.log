@@ -1,0 +1,13 @@
+KIND=aa ROUND=1 SIDE=cand PKG=metrics
+BIN=cand-metrics.test SHA=1e78bc31622d09e377d729356948160182d6c44263c5277cd8903630a76f1663
+CMD=/opt/data/repos/mirror-lens/docs/evidence/3.5.39/g6/bin/cand-metrics.test -test.run '^\$' -test.bench '^(BenchmarkSourceResultOldAPI|BenchmarkSourceCandidatesOldAPI)\$' -test.benchtime=1s -test.benchmem -test.count=1 -test.cpu=1
+START=2026-12-25T19:02:08+08:00
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/metrics
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkSourceResultOldAPI     	22448467	        52.03 ns/op	       0 B/op	       0 allocs/op
+BenchmarkSourceCandidatesOldAPI 	80979232	        14.91 ns/op	       0 B/op	       0 allocs/op
+PASS
+RC=0
+END=2026-12-25T19:02:10+08:00

@@ -1,0 +1,5 @@
+G6 (3.5.39) VERDICT=INCONCLUSIVE
+r1: aa FAIL (Onboard1EP P50 6.29%; Onboard8EP allocs median 5051 vs 5052), formal 24/24 equal, 0 fail
+r2 (single allowed rerun): aa FAIL (AddSourceHostG6 P50 6.36%, no sig), formal 24/24 equal, 0 fail
+Different benchmark exceeds the 5% P50 band each run with no significant difference -> measurement noise on this host, not a candidate regression. Per frozen rule (rerun once then INCONCLUSIVE) G6=INCONCLUSIVE.
+CANDIDATE_READY=false until G6 passes on a quieter measurement or owner accepts noise evidence.

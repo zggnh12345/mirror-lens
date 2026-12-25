@@ -1,4 +1,5 @@
-G6 PLAN FREEZE (3.5.39)
+G6 PLAN FREEZE r2 rerun (3.5.39)
+NOTE: r1 A/A gate INCONCLUSIVE (BenchmarkG6OnboardNode1EP P50 rel 6.29%>5% + BenchmarkG6OnboardNode8EP allocs median 5051 vs 5052); per freeze rule "fail -> rerun once then INCONCLUSIVE" this is the single allowed rerun; r1 evidence archived in g6-r1/. Sampling method identical.
 frozen_at: 2026-12-25T18:37:51+08:00
 taskbook: docs/3.5.38-3.5.39-unattended-delivery-taskbook-R0.11.md
 taskbook_sha256: 9717c95a8c60489180037f3f713b4166a97a8621335ccd67be7e6937265df2ee
@@ -18,3 +19,4 @@ stat: one-sided exact Mann-Whitney (candidate slower) + Holm alpha=0.05; any sig
 A/A gate: no significant diff; P50 rel diff <=5%; B/op median diff <=1%; allocs/op median equal; fail -> rerun once then INCONCLUSIVE
 paths: raw logs g6/raw/, binaries g6/bin/, BINARIES-SHA256.txt, report g6/PERFORMANCE.md, results g6/results.json
 79609cbc64858ecfc26987e4e7e2423184fb6b49f4d248bccb7a6b00fa63031e  docs/evidence/3.5.39/g6/PLAN-G6-FREEZE.txt
+d82d521e66a5696239fb44bf849959ef0e13a41e80c0419ea312f6cf6486d446  docs/evidence/3.5.39/g6/PLAN-G6-FREEZE.txt

@@ -1,0 +1,21 @@
+KIND=formal ROUND=4 SIDE=base PKG=gateway
+BIN=base-gateway.test SHA=7e204d6315eb8fd1a139e0102dac496b91c110277d7218ae651c384fcf99ba9e
+CMD=/opt/data/repos/mirror-lens/docs/evidence/3.5.39/g6/bin/base-gateway.test -test.run '^\$' -test.bench '^(BenchmarkHandoverRingAppendAndCompare|BenchmarkProbeBufferAppendAndDrain|BenchmarkRecoveryOwnedWriteChunk|BenchmarkRegistryAnonymousCacheHit|BenchmarkRegistryPrivateBypass|BenchmarkReplicaTargetsFourReplicas|BenchmarkReplicaTargetsNoSelection|BenchmarkReportOutcomeStalePath|BenchmarkStreamBodySingleSourceNoHandover)\$' -test.benchtime=1s -test.benchmem -test.count=1 -test.cpu=1
+START=2026-12-25T19:08:48+08:00
+goos: linux
+goarch: amd64
+pkg: github.com/zggnh12345/mirror-lens/internal/gateway
+cpu: 12th Gen Intel(R) Core(TM) i3-12300T
+BenchmarkRecoveryOwnedWriteChunk          	   21770	     55900 ns/op	1172.38 MB/s	       0 B/op	       0 allocs/op
+BenchmarkHandoverRingAppendAndCompare     	  376330	      3092 ns/op	21195.07 MB/s	       0 B/op	       0 allocs/op
+BenchmarkProbeBufferAppendAndDrain        	  167739	      6895 ns/op	9504.91 MB/s	   65512 B/op	       0 allocs/op
+BenchmarkRegistryAnonymousCacheHit        	    7206	    145392 ns/op	   47365 B/op	     195 allocs/op
+BenchmarkRegistryPrivateBypass            	    6852	    174032 ns/op	   65938 B/op	     390 allocs/op
+--- FAIL: BenchmarkReplicaTargetsNoSelection
+    replica_bench_test.go:100: 空勾选不应产生候选: 5
+BenchmarkReplicaTargetsFourReplicas       	     620	   1815314 ns/op	   61305 B/op	    1100 allocs/op
+BenchmarkReportOutcomeStalePath           	 3235263	       309.4 ns/op	       8 B/op	       1 allocs/op
+BenchmarkStreamBodySingleSourceNoHandover 	   10000	    125428 ns/op	8360.01 MB/s	   70879 B/op	      78 allocs/op
+FAIL
+RC=1
+END=2026-12-25T19:09:00+08:00
