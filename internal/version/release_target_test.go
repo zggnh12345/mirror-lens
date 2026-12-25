@@ -6,21 +6,21 @@ import (
 )
 
 // 候选必须标识目标版本，而不是其基线。
-func TestReleaseTarget(t *testing.T) {
-	if Version != "3.5.38" {
-		t.Fatalf("candidate version=%q, want 3.5.38", Version)
+func TestReleaseTarget3539(t *testing.T) {
+	if Version != "3.5.39" {
+		t.Fatalf("candidate version=%q, want 3.5.39", Version)
 	}
-	if !strings.HasPrefix(Info(), "mirror-lens 3.5.38 ") {
+	if !strings.HasPrefix(Info(), "mirror-lens 3.5.39 ") {
 		t.Fatalf("runtime identity=%q", Info())
 	}
 }
 
 // 负例：基线版本标签不得残留。它只断言“不是旧值”，不削弱上面的正例。
-func TestReleaseTargetRejectsBaseline(t *testing.T) {
-	if Version == "3.5.37" {
-		t.Fatal("版本仍是基线 3.5.37，未完成目标版本切换")
+func TestReleaseTargetRejectsBaseline3538(t *testing.T) {
+	if Version == "3.5.38" {
+		t.Fatal("版本仍是基线 3.5.38，未完成目标版本切换")
 	}
-	if strings.Contains(Info(), "3.5.37") {
-		t.Fatalf("runtime identity=%q 仍含基线版本 3.5.37", Info())
+	if strings.Contains(Info(), "3.5.38") {
+		t.Fatalf("runtime identity=%q 仍含基线版本 3.5.38", Info())
 	}
 }
