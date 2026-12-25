@@ -1,0 +1,22 @@
+PLAN-FREEZE G1 (3.5.38) — FROZEN
+frozen_at: $(date -Iseconds)
+taskbook: docs/3.5.38-3.5.39-unattended-delivery-taskbook-R0.11.md
+taskbook_sha256: 9717c95a8c60489180037f3f713b4166a97a8621335ccd67be7e6937265df2ee
+plan_3538: docs/3.5.38-plan.md
+plan_3538_sha256: 4e473c9d9350cff8d9d7145c52440122810471539a0cdc91580fe7b03ffb31df
+plan_3539: docs/3.5.39-plan.md
+plan_3539_sha256: 12e0b117c2c787b94915470bb4154e00f2d72addfcd93c25165ff99bb023a6ed
+plans_commit: eba6a25
+count20: docs/evidence/3.5.38/g1/count20.cmd.txt (NAMED_RE 55 members / 54 pipes; T=7300)
+expect_runs_3538: 28
+g4_04_top_level_pass_3538: 2567 (2543 archived in g0/top-level-count.txt + 24)
+g4_04_top_level_pass_3539: 2594 (2567 + 27)
+review_rounds: r1 (3 P0/11 P1), r2 (4 P1), r3 (4 P1), r4 PASS/PASS
+final_review_a: g1/review-plan-g1-r4-a.md VERDICT=PASS (P0=0 P1=0 P2=5)
+final_review_b: g1/review-plan-g1-r4-b.md VERDICT=PASS (P0=0 P1=0 P2=4)
+errata (non-blocking, plans bytes unchanged):
+ - reportSourceError forward sites count is 7 (not 8) per g0/callgraph-39.md §2.3.
+ - fakeip_errors.go:44 (OutcomeLocalEgress) MUST force Stage="other", overriding any caller-supplied Hint.Stage.
+ - stale branch stage assertions attach to T39-11/T39-13 stale subcases (no extra named test).
+ - top-level-count.txt header lacks start/end timestamps; HEAD is a docs commit.
+ - 3.5.39 plan §11: G4-04 expected top-level pass = 2594.
