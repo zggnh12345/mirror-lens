@@ -1,0 +1,159 @@
+HEAD=a318affba6e4acc9d2deaff56530891446f7130f
+CMD=diff scope checks
+CWD=/opt/data/repos/mirror-lens
+START=2026-12-25T11:47:47+08:00
+--- schema/go.mod diff ---
+--- config/main diff ---
+--- per-commit files ---
+== 8e06b01d96435a66e32ca2ac2bad222ddeeef1ba docs: 3.5.38/3.5.39 任务书 R0.2（吸收复核修订，G0 输入）
+ ....38-3.5.39-unattended-delivery-taskbook-R0.2.md | 872 +++++++++++++++++++++
+ ...3.5.39-unattended-delivery-taskbook-R0.2.sha256 |   1 +
+ 2 files changed, 873 insertions(+)
+== 6f8cd50e17d2fa54a47b4f2cf32bb89396836759 docs: 3.5.38/3.5.39 任务书 R0.3（双修订清单合并，G0–G8 门禁与 51 具名测试）
+ ....38-3.5.39-unattended-delivery-taskbook-R0.3.md | 938 +++++++++++++++++++++
+ ...3.5.39-unattended-delivery-taskbook-R0.3.sha256 |   1 +
+ 2 files changed, 939 insertions(+)
+== 8a848c905175037059776df90008ba06be101378 docs: 3.5.38/3.5.39 任务书 R0.4（关闭 R0.3 双审 P0/P1）+ g1 双审报告
+ ....38-3.5.39-unattended-delivery-taskbook-R0.4.md | 966 +++++++++++++++++++++
+ ...3.5.39-unattended-delivery-taskbook-R0.4.sha256 |   1 +
+ docs/evidence/3.5.38/g1/review-taskbook-r0.3-a.md  | 114 +++
+ docs/evidence/3.5.38/g1/review-taskbook-r0.3-b.md  |  60 ++
+ 4 files changed, 1141 insertions(+)
+== 741bbb8ff73e7d76faed05a605b4b61ccf742e9f docs: 任务书 R0.5（关闭 R0.4 二轮双审 P0/P1）+ r0.4 双审报告
+ ....38-3.5.39-unattended-delivery-taskbook-R0.5.md | 976 +++++++++++++++++++++
+ ...3.5.39-unattended-delivery-taskbook-R0.5.sha256 |   1 +
+ docs/evidence/3.5.38/g1/review-taskbook-r0.4-a.md  | 112 +++
+ docs/evidence/3.5.38/g1/review-taskbook-r0.4-b.md  |  96 ++
+ 4 files changed, 1185 insertions(+)
+== a7134aa34ab16eff1f67086ab92f1a9ffc4faf74 docs: 任务书 R0.6（关闭 R0.5 三轮复审 P1/P2）+ r0.5 复审报告 A
+ ....38-3.5.39-unattended-delivery-taskbook-R0.6.md | 976 +++++++++++++++++++++
+ ...3.5.39-unattended-delivery-taskbook-R0.6.sha256 |   1 +
+ docs/evidence/3.5.38/g1/review-taskbook-r0.5-a.md  |  81 ++
+ 3 files changed, 1058 insertions(+)
+== 950dc011c64c6f79fac00a4fb3c89c86fe8d2328 docs: 任务书 R0.7（关闭 R0.6 四轮 P2 遗留）+ r0.6 双审报告
+ ....38-3.5.39-unattended-delivery-taskbook-R0.7.md | 978 +++++++++++++++++++++
+ ...3.5.39-unattended-delivery-taskbook-R0.7.sha256 |   1 +
+ docs/evidence/3.5.38/g1/review-taskbook-r0.6-a.md  |  59 ++
+ docs/evidence/3.5.38/g1/review-taskbook-r0.6-b.md  |  61 ++
+ 4 files changed, 1099 insertions(+)
+== 7bb931a1542371a3070436322c57035281b3cc35 docs: 任务书 R0.8（关闭 R0.7 五轮 P1/P2）+ r0.7 双审报告
+ ....38-3.5.39-unattended-delivery-taskbook-R0.8.md | 990 +++++++++++++++++++++
+ ...3.5.39-unattended-delivery-taskbook-R0.8.sha256 |   1 +
+ docs/evidence/3.5.38/g1/review-taskbook-r0.7-a.md  |  36 +
+ docs/evidence/3.5.38/g1/review-taskbook-r0.7-b.md  |  46 +
+ 4 files changed, 1073 insertions(+)
+== 48e885aa4b77359261b029e31b28bb77edb9e6b0 docs: 任务书 R0.9（关闭 R0.8 六轮 P1/P2）+ r0.8 双审报告
+ ....38-3.5.39-unattended-delivery-taskbook-R0.9.md | 996 +++++++++++++++++++++
+ ...3.5.39-unattended-delivery-taskbook-R0.9.sha256 |   1 +
+ docs/evidence/3.5.38/g1/review-taskbook-r0.8-a.md  |  46 +
+ docs/evidence/3.5.38/g1/review-taskbook-r0.8-b.md  | 101 +++
+ 4 files changed, 1144 insertions(+)
+== cc00b36f5b22ed8dd0a1581f517212571f7e7489 docs: 任务书 R0.10（关闭 R0.9 七轮 P1/P2）+ r0.9 双审报告
+ ...38-3.5.39-unattended-delivery-taskbook-R0.10.md | 997 +++++++++++++++++++++
+ ....5.39-unattended-delivery-taskbook-R0.10.sha256 |   1 +
+ docs/evidence/3.5.38/g1/review-taskbook-r0.9-a.md  |  37 +
+ docs/evidence/3.5.38/g1/review-taskbook-r0.9-b.md  |  50 ++
+ 4 files changed, 1085 insertions(+)
+== 20912e40001ac5be0c11b6e6f02ef597fdb0d899 docs: 任务书 R0.11（关闭 R0.10 八轮 P2 遗留，双审 PASS）+ r0.10 双审报告
+ ...38-3.5.39-unattended-delivery-taskbook-R0.11.md | 998 +++++++++++++++++++++
+ ....5.39-unattended-delivery-taskbook-R0.11.sha256 |   1 +
+ docs/evidence/3.5.38/g1/review-taskbook-r0.10-a.md |  49 +
+ docs/evidence/3.5.38/g1/review-taskbook-r0.10-b.md |  85 ++
+ 4 files changed, 1133 insertions(+)
+== 258770095f2276d657b42eabadd70add04683fb4 docs: freeze taskbook R0.11 (3.5.38) + final review PASS
+ docs/evidence/3.5.38/g1/PLAN-FREEZE-R0.11.txt | 15 +++++++++++++++
+ 1 file changed, 15 insertions(+)
+== e7cdeea1d472b6d613b29bd44aa86c6c29df0d2b evidence(g0): baseline gates PASS + callgraphs/findings + g1 count20/named tsv
+ docs/evidence/3.5.38/g0/VERDICT.txt          |  10 +
+ docs/evidence/3.5.38/g0/build.txt            |   5 +
+ docs/evidence/3.5.38/g0/callgraph-38.md      | 249 +++++++++++++++++++++++
+ docs/evidence/3.5.38/g0/code-baseline.txt    |  11 +
+ docs/evidence/3.5.38/g0/count20-baseline.txt |  13 ++
+ docs/evidence/3.5.38/g0/file-blobs.txt       |  18 ++
+ docs/evidence/3.5.38/g0/findings.md          |  61 ++++++
+ docs/evidence/3.5.38/g0/gofmt.txt            |   5 +
+ docs/evidence/3.5.38/g0/race.txt             |  51 +++++
+ docs/evidence/3.5.38/g0/test-default.txt     |  51 +++++
+ docs/evidence/3.5.38/g0/test-inventory.md    | 121 +++++++++++
+ docs/evidence/3.5.38/g0/toolchain.txt        |   7 +
+ docs/evidence/3.5.38/g0/vet.txt              |   5 +
+ docs/evidence/3.5.38/g1/count20.cmd.txt      |   2 +
+ docs/evidence/3.5.38/g1/named-38.tsv         |  24 +++
+ docs/evidence/3.5.38/g1/named-39.tsv         |  27 +++
+ docs/evidence/3.5.39/g0/callgraph-39.md      | 287 +++++++++++++++++++++++++++
+ docs/evidence/3.5.39/g0/findings.md          |  56 ++++++
+ docs/evidence/3.5.39/g0/test-inventory.md    |  83 ++++++++
+ 19 files changed, 1086 insertions(+)
+== 4315497856a61bc43469964a576c38e998c52071 docs(g1): 3.5.38 / 3.5.39 实施计划（设计冻结稿）
+ docs/3.5.38-plan.md |  96 +++++++++++++++++++++++++++++++++++++++++++++++++
+ docs/3.5.39-plan.md | 100 ++++++++++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 196 insertions(+)
+== a12611709ea3d59848a2c2365b0a672add7d67e1 docs(g1): 计划 v2（关闭 G1 首轮 3 P0 / 11 P1）+ count20.cmd.txt 引号修复 + g1 审查报告
+ docs/3.5.38-plan.md                           |  93 ++++++++++++++---------
+ docs/3.5.39-plan.md                           | 103 +++++++++++++++++++-------
+ docs/evidence/3.5.38/g1/PLAN-FREEZE-R0.11.txt |   1 +
+ docs/evidence/3.5.38/g1/count20.cmd.txt       |   2 +-
+ docs/evidence/3.5.38/g1/review-plan-g1-a.md   |  69 +++++++++++++++++
+ docs/evidence/3.5.38/g1/review-plan-g1-b.md   |  37 +++++++++
+ 6 files changed, 242 insertions(+), 63 deletions(-)
+== 40fc4c14378d01850adf9c4f3f3c1c959e84276d docs(g1): 计划 v3（关闭二轮 4 P1：negCache 键含 realm、stage 标注点、error_code 7 值枚举）+ 顶层测试数归档
+ docs/3.5.38-plan.md                            |    8 +-
+ docs/3.5.39-plan.md                            |   17 +-
+ docs/evidence/3.5.38/g0/top-level-count.txt    |    3 +
+ docs/evidence/3.5.38/g0/top-level-tests.txt    | 2543 ++++++++++++++++++++++++
+ docs/evidence/3.5.38/g1/PLAN-FREEZE-R0.11.txt  |    1 +
+ docs/evidence/3.5.38/g1/review-plan-g1-r2-a.md |   45 +
+ docs/evidence/3.5.38/g1/review-plan-g1-r2-b.md |   70 +
+ 7 files changed, 2675 insertions(+), 12 deletions(-)
+== eba6a2567bb00f6848d2c26a41e25fc768a8f97d docs(g1): 计划 v4（stage 逐调用点按 G0 §2.4 冻结、D2 白名单补齐、T39-07..14 落 gateway 测试）+ 三轮审查报告
+ docs/3.5.38-plan.md                            |  3 +-
+ docs/3.5.39-plan.md                            | 19 ++++----
+ docs/evidence/3.5.38/g0/top-level-count.txt    | 10 +++--
+ docs/evidence/3.5.38/g1/PLAN-FREEZE-R0.11.txt  |  1 +
+ docs/evidence/3.5.38/g1/review-plan-g1-r3-a.md | 58 ++++++++++++++++++++++++
+ docs/evidence/3.5.38/g1/review-plan-g1-r3-b.md | 61 ++++++++++++++++++++++++++
+ 6 files changed, 140 insertions(+), 12 deletions(-)
+== 0953080b83562fd3d2f9b5b13457828166d52a98 docs(g1): G1 计划冻结记录 + r4 双审 PASS
+ docs/evidence/3.5.38/g1/PLAN-FREEZE-G1.txt     | 22 +++++++++++
+ docs/evidence/3.5.38/g1/review-plan-g1-r4-a.md | 37 +++++++++++++++++++
+ docs/evidence/3.5.38/g1/review-plan-g1-r4-b.md | 51 ++++++++++++++++++++++++++
+ 3 files changed, 110 insertions(+)
+== f81fe1bf0c540d28b59139a374603e25da9879b7 feat(3.5.38): F02 认证失败抑制（按授权上下文+realm 隔离、有界、退避、singleflight）+ negCache 键收窄
+ internal/gateway/auth_suppression_test.go | 623 ++++++++++++++++++++++++++++++
+ internal/gateway/authfail.go              | 188 +++++++++
+ internal/gateway/registryprivate.go       | 138 ++++++-
+ internal/metrics/auth.go                  |  67 +++-
+ 4 files changed, 1002 insertions(+), 14 deletions(-)
+== 49e659f1d7135f26c8160be10ee81c2385ae91bd fix(3.5.38): F03 PruneSourceEvents 返回错误并接入每日维护（失败记日志）
+ internal/runner/prune_source_events_test.go |  53 +++++++++++
+ internal/runner/runner.go                   |  17 +++-
+ internal/store/source_events_prune_test.go  | 135 ++++++++++++++++++++++++++++
+ internal/store/sources.go                   |   8 +-
+ 4 files changed, 206 insertions(+), 7 deletions(-)
+== 6c85bef23635dd7aff4d298334642ff2c29ffaa0 test(3.5.38): 新增 BenchmarkReportOutcomeStalePath（G6 前置）
+ internal/gateway/stale_bench_test.go | 27 +++++++++++++++++++++++++++
+ 1 file changed, 27 insertions(+)
+== a45593995b069b414f561c29e7afadc06e558d78 chore(3.5.38): 版本常量与身份断言更新到 3.5.38
+ internal/version/release_target_test.go | 18 +++++++++---------
+ internal/version/version.go             |  2 +-
+ main_r4_test.go                         |  4 ++--
+ scripts/gen_candidate_identity.py       |  2 +-
+ 4 files changed, 13 insertions(+), 13 deletions(-)
+== 4127bb5f46f218170397692e4d4a68d6fc95ebb3 docs(3.5.38): G0-G3 证据归档（docs-only）
+ docs/evidence/3.5.38/g1/PLAN-FREEZE-G1.txt         |  1 +
+ docs/evidence/3.5.38/g1/review-taskbook-r0.11-a.md | 50 ++++++++++++
+ docs/evidence/3.5.38/g1/review-taskbook-r0.11-b.md | 35 +++++++++
+ docs/evidence/3.5.38/g3/review-impl-a.md           | 43 +++++++++++
+ docs/evidence/3.5.38/g3/review-impl-b.md           | 76 ++++++++++++++++++
+ docs/evidence/3.5.38/g3/review-impl-r2-a.md        | 45 +++++++++++
+ docs/evidence/3.5.38/g3/review-impl-r2-b.md        | 78 +++++++++++++++++++
+ docs/evidence/3.5.38/g3/review-impl-r3-a.md        | 30 ++++++++
+ docs/evidence/3.5.38/g3/review-impl-r3-b.md        | 89 ++++++++++++++++++++++
+ docs/evidence/3.5.38/g3/review-impl-r4-a.md        | 78 +++++++++++++++++++
+ docs/evidence/3.5.38/g3/review-impl-r4-b.md        | 83 ++++++++++++++++++++
+ 11 files changed, 608 insertions(+)
+== a318affba6e4acc9d2deaff56530891446f7130f docs(3.5.38): G3 PASS 记录
+ docs/evidence/3.5.38/g3/VERDICT.txt | 7 +++++++
+ 1 file changed, 7 insertions(+)
+END=2026-12-25T11:47:47+08:00
+RC=0

@@ -1,0 +1,124 @@
+Sending build context to Docker daemon  2.495GB
+Step 1/25 : FROM golang:1.27-alpine AS build
+1.27-alpine: Pulling from library/golang
+da0a1c98e295: Already exists
+529755a50dab: Pulling fs layer
+690722e8f1df: Pulling fs layer
+852e6a334608: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+4f4fb700ef54: Waiting
+690722e8f1df: Verifying Checksum
+690722e8f1df: Download complete
+4f4fb700ef54: Download complete
+529755a50dab: Verifying Checksum
+529755a50dab: Download complete
+852e6a334608: Verifying Checksum
+852e6a334608: Download complete
+529755a50dab: Pull complete
+690722e8f1df: Pull complete
+852e6a334608: Pull complete
+4f4fb700ef54: Pull complete
+Digest: sha256:8a75a689dd0c842764e6df05ff6d8a06fd2c2824f3668352f747bef28e6b39fa
+Status: Downloaded newer image for golang:1.27-alpine
+ ---> 4446251c4078
+Step 2/25 : WORKDIR /src
+ ---> Running in 2a0468a2a7a3
+ ---> Removed intermediate container 2a0468a2a7a3
+ ---> 3a5bca797235
+Step 3/25 : ENV CGO_ENABLED=0 GOOS=linux
+ ---> Running in 4bf1ae0b1369
+ ---> Removed intermediate container 4bf1ae0b1369
+ ---> 9b9ce6ab1202
+Step 4/25 : ARG VERSION=dev
+ ---> Running in e36021e35f3e
+ ---> Removed intermediate container e36021e35f3e
+ ---> 81d0b0fe2e59
+Step 5/25 : ARG COMMIT=unknown
+ ---> Running in 9f451121472f
+ ---> Removed intermediate container 9f451121472f
+ ---> 12cebe57dc70
+Step 6/25 : ARG BUILD_DATE=unknown
+ ---> Running in fcedf5690cef
+ ---> Removed intermediate container fcedf5690cef
+ ---> 97c58df392f7
+Step 7/25 : COPY go.mod go.sum ./
+ ---> 0a5b39e839a4
+Step 8/25 : RUN go mod download
+ ---> Running in c6cd208233dd
+ ---> Removed intermediate container c6cd208233dd
+ ---> c026d5fb2239
+Step 9/25 : COPY . .
+ ---> dc3e44e5ed41
+Step 10/25 : RUN if [ "$VERSION" != "dev" ]; then       want=$(sed -n 's/^const Version = "\([^"]*\)"$/\1/p' internal/version/version.go);       [ "$VERSION" = "$want" ] || { echo "VERSION($VERSION) != Go Version($want)" >&2; exit 1; };     fi
+ ---> Running in 87e6609aeae0
+ ---> Removed intermediate container 87e6609aeae0
+ ---> cd9299340910
+Step 11/25 : RUN go build -trimpath       -ldflags="-s -w -X github.com/zggnh12345/mirror-lens/internal/version.Commit=${COMMIT} -X github.com/zggnh12345/mirror-lens/internal/version.BuildDate=${BUILD_DATE}"       -o /out/mirror-lens .
+ ---> Running in a00d5185e5df
+ ---> Removed intermediate container a00d5185e5df
+ ---> 5fc361040817
+Step 12/25 : FROM alpine:3.22
+3.22: Pulling from library/alpine
+710f3da1112f: Already exists
+Digest: sha256:49340b346798875b5592e5d420241f2f9cfba5f47e62ebb1446a1b34734e898f
+Status: Downloaded newer image for alpine:3.22
+ ---> 812e99317af7
+Step 13/25 : ARG VERSION=dev
+ ---> Running in d6e742120ace
+ ---> Removed intermediate container d6e742120ace
+ ---> e7221decff0a
+Step 14/25 : ARG COMMIT=unknown
+ ---> Running in 430299d0ccec
+ ---> Removed intermediate container 430299d0ccec
+ ---> 62a7993b287e
+Step 15/25 : ARG BUILD_DATE=unknown
+ ---> Running in da8aee6d2fa0
+ ---> Removed intermediate container da8aee6d2fa0
+ ---> 385b06a40af9
+Step 16/25 : LABEL org.opencontainers.image.title="mirror-lens"       org.opencontainers.image.version="${VERSION}"       org.opencontainers.image.revision="${COMMIT}"       org.opencontainers.image.created="${BUILD_DATE}"
+ ---> Running in d2a06c028330
+ ---> Removed intermediate container d2a06c028330
+ ---> d74933fedf1c
+Step 17/25 : RUN apk add --no-cache ca-certificates tzdata && adduser -D -u 10001 lens
+ ---> Running in 0ae2b8b73717
+fetch https://dl-cdn.alpinelinux.org/alpine/v3.22/main/x86_64/APKINDEX.tar.gz
+fetch https://dl-cdn.alpinelinux.org/alpine/v3.22/community/x86_64/APKINDEX.tar.gz
+(1/2) Installing ca-certificates (20261020-r0)
+(2/2) Installing tzdata (2026f-r0)
+Executing busybox-1.37.0-r20.trigger
+Executing ca-certificates-20261020-r0.trigger
+OK: 8 MiB in 18 packages
+ ---> Removed intermediate container 0ae2b8b73717
+ ---> b220effcdd0c
+Step 18/25 : COPY --from=build /out/mirror-lens /usr/local/bin/mirror-lens
+ ---> de1c5fe3da33
+Step 19/25 : ENV DATA_DIR=/data TZ=Asia/Shanghai
+ ---> Running in ea89b239ebde
+ ---> Removed intermediate container ea89b239ebde
+ ---> 0d131493ad77
+Step 20/25 : RUN mkdir -p /data && chown lens:lens /data
+ ---> Running in f41110610c18
+ ---> Removed intermediate container f41110610c18
+ ---> 0bdc223eb88a
+Step 21/25 : USER lens
+ ---> Running in 542266beec35
+ ---> Removed intermediate container 542266beec35
+ ---> 56153cfc2bbf
+Step 22/25 : WORKDIR /data
+ ---> Running in 6e208cba22cf
+ ---> Removed intermediate container 6e208cba22cf
+ ---> 44f7a26195b8
+Step 23/25 : VOLUME ["/data"]
+ ---> Running in 5f9550b8151d
+ ---> Removed intermediate container 5f9550b8151d
+ ---> efcb2f8a965c
+Step 24/25 : EXPOSE 8080
+ ---> Running in 45fda419c64e
+ ---> Removed intermediate container 45fda419c64e
+ ---> f1a59072da9e
+Step 25/25 : ENTRYPOINT ["mirror-lens"]
+ ---> Running in 12386891d606
+ ---> Removed intermediate container 12386891d606
+ ---> b82558e81b47
+Successfully built b82558e81b47
+Successfully tagged mirror-lens:3.5.38-cand

@@ -1,0 +1,9 @@
+HEAD=a318affba6e4acc9d2deaff56530891446f7130f
+CMD=docker build mirror-lens:3.5.38-cand
+CWD=/opt/data/repos/mirror-lens
+START=2026-12-25T11:46:47+08:00
+BUILD_RC=0
+sha256:b82558e81b479eecc46b1899293f3414f497a264187e50ef5e1d87ca1387224e {"org.opencontainers.image.created":"2026-12-25T03:46:47Z","org.opencontainers.image.revision":"a318affba6e4acc9d2deaff56530891446f7130f","org.opencontainers.image.title":"mirror-lens","org.opencontainers.image.version":"3.5.38"}
+mirror-lens 3.5.38 commit=a318affba6e4acc9d2deaff56530891446f7130f built=2026-12-25T03:46:47Z
+END=2026-12-25T11:47:47+08:00
+RC=0

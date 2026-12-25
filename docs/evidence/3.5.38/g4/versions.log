@@ -1,0 +1,16 @@
+HEAD=a318affba6e4acc9d2deaff56530891446f7130f
+CMD=version checks
+CWD=/opt/data/repos/mirror-lens
+START=2026-12-25T11:46:45+08:00
+const: 13:const Version = "3.5.38"
+--- check-version.sh ---
+3.5.38
+CHECK_RC=0
+--- old version in tests ---
+./internal/gateway/stale_bench_test.go
+./internal/version/release_target_test.go
+--- old version in non-test go (excluding comments) ---
+--- known comment hit ---
+3:// 3.5.37 P1-b 整改：单流 A1 前沿交接控制器。
+END=2026-12-25T11:46:45+08:00
+RC=0
