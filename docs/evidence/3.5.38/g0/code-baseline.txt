@@ -1,0 +1,11 @@
+date: 2026-12-25T10:12:10+08:00
+HEAD: 258770095f2276d657b42eabadd70add04683fb4
+branch: release/3.5.38
+describe: v3.5.37-11-g2587700
+baseline_tag_commit: 55aa964bef6bdacef2730e6c18cabe5b4a387034
+status_excl_evidence:
+ls-remote tags v3.5.37: 24667083bc5e18b72fba1ac8f71f9cbf8f8a01bc	refs/tags/v3.5.37
+55aa964bef6bdacef2730e6c18cabe5b4a387034	refs/tags/v3.5.37^{}
+ls-remote heads: 1ee450b69646d431ca5576302d59941d8a7ca963	refs/heads/feat/3.5.29-gateway-fakeip
+ded03133a8ce91183cc119349da4d42ee78ff3ec	refs/heads/feat/3.5.36-blob-handover
+55aa964bef6bdacef2730e6c18cabe5b4a387034	refs/heads/feat/3.5.37-parallel-handover

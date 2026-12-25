@@ -1,0 +1,13 @@
+HEAD=258770095f2276d657b42eabadd70add04683fb4
+CMD=/opt/data/tools/go/bin/go test -p 1 -count=1 ./internal/gateway ./internal/scheduler ./internal/store ./internal/metrics ./internal/api ./internal/runner ./internal/version
+START=2026-12-25T10:36:30+08:00
+ok  	github.com/zggnh12345/mirror-lens/internal/gateway	257.036s
+ok  	github.com/zggnh12345/mirror-lens/internal/scheduler	9.382s
+ok  	github.com/zggnh12345/mirror-lens/internal/store	28.986s
+ok  	github.com/zggnh12345/mirror-lens/internal/metrics	0.070s
+ok  	github.com/zggnh12345/mirror-lens/internal/api	28.474s
+ok  	github.com/zggnh12345/mirror-lens/internal/runner	9.071s
+ok  	github.com/zggnh12345/mirror-lens/internal/version	0.001s
+END=2026-12-25T10:42:05+08:00
+ELAPSED=335
+RC=0

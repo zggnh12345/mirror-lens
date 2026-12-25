@@ -1,0 +1,7 @@
+go.mod: go 1.27.3 
+local go: go version go1.27.3 linux/amd64
+local gofmt: -rwx------ 1 hermes hermes 3144728 Oct 20 06:20 /opt/data/tools/go/bin/gofmt
+tarball sha256: 65efbc80fdc1fa2cd2631cad5b481777a68e8725f34e89f50fc6ac714e379b40 (go.dev/dl json)
+PATH has go: NO
+TMPDIR note: btrfs default causes TestMigrateModePreserved FAIL (migrate_test.go:464); use TMPDIR=/tmp
+ci go-version: 17:          go-version-file: go.mod

@@ -1,0 +1,10 @@
+G0 VERDICT: PASS
+baseline_commit: 55aa964bef6bdacef2730e6c18cabe5b4a387034
+gofmt: RC=0
+vet: RC=0
+build: RC=0
+test-default: RC=0
+race: RC=0
+count20-baseline: ELAPSED=335 RC=0 -> T=ceil5(20*335+600)=7300s
+evidence: g0/*.txt g0/*.md g0/code-baseline.txt g0/toolchain.txt g0/file-blobs.txt
+done_at: 2026-12-25T10:42:29+08:00
