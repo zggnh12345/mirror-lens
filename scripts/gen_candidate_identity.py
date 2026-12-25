@@ -75,7 +75,7 @@ def main() -> int:
     ap.add_argument("--tree", default=".")
     ap.add_argument("--baseline", default="<workdir>/ml3529")
     ap.add_argument("--out", required=True)
-    ap.add_argument("--tag", default="3.5.30")
+    ap.add_argument("--tag", default="3.5.38")
     a = ap.parse_args()
 
     tree = os.path.realpath(a.tree)
